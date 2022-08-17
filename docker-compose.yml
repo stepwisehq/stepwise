@@ -1,0 +1,20 @@
+version: "3.3"  # optional since v1.27.0
+services:
+  postgres:
+    image: postgres:14
+    ports:
+    - "5432:5432"
+    volumes:
+      - stepwise-postgres:/var/lib/postgresql/data
+    ## Use below config for pg_restore
+    # command: -c work_mem=64000 -c autovacuum=off -c wal_buffers=-1 -c full_page_writes=off -c maintenance_work_mem=2GB -c shared_buffers=4GB
+    # command: -c work_mem=64000
+    environment:
+      POSTGRES_PASSWORD: scoobydoo
+    shm_size: 1g
+  # redis:
+  #   image: redis
+  #   ports:
+  #   - 6379:6379
+
+volumes: { stepwise-postgres: {}}

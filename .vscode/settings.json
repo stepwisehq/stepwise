@@ -1,0 +1,5 @@
+{
+    "dotnet-test-explorer.testProjectPath": "./test/test.csproj",
+    "dotnet-test-explorer.autoWatch": true,
+    "omnisharp.enableRoslynAnalyzers": true
+}
