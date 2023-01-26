@@ -1,4 +1,6 @@
 import { AppShell, Navbar, Header, Title, Aside } from '@mantine/core'
+import { useEffect } from 'react'
+import { Stepwise } from '../client'
 import Editor from '../components/Editor'
 import StepSettings from '../components/Settings'
 import DndListHandle from '../components/Steps'
@@ -12,6 +14,13 @@ const runbook = new Runbook({
 })
 
 export default function Shell() {
+
+    useEffect(() => {
+      const client = new Stepwise('http://localhost:5001', {allowInsecureConnection: true})
+
+      client.runbookList().then(l => console.log(l))
+    }, [])
+
     return (
         <div style={{height: '100vh', width: '100vw'}}>
           <Header height={60}>
