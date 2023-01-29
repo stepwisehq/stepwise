@@ -1,9 +1,6 @@
-import {Plugin, PluginKey, TextSelection, EditorState, Transaction} from "prosemirror-state"
+import {Plugin, PluginKey, TextSelection, EditorState} from "prosemirror-state"
 import {Mapping, Step, Transform} from "prosemirror-transform"
 
-import base from 'base-x'
-
-const B62 = base('0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ')
 
 export class Commit {
   constructor(
@@ -21,18 +18,21 @@ export class Rebaseable {
   ) {}
 }
 
-
+/**
+ * Maps a set of steps back through each their ancestors so
+ * they are all based off the same doc starting doc state.
+*/
 export function neutralizeSteps(steps: readonly Step[]) {
   const map = new Mapping(steps.map(s => s.getMap()))
 
-  const backMap = map.invert()
+  const backMapping = map.invert()
   const neutralSteps: Step[] = []
 
   for (let i = 0, mapFrom = steps.length; i < steps.length; i++) {
-    const backMapper = backMap.slice(mapFrom)
+    const backMap = backMapping.slice(mapFrom)
     mapFrom--
 
-    const mapped = steps[i].map(backMapper)
+    const mapped = steps[i].map(backMap)
 
     if (!mapped) throw new Error('Neutralizing steps failed!')
 
@@ -53,6 +53,7 @@ export function rebaseSteps(steps: readonly Rebaseable[], over: readonly Step[],
     let mapped = steps[i].step.map(transform.mapping.slice(mapFrom))
     mapFrom--
     if (mapped && !transform.maybeStep(mapped).failed) {
+      // @ts-ignore
       transform.mapping.setMirror(mapFrom, transform.steps.length - 1)
       result.push(new Rebaseable(mapped, mapped.invert(transform.docs[transform.docs.length - 1]), steps[i].origin))
     }
@@ -66,10 +67,11 @@ export function rebaseSteps(steps: readonly Rebaseable[], over: readonly Step[],
 // defined by the plugin, and will be available as the `collab` field
 // in the resulting editor state.
 class CollabState {
+  /** Next expected version */
   get nextVersion() { return this.version + 1 }
 
   constructor(
-    // The version number of the last update received from the central
+    // The version number of the last commit received from the central
     // authority. Starts at 0 or the value of the `version` property
     // in the option object, for the editor's value when the option
     // was enabled.
@@ -81,7 +83,12 @@ class CollabState {
     public commit?: Commit
   ) {}
 
-  getCommit() {
+  /**
+   * Create a commit from a slice of unconfirmed steps.
+   * Assign a unique ref and ensure this commit is always returned
+   * from the same document sta
+  */
+  getCommit(size: number = 20) {
     if (this.commit) return this.commit
 
     if (this.unconfirmed.length == 0) return null
@@ -89,7 +96,7 @@ class CollabState {
     return this.commit = new Commit(
       this.version,
       randomRef(),
-      neutralizeSteps(this.unconfirmed.slice(0, 5).map(r => r.step))
+      neutralizeSteps(this.unconfirmed.slice(0, size).map(r => r.step))
     )
   }
 }
@@ -181,63 +188,8 @@ export function receiveCommitTransaction(
   return tr.setMeta("rebased", nUnconfirmed).setMeta("addToHistory", false).setMeta(collabKey, newCollabState)
 }
 
-/// Create a transaction that represents a set of new steps received from
-/// the authority. Applying this transaction moves the state forward to
-/// adjust to the authority's view of the document.
-export function receiveTransaction(
-  state: EditorState,
-  steps: readonly Step[],
-  clientIDs: readonly (string | number)[],
-  options: {
-    /// When enabled (the default is `false`), if the current
-    /// selection is a [text selection](#state.TextSelection), its
-    /// sides are mapped with a negative bias for this transaction, so
-    /// that content inserted at the cursor ends up after the cursor.
-    /// Users usually prefer this, but it isn't done by default for
-    /// reasons of backwards compatibility.
-    mapSelectionBackward?: boolean
-  } = {}
-) {
-  // Pushes a set of steps (received from the central authority) into
-  // the editor state (which should have the collab plugin enabled).
-  // Will recognize its own changes, and confirm unconfirmed steps as
-  // appropriate. Remaining unconfirmed steps will be rebased over
-  // remote steps.
-  let collabState = collabKey.getState(state)
-  let version = collabState.version + steps.length
-  let ourID: string | number = (collabKey.get(state)!.spec as any).config.clientID
-
-  // Find out which prefix of the steps originated with us
-  let ours = 0
-  while (ours < clientIDs.length && clientIDs[ours] == ourID) ++ours
-  let unconfirmed = collabState.unconfirmed.slice(ours)
-  steps = ours ? steps.slice(ours) : steps
-
-  // If all steps originated with us, we're done.
-  if (!steps.length)
-    return state.tr.setMeta(collabKey, new CollabState(version, unconfirmed))
-
-  let nUnconfirmed = unconfirmed.length
-  let tr = state.tr
-  if (nUnconfirmed) {
-    unconfirmed = rebaseSteps(unconfirmed, steps, tr)
-  } else {
-    for (let i = 0; i < steps.length; i++) tr.step(steps[i])
-    unconfirmed = []
-  }
-
-  let newCollabState = new CollabState(version, unconfirmed)
-  if (options && options.mapSelectionBackward && state.selection instanceof TextSelection) {
-    tr.setSelection(TextSelection.between(tr.doc.resolve(tr.mapping.map(state.selection.anchor, -1)),
-                                          tr.doc.resolve(tr.mapping.map(state.selection.head, -1)), -1))
-    ;(tr as any).updated &= ~1
-  }
-  return tr.setMeta("rebased", nUnconfirmed).setMeta("addToHistory", false).setMeta(collabKey, newCollabState)
-}
-
 export function sendableCommit(state: EditorState): Commit | null {
   let collabState = collabKey.getState(state) as CollabState
-
   return collabState.getCommit()
 }
 
@@ -248,7 +200,7 @@ export function getVersion(state: EditorState): number {
 }
 
 export function randomRef() {
-  let bytes = new Uint32Array(4);
+  let bytes = new Uint32Array(2);
 
   if (typeof window !== 'undefined')
     window.crypto.getRandomValues(bytes)

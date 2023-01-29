@@ -25,7 +25,7 @@ export default async (): Promise<Config> => ({
     "<rootDir>/src"
   ],
 
-  collectCoverageFrom: [
-    '**/*.spec.{js,ts}',
+  testRegex: [
+    '(/__tests__/.*|(\\.|/)(spec))\\.[jt]sx?$',
   ]
 })
