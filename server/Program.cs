@@ -4,11 +4,14 @@ using Microsoft.EntityFrameworkCore;
 using StepWise.Data;
 using Microsoft.Extensions.DependencyInjection;
 
+using StepWise.Hubs;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.Configure<RouteOptions>(options => options.LowercaseUrls = true);
 builder.Services.AddControllers();
+builder.Services.AddSignalR();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<StepWiseDbContext>(options =>
     options.UseNpgsql(connectionString));
@@ -43,5 +46,6 @@ else {
 // app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<RunbookHub>("/hub/runbook");
 
 app.Run();

@@ -6,6 +6,8 @@ import StepSettings from '../components/Settings'
 import DndListHandle from '../components/Steps'
 import { Runbook } from '../stores/Runbook'
 
+import * as SignalR from "@microsoft/signalr"
+
 const runbook = new Runbook({
   steps: [
     {symbol: 'NU', label: 'Notify Users', description: 'Notify users', selected: true},
@@ -19,6 +21,15 @@ export default function Shell() {
       const client = new Stepwise('http://localhost:5001', {allowInsecureConnection: true})
 
       client.runbookList().then(l => console.log(l))
+
+      const signalR = new SignalR.HubConnectionBuilder()
+      .withUrl("/hub/runbook")
+      .build();
+
+      signalR.start().then(() => {
+        console.log('Connected')
+        signalR.invoke('NewMessage', 'foo')
+      })
     }, [])
 
     return (
