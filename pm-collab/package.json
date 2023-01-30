@@ -1,9 +1,22 @@
 {
-  "name": "@stepwisehq/prosemirror-collab",
+  "name": "@stepwisehq/prosemirror-collab-commit",
   "version": "1.0.0",
   "description": "",
   "type": "module",
-  "main": "index.js",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js"
+    },
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.js",
+      "require": "./dist/*.js"
+    }
+  },
   "scripts": {
     "test": "node --inspect --experimental-vm-modules node_modules/jest/bin/jest.js",
     "build": "tsc"

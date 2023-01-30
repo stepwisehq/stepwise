@@ -2,7 +2,10 @@
 using Microsoft.ClearScript.JavaScript;
 using Microsoft.ClearScript.V8;
 
+using System.Security.Cryptography;
+
 using MessagePack;
+
 
 // See https://aka.ms/new-console-template for more information
 Console.WriteLine("Hello, World!");
@@ -10,23 +13,37 @@ Console.WriteLine("Hello, World!");
 var src = System.IO.File.ReadAllText("./bundle.js");
 
 using (var engine = new V8ScriptEngine(V8ScriptEngineFlags.EnableTaskPromiseConversion)) {
+
+    engine.Script.window = engine.Script;
+    engine.Script.crypto = new Crypto();
     engine.AddHostType("Console", typeof(Console));
 
     engine.Execute(src);
 
-    ITypedArray<byte> result = (ITypedArray<byte>)(await engine.Evaluate("prose.foo()").ToTask());
+    dynamic foo = engine.Evaluate("prose.main");
 
-    var decoded = MessagePackSerializer.Deserialize<MyClass>(result.ToArray());
+    var result = (ITypedArray<byte>)(await foo("Hello!!"));
 
-    Console.WriteLine(decoded.Foo);
+    var decoded = MessagePackSerializer.Deserialize<dynamic>(result.ToArray());
+
+    Console.WriteLine(ObjectDumper.Dump(decoded));
+}
+
+// https://github.com/microsoft/ClearScript/issues/464#issuecomment-1353227333
+public sealed class Crypto {
+    private readonly Random _random = new Random();
+    public unsafe ITypedArray getRandomValues(ITypedArray array) {
+        var size = Convert.ToInt32(array.Size);
+        array.InvokeWithDirectAccess(pBytes => {
+            RandomNumberGenerator.Fill(new Span<byte>(pBytes.ToPointer(), size));
+        });
+        return array;
+    }
 }
 
 [MessagePackObject]
 public class MyClass
 {
-    // Key attributes take a serialization index (or string name)
-    // The values must be unique and versioning has to be considered as well.
-    // Keys are described in later sections in more detail.
     [Key("foo")]
     public string Foo { get; set; }
 }

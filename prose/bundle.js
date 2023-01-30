@@ -5382,6 +5382,34 @@
           return instance;
       }
   }
+  const keys = Object.create(null);
+  function createKey(name) {
+      if (name in keys)
+          return name + "$" + ++keys[name];
+      keys[name] = 0;
+      return name + "$";
+  }
+  /**
+  A key is used to [tag](https://prosemirror.net/docs/ref/#state.PluginSpec.key) plugins in a way
+  that makes it possible to find them, given an editor state.
+  Assigning a key does mean only one plugin of that type can be
+  active in a state.
+  */
+  class PluginKey {
+      /**
+      Create a plugin key.
+      */
+      constructor(name = "key") { this.key = createKey(name); }
+      /**
+      Get the active plugin with this key, if any, from an editor
+      state.
+      */
+      get(state) { return state.config.pluginsByKey[this.key]; }
+      /**
+      Get the plugin's state from an editor state.
+      */
+      getState(state) { return state[this.key]; }
+  }
 
   // Integer Utility
   var UINT32_MAX = 4294967295;
@@ -6157,18 +6185,141 @@
       return encoder.encodeSharedRef(value);
   }
 
+  class Commit {
+      version;
+      ref;
+      steps;
+      constructor(version, ref, steps) {
+          this.version = version;
+          this.ref = ref;
+          this.steps = steps;
+      }
+  }
+  class Rebaseable {
+      step;
+      inverted;
+      origin;
+      constructor(step, inverted, origin) {
+          this.step = step;
+          this.inverted = inverted;
+          this.origin = origin;
+      }
+  }
+  /**
+   * Maps a set of steps back through each their ancestors so
+   * they are all based off the same doc starting doc state.
+  */
+  function neutralizeSteps(steps) {
+      const map = new Mapping(steps.map(s => s.getMap()));
+      const backMapping = map.invert();
+      const neutralSteps = [];
+      for (let i = 0, mapFrom = steps.length; i < steps.length; i++) {
+          const backMap = backMapping.slice(mapFrom);
+          mapFrom--;
+          const mapped = steps[i].map(backMap);
+          if (!mapped)
+              throw new Error('Neutralizing steps failed!');
+          neutralSteps.push(mapped);
+      }
+      return neutralSteps;
+  }
+  /// Undo a given set of steps, apply a set of other steps, and then
+  /// redo them @internal
+  function rebaseSteps(steps, over, transform) {
+      for (let i = steps.length - 1; i >= 0; i--)
+          transform.step(steps[i].inverted);
+      for (let i = 0; i < over.length; i++)
+          transform.step(over[i]);
+      let result = [];
+      for (let i = 0, mapFrom = steps.length; i < steps.length; i++) {
+          let mapped = steps[i].step.map(transform.mapping.slice(mapFrom));
+          mapFrom--;
+          if (mapped && !transform.maybeStep(mapped).failed) {
+              // @ts-ignore
+              transform.mapping.setMirror(mapFrom, transform.steps.length - 1);
+              result.push(new Rebaseable(mapped, mapped.invert(transform.docs[transform.docs.length - 1]), steps[i].origin));
+          }
+      }
+      return result;
+  }
+  // This state field accumulates changes that have to be sent to the
+  // central authority in the collaborating group and makes it possible
+  // to integrate changes made by peers into our local document. It is
+  // defined by the plugin, and will be available as the `collab` field
+  // in the resulting editor state.
+  class CollabState {
+      version;
+      unconfirmed;
+      commit;
+      /** Next expected version */
+      get nextVersion() { return this.version + 1; }
+      constructor(
+      // The version number of the last commit received from the central
+      // authority. Starts at 0 or the value of the `version` property
+      // in the option object, for the editor's value when the option
+      // was enabled.
+      version, 
+      // The local steps that havent been successfully sent to the
+      // server yet.
+      unconfirmed, commit) {
+          this.version = version;
+          this.unconfirmed = unconfirmed;
+          this.commit = commit;
+      }
+      /**
+       * Create a commit from a slice of unconfirmed steps.
+       * Assign a unique ref and ensure this commit is always returned
+       * from the same document sta
+      */
+      getCommit(size = 20) {
+          if (this.commit)
+              return this.commit;
+          if (this.unconfirmed.length == 0)
+              return null;
+          return this.commit = new Commit(this.version, randomRef(), neutralizeSteps(this.unconfirmed.slice(0, size).map(r => r.step)));
+      }
+  }
+  const collabKey = new PluginKey("collab");
+  function receiveCommitTransaction(state, commit, options) {
+      let collabState = collabKey.getState(state);
+      let { nextVersion, unconfirmed = [], commit: uncommited } = collabState;
+      const nUnconfirmed = unconfirmed.length;
+      const tr = state.tr;
+      if (nextVersion != commit.version)
+          return tr;
+      if (commit.ref == uncommited?.ref) {
+          return tr.setMeta(collabKey, new CollabState(nextVersion, unconfirmed.slice(commit.steps.length)));
+      }
+      unconfirmed = rebaseSteps(unconfirmed, commit.steps, tr);
+      const newCollabState = new CollabState(nextVersion, unconfirmed, uncommited);
+      if (options?.mapSelectionBackward && state.selection instanceof TextSelection) {
+          tr.setSelection(TextSelection.between(tr.doc.resolve(tr.mapping.map(state.selection.anchor, -1)), tr.doc.resolve(tr.mapping.map(state.selection.head, -1)), -1));
+          tr.updated &= ~1;
+      }
+      return tr.setMeta("rebased", nUnconfirmed).setMeta("addToHistory", false).setMeta(collabKey, newCollabState);
+  }
+  function randomRef() {
+      let bytes = new Uint32Array(2);
+      if (typeof window !== 'undefined')
+          window.crypto.getRandomValues(bytes);
+      else
+          globalThis.crypto.getRandomValues(bytes);
+      return bytes.reduce((str, byte) => str + byte.toString(36), "");
+  }
+
   const schema = new Schema({
       nodes: {
           text: {},
           doc: { content: "text*" }
       }
   });
-  async function foo() {
-      return encode({ foo: 'bar' });
+  async function foo(str) {
+      console.log(receiveCommitTransaction);
+      return encode({ foo: str });
   }
   async function main() {
       const state = EditorState.create({ schema });
-      return state.toJSON();
+      return encode(state.toJSON());
   }
 
   exports.foo = foo;

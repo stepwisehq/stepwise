@@ -137,7 +137,7 @@ function sel(near: number) {
   return (s: EditorState) => s.tr.setSelection(Selection.near(s.doc.resolve(near)))
 }
 
-describe("collab-plus", () => {
+describe("collab-commit", () => {
   it("converges for simple changes", () => {
     let s = new DummyServer
     s.type(0, "hi")

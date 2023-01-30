@@ -3,6 +3,9 @@ import { Schema } from 'prosemirror-model'
 
 import { encode } from '@msgpack/msgpack'
 
+
+import { receiveCommitTransaction } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
+
 const schema = new Schema({
   nodes: {
     text: {},
@@ -10,12 +13,13 @@ const schema = new Schema({
   }
 })
 
-export async function foo() {
-    return encode({foo: 'bar'})
+export async function foo(str: string) {
+    console.log(receiveCommitTransaction)
+    return encode({foo: str})
 }
 
 export async function main() {
     const state = EditorState.create({schema})
-    return state.toJSON()
+    return encode(state.toJSON())
 }
 

@@ -1,5 +1,5 @@
 {
-  "name": "prose",
+  "name": "@stepwisehq/prose",
   "version": "1.0.0",
   "description": "",
   "type": "module",
@@ -13,6 +13,7 @@
   "license": "ISC",
   "devDependencies": {
     "@rollup/plugin-node-resolve": "^15.0.1",
+    "@stepwisehq/prosemirror-collab-commit": "workspace:*",
     "typescript": "^4.9.4"
   },
   "dependencies": {
