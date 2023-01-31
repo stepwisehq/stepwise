@@ -2,6 +2,7 @@
   "name": "vite-project",
   "private": true,
   "version": "0.0.0",
+  "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
@@ -15,6 +16,7 @@
     "@mantine/hooks": "5.10.1",
     "@mantine/tiptap": "^5.10.1",
     "@microsoft/signalr": "^7.0.2",
+    "@stepwisehq/prosemirror-collab-commit": "workspace:*",
     "@tabler/icons": "^1.92.0",
     "@tiptap/extension-dropcursor": "2.0.0-beta.209",
     "@tiptap/extension-highlight": "2.0.0-beta.209",

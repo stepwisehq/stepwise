@@ -1,12 +1,13 @@
 import { AppShell, Navbar, Header, Title, Aside } from '@mantine/core'
 import { useEffect } from 'react'
-import { Stepwise } from '../client'
-import Editor from '../components/Editor'
-import StepSettings from '../components/Settings'
-import DndListHandle from '../components/Steps'
-import { Runbook } from '../stores/Runbook'
+import { Stepwise } from '../client/stepwise.js'
+import Editor from '../components/Editor.js'
+import StepSettings from '../components/Settings.js'
+import DndListHandle from '../components/Steps.js'
+import { Runbook } from '../stores/Runbook.js'
 
 import * as SignalR from "@microsoft/signalr"
+import { StepWiseR } from '../SignalR.js'
 
 const runbook = new Runbook({
   steps: [
@@ -22,13 +23,10 @@ export default function Shell() {
 
       client.runbookList().then(l => console.log(l))
 
-      const signalR = new SignalR.HubConnectionBuilder()
-      .withUrl("/hub/runbook")
-      .build();
+      const signalR = new StepWiseR('/hub/runbook')
 
       signalR.start().then(() => {
-        console.log('Connected')
-        signalR.invoke('NewMessage', 'foo')
+        signalR.invoke('NewMessage', 'FooBarBaz')
       })
     }, [])
 

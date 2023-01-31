@@ -1,8 +1,8 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
 import './index.css'
-import App from './App'
-import Shell from './screens/Shell'
+import App from './App.js'
+import Shell from './screens/Shell.js'
 import { MantineProvider } from '@mantine/core'
 
 ReactDOM.render(

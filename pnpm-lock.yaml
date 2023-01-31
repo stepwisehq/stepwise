@@ -57,6 +57,7 @@ importers:
       '@mantine/hooks': 5.10.1
       '@mantine/tiptap': ^5.10.1
       '@microsoft/signalr': ^7.0.2
+      '@stepwisehq/prosemirror-collab-commit': workspace:*
       '@tabler/icons': ^1.92.0
       '@tiptap/extension-dropcursor': 2.0.0-beta.209
       '@tiptap/extension-highlight': 2.0.0-beta.209
@@ -99,6 +100,7 @@ importers:
       '@mantine/hooks': 5.10.1_react@18.2.0
       '@mantine/tiptap': 5.10.2_r7tsqi45xrasbds2iau5vedzdy
       '@microsoft/signalr': 7.0.2
+      '@stepwisehq/prosemirror-collab-commit': link:../pm-collab
       '@tabler/icons': 1.119.0_biqbaboplfbrettd7655fr4n2y
       '@tiptap/extension-dropcursor': 2.0.0-beta.209
       '@tiptap/extension-highlight': 2.0.0-beta.209
