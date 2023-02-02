@@ -14,7 +14,6 @@ const schema = new Schema({
 })
 
 export async function foo(str: string) {
-    console.log(receiveCommitTransaction)
     return encode({foo: str})
 }
 

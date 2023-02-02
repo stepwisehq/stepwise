@@ -21,5 +21,8 @@
     "watchFile": "useFsEvents",
     "watchDirectory": "useFsEvents"
   },
-  "references": [{ "path": "./tsconfig.node.json" }]
+  "references": [
+    { "path": "./tsconfig.node.json" },
+    { "path": "../pm-collab" }
+  ]
 }

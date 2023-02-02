@@ -2,7 +2,7 @@ import {schema} from 'prosemirror-schema-basic'
 import { Schema, DOMParser } from 'prosemirror-model'
 import { EditorState } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
-import { useEffect, MouseEventHandler, useCallback } from 'react'
+import { useEffect, MouseEventHandler, useCallback, useState } from 'react'
 import { addListNodes } from 'prosemirror-schema-list'
 import { exampleSetup } from 'prosemirror-example-setup'
 
@@ -12,8 +12,7 @@ import 'prosemirror-menu/style/menu.css'
 
 import './Editor.css'
 
-import { RichTextEditor, Link } from '@mantine/tiptap';
-import { useEditor } from '@tiptap/react';
+import { RichTextEditor, Link } from '@mantine/tiptap'
 import Dropcursor from '@tiptap/extension-dropcursor'
 import Highlight from '@tiptap/extension-highlight'
 import Image from '@tiptap/extension-image'
@@ -22,6 +21,7 @@ import Underline from '@tiptap/extension-underline'
 import TextAlign from '@tiptap/extension-text-align'
 import Superscript from '@tiptap/extension-superscript'
 import SubScript from '@tiptap/extension-subscript'
+import { useStepWiseEditor } from '../hooks/UseEditor.js'
 
 const mouseToDragMap = new Map([
     ['mouseover', 'dragover'],
@@ -34,7 +34,6 @@ const mouseToDragMap = new Map([
     isDragging: boolean;
     draggableId?: Id;
  }
- 
 
 export default function Editor() {
 
@@ -81,7 +80,7 @@ export default function Editor() {
     const content =
   '<h2 style="text-align: center;">Welcome to Mantine rich text editor</h2><p><code>RichTextEditor</code> component focuses on usability and is designed to be as simple as possible to bring a familiar editing experience to regular users. <code>RichTextEditor</code> is based on <a href="https://tiptap.dev/" rel="noopener noreferrer" target="_blank">Tiptap.dev</a> and supports all of its features:</p><ul><li>General text formatting: <strong>bold</strong>, <em>italic</em>, <u>underline</u>, <s>strike-through</s> </li><li>Headings (h1-h6)</li><li>Sub and super scripts (<sup>&lt;sup /&gt;</sup> and <sub>&lt;sub /&gt;</sub> tags)</li><li>Ordered and bullet lists</li><li>Text align&nbsp;</li><li>And all <a href="https://tiptap.dev/extensions" target="_blank" rel="noopener noreferrer">other extensions</a></li></ul><img src="https://source.unsplash.com/8xznAGy4HcY/800x400" />'
 
-    const editor = useEditor({
+    const editor = useStepWiseEditor({
         extensions: [
           Dropcursor,
           StarterKit,
@@ -94,7 +93,7 @@ export default function Editor() {
           TextAlign.configure({ types: ['heading', 'paragraph'] }),
         ],
         content,
-    });
+    })
 
 
     return (

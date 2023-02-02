@@ -20,13 +20,37 @@ using (var engine = new V8ScriptEngine(V8ScriptEngineFlags.EnableTaskPromiseConv
 
     engine.Execute(src);
 
-    dynamic foo = engine.Evaluate("prose.main");
+    dynamic foo = engine.Evaluate("prose.foo");
+
+    // var result = (ITypedArray<byte>)(await foo("Hello!!"));
+    
+
+    var watch = new System.Diagnostics.Stopwatch();
+    Console.WriteLine($"HighRes: {System.Diagnostics.Stopwatch.IsHighResolution}");
+
+    // var result = foo("Hello!!");
+
+    watch.Start();
 
     var result = (ITypedArray<byte>)(await foo("Hello!!"));
 
+    Console.WriteLine($"Execution Time: {watch.Elapsed} ms");
+
+    watch.Restart();
+
+    var result1 = (ITypedArray<byte>)(await foo("Hello!!"));
+
+    // result = (ITypedArray<byte>)(await foo("Hello!!"));
+
+    watch.Stop();
+
+    Console.WriteLine($"Execution Time: {watch.Elapsed} ms");
+
     var decoded = MessagePackSerializer.Deserialize<dynamic>(result.ToArray());
+    var decoded1 = MessagePackSerializer.Deserialize<dynamic>(result1.ToArray());
 
     Console.WriteLine(ObjectDumper.Dump(decoded));
+    Console.WriteLine(ObjectDumper.Dump(decoded1));
 }
 
 // https://github.com/microsoft/ClearScript/issues/464#issuecomment-1353227333

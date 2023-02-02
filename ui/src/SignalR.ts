@@ -2,7 +2,7 @@ import * as SignalR from "@microsoft/signalr"
 
 import { Commit } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
 
-export class StepWiseR {
+export class RunbookR {
     signalR: SignalR.HubConnection
 
     constructor(readonly url: string) {

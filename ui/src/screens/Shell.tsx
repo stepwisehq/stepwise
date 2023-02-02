@@ -7,7 +7,7 @@ import DndListHandle from '../components/Steps.js'
 import { Runbook } from '../stores/Runbook.js'
 
 import * as SignalR from "@microsoft/signalr"
-import { StepWiseR } from '../SignalR.js'
+import { RunbookR } from '../SignalR.js'
 
 const runbook = new Runbook({
   steps: [
@@ -23,7 +23,7 @@ export default function Shell() {
 
       client.runbookList().then(l => console.log(l))
 
-      const signalR = new StepWiseR('/hub/runbook')
+      const signalR = new RunbookR('/hub/runbook')
 
       signalR.start().then(() => {
         signalR.invoke('NewMessage', 'FooBarBaz')
