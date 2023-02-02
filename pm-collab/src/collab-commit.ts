@@ -110,7 +110,7 @@ export function unconfirmedFrom(transform: Transform) {
   return result
 }
 
-const collabKey = new PluginKey("collab")
+export const collabKey = new PluginKey<CollabState>("collab")
 
 type CollabConfig = {
   /// The starting version number of the collaborative editing.
@@ -140,7 +140,11 @@ export function collab(config: CollabConfig = {}): Plugin {
         if (newState)
           return newState
         if (tr.docChanged)
-          return new CollabState(collab.version, collab.unconfirmed.concat(unconfirmedFrom(tr)))
+          return new CollabState(
+            collab.version,
+            collab.unconfirmed.concat(unconfirmedFrom(tr)),
+            collab.commit
+          )
         return collab
       }
     },
@@ -195,8 +199,8 @@ export function sendableCommit(state: EditorState): Commit | null {
 
 /// Get the version up to which the collab plugin has synced with the
 /// central authority.
-export function getVersion(state: EditorState): number {
-  return collabKey.getState(state).version
+export function getVersion(state: EditorState) {
+  return collabKey.getState(state)?.version
 }
 
 export function randomRef() {
