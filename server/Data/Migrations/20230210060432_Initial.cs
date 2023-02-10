@@ -5,7 +5,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace stepwise.Migrations
+namespace StepWise.Data.Migrations
 {
     /// <inheritdoc />
     public partial class Initial : Migration

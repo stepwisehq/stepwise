@@ -1,0 +1,14 @@
+{
+  "name": "@stepwisehq/server",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "ef:migrations:add": "dotnet ef migrations add -o Data/Migrations -n StepWise.Data.Migrations",
+    "ef:optimize": "dotnet ef dbcontext -o Data/CompiledModels -n StepWise.Data.CompiledModles"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
