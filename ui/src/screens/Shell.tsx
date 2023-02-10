@@ -6,19 +6,22 @@ import StepSettings from '../components/Settings.js'
 import DndListHandle from '../components/Steps.js'
 import { Runbook } from '../stores/Runbook.js'
 
+import { IconBell } from '@tabler/icons'
+
 import * as SignalR from "@microsoft/signalr"
 import { RunbookR } from '../SignalR.js'
+import { RunbookList } from '../components/RunbookList.js'
 
-const runbook = new Runbook({
-  steps: [
-    {symbol: 'NU', label: 'Notify Users', description: 'Notify users', selected: true},
-    {symbol: 'PA', label: 'Pause alerts', description: 'Pause alerts', selected: false}
-  ]
-})
+// const runbook = new Runbook({
+//   steps: [
+//     {symbol: 'NU', label: 'Notify Users', description: 'Notify users', selected: true},
+//     {symbol: 'PA', label: 'Pause alerts', description: 'Pause alerts', selected: false}
+//   ]
+// })
 
 export default function Shell() {
-
     useEffect(() => {
+      console.log('Shell mount')
       const client = new Stepwise('http://localhost:5001', {allowInsecureConnection: true})
 
       client.runbookList().then(l => console.log(l))
@@ -28,23 +31,42 @@ export default function Shell() {
       signalR.start().then(() => {
         signalR.invoke('NewMessage', 'FooBarBaz')
       })
+
+      return () => {
+        console.log('Unmounted')
+      }
     }, [])
 
     return (
-        <div style={{height: '100vh', width: '100vw'}}>
-          <Header height={60}>
+        <div style={{height: '100vh', width: '100vw', display: 'flex', flexDirection: 'column', overflow: 'hidden'}}>
+          <Header height={40} style={{flexShrink: 0}}>
             <div style={{ display: 'flex', alignItems: 'center', height: '100%' }}>
             <Title className='text-3xl font-bold underline' style={{marginLeft: '30px'}}>StepWise</Title>
             </div>
           </Header>
-          <div style={{display: 'flex', flexDirection: 'row'}}>
-            <Navbar width={{sm: 300, lg: 300}} style={{padding: '10px'}}>
-              <DndListHandle runbook={runbook} />
-            </Navbar>
-            <Editor/>
-            <Aside width={{sm: 400, lg: 400}} style={{padding: '20px'}}><StepSettings/></Aside>
+          <div style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
+            <div style={{width: '200px', padding: '20px', flexShrink: 0}}>
+              <RunbookList/>
+            </div>
+            <div style={{display: 'flex', flexDirection: 'column', minHeight: 0}}>
+              <div style={{height: '50px', flexGrow: 0, display: 'flex', justifyContent: 'space-around', alignItems: 'center'}}>
+                  <ul style={{listStyle: 'none', display: 'flex'}}>
+                    <li className='underline' style={{display: 'inline-block', margin: '0 5px'}}>Edit</li>
+                    <li style={{display: 'inline-block', margin: '0 5px'}}>Workflow</li>
+                    <li style={{display: 'inline-block', margin: '0 5px'}}>Settings</li>
+                  </ul>
+              </div>
+              <div style={{flexGrow: 1, minHeight: 0, overflow: 'hidden'}}>
+                <Editor/>
+              </div>
+            </div>
+            <div style={{width: '300px', padding: '20px', flexGrow: 0}}>
+              <StepSettings/>
+            </div>
           </div>
-          
+          <div className='bg-gray-100 border-gray-400' style={{borderTopWidth: '0.1em', flexBasis: '24px', flexGrow: 0, display: 'flex', alignItems: 'center'}}>
+            <IconBell size='16px' style={{marginLeft: 'auto'}} className='stroke-gray-500' strokeWidth='0.1em'/>
+          </div>
         </div>
       )
 }

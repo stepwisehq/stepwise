@@ -1,5 +1,8 @@
 import { OperationParameter, OperationURLParameter } from "@azure/core-client";
-import { Runbook as RunbookMapper } from "../models/mappers";
+import {
+  RunbookCreateDto as RunbookCreateDtoMapper,
+  RunbookDto as RunbookDtoMapper
+} from "../models/mappers";
 
 export const accept: OperationParameter = {
   parameterPath: "accept",
@@ -39,7 +42,7 @@ export const contentType: OperationParameter = {
 
 export const body: OperationParameter = {
   parameterPath: ["options", "body"],
-  mapper: RunbookMapper
+  mapper: RunbookCreateDtoMapper
 };
 
 export const id: OperationURLParameter = {
@@ -51,4 +54,9 @@ export const id: OperationURLParameter = {
       name: "Number"
     }
   }
+};
+
+export const body1: OperationParameter = {
+  parameterPath: ["options", "body"],
+  mapper: RunbookDtoMapper
 };

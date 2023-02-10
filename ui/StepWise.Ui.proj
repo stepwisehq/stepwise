@@ -1,0 +1,14 @@
+<Project>
+
+<Target Name="Build" Outputs="@(DistFiles->'%(FullPath)')">
+    <Exec Command="pnpm install" />
+    <Exec Command="pnpm build" />
+
+    <ItemGroup>
+        <DistFiles Include="dist">
+            <!-- <RelPath>%(RecursiveDir)%(FileName)%(Extension)</RelPath> -->
+        </DistFiles>
+    </ItemGroup>
+</Target>
+
+</Project>

@@ -10,7 +10,7 @@ export interface IStateProvider {
 }
 
 interface RunbookCommit extends Commit {
-    readonly runbookId: number
+    readonly docId: number
 }
 
 export class HubClient {
@@ -31,6 +31,10 @@ export class HubClient {
         this.hub.start().then(() => this.sync())
     }
 
+    async close() {
+        return this.hub.stop()
+    }
+
     update() {
         const collabState = collabKey.getState(this.editor)
 
@@ -49,7 +53,7 @@ export class HubClient {
     async sendCommit(commit: Commit) {
 
         const runbookCommit: RunbookCommit = {
-            runbookId: 1,
+            docId: 1,
             ...commit
         }
 
@@ -60,38 +64,30 @@ export class HubClient {
         console.log('Sync')
         const collabState = collabKey.getState(this.editor)
         const commits = await this.hub.invoke<RunbookCommit[]>('Sync', collabState?.nextVersion)
-        console.log(commits)
 
-        const preparedCommits = this.prepareCommits(commits)
-
-        preparedCommits.forEach(c => {
-            console.log(c)
-            const tr = receiveCommitTransaction(this.editor, c, {mapSelectionBackward: true})
-            console.log(tr)
-            this.stateProvider.dispatch(tr)
-        })
+        this.doCommit(commits)
     }
 
     handleCommit = (commit: RunbookCommit) => {
         console.timeEnd(commit.ref)
-        console.log(`Received commit:`, commit)
 
         const collabState = collabKey.getState(this.editor)
-        console.log(commit.version, collabState?.nextVersion)
         if (commit.version != collabState?.nextVersion) return
-
-        const preparedCommits = this.prepareCommits([commit])
 
         console.log('Applying commit')
         try {
-            preparedCommits.forEach(c => {
-                console.log(c)
-                const tr = receiveCommitTransaction(this.editor, c, {mapSelectionBackward: true})
-                console.log(tr)
-                this.stateProvider.dispatch(tr)
-            })
+            this.doCommit([commit])
         } catch(e) {console.error(e)}
 
+    }
+
+    private doCommit(commits: RunbookCommit[]) {
+        const preparedCommits = this.prepareCommits(commits)
+
+        preparedCommits.forEach(c => {
+            const tr = receiveCommitTransaction(this.editor, c, {mapSelectionBackward: true})
+            this.stateProvider.dispatch(tr)
+        })
     }
 
     private prepareCommits(commits: RunbookCommit[]): Commit[] {

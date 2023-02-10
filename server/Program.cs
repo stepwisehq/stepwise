@@ -1,9 +1,11 @@
+using System.CommandLine;
 using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using StepWise.Data;
 using Microsoft.Extensions.DependencyInjection;
 
+using StepWise.Data;
+using StepWise.Data.CompiledModles;
 using StepWise.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,7 +16,10 @@ builder.Services.AddControllers();
 builder.Services.AddSignalR();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<StepWiseDbContext>(options =>
-    options.UseNpgsql(connectionString));
+    options
+    .UseNpgsql(connectionString)
+    .UseModel(StepWiseDbContextModel.Instance)
+    .UseSnakeCaseNamingConvention());
 // builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 // builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
@@ -22,7 +27,19 @@ builder.Services.AddDbContext<StepWiseDbContext>(options =>
 
 builder.Services.AddSwaggerGen();
 
+// builder.Services.AddScoped<StepWiseDbContext>();
+
 var app = builder.Build();
+
+
+#if(DEBUG)
+  app.UseDeveloperExceptionPage();
+    // app.UseMigrationsEndPoint();
+    app.UseHttpLogging();
+
+    app.UseSwagger();
+    app.UseSwaggerUI();
+#endif
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment()) {
@@ -34,18 +51,29 @@ if (app.Environment.IsDevelopment()) {
     app.UseSwaggerUI();
 }
 else {
+    Console.WriteLine("Warming DB");
+    using (var serviceScope = app.Services.CreateScope()) {
+        var services = serviceScope.ServiceProvider;
+
+        var dbContext = services.GetRequiredService<StepWiseDbContext>();
+
+        dbContext.Database.OpenConnection();
+        dbContext.Database.CloseConnection();
+    }
     // app.UseExceptionHandler("/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     // app.UseHsts();
 }
 
 // app.UseHttpsRedirection();
-// app.UseStaticFiles();
 
 // app.UseAuthentication();
 // app.UseAuthorization();
 
 app.MapControllers();
 app.MapHub<RunbookHub>("/hub/runbook");
+
+app.UseStaticFiles();
+app.MapFallbackToFile("index.html");
 
 app.Run();

@@ -32,7 +32,7 @@ using (var engine = new V8ScriptEngine(V8ScriptEngineFlags.EnableTaskPromiseConv
 
     watch.Start();
 
-    var result = (ITypedArray<byte>)(await foo("Hello!!"));
+    var result = (ITypedArray<byte>)(await foo("Hello World!!"));
 
     Console.WriteLine($"Execution Time: {watch.Elapsed} ms");
 

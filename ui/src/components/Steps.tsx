@@ -3,7 +3,7 @@ import { useListState } from '@mantine/hooks';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 import { IconGripVertical } from '@tabler/icons';
 import { observer } from 'mobx-react-lite';
-import { Runbook } from '../stores/Runbook';
+import { Runbook } from '../stores/Runbook.js';
 
 const useStyles = createStyles((theme) => ({
   item: {
@@ -65,32 +65,32 @@ const DndListHandle = observer(({runbook}: {runbook: Runbook}) => {
 
   console.log(runbook)
 
-  const items = runbook.steps.map((item, index) => (
-    <Draggable key={item.symbol} index={index} draggableId={item.symbol}>
-      {(provided, snapshot) => (
-        <div
-          onClick={() => item.selected = !item.selected}
-          className={cx(classes.item, {
-            [classes.itemDragging]: snapshot.isDragging,
-            [classes.itemSelected]: item.selected
-          })}
-          ref={provided.innerRef}
-          {...provided.draggableProps}
-        >
-          <div {...provided.dragHandleProps} className={classes.dragHandle}>
-            <IconGripVertical size={18} stroke={1.5} />
-          </div>
-          <Text className={classes.symbol}>{item.symbol}</Text>
-          <div>
-            <Text>{item.label}</Text>
-            <Text color="dimmed" size="sm">
-              Inputs: 5 • Outputs: 2
-            </Text>
-          </div>
-        </div>
-      )}
-    </Draggable>
-  ));
+  // const items = runbook.steps.map((item, index) => (
+  //   <Draggable key={item.symbol} index={index} draggableId={item.symbol}>
+  //     {(provided, snapshot) => (
+  //       <div
+  //         onClick={() => item.selected = !item.selected}
+  //         className={cx(classes.item, {
+  //           [classes.itemDragging]: snapshot.isDragging,
+  //           [classes.itemSelected]: item.selected
+  //         })}
+  //         ref={provided.innerRef}
+  //         {...provided.draggableProps}
+  //       >
+  //         <div {...provided.dragHandleProps} className={classes.dragHandle}>
+  //           <IconGripVertical size={18} stroke={1.5} />
+  //         </div>
+  //         <Text className={classes.symbol}>{item.symbol}</Text>
+  //         <div>
+  //           <Text>{item.label}</Text>
+  //           <Text color="dimmed" size="sm">
+  //             Inputs: 5 • Outputs: 2
+  //           </Text>
+  //         </div>
+  //       </div>
+  //     )}
+  //   </Draggable>
+  // ));
 
   return (
     <DragDropContext
@@ -102,7 +102,7 @@ const DndListHandle = observer(({runbook}: {runbook: Runbook}) => {
       <Droppable droppableId="dnd-list" direction="vertical">
         {(provided) => (
           <div {...provided.droppableProps} ref={provided.innerRef}>
-            {items}
+            {/* {items} */}
             {provided.placeholder}
           </div>
         )}

@@ -1,15 +1,39 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
+import { createRoot } from 'react-dom/client';
 import './index.css'
-import App from './App.js'
 import Shell from './screens/Shell.js'
 import { MantineProvider } from '@mantine/core'
 
-ReactDOM.render(
+import { Stepwise } from './client/index.js'
+import { RootStore } from './stores/Root.js'
+import { createContext } from 'react'
+import { RootContext } from './contexts.js'
+
+const client = new Stepwise('http://localhost:5001', {allowInsecureConnection: true})
+const rootStore = new RootStore(client)
+
+const container = document.getElementById('root')
+const root = createRoot(container!)
+
+root.render(
   <React.StrictMode>
     <MantineProvider withGlobalStyles withNormalizeCSS>
+    <RootContext.Provider value={rootStore}>
       <Shell />
+    </RootContext.Provider>
     </MantineProvider>
-  </React.StrictMode>,
-  document.getElementById('root')
+  </React.StrictMode>
 )
+
+
+// ReactDOM.render(
+//   <React.StrictMode>
+//     <MantineProvider withGlobalStyles withNormalizeCSS>
+//     <RootContext.Provider value={root}>
+//       <Shell />
+//     </RootContext.Provider>
+//     </MantineProvider>
+//   </React.StrictMode>,
+//   document.getElementById('root')
+// )

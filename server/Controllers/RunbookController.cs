@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StepWise.Data;
+using StepWise.Dto;
 
-namespace stepwise.Controllers;
+namespace StepWise.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -14,22 +15,37 @@ public class RunbookController : ControllerBase {
     }
 
     [HttpGet(Name = "RunbookList")]
-    public async Task<ActionResult<IEnumerable<Runbook>>> GetRunbook() =>
-        await _context.Runbooks.ToListAsync();
+    public async Task<ActionResult<IEnumerable<RunbookDto>>> GetRunbook() =>
+        (await _context.Runbooks.ToListAsync()).Select(r => new RunbookDto {
+            Id = r.Id,
+            Name = r.Name,
+            DocId = r.DocId
+        }).ToList();
 
     [HttpGet("{id}", Name = "RunbookGet")]
-    public async Task<ActionResult<Runbook>> GetRunbook(int id) {
+    public async Task<ActionResult<RunbookDto>> GetRunbook(int id) {
         var runbook = await _context.Runbooks.FindAsync(id);
 
         if (runbook == null)
             return NotFound();
 
-        return runbook;
+        var dto = new RunbookDto {
+            Id = runbook.Id,
+            Name = runbook.Name,
+            DocId = runbook.DocId
+        };
+
+        return dto;
     }
 
     [HttpPut("{id}", Name = "RunbookUpdate")]
-    public async Task<IActionResult> PutRunbook(int id, Runbook runbook) {
-        if (id != runbook.RunbookId) {
+    public async Task<IActionResult> PutRunbook(int id, RunbookDto dto) {
+        var runbook = new Runbook {
+            Id = dto.Id,
+            Name = dto.Name
+        };
+
+        if (id != runbook.Id) {
             return BadRequest();
         }
 
@@ -49,11 +65,17 @@ public class RunbookController : ControllerBase {
     }
 
     [HttpPost(Name = "RunbookCreate")]
-    public async Task<ActionResult<Runbook>> PostRunbook(Runbook runbook) {
+    public async Task<ActionResult<RunbookDto>> PostRunbook(RunbookCreateDto dto) {
+
+        var runbook = new Runbook {
+            Id = 0,
+            Name = dto.Name
+        };
+
         _context.Runbooks.Add(runbook);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction("GetRunbook", new { id = runbook.RunbookId }, runbook);
+        return CreatedAtAction("GetRunbook", new { id = runbook.Id}, runbook);
     }
 
     [HttpDelete("{id}", Name = "RunbookDelete")]
@@ -69,7 +91,7 @@ public class RunbookController : ControllerBase {
     }
 
     private bool RunbookExists(int id) {
-        return _context.Runbooks.Any(e => e.RunbookId == id);
+        return _context.Runbooks.Any(e => e.Id == id);
     }
 }
 

@@ -117,7 +117,7 @@ const runbookListOperationSpec: coreClient.OperationSpec = {
       bodyMapper: {
         type: {
           name: "Sequence",
-          element: { type: { name: "Composite", className: "Runbook" } }
+          element: { type: { name: "Composite", className: "RunbookDto" } }
         }
       }
     }
@@ -131,7 +131,7 @@ const runbookCreateOperationSpec: coreClient.OperationSpec = {
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: Mappers.Runbook
+      bodyMapper: Mappers.RunbookDto
     }
   },
   requestBody: Parameters.body,
@@ -145,7 +145,7 @@ const runbookGetOperationSpec: coreClient.OperationSpec = {
   httpMethod: "GET",
   responses: {
     200: {
-      bodyMapper: Mappers.Runbook
+      bodyMapper: Mappers.RunbookDto
     }
   },
   urlParameters: [Parameters.$host, Parameters.id],
@@ -156,7 +156,7 @@ const runbookUpdateOperationSpec: coreClient.OperationSpec = {
   path: "/api/runbook/{id}",
   httpMethod: "PUT",
   responses: { 200: {} },
-  requestBody: Parameters.body,
+  requestBody: Parameters.body1,
   urlParameters: [Parameters.$host, Parameters.id],
   headerParameters: [Parameters.contentType],
   mediaType: "json",

@@ -1,8 +1,13 @@
 import * as coreClient from "@azure/core-client";
 
-export interface Runbook {
-  runbookId?: number;
-  name?: string;
+export interface RunbookDto {
+  id: number;
+  name: string;
+  docId: number;
+}
+
+export interface RunbookCreateDto {
+  name: string;
 }
 
 /** Optional parameters. */
@@ -10,27 +15,27 @@ export interface RunbookListOptionalParams
   extends coreClient.OperationOptions {}
 
 /** Contains response data for the runbookList operation. */
-export type RunbookListResponse = Runbook[];
+export type RunbookListResponse = RunbookDto[];
 
 /** Optional parameters. */
 export interface RunbookCreateOptionalParams
   extends coreClient.OperationOptions {
-  body?: Runbook;
+  body?: RunbookCreateDto;
 }
 
 /** Contains response data for the runbookCreate operation. */
-export type RunbookCreateResponse = Runbook;
+export type RunbookCreateResponse = RunbookDto;
 
 /** Optional parameters. */
 export interface RunbookGetOptionalParams extends coreClient.OperationOptions {}
 
 /** Contains response data for the runbookGet operation. */
-export type RunbookGetResponse = Runbook;
+export type RunbookGetResponse = RunbookDto;
 
 /** Optional parameters. */
 export interface RunbookUpdateOptionalParams
   extends coreClient.OperationOptions {
-  body?: Runbook;
+  body?: RunbookDto;
 }
 
 /** Optional parameters. */

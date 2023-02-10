@@ -45,6 +45,7 @@ export const useStepWiseEditor = (options: Partial<any> = {}, deps: DependencyLi
     return () => {
       // @ts-ignore
       instance.destroy()
+      hubclient.close()
       isMounted = false
     }
   }, deps)

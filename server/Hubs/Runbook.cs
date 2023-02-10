@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Dynamic;
+using System.Diagnostics;
 
 using StepWise.Data;
 
@@ -17,10 +18,10 @@ public class Commit {
     public int Version { get; set; }
 
     [JsonPropertyName("ref")]
-    public string Reference { get; set; }
+    public required string Reference { get; set; }
 
     [JsonPropertyName("steps")]
-    public List<ExpandoObject> Steps { get; set; }
+    public required List<ExpandoObject> Steps { get; set; }
 }
 
 public class RunbookHub : Hub<IRunbookClient>
@@ -35,11 +36,8 @@ public class RunbookHub : Hub<IRunbookClient>
         _logger = logger;
         _dbContext = context;
     }
-    public async Task NewMessage(string message) {
-        _logger.LogInformation(message);
-    }
 
-    public async Task Commit(RunbookCommit commit) {
+    public async Task Commit(DocCommit commit) {
         _logger.LogInformation(ObjectDumper.Dump(commit));
         commit.Version++;
         _dbContext.Add(commit);
@@ -47,7 +45,9 @@ public class RunbookHub : Hub<IRunbookClient>
         await Clients.All.Commit(commit);
     }
 
-    public async Task<List<RunbookCommit>> Sync(int version) {
+    public async Task<List<DocCommit>> Sync(int version) {
+
+        var watch = Stopwatch.StartNew();
 
         var commits = await (
             from c in _dbContext.RunbookCommits
@@ -55,6 +55,8 @@ public class RunbookHub : Hub<IRunbookClient>
             orderby c.Version ascending
             select c
         ).ToListAsync();
+
+        Console.WriteLine($"Elapsed timex {watch.ElapsedMilliseconds}ms");
 
         return commits.ToList();
     }
