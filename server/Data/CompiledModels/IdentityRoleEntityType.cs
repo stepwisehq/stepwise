@@ -61,7 +61,7 @@ namespace StepWise.Data.CompiledModles
             var index = runtimeEntityType.AddIndex(
                 new[] { normalizedName },
                 unique: true);
-            index.AddAnnotation("Relational:Name", "RoleNameIndex");
+            index.AddAnnotation("Relational:Name", "role_name_index");
 
             return runtimeEntityType;
         }
@@ -71,7 +71,7 @@ namespace StepWise.Data.CompiledModles
             runtimeEntityType.AddAnnotation("Relational:FunctionName", null);
             runtimeEntityType.AddAnnotation("Relational:Schema", null);
             runtimeEntityType.AddAnnotation("Relational:SqlQuery", null);
-            runtimeEntityType.AddAnnotation("Relational:TableName", "AspNetRoles");
+            runtimeEntityType.AddAnnotation("Relational:TableName", "asp_net_roles");
             runtimeEntityType.AddAnnotation("Relational:ViewName", null);
             runtimeEntityType.AddAnnotation("Relational:ViewSchema", null);
 

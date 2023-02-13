@@ -1,9 +1,13 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+
+using EFCore.NamingConventions.Internal;
 
 namespace StepWise.Data;
 
@@ -21,6 +25,44 @@ public class StepWiseDbContext : IdentityDbContext
 
     public StepWiseDbContext(DbContextOptions<StepWiseDbContext> options)
         : base(options) {}
+
+    protected override void OnModelCreating(ModelBuilder builder) {
+        base.OnModelCreating(builder);
+        MigrateTablenamesToPostgres(builder);
+    }
+
+    private void MigrateTablenamesToPostgres(ModelBuilder builder)
+        {
+
+            var rewriter = new SnakeCaseNameRewriter(CultureInfo.InvariantCulture);
+
+            foreach (var entity in builder.Model.GetEntityTypes()) {
+                // Replace table names
+                entity.SetTableName(rewriter.RewriteName(entity.GetTableName()));
+
+                // Replace column names
+                foreach (var property in entity.GetProperties())
+                {
+                    var columnName = property.GetColumnName(StoreObjectIdentifier.Table(property.DeclaringEntityType.GetTableName(), null));
+                    property.SetColumnName(rewriter.RewriteName(columnName));
+                }
+
+                foreach (var key in entity.GetKeys())
+                {
+                    key.SetName(rewriter.RewriteName(key.GetName()));
+                }
+
+                foreach (var key in entity.GetForeignKeys())
+                {
+                    key.SetConstraintName(rewriter.RewriteName(key.GetConstraintName()));
+                }
+
+                foreach (var index in entity.GetIndexes())
+                {
+                    index.SetDatabaseName(rewriter.RewriteName(index.GetDatabaseName()));
+                }
+            }
+        }
 }
 
 public class Runbook {

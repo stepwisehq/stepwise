@@ -17,9 +17,10 @@ builder.Services.AddSignalR();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<StepWiseDbContext>(options =>
     options
-    .UseNpgsql(connectionString)
+    .UseNpgsql(connectionString, options => options.MigrationsHistoryTable("__ef_migrations_history"))
     .UseModel(StepWiseDbContextModel.Instance)
     .UseSnakeCaseNamingConvention());
+
 // builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 // builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
@@ -31,10 +32,9 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-
 #if(DEBUG)
   app.UseDeveloperExceptionPage();
-    // app.UseMigrationsEndPoint();
+    app.UseMigrationsEndPoint();
     app.UseHttpLogging();
 
     app.UseSwagger();
@@ -44,7 +44,7 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment()) {
     app.UseDeveloperExceptionPage();
-    // app.UseMigrationsEndPoint();
+    app.UseMigrationsEndPoint();
     app.UseHttpLogging();
 
     app.UseSwagger();
