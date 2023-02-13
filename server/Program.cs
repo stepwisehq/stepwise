@@ -8,6 +8,12 @@ using StepWise.Data;
 using StepWise.Data.CompiledModles;
 using StepWise.Hubs;
 
+#if(DEBUG)
+    var IsDebugBuild = true;
+#else
+    var IsDebugBuild = false;
+#endif
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -32,17 +38,9 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-#if(DEBUG)
-  app.UseDeveloperExceptionPage();
-    app.UseMigrationsEndPoint();
-    app.UseHttpLogging();
-
-    app.UseSwagger();
-    app.UseSwaggerUI();
-#endif
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment()) {
+if (app.Environment.IsDevelopment() || IsDebugBuild) {
     app.UseDeveloperExceptionPage();
     app.UseMigrationsEndPoint();
     app.UseHttpLogging();

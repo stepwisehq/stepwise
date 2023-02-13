@@ -33,33 +33,40 @@ public class StepWiseDbContext : IdentityDbContext
 
     private void MigrateTablenamesToPostgres(ModelBuilder builder)
         {
-
             var rewriter = new SnakeCaseNameRewriter(CultureInfo.InvariantCulture);
 
+            var rewriteName = (string? name) => {
+                return name == null ? name : rewriter.RewriteName(name);
+            };
+
             foreach (var entity in builder.Model.GetEntityTypes()) {
+                if (!entity.Name.StartsWith("Microsoft.AspNetCore")) continue;
+
                 // Replace table names
-                entity.SetTableName(rewriter.RewriteName(entity.GetTableName()));
+                entity.SetTableName(rewriteName(entity.GetTableName()));
 
                 // Replace column names
                 foreach (var property in entity.GetProperties())
                 {
-                    var columnName = property.GetColumnName(StoreObjectIdentifier.Table(property.DeclaringEntityType.GetTableName(), null));
-                    property.SetColumnName(rewriter.RewriteName(columnName));
+                    var tableName = property.DeclaringEntityType.GetTableName();
+                    if (tableName == null) continue;
+                    var columnName = property.GetColumnName(StoreObjectIdentifier.Table(tableName, null));
+                    property.SetColumnName(rewriteName(columnName));
                 }
 
                 foreach (var key in entity.GetKeys())
                 {
-                    key.SetName(rewriter.RewriteName(key.GetName()));
+                    key.SetName(rewriteName(key.GetName()));
                 }
 
                 foreach (var key in entity.GetForeignKeys())
                 {
-                    key.SetConstraintName(rewriter.RewriteName(key.GetConstraintName()));
+                    key.SetConstraintName(rewriteName(key.GetConstraintName()));
                 }
 
                 foreach (var index in entity.GetIndexes())
                 {
-                    index.SetDatabaseName(rewriter.RewriteName(index.GetDatabaseName()));
+                    index.SetDatabaseName(rewriteName(index.GetDatabaseName()));
                 }
             }
         }
