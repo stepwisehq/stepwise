@@ -16,6 +16,7 @@ namespace StepWise.Data.CompiledModles
             var identityRole = IdentityRoleEntityType.Create(this);
             var identityRoleClaim = IdentityRoleClaimEntityType.Create(this);
             var identityUser = IdentityUserEntityType.Create(this);
+            var identityUser0 = IdentityUser0EntityType.Create(this);
             var identityUserClaim = IdentityUserClaimEntityType.Create(this);
             var identityUserLogin = IdentityUserLoginEntityType.Create(this);
             var identityUserRole = IdentityUserRoleEntityType.Create(this);
@@ -26,17 +27,18 @@ namespace StepWise.Data.CompiledModles
             var runbook = RunbookEntityType.Create(this);
 
             IdentityRoleClaimEntityType.CreateForeignKey1(identityRoleClaim, identityRole);
-            IdentityUserClaimEntityType.CreateForeignKey1(identityUserClaim, identityUser);
-            IdentityUserLoginEntityType.CreateForeignKey1(identityUserLogin, identityUser);
+            IdentityUserClaimEntityType.CreateForeignKey1(identityUserClaim, identityUser0);
+            IdentityUserLoginEntityType.CreateForeignKey1(identityUserLogin, identityUser0);
             IdentityUserRoleEntityType.CreateForeignKey1(identityUserRole, identityRole);
-            IdentityUserRoleEntityType.CreateForeignKey2(identityUserRole, identityUser);
-            IdentityUserTokenEntityType.CreateForeignKey1(identityUserToken, identityUser);
+            IdentityUserRoleEntityType.CreateForeignKey2(identityUserRole, identityUser0);
+            IdentityUserTokenEntityType.CreateForeignKey1(identityUserToken, identityUser0);
             DocCommitEntityType.CreateForeignKey1(docCommit, doc);
             RunbookEntityType.CreateForeignKey1(runbook, doc);
 
             IdentityRoleEntityType.CreateAnnotations(identityRole);
             IdentityRoleClaimEntityType.CreateAnnotations(identityRoleClaim);
             IdentityUserEntityType.CreateAnnotations(identityUser);
+            IdentityUser0EntityType.CreateAnnotations(identityUser0);
             IdentityUserClaimEntityType.CreateAnnotations(identityUserClaim);
             IdentityUserLoginEntityType.CreateAnnotations(identityUserLogin);
             IdentityUserRoleEntityType.CreateAnnotations(identityUserRole);

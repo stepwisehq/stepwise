@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 
 using StepWise.Data;
+using StepWise.Data.Models;
 using StepWise.Data.CompiledModles;
 using StepWise.Hubs;
 
@@ -38,7 +39,7 @@ builder.Services.AddDbContext<StepWiseDbContext>(options =>
 
 // builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
+builder.Services.AddDefaultIdentity<IdentityUser<Guid>>(options => options.SignIn.RequireConfirmedAccount = true)
     .AddEntityFrameworkStores<StepWiseDbContext>();
 
 builder.Services.AddSwaggerGen(o => o.SwaggerDoc("v1", new OpenApiInfo { Title = "StepWise API", Version = "v1"}));

@@ -10,11 +10,12 @@ using System.Text.Json.Serialization;
 
 using EFCore.NamingConventions.Internal;
 
+using StepWise.Data.Models;
+
 namespace StepWise.Data;
 
-public class StepWiseDbContext : IdentityDbContext
+public class StepWiseDbContext : IdentityDbContext<IdentityUser<Guid>, IdentityRole<Guid>, Guid>
 {
-
     public DbSet<Runbook>
     Runbooks { get; set; } = null!;
 

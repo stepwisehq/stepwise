@@ -38,8 +38,7 @@ namespace StepWise.Data.CompiledModles
                 typeof(string),
                 propertyInfo: typeof(IdentityUser<string>).GetProperty("ConcurrencyStamp", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 fieldInfo: typeof(IdentityUser<string>).GetField("<ConcurrencyStamp>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-                nullable: true,
-                concurrencyToken: true);
+                nullable: true);
             concurrencyStamp.AddAnnotation("Relational:ColumnName", "concurrency_stamp");
 
             var email = runtimeEntityType.AddProperty(
@@ -47,8 +46,7 @@ namespace StepWise.Data.CompiledModles
                 typeof(string),
                 propertyInfo: typeof(IdentityUser<string>).GetProperty("Email", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 fieldInfo: typeof(IdentityUser<string>).GetField("<Email>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-                nullable: true,
-                maxLength: 256);
+                nullable: true);
             email.AddAnnotation("Relational:ColumnName", "email");
 
             var emailConfirmed = runtimeEntityType.AddProperty(
@@ -78,8 +76,7 @@ namespace StepWise.Data.CompiledModles
                 typeof(string),
                 propertyInfo: typeof(IdentityUser<string>).GetProperty("NormalizedEmail", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 fieldInfo: typeof(IdentityUser<string>).GetField("<NormalizedEmail>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-                nullable: true,
-                maxLength: 256);
+                nullable: true);
             normalizedEmail.AddAnnotation("Relational:ColumnName", "normalized_email");
 
             var normalizedUserName = runtimeEntityType.AddProperty(
@@ -87,8 +84,7 @@ namespace StepWise.Data.CompiledModles
                 typeof(string),
                 propertyInfo: typeof(IdentityUser<string>).GetProperty("NormalizedUserName", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 fieldInfo: typeof(IdentityUser<string>).GetField("<NormalizedUserName>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-                nullable: true,
-                maxLength: 256);
+                nullable: true);
             normalizedUserName.AddAnnotation("Relational:ColumnName", "normalized_user_name");
 
             var passwordHash = runtimeEntityType.AddProperty(
@@ -134,23 +130,13 @@ namespace StepWise.Data.CompiledModles
                 typeof(string),
                 propertyInfo: typeof(IdentityUser<string>).GetProperty("UserName", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 fieldInfo: typeof(IdentityUser<string>).GetField("<UserName>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-                nullable: true,
-                maxLength: 256);
+                nullable: true);
             userName.AddAnnotation("Relational:ColumnName", "user_name");
 
             var key = runtimeEntityType.AddKey(
                 new[] { id });
             runtimeEntityType.SetPrimaryKey(key);
-            key.AddAnnotation("Relational:Name", "pk_asp_net_users");
-
-            var index = runtimeEntityType.AddIndex(
-                new[] { normalizedEmail });
-            index.AddAnnotation("Relational:Name", "email_index");
-
-            var index0 = runtimeEntityType.AddIndex(
-                new[] { normalizedUserName },
-                unique: true);
-            index0.AddAnnotation("Relational:Name", "user_name_index");
+            key.AddAnnotation("Relational:Name", "pk_identity_user");
 
             return runtimeEntityType;
         }
@@ -160,7 +146,7 @@ namespace StepWise.Data.CompiledModles
             runtimeEntityType.AddAnnotation("Relational:FunctionName", null);
             runtimeEntityType.AddAnnotation("Relational:Schema", null);
             runtimeEntityType.AddAnnotation("Relational:SqlQuery", null);
-            runtimeEntityType.AddAnnotation("Relational:TableName", "asp_net_users");
+            runtimeEntityType.AddAnnotation("Relational:TableName", "identity_user");
             runtimeEntityType.AddAnnotation("Relational:ViewName", null);
             runtimeEntityType.AddAnnotation("Relational:ViewSchema", null);
 

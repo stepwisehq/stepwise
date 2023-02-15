@@ -17,7 +17,7 @@ namespace StepWise.Data.Migrations
                 name: "asp_net_roles",
                 columns: table => new
                 {
-                    id = table.Column<string>(type: "text", nullable: false),
+                    id = table.Column<Guid>(type: "uuid", nullable: false),
                     name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
                     normalizedname = table.Column<string>(name: "normalized_name", type: "character varying(256)", maxLength: 256, nullable: true),
                     concurrencystamp = table.Column<string>(name: "concurrency_stamp", type: "text", nullable: true)
@@ -31,7 +31,7 @@ namespace StepWise.Data.Migrations
                 name: "asp_net_users",
                 columns: table => new
                 {
-                    id = table.Column<string>(type: "text", nullable: false),
+                    id = table.Column<Guid>(type: "uuid", nullable: false),
                     username = table.Column<string>(name: "user_name", type: "character varying(256)", maxLength: 256, nullable: true),
                     normalizedusername = table.Column<string>(name: "normalized_user_name", type: "character varying(256)", maxLength: 256, nullable: true),
                     email = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
@@ -78,12 +78,37 @@ namespace StepWise.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "identity_user",
+                columns: table => new
+                {
+                    id = table.Column<string>(type: "text", nullable: false),
+                    username = table.Column<string>(name: "user_name", type: "text", nullable: true),
+                    normalizedusername = table.Column<string>(name: "normalized_user_name", type: "text", nullable: true),
+                    email = table.Column<string>(type: "text", nullable: true),
+                    normalizedemail = table.Column<string>(name: "normalized_email", type: "text", nullable: true),
+                    emailconfirmed = table.Column<bool>(name: "email_confirmed", type: "boolean", nullable: false),
+                    passwordhash = table.Column<string>(name: "password_hash", type: "text", nullable: true),
+                    securitystamp = table.Column<string>(name: "security_stamp", type: "text", nullable: true),
+                    concurrencystamp = table.Column<string>(name: "concurrency_stamp", type: "text", nullable: true),
+                    phonenumber = table.Column<string>(name: "phone_number", type: "text", nullable: true),
+                    phonenumberconfirmed = table.Column<bool>(name: "phone_number_confirmed", type: "boolean", nullable: false),
+                    twofactorenabled = table.Column<bool>(name: "two_factor_enabled", type: "boolean", nullable: false),
+                    lockoutend = table.Column<DateTimeOffset>(name: "lockout_end", type: "timestamp with time zone", nullable: true),
+                    lockoutenabled = table.Column<bool>(name: "lockout_enabled", type: "boolean", nullable: false),
+                    accessfailedcount = table.Column<int>(name: "access_failed_count", type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_identity_user", x => x.id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "asp_net_role_claims",
                 columns: table => new
                 {
                     id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    roleid = table.Column<string>(name: "role_id", type: "text", nullable: false),
+                    roleid = table.Column<Guid>(name: "role_id", type: "uuid", nullable: false),
                     claimtype = table.Column<string>(name: "claim_type", type: "text", nullable: true),
                     claimvalue = table.Column<string>(name: "claim_value", type: "text", nullable: true)
                 },
@@ -104,7 +129,7 @@ namespace StepWise.Data.Migrations
                 {
                     id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    userid = table.Column<string>(name: "user_id", type: "text", nullable: false),
+                    userid = table.Column<Guid>(name: "user_id", type: "uuid", nullable: false),
                     claimtype = table.Column<string>(name: "claim_type", type: "text", nullable: true),
                     claimvalue = table.Column<string>(name: "claim_value", type: "text", nullable: true)
                 },
@@ -123,10 +148,10 @@ namespace StepWise.Data.Migrations
                 name: "asp_net_user_logins",
                 columns: table => new
                 {
-                    loginprovider = table.Column<string>(name: "login_provider", type: "text", nullable: false),
-                    providerkey = table.Column<string>(name: "provider_key", type: "text", nullable: false),
+                    loginprovider = table.Column<string>(name: "login_provider", type: "character varying(128)", maxLength: 128, nullable: false),
+                    providerkey = table.Column<string>(name: "provider_key", type: "character varying(128)", maxLength: 128, nullable: false),
                     providerdisplayname = table.Column<string>(name: "provider_display_name", type: "text", nullable: true),
-                    userid = table.Column<string>(name: "user_id", type: "text", nullable: false)
+                    userid = table.Column<Guid>(name: "user_id", type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -143,8 +168,8 @@ namespace StepWise.Data.Migrations
                 name: "asp_net_user_roles",
                 columns: table => new
                 {
-                    userid = table.Column<string>(name: "user_id", type: "text", nullable: false),
-                    roleid = table.Column<string>(name: "role_id", type: "text", nullable: false)
+                    userid = table.Column<Guid>(name: "user_id", type: "uuid", nullable: false),
+                    roleid = table.Column<Guid>(name: "role_id", type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -167,9 +192,9 @@ namespace StepWise.Data.Migrations
                 name: "asp_net_user_tokens",
                 columns: table => new
                 {
-                    userid = table.Column<string>(name: "user_id", type: "text", nullable: false),
-                    loginprovider = table.Column<string>(name: "login_provider", type: "text", nullable: false),
-                    name = table.Column<string>(type: "text", nullable: false),
+                    userid = table.Column<Guid>(name: "user_id", type: "uuid", nullable: false),
+                    loginprovider = table.Column<string>(name: "login_provider", type: "character varying(128)", maxLength: 128, nullable: false),
+                    name = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
                     value = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
@@ -222,6 +247,11 @@ namespace StepWise.Data.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
+
+            migrationBuilder.InsertData(
+                table: "identity_user",
+                columns: new[] { "id", "access_failed_count", "concurrency_stamp", "email", "email_confirmed", "lockout_enabled", "lockout_end", "normalized_email", "normalized_user_name", "password_hash", "phone_number", "phone_number_confirmed", "security_stamp", "two_factor_enabled", "user_name" },
+                values: new object[] { "b74ddd14-6340-4840-95c2-db12554843e5", 0, "45db59be-41aa-454b-a4af-d20b562cf7ce", "admin@gmail.com", false, false, null, null, null, null, "1234567890", false, "675fae18-6cf4-484f-9fc2-38e5fec44151", false, "admin" });
 
             migrationBuilder.CreateIndex(
                 name: "ix_asp_net_role_claims_role_id",
@@ -292,6 +322,9 @@ namespace StepWise.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "companies");
+
+            migrationBuilder.DropTable(
+                name: "identity_user");
 
             migrationBuilder.DropTable(
                 name: "runbook_commits");
