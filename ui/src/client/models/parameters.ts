@@ -1,8 +1,27 @@
 import { OperationParameter, OperationURLParameter } from "@azure/core-client";
 import {
+  AuthLoginDto as AuthLoginDtoMapper,
+  AuthRegisterDto as AuthRegisterDtoMapper,
   RunbookCreateDto as RunbookCreateDtoMapper,
   RunbookDto as RunbookDtoMapper
 } from "../models/mappers";
+
+export const contentType: OperationParameter = {
+  parameterPath: ["options", "contentType"],
+  mapper: {
+    defaultValue: "application/json",
+    isConstant: true,
+    serializedName: "Content-Type",
+    type: {
+      name: "String"
+    }
+  }
+};
+
+export const body: OperationParameter = {
+  parameterPath: "body",
+  mapper: AuthLoginDtoMapper
+};
 
 export const accept: OperationParameter = {
   parameterPath: "accept",
@@ -28,19 +47,12 @@ export const $host: OperationURLParameter = {
   skipEncoding: true
 };
 
-export const contentType: OperationParameter = {
-  parameterPath: ["options", "contentType"],
-  mapper: {
-    defaultValue: "application/json",
-    isConstant: true,
-    serializedName: "Content-Type",
-    type: {
-      name: "String"
-    }
-  }
+export const body1: OperationParameter = {
+  parameterPath: "body",
+  mapper: AuthRegisterDtoMapper
 };
 
-export const body: OperationParameter = {
+export const body2: OperationParameter = {
   parameterPath: ["options", "body"],
   mapper: RunbookCreateDtoMapper
 };
@@ -56,7 +68,7 @@ export const id: OperationURLParameter = {
   }
 };
 
-export const body1: OperationParameter = {
+export const body3: OperationParameter = {
   parameterPath: ["options", "body"],
   mapper: RunbookDtoMapper
 };

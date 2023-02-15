@@ -2,7 +2,15 @@ import * as coreClient from "@azure/core-client";
 import * as Parameters from "./models/parameters";
 import * as Mappers from "./models/mappers";
 import {
-  StepwiseOptionalParams,
+  StepWiseOptionalParams,
+  AuthLoginDto,
+  AuthLoginOptionalParams,
+  AuthLoginResponse,
+  AuthLogoutOptionalParams,
+  AuthLogoutResponse,
+  AuthRegisterDto,
+  AuthRegisterOptionalParams,
+  AuthRegisterResponse,
   RunbookListOptionalParams,
   RunbookListResponse,
   RunbookCreateOptionalParams,
@@ -13,15 +21,15 @@ import {
   RunbookDeleteOptionalParams
 } from "./models";
 
-export class Stepwise extends coreClient.ServiceClient {
+export class StepWise extends coreClient.ServiceClient {
   $host: string;
 
   /**
-   * Initializes a new instance of the Stepwise class.
+   * Initializes a new instance of the StepWise class.
    * @param $host server parameter
    * @param options The parameter options
    */
-  constructor($host: string, options?: StepwiseOptionalParams) {
+  constructor($host: string, options?: StepWiseOptionalParams) {
     if ($host === undefined) {
       throw new Error("'$host' cannot be null");
     }
@@ -30,11 +38,11 @@ export class Stepwise extends coreClient.ServiceClient {
     if (!options) {
       options = {};
     }
-    const defaults: StepwiseOptionalParams = {
+    const defaults: StepWiseOptionalParams = {
       requestContentType: "application/json; charset=utf-8"
     };
 
-    const packageDetails = `azsdk-js-stepwise/1.0.0-beta.1`;
+    const packageDetails = `azsdk-js-stepWise/1.0.0-beta.1`;
     const userAgentPrefix =
       options.userAgentOptions && options.userAgentOptions.userAgentPrefix
         ? `${options.userAgentOptions.userAgentPrefix} ${packageDetails}`
@@ -51,6 +59,36 @@ export class Stepwise extends coreClient.ServiceClient {
     super(optionsWithDefaults);
     // Parameter assignments
     this.$host = $host;
+  }
+
+  /**
+   * @param body
+   * @param options The options parameters.
+   */
+  authLogin(
+    body: AuthLoginDto,
+    options?: AuthLoginOptionalParams
+  ): Promise<AuthLoginResponse> {
+    return this.sendOperationRequest({ body, options }, authLoginOperationSpec);
+  }
+
+  /** @param options The options parameters. */
+  authLogout(options?: AuthLogoutOptionalParams): Promise<AuthLogoutResponse> {
+    return this.sendOperationRequest({ options }, authLogoutOperationSpec);
+  }
+
+  /**
+   * @param body
+   * @param options The options parameters.
+   */
+  authRegister(
+    body: AuthRegisterDto,
+    options?: AuthRegisterOptionalParams
+  ): Promise<AuthRegisterResponse> {
+    return this.sendOperationRequest(
+      { body, options },
+      authRegisterOperationSpec
+    );
   }
 
   /** @param options The options parameters. */
@@ -109,6 +147,46 @@ export class Stepwise extends coreClient.ServiceClient {
 // Operation Specifications
 const serializer = coreClient.createSerializer(Mappers, /* isXml */ false);
 
+const authLoginOperationSpec: coreClient.OperationSpec = {
+  path: "/api/auth/login",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: { type: { name: "Boolean" } }
+    }
+  },
+  requestBody: Parameters.body,
+  urlParameters: [Parameters.$host],
+  headerParameters: [Parameters.contentType, Parameters.accept],
+  mediaType: "json",
+  serializer
+};
+const authLogoutOperationSpec: coreClient.OperationSpec = {
+  path: "/api/auth/logout",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: { type: { name: "Boolean" } }
+    }
+  },
+  urlParameters: [Parameters.$host],
+  headerParameters: [Parameters.accept],
+  serializer
+};
+const authRegisterOperationSpec: coreClient.OperationSpec = {
+  path: "/api/auth/register",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: { type: { name: "Boolean" } }
+    }
+  },
+  requestBody: Parameters.body1,
+  urlParameters: [Parameters.$host],
+  headerParameters: [Parameters.contentType, Parameters.accept],
+  mediaType: "json",
+  serializer
+};
 const runbookListOperationSpec: coreClient.OperationSpec = {
   path: "/api/runbook",
   httpMethod: "GET",
@@ -134,9 +212,9 @@ const runbookCreateOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.RunbookDto
     }
   },
-  requestBody: Parameters.body,
+  requestBody: Parameters.body2,
   urlParameters: [Parameters.$host],
-  headerParameters: [Parameters.accept, Parameters.contentType],
+  headerParameters: [Parameters.contentType, Parameters.accept],
   mediaType: "json",
   serializer
 };
@@ -156,7 +234,7 @@ const runbookUpdateOperationSpec: coreClient.OperationSpec = {
   path: "/api/runbook/{id}",
   httpMethod: "PUT",
   responses: { 200: {} },
-  requestBody: Parameters.body1,
+  requestBody: Parameters.body3,
   urlParameters: [Parameters.$host, Parameters.id],
   headerParameters: [Parameters.contentType],
   mediaType: "json",

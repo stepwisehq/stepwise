@@ -6,7 +6,8 @@ import { visualizer } from "rollup-plugin-visualizer";
 export default defineConfig({
   plugins: [react(), visualizer()],
   build: {
-    target: 'esnext'
+    target: 'esnext',
+    manifest: true
   },
   server: {
     port: 5001,

@@ -1,6 +1,6 @@
 import { AppShell, Navbar, Header, Title, Aside } from '@mantine/core'
 import { useEffect } from 'react'
-import { Stepwise } from '../client/stepwise.js'
+import { StepWise } from '../client/stepWise.js'
 import Editor from '../components/Editor.js'
 import StepSettings from '../components/Settings.js'
 import DndListHandle from '../components/Steps.js'
@@ -22,15 +22,14 @@ import { RunbookList } from '../components/RunbookList.js'
 export default function Shell() {
     useEffect(() => {
       console.log('Shell mount')
-      const client = new Stepwise('http://localhost:5001', {allowInsecureConnection: true})
+      const client = new StepWise('http://localhost:5001', {allowInsecureConnection: true})
 
       client.runbookList().then(l => console.log(l))
 
+      client.authLogin({userName: 'admin@gmail.com', password: 'Admin!234'}).catch(e => console.error(e))
+
       const signalR = new RunbookR('/hub/runbook')
 
-      signalR.start().then(() => {
-        signalR.invoke('NewMessage', 'FooBarBaz')
-      })
 
       return () => {
         console.log('Unmounted')

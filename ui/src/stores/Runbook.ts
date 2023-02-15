@@ -1,12 +1,12 @@
 import { makeAutoObservable, observable } from "mobx"
 
-import { Stepwise } from "../client/stepwise.js"
+import { StepWise } from "../client/stepWise.js"
 
 
 export class RunbookStore {
     runbooks: Runbook[] = observable([])
 
-    constructor(readonly sw: Stepwise) {
+    constructor(readonly sw: StepWise) {
         makeAutoObservable(this)
     }
 

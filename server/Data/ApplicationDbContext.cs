@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using System.ComponentModel.DataAnnotations;
@@ -29,6 +30,23 @@ public class StepWiseDbContext : IdentityDbContext
     protected override void OnModelCreating(ModelBuilder builder) {
         base.OnModelCreating(builder);
         MigrateTablenamesToPostgres(builder);
+        SeedUsers(builder);
+    }
+
+    private void SeedUsers(ModelBuilder builder) {
+        IdentityUser user = new()
+        {  
+            Id = "b74ddd14-6340-4840-95c2-db12554843e5",  
+            UserName = "admin",  
+            Email = "admin@gmail.com",  
+            LockoutEnabled = false,  
+            PhoneNumber = "1234567890"  
+        };  
+
+        PasswordHasher<IdentityUser> passwordHasher = new();  
+        passwordHasher.HashPassword(user, "admin");  
+
+        builder.Entity<IdentityUser>().HasData(user);  
     }
 
     private void MigrateTablenamesToPostgres(ModelBuilder builder)

@@ -5,12 +5,12 @@ import './index.css'
 import Shell from './screens/Shell.js'
 import { MantineProvider } from '@mantine/core'
 
-import { Stepwise } from './client/index.js'
+import { StepWise } from './client/index.js'
 import { RootStore } from './stores/Root.js'
 import { createContext } from 'react'
 import { RootContext } from './contexts.js'
 
-const client = new Stepwise('http://localhost:5001', {allowInsecureConnection: true})
+const client = new StepWise('http://localhost:5001', {allowInsecureConnection: true})
 const rootStore = new RootStore(client)
 
 const container = document.getElementById('root')

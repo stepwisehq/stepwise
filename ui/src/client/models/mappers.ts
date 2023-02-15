@@ -1,5 +1,69 @@
 import * as coreClient from "@azure/core-client";
 
+export const AuthLoginDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "AuthLoginDto",
+    modelProperties: {
+      userName: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "userName",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      password: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "password",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      rememberMe: {
+        serializedName: "rememberMe",
+        type: {
+          name: "Boolean"
+        }
+      }
+    }
+  }
+};
+
+export const AuthRegisterDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "AuthRegisterDto",
+    modelProperties: {
+      email: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "email",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      password: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "password",
+        required: true,
+        type: {
+          name: "String"
+        }
+      }
+    }
+  }
+};
+
 export const RunbookDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",

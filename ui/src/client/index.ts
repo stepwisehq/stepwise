@@ -1,2 +1,2 @@
 export * from "./models";
-export { Stepwise } from "./stepwise";
+export { StepWise } from "./stepWise";

@@ -3,6 +3,7 @@ using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Serilog;
 
 using StepWise.Data;
 using StepWise.Data.CompiledModles;
@@ -14,7 +15,15 @@ using StepWise.Hubs;
     var IsDebugBuild = false;
 #endif
 
+// Log.Logger = new LoggerConfiguration()
+//     .WriteTo.Console()
+//     .CreateLogger();
+
 var builder = WebApplication.CreateBuilder(args);
+// builder.Host.UseSerilog();
+
+// Set our envar configuration prefix to STEPWISE_
+builder.Configuration.AddEnvironmentVariables(prefix: "StepWise_");
 
 // Add services to the container.
 builder.Services.Configure<RouteOptions>(options => options.LowercaseUrls = true);
@@ -29,21 +38,18 @@ builder.Services.AddDbContext<StepWiseDbContext>(options =>
 
 // builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-// builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
-//     .AddEntityFrameworkStores<StepWiseDbContext>();
+builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
+    .AddEntityFrameworkStores<StepWiseDbContext>();
 
-builder.Services.AddSwaggerGen();
-
-// builder.Services.AddScoped<StepWiseDbContext>();
+builder.Services.AddSwaggerGen(o => o.SwaggerDoc("v1", new OpenApiInfo { Title = "StepWise API", Version = "v1"}));
 
 var app = builder.Build();
-
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment() || IsDebugBuild) {
     app.UseDeveloperExceptionPage();
     app.UseMigrationsEndPoint();
-    app.UseHttpLogging();
+    // app.UseHttpLogging();
 
     app.UseSwagger();
     app.UseSwaggerUI();
@@ -65,8 +71,8 @@ else {
 
 // app.UseHttpsRedirection();
 
-// app.UseAuthentication();
-// app.UseAuthorization();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
 app.MapHub<RunbookHub>("/hub/runbook");
