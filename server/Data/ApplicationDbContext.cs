@@ -14,7 +14,7 @@ using StepWise.Data.Models;
 
 namespace StepWise.Data;
 
-public class StepWiseDbContext : IdentityDbContext<IdentityUser<Guid>, IdentityRole<Guid>, Guid>
+public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
 {
     public DbSet<Runbook>
     Runbooks { get; set; } = null!;
@@ -35,19 +35,19 @@ public class StepWiseDbContext : IdentityDbContext<IdentityUser<Guid>, IdentityR
     }
 
     private void SeedUsers(ModelBuilder builder) {
-        IdentityUser user = new()
+        ApplicationUser user = new()
         {  
-            Id = "b74ddd14-6340-4840-95c2-db12554843e5",  
+            Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),  
             UserName = "admin",  
             Email = "admin@gmail.com",  
             LockoutEnabled = false,  
             PhoneNumber = "1234567890"  
         };  
 
-        PasswordHasher<IdentityUser> passwordHasher = new();  
+        PasswordHasher<ApplicationUser> passwordHasher = new();  
         passwordHasher.HashPassword(user, "admin");  
 
-        builder.Entity<IdentityUser>().HasData(user);  
+        builder.Entity<ApplicationUser>().HasData(user);  
     }
 
     private void MigrateTablenamesToPostgres(ModelBuilder builder)
@@ -59,7 +59,7 @@ public class StepWiseDbContext : IdentityDbContext<IdentityUser<Guid>, IdentityR
             };
 
             foreach (var entity in builder.Model.GetEntityTypes()) {
-                if (!entity.Name.StartsWith("Microsoft.AspNetCore")) continue;
+                // if (!entity.Name.StartsWith("Microsoft.AspNetCore")) continue;
 
                 // Replace table names
                 entity.SetTableName(rewriteName(entity.GetTableName()));

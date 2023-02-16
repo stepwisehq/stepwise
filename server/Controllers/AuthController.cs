@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
-using StepWise.Data;
+using StepWise.Data.Models;
 using StepWise.Dto;
 
 namespace StepWise.Controllers;
@@ -10,16 +10,16 @@ namespace StepWise.Controllers;
 [Route("api/[controller]")]
 [ApiController]
 public class AuthController : ControllerBase {
-    private readonly SignInManager<IdentityUser> _signInManager;
-    private readonly UserManager<IdentityUser> _userManager;
-    private readonly IUserStore<IdentityUser> _userStore;
-    private readonly IUserEmailStore<IdentityUser> _emailStore;
+    private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IUserStore<ApplicationUser> _userStore;
+    private readonly IUserEmailStore<ApplicationUser> _emailStore;
     private readonly ILogger<AuthController> _logger;
 
     public AuthController(
-        SignInManager<IdentityUser> signInManager,
-        UserManager<IdentityUser> userManager,
-        IUserStore<IdentityUser> userStore,
+        SignInManager<ApplicationUser> signInManager,
+        UserManager<ApplicationUser> userManager,
+        IUserStore<ApplicationUser> userStore,
         ILogger<AuthController> logger) {
         _signInManager = signInManager;
         _userManager = userManager;
@@ -29,22 +29,32 @@ public class AuthController : ControllerBase {
     }
 
     [HttpPost("login", Name = "AuthLogin")]
+    [ProducesResponseType(typeof(bool), 200)]
+    [ProducesResponseType(typeof(bool), 401)]
     public async Task<ActionResult<bool>> PostLogin([BindRequired]AuthLoginDto dto) {
         var result = await _signInManager.PasswordSignInAsync(dto.UserName, dto.Password, dto.RememberMe, lockoutOnFailure: false);
 
         _logger.LogCritical(result.Dump());
-        
-        return true;
+
+        if (!result.Succeeded) { return Unauthorized(false); }
+
+        return Ok(true);
     }
 
     [HttpPost("logout", Name = "AuthLogout")]
     public async Task<ActionResult<bool>> PostLogout() {
         await _signInManager.SignOutAsync();
-        return true;
+        return Ok(true);
     }
 
     [HttpPost("register", Name = "AuthRegister")]
     public async Task<ActionResult<bool>> PostRegister([BindRequired]AuthRegisterDto dto) {
+
+        if (!ModelState.IsValid) {
+            _logger.LogCritical(ModelState.Dump());
+            return UnprocessableEntity(ModelState);
+        }
+
         var user = CreateUser();
 
         user.EmailConfirmed = true;
@@ -55,12 +65,12 @@ public class AuthController : ControllerBase {
 
         _logger.LogCritical(result.Dump());
 
-        return true;
+        return Ok(true);
     }
 
-    private IdentityUser CreateUser() {
+    private ApplicationUser CreateUser() {
         try {
-            return Activator.CreateInstance<IdentityUser>();
+            return Activator.CreateInstance<ApplicationUser>();
         }
         catch {
             throw new InvalidOperationException($"Can't create an instance of '{nameof(IdentityUser)}'. " +
@@ -69,10 +79,10 @@ public class AuthController : ControllerBase {
         }
     }
 
-    private IUserEmailStore<IdentityUser> GetEmailStore() {
+    private IUserEmailStore<ApplicationUser> GetEmailStore() {
         if (!_userManager.SupportsUserEmail) {
             throw new NotSupportedException("The default UI requires a user store with email support.");
         }
-        return (IUserEmailStore<IdentityUser>)_userStore;
+        return (IUserEmailStore<ApplicationUser>)_userStore;
     }
 }

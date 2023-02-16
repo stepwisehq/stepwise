@@ -28,7 +28,7 @@ namespace StepWise.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "asp_net_users",
+                name: "AspNetUsers",
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -78,31 +78,6 @@ namespace StepWise.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "identity_user",
-                columns: table => new
-                {
-                    id = table.Column<string>(type: "text", nullable: false),
-                    username = table.Column<string>(name: "user_name", type: "text", nullable: true),
-                    normalizedusername = table.Column<string>(name: "normalized_user_name", type: "text", nullable: true),
-                    email = table.Column<string>(type: "text", nullable: true),
-                    normalizedemail = table.Column<string>(name: "normalized_email", type: "text", nullable: true),
-                    emailconfirmed = table.Column<bool>(name: "email_confirmed", type: "boolean", nullable: false),
-                    passwordhash = table.Column<string>(name: "password_hash", type: "text", nullable: true),
-                    securitystamp = table.Column<string>(name: "security_stamp", type: "text", nullable: true),
-                    concurrencystamp = table.Column<string>(name: "concurrency_stamp", type: "text", nullable: true),
-                    phonenumber = table.Column<string>(name: "phone_number", type: "text", nullable: true),
-                    phonenumberconfirmed = table.Column<bool>(name: "phone_number_confirmed", type: "boolean", nullable: false),
-                    twofactorenabled = table.Column<bool>(name: "two_factor_enabled", type: "boolean", nullable: false),
-                    lockoutend = table.Column<DateTimeOffset>(name: "lockout_end", type: "timestamp with time zone", nullable: true),
-                    lockoutenabled = table.Column<bool>(name: "lockout_enabled", type: "boolean", nullable: false),
-                    accessfailedcount = table.Column<int>(name: "access_failed_count", type: "integer", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_identity_user", x => x.id);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "asp_net_role_claims",
                 columns: table => new
                 {
@@ -139,7 +114,7 @@ namespace StepWise.Data.Migrations
                     table.ForeignKey(
                         name: "fk_asp_net_user_claims_asp_net_users_user_id",
                         column: x => x.userid,
-                        principalTable: "asp_net_users",
+                        principalTable: "AspNetUsers",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -159,7 +134,7 @@ namespace StepWise.Data.Migrations
                     table.ForeignKey(
                         name: "fk_asp_net_user_logins_asp_net_users_user_id",
                         column: x => x.userid,
-                        principalTable: "asp_net_users",
+                        principalTable: "AspNetUsers",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -183,7 +158,7 @@ namespace StepWise.Data.Migrations
                     table.ForeignKey(
                         name: "fk_asp_net_user_roles_asp_net_users_user_id",
                         column: x => x.userid,
-                        principalTable: "asp_net_users",
+                        principalTable: "AspNetUsers",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -203,7 +178,7 @@ namespace StepWise.Data.Migrations
                     table.ForeignKey(
                         name: "fk_asp_net_user_tokens_asp_net_users_user_id",
                         column: x => x.userid,
-                        principalTable: "asp_net_users",
+                        principalTable: "AspNetUsers",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -249,9 +224,9 @@ namespace StepWise.Data.Migrations
                 });
 
             migrationBuilder.InsertData(
-                table: "identity_user",
+                table: "AspNetUsers",
                 columns: new[] { "id", "access_failed_count", "concurrency_stamp", "email", "email_confirmed", "lockout_enabled", "lockout_end", "normalized_email", "normalized_user_name", "password_hash", "phone_number", "phone_number_confirmed", "security_stamp", "two_factor_enabled", "user_name" },
-                values: new object[] { "b74ddd14-6340-4840-95c2-db12554843e5", 0, "45db59be-41aa-454b-a4af-d20b562cf7ce", "admin@gmail.com", false, false, null, null, null, null, "1234567890", false, "675fae18-6cf4-484f-9fc2-38e5fec44151", false, "admin" });
+                values: new object[] { new Guid("b74ddd14-6340-4840-95c2-db12554843e5"), 0, "df94cdde-d72e-427d-bd56-207f09f1d8ce", "admin@gmail.com", false, false, null, null, null, null, "1234567890", false, null, false, "admin" });
 
             migrationBuilder.CreateIndex(
                 name: "ix_asp_net_role_claims_role_id",
@@ -280,13 +255,13 @@ namespace StepWise.Data.Migrations
                 column: "role_id");
 
             migrationBuilder.CreateIndex(
-                name: "email_index",
-                table: "asp_net_users",
+                name: "EmailIndex",
+                table: "AspNetUsers",
                 column: "normalized_email");
 
             migrationBuilder.CreateIndex(
-                name: "user_name_index",
-                table: "asp_net_users",
+                name: "UserNameIndex",
+                table: "AspNetUsers",
                 column: "normalized_user_name",
                 unique: true);
 
@@ -324,9 +299,6 @@ namespace StepWise.Data.Migrations
                 name: "companies");
 
             migrationBuilder.DropTable(
-                name: "identity_user");
-
-            migrationBuilder.DropTable(
                 name: "runbook_commits");
 
             migrationBuilder.DropTable(
@@ -336,7 +308,7 @@ namespace StepWise.Data.Migrations
                 name: "asp_net_roles");
 
             migrationBuilder.DropTable(
-                name: "asp_net_users");
+                name: "AspNetUsers");
 
             migrationBuilder.DropTable(
                 name: "doc");

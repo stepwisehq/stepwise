@@ -147,12 +147,12 @@ namespace StepWise.Data.CompiledModles
 
             var index = runtimeEntityType.AddIndex(
                 new[] { normalizedEmail });
-            index.AddAnnotation("Relational:Name", "EmailIndex");
+            index.AddAnnotation("Relational:Name", "email_index");
 
             var index0 = runtimeEntityType.AddIndex(
                 new[] { normalizedUserName },
                 unique: true);
-            index0.AddAnnotation("Relational:Name", "UserNameIndex");
+            index0.AddAnnotation("Relational:Name", "user_name_index");
 
             return runtimeEntityType;
         }
@@ -162,7 +162,7 @@ namespace StepWise.Data.CompiledModles
             runtimeEntityType.AddAnnotation("Relational:FunctionName", null);
             runtimeEntityType.AddAnnotation("Relational:Schema", null);
             runtimeEntityType.AddAnnotation("Relational:SqlQuery", null);
-            runtimeEntityType.AddAnnotation("Relational:TableName", "AspNetUsers");
+            runtimeEntityType.AddAnnotation("Relational:TableName", "asp_net_users");
             runtimeEntityType.AddAnnotation("Relational:ViewName", null);
             runtimeEntityType.AddAnnotation("Relational:ViewSchema", null);
 
