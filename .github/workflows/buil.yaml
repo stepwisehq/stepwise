@@ -25,7 +25,9 @@ jobs:
         with:
           node-version: ${{ env.node-version }}
       - name: Install NodeJS dependencies
-        run: pnpm install
+        run: |
+          npm install -g pnpm
+          pnpm install
       - name: Install .Net dependencies
         run: dotnet restore
       - name: Build
