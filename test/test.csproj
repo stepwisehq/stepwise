@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\server\StepWise.csproj" />
+    <ProjectReference Include="..\server\StepWise.Server.csproj" />
   </ItemGroup>
 
 </Project>
