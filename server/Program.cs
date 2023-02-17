@@ -59,8 +59,7 @@ if (app.Environment.IsDevelopment() || IsDebugBuild) {
 
     app.UseSwagger();
     app.UseSwaggerUI();
-}
-else {
+
     Console.WriteLine("Warming DB");
     using (var serviceScope = app.Services.CreateScope()) {
         var services = serviceScope.ServiceProvider;
