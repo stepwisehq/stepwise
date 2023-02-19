@@ -65,6 +65,7 @@ public class RunbookController : ControllerBase {
     }
 
     [HttpPost(Name = "RunbookCreate")]
+    [ProducesResponseType(typeof(RunbookDto), 201)]
     public async Task<ActionResult<RunbookDto>> PostRunbook(RunbookCreateDto dto) {
 
         var runbook = new Runbook {

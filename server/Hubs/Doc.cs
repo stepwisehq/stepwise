@@ -8,7 +8,7 @@ using StepWise.Data;
 
 namespace StepWise.Hubs;
 
-public interface IRunbookClient {
+public interface IDocClient {
     Task Commit(Object commit);
 }
 
@@ -23,17 +23,22 @@ public class Commit {
     public required List<ExpandoObject> Steps { get; set; }
 }
 
-public class RunbookHub : Hub<IRunbookClient>
+public class DocHub : Hub<IDocClient>
 {
     private readonly ILogger _logger;
     private readonly StepWiseDbContext _dbContext;
 
-    public RunbookHub(
-        ILogger<RunbookHub> logger,
+    public DocHub(
+        ILogger<DocHub> logger,
         StepWiseDbContext context)
     {
         _logger = logger;
         _dbContext = context;
+    }
+
+    public async Task Subscribe(int docId) {
+        await Groups.AddToGroupAsync(Context.ConnectionId, docId.ToString());
+        _logger.LogCritical("Subscribed user");
     }
 
     public async Task Commit(DocCommit commit) {
@@ -41,16 +46,16 @@ public class RunbookHub : Hub<IRunbookClient>
         commit.Version++;
         _dbContext.Add(commit);
         await _dbContext.SaveChangesAsync();
-        await Clients.All.Commit(commit);
+        await Clients.Group(commit.DocId.ToString()).Commit(commit);
     }
 
-    public async Task<List<DocCommit>> Sync(int version) {
+    public async Task<List<DocCommit>> Sync(int docId, int version) {
 
         var watch = Stopwatch.StartNew();
 
         var commits = await (
-            from c in _dbContext.RunbookCommits
-            where c.Version >= version
+            from c in _dbContext.DocCommits
+            where c.DocId == docId && c.Version >= version
             orderby c.Version ascending
             select c
         ).ToListAsync();

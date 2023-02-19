@@ -247,13 +247,13 @@ namespace StepWise.Data.Migrations
                         .HasAnnotation("Relational:JsonPropertyName", "steps");
 
                     b.HasKey("DocId", "Version")
-                        .HasName("pk_runbook_commits");
+                        .HasName("pk_doc_commits");
 
                     b.HasIndex("Reference")
                         .IsUnique()
-                        .HasDatabaseName("ix_runbook_commits_reference");
+                        .HasDatabaseName("ix_doc_commits_reference");
 
-                    b.ToTable("runbook_commits", (string)null);
+                    b.ToTable("doc_commits", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.ApplicationUser", b =>
@@ -328,20 +328,20 @@ namespace StepWise.Data.Migrations
                         .HasName("pk_asp_net_users");
 
                     b.HasIndex("NormalizedEmail")
-                        .HasDatabaseName("EmailIndex");
+                        .HasDatabaseName("email_index");
 
                     b.HasIndex("NormalizedUserName")
                         .IsUnique()
-                        .HasDatabaseName("UserNameIndex");
+                        .HasDatabaseName("user_name_index");
 
-                    b.ToTable("AspNetUsers", (string)null);
+                    b.ToTable("asp_net_users", (string)null);
 
                     b.HasData(
                         new
                         {
                             Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "df94cdde-d72e-427d-bd56-207f09f1d8ce",
+                            ConcurrencyStamp = "28a65f49-6bd7-4ca5-9997-85b0c7a076f8",
                             Email = "admin@gmail.com",
                             EmailConfirmed = false,
                             LockoutEnabled = false,
@@ -443,7 +443,7 @@ namespace StepWise.Data.Migrations
                         .HasForeignKey("DocId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_runbook_commits_doc_doc_id");
+                        .HasConstraintName("fk_doc_commits_doc_doc_id");
 
                     b.Navigation("Doc");
                 });

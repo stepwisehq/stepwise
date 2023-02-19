@@ -23,7 +23,7 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
     Companies { get; set; } = null!;
 
     public DbSet<DocCommit>
-    RunbookCommits { get; set; } = null!;
+    DocCommits { get; set; } = null!;
 
     public StepWiseDbContext(DbContextOptions<StepWiseDbContext> options)
         : base(options) {}

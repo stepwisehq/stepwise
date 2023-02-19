@@ -80,7 +80,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-app.MapHub<RunbookHub>("/hub/runbook");
+app.MapHub<DocHub>("/hub/doc");
 
 app.UseStaticFiles();
 app.MapFallbackToFile("index.html");

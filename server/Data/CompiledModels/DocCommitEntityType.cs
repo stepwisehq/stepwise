@@ -57,12 +57,12 @@ namespace StepWise.Data.CompiledModles
             var key = runtimeEntityType.AddKey(
                 new[] { docId, version });
             runtimeEntityType.SetPrimaryKey(key);
-            key.AddAnnotation("Relational:Name", "pk_runbook_commits");
+            key.AddAnnotation("Relational:Name", "pk_doc_commits");
 
             var index = runtimeEntityType.AddIndex(
                 new[] { reference },
                 unique: true);
-            index.AddAnnotation("Relational:Name", "ix_runbook_commits_reference");
+            index.AddAnnotation("Relational:Name", "ix_doc_commits_reference");
 
             return runtimeEntityType;
         }
@@ -89,7 +89,7 @@ namespace StepWise.Data.CompiledModles
                 propertyInfo: typeof(Doc).GetProperty("Commits", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 fieldInfo: typeof(Doc).GetField("<Commits>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
 
-            runtimeForeignKey.AddAnnotation("Relational:Name", "fk_runbook_commits_doc_doc_id");
+            runtimeForeignKey.AddAnnotation("Relational:Name", "fk_doc_commits_doc_doc_id");
             return runtimeForeignKey;
         }
 
@@ -98,7 +98,7 @@ namespace StepWise.Data.CompiledModles
             runtimeEntityType.AddAnnotation("Relational:FunctionName", null);
             runtimeEntityType.AddAnnotation("Relational:Schema", null);
             runtimeEntityType.AddAnnotation("Relational:SqlQuery", null);
-            runtimeEntityType.AddAnnotation("Relational:TableName", "runbook_commits");
+            runtimeEntityType.AddAnnotation("Relational:TableName", "doc_commits");
             runtimeEntityType.AddAnnotation("Relational:ViewName", null);
             runtimeEntityType.AddAnnotation("Relational:ViewSchema", null);
 
