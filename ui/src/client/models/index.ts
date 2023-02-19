@@ -9,6 +9,11 @@ export interface AuthLoginDto {
 export interface AuthRegisterDto {
   email: string;
   password: string;
+  stuff: Stuff[];
+}
+
+export interface Stuff {
+  name?: string;
 }
 
 export interface RunbookDto {

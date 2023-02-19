@@ -9,6 +9,9 @@ export default defineConfig({
     target: 'esnext',
     manifest: true
   },
+  resolve: {
+    alias: [{ find: '@', replacement: '/src' }],
+  },
   server: {
     port: 5001,
     proxy: {

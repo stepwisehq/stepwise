@@ -1,7 +1,7 @@
 import { AppShell, Navbar, Header, Title, Aside } from '@mantine/core'
 import { useEffect } from 'react'
 import { StepWise } from '../client/stepWise.js'
-import Editor from '../components/Editor.js'
+import { Editor } from '../components/Editor.js'
 import StepSettings from '../components/Settings.js'
 import DndListHandle from '../components/Steps.js'
 import { Runbook } from '../stores/Runbook.js'
@@ -11,6 +11,7 @@ import { IconBell } from '@tabler/icons'
 import * as SignalR from "@microsoft/signalr"
 import { RunbookR } from '../SignalR.js'
 import { RunbookList } from '../components/RunbookList.js'
+import { WorkflowStepList } from '@/components/WorkflowStepList.js'
 
 // const runbook = new Runbook({
 //   steps: [
@@ -60,10 +61,10 @@ export default function Shell() {
               </div>
             </div>
             <div style={{width: '300px', padding: '20px', flexGrow: 0}}>
-              <StepSettings/>
+              <WorkflowStepList/>
             </div>
           </div>
-          <div className='bg-gray-100 border-gray-400' style={{borderTopWidth: '0.1em', flexBasis: '24px', flexGrow: 0, display: 'flex', alignItems: 'center'}}>
+          <div className='bg-gray-100 border-gray-400' style={{borderTopWidth: '0.1em', flexBasis: '24px', flexGrow: 0, flexShrink: 0, display: 'flex', alignItems: 'center'}}>
             <IconBell size='16px' style={{marginLeft: 'auto'}} className='stroke-gray-500' strokeWidth='0.1em'/>
           </div>
         </div>

@@ -59,6 +59,39 @@ export const AuthRegisterDto: coreClient.CompositeMapper = {
         type: {
           name: "String"
         }
+      },
+      stuff: {
+        serializedName: "stuff",
+        required: true,
+        type: {
+          name: "Sequence",
+          element: {
+            type: {
+              name: "Composite",
+              className: "Stuff"
+            }
+          }
+        }
+      }
+    }
+  }
+};
+
+export const Stuff: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "Stuff",
+    modelProperties: {
+      name: {
+        constraints: {
+          MaxLength: 10,
+          MinLength: 5
+        },
+        serializedName: "name",
+        nullable: true,
+        type: {
+          name: "String"
+        }
       }
     }
   }

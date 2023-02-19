@@ -4,7 +4,11 @@ import { StepWise } from "../client/stepWise.js"
 
 
 export class RunbookStore {
-    runbooks: Runbook[] = observable([])
+    runbooks: Runbook[] = []
+
+    runbooksById: Map<number, Runbook> = new Map
+
+    selectedRunbook?: Runbook
 
     constructor(readonly sw: StepWise) {
         makeAutoObservable(this)
@@ -21,7 +25,17 @@ export class RunbookStore {
     }
 
     add(...runbooks: IRunbook[]) {
-        this.runbooks = runbooks.map(r => new Runbook(this, r))
+        runbooks.forEach(r => {
+            if (this.runbooksById.has(r.id)) return
+
+            const runbook = new Runbook(this, r)
+            this.runbooksById.set(r.id, runbook)
+            this.runbooks.push(runbook)
+        })
+    }
+
+    setSelected(runbook: Runbook) {
+        this.selectedRunbook = runbook
     }
 
     async load() {
@@ -34,11 +48,13 @@ export class RunbookStore {
 export interface IRunbook {
     id: number
     name?: string
+    docId: number
 }
 
 export class Runbook {
     id!: number
     name!: string
+    docId!: number
 
     constructor(readonly store: RunbookStore, spec: IRunbook) {
         makeAutoObservable(this)
@@ -49,6 +65,7 @@ export class Runbook {
     fromSpec(spec: IRunbook) {
         this.id = spec.id
         this.name = spec.name!
+        this.docId = spec.docId
     }
 }
 

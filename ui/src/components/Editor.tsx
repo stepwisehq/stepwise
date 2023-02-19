@@ -2,7 +2,7 @@ import {schema} from 'prosemirror-schema-basic'
 import { Schema, DOMParser } from 'prosemirror-model'
 import { EditorState } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
-import { useEffect, MouseEventHandler, useCallback, useState } from 'react'
+import React, { useEffect, MouseEventHandler, useCallback, useState, useContext } from 'react'
 import { addListNodes } from 'prosemirror-schema-list'
 import { exampleSetup } from 'prosemirror-example-setup'
 
@@ -22,6 +22,10 @@ import TextAlign from '@tiptap/extension-text-align'
 import Superscript from '@tiptap/extension-superscript'
 import SubScript from '@tiptap/extension-subscript'
 import { useStepWiseEditor } from '../hooks/UseEditor.js'
+import { RootContext } from '@/contexts'
+import { observer } from 'mobx-react-lite'
+import { useDrop } from 'react-aria'
+import { ReactNodeExt } from '@/editor/nodes/step/Extension'
 
 const mouseToDragMap = new Map([
     ['mouseover', 'dragover'],
@@ -35,7 +39,27 @@ const mouseToDragMap = new Map([
     draggableId?: Id;
  }
 
-export default function Editor() {
+export const Editor = observer(() => {
+    const rootStore = useContext(RootContext)!
+    const runbooks = rootStore.runbooks
+
+
+
+    let [dropped, setDropped] = React.useState(null);
+    let ref = React.useRef(null);
+    let { dropProps, isDropTarget } = useDrop({
+      ref,
+      async onDrop(e) {
+        // let items = await Promise.all(
+        //   e.items
+        //     .filter((item) =>
+        //       item.kind === 'text' && item.types.has('text/plain')
+        //     )
+        //     .map((item) => item.getText('text/plain'))
+        // );
+        // setDropped(items.join('\n'));
+      }
+    });
 
     // useEffect(() => {
     //     const mySchema = new Schema({
@@ -75,10 +99,11 @@ export default function Editor() {
     //     [view, isDragging],
     //   );
 
+    console.log('Firing up editor for', runbooks.selectedRunbook)
 
-    const editor = useStepWiseEditor({
+    const editor = useStepWiseEditor(runbooks.selectedRunbook, {
         extensions: [
-          Dropcursor,
+          ReactNodeExt,
           StarterKit,
           Underline,
           Image,
@@ -88,14 +113,19 @@ export default function Editor() {
           Highlight,
           TextAlign.configure({ types: ['heading', 'paragraph'] }),
         ],
-        content: "r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>"
-    })
+        
+        // content: "r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>"
+    }, [runbooks.selectedRunbook])
 
 
     return (
-        <div id="editor" style={{display: 'flex', width: '100%', backgroundColor: 'white', minHeight: 0}}>
+        <div id="editor" style={{display: 'flex', width: '100%', backgroundColor: 'white', minHeight: 0, height: '100%'}}>
         <RichTextEditor
-          style={{height: '100%', borderBottom: 'none', borderBottomLeftRadius: '0', borderBottomRightRadius: '0'}}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            height: '100%', borderBottom: 'none', borderBottomLeftRadius: '0', borderBottomRightRadius: '0'
+          }}
           editor={editor}
         >
       <RichTextEditor.Toolbar>
@@ -138,8 +168,9 @@ export default function Editor() {
         </RichTextEditor.ControlsGroup>
       </RichTextEditor.Toolbar>
 
-      <RichTextEditor.Content />
+      <RichTextEditor.Content style={{height: '100%', overflow: 'auto'}} />
     </RichTextEditor>
     </div>
     );
-}
+}) as React.FunctionComponent
+Editor.displayName = 'Editor'

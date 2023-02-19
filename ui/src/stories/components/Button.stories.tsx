@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react'
 
-import { Button } from './Button';
+import { Button } from '@/components/Button'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
@@ -14,6 +14,16 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+export const Sizes = {
+  render: () => (
+    <div>
+      <Button size='sm' label="Small" />
+      <Button size='md' label="Medium" />
+      <Button size='lg' label="Large" />
+    </div>
+  ),
+};
 
 // More on writing stories with args: https://storybook.js.org/docs/7.0/react/writing-stories/args
 export const Primary: Story = {
@@ -29,16 +39,16 @@ export const Secondary: Story = {
   },
 };
 
-export const Large: Story = {
+export const Small: Story = {
   args: {
-    size: 'large',
+    size: 'sm',
     label: 'Button',
   },
 };
 
-export const Small: Story = {
+export const ExtraSmall: Story = {
   args: {
-    size: 'small',
+    size: 'xs',
     label: 'Button',
   },
 };

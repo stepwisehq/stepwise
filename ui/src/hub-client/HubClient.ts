@@ -2,14 +2,17 @@ import { EditorState, Transaction } from "prosemirror-state"
 import { Step } from 'prosemirror-transform'
 import * as SignalR from "@microsoft/signalr"
 
-import { getVersion, sendableCommit, Commit, collabKey, receiveCommitTransaction } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
+import { Commit, collabKey, receiveCommitTransaction } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
+
+
+const DocHubPath = '/hub/doc'
 
 export interface IStateProvider {
     getState(): EditorState
     dispatch(tr: Transaction): void
 }
 
-interface RunbookCommit extends Commit {
+interface DocCommit extends Commit {
     readonly docId: number
 }
 
@@ -20,15 +23,16 @@ export class HubClient {
     get editor() { return this.stateProvider.getState() }
 
     constructor(
+        readonly docId: number,
         readonly stateProvider: IStateProvider,
     ) {
         this.hub = new SignalR.HubConnectionBuilder()
-            .withUrl("/hub/runbook")
+            .withUrl(DocHubPath)
             .withAutomaticReconnect()
             .build()
 
         this.hub.on('Commit', this.handleCommit)
-        this.hub.start().then(() => this.sync())
+        this.hub.start().then(this.onStart)
     }
 
     async close() {
@@ -52,23 +56,28 @@ export class HubClient {
 
     async sendCommit(commit: Commit) {
 
-        const runbookCommit: RunbookCommit = {
-            docId: 1,
+        const runbookCommit: DocCommit = {
+            docId: this.docId,
             ...commit
         }
 
         return this.hub.send('Commit', runbookCommit)
     }
 
+    onStart = async () => {
+        await this.hub.send('Subscribe', this.docId)
+        await this.sync()
+    }
+
     async sync() {
         console.log('Sync')
         const collabState = collabKey.getState(this.editor)
-        const commits = await this.hub.invoke<RunbookCommit[]>('Sync', collabState?.nextVersion)
+        const commits = await this.hub.invoke<DocCommit[]>('Sync', this.docId, collabState?.nextVersion)
 
         this.doCommit(commits)
     }
 
-    handleCommit = (commit: RunbookCommit) => {
+    handleCommit = (commit: DocCommit) => {
         console.timeEnd(commit.ref)
 
         const collabState = collabKey.getState(this.editor)
@@ -81,7 +90,7 @@ export class HubClient {
 
     }
 
-    private doCommit(commits: RunbookCommit[]) {
+    private doCommit(commits: DocCommit[]) {
         const preparedCommits = this.prepareCommits(commits)
 
         preparedCommits.forEach(c => {
@@ -90,7 +99,7 @@ export class HubClient {
         })
     }
 
-    private prepareCommits(commits: RunbookCommit[]): Commit[] {
+    private prepareCommits(commits: DocCommit[]): Commit[] {
         return commits.map(c => {
             return {
                 version: c.version,

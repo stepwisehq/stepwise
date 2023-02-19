@@ -153,6 +153,9 @@ const authLoginOperationSpec: coreClient.OperationSpec = {
   responses: {
     200: {
       bodyMapper: { type: { name: "Boolean" } }
+    },
+    401: {
+      bodyMapper: { type: { name: "Boolean" } }
     }
   },
   requestBody: Parameters.body,
@@ -208,7 +211,7 @@ const runbookCreateOperationSpec: coreClient.OperationSpec = {
   path: "/api/runbook",
   httpMethod: "POST",
   responses: {
-    200: {
+    201: {
       bodyMapper: Mappers.RunbookDto
     }
   },
