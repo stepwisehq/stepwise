@@ -3,46 +3,25 @@ import { useEffect } from 'react';
 import {useButton, AriaButtonProps, useFocusRing, useDrag} from 'react-aria';
 
 import clsx from 'clsx'
+import { ButtonProps } from './Props';
 
 const Styles = {
     outline: 'outline-none focus:outline-none',
     border: 'border border-gray-800 dark:border-gray-600 hover:bg-gray-900',
     size: {
+      xs: 'text-xs px-1 py-0.2',
       sm: 'text-xs px-3 py-0.5',
       md: 'text-sm px-3 py-1',
       lg: 'text-base px-3 py-1',
     },
     main: 'text-gray-900 hover:text-white font-medium rounded text-center dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-600 ',
-    focus: 'focus:ring-gray-300 dark:focus:ring-gray-800 focus:ring-4'
-}
-
-interface ButtonProps extends React.PropsWithChildren<AriaButtonProps> {
-  /**
-   * Is this the principal call to action on the page?
-   */
-  primary?: boolean;
-
-  /**
-   * Button type
-   */
-  type?: ButtonHTMLAttributes<Element>['type']
-
-  /**
-   * What background color to use
-   */
-  backgroundColor?: string;
-  /**
-   * How large should the button be?
-   */
-  size?: 'sm' | 'md' | 'lg';
-  /**
-   * Button contents
-   */
-  label: string;
-  /**
-   * Optional click handler
-   */
-  onClick?: () => void;
+    focus: 'focus:ring-gray-300 dark:focus:ring-gray-800 focus:ring-4',
+    variant: {
+      primary: '',
+      secondary: '',
+      icon: 'border-transparent',
+      link: 'border-none !p-0 hover:underline hover:!text-black hover:!bg-white'
+    },
 }
 
 /**
@@ -51,9 +30,11 @@ interface ButtonProps extends React.PropsWithChildren<AriaButtonProps> {
 export const Button = ({
   primary = false,
   size = 'md',
+  variant = 'secondary',
   backgroundColor,
   label,
   type = 'button',
+  children,
   ...props
 }: ButtonProps) => {
   let ref = useRef(null)
@@ -67,6 +48,7 @@ export const Button = ({
         clsx(
             ...[Styles.outline, Styles.border, Styles.main],
             Styles.size[size],
+            Styles.variant[variant],
             isFocusVisible && Styles.focus
             )}
       style={{ backgroundColor }}
@@ -76,7 +58,7 @@ export const Button = ({
       {...focusProps}
       ref={ref}
     >
-      {label}
+      {label || children}
     </button>
   );
 };

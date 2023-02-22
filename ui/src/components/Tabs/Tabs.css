@@ -1,0 +1,45 @@
+.tabs {
+    height: 150px;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .tabs.vertical {
+    flex-direction: row;
+  }
+  
+  [role=tablist] {
+    display: flex;
+  }
+  
+  [role=tablist][aria-orientation=horizontal] {
+
+  }
+  
+  [role=tablist][aria-orientation=vertical] {
+    flex-direction: column;
+  }
+  
+  [role=tab] {
+    @apply p-2 outline-none hover:cursor-pointer
+  }
+  
+  [role=tablist][aria-orientation=horizontal] [role=tab] {
+
+  }
+  
+  [role=tablist][aria-orientation=vertical] [role=tab] {
+
+  }
+  
+  [role=tablist] [role=tab][aria-selected=true] {
+    @apply underline
+  }
+  
+  [role=tab][aria-disabled] {
+    opacity: 0.5;
+  }
+  
+  [role=tabpanel] {
+    padding: 10px;
+  }

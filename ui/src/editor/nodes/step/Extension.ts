@@ -33,6 +33,6 @@ export const ReactNodeExt = Node.create({
   },
 
   addNodeView() {
-    return ReactNodeViewRenderer(Component)
+    return ReactNodeViewRenderer(Component, {className: 'my-4'})
   },
 })

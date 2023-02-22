@@ -1,14 +1,16 @@
 import { observer } from "mobx-react-lite"
-import { Button } from "./Button"
+import { Button } from "@/components/Button"
 import { WorkflowStep } from "@/stores/Workflow"
 import { useDrag } from "react-aria"
+import clsx from "clsx"
 
 
 interface Props {
     step: WorkflowStep
+    selected?: boolean
 }
 
-export const WorkflowStepEntry = observer(({step}: Props) => {
+export const WorkflowStepEntry = observer(({step, selected = false}: Props) => {
     let { dragProps, isDragging } = useDrag({
         getItems() {
           return [{
@@ -18,12 +20,14 @@ export const WorkflowStepEntry = observer(({step}: Props) => {
                 id: step.id,
             })
           }];
-        }
+        },
     });
 
     return (
-        <div key={step.id} {...dragProps} >
-            {`${step.name}-${step.id}`}
+        <div className="hover:cursor-grab w-full" key={step.id} {...dragProps} >
+            <Button variant="link" onPress={() => {step.setSelected()}}>
+                <span className={clsx(selected && "underline")}>{`${step.name}-${step.id}`}</span>
+            </Button>
         </div>
     )
 })

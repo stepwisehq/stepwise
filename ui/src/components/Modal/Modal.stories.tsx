@@ -4,7 +4,7 @@ import { Button } from '@/components/Button'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
-  title: 'Example/Button',
+  title: 'Components/Modal',
   component: Button,
   tags: ['autodocs'],
   argTypes: {
@@ -18,37 +18,10 @@ type Story = StoryObj<typeof meta>;
 export const Sizes = {
   render: () => (
     <div>
+      <Button size='xs' label="XSmall" />
       <Button size='sm' label="Small" />
       <Button size='md' label="Medium" />
       <Button size='lg' label="Large" />
     </div>
   ),
-};
-
-// More on writing stories with args: https://storybook.js.org/docs/7.0/react/writing-stories/args
-export const Primary: Story = {
-  args: {
-    primary: true,
-    label: 'Button',
-  },
-};
-
-export const Secondary: Story = {
-  args: {
-    label: 'Button',
-  },
-};
-
-export const Small: Story = {
-  args: {
-    size: 'sm',
-    label: 'Button',
-  },
-};
-
-export const ExtraSmall: Story = {
-  args: {
-    size: 'xs',
-    label: 'Button',
-  },
 };

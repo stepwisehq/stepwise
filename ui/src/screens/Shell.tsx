@@ -1,8 +1,8 @@
 import { AppShell, Navbar, Header, Title, Aside } from '@mantine/core'
-import { useEffect } from 'react'
+import { useContext, useEffect } from 'react'
 import { StepWise } from '../client/stepWise.js'
 import { Editor } from '../components/Editor.js'
-import StepSettings from '../components/Settings.js'
+import { StepSettings } from '../components/StepSettings.js'
 import DndListHandle from '../components/Steps.js'
 import { Runbook } from '../stores/Runbook.js'
 
@@ -12,6 +12,9 @@ import * as SignalR from "@microsoft/signalr"
 import { RunbookR } from '../SignalR.js'
 import { RunbookList } from '../components/RunbookList.js'
 import { WorkflowStepList } from '@/components/WorkflowStepList.js'
+import { Item, Tabs } from '@/components/Tabs/index.js'
+import { observer } from 'mobx-react-lite'
+import { RootContext } from '@/contexts.js'
 
 // const runbook = new Runbook({
 //   steps: [
@@ -20,7 +23,9 @@ import { WorkflowStepList } from '@/components/WorkflowStepList.js'
 //   ]
 // })
 
-export default function Shell() {
+export const Shell: React.FunctionComponent = observer(() => {
+    const rootStore = useContext(RootContext)!
+    const runbooks = rootStore.runbooks
     useEffect(() => {
       console.log('Shell mount')
       const client = new StepWise('http://localhost:5001', {allowInsecureConnection: true})
@@ -46,10 +51,19 @@ export default function Shell() {
           </Header>
           <div style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
             <div style={{width: '200px', padding: '20px', flexShrink: 0}}>
-              <RunbookList/>
+              <Tabs>
+                <Item key="RbL" title="Runbooks">
+                  <RunbookList/>
+                </Item>
+                {runbooks.selectedRunbook &&
+                  <Item key="WfS" title="Steps">
+                  <WorkflowStepList/>
+                </Item>
+                }
+              </Tabs>
             </div>
             <div style={{display: 'flex', flexDirection: 'column', minHeight: 0}}>
-              <div style={{height: '50px', flexGrow: 0, display: 'flex', justifyContent: 'space-around', alignItems: 'center'}}>
+              <div style={{height: '50px', flexGrow: 0, flexShrink: 0, display: 'flex', justifyContent: 'space-around', alignItems: 'center'}}>
                   <ul style={{listStyle: 'none', display: 'flex'}}>
                     <li className='underline' style={{display: 'inline-block', margin: '0 5px'}}>Edit</li>
                     <li style={{display: 'inline-block', margin: '0 5px'}}>Workflow</li>
@@ -61,7 +75,7 @@ export default function Shell() {
               </div>
             </div>
             <div style={{width: '300px', padding: '20px', flexGrow: 0}}>
-              <WorkflowStepList/>
+                <StepSettings/>
             </div>
           </div>
           <div className='bg-gray-100 border-gray-400' style={{borderTopWidth: '0.1em', flexBasis: '24px', flexGrow: 0, flexShrink: 0, display: 'flex', alignItems: 'center'}}>
@@ -69,4 +83,4 @@ export default function Shell() {
           </div>
         </div>
       )
-}
+})

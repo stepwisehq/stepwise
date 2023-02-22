@@ -47,6 +47,9 @@ export class Workflow {
     id!: number
     name!: string
     steps: WorkflowStep[] = []
+    stepsById: Map<number, WorkflowStep> = new Map
+
+    selectedStep?: WorkflowStep
 
     constructor(readonly store: WorkflowStore, readonly spec: IWorkflow) {
         makeAutoObservable(this)
@@ -59,8 +62,14 @@ export class Workflow {
         this.name = spec.name
 
         spec.steps.forEach(s => {
-            this.steps.push(new WorkflowStep(this, s))
+            const step = new WorkflowStep(this, s)
+            this.steps.push(step)
+            this.stepsById.set(step.id, step)
         })
+    }
+
+    setSelectedStep(step: WorkflowStep) {
+        this.selectedStep = step
     }
 }
 
@@ -78,5 +87,10 @@ export class WorkflowStep {
     fromSpec(spec: IWorkflowStep) {
         this.id = spec.id
         this.name = spec.name!
+    }
+
+    setSelected() {
+        console.log('Set selected')
+        this.workflow.setSelectedStep(this)
     }
 }

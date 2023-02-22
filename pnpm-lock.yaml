@@ -100,6 +100,7 @@ importers:
       react-aria: ^3.22.0
       react-beautiful-dnd: ^13.1.1
       react-dom: ^18.2.0
+      react-stately: ^3.20.0
       rollup-plugin-visualizer: ^5.9.0
       storybook: ^7.0.0-beta.46
       tailwindcss: ^3.2.4
@@ -143,6 +144,7 @@ importers:
       react-aria: 3.22.0_biqbaboplfbrettd7655fr4n2y
       react-beautiful-dnd: 13.1.1_biqbaboplfbrettd7655fr4n2y
       react-dom: 18.2.0_react@18.2.0
+      react-stately: 3.20.0_react@18.2.0
       tslib: 2.5.0
     devDependencies:
       '@storybook/addon-essentials': 7.0.0-beta.46_biqbaboplfbrettd7655fr4n2y
@@ -3206,6 +3208,16 @@ packages:
       react: 18.2.0
     dev: false
 
+  /@react-stately/data/3.8.1_react@18.2.0:
+    resolution: {integrity: sha512-YSc45qfmt8uhg9KTGGDQ/xbAPPP6ty5itzWoWORYLEsorBNUj7mLF+q126nYcYX4B5Xf84w8EexqP8Y8nh2Gdg==}
+    peerDependencies:
+      react: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0
+    dependencies:
+      '@react-types/shared': 3.16.0_react@18.2.0
+      '@swc/helpers': 0.4.14
+      react: 18.2.0
+    dev: false
+
   /@react-stately/datepicker/3.2.1_react@18.2.0:
     resolution: {integrity: sha512-nd6thX2Z+rOLDHduB3EgMKA0n5U83lrwn3IUfjRGrcE21zFaFmhTPsHyvol5jHy3eSyjWSN9kGpKFzOxES+uoA==}
     peerDependencies:
@@ -4181,12 +4193,12 @@ packages:
       telejson: 7.0.4
     dev: true
 
-  /@storybook/channel-postmessage/7.0.0-beta.50:
-    resolution: {integrity: sha512-gV6DVPNM3VFPT088kICTYrcFwgskEkHl83VoUEjok16aYKAauya2Jb+7hbO/pFsCNH4HO6VOQMWTaP00CEGgZA==}
+  /@storybook/channel-postmessage/7.0.0-beta.51:
+    resolution: {integrity: sha512-VMmxl9CfHbyLJFqGpSRzn/r+/sKAANOayqLY0L/27kIc7AYnDGg4lod6vy/YOmJdVTB3TA7NwMgy3sAaJY9Y9g==}
     dependencies:
-      '@storybook/channels': 7.0.0-beta.50
-      '@storybook/client-logger': 7.0.0-beta.50
-      '@storybook/core-events': 7.0.0-beta.50
+      '@storybook/channels': 7.0.0-beta.51
+      '@storybook/client-logger': 7.0.0-beta.51
+      '@storybook/core-events': 7.0.0-beta.51
       '@storybook/global': 5.0.0
       qs: 6.11.0
       telejson: 7.0.4
@@ -4205,8 +4217,8 @@ packages:
     resolution: {integrity: sha512-fNsUiWe+K+jnHyeG1WrUrJDGHmO/QLOek0Ly+5j2LhV7PG4S/33IUVShux4yfZIMJwtrVtaawM306q1uJofFaw==}
     dev: true
 
-  /@storybook/channels/7.0.0-beta.50:
-    resolution: {integrity: sha512-Apq2SEbhvBlh70VVyL4+X7Nwk+t6ABbkkFRtCtA5+cgXcACyArC0ycmn/xqypttjnk5tYkf1PjzEHqS6bLpo8A==}
+  /@storybook/channels/7.0.0-beta.51:
+    resolution: {integrity: sha512-pVlXxCuNFDTDrn4v9jIKAtyJxj1TSDGfy2nZ8xOUrGQZKMUyga/QOCBRoZ2qqnSZhhI43Oxg/wvnqBsFWjeTRw==}
     dev: true
 
   /@storybook/cli/7.0.0-beta.46:
@@ -4261,8 +4273,8 @@ packages:
       '@storybook/global': 5.0.0
     dev: true
 
-  /@storybook/client-logger/7.0.0-beta.50:
-    resolution: {integrity: sha512-Ug9aZcUuLzNYYtpPWgoPOmwHtKPCkHdknlbovkpTLoRpHH36/+ueCX8rQQoKu+27HKa07oKTBtHhUMlVmHPAtA==}
+  /@storybook/client-logger/7.0.0-beta.51:
+    resolution: {integrity: sha512-iKxV84yG7+tukO7AI3QaE5GAUHlWK2yuVZ3MgtzFmzZ3Spzqa5xdT9wySMKfOw+76y6FticSwMShhmjvVGBm2g==}
     dependencies:
       '@storybook/global': 5.0.0
     dev: true
@@ -4352,8 +4364,8 @@ packages:
     resolution: {integrity: sha512-ogC+bHeMsmpZuEiKWCUdgncATgDsnPTDqumgV99fXDWrYpt2KUePsZSBSTaI97lTZqko3WN1GTBbqqZ0OrerHw==}
     dev: true
 
-  /@storybook/core-events/7.0.0-beta.50:
-    resolution: {integrity: sha512-XOun2KZqlLNHCQlPNEUEE7mczGT/+mQSayDOMYHfFSpgKYNGYI69AdXf/kq52A0BeXao8S29KeuP1Cxu8Lo56A==}
+  /@storybook/core-events/7.0.0-beta.51:
+    resolution: {integrity: sha512-FD6AIv5Hx6cx5o2/10FRHfR9bspU8h50goFi36LsfQCNaIe8lMp1ozhIeNhmGBEdb+uLE4/YWpAUviLv0L/PEA==}
     dev: true
 
   /@storybook/core-server/7.0.0-beta.46:
@@ -4471,14 +4483,14 @@ packages:
       - supports-color
     dev: true
 
-  /@storybook/instrumenter/7.0.0-beta.50:
-    resolution: {integrity: sha512-Ch5Hqdm9GoMY7a32TpibU5nbI/tvAPjrFJCLrshaYagfhOtfssmPfdhT6XvpKekrJvxrjY5SnmnLoIpTJuhUcw==}
+  /@storybook/instrumenter/7.0.0-beta.51:
+    resolution: {integrity: sha512-5RXKgFJwEd/Y3VSYN/9DMuBpGAHv735rwFZe+SJz0/0pnu5QfS8V6I72tdZrFRG9KAZksK5nP59cnd/uIe+55w==}
     dependencies:
-      '@storybook/channels': 7.0.0-beta.50
-      '@storybook/client-logger': 7.0.0-beta.50
-      '@storybook/core-events': 7.0.0-beta.50
+      '@storybook/channels': 7.0.0-beta.51
+      '@storybook/client-logger': 7.0.0-beta.51
+      '@storybook/core-events': 7.0.0-beta.51
       '@storybook/global': 5.0.0
-      '@storybook/preview-api': 7.0.0-beta.50
+      '@storybook/preview-api': 7.0.0-beta.51
     dev: true
 
   /@storybook/manager-api/7.0.0-beta.46_biqbaboplfbrettd7655fr4n2y:
@@ -4552,16 +4564,16 @@ packages:
       - supports-color
     dev: true
 
-  /@storybook/preview-api/7.0.0-beta.50:
-    resolution: {integrity: sha512-E7gYzYf0zrT3qJOSWeANaL0MIYxG4+EpyBq/5BKaMle7S33yVt/+UBTVE3szPNO6Y7/UjakjyeFaj62gMbuVeQ==}
+  /@storybook/preview-api/7.0.0-beta.51:
+    resolution: {integrity: sha512-SjyiDymCz2Ce6QA6LX12p8y/+NSwM3g6DSHmSXnrCLnd/E0IJqUXxKJUkXVs515z2ZgqNAoOMoqTKo5o0NKYgA==}
     dependencies:
-      '@storybook/channel-postmessage': 7.0.0-beta.50
-      '@storybook/channels': 7.0.0-beta.50
-      '@storybook/client-logger': 7.0.0-beta.50
-      '@storybook/core-events': 7.0.0-beta.50
+      '@storybook/channel-postmessage': 7.0.0-beta.51
+      '@storybook/channels': 7.0.0-beta.51
+      '@storybook/client-logger': 7.0.0-beta.51
+      '@storybook/core-events': 7.0.0-beta.51
       '@storybook/csf': 0.0.2-next.10
       '@storybook/global': 5.0.0
-      '@storybook/types': 7.0.0-beta.50
+      '@storybook/types': 7.0.0-beta.51
       '@types/qs': 6.9.7
       dequal: 2.0.3
       lodash: 4.17.21
@@ -4674,8 +4686,8 @@ packages:
   /@storybook/testing-library/0.0.14-next.1:
     resolution: {integrity: sha512-1CAl40IKIhcPaCC4pYCG0b9IiYNymktfV/jTrX7ctquRY3akaN7f4A1SippVHosksft0M+rQTFE0ccfWW581fw==}
     dependencies:
-      '@storybook/client-logger': 7.0.0-beta.50
-      '@storybook/instrumenter': 7.0.0-beta.50
+      '@storybook/client-logger': 7.0.0-beta.51
+      '@storybook/instrumenter': 7.0.0-beta.51
       '@testing-library/dom': 8.20.0
       '@testing-library/user-event': 13.5.0_yxlyej73nftwmh2fiao7paxmlm
       ts-dedent: 2.2.0
@@ -4708,10 +4720,10 @@ packages:
       - supports-color
     dev: true
 
-  /@storybook/types/7.0.0-beta.50:
-    resolution: {integrity: sha512-c8X1VI/BmzxbnORMJZ0DzMaiikNJ5/o1nvWvpcxP+QCz8SV49DGGE5w8euBiccvzl6EQ8wp8AmAQaoCmsOR7WA==}
+  /@storybook/types/7.0.0-beta.51:
+    resolution: {integrity: sha512-VfJJvcTZryZp1mQUSrFrYKnoKxY8k8C0Ri8TxS8CXGbpVW6xmwEFw9bTbJpBsfIs1LspeQUwfKb1GhW+CQui4Q==}
     dependencies:
-      '@storybook/channels': 7.0.0-beta.50
+      '@storybook/channels': 7.0.0-beta.51
       '@types/babel__core': 7.20.0
       '@types/express': 4.17.17
       file-system-cache: 2.0.2
@@ -9582,6 +9594,36 @@ packages:
     resolution: {integrity: sha512-wViHqhAd8OHeLS/IRMJjTSDHF3U9eWi62F/MledQGPdJGDhodXJ9PBLNGr6WWL7qlH12Mt3TyTpbS+hGXMjCzQ==}
     engines: {node: '>=0.10.0'}
     dev: true
+
+  /react-stately/3.20.0_react@18.2.0:
+    resolution: {integrity: sha512-5011Pmn8d17d1kbl7ScnQw1z+tXKsmTwVsAqrTARdZdH6NBmVNHEMlybU1t3/3PfcVn5XoRYwWvCgeTNZtNb8w==}
+    peerDependencies:
+      react: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0
+    dependencies:
+      '@react-stately/calendar': 3.0.5_react@18.2.0
+      '@react-stately/checkbox': 3.3.2_react@18.2.0
+      '@react-stately/collections': 3.5.1_react@18.2.0
+      '@react-stately/combobox': 3.3.1_react@18.2.0
+      '@react-stately/data': 3.8.1_react@18.2.0
+      '@react-stately/datepicker': 3.2.1_react@18.2.0
+      '@react-stately/dnd': 3.0.1_react@18.2.0
+      '@react-stately/list': 3.6.1_react@18.2.0
+      '@react-stately/menu': 3.4.4_react@18.2.0
+      '@react-stately/numberfield': 3.3.1_react@18.2.0
+      '@react-stately/overlays': 3.4.4_react@18.2.0
+      '@react-stately/radio': 3.6.2_react@18.2.0
+      '@react-stately/searchfield': 3.3.4_react@18.2.0
+      '@react-stately/select': 3.3.4_react@18.2.0
+      '@react-stately/selection': 3.11.2_react@18.2.0
+      '@react-stately/slider': 3.2.4_react@18.2.0
+      '@react-stately/table': 3.7.0_react@18.2.0
+      '@react-stately/tabs': 3.2.4_react@18.2.0
+      '@react-stately/toggle': 3.4.4_react@18.2.0
+      '@react-stately/tooltip': 3.2.4_react@18.2.0
+      '@react-stately/tree': 3.4.1_react@18.2.0
+      '@react-types/shared': 3.16.0_react@18.2.0
+      react: 18.2.0
+    dev: false
 
   /react-textarea-autosize/8.3.4_kzbn2opkn2327fwg5yzwzya5o4:
     resolution: {integrity: sha512-CdtmP8Dc19xL8/R6sWvtknD/eCXkQr30dtvC4VmGInhRsfF8X/ihXCq6+9l9qbxmKRiq407/7z5fxE7cVWQNgQ==}

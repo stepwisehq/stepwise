@@ -2,7 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom'
 import { createRoot } from 'react-dom/client';
 import './main.css'
-import Shell from './screens/Shell.js'
+import { Shell } from './screens/Shell.js'
 import { MantineProvider } from '@mantine/core'
 
 import { StepWise } from './client/index.js'
