@@ -2,7 +2,7 @@ import { EditorState, Transaction } from "prosemirror-state"
 import { Step } from 'prosemirror-transform'
 import * as SignalR from "@microsoft/signalr"
 
-import { Commit, collabKey, receiveCommitTransaction } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
+import { Commit, CommitJSON, collabKey, receiveCommitTransaction } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
 
 
 const DocHubPath = '/hub/doc'
@@ -12,7 +12,7 @@ export interface IStateProvider {
     dispatch(tr: Transaction): void
 }
 
-interface DocCommit extends Commit {
+interface DocCommit extends CommitJSON {
     readonly docId: number
 }
 
@@ -58,7 +58,7 @@ export class HubClient {
 
         const runbookCommit: DocCommit = {
             docId: this.docId,
-            ...commit
+            ...commit.toJSON()
         }
 
         return this.hub.send('Commit', runbookCommit)
@@ -101,11 +101,11 @@ export class HubClient {
 
     private prepareCommits(commits: DocCommit[]): Commit[] {
         return commits.map(c => {
-            return {
+            return Commit.FromJSON(this.editor.schema, {
                 version: c.version,
                 ref: c.ref,
-                steps: c.steps.map(s => Step.fromJSON(this.editor.schema, s))
-            }
+                steps: c.steps
+            })
         })
     }
 }
