@@ -1,27 +1,29 @@
 import { EditorState } from 'prosemirror-state'
-import { Schema } from 'prosemirror-model'
+import { Node, Schema, SchemaSpec } from 'prosemirror-model'
+import {Mapping, Step} from "prosemirror-transform"
 
 import { encode } from '@msgpack/msgpack'
 
 
-import { receiveCommitTransaction } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
+import { CommitJSON, NodeJSON } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
+import { applyCommitJSON } from '@stepwisehq/prosemirror-collab-commit/apply-commit'
 
+export function mapCommitSteps(version: number, schemaSpec: SchemaSpec, doc: NodeJSON, commits: CommitJSON[], commit: CommitJSON) {
+  const schema = new Schema(schemaSpec)
 
-console.log('foo')
+  const mappedCommit = applyCommitJSON(version, schema, doc, commits, commit)
 
-const schema = new Schema({
-  nodes: {
-    text: {},
-    doc: {content: "text*"}
-  }
-})
+  return mappedCommit
+}
 
-export async function foo(str: string) {
+export async function fooAsync(str: string) {
     return encode({foo: str})
 }
 
-export async function main() {
-    const state = EditorState.create({schema})
-    return encode(state.toJSON())
+export function foo(str: string) {
+  return encode({fizz: str})
 }
 
+export async function main() {
+    return encode({foo: 'bar'})
+}

@@ -12,13 +12,16 @@ using System.Reflection;
 // See https://aka.ms/new-console-template for more information
 Console.WriteLine("Hello, World!");
 
-var src = System.IO.File.ReadAllText("./bundle.js");
+var src = File.ReadAllText("./bundle.js");
 
 var embeddedProvider = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
-using (var reader = embeddedProvider.GetFileInfo("dist/bundle.js").CreateReadStream())
-{
+var fileInfo = embeddedProvider.GetFileInfo("dist/bundle.js");
+
+if (fileInfo.Exists) {
+    Console.WriteLine("Found bundle in assembly");
+    using var reader = fileInfo.CreateReadStream();
     // Dumps the bundled JS code
-    // Console.WriteLine(new StreamReader(reader).ReadToEnd());
+    src = new StreamReader(reader).ReadToEnd();
 }
 
 using (var engine = new V8ScriptEngine(V8ScriptEngineFlags.EnableTaskPromiseConversion)) {
@@ -28,6 +31,8 @@ using (var engine = new V8ScriptEngine(V8ScriptEngineFlags.EnableTaskPromiseConv
     engine.AddHostType("Console", typeof(Console));
 
     engine.Execute(src);
+
+    dynamic fooAsync = engine.Evaluate("prose.fooAsync");
 
     dynamic foo = engine.Evaluate("prose.foo");
 
@@ -41,13 +46,24 @@ using (var engine = new V8ScriptEngine(V8ScriptEngineFlags.EnableTaskPromiseConv
 
     watch.Start();
 
-    var result = (ITypedArray<byte>)(await foo("Hello World!!"));
+    var result = (ITypedArray<byte>)(await fooAsync("Hello World!!"));
 
-    Console.WriteLine($"Execution Time: {watch.Elapsed} ms");
+    Console.WriteLine($"Async Execution Time: {watch.Elapsed} ms");
 
     watch.Restart();
 
-    var result1 = (ITypedArray<byte>)(await foo("Hello!!"));
+    var result1 = (ITypedArray<byte>)await fooAsync("Hello!!");
+    Console.WriteLine($"Async Execution Time: {watch.Elapsed} ms");
+
+    watch.Restart();
+
+    var resultSync = (ITypedArray<byte>)foo("Sync");
+    Console.WriteLine($"Sync Execution Time: {watch.Elapsed} ms");
+
+    watch.Restart();
+
+    var resultSync1 = (ITypedArray<byte>)foo("Sync");
+    Console.WriteLine($"Sync Execution Time: {watch.Elapsed} ms");
 
     // result = (ITypedArray<byte>)(await foo("Hello!!"));
 
@@ -58,8 +74,13 @@ using (var engine = new V8ScriptEngine(V8ScriptEngineFlags.EnableTaskPromiseConv
     var decoded = MessagePackSerializer.Deserialize<dynamic>(result.ToArray());
     var decoded1 = MessagePackSerializer.Deserialize<dynamic>(result1.ToArray());
 
+    var decodedSync = MessagePackSerializer.Deserialize<dynamic>(resultSync.ToArray());
+    var decodedSync1 = MessagePackSerializer.Deserialize<dynamic>(resultSync1.ToArray());
+
     Console.WriteLine(ObjectDumper.Dump(decoded));
     Console.WriteLine(ObjectDumper.Dump(decoded1));
+    Console.WriteLine(ObjectDumper.Dump(decodedSync));
+    Console.WriteLine(ObjectDumper.Dump(decodedSync1));
 }
 
 // https://github.com/microsoft/ClearScript/issues/464#issuecomment-1353227333
