@@ -1,6 +1,13 @@
+import { Schema } from "prosemirror-model"
 import {Plugin, PluginKey, TextSelection, EditorState} from "prosemirror-state"
 import {Mapping, Step, Transform} from "prosemirror-transform"
 
+
+export interface CommitJSON {
+  version: number,
+  ref: string
+  steps: {[key: string]: unknown}[]
+}
 
 export class Commit {
   constructor(
@@ -8,6 +15,19 @@ export class Commit {
     readonly ref: string,
     readonly steps: Step[]
   ) {}
+
+  toJSON() {
+    return {
+      version: this.version,
+      ref: this.ref,
+      steps: this.steps.map(s => s.toJSON())
+    } as CommitJSON
+  }
+
+  static FromSpec(schema: Schema, spec: CommitJSON) {
+    const steps = spec.steps.map(s => Step.fromJSON(schema, s))
+    return new Commit(spec.version, spec.ref, steps)
+  }
 }
 
 export class Rebaseable {

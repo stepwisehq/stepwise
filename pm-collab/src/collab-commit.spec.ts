@@ -8,6 +8,7 @@ import {Mapping, Step} from "prosemirror-transform"
 import {schema, eq, doc, p} from "prosemirror-test-builder"
 
 import {collab, Commit, receiveCommitTransaction, sendableCommit} from "./collab-commit.js"
+import { applyCommitJSON } from './apply-commit.js'
 
 const histPlugin = history()
 
@@ -61,24 +62,21 @@ class DummyServer {
         return
       }
 
-      const steps = this.commits.slice(commit.version)
-        .reduce((steps, c) => steps = steps.concat(c.steps), [] as Step[])
+      const appliedCommitJSON = applyCommitJSON(
+        this.commits.length,
+        this.state.schema,
+        this.state.doc,
+        this.commits.slice(commit.version).map(c => c.toJSON()),
+        commit.toJSON())
 
-      const map = new Mapping(steps.map(s => s.getMap()))
-
-      const mappedSteps: Step[] = commit.steps.map(s => s.map(map)).filter(s => !!s) as Step[]
+      const appliedCommit = Commit.FromSpec(schema, appliedCommitJSON)
 
       const tr = this.state.tr
 
-      for (let step of mappedSteps) {
-        step = step.map(tr.mapping)!
+      appliedCommit.steps.forEach(s => tr.step(s))
 
-        const result = tr.maybeStep(step)
-      }
       this.state = this.state.apply(tr)
 
-
-      const appliedCommit = new Commit(this.commits.length + 1, commit.ref, tr.steps)
       this.commits.push(appliedCommit)
       this.refs.add(commit.ref)
     }
