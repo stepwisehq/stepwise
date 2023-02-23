@@ -6,6 +6,9 @@ import { encode } from '@msgpack/msgpack'
 
 import { receiveCommitTransaction } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
 
+
+console.log('foo')
+
 const schema = new Schema({
   nodes: {
     text: {},

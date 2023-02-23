@@ -1,16 +1,25 @@
 ﻿using Microsoft.ClearScript;
 using Microsoft.ClearScript.JavaScript;
 using Microsoft.ClearScript.V8;
-
+using Microsoft.Extensions.FileProviders;
 using System.Security.Cryptography;
 
 using MessagePack;
+using System.Reflection;
+
 
 
 // See https://aka.ms/new-console-template for more information
 Console.WriteLine("Hello, World!");
 
 var src = System.IO.File.ReadAllText("./bundle.js");
+
+var embeddedProvider = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
+using (var reader = embeddedProvider.GetFileInfo("dist/bundle.js").CreateReadStream())
+{
+    // Dumps the bundled JS code
+    // Console.WriteLine(new StreamReader(reader).ReadToEnd());
+}
 
 using (var engine = new V8ScriptEngine(V8ScriptEngineFlags.EnableTaskPromiseConversion)) {
 
@@ -69,5 +78,5 @@ public sealed class Crypto {
 public class MyClass
 {
     [Key("foo")]
-    public string Foo { get; set; }
+    public required string Foo { get; init; }
 }

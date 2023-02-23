@@ -1,6 +1,7 @@
 import { EditorState } from 'prosemirror-state';
 import { Schema } from 'prosemirror-model';
 import { encode } from '@msgpack/msgpack';
+console.log('foo');
 const schema = new Schema({
     nodes: {
         text: {},
