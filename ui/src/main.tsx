@@ -17,13 +17,13 @@ const container = document.getElementById('root')
 const root = createRoot(container!)
 
 root.render(
-  <React.StrictMode>
+  // <React.StrictMode>
     <MantineProvider withGlobalStyles withNormalizeCSS>
     <RootContext.Provider value={rootStore}>
       <Shell />
     </RootContext.Provider>
     </MantineProvider>
-  </React.StrictMode>
+  // </React.StrictMode>
 )
 
 

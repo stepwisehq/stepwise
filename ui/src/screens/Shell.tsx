@@ -15,6 +15,8 @@ import { WorkflowStepList } from '@/components/WorkflowStepList.js'
 import { Item, Tabs } from '@/components/Tabs/index.js'
 import { observer } from 'mobx-react-lite'
 import { RootContext } from '@/contexts.js'
+import { Button } from '@/components/Button/Button.js'
+import { ModalTrigger } from '@/components/Modal/index.js'
 
 // const runbook = new Runbook({
 //   steps: [
@@ -47,6 +49,24 @@ export const Shell: React.FunctionComponent = observer(() => {
           <Header height={40} style={{flexShrink: 0}}>
             <div style={{ display: 'flex', alignItems: 'center', height: '100%' }}>
             <Title className='text-3xl font-bold underline' style={{marginLeft: '30px'}}>StepWise</Title>
+            <div style={{marginLeft: 'auto', marginRight: '1rem'}}>
+              <ModalTrigger label="Login">
+                {close =>
+                  <div>
+                    <form style={{display: 'flex', flexDirection: 'column'}}>
+                      <label htmlFor="first-name">Username:</label>
+                      <input id="first-name" />
+                      <label htmlFor="last-name">Password:</label>
+                      <input id="last-name" />
+                      <Button
+                        onPress={close}>
+                        Submit
+                      </Button>
+                    </form>
+                  </div>
+                }
+              </ModalTrigger>
+              </div>
             </div>
           </Header>
           <div style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
