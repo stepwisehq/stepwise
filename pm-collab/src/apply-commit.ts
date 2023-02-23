@@ -1,7 +1,7 @@
-import { Schema, Node } from "prosemirror-model"
+import { Schema, Node, SchemaSpec } from "prosemirror-model"
 import { EditorState } from "prosemirror-state"
 import { Mapping, Step } from "prosemirror-transform"
-import { Commit, CommitJSON } from "./collab-commit.js"
+import { Commit, CommitJSON, NodeJSON } from "./collab-commit.js"
 
 /**
  * Maps a JSON commit forward through commits newer than commit version. Attempts to apply steps and drops
@@ -13,11 +13,12 @@ import { Commit, CommitJSON } from "./collab-commit.js"
  * @param commitJSON Commit to apply forward
  * @returns A commit JSON with the version set to next and steps mapped forward.
  */
-export function applyCommitJSON(version: number, schema: Schema, doc: Node, commitsJSON: CommitJSON[], commitJSON: CommitJSON) {
+export function applyCommitJSON(version: number, schema: Schema, docJSON: NodeJSON, commitsJSON: CommitJSON[], commitJSON: CommitJSON) {
+    const doc = Node.fromJSON(schema, docJSON)
     const state = EditorState.create({schema, doc})
 
-    const commits = commitsJSON.map(c => Commit.FromSpec(schema, c))
-    const commit = Commit.FromSpec(schema, commitJSON)
+    const commits = commitsJSON.map(c => Commit.FromJSON(schema, c))
+    const commit = Commit.FromJSON(schema, commitJSON)
 
     const steps = commits.reduce((steps, c) => steps = steps.concat(c.steps), [] as Step[])
 
@@ -27,7 +28,6 @@ export function applyCommitJSON(version: number, schema: Schema, doc: Node, comm
 
     const tr = state.tr
 
-    
     for (let step of mappedSteps) {
       step = step.map(tr.mapping)!
       /** Remember steps may no longer be valid after mapping and could thus be deterministically dropped! */
@@ -37,4 +37,20 @@ export function applyCommitJSON(version: number, schema: Schema, doc: Node, comm
     const appliedCommit = new Commit(version + 1, commit.ref, tr.steps)
 
     return appliedCommit.toJSON()
+}
+
+export function schemaToJson(schema: Schema) {
+    const spec = {
+        nodes: {} as {[key: string]: any},
+        marks: {} as {[key: string]: any},
+      }
+
+    schema.spec.nodes.forEach((key, value) => spec.nodes[key] = value)
+    schema.spec.marks.forEach((key, value) => spec.marks[key] = value)
+
+    return spec as SchemaSpec
+}
+
+export function schemaSerialize(schema: Schema) {
+    return JSON.stringify(schemaToJson(schema))
 }

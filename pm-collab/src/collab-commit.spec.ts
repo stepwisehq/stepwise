@@ -1,14 +1,15 @@
+import {inspect} from 'util'
 import { describe, it, expect } from '@jest/globals'
 import crypto from 'crypto'
 
 import {EditorState, Selection, Plugin, Transaction} from "prosemirror-state"
 import {history, undo, redo, closeHistory} from "prosemirror-history"
-import {Node} from "prosemirror-model"
+import {Node, Schema} from "prosemirror-model"
 import {Mapping, Step} from "prosemirror-transform"
 import {schema, eq, doc, p} from "prosemirror-test-builder"
 
 import {collab, Commit, receiveCommitTransaction, sendableCommit} from "./collab-commit.js"
-import { applyCommitJSON } from './apply-commit.js'
+import { applyCommitJSON, schemaSerialize, schemaToJson } from './apply-commit.js'
 
 const histPlugin = history()
 
@@ -28,7 +29,12 @@ class DummyServer {
   refs: Set<string> = new Set()
 
   constructor(doc?: Node, n = 2) {
-    this.state = EditorState.create({doc, schema})
+    /** Use a schema that has undergone serialization for the server */
+    const myState = JSON.parse(schemaSerialize(schema))
+    const useSchema = new Schema(myState)
+    this.state = EditorState.create({doc, schema: useSchema})
+
+    /** Create client node states */
     for (let i = 0; i < n; i++) {
       let plugin = collab()
       this.plugins.push(plugin)
@@ -44,7 +50,8 @@ class DummyServer {
       const commits = this.commits.slice(version)
 
       commits.forEach(c => {
-        const tr = receiveCommitTransaction(state, c)
+        const commit = c.toSchema(this.states[n].schema)
+        const tr = receiveCommitTransaction(state, commit)
         state = this.states[n] = this.states[n].apply(tr)
       })
     }
@@ -62,14 +69,17 @@ class DummyServer {
         return
       }
 
+      const schemaSpec = JSON.parse(JSON.stringify(schemaToJson(this.state.schema)))
+      const schema = new Schema(schemaSpec)
+
       const appliedCommitJSON = applyCommitJSON(
         this.commits.length,
-        this.state.schema,
-        this.state.doc,
+        schema,
+        this.state.doc.toJSON(),
         this.commits.slice(commit.version).map(c => c.toJSON()),
         commit.toJSON())
 
-      const appliedCommit = Commit.FromSpec(schema, appliedCommitJSON)
+      const appliedCommit = Commit.FromJSON(this.state.schema, appliedCommitJSON)
 
       const tr = this.state.tr
 

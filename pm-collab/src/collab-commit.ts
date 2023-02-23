@@ -9,6 +9,10 @@ export interface CommitJSON {
   steps: {[key: string]: unknown}[]
 }
 
+export interface NodeJSON {
+  [key: string]: unknown
+}
+
 export class Commit {
   constructor(
     readonly version: number,
@@ -24,7 +28,14 @@ export class Commit {
     } as CommitJSON
   }
 
-  static FromSpec(schema: Schema, spec: CommitJSON) {
+  /** Return a new commit with the steps linked to the supplied schema. */
+  toSchema(schema: Schema) {
+    const steps = this.steps.map(s => s.toJSON()).map(s => Step.fromJSON(schema, s))
+    return new Commit(this.version, this.ref, steps)
+  }
+
+  /** Return a commit based on the supplied JSON and schema. */
+  static FromJSON(schema: Schema, spec: CommitJSON) {
     const steps = spec.steps.map(s => Step.fromJSON(schema, s))
     return new Commit(spec.version, spec.ref, steps)
   }
