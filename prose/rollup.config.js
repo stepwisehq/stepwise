@@ -5,7 +5,8 @@ export default {
     output: {
       file: 'dist/bundle.js',
       format: 'umd',
-      name: 'prose'
+      name: 'prose',
+      sourcemap: 'inline'
     },
     plugins: [nodeResolve()]
 }

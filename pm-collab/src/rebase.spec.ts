@@ -4,6 +4,7 @@ import './test.js'
 import { EditorState, Transaction } from "prosemirror-state"
 import { schema } from "prosemirror-test-builder"
 import { neutralizeSteps, randomRef } from './collab-commit.js'
+import { schemaSerialize, schemaToJson } from './apply-commit.js'
 
 
 function type(s: EditorState, text: string, pos?: number) {
@@ -20,6 +21,10 @@ function typeTr(tr: Transaction, text: string, pos?: number) {
 
 describe('Neutralize Steps', () => {
     it('Neutralizes Steps', () => {
+
+        console.log(JSON.stringify(schemaToJson(schema), null, 4))
+
+
         let s = EditorState.create({schema})
         const tr = s.tr
         typeTr(tr, 'a')

@@ -4,10 +4,12 @@ using Microsoft.ClearScript.V8;
 using Microsoft.Extensions.FileProviders;
 using System.Security.Cryptography;
 
+using BenchmarkDotNet.Running;
+
 using MessagePack;
 using System.Reflection;
 
-
+BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);
 
 // See https://aka.ms/new-console-template for more information
 Console.WriteLine("Hello, World!");

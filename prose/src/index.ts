@@ -8,12 +8,22 @@ import { encode } from '@msgpack/msgpack'
 import { CommitJSON, NodeJSON } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
 import { applyCommitJSON } from '@stepwisehq/prosemirror-collab-commit/apply-commit'
 
-export function mapCommitSteps(version: number, schemaSpec: SchemaSpec, doc: NodeJSON, commits: CommitJSON[], commit: CommitJSON) {
-  const schema = new Schema(schemaSpec)
+interface MapCommitReq {
+  version: number,
+  schema: SchemaSpec,
+  doc: NodeJSON,
+  commits: CommitJSON[],
+  commit: CommitJSON,
+}
+
+export function mapCommit(_req: string) {
+  const {version, schema: SchemaSpec, doc, commits, commit} = JSON.parse(_req) as MapCommitReq
+
+  const schema = new Schema(SchemaSpec)
 
   const mappedCommit = applyCommitJSON(version, schema, doc, commits, commit)
 
-  return mappedCommit
+  return JSON.stringify(mappedCommit)
 }
 
 export async function fooAsync(str: string) {
@@ -26,4 +36,8 @@ export function foo(str: string) {
 
 export async function main() {
     return encode({foo: 'bar'})
+}
+
+export function callSync() {
+  return true
 }
