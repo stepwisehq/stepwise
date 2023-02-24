@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net7.0</TargetFramework>
-    <DebugType>portable</DebugType>
+    <!-- <DebugType>portable</DebugType> -->
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>aspnet-stepwise-9119BFF7-0D47-4FA0-869B-BBCE94AE9971</UserSecretsId>
@@ -37,6 +37,7 @@
     <PackageReference Include="Serilog.Sinks.Console" Version="4.1.0" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
     <PackageReference Include="System.CommandLine" Version="2.0.0-beta4.22272.1" />
+    <ProjectReference Include="../prose/prose.csproj" />
   </ItemGroup>
 
   <Target Name="PublishSpa" BeforeTargets="ComputeFilesToPublish">

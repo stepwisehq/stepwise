@@ -22,7 +22,8 @@ export const useStepWiseEditor = (runbook?: Runbook, options: Partial<any> = {},
     let isMounted = true
 
     // @ts-ignore
-    const instance = new Editor(options) as any
+    const instance = new Editor(options)
+    console.log(instance.schema)
     instance.registerPlugin(collab())
     instance.registerPlugin(new Plugin({
       key: new PluginKey('drop'),
