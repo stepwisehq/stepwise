@@ -31,7 +31,7 @@ namespace StepWise.Data.CompiledModles
             var key = runtimeEntityType.AddKey(
                 new[] { id });
             runtimeEntityType.SetPrimaryKey(key);
-            key.AddAnnotation("Relational:Name", "pk_doc");
+            key.AddAnnotation("Relational:Name", "pk_docs");
 
             return runtimeEntityType;
         }
@@ -41,7 +41,7 @@ namespace StepWise.Data.CompiledModles
             runtimeEntityType.AddAnnotation("Relational:FunctionName", null);
             runtimeEntityType.AddAnnotation("Relational:Schema", null);
             runtimeEntityType.AddAnnotation("Relational:SqlQuery", null);
-            runtimeEntityType.AddAnnotation("Relational:TableName", "doc");
+            runtimeEntityType.AddAnnotation("Relational:TableName", "docs");
             runtimeEntityType.AddAnnotation("Relational:ViewName", null);
             runtimeEntityType.AddAnnotation("Relational:ViewSchema", null);
 

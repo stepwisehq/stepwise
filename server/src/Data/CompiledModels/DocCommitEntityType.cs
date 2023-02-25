@@ -89,7 +89,7 @@ namespace StepWise.Data.CompiledModles
                 propertyInfo: typeof(Doc).GetProperty("Commits", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 fieldInfo: typeof(Doc).GetField("<Commits>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
 
-            runtimeForeignKey.AddAnnotation("Relational:Name", "fk_doc_commits_doc_doc_id");
+            runtimeForeignKey.AddAnnotation("Relational:Name", "fk_doc_commits_docs_doc_id");
             return runtimeForeignKey;
         }
 

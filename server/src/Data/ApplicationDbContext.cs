@@ -22,6 +22,9 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
     public DbSet<Company>
     Companies { get; set; } = null!;
 
+    public DbSet<Doc>
+    Docs { get; set; } = null!;
+
     public DbSet<DocCommit>
     DocCommits { get; set; } = null!;
 
@@ -105,6 +108,7 @@ public class Runbook {
     DocId { get; set; }
 }
 
+[Table("Docs")]
 public class Doc {
     public int
     Id { get; set; }

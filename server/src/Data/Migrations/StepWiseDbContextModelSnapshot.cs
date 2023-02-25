@@ -219,9 +219,9 @@ namespace StepWise.Data.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.HasKey("Id")
-                        .HasName("pk_doc");
+                        .HasName("pk_docs");
 
-                    b.ToTable("doc", (string)null);
+                    b.ToTable("docs");
                 });
 
             modelBuilder.Entity("StepWise.Data.DocCommit", b =>
@@ -341,7 +341,7 @@ namespace StepWise.Data.Migrations
                         {
                             Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "28a65f49-6bd7-4ca5-9997-85b0c7a076f8",
+                            ConcurrencyStamp = "07e8d39c-1267-4d20-9ef4-4469366f6a66",
                             Email = "admin@gmail.com",
                             EmailConfirmed = false,
                             LockoutEnabled = false,
@@ -443,7 +443,7 @@ namespace StepWise.Data.Migrations
                         .HasForeignKey("DocId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_doc_commits_doc_doc_id");
+                        .HasConstraintName("fk_doc_commits_docs_doc_id");
 
                     b.Navigation("Doc");
                 });
@@ -455,7 +455,7 @@ namespace StepWise.Data.Migrations
                         .HasForeignKey("DocId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_runbooks_doc_doc_id");
+                        .HasConstraintName("fk_runbooks_docs_doc_id");
 
                     b.Navigation("Doc");
                 });

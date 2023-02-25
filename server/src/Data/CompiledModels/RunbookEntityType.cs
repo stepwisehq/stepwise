@@ -70,7 +70,7 @@ namespace StepWise.Data.CompiledModles
                 propertyInfo: typeof(Runbook).GetProperty("Doc", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 fieldInfo: typeof(Runbook).GetField("<Doc>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
 
-            runtimeForeignKey.AddAnnotation("Relational:Name", "fk_runbooks_doc_doc_id");
+            runtimeForeignKey.AddAnnotation("Relational:Name", "fk_runbooks_docs_doc_id");
             return runtimeForeignKey;
         }
 
