@@ -5,8 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "ef:migrations:add": "dotnet ef migrations add -o Data/Migrations -n StepWise.Data.Migrations",
-    "ef:optimize": "dotnet ef dbcontext optimize -o Data/CompiledModels -n StepWise.Data.CompiledModles"
+    "ef:migrations:add": "dotnet ef migrations add -o src/Data/Migrations -n StepWise.Data.Migrations",
+    "ef:optimize": "dotnet ef dbcontext optimize -o src/Data/CompiledModels -n StepWise.Data.CompiledModles"
   },
   "keywords": [],
   "author": "",
