@@ -31,10 +31,10 @@ public class Prose: IDisposable {
     readonly string
     Source;
 
-    public readonly JsonNode
+    public readonly JsonElement
     Schema;
 
-    private readonly Func<int, JsonNode, DocMaterial, JsonNode, JsonNode, string>
+    private readonly Func<int, JsonElement, DocMaterial, JsonNode, JsonNode, string>
     _mapCommit;
 
     private readonly Func<bool>
@@ -81,16 +81,13 @@ public class Prose: IDisposable {
         Source = new StreamReader(reader).ReadToEnd();
 
         using var schemaReader = fileInfoSchema.CreateReadStream();
-        var maybeNode = JsonNode.Parse(new StreamReader(schemaReader).ReadToEnd());
-
-        if (maybeNode is null) { throw new Exception("Could not parse schema!"); }
-
-        Schema = maybeNode;
+        using var jsonDoc = JsonDocument.Parse(new StreamReader(schemaReader).ReadToEnd());
+        Schema = jsonDoc.RootElement.Clone();
 
         Engine.Execute(Source);
 
         dynamic foo = Engine.Evaluate("prose.mapCommit");
-        _mapCommit = (int version, JsonNode schema, DocMaterial docMaterial, JsonNode commits, JsonNode commit) => {
+        _mapCommit = (int version, JsonElement schema, DocMaterial docMaterial, JsonNode commits, JsonNode commit) => {
             var req = new {
                 version,
                 schema,
@@ -113,12 +110,11 @@ public class Prose: IDisposable {
 
         dynamic callSync = Engine.Evaluate("prose.callSync");
         _callSync = () => callSync();
-        // _callSync = () => (bool)Engine.Evaluate("prose.callSync()");
     }
 
     public JsonNode MapCommit(
         int version,
-        JsonNode schema,
+        JsonElement schema,
         DocMaterial docMaterial,
         JsonNode commits,
         JsonNode commit

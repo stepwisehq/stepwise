@@ -7,7 +7,8 @@ export default defineConfig({
   plugins: [react(), visualizer()],
   build: {
     target: 'esnext',
-    manifest: true
+    manifest: true,
+    sourcemap: 'inline'
   },
   resolve: {
     alias: [{ find: '@', replacement: '/src' }],

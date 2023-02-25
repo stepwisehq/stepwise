@@ -49,6 +49,8 @@ public class DocHub : Hub<IDocClient>
 
     public async Task Commit(DocCommit commit) {
         try {
+            var watch = Stopwatch.StartNew();
+
             _logger.LogInformation(ObjectDumper.Dump(commit));
 
             var commits = await (
@@ -95,6 +97,8 @@ public class DocHub : Hub<IDocClient>
             _dbContext.Add(commit);
             await _dbContext.SaveChangesAsync();
             await Clients.Group(commit.DocId.ToString()).Commit(commit);
+
+            Console.WriteLine($"Elapsed timex {watch.ElapsedMilliseconds}ms");
         } catch(Exception e) {
             _logger.LogCritical(e.StackTrace);
             throw;

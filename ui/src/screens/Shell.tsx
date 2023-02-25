@@ -1,5 +1,5 @@
 import { AppShell, Navbar, Header, Title, Aside } from '@mantine/core'
-import { useContext, useEffect } from 'react'
+import React, { useContext, useEffect } from 'react'
 import { StepWise } from '../client/stepWise.js'
 import { Editor } from '../components/Editor.js'
 import { StepSettings } from '../components/StepSettings.js'
@@ -72,14 +72,7 @@ export const Shell: React.FunctionComponent = observer(() => {
           <div style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
             <div style={{width: '200px', padding: '20px', flexShrink: 0}}>
               <Tabs>
-                <Item key="RbL" title="Runbooks">
-                  <RunbookList/>
-                </Item>
-                {runbooks.selectedRunbook &&
-                  <Item key="WfS" title="Steps">
-                  <WorkflowStepList/>
-                </Item>
-                }
+                {tabsToInclude(!!runbooks.selectedRunbook)}
               </Tabs>
             </div>
             <div style={{display: 'flex', flexDirection: 'column', minHeight: 0}}>
@@ -104,3 +97,19 @@ export const Shell: React.FunctionComponent = observer(() => {
         </div>
       )
 })
+
+function tabsToInclude(runbookSelected: boolean) {
+  const tabs = [
+    <Item key="RbL" title="Runbooks">
+      <RunbookList/>
+    </Item>
+  ]
+
+  runbookSelected && tabs.push(
+    <Item key="WfS" title="Steps">
+      <WorkflowStepList/>
+    </Item>
+  )
+
+  return tabs
+}
