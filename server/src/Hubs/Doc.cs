@@ -40,6 +40,8 @@ public class DocHub : Hub<IDocClient>
 
         var watch = Stopwatch.StartNew();
 
+        Console.WriteLine(Stopwatch.Frequency);
+
         var commits = await (
             from c in _dbContext.DocCommits
             where c.DocId == dto.DocId && c.Version > dto.Version
@@ -54,7 +56,7 @@ public class DocHub : Hub<IDocClient>
             select c
         ).AsNoTracking().ToListAsync();
 
-        Console.WriteLine($"DB load timex {watch.ElapsedMilliseconds}ms");
+        Console.WriteLine($"DB load timex {watch.Elapsed.Microseconds}us");
 
         var doc = JsonSerializer.Deserialize<JsonElement>("""
         {
@@ -92,7 +94,7 @@ public class DocHub : Hub<IDocClient>
             Commit = mapCommitToProseCommit(dto)
         });
 
-        Console.WriteLine($"Map commit timex {watch.ElapsedMilliseconds}ms");
+        Console.WriteLine($"Map commit timexs {watch.Elapsed.Microseconds}us");
 
         var commit = new DocCommit {
             DocId = dto.DocId,
@@ -105,11 +107,11 @@ public class DocHub : Hub<IDocClient>
         await _dbContext.SaveChangesAsync();
         await transaction.CommitAsync();
 
-        Console.WriteLine($"DB save timex {watch.ElapsedMilliseconds}ms");
+        Console.WriteLine($"DB save timexs {watch.Elapsed.Microseconds}us");
 
         await Clients.Group(dto.DocId.ToString()).Commit(mappedCommit);
 
-        Console.WriteLine($"Elapsed timex {watch.ElapsedMilliseconds}ms");
+        Console.WriteLine($"Elapsed timexs {watch.Elapsed.Microseconds}us");
     }
 
     public async Task<List<DocCommit>> Sync(int docId, int version) {
@@ -124,7 +126,7 @@ public class DocHub : Hub<IDocClient>
         ).ToListAsync();
 
         Console.WriteLine($"Loaded {commits.Count}");
-        Console.WriteLine($"Elapsed timex {watch.ElapsedMilliseconds}ms");
+        Console.WriteLine($"Elapsed timex {watch.Elapsed.Microseconds}us");
 
         return commits.ToList();
     }

@@ -37,8 +37,10 @@ builder.Configuration.AddEnvironmentVariables(prefix: "StepWise_");
 builder.Services.Configure<RouteOptions>(options => options.LowercaseUrls = true);
 builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressModelStateInvalidFilter = true);
 
+// Add Prose
 builder.Services.Configure<ProseOptions>(options => options.SchemaDir = "./lib/schemas");
 builder.Services.AddSingleton<Prose>();
+
 builder.Services.AddControllers(options => {
     options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider());
 });

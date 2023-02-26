@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text;
 
@@ -13,29 +14,36 @@ namespace StepWise.Prose;
 
 public class ProseTest: IDisposable {
     private Prose _prose;
-    private JsonNode? _testData;
+    private JsonElement _testData;
 
     public ProseTest() {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         Console.WriteLine("Construct!!!!");
         using ILoggerFactory loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
         _prose = new Prose(Options.Create(new ProseOptions()), loggerFactory.CreateLogger<Prose>());
-        _testData = JsonNode.Parse(File.ReadAllText("test.json", Encoding.UTF8));
+        using var doc = JsonDocument.Parse(File.ReadAllText("test.json", Encoding.UTF8));
+        _testData = doc.RootElement.Clone();
     }
 
-    // [Fact]
+    [Fact]
     // [Benchmark]
-    // public void Test1() {
-    //     if (_testData is null) { throw new Exception("Oops");}
+    public void Test1() {
+        var doc = _testData.GetProperty("history")[0];
+        var commits = new List<Commit>();
+        var commit = _testData.GetProperty("history")[1].Deserialize<Commit>(Prose.JsonOptions);
 
-    //     var schema = _testData["schema"];
-    //     var doc = _testData["history"][0];
-    //     var commits = JsonNode.Parse("[]");
-    //     var commit = _testData["history"][1];
-
-    //     var res = _prose.MapCommit(0, schema, doc, commits, commit);
-    //     Console.WriteLine(res.ToJsonString(Prose.JsonOptions));
-    // }
+        var res = _prose.MapCommit(new MapCommitDto {
+            Version = 0,
+            Schema = "test",
+            DocMaterial = new DocMaterial {
+                Commits = commits,
+                BaseDoc = doc
+            },
+            Commits = commits,
+            Commit = commit
+        });
+        Console.WriteLine(res);
+    }
 
     // [Fact]
     // [Benchmark]

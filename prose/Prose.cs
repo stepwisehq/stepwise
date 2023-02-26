@@ -49,6 +49,8 @@ public record RegisterSchemaDto {
 public record ProseOptions {
     public string
     SchemaDir { get; set; } = string.Empty;
+    public V8ScriptEngineFlags
+    V8ScriptEngineFlags { get; set; }
 }
 
 public class Prose: IDisposable {
@@ -86,9 +88,7 @@ public class Prose: IDisposable {
         Engine = new V8ScriptEngine(
             V8ScriptEngineFlags.EnableTaskPromiseConversion
             | V8ScriptEngineFlags.DisableGlobalMembers
-            // | V8ScriptEngineFlags.EnableDebugging
-            // | V8ScriptEngineFlags.AwaitDebuggerAndPauseOnStart
-            );
+            | _options.V8ScriptEngineFlags);
 
         var embeddedProvider = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
         var fileInfo = embeddedProvider.GetFileInfo("dist/bundle.js");
@@ -157,6 +157,7 @@ public class Prose: IDisposable {
     }
 
     public void Dispose() {
+        GC.SuppressFinalize(this);
         Engine.Dispose();
     }
 }
