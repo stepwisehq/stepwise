@@ -9,34 +9,38 @@ import { Commit, CommitJSON, NodeJSON } from '@stepwisehq/prosemirror-collab-com
 import { applyCommitJSON } from '@stepwisehq/prosemirror-collab-commit/apply-commit'
 
 interface DocMaterial {
+  version: number,
   baseDoc: NodeJSON,
   commits: CommitJSON[]
 }
 
-interface MapCommitReq {
+interface RegisterSchemaDto {
+  schemaName: string,
+  schema: SchemaSpec
+}
+
+interface MapCommitDto {
   version: number,
-  schema: SchemaSpec,
+  schema: string,
   docMaterial: DocMaterial,
   commits: CommitJSON[],
   commit: CommitJSON,
 }
 
-function constructDocument(schema: Schema, {baseDoc, commits}: DocMaterial): NodeJSON {
-  const schemaCommits = commits.map(c => Commit.FromJSON(schema, c))
+const SchemaMap = new Map<string, Schema>()
 
-  let state = EditorState.create({schema, doc: Node.fromJSON(schema, baseDoc)})
+export function registerSchema(req: string) {
+  const dto = JSON.parse(req) as RegisterSchemaDto
 
-  const steps = schemaCommits.reduce((steps, c) => steps = steps.concat(c.steps), [] as Step[])
-
-  steps.forEach(s => state = state.apply(state.tr.step(s)))
-
-  return state.doc.toJSON()
+  SchemaMap.set(dto.schemaName, new Schema(dto.schema))
 }
 
 export function mapCommit(_req: string) {
-  const {version, schema: SchemaSpec, docMaterial, commits, commit} = JSON.parse(_req) as MapCommitReq
+  const {version, schema: schemaName, docMaterial, commits, commit} = JSON.parse(_req) as MapCommitDto
 
-  const schema = new Schema(SchemaSpec)
+  const schema = SchemaMap.get(schemaName)
+
+  if (!schema) throw Error(`Schema [${schemaName}] not registered!`)
 
   const doc = constructDocument(schema, docMaterial)
 
@@ -59,4 +63,17 @@ export async function main() {
 
 export function callSync() {
   return true
+}
+
+
+function constructDocument(schema: Schema, {baseDoc, commits}: DocMaterial): NodeJSON {
+  const schemaCommits = commits.map(c => Commit.FromJSON(schema, c))
+
+  let state = EditorState.create({schema, doc: Node.fromJSON(schema, baseDoc)})
+
+  const steps = schemaCommits.reduce((steps, c) => steps = steps.concat(c.steps), [] as Step[])
+
+  steps.forEach(s => state = state.apply(state.tr.step(s)))
+
+  return state.doc.toJSON()
 }

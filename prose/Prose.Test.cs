@@ -34,10 +34,10 @@ public class ProseTest: IDisposable {
     // }
 
     // [Fact]
-    [Benchmark]
-    public void TestCallSync() {
-        _prose.CallSync();
-    }
+    // [Benchmark]
+    // public void TestCallSync() {
+    //     _prose.CallSync();
+    // }
     
     public void Dispose() {
         _prose.Dispose();

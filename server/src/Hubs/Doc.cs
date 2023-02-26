@@ -12,18 +12,7 @@ using StepWise.Data;
 namespace StepWise.Hubs;
 
 public interface IDocClient {
-    Task Commit(Object commit);
-}
-
-public class Commit {
-    [JsonPropertyName("version")]
-    public int Version { get; set; }
-
-    [JsonPropertyName("ref")]
-    public required string Reference { get; set; }
-
-    [JsonPropertyName("steps")]
-    public required List<ExpandoObject> Steps { get; set; }
+    Task Commit(Commit commit);
 }
 
 public class DocHub : Hub<IDocClient>
@@ -47,28 +36,30 @@ public class DocHub : Hub<IDocClient>
         _logger.LogCritical("Subscribed user");
     }
 
-    public async Task Commit(DocCommit commit) {
+    public async Task Commit(DocCommit dto) {
         using var transaction = await _dbContext.Database.BeginTransactionAsync();
 
-        await _dbContext.Database.ExecuteSqlAsync($"SELECT id FROM docs WHERE id = {commit.DocId} FOR UPDATE");
+        await _dbContext.Database.ExecuteSqlAsync($"SELECT id FROM docs WHERE id = {dto.DocId} FOR UPDATE");
 
         var watch = Stopwatch.StartNew();
 
         var commits = await (
             from c in _dbContext.DocCommits
-            where c.DocId == commit.DocId && c.Version > commit.Version
+            where c.DocId == dto.DocId && c.Version > dto.Version
             orderby c.Version ascending
             select c
-        ).ToListAsync();
+        ).AsNoTracking().ToListAsync();
 
         var allCommits = await (
             from c in _dbContext.DocCommits
-            where c.DocId == commit.DocId
+            where c.DocId == dto.DocId
             orderby c.Version ascending
             select c
-        ).ToListAsync();
+        ).AsNoTracking().ToListAsync();
 
-        var doc = JsonNode.Parse("""
+        Console.WriteLine($"DB load timex {watch.ElapsedMilliseconds}ms");
+
+        var doc = JsonSerializer.Deserialize<JsonElement>("""
         {
             "type": "doc",
             "content": [
@@ -79,25 +70,48 @@ public class DocHub : Hub<IDocClient>
         }
         """);
 
-        var mappedCommit = _prose.MapCommit(
-            allCommits.LastOrDefault()?.Version ?? 0,
-            _prose.Schema,
-            new DocMaterial {
-                BaseDoc = doc,
-                Commits = JsonNode.Parse(JsonSerializer.Serialize(allCommits) ?? "[]")
-            },
-            JsonNode.Parse(JsonSerializer.Serialize(commits, Prose.Prose.JsonOptions)),
-            JsonNode.Parse(JsonSerializer.Serialize(commit, Prose.Prose.JsonOptions))
-        );
+        var mapCommitToProseCommit = (DocCommit commit) => new StepWise.Prose.Commit {
+            Version = commit.Version,
+            Ref = commit.Reference,
+            Steps = commit.Steps
+        };
 
-        commit.Version = (int)mappedCommit["version"];
-        commit.Steps = JsonSerializer.Deserialize<JsonElement>(mappedCommit["steps"], Prose.Prose.JsonOptions);
+        var mapDocCommitToProseCommit = (List<DocCommit> commits) => commits.Select(c => {
+            return new StepWise.Prose.Commit {
+                Version = c.Version,
+                Ref = c.Reference,
+                Steps = c.Steps
+            };
+        }).ToList();
+
+        var mappedCommit = _prose.MapCommit(new MapCommitDto {
+            Version = allCommits.LastOrDefault()?.Version ?? 0,
+            Schema = "test",
+            DocMaterial = new DocMaterial {
+                BaseDoc = doc,
+                Commits = mapDocCommitToProseCommit(allCommits)
+            },
+            Commits = mapDocCommitToProseCommit(commits),
+            Commit = mapCommitToProseCommit(dto)
+        });
+
+        Console.WriteLine($"Map commit timex {watch.ElapsedMilliseconds}ms");
+
+        var commit = new DocCommit {
+            DocId = dto.DocId,
+            Version = mappedCommit.Version,
+            Reference = mappedCommit.Ref,
+            Steps = mappedCommit.Steps,
+        };
 
         _dbContext.Add(commit);
         await _dbContext.SaveChangesAsync();
-        await Clients.Group(commit.DocId.ToString()).Commit(commit);
-
         await transaction.CommitAsync();
+
+        Console.WriteLine($"DB save timex {watch.ElapsedMilliseconds}ms");
+
+        await Clients.Group(dto.DocId.ToString()).Commit(mappedCommit);
+
         Console.WriteLine($"Elapsed timex {watch.ElapsedMilliseconds}ms");
     }
 

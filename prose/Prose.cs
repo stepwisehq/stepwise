@@ -17,11 +17,39 @@ using Jint;
 namespace StepWise.Prose;
 
 public record DocMaterial {
-    required public JsonNode
+    required public JsonElement
     BaseDoc { get; init; }
-    
-    required public JsonNode
+    required public List<Commit>
     Commits { get; init; }
+}
+
+public record Commit {
+    required public int
+    Version { get; init; }
+    required public string
+    Ref { get; init; }
+    required public JsonElement
+    Steps { get; init; }
+}
+
+public record MapCommitDto {
+    required public int
+    Version { get; init; }
+    required public string
+    Schema { get; init; }
+    required public DocMaterial
+    DocMaterial { get; init; }
+    required public List<Commit>
+    Commits { get; init; }
+    required public Commit
+    Commit { get; init; }
+}
+
+public record RegisterSchemaDto {
+    required public string
+    SchemaName { get; init; }
+    required public JsonElement
+    Schema { get; init; }
 }
 
 public class Prose: IDisposable {
@@ -32,13 +60,14 @@ public class Prose: IDisposable {
     Source;
 
     public readonly JsonElement
-    Schema;
+    TestSchema;
 
-    private readonly Func<int, JsonElement, DocMaterial, JsonNode, JsonNode, string>
+    public readonly Func<string, string>
     _mapCommit;
 
-    private readonly Func<bool>
-    _callSync;
+    public readonly Action<string>
+    _registerSchema;
+
 
     public static JsonSerializerOptions JsonOptions = new()
     {
@@ -64,8 +93,8 @@ public class Prose: IDisposable {
         Engine = new V8ScriptEngine(
             V8ScriptEngineFlags.EnableTaskPromiseConversion
             | V8ScriptEngineFlags.DisableGlobalMembers
-            | V8ScriptEngineFlags.EnableDebugging
-            | V8ScriptEngineFlags.AwaitDebuggerAndPauseOnStart
+            // | V8ScriptEngineFlags.EnableDebugging
+            // | V8ScriptEngineFlags.AwaitDebuggerAndPauseOnStart
             );
 
         var embeddedProvider = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
@@ -75,67 +104,44 @@ public class Prose: IDisposable {
         if (!fileInfo.Exists) { throw new Exception("Source not found!!"); }
         if (!fileInfoSchema.Exists) { throw new Exception("Default schema not found!!"); }
 
-        Console.WriteLine("Found bundle in assembly");
         using var reader = fileInfo.CreateReadStream();
-        // Dumps the bundled JS code
         Source = new StreamReader(reader).ReadToEnd();
 
         using var schemaReader = fileInfoSchema.CreateReadStream();
         using var jsonDoc = JsonDocument.Parse(new StreamReader(schemaReader).ReadToEnd());
-        Schema = jsonDoc.RootElement.Clone();
+        TestSchema = jsonDoc.RootElement.Clone();
 
         Engine.Execute(Source);
 
-        dynamic foo = Engine.Evaluate("prose.mapCommit");
-        _mapCommit = (int version, JsonElement schema, DocMaterial docMaterial, JsonNode commits, JsonNode commit) => {
-            var req = new {
-                version,
-                schema,
-                docMaterial,
-                commits,
-                commit
-            };
+        var mapCommit = (ScriptObject)Engine.Evaluate("prose.mapCommit");
+        _mapCommit = (string req) => (string)mapCommit.InvokeAsFunction(req);
 
-            try {
-                return (string)foo(JsonSerializer.Serialize(req, JsonOptions));
-            } catch (Exception exception) {
-                var scriptException = exception as IScriptEngineException;
-                if (scriptException != null)
-                {
-                    Console.WriteLine(scriptException.ErrorDetails);
-                }
-                throw exception;
+        var registerSchema = (ScriptObject)Engine.Evaluate("prose.registerSchema");
+        _registerSchema = (string req) => registerSchema.InvokeAsFunction(req);
+
+        RegisterSchema(new RegisterSchemaDto{ SchemaName = "test", Schema = TestSchema});
+    }
+
+    public Commit MapCommit(MapCommitDto dto) {
+        try {
+            var dtoString = JsonSerializer.Serialize(dto, JsonOptions);
+            var resString = _mapCommit(dtoString);
+
+            var ret = JsonSerializer.Deserialize<Commit>(resString, JsonOptions);
+            if (ret is null) { throw new Exception("Unable to parse v8 return value"); }
+
+            return ret;
+        } catch (Exception ex) {
+            if (ex is IScriptEngineException scriptException) {
+                Console.WriteLine(scriptException.ErrorDetails);
             }
-        };
-
-        dynamic callSync = Engine.Evaluate("prose.callSync");
-        _callSync = () => callSync();
+            throw;
+        }
     }
 
-    public JsonNode MapCommit(
-        int version,
-        JsonElement schema,
-        DocMaterial docMaterial,
-        JsonNode commits,
-        JsonNode commit
-        ) {
-
-        var result = _mapCommit(version, schema, docMaterial, commits, commit);
-
-        if (result is null) { throw new Exception("Result is null"); }
-
-        Console.WriteLine(result);
-
-        var ret = JsonObject.Parse(result);
-
-        if (ret is null) { throw new Exception("Unable to parse v8 return value"); }
-
-        return ret;
-    }
-
-    public bool CallSync() {
-        return _callSync();
-        // return (bool)Engine.Evaluate("prose.callSync()");
+    public void RegisterSchema(RegisterSchemaDto dto) {
+        var req = JsonSerializer.Serialize(dto, JsonOptions);
+        _registerSchema(req);
     }
 
     public void Dispose() {
