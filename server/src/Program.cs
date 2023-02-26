@@ -1,10 +1,10 @@
 using System.CommandLine;
+using System.Text.Json;
 using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 
 using StepWise.Prose;
@@ -25,6 +25,8 @@ using StepWise.Hubs;
 //     .WriteTo.Console()
 //     .CreateLogger();
 
+
+
 var builder = WebApplication.CreateBuilder(args);
 // builder.Host.UseSerilog();
 
@@ -32,9 +34,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddEnvironmentVariables(prefix: "StepWise_");
 
 // Add services to the container.
-builder.Services.AddSingleton<Prose>();
 builder.Services.Configure<RouteOptions>(options => options.LowercaseUrls = true);
 builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressModelStateInvalidFilter = true);
+
+builder.Services.Configure<ProseOptions>(options => options.SchemaDir = "./lib/schemas");
+builder.Services.AddSingleton<Prose>();
 builder.Services.AddControllers(options => {
     options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider());
 });

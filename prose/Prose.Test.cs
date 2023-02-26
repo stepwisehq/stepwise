@@ -1,6 +1,9 @@
 using System.Text.Json.Nodes;
-using System.IO;
 using System.Text;
+
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
 
 using Xunit;
 using BenchmarkDotNet.Attributes;
@@ -15,7 +18,8 @@ public class ProseTest: IDisposable {
     public ProseTest() {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         Console.WriteLine("Construct!!!!");
-        _prose = new Prose();
+        using ILoggerFactory loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
+        _prose = new Prose(Options.Create(new ProseOptions()), loggerFactory.CreateLogger<Prose>());
         _testData = JsonNode.Parse(File.ReadAllText("test.json", Encoding.UTF8));
     }
 

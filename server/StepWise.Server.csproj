@@ -57,4 +57,10 @@
     </ItemGroup>
   </Target>
 
+  <!-- <ItemGroup>
+    <Content Include="lib/**">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup> -->
+
 </Project>

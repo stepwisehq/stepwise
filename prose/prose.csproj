@@ -12,6 +12,8 @@
     <PackageReference Include="JavaScriptEngineSwitcher.Core" Version="3.19.0" />
     <PackageReference Include="JavaScriptEngineSwitcher.Jint" Version="3.20.9-preview" />
     <PackageReference Include="JavaScriptEngineSwitcher.V8" Version="3.20.10" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="7.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="7.0.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.9.4" />
     <PackageReference Include="MessagePack" Version="2.4.59" />
     <PackageReference Include="Microsoft.ClearScript.linux-x64" Version="7.3.7" />

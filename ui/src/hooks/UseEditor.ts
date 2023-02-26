@@ -4,6 +4,7 @@ import { Editor } from '@tiptap/react'
 import { HubClient } from '../hub-client/HubClient.js'
 import { EditorState, Plugin, PluginKey } from 'prosemirror-state'
 
+import { schemaToJson } from '@stepwisehq/prosemirror-collab-commit/apply-commit'
 import { collab } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
 import { Runbook } from '@/stores/Runbook.js'
 
@@ -23,7 +24,7 @@ export const useStepWiseEditor = (runbook?: Runbook, options: Partial<any> = {},
 
     // @ts-ignore
     const instance = new Editor(options)
-    console.log(instance.schema)
+    console.log(schemaToJson(instance.schema))
     instance.registerPlugin(collab())
     instance.registerPlugin(new Plugin({
       key: new PluginKey('drop'),

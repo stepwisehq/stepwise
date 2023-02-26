@@ -1,18 +1,12 @@
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using System.Text.Encodings.Web;
 using System.Reflection;
 
-using Microsoft.ClearScript.JavaScript;
 using Microsoft.ClearScript.V8;
 using Microsoft.ClearScript;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.FileProviders;
-
-using JavaScriptEngineSwitcher.Core;
-using JavaScriptEngineSwitcher.V8;
-using JavaScriptEngineSwitcher.Jint;
-
-using Jint;
+using Microsoft.Extensions.Options;
 
 namespace StepWise.Prose;
 
@@ -52,7 +46,15 @@ public record RegisterSchemaDto {
     Schema { get; init; }
 }
 
+public record ProseOptions {
+    public string
+    SchemaDir { get; set; } = string.Empty;
+}
+
 public class Prose: IDisposable {
+    private readonly ProseOptions _options;
+    private readonly ILogger _logger;
+
     readonly V8ScriptEngine
     Engine;
 
@@ -76,18 +78,9 @@ public class Prose: IDisposable {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase
     };
 
-    public Prose() {
-        /** Engine switcher */
-        // IJsEngineSwitcher engineSwitcher = JsEngineSwitcher.Current;
-        // engineSwitcher.EngineFactories.AddV8().AddJint();
-        // engineSwitcher.DefaultEngineName = JintJsEngine.EngineName;
-        // IJsEngine Engine = JsEngineSwitcher.Current.CreateDefaultEngine();
-
-        /** Jint */
-        // Engine = new Engine();
-        // Engine.SetValue("console", new { log = new Action<object>(Console.WriteLine)});
-
-        // Console.WriteLine(Engine.Version);
+    public Prose(IOptions<ProseOptions> options, ILogger<Prose> logger) {
+        _options = options.Value;
+        _logger = logger;
 
         /** ClearScript V8 */
         Engine = new V8ScriptEngine(
@@ -120,6 +113,25 @@ public class Prose: IDisposable {
         _registerSchema = (string req) => registerSchema.InvokeAsFunction(req);
 
         RegisterSchema(new RegisterSchemaDto{ SchemaName = "test", Schema = TestSchema});
+
+        LoadSchemas();
+    }
+
+    private void LoadSchemas() {
+        if (_options.SchemaDir == string.Empty) return;
+
+        var schemaDir = new DirectoryInfo(_options.SchemaDir);
+
+        foreach (var schemaFile in schemaDir.GetFiles()) {
+            var schemaName = Path.GetFileNameWithoutExtension(schemaFile.Name);
+            _logger.LogInformation("Loading schema {name}", schemaName);
+            var schemaText = File.ReadAllText(schemaFile.FullName);
+            var schemaElement = JsonSerializer.Deserialize<JsonElement>(schemaText);
+            RegisterSchema(new RegisterSchemaDto {
+                SchemaName = schemaName,
+                Schema = schemaElement}
+            );
+        }
     }
 
     public Commit MapCommit(MapCommitDto dto) {
@@ -128,7 +140,7 @@ public class Prose: IDisposable {
             var resString = _mapCommit(dtoString);
 
             var ret = JsonSerializer.Deserialize<Commit>(resString, JsonOptions);
-            if (ret is null) { throw new Exception("Unable to parse v8 return value"); }
+            if (ret is null) { throw new Exception("Unable to parse v8 return value!"); }
 
             return ret;
         } catch (Exception ex) {
@@ -148,3 +160,5 @@ public class Prose: IDisposable {
         Engine.Dispose();
     }
 }
+
+class ProseException: Exception {}

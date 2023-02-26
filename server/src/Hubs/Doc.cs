@@ -1,9 +1,6 @@
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
-using System.Text.Json.Serialization;
-using System.Text.Json.Nodes;
-using System.Dynamic;
 using System.Diagnostics;
 
 using StepWise.Prose;
@@ -86,7 +83,7 @@ public class DocHub : Hub<IDocClient>
 
         var mappedCommit = _prose.MapCommit(new MapCommitDto {
             Version = allCommits.LastOrDefault()?.Version ?? 0,
-            Schema = "test",
+            Schema = "v0",
             DocMaterial = new DocMaterial {
                 BaseDoc = doc,
                 Commits = mapDocCommitToProseCommit(allCommits)
