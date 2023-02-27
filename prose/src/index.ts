@@ -57,8 +57,8 @@ export function foo(str: string) {
   return encode({fizz: str})
 }
 
-export async function main() {
-    return encode({foo: 'bar'})
+export function echo(message: string) {
+    return JSON.stringify({foo: message})
 }
 
 export function callSync() {

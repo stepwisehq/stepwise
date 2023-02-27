@@ -23,8 +23,8 @@ export async function fooAsync(str) {
 export function foo(str) {
     return encode({ fizz: str });
 }
-export async function main() {
-    return encode({ foo: 'bar' });
+export function echo(message) {
+    return JSON.stringify({ foo: message });
 }
 export function callSync() {
     return true;

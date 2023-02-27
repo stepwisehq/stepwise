@@ -72,6 +72,9 @@ public class Prose: IDisposable {
     public readonly Action<string>
     _registerSchema;
 
+    private readonly Func<string, string>
+    _echo;
+
 
     public static JsonSerializerOptions JsonOptions = new()
     {
@@ -111,6 +114,9 @@ public class Prose: IDisposable {
 
         var registerSchema = (ScriptObject)Engine.Evaluate("prose.registerSchema");
         _registerSchema = (string req) => registerSchema.InvokeAsFunction(req);
+
+        var echo = (ScriptObject)Engine.Evaluate("prose.echo");
+        _echo = (string message) => (string)echo.InvokeAsFunction(message);
 
         RegisterSchema(new RegisterSchemaDto{ SchemaName = "test", Schema = TestSchema});
 
@@ -154,6 +160,11 @@ public class Prose: IDisposable {
     public void RegisterSchema(RegisterSchemaDto dto) {
         var req = JsonSerializer.Serialize(dto, JsonOptions);
         _registerSchema(req);
+    }
+
+    public JsonElement Echo(string message) {
+        var res = _echo(message);
+        return JsonSerializer.Deserialize<JsonElement>(res);
     }
 
     public void Dispose() {

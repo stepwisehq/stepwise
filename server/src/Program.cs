@@ -46,9 +46,13 @@ builder.Services.AddControllers(options => {
 });
 builder.Services.AddSignalR();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+Console.WriteLine(connectionString);
 builder.Services.AddDbContext<StepWiseDbContext>(options =>
     options
-    .UseNpgsql(connectionString, options => options.MigrationsHistoryTable("__ef_migrations_history"))
+    .UseNpgsql(connectionString, options =>
+        options
+            // .EnableRetryOnFailure()
+            .MigrationsHistoryTable("__ef_migrations_history"))
     .UseModel(StepWiseDbContextModel.Instance)
     .UseSnakeCaseNamingConvention());
 
@@ -70,15 +74,19 @@ if (app.Environment.IsDevelopment() || IsDebugBuild) {
     app.UseSwagger();
     app.UseSwaggerUI();
 
+    
+    using var serviceScope = app.Services.CreateScope();
+    var services = serviceScope.ServiceProvider;
+
+    var dbContext = services.GetRequiredService<StepWiseDbContext>();
+
+    Console.WriteLine("Migrating DB");
+    dbContext.Database.Migrate();
+
     Console.WriteLine("Warming DB");
-    using (var serviceScope = app.Services.CreateScope()) {
-        var services = serviceScope.ServiceProvider;
+    dbContext.Database.OpenConnection();
+    dbContext.Database.CloseConnection();
 
-        var dbContext = services.GetRequiredService<StepWiseDbContext>();
-
-        dbContext.Database.OpenConnection();
-        dbContext.Database.CloseConnection();
-    }
     // app.UseExceptionHandler("/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     // app.UseHsts();
