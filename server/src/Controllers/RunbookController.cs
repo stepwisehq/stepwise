@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using StepWise.Data;
+using StepWise.Data.Models;
 using StepWise.Dto;
 
 namespace StepWise.Controllers;

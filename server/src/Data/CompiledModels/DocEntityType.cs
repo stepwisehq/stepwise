@@ -3,6 +3,7 @@ using System;
 using System.Reflection;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using StepWise.Data.Models;
 
 #pragma warning disable 219, 612, 618
 #nullable enable
@@ -14,7 +15,7 @@ namespace StepWise.Data.CompiledModles
         public static RuntimeEntityType Create(RuntimeModel model, RuntimeEntityType? baseEntityType = null)
         {
             var runtimeEntityType = model.AddEntityType(
-                "StepWise.Data.Doc",
+                "StepWise.Data.Models.Doc",
                 typeof(Doc),
                 baseEntityType);
 

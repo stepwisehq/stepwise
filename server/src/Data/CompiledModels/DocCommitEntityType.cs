@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
+using StepWise.Data.Models;
 
 #pragma warning disable 219, 612, 618
 #nullable enable
@@ -16,7 +17,7 @@ namespace StepWise.Data.CompiledModles
         public static RuntimeEntityType Create(RuntimeModel model, RuntimeEntityType? baseEntityType = null)
         {
             var runtimeEntityType = model.AddEntityType(
-                "StepWise.Data.DocCommit",
+                "StepWise.Data.Models.DocCommit",
                 typeof(DocCommit),
                 baseEntityType);
 

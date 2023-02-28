@@ -19,10 +19,10 @@ namespace StepWise.Data.CompiledModles
             var identityUserLogin = IdentityUserLoginEntityType.Create(this);
             var identityUserRole = IdentityUserRoleEntityType.Create(this);
             var identityUserToken = IdentityUserTokenEntityType.Create(this);
+            var applicationUser = ApplicationUserEntityType.Create(this);
             var company = CompanyEntityType.Create(this);
             var doc = DocEntityType.Create(this);
             var docCommit = DocCommitEntityType.Create(this);
-            var applicationUser = ApplicationUserEntityType.Create(this);
             var runbook = RunbookEntityType.Create(this);
 
             IdentityRoleClaimEntityType.CreateForeignKey1(identityRoleClaim, identityRole);
@@ -40,10 +40,10 @@ namespace StepWise.Data.CompiledModles
             IdentityUserLoginEntityType.CreateAnnotations(identityUserLogin);
             IdentityUserRoleEntityType.CreateAnnotations(identityUserRole);
             IdentityUserTokenEntityType.CreateAnnotations(identityUserToken);
+            ApplicationUserEntityType.CreateAnnotations(applicationUser);
             CompanyEntityType.CreateAnnotations(company);
             DocEntityType.CreateAnnotations(doc);
             DocCommitEntityType.CreateAnnotations(docCommit);
-            ApplicationUserEntityType.CreateAnnotations(applicationUser);
             RunbookEntityType.CreateAnnotations(runbook);
 
             AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);

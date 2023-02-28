@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Diagnostics;
 
 using StepWise.Prose;
-using StepWise.Data;
+using StepWise.Data.Models;
 
 namespace StepWise.Hubs;
 

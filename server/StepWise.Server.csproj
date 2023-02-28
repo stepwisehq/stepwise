@@ -3,13 +3,10 @@
   <PropertyGroup>
     <TargetFramework>net7.0</TargetFramework>
     <RuntimeIdentifier>linux-x64</RuntimeIdentifier>
-    <!-- <DebugType>portable</DebugType> -->
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>aspnet-stepwise-9119BFF7-0D47-4FA0-869B-BBCE94AE9971</UserSecretsId>
     <ResolveStaticWebAssetsInputsDependsOn>RemoveIdentityAssets</ResolveStaticWebAssetsInputsDependsOn>
-    <!-- The below will cause re-publishing to be very slow -->
-    <!-- <PublishSingleFile>true</PublishSingleFile> -->
     <InvariantGlobalization>true</InvariantGlobalization>
     <PublishReadyToRun>true</PublishReadyToRun>
     <SelfContained>false</SelfContained>
@@ -30,7 +27,7 @@
     <ProjectReference Include="../prose/prose.csproj" />
   </ItemGroup>
 
-  <Choose>
+  <Choose> <!-- Do not include design-time assemblies in release builds. -->
   <When Condition="'$(Configuration)' != 'Release'">
     <ItemGroup>
       <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="7.0.2" />
@@ -44,6 +41,7 @@
   </When>
   </Choose>
 
+  <!-- Build the UI project and copy assets over. -->
   <Target Name="PublishSpa" BeforeTargets="ComputeFilesToPublish">
     <MSBuild Projects="../ui/StepWise.Ui.proj" Targets="Build" BuildInParallel="true">
       <Output TaskParameter="TargetOutputs" PropertyName="UiFiles" />
@@ -66,5 +64,4 @@
       <StaticWebAsset Remove="@(StaticWebAsset)" Condition="%(SourceId) == 'Microsoft.AspNetCore.Identity.UI'" />
     </ItemGroup>
   </Target>
-
 </Project>
