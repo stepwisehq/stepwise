@@ -8,7 +8,7 @@ export default defineConfig({
   build: {
     target: 'esnext',
     manifest: true,
-    sourcemap: 'inline'
+    sourcemap: true
   },
   resolve: {
     alias: [{ find: '@', replacement: '/src' }],

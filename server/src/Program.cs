@@ -5,10 +5,13 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
+
+using Microsoft.Extensions.Options;
+
 using Serilog;
 
 using StepWise.Prose;
-
+using StepWise.Configuration.Options;
 using StepWise.Data;
 using StepWise.Data.Models;
 using StepWise.Data.CompiledModles;
@@ -34,6 +37,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddEnvironmentVariables(prefix: "StepWise_");
 
 // Add services to the container.
+builder.Services.Configure<StepWiseOptions>(builder.Configuration);
 builder.Services.Configure<RouteOptions>(options => options.LowercaseUrls = true);
 builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressModelStateInvalidFilter = true);
 
@@ -56,6 +60,7 @@ builder.Services.AddDbContext<StepWiseDbContext>(options =>
     .UseModel(StepWiseDbContextModel.Instance)
     .UseSnakeCaseNamingConvention());
 
+
 // builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
@@ -65,6 +70,7 @@ builder.Services.AddSwaggerGen(o => o.SwaggerDoc("v1", new OpenApiInfo { Title =
 
 var app = builder.Build();
 
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment() || IsDebugBuild) {
     app.UseDeveloperExceptionPage();
@@ -73,15 +79,18 @@ if (app.Environment.IsDevelopment() || IsDebugBuild) {
 
     app.UseSwagger();
     app.UseSwaggerUI();
-
-    
-    using var serviceScope = app.Services.CreateScope();
+}
+ 
+using (var serviceScope = app.Services.CreateScope()) {
     var services = serviceScope.ServiceProvider;
 
     var dbContext = services.GetRequiredService<StepWiseDbContext>();
+    var config = services.GetRequiredService<IOptions<StepWiseOptions>>().Value;
 
-    Console.WriteLine("Migrating DB");
-    dbContext.Database.Migrate();
+    if (config.Data.AutoMigrate) {
+        Console.WriteLine("Migrating DB");
+        dbContext.Database.Migrate();
+    }
 
     Console.WriteLine("Warming DB");
     dbContext.Database.OpenConnection();
