@@ -17,7 +17,15 @@ public record DocMaterial {
     Commits { get; init; }
 }
 
-public record Commit {
+public interface ICommit
+{
+    int Version { get; init; }
+    string Ref { get; init; }
+    JsonElement Steps { get; init; }
+}
+
+public record Commit : ICommit
+{
     required public int
     Version { get; init; }
     required public string

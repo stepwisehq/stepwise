@@ -9,7 +9,7 @@ using StepWise.Data.Models;
 namespace StepWise.Hubs;
 
 public interface IDocClient {
-    Task Commit(Commit commit);
+    Task Commit(List<ICommit> commits);
 }
 
 public class DocHub : Hub<IDocClient>
@@ -28,7 +28,33 @@ public class DocHub : Hub<IDocClient>
         _prose = prose;
     }
 
+    public override async Task OnConnectedAsync() {
+        await base.OnConnectedAsync();
+        var ctx = Context.GetHttpContext();
+
+        if (ctx is null) { return; }
+
+        var docId = (string?)ctx.Request.Query["docId"] ?? string.Empty;
+        var sync = (string?)ctx.Request.Query["sync"] ?? string.Empty;
+
+        if (docId != string.Empty) {
+            var docIdInt = int.Parse(docId);
+            await _subscribe(docIdInt);
+        }
+
+        if (sync != string.Empty && docId != string.Empty) {
+            var syncInt = int.Parse(sync);
+            var docIdInt = int.Parse(docId);
+            var commits = await _syncCommits(docIdInt, syncInt);
+            await Clients.Client(Context.ConnectionId).Commit(commits);
+        }
+    }
+
     public async Task Subscribe(int docId) {
+        await _subscribe(docId);
+    }
+
+    private async Task _subscribe(int docId) {
         await Groups.AddToGroupAsync(Context.ConnectionId, docId.ToString());
         _logger.LogCritical("Subscribed user");
     }
@@ -56,7 +82,7 @@ public class DocHub : Hub<IDocClient>
             select c
         ).AsNoTracking().ToListAsync();
 
-        Console.WriteLine($"DB load timex {watch.Elapsed.Microseconds}us");
+        Console.WriteLine($"DB load timex {watch.Elapsed.TotalMicroseconds}us");
 
         var doc = JsonSerializer.Deserialize<JsonElement>("""
         {
@@ -71,14 +97,14 @@ public class DocHub : Hub<IDocClient>
 
         var mapCommitToProseCommit = (DocCommit commit) => new StepWise.Prose.Commit {
             Version = commit.Version,
-            Ref = commit.Reference,
+            Ref = commit.Ref,
             Steps = commit.Steps
         };
 
         var mapDocCommitToProseCommit = (List<DocCommit> commits) => commits.Select(c => {
             return new StepWise.Prose.Commit {
                 Version = c.Version,
-                Ref = c.Reference,
+                Ref = c.Ref,
                 Steps = c.Steps
             };
         }).ToList();
@@ -94,12 +120,12 @@ public class DocHub : Hub<IDocClient>
             Commit = mapCommitToProseCommit(dto)
         });
 
-        Console.WriteLine($"Map commit timexs {watch.Elapsed.Microseconds}us");
+        Console.WriteLine($"Map commit timexs {watch.Elapsed.TotalMicroseconds}us");
 
         var commit = new DocCommit {
             DocId = dto.DocId,
             Version = mappedCommit.Version,
-            Reference = mappedCommit.Ref,
+            Ref = mappedCommit.Ref,
             Steps = mappedCommit.Steps,
         };
 
@@ -107,15 +133,20 @@ public class DocHub : Hub<IDocClient>
         await _dbContext.SaveChangesAsync();
         await transaction.CommitAsync();
 
-        Console.WriteLine($"DB save timexs {watch.Elapsed.Microseconds}us");
+        Console.WriteLine($"DB save timexs {watch.Elapsed.TotalMicroseconds}us");
 
-        await Clients.Group(dto.DocId.ToString()).Commit(mappedCommit);
+        await Clients.Group(dto.DocId.ToString()).Commit(new List<ICommit> {mappedCommit});
 
-        Console.WriteLine($"Elapsed timexs {watch.Elapsed.Microseconds}us");
+        watch.Stop();
+
+        Console.WriteLine($"Elapsed timexs {watch.Elapsed.TotalMicroseconds}us");
     }
 
-    public async Task<List<DocCommit>> Sync(int docId, int version) {
+    public async Task<List<ICommit>> Sync(int docId, int version) {
+        return await _syncCommits(docId, version);
+    }
 
+    private async Task<List<ICommit>> _syncCommits(int docId, int version) {
         var watch = Stopwatch.StartNew();
 
         var commits = await (
@@ -123,11 +154,11 @@ public class DocHub : Hub<IDocClient>
             where c.DocId == docId && c.Version >= version
             orderby c.Version ascending
             select c
-        ).ToListAsync();
+        ).ToListAsync<ICommit>();
 
         Console.WriteLine($"Loaded {commits.Count}");
-        Console.WriteLine($"Elapsed timex {watch.Elapsed.Microseconds}us");
+        Console.WriteLine($"Elapsed timex {watch.Elapsed.TotalMicroseconds}us");
 
-        return commits.ToList();
+        return commits;
     }
 }

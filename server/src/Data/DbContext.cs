@@ -13,6 +13,9 @@ namespace StepWise.Data.Models;
 
 public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
 {
+    public DbSet<Org>
+    Orgs { get; set; } = null!;
+
     public DbSet<Runbook>
     Runbooks { get; set; } = null!;
 
@@ -32,22 +35,33 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
         base.OnModelCreating(builder);
         MigrateTablenamesToPostgres(builder);
         SeedUsers(builder);
+        SeedStepWiseOrg(builder);
+    }
+
+    private void SeedStepWiseOrg(ModelBuilder builder) {
+        Org stepWise = new()
+        {
+            Id = 0,
+            Name = "StepWise",
+        };
+
+        builder.Entity<Org>().HasData(stepWise);
     }
 
     private void SeedUsers(ModelBuilder builder) {
         ApplicationUser user = new()
-        {  
-            Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),  
-            UserName = "admin",  
-            Email = "admin@gmail.com",  
-            LockoutEnabled = false,  
-            PhoneNumber = "1234567890"  
-        };  
+        {
+            Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
+            UserName = "admin",
+            Email = "admin@gmail.com",
+            LockoutEnabled = false,
+            PhoneNumber = "1234567890"
+        };
 
-        PasswordHasher<ApplicationUser> passwordHasher = new();  
-        passwordHasher.HashPassword(user, "admin");  
+        PasswordHasher<ApplicationUser> passwordHasher = new();
+        passwordHasher.HashPassword(user, "admin");
 
-        builder.Entity<ApplicationUser>().HasData(user);  
+        builder.Entity<ApplicationUser>().HasData(user);
     }
 
     private void MigrateTablenamesToPostgres(ModelBuilder builder)

@@ -50,7 +50,7 @@ builder.Services.AddControllers(options => {
 builder.Services.AddSignalR();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 Console.WriteLine(connectionString);
-builder.Services.AddDbContext<StepWiseDbContext>(options =>
+builder.Services.AddDbContextPool<StepWiseDbContext>(options =>
     options
     .UseNpgsql(connectionString, options =>
         options

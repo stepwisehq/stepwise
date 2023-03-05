@@ -74,3 +74,5 @@ USER stepwise
 WORKDIR /home/stepwise
 
 COPY --chown=stepwise:root bin/${configuration}/${framework}/linux-x64/publish .
+
+CMD ["./StepWise.Server"]

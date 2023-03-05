@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 
 using Microsoft.EntityFrameworkCore;
 
+using StepWise.Prose;
 
 namespace StepWise.Data.Models;
 
@@ -17,26 +18,24 @@ public class Doc {
     Commits { get; set; } = new List<DocCommit>();
 }
 
-[Index(nameof(Reference), IsUnique = true)]
+[Index(nameof(Ref), IsUnique = true)]
 [PrimaryKey(nameof(DocId), nameof(Version))]
-public class DocCommit {
-    public int Version { get; set; }
+public class DocCommit : ICommit {
+    public int Version { get; init; }
 
-    [JsonPropertyName("ref")]
     public required string
-    Reference { get; set; }
+    Ref { get; init; }
 
-    [JsonPropertyName("steps")]
     [Column(TypeName="jsonb")]
     public JsonElement
-    Steps { get; set; }
+    Steps { get; init; }
 
     [JsonPropertyName("docId")]
     public required int 
-    DocId { get; set; }
+    DocId { get; init; }
 
     public Doc?
-    Doc { get; set; }
+    Doc { get; init; }
 }
 
 public class Company {

@@ -38,13 +38,12 @@ namespace StepWise.Data.CompiledModles
                 afterSaveBehavior: PropertySaveBehavior.Throw);
             version.AddAnnotation("Relational:ColumnName", "version");
 
-            var reference = runtimeEntityType.AddProperty(
-                "Reference",
+            var @ref = runtimeEntityType.AddProperty(
+                "Ref",
                 typeof(string),
-                propertyInfo: typeof(DocCommit).GetProperty("Reference", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-                fieldInfo: typeof(DocCommit).GetField("<Reference>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
-            reference.AddAnnotation("Relational:ColumnName", "reference");
-            reference.AddAnnotation("Relational:JsonPropertyName", "ref");
+                propertyInfo: typeof(DocCommit).GetProperty("Ref", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(DocCommit).GetField("<Ref>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
+            @ref.AddAnnotation("Relational:ColumnName", "ref");
 
             var steps = runtimeEntityType.AddProperty(
                 "Steps",
@@ -53,7 +52,6 @@ namespace StepWise.Data.CompiledModles
                 fieldInfo: typeof(DocCommit).GetField("<Steps>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
             steps.AddAnnotation("Relational:ColumnName", "steps");
             steps.AddAnnotation("Relational:ColumnType", "jsonb");
-            steps.AddAnnotation("Relational:JsonPropertyName", "steps");
 
             var key = runtimeEntityType.AddKey(
                 new[] { docId, version });
@@ -61,9 +59,9 @@ namespace StepWise.Data.CompiledModles
             key.AddAnnotation("Relational:Name", "pk_doc_commits");
 
             var index = runtimeEntityType.AddIndex(
-                new[] { reference },
+                new[] { @ref },
                 unique: true);
-            index.AddAnnotation("Relational:Name", "ix_doc_commits_reference");
+            index.AddAnnotation("Relational:Name", "ix_doc_commits_ref");
 
             return runtimeEntityType;
         }
