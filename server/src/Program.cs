@@ -65,7 +65,10 @@ builder.Services.AddDbContextPool<StepWiseDbContext>(options =>
 builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
     .AddEntityFrameworkStores<StepWiseDbContext>();
 
-builder.Services.AddSwaggerGen(o => o.SwaggerDoc("v1", new OpenApiInfo { Title = "StepWise API", Version = "v1"}));
+builder.Services.AddSwaggerGen(o => {
+    o.SwaggerDoc("v1", new OpenApiInfo { Title = "StepWise API", Version = "v1"});
+    o.EnableAnnotations();
+});
 
 var app = builder.Build();
 
@@ -79,7 +82,7 @@ if (app.Environment.IsDevelopment() || IsDebugBuild) {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
- 
+
 using (var serviceScope = app.Services.CreateScope()) {
     var services = serviceScope.ServiceProvider;
 

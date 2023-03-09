@@ -11,13 +11,13 @@ public class Runbook {
     [Required]public required string
     Name { get; set; }
 
-    required public Org
+    public Org?
     Org { get; init; }
-    public int OrgId { get; set; }
+    [Required]public required int OrgId { get; set; }
 
-    required public Org
+    public Workspace?
     Workspace { get; init; }
-    public int WorkspaceId { get; set; }
+    [Required]public required int WorkspaceId { get; set; }
 
     public Doc
     Doc { get; set; } = new Doc();

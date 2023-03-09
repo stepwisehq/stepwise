@@ -11,10 +11,12 @@ public record RunbookCreateDto {
 public record RunbookDto {
     [Required]public required int
     Id { get; init; }
-
     [Required]public required string
     Name { get; init; }
-
+    [Required]public required int
+    OrgId { get; init; }
+    [Required]public required int
+    WorkspaceId { get; init; }
     [Required]public required int
     DocId { get; init; }
 }

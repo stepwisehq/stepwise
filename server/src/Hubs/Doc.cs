@@ -66,8 +66,6 @@ public class DocHub : Hub<IDocClient>
 
         var watch = Stopwatch.StartNew();
 
-        Console.WriteLine(Stopwatch.Frequency);
-
         var commits = await (
             from c in _dbContext.DocCommits
             where c.DocId == dto.DocId && c.Version > dto.Version

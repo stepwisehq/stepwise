@@ -8,9 +8,9 @@ public class Workspace {
     Id { get; init; }
 
     required public string
-    Name { get; init; }
+    Name { get; set; }
 
-    required public Org
+    public Org?
     Org { get; init; }
     public int OrgId { get; set; }
 }

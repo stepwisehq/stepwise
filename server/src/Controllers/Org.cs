@@ -8,13 +8,12 @@ namespace StepWise.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-public class OrgController : ControllerBase {
+public class OrgsController : ControllerBase {
 
-    private readonly ILogger<AuthController> _logger;
+    private readonly ILogger<OrgsController> _logger;
 
-    public OrgController(
-        ILogger<AuthController> logger) {
+    public OrgsController(
+        ILogger<OrgsController> logger) {
         _logger = logger;
     }
-
 }
