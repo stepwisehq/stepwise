@@ -24,8 +24,7 @@ namespace StepWise.Data.CompiledModles
                 typeof(string),
                 propertyInfo: typeof(IdentityUserLogin<Guid>).GetProperty("LoginProvider", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 fieldInfo: typeof(IdentityUserLogin<Guid>).GetField("<LoginProvider>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-                afterSaveBehavior: PropertySaveBehavior.Throw,
-                maxLength: 128);
+                afterSaveBehavior: PropertySaveBehavior.Throw);
             loginProvider.AddAnnotation("Relational:ColumnName", "login_provider");
 
             var providerKey = runtimeEntityType.AddProperty(
@@ -33,8 +32,7 @@ namespace StepWise.Data.CompiledModles
                 typeof(string),
                 propertyInfo: typeof(IdentityUserLogin<Guid>).GetProperty("ProviderKey", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 fieldInfo: typeof(IdentityUserLogin<Guid>).GetField("<ProviderKey>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-                afterSaveBehavior: PropertySaveBehavior.Throw,
-                maxLength: 128);
+                afterSaveBehavior: PropertySaveBehavior.Throw);
             providerKey.AddAnnotation("Relational:ColumnName", "provider_key");
 
             var providerDisplayName = runtimeEntityType.AddProperty(
