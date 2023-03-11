@@ -44,6 +44,20 @@ namespace StepWise.Data.CompiledModles
                 fieldInfo: typeof(Runbook).GetField("<Name>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
             name.AddAnnotation("Relational:ColumnName", "name");
 
+            var orgId = runtimeEntityType.AddProperty(
+                "OrgId",
+                typeof(int),
+                propertyInfo: typeof(Runbook).GetProperty("OrgId", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(Runbook).GetField("<OrgId>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
+            orgId.AddAnnotation("Relational:ColumnName", "org_id");
+
+            var workspaceId = runtimeEntityType.AddProperty(
+                "WorkspaceId",
+                typeof(int),
+                propertyInfo: typeof(Runbook).GetProperty("WorkspaceId", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(Runbook).GetField("<WorkspaceId>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
+            workspaceId.AddAnnotation("Relational:ColumnName", "workspace_id");
+
             var key = runtimeEntityType.AddKey(
                 new[] { id });
             runtimeEntityType.SetPrimaryKey(key);
@@ -52,6 +66,14 @@ namespace StepWise.Data.CompiledModles
             var index = runtimeEntityType.AddIndex(
                 new[] { docId });
             index.AddAnnotation("Relational:Name", "ix_runbooks_doc_id");
+
+            var index0 = runtimeEntityType.AddIndex(
+                new[] { orgId });
+            index0.AddAnnotation("Relational:Name", "ix_runbooks_org_id");
+
+            var index1 = runtimeEntityType.AddIndex(
+                new[] { workspaceId });
+            index1.AddAnnotation("Relational:Name", "ix_runbooks_workspace_id");
 
             return runtimeEntityType;
         }
@@ -72,6 +94,44 @@ namespace StepWise.Data.CompiledModles
                 fieldInfo: typeof(Runbook).GetField("<Doc>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
 
             runtimeForeignKey.AddAnnotation("Relational:Name", "fk_runbooks_docs_doc_id");
+            return runtimeForeignKey;
+        }
+
+        public static RuntimeForeignKey CreateForeignKey2(RuntimeEntityType declaringEntityType, RuntimeEntityType principalEntityType)
+        {
+            var runtimeForeignKey = declaringEntityType.AddForeignKey(new[] { declaringEntityType.FindProperty("OrgId")! },
+                principalEntityType.FindKey(new[] { principalEntityType.FindProperty("Id")! })!,
+                principalEntityType,
+                deleteBehavior: DeleteBehavior.Cascade,
+                required: true);
+
+            var org = declaringEntityType.AddNavigation("Org",
+                runtimeForeignKey,
+                onDependent: true,
+                typeof(Org),
+                propertyInfo: typeof(Runbook).GetProperty("Org", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(Runbook).GetField("<Org>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
+
+            runtimeForeignKey.AddAnnotation("Relational:Name", "fk_runbooks_orgs_org_id");
+            return runtimeForeignKey;
+        }
+
+        public static RuntimeForeignKey CreateForeignKey3(RuntimeEntityType declaringEntityType, RuntimeEntityType principalEntityType)
+        {
+            var runtimeForeignKey = declaringEntityType.AddForeignKey(new[] { declaringEntityType.FindProperty("WorkspaceId")! },
+                principalEntityType.FindKey(new[] { principalEntityType.FindProperty("Id")! })!,
+                principalEntityType,
+                deleteBehavior: DeleteBehavior.Cascade,
+                required: true);
+
+            var workspace = declaringEntityType.AddNavigation("Workspace",
+                runtimeForeignKey,
+                onDependent: true,
+                typeof(Workspace),
+                propertyInfo: typeof(Runbook).GetProperty("Workspace", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(Runbook).GetField("<Workspace>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
+
+            runtimeForeignKey.AddAnnotation("Relational:Name", "fk_runbooks_workspaces_workspace_id");
             return runtimeForeignKey;
         }
 

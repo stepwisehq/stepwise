@@ -49,8 +49,7 @@ builder.Services.AddControllers(options => {
 });
 builder.Services.AddSignalR();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-Console.WriteLine(connectionString);
-builder.Services.AddDbContextPool<StepWiseDbContext>(options =>
+    builder.Services.AddDbContextPool<StepWiseDbContext>(options =>
     options
     .UseNpgsql(connectionString, options =>
         options
@@ -62,7 +61,7 @@ builder.Services.AddDbContextPool<StepWiseDbContext>(options =>
 
 // builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options => options.SignIn.RequireConfirmedAccount = true)
     .AddEntityFrameworkStores<StepWiseDbContext>();
 
 builder.Services.AddSwaggerGen(o => {

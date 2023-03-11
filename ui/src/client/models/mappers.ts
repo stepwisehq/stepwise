@@ -119,6 +119,20 @@ export const RunbookDto: coreClient.CompositeMapper = {
           name: "String"
         }
       },
+      orgId: {
+        serializedName: "orgId",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
+      workspaceId: {
+        serializedName: "workspaceId",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
       docId: {
         serializedName: "docId",
         required: true,
@@ -134,6 +148,58 @@ export const RunbookCreateDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
     className: "RunbookCreateDto",
+    modelProperties: {
+      name: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "name",
+        required: true,
+        type: {
+          name: "String"
+        }
+      }
+    }
+  }
+};
+
+export const WorkspaceDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "WorkspaceDto",
+    modelProperties: {
+      id: {
+        serializedName: "id",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
+      name: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "name",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      orgId: {
+        serializedName: "orgId",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      }
+    }
+  }
+};
+
+export const WorkspaceCreateDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "WorkspaceCreateDto",
     modelProperties: {
       name: {
         constraints: {

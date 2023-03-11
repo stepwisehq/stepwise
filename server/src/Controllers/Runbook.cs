@@ -19,14 +19,19 @@ public class RunbooksController : ControllerBase {
 
     [SwaggerOperation(Summary = "List Runbooks by Org")]
     [HttpGet("/api/orgs/{org:int}/runbooks", Name = "RunbookListByOrg")]
-    public async Task<ActionResult<IEnumerable<RunbookDto>>> GetRunbookByOrg(int org) =>
-        (await _context.Runbooks.Where(r => r.OrgId == org).ToListAsync()).Select(r => new RunbookDto {
+    public async Task<ActionResult<IEnumerable<RunbookDto>>> GetRunbookByOrg(int org) {
+
+        Console.WriteLine(ObjectDumper.Dump(User));
+        Console.WriteLine(User.Identity.Dump());
+
+        return (await _context.Runbooks.Where(r => r.OrgId == org).ToListAsync()).Select(r => new RunbookDto {
             Id = r.Id,
             OrgId = r.OrgId,
             WorkspaceId = r.WorkspaceId,
             Name = r.Name,
             DocId = r.DocId
         }).ToList();
+    }
 
     [SwaggerOperation(Summary = "List Runbooks by Org and Workspace")]
     [HttpGet("/api/orgs/{org:int}/{workspace:int}/runbooks", Name = "RunbookListByOrgAndWorkspace")]

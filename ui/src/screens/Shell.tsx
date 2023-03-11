@@ -32,9 +32,9 @@ export const Shell: React.FunctionComponent = observer(() => {
       console.log('Shell mount')
       const client = new StepWise('http://localhost:5001', {allowInsecureConnection: true})
 
-      client.runbookList().then(l => console.log(l))
+      client.runbookListByOrg(1).then(l => console.log(l))
 
-      client.authLogin({userName: 'admin@gmail.com', password: 'Admin!234'}).catch(e => console.error(e))
+      client.authLogin({userName: 'admin', password: 'admin'}).catch(e => console.error(e))
 
       const signalR = new RunbookR('/hub/runbook')
 

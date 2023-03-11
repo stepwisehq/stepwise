@@ -15,7 +15,7 @@ export class RunbookStore {
     }
 
     async create(name: string) {
-        const runbook = await this.sw.runbookCreate({
+        const runbook = await this.sw.runbookCreate(1, 1, {
             body: {
                 name
             }
@@ -39,7 +39,7 @@ export class RunbookStore {
     }
 
     async load() {
-        const runbooks = await this.sw.runbookList()
+        const runbooks = await this.sw.runbookListByOrg(1)
         this.add(...runbooks)
     }
 }

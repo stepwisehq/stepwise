@@ -19,10 +19,22 @@ export interface Stuff {
 export interface RunbookDto {
   id: number;
   name: string;
+  orgId: number;
+  workspaceId: number;
   docId: number;
 }
 
 export interface RunbookCreateDto {
+  name: string;
+}
+
+export interface WorkspaceDto {
+  id: number;
+  name: string;
+  orgId: number;
+}
+
+export interface WorkspaceCreateDto {
   name: string;
 }
 
@@ -55,11 +67,18 @@ export type AuthRegisterResponse = {
 };
 
 /** Optional parameters. */
-export interface RunbookListOptionalParams
+export interface RunbookListByOrgOptionalParams
   extends coreClient.OperationOptions {}
 
-/** Contains response data for the runbookList operation. */
-export type RunbookListResponse = RunbookDto[];
+/** Contains response data for the runbookListByOrg operation. */
+export type RunbookListByOrgResponse = RunbookDto[];
+
+/** Optional parameters. */
+export interface RunbookListByOrgAndWorkspaceOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the runbookListByOrgAndWorkspace operation. */
+export type RunbookListByOrgAndWorkspaceResponse = RunbookDto[];
 
 /** Optional parameters. */
 export interface RunbookCreateOptionalParams
@@ -79,12 +98,41 @@ export type RunbookGetResponse = RunbookDto;
 /** Optional parameters. */
 export interface RunbookUpdateOptionalParams
   extends coreClient.OperationOptions {
-  body?: RunbookDto;
+  body?: RunbookCreateDto;
 }
 
 /** Optional parameters. */
 export interface RunbookDeleteOptionalParams
   extends coreClient.OperationOptions {}
+
+/** Optional parameters. */
+export interface WorkspaceListOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the workspaceList operation. */
+export type WorkspaceListResponse = WorkspaceDto[];
+
+/** Optional parameters. */
+export interface WorkspaceCreateOptionalParams
+  extends coreClient.OperationOptions {
+  body?: WorkspaceCreateDto;
+}
+
+/** Contains response data for the workspaceCreate operation. */
+export type WorkspaceCreateResponse = WorkspaceDto;
+
+/** Optional parameters. */
+export interface WorkspaceGetOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the workspaceGet operation. */
+export type WorkspaceGetResponse = WorkspaceDto;
+
+/** Optional parameters. */
+export interface WorkspaceUpdateOptionalParams
+  extends coreClient.OperationOptions {
+  body?: WorkspaceCreateDto;
+}
 
 /** Optional parameters. */
 export interface StepWiseOptionalParams

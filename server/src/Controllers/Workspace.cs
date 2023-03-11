@@ -61,7 +61,7 @@ public class WorkspacesController : ControllerBase {
         _context.Workspaces.Add(workspace);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction("GetWorkspace", new { id = workspace.Id, }, workspace);
+        return CreatedAtAction("GetWorkspaceById", new { id = workspace.Id, }, workspace);
     }
 
     [SwaggerOperation(Summary = "Update Workspace by Id")]

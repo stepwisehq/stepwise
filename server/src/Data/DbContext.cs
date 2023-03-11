@@ -15,21 +15,17 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
 {
     public DbSet<Org>
     Orgs { get; set; } = null!;
-
     public DbSet<Workspace>
     Workspaces { get; set; } = null!;
-
     public DbSet<Runbook>
     Runbooks { get; set; } = null!;
-
     public DbSet<Company>
     Companies { get; set; } = null!;
-
     public DbSet<Doc>
     Docs { get; set; } = null!;
-
     public DbSet<DocCommit>
     DocCommits { get; set; } = null!;
+
 
     public StepWiseDbContext(DbContextOptions<StepWiseDbContext> options)
         : base(options) {}
@@ -44,7 +40,7 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
     private void SeedStepWiseOrg(ModelBuilder builder) {
         Org stepWise = new()
         {
-            Id = 0,
+            Id = 1,
             Name = "StepWise",
         };
 
@@ -52,19 +48,32 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
     }
 
     private void SeedUsers(ModelBuilder builder) {
+        var userId = new Guid("b74ddd14-6340-4840-95c2-db12554843e5");
+
         ApplicationUser user = new()
         {
-            Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
+            Id = userId,
             UserName = "admin",
+            NormalizedUserName = "ADMIN",
             Email = "admin@gmail.com",
+            EmailConfirmed = true,
             LockoutEnabled = false,
-            PhoneNumber = "1234567890"
+            PhoneNumber = "1234567890",
+            SecurityStamp = userId.ToString(),
+        };
+
+        IdentityUserClaim<Guid> claim = new () {
+            Id = 1,
+            UserId = userId,
+            ClaimType = "org",
+            ClaimValue = "1",
         };
 
         PasswordHasher<ApplicationUser> passwordHasher = new();
-        passwordHasher.HashPassword(user, "admin");
+        user.PasswordHash = passwordHasher.HashPassword(user, "admin");
 
         builder.Entity<ApplicationUser>().HasData(user);
+        builder.Entity<IdentityUserClaim<Guid>>().HasData(claim);
     }
 
     private void MigrateTablenamesToPostgres(ModelBuilder builder)

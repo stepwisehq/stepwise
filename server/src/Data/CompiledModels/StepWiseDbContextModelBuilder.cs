@@ -23,7 +23,9 @@ namespace StepWise.Data.CompiledModles
             var company = CompanyEntityType.Create(this);
             var doc = DocEntityType.Create(this);
             var docCommit = DocCommitEntityType.Create(this);
+            var org = OrgEntityType.Create(this);
             var runbook = RunbookEntityType.Create(this);
+            var workspace = WorkspaceEntityType.Create(this);
 
             IdentityRoleClaimEntityType.CreateForeignKey1(identityRoleClaim, identityRole);
             IdentityUserClaimEntityType.CreateForeignKey1(identityUserClaim, applicationUser);
@@ -33,6 +35,9 @@ namespace StepWise.Data.CompiledModles
             IdentityUserTokenEntityType.CreateForeignKey1(identityUserToken, applicationUser);
             DocCommitEntityType.CreateForeignKey1(docCommit, doc);
             RunbookEntityType.CreateForeignKey1(runbook, doc);
+            RunbookEntityType.CreateForeignKey2(runbook, org);
+            RunbookEntityType.CreateForeignKey3(runbook, workspace);
+            WorkspaceEntityType.CreateForeignKey1(workspace, org);
 
             IdentityRoleEntityType.CreateAnnotations(identityRole);
             IdentityRoleClaimEntityType.CreateAnnotations(identityRoleClaim);
@@ -44,7 +49,9 @@ namespace StepWise.Data.CompiledModles
             CompanyEntityType.CreateAnnotations(company);
             DocEntityType.CreateAnnotations(doc);
             DocCommitEntityType.CreateAnnotations(docCommit);
+            OrgEntityType.CreateAnnotations(org);
             RunbookEntityType.CreateAnnotations(runbook);
+            WorkspaceEntityType.CreateAnnotations(workspace);
 
             AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
             AddAnnotation("ProductVersion", "7.0.2");
