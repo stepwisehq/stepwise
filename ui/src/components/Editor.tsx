@@ -22,7 +22,7 @@ import TextAlign from '@tiptap/extension-text-align'
 import Superscript from '@tiptap/extension-superscript'
 import SubScript from '@tiptap/extension-subscript'
 import { useStepWiseEditor } from '../hooks/UseEditor.js'
-import { RootContext } from '@/contexts'
+import { RootContext, WorkspaceContext } from '@/contexts'
 import { observer } from 'mobx-react-lite'
 import { useDrop } from 'react-aria'
 import { ReactNodeExt } from '@/editor/nodes/step/Extension'
@@ -41,6 +41,7 @@ const mouseToDragMap = new Map([
 
 export const Editor = observer(() => {
     const rootStore = useContext(RootContext)!
+    const workspaceCtx = useContext(WorkspaceContext)!
     const runbooks = rootStore.runbooks
 
 
@@ -92,16 +93,16 @@ export const Editor = observer(() => {
     //        if (!newType) {
     //          return;
     //        }
- 
+
     //        const dragEvent = new DragEvent(newType, rest);
     //        view.dom.dispatchEvent(dragEvent);
     //     },
     //     [view, isDragging],
     //   );
 
-    console.log('Firing up editor for', runbooks.selectedRunbook)
+    console.log('Firing up editor for', workspaceCtx.activeRunbook)
 
-    const editor = useStepWiseEditor(runbooks.selectedRunbook, {
+    const editor = useStepWiseEditor(workspaceCtx.activeRunbook, {
         extensions: [
           ReactNodeExt,
           StarterKit,
@@ -113,9 +114,9 @@ export const Editor = observer(() => {
           Highlight,
           TextAlign.configure({ types: ['heading', 'paragraph'] }),
         ],
-        
+
         // content: "r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>r<br/>"
-    }, [runbooks.selectedRunbook])
+    }, [workspaceCtx.activeRunbook])
 
 
     return (

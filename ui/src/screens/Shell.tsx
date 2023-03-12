@@ -14,7 +14,7 @@ import { RunbookList } from '../components/RunbookList.js'
 import { WorkflowStepList } from '@/components/WorkflowStepList.js'
 import { Item, Tabs } from '@/components/Tabs/index.js'
 import { observer } from 'mobx-react-lite'
-import { RootContext } from '@/contexts.js'
+import { OrgContext, RootContext, WorkspaceContext } from '@/contexts.js'
 import { Button } from '@/components/Button/Button.js'
 import { ModalTrigger } from '@/components/Modal/index.js'
 
@@ -26,6 +26,8 @@ import { ModalTrigger } from '@/components/Modal/index.js'
 // })
 
 export const Shell: React.FunctionComponent = observer(() => {
+    const orgCtx = useContext(OrgContext)!
+    const workspaceCtx = useContext(WorkspaceContext)!
     const rootStore = useContext(RootContext)!
     const runbooks = rootStore.runbooks
     useEffect(() => {
@@ -34,7 +36,9 @@ export const Shell: React.FunctionComponent = observer(() => {
 
       client.runbookListByOrg(1).then(l => console.log(l))
 
-      client.authLogin({userName: 'admin', password: 'admin'}).catch(e => console.error(e))
+      client.authLogin({userName: 'admin@gmail.com', password: 'admin'}).then(e => {
+        orgCtx.orgId = e.orgId
+      }).catch(e => console.error(e))
 
       const signalR = new RunbookR('/hub/runbook')
 
@@ -113,3 +117,4 @@ function tabsToInclude(runbookSelected: boolean) {
 
   return tabs
 }
+Shell.displayName = "Shell"

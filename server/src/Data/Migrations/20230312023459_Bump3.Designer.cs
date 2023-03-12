@@ -13,7 +13,7 @@ using StepWise.Data.Models;
 namespace StepWise.Data.Migrations
 {
     [DbContext(typeof(StepWiseDbContext))]
-    [Migration("20230310052850_Bump3")]
+    [Migration("20230312023459_Bump3")]
     partial class Bump3
     {
         /// <inheritdoc />
@@ -130,13 +130,11 @@ namespace StepWise.Data.Migrations
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<System.Guid>", b =>
                 {
                     b.Property<string>("LoginProvider")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
+                        .HasColumnType("text")
                         .HasColumnName("login_provider");
 
                     b.Property<string>("ProviderKey")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
+                        .HasColumnType("text")
                         .HasColumnName("provider_key");
 
                     b.Property<string>("ProviderDisplayName")
@@ -182,13 +180,11 @@ namespace StepWise.Data.Migrations
                         .HasColumnName("user_id");
 
                     b.Property<string>("LoginProvider")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
+                        .HasColumnType("text")
                         .HasColumnName("login_provider");
 
                     b.Property<string>("Name")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
+                        .HasColumnType("text")
                         .HasColumnName("name");
 
                     b.Property<string>("Value")
@@ -244,6 +240,10 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("character varying(256)")
                         .HasColumnName("normalized_user_name");
 
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
                     b.Property<string>("PasswordHash")
                         .HasColumnType("text")
                         .HasColumnName("password_hash");
@@ -279,6 +279,9 @@ namespace StepWise.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("user_name_index");
 
+                    b.HasIndex("OrgId")
+                        .HasDatabaseName("ix_asp_net_users_org_id");
+
                     b.ToTable("asp_net_users", (string)null);
 
                     b.HasData(
@@ -286,17 +289,17 @@ namespace StepWise.Data.Migrations
                         {
                             Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "10b80ff0-be09-4379-bfd8-c1e21f40610a",
+                            ConcurrencyStamp = "3a34cdcb-2d67-46e8-9b69-e79adf836e5f",
                             Email = "admin@gmail.com",
                             EmailConfirmed = true,
                             LockoutEnabled = false,
-                            NormalizedUserName = "ADMIN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEPhaMa8KOyiecMjUeiqvxygeKwgZnHfGcaGv2gGMqq1hEzghUdnDvCfzrBcEYkY0Cw==",
-                            PhoneNumber = "1234567890",
+                            NormalizedUserName = "ADMIN@GMAIL.COM",
+                            OrgId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAEDKePvcWYN4RzgAWOUWkqozz7ucIw4g1xnakiYa7rd066gSE2eV9sHBg55mZ7XqPKQ==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "b74ddd14-6340-4840-95c2-db12554843e5",
                             TwoFactorEnabled = false,
-                            UserName = "admin"
+                            UserName = "admin@gmail.com"
                         });
                 });
 
@@ -458,6 +461,14 @@ namespace StepWise.Data.Migrations
                         .HasDatabaseName("ix_workspaces_org_id");
 
                     b.ToTable("workspaces", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Default",
+                            OrgId = 1
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -515,6 +526,18 @@ namespace StepWise.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_asp_net_user_tokens_asp_net_users_user_id");
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.ApplicationUser", b =>
+                {
+                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                        .WithMany()
+                        .HasForeignKey("OrgId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_asp_net_users_orgs_org_id");
+
+                    b.Navigation("Org");
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.DocCommit", b =>

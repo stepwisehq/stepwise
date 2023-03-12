@@ -44,7 +44,15 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
             Name = "StepWise",
         };
 
+        Workspace workspace = new()
+        {
+            Id = 1,
+            OrgId = 1,
+            Name = "Default",
+        };
+
         builder.Entity<Org>().HasData(stepWise);
+        builder.Entity<Workspace>().HasData(workspace);
     }
 
     private void SeedUsers(ModelBuilder builder) {
@@ -53,12 +61,12 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
         ApplicationUser user = new()
         {
             Id = userId,
-            UserName = "admin",
-            NormalizedUserName = "ADMIN",
+            OrgId = 1,
+            UserName = "admin@gmail.com",
+            NormalizedUserName = "ADMIN@GMAIL.COM",
             Email = "admin@gmail.com",
             EmailConfirmed = true,
             LockoutEnabled = false,
-            PhoneNumber = "1234567890",
             SecurityStamp = userId.ToString(),
         };
 

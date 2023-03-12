@@ -2,6 +2,7 @@
 using System;
 using System.Reflection;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using StepWise.Data.Models;
 
@@ -93,6 +94,13 @@ namespace StepWise.Data.CompiledModles
                 maxLength: 256);
             normalizedUserName.AddAnnotation("Relational:ColumnName", "normalized_user_name");
 
+            var orgId = runtimeEntityType.AddProperty(
+                "OrgId",
+                typeof(int),
+                propertyInfo: typeof(ApplicationUser).GetProperty("OrgId", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(ApplicationUser).GetField("<OrgId>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
+            orgId.AddAnnotation("Relational:ColumnName", "org_id");
+
             var passwordHash = runtimeEntityType.AddProperty(
                 "PasswordHash",
                 typeof(string),
@@ -154,7 +162,30 @@ namespace StepWise.Data.CompiledModles
                 unique: true);
             index0.AddAnnotation("Relational:Name", "user_name_index");
 
+            var index1 = runtimeEntityType.AddIndex(
+                new[] { orgId });
+            index1.AddAnnotation("Relational:Name", "ix_asp_net_users_org_id");
+
             return runtimeEntityType;
+        }
+
+        public static RuntimeForeignKey CreateForeignKey1(RuntimeEntityType declaringEntityType, RuntimeEntityType principalEntityType)
+        {
+            var runtimeForeignKey = declaringEntityType.AddForeignKey(new[] { declaringEntityType.FindProperty("OrgId")! },
+                principalEntityType.FindKey(new[] { principalEntityType.FindProperty("Id")! })!,
+                principalEntityType,
+                deleteBehavior: DeleteBehavior.Cascade,
+                required: true);
+
+            var org = declaringEntityType.AddNavigation("Org",
+                runtimeForeignKey,
+                onDependent: true,
+                typeof(Org),
+                propertyInfo: typeof(ApplicationUser).GetProperty("Org", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(ApplicationUser).GetField("<Org>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
+
+            runtimeForeignKey.AddAnnotation("Relational:Name", "fk_asp_net_users_orgs_org_id");
+            return runtimeForeignKey;
         }
 
         public static void CreateAnnotations(RuntimeEntityType runtimeEntityType)

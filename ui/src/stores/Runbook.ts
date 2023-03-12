@@ -14,8 +14,8 @@ export class RunbookStore {
         makeAutoObservable(this)
     }
 
-    async create(name: string) {
-        const runbook = await this.sw.runbookCreate(1, 1, {
+    async create(org: number, workspace: number, name: string) {
+        const runbook = await this.sw.runbookCreate(org, workspace, {
             body: {
                 name
             }
@@ -38,9 +38,15 @@ export class RunbookStore {
         this.selectedRunbook = runbook
     }
 
-    async load() {
-        const runbooks = await this.sw.runbookListByOrg(1)
+    async load(org: number) {
+        const runbooks = await this.sw.runbookListByOrg(org)
         this.add(...runbooks)
+    }
+
+    async loadById(id: number) {
+        const runbook = await this.sw.runbookGet(id)
+        this.add(runbook)
+        return this.runbooksById.get(runbook.id)
     }
 }
 

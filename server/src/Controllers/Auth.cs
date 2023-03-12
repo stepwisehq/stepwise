@@ -30,14 +30,23 @@ public class AuthController : ControllerBase {
     [HttpPost("login", Name = "AuthLogin")]
     [ProducesResponseType(typeof(bool), 200)]
     [ProducesResponseType(typeof(bool), 401)]
-    public async Task<ActionResult<bool>> PostLogin([BindRequired]AuthLoginDto dto) {
+    public async Task<ActionResult<UserDto>> PostLogin([BindRequired]AuthLoginDto dto) {
         var result = await _signInManager.PasswordSignInAsync(dto.UserName, dto.Password, dto.RememberMe, lockoutOnFailure: false);
-
-        _logger.LogCritical(result.Dump());
 
         if (!result.Succeeded) { return Unauthorized(false); }
 
-        return Ok(true);
+        var user = await _userManager.FindByNameAsync(dto.UserName);
+
+        if (user is null) { return Unauthorized(false); }
+
+        Console.WriteLine(user.Dump());
+
+        var resp = new UserDto {
+            UserName = user.UserName!,
+            OrgId = user.OrgId,
+        };
+
+        return Ok(resp);
     }
 
     [HttpPost("logout", Name = "AuthLogout")]
@@ -55,6 +64,8 @@ public class AuthController : ControllerBase {
         }
 
         var user = CreateUser();
+
+        user.OrgId = dto.OrgId;
 
         user.EmailConfirmed = true;
 

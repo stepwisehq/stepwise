@@ -26,6 +26,49 @@ namespace StepWise.Data.Migrations
                 nullable: false,
                 defaultValue: 0);
 
+            migrationBuilder.AddColumn<int>(
+                name: "org_id",
+                table: "asp_net_users",
+                type: "integer",
+                nullable: false,
+                defaultValue: 0);
+
+            migrationBuilder.AlterColumn<string>(
+                name: "name",
+                table: "asp_net_user_tokens",
+                type: "text",
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "character varying(128)",
+                oldMaxLength: 128);
+
+            migrationBuilder.AlterColumn<string>(
+                name: "login_provider",
+                table: "asp_net_user_tokens",
+                type: "text",
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "character varying(128)",
+                oldMaxLength: 128);
+
+            migrationBuilder.AlterColumn<string>(
+                name: "provider_key",
+                table: "asp_net_user_logins",
+                type: "text",
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "character varying(128)",
+                oldMaxLength: 128);
+
+            migrationBuilder.AlterColumn<string>(
+                name: "login_provider",
+                table: "asp_net_user_logins",
+                type: "text",
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "character varying(128)",
+                oldMaxLength: 128);
+
             migrationBuilder.CreateTable(
                 name: "orgs",
                 columns: table => new
@@ -68,13 +111,18 @@ namespace StepWise.Data.Migrations
                 table: "asp_net_users",
                 keyColumn: "id",
                 keyValue: new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
-                columns: new[] { "concurrency_stamp", "email_confirmed", "normalized_user_name", "password_hash", "security_stamp" },
-                values: new object[] { "10b80ff0-be09-4379-bfd8-c1e21f40610a", true, "ADMIN", "AQAAAAIAAYagAAAAEPhaMa8KOyiecMjUeiqvxygeKwgZnHfGcaGv2gGMqq1hEzghUdnDvCfzrBcEYkY0Cw==", "b74ddd14-6340-4840-95c2-db12554843e5" });
+                columns: new[] { "concurrency_stamp", "email_confirmed", "normalized_user_name", "org_id", "password_hash", "phone_number", "security_stamp", "user_name" },
+                values: new object[] { "3a34cdcb-2d67-46e8-9b69-e79adf836e5f", true, "ADMIN@GMAIL.COM", 1, "AQAAAAIAAYagAAAAEDKePvcWYN4RzgAWOUWkqozz7ucIw4g1xnakiYa7rd066gSE2eV9sHBg55mZ7XqPKQ==", null, "b74ddd14-6340-4840-95c2-db12554843e5", "admin@gmail.com" });
 
             migrationBuilder.InsertData(
                 table: "orgs",
                 columns: new[] { "id", "name" },
                 values: new object[] { 1, "StepWise" });
+
+            migrationBuilder.InsertData(
+                table: "workspaces",
+                columns: new[] { "id", "name", "org_id" },
+                values: new object[] { 1, "Default", 1 });
 
             migrationBuilder.CreateIndex(
                 name: "ix_runbooks_org_id",
@@ -87,9 +135,22 @@ namespace StepWise.Data.Migrations
                 column: "workspace_id");
 
             migrationBuilder.CreateIndex(
+                name: "ix_asp_net_users_org_id",
+                table: "asp_net_users",
+                column: "org_id");
+
+            migrationBuilder.CreateIndex(
                 name: "ix_workspaces_org_id",
                 table: "workspaces",
                 column: "org_id");
+
+            migrationBuilder.AddForeignKey(
+                name: "fk_asp_net_users_orgs_org_id",
+                table: "asp_net_users",
+                column: "org_id",
+                principalTable: "orgs",
+                principalColumn: "id",
+                onDelete: ReferentialAction.Cascade);
 
             migrationBuilder.AddForeignKey(
                 name: "fk_runbooks_orgs_org_id",
@@ -112,6 +173,10 @@ namespace StepWise.Data.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropForeignKey(
+                name: "fk_asp_net_users_orgs_org_id",
+                table: "asp_net_users");
+
+            migrationBuilder.DropForeignKey(
                 name: "fk_runbooks_orgs_org_id",
                 table: "runbooks");
 
@@ -133,6 +198,10 @@ namespace StepWise.Data.Migrations
                 name: "ix_runbooks_workspace_id",
                 table: "runbooks");
 
+            migrationBuilder.DropIndex(
+                name: "ix_asp_net_users_org_id",
+                table: "asp_net_users");
+
             migrationBuilder.DeleteData(
                 table: "asp_net_user_claims",
                 keyColumn: "id",
@@ -146,12 +215,52 @@ namespace StepWise.Data.Migrations
                 name: "workspace_id",
                 table: "runbooks");
 
+            migrationBuilder.DropColumn(
+                name: "org_id",
+                table: "asp_net_users");
+
+            migrationBuilder.AlterColumn<string>(
+                name: "name",
+                table: "asp_net_user_tokens",
+                type: "character varying(128)",
+                maxLength: 128,
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "text");
+
+            migrationBuilder.AlterColumn<string>(
+                name: "login_provider",
+                table: "asp_net_user_tokens",
+                type: "character varying(128)",
+                maxLength: 128,
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "text");
+
+            migrationBuilder.AlterColumn<string>(
+                name: "provider_key",
+                table: "asp_net_user_logins",
+                type: "character varying(128)",
+                maxLength: 128,
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "text");
+
+            migrationBuilder.AlterColumn<string>(
+                name: "login_provider",
+                table: "asp_net_user_logins",
+                type: "character varying(128)",
+                maxLength: 128,
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "text");
+
             migrationBuilder.UpdateData(
                 table: "asp_net_users",
                 keyColumn: "id",
                 keyValue: new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
-                columns: new[] { "concurrency_stamp", "email_confirmed", "normalized_user_name", "password_hash", "security_stamp" },
-                values: new object[] { "e5976f80-6d41-4c71-b264-64c3e0ba9fef", false, null, null, null });
+                columns: new[] { "concurrency_stamp", "email_confirmed", "normalized_user_name", "password_hash", "phone_number", "security_stamp", "user_name" },
+                values: new object[] { "e5976f80-6d41-4c71-b264-64c3e0ba9fef", false, null, null, "1234567890", null, "admin" });
         }
     }
 }
