@@ -25,5 +25,5 @@ export function getTypedParams<T extends string>(path: T, params: any) {
 }
 
 export const enum RoutePath {
-    EditRunbook = ":org/foo/:workspace?/:runbook?"
+    EditRunbook = "/:org/:workspace/:runbook?"
 }

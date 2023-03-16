@@ -1,25 +1,25 @@
-import { PropsWithChildren, useContext, useEffect } from "react"
+import { PropsWithChildren, useContext, useEffect, useMemo } from "react"
 import { Shell } from "./Shell"
-import { useParams } from "react-router-dom"
+import { useMatches, useParams } from "react-router-dom"
 import { OrgContext, WorkspaceContext } from "@/contexts"
+import { RoutePath } from "@/routes"
 
-export const Wrapper: React.FunctionComponent = ({children}: PropsWithChildren) => {
+
+interface Props extends PropsWithChildren {
+    routePath?: RoutePath
+}
+
+export const Wrapper = ({children, routePath}: Props) => {
     const orgCtx = useContext(OrgContext)!
     const workspaceCtx = useContext(WorkspaceContext)!
     const params = useParams()
+    const matches = useMatches()
 
-
-    useEffect(() => {
+    useMemo(() => {
         console.log('Do params stuff')
         orgCtx.orgId = Number(params.org)
         workspaceCtx.loadActiveRunbook(Number(params.runbook))
     }, [params])
-
-    console.log('Wrapper')
-    console.log(params)
-
-
-
 
     return <><Shell/></>
 }
