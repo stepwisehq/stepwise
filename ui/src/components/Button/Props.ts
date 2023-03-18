@@ -9,12 +9,7 @@ export interface ButtonProps extends React.PropsWithChildren<AriaButtonProps> {
     primary?: boolean
 
     variant?: 'primary' | 'secondary' | 'icon' | 'link'
-  
-    /**
-     * Button type
-     */
-    type?: ButtonHTMLAttributes<Element>['type']
-  
+
     /**
      * What background color to use
      */

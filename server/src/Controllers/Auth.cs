@@ -28,7 +28,7 @@ public class AuthController : ControllerBase {
     }
 
     [HttpPost("login", Name = "AuthLogin")]
-    [ProducesResponseType(typeof(bool), 200)]
+    [ProducesResponseType(typeof(UserDto), 200)]
     [ProducesResponseType(typeof(bool), 401)]
     public async Task<ActionResult<UserDto>> PostLogin([BindRequired]AuthLoginDto dto) {
         var result = await _signInManager.PasswordSignInAsync(dto.UserName, dto.Password, dto.RememberMe, lockoutOnFailure: false);

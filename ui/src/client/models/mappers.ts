@@ -35,6 +35,32 @@ export const AuthLoginDto: coreClient.CompositeMapper = {
   }
 };
 
+export const UserDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "UserDto",
+    modelProperties: {
+      userName: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "userName",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      orgId: {
+        serializedName: "orgId",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      }
+    }
+  }
+};
+
 export const AuthRegisterDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
@@ -60,37 +86,11 @@ export const AuthRegisterDto: coreClient.CompositeMapper = {
           name: "String"
         }
       },
-      stuff: {
-        serializedName: "stuff",
+      orgId: {
+        serializedName: "orgId",
         required: true,
         type: {
-          name: "Sequence",
-          element: {
-            type: {
-              name: "Composite",
-              className: "Stuff"
-            }
-          }
-        }
-      }
-    }
-  }
-};
-
-export const Stuff: coreClient.CompositeMapper = {
-  type: {
-    name: "Composite",
-    className: "Stuff",
-    modelProperties: {
-      name: {
-        constraints: {
-          MaxLength: 10,
-          MinLength: 5
-        },
-        serializedName: "name",
-        nullable: true,
-        type: {
-          name: "String"
+          name: "Number"
         }
       }
     }

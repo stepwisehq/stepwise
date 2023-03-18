@@ -1,6 +1,6 @@
 import React, { ButtonHTMLAttributes, useRef } from 'react';
 import { useEffect } from 'react';
-import {useButton, AriaButtonProps, useFocusRing, useDrag} from 'react-aria';
+import {useButton, AriaButtonProps, useFocusRing, useDrag, mergeProps} from 'react-aria';
 
 import clsx from 'clsx'
 import { ButtonProps } from './Props';
@@ -29,14 +29,15 @@ const Styles = {
  */
 export const Button = ({
   primary = false,
+  elementType = 'button',
   size = 'md',
   variant = 'secondary',
   backgroundColor,
   label,
-  type = 'button',
   children,
   ...props
 }: ButtonProps) => {
+
   let ref = useRef(null)
   let { buttonProps } = useButton(props, ref)
   let { isFocusVisible, focusProps } = useFocusRing()
@@ -52,10 +53,8 @@ export const Button = ({
             isFocusVisible && Styles.focus
             )}
       style={{ backgroundColor }}
-      type={type}
       {...props}
-      {...buttonProps}
-      {...focusProps}
+      {...mergeProps(buttonProps, focusProps)}
       ref={ref}
     >
       {label || children}

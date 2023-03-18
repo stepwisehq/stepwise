@@ -6,14 +6,15 @@ export interface AuthLoginDto {
   rememberMe?: boolean;
 }
 
+export interface UserDto {
+  userName: string;
+  orgId: number;
+}
+
 export interface AuthRegisterDto {
   email: string;
   password: string;
-  stuff: Stuff[];
-}
-
-export interface Stuff {
-  name?: string;
+  orgId: number;
 }
 
 export interface RunbookDto {
@@ -42,10 +43,7 @@ export interface WorkspaceCreateDto {
 export interface AuthLoginOptionalParams extends coreClient.OperationOptions {}
 
 /** Contains response data for the authLogin operation. */
-export type AuthLoginResponse = {
-  /** The parsed response body. */
-  body: boolean;
-};
+export type AuthLoginResponse = UserDto;
 
 /** Optional parameters. */
 export interface AuthLogoutOptionalParams extends coreClient.OperationOptions {}

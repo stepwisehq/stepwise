@@ -259,7 +259,7 @@ const authLoginOperationSpec: coreClient.OperationSpec = {
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: { type: { name: "Boolean" } }
+      bodyMapper: Mappers.UserDto
     },
     401: {
       bodyMapper: { type: { name: "Boolean" } }

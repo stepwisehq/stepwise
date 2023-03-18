@@ -17,16 +17,15 @@ export const Header = () => {
                 <Button variant="link">Vault</Button>
                 <Button variant="link">Integrations</Button>
                 <Button variant="link">Settings</Button>
-                <SearchField placeholder="Search" tight/>
+                <SearchField aria-label="Search" placeholder="Search" tight/>
                 <ModalTrigger label="Login">
                   {close =>
                     <div>
-                      <form style={{display: 'flex', flexDirection: 'column'}}>
+                      <form onSubmit={() => {console.log('Submit'); close();}} style={{display: 'flex', flexDirection: 'column'}}>
                         <TextField label="Username"/>
-                        <TextField label="Password"/>
+                        <TextField label="Password" type="password"/>
                         <input id="last-name" />
-                        <Button
-                          onPress={close}>
+                        <Button type="submit">
                           Login
                         </Button>
                       </form>

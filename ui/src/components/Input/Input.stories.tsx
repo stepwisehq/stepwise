@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { TextField } from './TextField';
 import { useState } from 'react';
+import { SearchField } from './SearchField';
 
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
@@ -14,8 +15,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default = {
-
-
   render: () => {
     const [value, setValue] = useState('')
 
@@ -29,6 +28,14 @@ export const Default = {
     </div>
     </>
   )},
+}
+
+export const Password: Story = {
+  args: {
+    label: 'Password',
+    placeholder: 'Password',
+    type: 'password'
+  }
 }
 
 export const Disabled: Story = {
@@ -49,9 +56,8 @@ export const ReadOnly: Story = {
   }
 }
 
-export const Search = {
-  args: {
-    label: 'Input',
-    placeHolder: 'Search'
-  }
+export const Search: Story = {
+  render: () => (
+    <SearchField/>
+  )
 }
