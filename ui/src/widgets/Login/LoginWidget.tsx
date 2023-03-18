@@ -1,18 +1,26 @@
+import { Button } from "@/components/Button";
+import { TextField } from "@/components/Input/TextField";
+import { AuthStore, User } from "@/stores/AuthStore";
+import { observer } from "mobx-react-lite";
+import { ChangeEvent, memo, useCallback, useContext } from 'react';
+
+
 import {
-    RJSFSchema,
-    UiSchema,
-    RegistryFieldsType,
-    FieldProps,
-    TemplatesType,
-    BaseInputTemplateProps,
-    FieldTemplateProps,
-    SubmitButtonProps,
-    getSubmitButtonOptions} from '@rjsf/utils'
-import Form from '@rjsf/core'
+  RJSFSchema,
+  UiSchema,
+  RegistryFieldsType,
+  FieldProps,
+  TemplatesType,
+  BaseInputTemplateProps,
+  FieldTemplateProps,
+  SubmitButtonProps,
+  getSubmitButtonOptions} from '@rjsf/utils'
+import Form, { IChangeEvent } from '@rjsf/core'
 import validator from '@rjsf/validator-ajv8'
+import { SchemaForm } from "@/components/SchemaForm/SchemaForm";
+import { RootContext } from "@/contexts";
 
 const schema: RJSFSchema = {
-  title: 'Login form',
   type: 'object',
   required: [
     "username",
@@ -20,83 +28,49 @@ const schema: RJSFSchema = {
   ],
   properties: {
     username: {
-        type: "string",
-        title: "Username"
+      type: "string",
+      title: "Username"
     },
     password: {
-        type: "string",
-        title: "Password"
+      type: "string",
+      title: "Password"
     },
   }
 };
 
 const uiSchema: UiSchema = {
-    password: {
-        "ui:widget": "password"
-    }
+  password: {
+    "ui:widget": "password"
+  },
+  "ui:submitButtonOptions": {
+    submitText: "Login"
+  }
 }
-
-const templates: Partial<TemplatesType> = {
-    BaseInputTemplate: (props: BaseInputTemplateProps) => {
-        const _onChange = (value: string) => props.onChange(value === '' ? props.options.emptyValue : value);
-        return (
-            <TextField
-                label={props.label}
-                id={props.id}
-                name={props.id}
-                type={props.type}
-                defaultValue={props.value}
-                onChange={_onChange}
-                />
-        )
-    },
-    FieldTemplate: (props: FieldTemplateProps) => {
-        return (
-            <>
-            {props.children}
-            </>
-        )
-    },
-    ButtonTemplates: {
-        SubmitButton: (props: SubmitButtonProps) => {
-            const { uiSchema } = props
-            const { norender, submitText } = getSubmitButtonOptions(uiSchema);
-            if (norender) {
-              return null;
-            }
-            return (
-              <Button type="submit">{submitText || 'Submit'}</Button>
-            )
-        }
-    }
-}
-
-import { Button } from "@/components/Button";
-import { TextField } from "@/components/Input/TextField";
-import { User } from "@/stores/AuthStore";
-import { observer } from "mobx-react-lite";
-import { ChangeEvent } from 'react';
-
-
 
 export interface LoginWidgetProps {
-    onLogin: (user: User) => void
+  onLogin: () => void
+  authStore: AuthStore
 }
 
-export const LoginWidget = observer(() => (
-    <Form
-        onSubmit={(e) => {console.log('Submit', e)}}
-        onChange={(e) => {console.log('Change', e)}}
-        schema={schema}
-        validator={validator}
-        templates={templates}
-        uiSchema={uiSchema} />
-    // <form onSubmit={() => {console.log('Submit'); close();}} style={{display: 'flex', flexDirection: 'column'}}>
-    //     <TextField label="Username"/>
-    //     <TextField label="Password" type="password"/>
-    //     <input id="last-name" />
-    //     <Button type="submit">
-    //         Login
-    //     </Button>
-    // </form>
-))
+export const LoginWidget = observer(({onLogin}: LoginWidgetProps) => {
+  const {auth} = useContext(RootContext)!
+
+  const _onSubmit = useCallback(async (e: IChangeEvent<{username: string, password: string}>) => {
+    if (!e.formData) return
+
+    console.log("Login:", e)
+
+    const {username, password} = e.formData
+    const user = await auth.login(username, password)
+    onLogin()
+  }, [])
+
+  return (
+    <SchemaForm
+      onSubmit={_onSubmit}
+      onChange={(e) => {console.log('Change', e)}}
+      schema={schema}
+      validator={validator}
+      uiSchema={uiSchema} />
+  )
+})

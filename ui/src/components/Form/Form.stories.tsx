@@ -6,7 +6,7 @@ import { Button } from '@mantine/core';
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
-  title: 'Components/Input/Form',
+  title: 'Components/Form',
   component: TextField,
   tags: ['autodocs'],
 } satisfies Meta<typeof TextField>;
@@ -35,13 +35,13 @@ export const Default = {
 export const Disabled = {
   render: () => (
     <form onSubmit={(e) => {
-        let data = new FormData(e.target as any)
-        console.log(Object.fromEntries(data.entries()))
-        e.preventDefault()
+      let data = new FormData(e.target as any)
+      console.log(Object.fromEntries(data.entries()))
+      e.preventDefault()
     }}>
-        <TextField name='Foo' label='Input' />
-        <TextField name='Foo' label='Input' />
-        <Button type='submit'>Submit</Button>
+      <TextField name='Foo' label='Input' />
+      <TextField name='Foo' label='Input' />
+      <Button type='submit'>Submit</Button>
     </form>
   )
 }

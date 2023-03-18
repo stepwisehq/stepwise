@@ -2,13 +2,14 @@ import { ReactElement } from "react"
 
 
 interface Props {
-    children: [ReactElement, ReactElement]
+  children: [ReactElement, ReactElement]
 }
 
 export const SplitGroup = ({children}: Props) => {
-    return (
+  return (
     <div className="flex justify-between items-center w-full h-full min-h-0">
-        {children[0]}
-        {children[1]}
-    </div>)
+      {children[0]}
+      {children[1]}
+    </div>
+  )
 }

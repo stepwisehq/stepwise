@@ -4,6 +4,7 @@ import { TextField } from "@/components/Input/TextField"
 import { Link } from "@/components/Link"
 import { ModalTrigger } from "@/components/Modal"
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
+import { LoginWidget } from "@/widgets/Login"
 
 
 export const Header = () => {
@@ -21,14 +22,7 @@ export const Header = () => {
                 <ModalTrigger label="Login">
                   {close =>
                     <div>
-                      <form onSubmit={() => {console.log('Submit'); close();}} style={{display: 'flex', flexDirection: 'column'}}>
-                        <TextField label="Username"/>
-                        <TextField label="Password" type="password"/>
-                        <input id="last-name" />
-                        <Button type="submit">
-                          Login
-                        </Button>
-                      </form>
+                      <LoginWidget onLogin={() => {console.log('Submit'); close();}} />
                     </div>
                   }
                 </ModalTrigger>
