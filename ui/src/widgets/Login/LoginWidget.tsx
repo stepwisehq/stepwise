@@ -1,4 +1,13 @@
-import { RJSFSchema, UiSchema, RegistryFieldsType, FieldProps, TemplatesType, BaseInputTemplateProps, FieldTemplateProps } from '@rjsf/utils'
+import {
+    RJSFSchema,
+    UiSchema,
+    RegistryFieldsType,
+    FieldProps,
+    TemplatesType,
+    BaseInputTemplateProps,
+    FieldTemplateProps,
+    SubmitButtonProps,
+    getSubmitButtonOptions} from '@rjsf/utils'
 import Form from '@rjsf/core'
 import validator from '@rjsf/validator-ajv8'
 
@@ -17,7 +26,7 @@ const schema: RJSFSchema = {
     password: {
         type: "string",
         title: "Password"
-    }
+    },
   }
 };
 
@@ -47,6 +56,18 @@ const templates: Partial<TemplatesType> = {
             {props.children}
             </>
         )
+    },
+    ButtonTemplates: {
+        SubmitButton: (props: SubmitButtonProps) => {
+            const { uiSchema } = props
+            const { norender, submitText } = getSubmitButtonOptions(uiSchema);
+            if (norender) {
+              return null;
+            }
+            return (
+              <Button type="submit">{submitText || 'Submit'}</Button>
+            )
+        }
     }
 }
 
