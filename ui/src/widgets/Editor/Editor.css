@@ -1,0 +1,10 @@
+.ProseMirror {
+    outline-style: none;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+.mantine-TypographyStylesProvider-root {
+    height: 100%;
+    overflow: hidden;
+}

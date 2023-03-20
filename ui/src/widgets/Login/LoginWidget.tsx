@@ -19,6 +19,7 @@ import Form, { IChangeEvent } from '@rjsf/core'
 import validator from '@rjsf/validator-ajv8'
 import { SchemaForm } from "@/components/SchemaForm/SchemaForm";
 import { RootContext } from "@/contexts";
+import { useAuthStore } from "@/hooks/useStores";
 
 const schema: RJSFSchema = {
   type: 'object',
@@ -49,11 +50,10 @@ const uiSchema: UiSchema = {
 
 export interface LoginWidgetProps {
   onLogin: () => void
-  authStore: AuthStore
 }
 
 export const LoginWidget = observer(({onLogin}: LoginWidgetProps) => {
-  const {auth} = useContext(RootContext)!
+  const auth = useAuthStore()
 
   const _onSubmit = useCallback(async (e: IChangeEvent<{username: string, password: string}>) => {
     if (!e.formData) return
