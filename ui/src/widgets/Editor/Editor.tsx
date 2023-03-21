@@ -12,7 +12,6 @@ import 'prosemirror-menu/style/menu.css'
 
 import './Editor.css'
 
-import { RichTextEditor, Link } from '@mantine/tiptap'
 import Highlight from '@tiptap/extension-highlight'
 import Image from '@tiptap/extension-image'
 import StarterKit from '@tiptap/starter-kit'
@@ -102,7 +101,6 @@ export const Editor = observer(({doc}: EditorProps) => {
           StarterKit,
           Underline,
           Image,
-          Link,
           Superscript,
           SubScript,
           Highlight,

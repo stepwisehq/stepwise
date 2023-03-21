@@ -44,7 +44,6 @@ export const Button = ({
 
   return (
     <button
-    //   type="button"
       className={
         clsx(
             ...[Styles.outline, Styles.border, Styles.main],

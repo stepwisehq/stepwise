@@ -1,6 +1,5 @@
 import { createRoot } from 'react-dom/client';
 import './main.css'
-import { MantineProvider } from '@mantine/core'
 
 import { StepWise } from './client/index.js'
 import { RootStore } from './stores/Root.js'
@@ -38,7 +37,6 @@ const root = createRoot(container!)
 
 root.render(
   // <React.StrictMode>
-    <MantineProvider withGlobalStyles withNormalizeCSS>
     <RootContext.Provider value={rootStore}>
     <OrgContext.Provider value={new OrgCtx}>
     <WorkspaceContext.Provider value={rootStore.workspaceCtx}>
@@ -47,7 +45,6 @@ root.render(
     </WorkspaceContext.Provider>
     </OrgContext.Provider>
     </RootContext.Provider>
-    </MantineProvider>
   // </React.StrictMode>
 )
 

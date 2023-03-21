@@ -2,7 +2,6 @@ import React, { useContext, useEffect } from 'react'
 import { StepWise } from '../client/stepWise.js'
 import { Editor } from '../components/Editor.js'
 import { StepSettings } from '../components/StepSettings.js'
-import DndListHandle from '../components/Steps.js'
 import { Runbook } from '../stores/Runbook.js'
 
 import { IconBell, IconPlus } from '@tabler/icons'
@@ -20,12 +19,6 @@ import { ModalTrigger } from '@/components/Modal/index.js'
 import {Header} from './shell/Header'
 import { SplitGroup } from '@/components/SplitGroup/SplitGroup.js'
 
-// const runbook = new Runbook({
-//   steps: [
-//     {symbol: 'NU', label: 'Notify Users', description: 'Notify users', selected: true},
-//     {symbol: 'PA', label: 'Pause alerts', description: 'Pause alerts', selected: false}
-//   ]
-// })
 
 export const Shell: React.FunctionComponent = observer(() => {
     const orgCtx = useContext(OrgContext)!

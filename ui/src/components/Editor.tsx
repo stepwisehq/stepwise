@@ -12,7 +12,6 @@ import 'prosemirror-menu/style/menu.css'
 
 import './Editor.css'
 
-import { RichTextEditor, Link } from '@mantine/tiptap'
 import Dropcursor from '@tiptap/extension-dropcursor'
 import Highlight from '@tiptap/extension-highlight'
 import Image from '@tiptap/extension-image'
@@ -108,7 +107,6 @@ export const Editor = observer(() => {
           StarterKit,
           Underline,
           Image,
-          Link,
           Superscript,
           SubScript,
           Highlight,
@@ -120,57 +118,8 @@ export const Editor = observer(() => {
 
 
     return (
-        <div id="editor" style={{display: 'flex', width: '100%', backgroundColor: 'white', minHeight: 0, height: '100%'}}>
-        <RichTextEditor
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            height: '100%', borderBottom: 'none', borderBottomLeftRadius: '0', borderBottomRightRadius: '0'
-          }}
-          editor={editor}
-        >
-      <RichTextEditor.Toolbar>
-        <RichTextEditor.ControlsGroup>
-          <RichTextEditor.Bold />
-          <RichTextEditor.Italic />
-          <RichTextEditor.Underline />
-          <RichTextEditor.Strikethrough />
-          <RichTextEditor.ClearFormatting />
-          <RichTextEditor.Highlight />
-          <RichTextEditor.Code />
-        </RichTextEditor.ControlsGroup>
+    <div id="editor" style={{display: 'flex', width: '100%', backgroundColor: 'white', minHeight: 0, height: '100%'}}>
 
-        <RichTextEditor.ControlsGroup>
-          <RichTextEditor.H1 />
-          <RichTextEditor.H2 />
-          <RichTextEditor.H3 />
-          <RichTextEditor.H4 />
-        </RichTextEditor.ControlsGroup>
-
-        <RichTextEditor.ControlsGroup>
-          <RichTextEditor.Blockquote />
-          <RichTextEditor.Hr />
-          <RichTextEditor.BulletList />
-          <RichTextEditor.OrderedList />
-          <RichTextEditor.Subscript />
-          <RichTextEditor.Superscript />
-        </RichTextEditor.ControlsGroup>
-
-        <RichTextEditor.ControlsGroup>
-          <RichTextEditor.Link />
-          <RichTextEditor.Unlink />
-        </RichTextEditor.ControlsGroup>
-
-        <RichTextEditor.ControlsGroup>
-          <RichTextEditor.AlignLeft />
-          <RichTextEditor.AlignCenter />
-          <RichTextEditor.AlignJustify />
-          <RichTextEditor.AlignRight />
-        </RichTextEditor.ControlsGroup>
-      </RichTextEditor.Toolbar>
-
-      <RichTextEditor.Content style={{height: '100%', overflow: 'auto'}} />
-    </RichTextEditor>
     </div>
     );
 }) as React.FunctionComponent

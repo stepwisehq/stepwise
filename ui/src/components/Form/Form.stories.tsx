@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { TextField } from '../Input/TextField'
 import { FormEvent, useState } from 'react'
-import { Button } from '@mantine/core';
+import { Button } from '../Button';
 
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction

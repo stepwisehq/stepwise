@@ -3,4 +3,6 @@ declare module '@tabler/icons' {
     export const IconGripVertical: any
     export const IconPlus: any
     export const IconSearch: any
+
+    export const IconBold: any
 }
