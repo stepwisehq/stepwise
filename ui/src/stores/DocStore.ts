@@ -25,7 +25,6 @@ export class Doc implements IDoc {
         this.fromSpec(spec)
     }
 
-
     fromSpec(spec: IDoc) {
         Object.assign(this, spec)
     }

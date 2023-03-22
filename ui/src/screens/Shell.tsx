@@ -1,12 +1,12 @@
 import React, { useContext, useEffect } from 'react'
 import { StepWise } from '../client/stepWise.js'
-import { Editor } from '../components/Editor.js'
+import { Editor } from '../widgets/Editor/Editor'
 import { StepSettings } from '../components/StepSettings.js'
-import { Runbook } from '../stores/Runbook.js'
 
-import { IconBell, IconPlus } from '@tabler/icons'
 
-import * as SignalR from "@microsoft/signalr"
+import { IconBell, IconPlus } from '@tabler/icons-react'
+
+
 import { RunbookR } from '../SignalR.js'
 import { RunbookList } from '../components/RunbookList.js'
 import { WorkflowStepList } from '@/components/WorkflowStepList.js'
@@ -14,7 +14,6 @@ import { Item, TabList, Tabs } from '@/components/Tabs/index.js'
 import { observer } from 'mobx-react-lite'
 import { OrgContext, RootContext, WorkspaceContext } from '@/contexts.js'
 import { Button } from '@/components/Button/Button.js'
-import { ModalTrigger } from '@/components/Modal/index.js'
 
 import {Header} from './shell/Header'
 import { SplitGroup } from '@/components/SplitGroup/SplitGroup.js'
@@ -70,8 +69,8 @@ export const Shell: React.FunctionComponent = observer(() => {
                   <Button>Publish</Button>
                   </SplitGroup>
               </div>
-              <div style={{flexGrow: 1, minHeight: 0, overflow: 'hidden'}}>
-                <Editor/>
+              <div style={{flexGrow: 1, minHeight: 0, overflow: 'hidden', width: '600px'}} className='border-black border-t border-l border-r rounded-t'>
+                <Editor doc={workspaceCtx?.activeRunbook?.doc}/>
               </div>
             </div>
             <div style={{width: '300px', padding: '20px', flexGrow: 0}}>

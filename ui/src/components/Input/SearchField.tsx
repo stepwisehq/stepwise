@@ -1,4 +1,4 @@
-import { IconSearch } from "@tabler/icons";
+import { IconSearch } from "@tabler/icons-react"
 import { TextField, TextFieldBase, TextFieldProps } from "./TextField"
 
 import { AriaSearchFieldProps, useSearchField } from 'react-aria'

@@ -1,6 +1,5 @@
-import React, { ButtonHTMLAttributes, useRef } from 'react'
-import { useEffect } from 'react'
-import {useButton, AriaButtonProps, useFocusRing, useDrag, mergeProps} from 'react-aria'
+import React, { useRef } from 'react'
+import {useButton, useFocusRing, mergeProps} from 'react-aria'
 
 import clsx from 'clsx'
 import { ButtonProps } from './Props'
@@ -8,14 +7,17 @@ import { Text } from '../Text/Text'
 
 const Styles = {
     outline: 'outline-none focus:outline-none',
-    border: 'border border-gray-800 dark:border-gray-600 hover:bg-gray-900 rounded',
+    border: {
+        loud: 'border border-gray-800 dark:border-gray-600 rounded',
+        quiet: 'border border-transparent rounded',
+    },
     size: {
         xs: 'text-xs px-1 py-0.2',
         sm: 'text-xs px-3 py-0.5',
         md: 'text-xs h-8',
         lg: 'text-base px-3 py-1',
     },
-    main: 'inline-flex items-center text-gray-900 hover:text-white font-medium text-center dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-600 ',
+    main: 'inline-flex items-center text-gray-900 hover:text-white hover:bg-gray-900 font-medium text-center dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-600 ',
     focus: 'focus:ring-gray-300 dark:focus:ring-gray-800 focus:ring-4',
     variant: {
         primary: '',
@@ -30,6 +32,7 @@ const Styles = {
  */
 export const ActionButton = ({
     primary = false,
+    isQuiet = false,
     elementType = 'button',
     size = 'md',
     variant = 'secondary',
@@ -49,10 +52,11 @@ export const ActionButton = ({
     <button
     //   type="button"
         className={clsx(
-            ...[Styles.outline, Styles.border, Styles.main],
+            ...[Styles.outline, Styles.main],
             Styles.size[size],
             Styles.variant[variant],
-            isFocusVisible && Styles.focus
+            isFocusVisible && Styles.focus,
+            isQuiet ? Styles.border.quiet : Styles.border.loud
         )}
         style={{ backgroundColor }}
         {...props}

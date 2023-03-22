@@ -7,6 +7,7 @@ module.exports = {
     extend: {},
   },
   plugins: [
+    require('@tailwindcss/typography'),
     require('tailwindcss/plugin')(function ({addBase}) {
       addBase({
         '[type="search"]::-webkit-search-decoration': {display: 'none'},

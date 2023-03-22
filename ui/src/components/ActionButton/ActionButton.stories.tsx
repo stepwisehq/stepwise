@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
 import { ActionButton } from '@/components/ActionButton'
-import { IconBold } from '@tabler/icons';
+import { IconBold } from '@tabler/icons-react';
 import { Text } from '../Text/Text';
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
@@ -58,7 +58,8 @@ export const ExtraSmall: Story = {
 
 export const Label: Story = {
     render: () => {
-        return (<ActionButton>
+        return (
+        <ActionButton>
             Hello World
         </ActionButton>)
     }
@@ -66,7 +67,8 @@ export const Label: Story = {
 
 export const Icon: Story = {
     render: () => {
-        return (<ActionButton>
+        return (
+        <ActionButton>
             <IconBold className="h-5 w-5 m-1" />
         </ActionButton>)
     }
@@ -75,7 +77,8 @@ export const Icon: Story = {
 
 export const IconPlusLabel: Story = {
     render: () => {
-        return (<ActionButton>
+        return (
+        <ActionButton>
             <IconBold className="h-5 w-5 m-1" />
             <Text className='mr-3 only:ml-3'>Hello world</Text>
         </ActionButton>)

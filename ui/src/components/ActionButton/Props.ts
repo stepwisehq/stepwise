@@ -8,6 +8,8 @@ export interface ButtonProps extends React.PropsWithChildren<AriaButtonProps> {
    */
   primary?: boolean
 
+  isQuiet?: boolean
+
   variant?: 'primary' | 'secondary' | 'icon' | 'link'
 
   /**

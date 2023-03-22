@@ -1,8 +1,8 @@
-declare module '@tabler/icons' {
-    export const IconBell: any
-    export const IconGripVertical: any
-    export const IconPlus: any
-    export const IconSearch: any
+// declare module '@tabler/icons' {
+//     export const IconBell: any
+//     export const IconGripVertical: any
+//     export const IconPlus: any
+//     export const IconSearch: any
 
-    export const IconBold: any
-}
+//     export const IconBold: any
+// }

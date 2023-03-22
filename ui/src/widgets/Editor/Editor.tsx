@@ -26,6 +26,8 @@ import { useDrop } from 'react-aria'
 import { ReactNodeExt } from '@/editor/nodes/step/Extension'
 import { IDoc } from '@/stores/DocStore'
 import { EditorContent } from '@tiptap/react'
+import { StepWiseEditorContext } from './context'
+import { Controls } from './Controls'
 
 const mouseToDragMap = new Map([
     ['mouseover', 'dragover'],
@@ -35,10 +37,10 @@ const mouseToDragMap = new Map([
  export type Id = string;
 
  export interface EditorProps {
-    doc: IDoc
+    doc?: IDoc
  }
 
-export const Editor = observer(({doc}: EditorProps) => {
+export const Editor = ({doc}: EditorProps) => {
     let [dropped, setDropped] = React.useState(null);
     let ref = React.useRef(null);
     let { dropProps, isDropTarget } = useDrop({
@@ -93,8 +95,6 @@ export const Editor = observer(({doc}: EditorProps) => {
     //     [view, isDragging],
     //   );
 
-    console.log('Firing up editor for', doc.id)
-
     const editor = useStepWiseEditor(doc, {
         extensions: [
           ReactNodeExt,
@@ -107,11 +107,16 @@ export const Editor = observer(({doc}: EditorProps) => {
           TextAlign.configure({ types: ['heading', 'paragraph'] }),
         ],
 
-        content: doc.content
+        content: doc?.content
     }, [doc])
 
     return (
-        <EditorContent editor={editor} className='stepwise-editor' style={{height: '100%', overflow: 'auto'}}/>
+        <StepWiseEditorContext.Provider value={editor}>
+            <div className="flex flex-col">
+            <Controls/>
+            <EditorContent editor={editor?.tipTap || null} className='stepwise-editor prose' style={{height: '100%', overflow: 'auto'}}/>
+            </div>
+        </StepWiseEditorContext.Provider>
     )
 
     // return (
@@ -165,5 +170,5 @@ export const Editor = observer(({doc}: EditorProps) => {
 
     //   <RichTextEditor.Content style={{height: '100%', overflow: 'auto'}} />
     // </RichTextEditor>)
-}) as React.FunctionComponent
+}
 Editor.displayName = 'Editor'

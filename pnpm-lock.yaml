@@ -69,11 +69,13 @@ importers:
       '@storybook/addon-interactions': 7.0.0-beta.46
       '@storybook/addon-links': 7.0.0-beta.46
       '@storybook/blocks': 7.0.0-beta.46
+      '@storybook/client-api': 7.0.0-beta.46
       '@storybook/react': 7.0.0-beta.46
       '@storybook/react-vite': 7.0.0-beta.46
       '@storybook/testing-library': ^0.0.14-next.1
-      '@tabler/icons': ^1.92.0
+      '@tabler/icons-react': ^2.11.0
       '@tailwindcss/forms': ^0.5.3
+      '@tailwindcss/typography': ^0.5.9
       '@tiptap/core': 2.0.0-beta.209
       '@tiptap/extension-dropcursor': 2.0.0-beta.209
       '@tiptap/extension-highlight': 2.0.0-beta.209
@@ -125,7 +127,7 @@ importers:
       '@rjsf/utils': 5.3.0_react@18.2.0
       '@rjsf/validator-ajv8': 5.3.0_@rjsf+utils@5.3.0
       '@stepwisehq/prosemirror-collab-commit': link:../pm-collab
-      '@tabler/icons': 1.119.0_biqbaboplfbrettd7655fr4n2y
+      '@tabler/icons-react': 2.11.0_react@18.2.0
       '@tiptap/core': 2.0.0-beta.209_mwj2nyiru2syt4zcsmwin3qst4
       '@tiptap/extension-dropcursor': 2.0.0-beta.209_f4ffqkgz5d3wev7su7t7l2rrua
       '@tiptap/extension-highlight': 2.0.0-beta.209_f4ffqkgz5d3wev7su7t7l2rrua
@@ -162,10 +164,12 @@ importers:
       '@storybook/addon-interactions': 7.0.0-beta.46_biqbaboplfbrettd7655fr4n2y
       '@storybook/addon-links': 7.0.0-beta.46_biqbaboplfbrettd7655fr4n2y
       '@storybook/blocks': 7.0.0-beta.46_biqbaboplfbrettd7655fr4n2y
+      '@storybook/client-api': 7.0.0-beta.46
       '@storybook/react': 7.0.0-beta.46_grokbpfbuuosdhrkscgthnz2vm
       '@storybook/react-vite': 7.0.0-beta.46_sqd6k3b4zjirb2jyirdth2skfi
       '@storybook/testing-library': 0.0.14-next.1
       '@tailwindcss/forms': 0.5.3_tailwindcss@3.2.4
+      '@tailwindcss/typography': 0.5.9_tailwindcss@3.2.4
       '@types/react': 18.0.26
       '@types/react-beautiful-dnd': 13.1.3
       '@types/react-dom': 18.0.10
@@ -4101,6 +4105,15 @@ packages:
       - utf-8-validate
     dev: true
 
+  /@storybook/client-api/7.0.0-beta.46:
+    resolution: {integrity: sha512-cpCI6tMExvgfI+xfuzZItFrntz4PTTWSek9RG8E5SGZjKGg0vEuCaEBNIOK8PX5sRvqbFCfg6xqLZh8ZwW8Upg==}
+    dependencies:
+      '@storybook/client-logger': 7.0.0-beta.46
+      '@storybook/preview-api': 7.0.0-beta.46
+    transitivePeerDependencies:
+      - supports-color
+    dev: true
+
   /@storybook/client-logger/7.0.0-beta.46:
     resolution: {integrity: sha512-dehsFk2DDrxY1l+HtsILCw4MQTw4/7XBpAWK01dR4xOagCZvmGJqVRouDVqZJBB3NAEw1uSKR5Jy+2teu9sCOA==}
     dependencies:
@@ -4389,7 +4402,7 @@ packages:
       dequal: 2.0.3
       lodash: 4.17.21
       memoizerific: 1.11.3
-      qs: 6.11.0
+      qs: 6.11.1
       slash: 3.0.0
       synchronous-promise: 2.0.17
       ts-dedent: 2.2.0
@@ -4687,19 +4700,18 @@ packages:
       jsonc-parser: 3.2.0
     dev: true
 
-  /@tabler/icons/1.119.0_biqbaboplfbrettd7655fr4n2y:
-    resolution: {integrity: sha512-Fk3Qq4w2SXcTjc/n1cuL5bccPkylrOMo7cYpQIf/yw6zP76LQV9dtLcHQUjFiUnaYuswR645CnURIhlafyAh9g==}
+  /@tabler/icons-react/2.11.0_react@18.2.0:
+    resolution: {integrity: sha512-Mbie8IFLrtI0sGm802Bmierle0ixIi7FVczShoLjPZwRM0da1HcD588TF7oMuQ09zd241BY+L7M/f0Q6lquBng==}
     peerDependencies:
-      react: ^16.x || 17.x || 18.x
-      react-dom: ^16.x || 17.x || 18.x
-    peerDependenciesMeta:
-      react:
-        optional: true
-      react-dom:
-        optional: true
+      react: ^16.5.1 || ^17.0.0 || ^18.0.0
     dependencies:
+      '@tabler/icons': 2.11.0
+      prop-types: 15.8.1
       react: 18.2.0
-      react-dom: 18.2.0_react@18.2.0
+    dev: false
+
+  /@tabler/icons/2.11.0:
+    resolution: {integrity: sha512-KPESQnvHoSpbAdgzDdrSmeZ9AE8fSU12fU3Cag79uXJCUkC8f741fcvPJPsFMDe0S96VSq3mMYF8JnA7a570uQ==}
     dev: false
 
   /@tailwindcss/forms/0.5.3_tailwindcss@3.2.4:
@@ -4708,6 +4720,18 @@ packages:
       tailwindcss: '>=3.0.0 || >= 3.0.0-alpha.1'
     dependencies:
       mini-svg-data-uri: 1.4.4
+      tailwindcss: 3.2.4_postcss@8.4.21
+    dev: true
+
+  /@tailwindcss/typography/0.5.9_tailwindcss@3.2.4:
+    resolution: {integrity: sha512-t8Sg3DyynFysV9f4JDOVISGsjazNb48AeIYQwcL+Bsq5uf4RYL75C1giZ43KISjeDGBaTN3Kxh7Xj/vRSMJUUg==}
+    peerDependencies:
+      tailwindcss: '>=3.0.0 || insiders'
+    dependencies:
+      lodash.castarray: 4.4.0
+      lodash.isplainobject: 4.0.6
+      lodash.merge: 4.6.2
+      postcss-selector-parser: 6.0.10
       tailwindcss: 3.2.4_postcss@8.4.21
     dev: true
 
@@ -8303,8 +8327,20 @@ packages:
     resolution: {integrity: sha512-mKnC+QJ9pWVzv+C4/U3rRsHapFfHvQFoFB92e52xeyGMcX6/OlIl78je1u8vePzYZSkkogMPJ2yjxxsb89cxyw==}
     dev: false
 
+  /lodash.castarray/4.4.0:
+    resolution: {integrity: sha512-aVx8ztPv7/2ULbArGJ2Y42bG1mEQ5mGjpdvrbJcJFU3TbYybe+QlLS4pst9zV52ymy2in1KpFPiZnAOATxD4+Q==}
+    dev: true
+
   /lodash.debounce/4.0.8:
     resolution: {integrity: sha512-FT1yDzDYEoYWhnSGnpE/4Kj1fLZkDFyqRb7fNt6FdYOSxlUWAtp42Eh6Wb0rGIv/m9Bgo7x4GhQbm5Ys4SG5ow==}
+    dev: true
+
+  /lodash.isplainobject/4.0.6:
+    resolution: {integrity: sha512-oSXzaWypCMHkPC3NvBEaPHf0KsA5mvPrOPgQWDsbg8n7orZ290M0BmC/jgRZ4vcJ6DTAhjrsSYgdsW/F+MFOBA==}
+    dev: true
+
+  /lodash.merge/4.6.2:
+    resolution: {integrity: sha512-0KpjqXRVvrYyCsX1swR/XTK0va6VQkQM6MNo7PqW77ByjAhoARA8EfrP1N4+KlKj8YS0ZUCtRT/YUuhyYDujIQ==}
     dev: true
 
   /lodash/4.17.21:
@@ -8972,6 +9008,14 @@ packages:
     dependencies:
       postcss: 8.4.21
       postcss-selector-parser: 6.0.11
+    dev: true
+
+  /postcss-selector-parser/6.0.10:
+    resolution: {integrity: sha512-IQ7TZdoaqbT+LCpShg46jnZVlhWD2w6iQYAcYXfHARZ7X1t/UGhhceQDs5X0cGqKvYlHNOuv7Oa1xmb0oQuA3w==}
+    engines: {node: '>=4'}
+    dependencies:
+      cssesc: 3.0.0
+      util-deprecate: 1.0.2
     dev: true
 
   /postcss-selector-parser/6.0.11:

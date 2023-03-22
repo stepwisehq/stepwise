@@ -27,7 +27,13 @@ export class CacheState {
         const newActiveMarks = new Set<MarkType>()
 
         if (empty) {
-            $from.marks().forEach( (mark) => newActiveMarks.add(mark.type))
+            /** Stored marks of [..] means use stored marks */
+            if (state.storedMarks) {
+                state.storedMarks.forEach( (mark) => newActiveMarks.add(mark.type))
+            /** Undefined or Null means surrounding marks carry forward */
+            } else {
+                $from.marks().forEach( (mark) => newActiveMarks.add(mark.type))
+            }
         } else {
             ranges.forEach((range) => {
                 state.doc.nodesBetween(range.$from.pos, range.$to.pos, (node) => {
@@ -40,6 +46,8 @@ export class CacheState {
         activeMarks.forEach( (_, markType) => {
             if (!newActiveMarks.has(markType)) activeMarks.delete(markType)
         })
+
+        console.log(newActiveMarks)
     }
 }
 
@@ -57,7 +65,6 @@ export function cache(config: CacheConfig): Plugin<CacheState> {
         state: {
             init: () => new CacheState(config.container),
             apply(tr, cache, oldState, newState) {
-                if (tr.docChanged || oldState.selection != newState.selection)
                     cache.updateFromState(newState)
 
                 return cache

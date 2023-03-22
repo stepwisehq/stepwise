@@ -10,6 +10,7 @@ import { IDoc } from '@/stores/DocStore'
 import { cache, cacheKey } from './plugins/ProseCache'
 import { MobxContainer } from './plugins/MobxContainer'
 import { autorun } from 'mobx'
+import { StepWiseEditor } from '@/stores/StepWiseEditor'
 
 
 function useForceUpdate() {
@@ -19,8 +20,8 @@ function useForceUpdate() {
 }
 
 export const useStepWiseEditor = (doc?: IDoc, options: Partial<any> = {}, deps: DependencyList = []) => {
-  const [editor, setEditor] = useState<Editor | null>(null)
-  const forceUpdate = useForceUpdate()
+  const [editor, setEditor] = useState<StepWiseEditor | null>(null)
+//   const forceUpdate = useForceUpdate()
 
   useEffect(() => {
     if (!doc) return
@@ -46,7 +47,10 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<any> = {}, deps: 
         }
       }
     }))
-    setEditor(instance)
+
+    const swEditor = new StepWiseEditor(doc, instance)
+
+    setEditor(swEditor)
 
     const hubclient = new HubClient(doc.id, {
         getState() { return instance.state as EditorState},
