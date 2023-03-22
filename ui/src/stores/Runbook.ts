@@ -56,7 +56,6 @@ export interface IRunbook {
     id: number
     name?: string
     docId: number
-    doc: IDoc
 }
 
 export class Runbook {

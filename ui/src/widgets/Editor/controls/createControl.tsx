@@ -1,15 +1,10 @@
-import React, { forwardRef, useContext } from 'react';
-// import { useRichTextEditorContext } from '../../RichTextEditor.context';
-// import { RichTextEditorLabels } from '../../labels';
-// import { PremadeControlProps } from '../Control/Control';
 import { ControlBase } from './ControlBase'
-import { StepWiseEditorContext } from '../context';
-import { observer } from 'mobx-react-lite';
-import { StepWiseEditor } from '@/stores/StepWiseEditor';
+import { StepWiseEditor } from '@/stores/StepWiseEditor'
+import { Icon } from '@tabler/icons-react'
 
 interface CreateControlProps {
   label: string
-  icon: React.FC<{ size: number }>
+  icon: Icon
   isActive(editor?: StepWiseEditor): boolean
   onChange(editor?: StepWiseEditor): void
 }

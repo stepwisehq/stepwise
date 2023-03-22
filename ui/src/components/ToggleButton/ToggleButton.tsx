@@ -53,7 +53,6 @@ export const ToggleButton = ({
 
     return (
     <button
-    //   type="button"
         className={clsx(
             ...[Styles.outline, Styles.main],
             Styles.size[size],
@@ -62,10 +61,10 @@ export const ToggleButton = ({
             isQuiet ? Styles.border.quiet : Styles.border.loud
         )}
         style={{ backgroundColor }}
-        {...props}
         {...mergeProps(buttonProps, focusProps)}
         ref={ref}
         data-state={state.isSelected ? 'selected' : ''}
+        type="button"
     >
         {typeof children === 'string' || isTextOnly
             ? <Text>{children}</Text>

@@ -1,6 +1,5 @@
-import { IconBell } from "@tabler/icons";
-import clsx from "clsx";
-import React, { InputHTMLAttributes, LabelHTMLAttributes, ReactElement, ReactNode, RefObject, TextareaHTMLAttributes, useEffect, useRef } from "react";
+import clsx from "clsx"
+import React, { InputHTMLAttributes, LabelHTMLAttributes, ReactElement, ReactNode, RefObject, TextareaHTMLAttributes, useEffect, useRef } from "react"
 import { AriaFieldProps, AriaTextFieldProps, useFocusRing, useTextField } from "react-aria"
 
 export interface TextFieldProps extends AriaTextFieldProps {

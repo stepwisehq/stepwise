@@ -2,7 +2,7 @@ import { observer } from "mobx-react-lite"
 import { useContext, useEffect } from "react"
 import clsx from "clsx"
 import { useNavigate } from "react-router-dom"
-import { IconPlus } from "@tabler/icons"
+import { IconPlus } from "@tabler/icons-react"
 
 
 import { Button } from "@/components/Button"
