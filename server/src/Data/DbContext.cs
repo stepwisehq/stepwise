@@ -19,8 +19,6 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
     Workspaces { get; set; } = null!;
     public DbSet<Runbook>
     Runbooks { get; set; } = null!;
-    public DbSet<Company>
-    Companies { get; set; } = null!;
     public DbSet<Doc>
     Docs { get; set; } = null!;
     public DbSet<DocCommit>

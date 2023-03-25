@@ -1,11 +1,14 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.Authorization;
 using StepWise.Data.Models;
 using StepWise.Dto;
 
 namespace StepWise.Controllers;
 
+[AllowAnonymous]
 [Route("api/[controller]")]
 [ApiController]
 public class AuthController : ControllerBase {
@@ -27,6 +30,7 @@ public class AuthController : ControllerBase {
         _logger = logger;
     }
 
+    [AllowAnonymous]
     [HttpPost("login", Name = "AuthLogin")]
     [ProducesResponseType(typeof(UserDto), 200)]
     [ProducesResponseType(typeof(bool), 401)]
@@ -55,6 +59,7 @@ public class AuthController : ControllerBase {
         return Ok(true);
     }
 
+    [AllowAnonymous]
     [HttpPost("register", Name = "AuthRegister")]
     public async Task<ActionResult<bool>> PostRegister([BindRequired]AuthRegisterDto dto) {
 

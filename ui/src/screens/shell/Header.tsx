@@ -4,10 +4,14 @@ import { TextField } from "@/components/Input/TextField"
 import { Link } from "@/components/Link"
 import { ModalTrigger } from "@/components/Modal"
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
+import { OrgContext } from "@/contexts"
 import { LoginWidget } from "@/widgets/Login"
+import { observer } from "mobx-react-lite"
+import { useContext } from "react"
 
 
-export const Header = () => {
+export const Header = observer(() => {
+  const orgCtx = useContext(OrgContext)!
     return (
         <div style={{height: '40px'}}>
             <SplitGroup>
@@ -30,4 +34,4 @@ export const Header = () => {
             </SplitGroup>
         </div>
     )
-}
+})

@@ -14,6 +14,10 @@ public class Doc {
     public int
     Id { get; set; }
 
+    public ApplicationUser?
+    User { get; init; }
+    [Required]public required Guid UserId { get; init; }
+
     public List<DocCommit>
     Commits { get; set; } = new List<DocCommit>();
 }
@@ -21,7 +25,12 @@ public class Doc {
 [Index(nameof(Ref), IsUnique = true)]
 [PrimaryKey(nameof(DocId), nameof(Version))]
 public class DocCommit : ICommit {
-    public int Version { get; init; }
+    public ApplicationUser?
+    User { get; init; }
+    [Required]public required Guid UserId { get; init; }
+
+    public int
+    Version { get; init; }
 
     public required string
     Ref { get; init; }
@@ -31,16 +40,9 @@ public class DocCommit : ICommit {
     Steps { get; init; }
 
     [JsonPropertyName("docId")]
-    public required int 
+    public required int
     DocId { get; init; }
 
     public Doc?
     Doc { get; init; }
-}
-
-public class Company {
-    public int Id { get; set; }
-    
-    [Required]public required string
-    Name { get; set; }
 }

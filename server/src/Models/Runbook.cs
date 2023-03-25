@@ -9,7 +9,11 @@ public class Runbook {
     Id { get; set; }
 
     [Required]public required string
-    Name { get; set; }
+    Name { get; set;}
+
+    public ApplicationUser?
+    User { get; init; }
+    [Required]public required Guid UserId { get; init; }
 
     public Org?
     Org { get; init; }
@@ -19,7 +23,7 @@ public class Runbook {
     Workspace { get; init; }
     [Required]public required int WorkspaceId { get; set; }
 
-    public Doc
-    Doc { get; set; } = new Doc();
-    public int DocId { get; set; }
+    public required Doc
+    Doc { get; init; }
+    public int DocId { get; init; }
 }

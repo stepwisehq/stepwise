@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 using System.Diagnostics;
 
 using StepWise.Prose;
 using StepWise.Data.Models;
+using StepWise.Dto;
 
 namespace StepWise.Hubs;
 
@@ -16,15 +18,18 @@ public class DocHub : Hub<IDocClient>
 {
     private readonly ILogger _logger;
     private readonly StepWiseDbContext _dbContext;
+    private readonly UserManager<ApplicationUser> _userManager;
     private readonly Prose.Prose _prose;
 
     public DocHub(
         ILogger<DocHub> logger,
         StepWiseDbContext context,
-        Prose.Prose prose)
+        Prose.Prose prose,
+        UserManager<ApplicationUser> userManager)
     {
         _logger = logger;
         _dbContext = context;
+        _userManager = userManager;
         _prose = prose;
     }
 
@@ -59,7 +64,9 @@ public class DocHub : Hub<IDocClient>
         _logger.LogCritical("Subscribed user");
     }
 
-    public async Task Commit(DocCommit dto) {
+    public async Task Commit(CommitDto dto) {
+        var userId = Guid.Parse(_userManager.GetUserId(Context.User!)!);
+
         using var transaction = await _dbContext.Database.BeginTransactionAsync();
 
         await _dbContext.Database.ExecuteSqlAsync($"SELECT id FROM docs WHERE id = {dto.DocId} FOR UPDATE");
@@ -93,7 +100,7 @@ public class DocHub : Hub<IDocClient>
         }
         """);
 
-        var mapCommitToProseCommit = (DocCommit commit) => new StepWise.Prose.Commit {
+        var mapCommitToProseCommit = (CommitDto commit) => new StepWise.Prose.Commit {
             Version = commit.Version,
             Ref = commit.Ref,
             Steps = commit.Steps
@@ -122,6 +129,7 @@ public class DocHub : Hub<IDocClient>
 
         var commit = new DocCommit {
             DocId = dto.DocId,
+            UserId = userId,
             Version = mappedCommit.Version,
             Ref = mappedCommit.Ref,
             Steps = mappedCommit.Steps,

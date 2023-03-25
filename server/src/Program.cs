@@ -1,8 +1,10 @@
 using System.CommandLine;
 using System.Text.Json;
 using Microsoft.OpenApi.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,6 +15,7 @@ using Serilog;
 using StepWise.Prose;
 using StepWise.Configuration.Options;
 using StepWise.Data.Models;
+using StepWise.Authorization;
 using StepWise.Data.CompiledModles;
 using StepWise.Hubs;
 
@@ -46,6 +49,10 @@ builder.Services.AddSingleton<Prose>();
 
 builder.Services.AddControllers(options => {
     options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider());
+    var policy = new AuthorizationPolicyBuilder()
+                     .RequireAuthenticatedUser()
+                     .Build();
+    options.Filters.Add(new AuthorizeFilter(policy));
 });
 builder.Services.AddSignalR();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
@@ -61,8 +68,33 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 
 // builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options => options.SignIn.RequireConfirmedAccount = true)
+builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options => {
+    options.SignIn.RequireConfirmedAccount = true;
+    })
     .AddEntityFrameworkStores<StepWiseDbContext>();
+
+builder.Services.ConfigureApplicationCookie(options =>{
+    options.Events.OnRedirectToAccessDenied = context => {
+             context.Response.StatusCode = 403;
+             return Task.CompletedTask;
+    };
+    options.Events.OnSignedIn = context => {
+        context.Response.Cookies.Append("stepwise_auth", JsonSerializer.Serialize(new {
+            id = context.Principal?.Identity?.Name,
+            name = context.Principal?.Identity?.Name,
+            email = context.Principal?.Identity?.Name,
+            expiry = context.Properties.ExpiresUtc?.ToUnixTimeSeconds(),
+        }));
+        return Task.CompletedTask;
+    };
+    options.Events.OnSigningOut = context => {
+        context.Response.Cookies.Delete("stepwise_auth");
+        return Task.CompletedTask;
+    };
+});
+
+builder.Services.AddSingleton<IAuthorizationHandler, WorkspaceAuthorizationHandler>();
+builder.Services.AddSingleton<IAuthorizationHandler, OrgListRunbooksHandler>();
 
 builder.Services.AddSwaggerGen(o => {
     o.SwaggerDoc("v1", new OpenApiInfo { Title = "StepWise API", Version = "v1"});

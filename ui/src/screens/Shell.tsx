@@ -50,7 +50,7 @@ export const Shell: React.FunctionComponent = observer(() => {
               <Tabs>
                 <div className="flex justify-between w-full mb-1.5 items-center">
                     <TabList>
-                      {tabsToInclude(!!runbooks.selectedRunbook)}
+                      {tabsToInclude(!!workspaceCtx.activeRunbook)}
                     </TabList>
                     <Button variant="link" onClick={() => runbooks.create(orgCtx.orgId!, 1, 'Foo')}>
                         <IconPlus/>
@@ -69,7 +69,7 @@ export const Shell: React.FunctionComponent = observer(() => {
                   <Button>Publish</Button>
                   </SplitGroup>
               </div>
-              <div style={{flexGrow: 1, minHeight: 0, overflow: 'hidden', width: '600px'}} className='border-black border-t border-l border-r rounded-t'>
+              <div style={{flexGrow: 1, minHeight: 0, overflow: 'hidden', width: '700px'}} className='border-black border-t border-l border-r rounded-t'>
                 <Editor doc={workspaceCtx?.activeRunbook?.doc}/>
               </div>
             </div>

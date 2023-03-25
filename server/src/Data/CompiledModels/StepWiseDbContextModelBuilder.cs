@@ -20,7 +20,6 @@ namespace StepWise.Data.CompiledModles
             var identityUserRole = IdentityUserRoleEntityType.Create(this);
             var identityUserToken = IdentityUserTokenEntityType.Create(this);
             var applicationUser = ApplicationUserEntityType.Create(this);
-            var company = CompanyEntityType.Create(this);
             var doc = DocEntityType.Create(this);
             var docCommit = DocCommitEntityType.Create(this);
             var org = OrgEntityType.Create(this);
@@ -34,10 +33,13 @@ namespace StepWise.Data.CompiledModles
             IdentityUserRoleEntityType.CreateForeignKey2(identityUserRole, applicationUser);
             IdentityUserTokenEntityType.CreateForeignKey1(identityUserToken, applicationUser);
             ApplicationUserEntityType.CreateForeignKey1(applicationUser, org);
+            DocEntityType.CreateForeignKey1(doc, applicationUser);
             DocCommitEntityType.CreateForeignKey1(docCommit, doc);
+            DocCommitEntityType.CreateForeignKey2(docCommit, applicationUser);
             RunbookEntityType.CreateForeignKey1(runbook, doc);
             RunbookEntityType.CreateForeignKey2(runbook, org);
-            RunbookEntityType.CreateForeignKey3(runbook, workspace);
+            RunbookEntityType.CreateForeignKey3(runbook, applicationUser);
+            RunbookEntityType.CreateForeignKey4(runbook, workspace);
             WorkspaceEntityType.CreateForeignKey1(workspace, org);
 
             IdentityRoleEntityType.CreateAnnotations(identityRole);
@@ -47,7 +49,6 @@ namespace StepWise.Data.CompiledModles
             IdentityUserRoleEntityType.CreateAnnotations(identityUserRole);
             IdentityUserTokenEntityType.CreateAnnotations(identityUserToken);
             ApplicationUserEntityType.CreateAnnotations(applicationUser);
-            CompanyEntityType.CreateAnnotations(company);
             DocEntityType.CreateAnnotations(doc);
             DocCommitEntityType.CreateAnnotations(docCommit);
             OrgEntityType.CreateAnnotations(org);

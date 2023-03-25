@@ -34,59 +34,8 @@ const mouseToDragMap = new Map([
  }
 
 export const Editor = ({doc}: EditorProps) => {
-    let [dropped, setDropped] = React.useState(null);
     let ref = React.useRef(null);
-    let { dropProps, isDropTarget } = useDrop({
-      ref,
-      async onDrop(e) {
-        // let items = await Promise.all(
-        //   e.items
-        //     .filter((item) =>
-        //       item.kind === 'text' && item.types.has('text/plain')
-        //     )
-        //     .map((item) => item.getText('text/plain'))
-        // );
-        // setDropped(items.join('\n'));
-      }
-    });
-
-    // useEffect(() => {
-    //     const mySchema = new Schema({
-    //         nodes: addListNodes(schema.spec.nodes, "paragraph block*", "block"),
-    //         marks: schema.spec.marks
-    //     })
-
-    //     const state = EditorState.create({
-    //         doc: DOMParser.fromSchema(mySchema).parse(document.querySelector("#content")!),
-    //         plugins: exampleSetup({schema: mySchema}),
-    //         schema
-    //     })
-    //     const view = new EditorView(document.querySelector('#editor'), {state})
-    // }, [])
-
-
-    // return (
-    //     <div style={{height: '100%', width: '100%', backgroundColor: 'white'}}>
-    //         <div id="editor" />
-    //         <div id="content" />
-    //     </div>
-    // )
-
-    // const mouseToDragEvent: MouseEventHandler<HTMLDivElement> = useCallback(
-    //     ({ type, view: eventView, ...rest }) => {
-    //        if (!isDragging) {
-    //          return;
-    //        }
-    //        const newType = mouseToDragMap.get(type);
-    //        if (!newType) {
-    //          return;
-    //        }
-
-    //        const dragEvent = new DragEvent(newType, rest);
-    //        view.dom.dispatchEvent(dragEvent);
-    //     },
-    //     [view, isDragging],
-    //   );
+    const {dropProps} = useDrop({ref})
 
     const editor = useStepWiseEditor(doc, {
         extensions: [
@@ -105,63 +54,13 @@ export const Editor = ({doc}: EditorProps) => {
 
     return (
         <StepWiseEditorContext.Provider value={editor}>
-            <div className="flex flex-col">
+            <div className="flex flex-col h-full w-full" {...dropProps}>
             <Controls/>
-            <EditorContent editor={editor?.tipTap || null} className='stepwise-editor prose' style={{height: '100%', overflow: 'auto'}}/>
+            <div className='w-full h-full overflow-auto'>
+                <EditorContent editor={editor?.tipTap || null} className='stepwise-editor mx-auto prose'/>
+            </div>
             </div>
         </StepWiseEditorContext.Provider>
     )
-
-    // return (
-    //     <RichTextEditor
-    //       style={{
-    //         display: 'flex',
-    //         flexDirection: 'column',
-    //         height: '100%', borderBottom: 'none', borderBottomLeftRadius: '0', borderBottomRightRadius: '0'
-    //       }}
-    //       editor={editor}
-    //     >
-    //   <RichTextEditor.Toolbar>
-    //     <RichTextEditor.ControlsGroup>
-    //       <RichTextEditor.Bold />
-    //       <RichTextEditor.Italic />
-    //       <RichTextEditor.Underline />
-    //       <RichTextEditor.Strikethrough />
-    //       <RichTextEditor.ClearFormatting />
-    //       <RichTextEditor.Highlight />
-    //       <RichTextEditor.Code />
-    //     </RichTextEditor.ControlsGroup>
-
-    //     <RichTextEditor.ControlsGroup>
-    //       <RichTextEditor.H1 />
-    //       <RichTextEditor.H2 />
-    //       <RichTextEditor.H3 />
-    //       <RichTextEditor.H4 />
-    //     </RichTextEditor.ControlsGroup>
-
-    //     <RichTextEditor.ControlsGroup>
-    //       <RichTextEditor.Blockquote />
-    //       <RichTextEditor.Hr />
-    //       <RichTextEditor.BulletList />
-    //       <RichTextEditor.OrderedList />
-    //       <RichTextEditor.Subscript />
-    //       <RichTextEditor.Superscript />
-    //     </RichTextEditor.ControlsGroup>
-
-    //     <RichTextEditor.ControlsGroup>
-    //       <RichTextEditor.Link />
-    //       <RichTextEditor.Unlink />
-    //     </RichTextEditor.ControlsGroup>
-
-    //     <RichTextEditor.ControlsGroup>
-    //       <RichTextEditor.AlignLeft />
-    //       <RichTextEditor.AlignCenter />
-    //       <RichTextEditor.AlignJustify />
-    //       <RichTextEditor.AlignRight />
-    //     </RichTextEditor.ControlsGroup>
-    //   </RichTextEditor.Toolbar>
-
-    //   <RichTextEditor.Content style={{height: '100%', overflow: 'auto'}} />
-    // </RichTextEditor>)
 }
 Editor.displayName = 'Editor'

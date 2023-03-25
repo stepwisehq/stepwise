@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Swashbuckle.AspNetCore.Annotations;
 
-
+using StepWise.Authorization;
 using StepWise.Data.Models;
 using StepWise.Dto;
 
@@ -12,17 +14,26 @@ namespace StepWise.Controllers;
 [ApiController]
 public class RunbooksController : ControllerBase {
     private readonly StepWiseDbContext _context;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IAuthorizationService _authorizationService;
 
-    public RunbooksController(StepWiseDbContext context) {
+    public RunbooksController(
+        StepWiseDbContext context,
+        UserManager<ApplicationUser> userManager,
+        IAuthorizationService authorizationService) {
         _context = context;
+        _userManager = userManager;
+        _authorizationService = authorizationService;
     }
 
     [SwaggerOperation(Summary = "List Runbooks by Org")]
     [HttpGet("/api/orgs/{org:int}/runbooks", Name = "RunbookListByOrg")]
     public async Task<ActionResult<IEnumerable<RunbookDto>>> GetRunbookByOrg(int org) {
+        var authResult = await _authorizationService.AuthorizeAsync(User, org, OrgOperations.ListRunbooks);
 
-        Console.WriteLine(ObjectDumper.Dump(User));
-        Console.WriteLine(User.Identity.Dump());
+        if (!authResult.Succeeded) {
+            return Forbid();
+        }
 
         return (await _context.Runbooks.Where(r => r.OrgId == org).ToListAsync()).Select(r => new RunbookDto {
             Id = r.Id,
@@ -95,11 +106,18 @@ public class RunbooksController : ControllerBase {
     [HttpPost("/api/orgs/{org:int}/{workspace:int}/[controller]", Name = "RunbookCreate")]
     [ProducesResponseType(typeof(RunbookDto), 201)]
     public async Task<ActionResult<RunbookDto>> PostRunbook(int org, int workspace, RunbookCreateDto dto) {
+
+        var userId = Guid.Parse(_userManager.GetUserId(User)!);
+
         var runbook = new Runbook {
             Id = 0,
+            UserId = userId,
             OrgId = org,
             WorkspaceId = workspace,
-            Name = dto.Name
+            Name = dto.Name,
+            Doc = new Doc {
+                UserId = userId
+            }
         };
 
         _context.Runbooks.Add(runbook);

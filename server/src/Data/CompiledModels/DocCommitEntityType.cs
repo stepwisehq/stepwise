@@ -53,6 +53,13 @@ namespace StepWise.Data.CompiledModles
             steps.AddAnnotation("Relational:ColumnName", "steps");
             steps.AddAnnotation("Relational:ColumnType", "jsonb");
 
+            var userId = runtimeEntityType.AddProperty(
+                "UserId",
+                typeof(Guid),
+                propertyInfo: typeof(DocCommit).GetProperty("UserId", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(DocCommit).GetField("<UserId>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
+            userId.AddAnnotation("Relational:ColumnName", "user_id");
+
             var key = runtimeEntityType.AddKey(
                 new[] { docId, version });
             runtimeEntityType.SetPrimaryKey(key);
@@ -62,6 +69,10 @@ namespace StepWise.Data.CompiledModles
                 new[] { @ref },
                 unique: true);
             index.AddAnnotation("Relational:Name", "ix_doc_commits_ref");
+
+            var index0 = runtimeEntityType.AddIndex(
+                new[] { userId });
+            index0.AddAnnotation("Relational:Name", "ix_doc_commits_user_id");
 
             return runtimeEntityType;
         }
@@ -89,6 +100,25 @@ namespace StepWise.Data.CompiledModles
                 fieldInfo: typeof(Doc).GetField("<Commits>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
 
             runtimeForeignKey.AddAnnotation("Relational:Name", "fk_doc_commits_docs_doc_id");
+            return runtimeForeignKey;
+        }
+
+        public static RuntimeForeignKey CreateForeignKey2(RuntimeEntityType declaringEntityType, RuntimeEntityType principalEntityType)
+        {
+            var runtimeForeignKey = declaringEntityType.AddForeignKey(new[] { declaringEntityType.FindProperty("UserId")! },
+                principalEntityType.FindKey(new[] { principalEntityType.FindProperty("Id")! })!,
+                principalEntityType,
+                deleteBehavior: DeleteBehavior.Cascade,
+                required: true);
+
+            var user = declaringEntityType.AddNavigation("User",
+                runtimeForeignKey,
+                onDependent: true,
+                typeof(ApplicationUser),
+                propertyInfo: typeof(DocCommit).GetProperty("User", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(DocCommit).GetField("<User>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
+
+            runtimeForeignKey.AddAnnotation("Relational:Name", "fk_doc_commits_users_user_id");
             return runtimeForeignKey;
         }
 
