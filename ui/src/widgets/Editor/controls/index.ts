@@ -1,5 +1,6 @@
-import { IconBold, IconCode, IconH1, IconH2, IconItalic, IconStrikethrough } from "@tabler/icons-react";
+import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconBold, IconCode, IconH1, IconH2, IconItalic, IconStrikethrough } from "@tabler/icons-react";
 import { createControl } from "./createControl";
+import { computed } from "mobx";
 
 
 export const Bold = createControl({
@@ -24,22 +25,51 @@ export const Strike = createControl({
 })
 
 export const Code = createControl({
-    label: "Strike through",
+    label: "Code block",
     icon: IconCode,
-    isActive: (editor) => editor?.proseCache.obj.activeMarks.has(editor.tipTap.schema.marks['strike']) || false,
-    onChange: (editor) => { editor?.tipTap.chain().focus().toggleStrike().run() }
+    isActive: (editor) => editor?.proseCache.obj.containingNodeTypes.has(editor.tipTap.schema.nodes['codeBlock']) || false,
+    onChange: (editor) => { editor?.tipTap.chain().focus().toggleCodeBlock().run() }
 })
 
 export const H1 = createControl({
     label: "Heading 1",
     icon: IconH1,
-    isActive: (editor) => editor?.proseCache.obj.activeMarks.has(editor.tipTap.schema.marks['heading']) || false,
+    isActive: (editor) => {
+        return computed(() => {
+            return Array.from(editor?.proseCache.obj.containingNodes.keys() || []).some(n => n.type.name == 'heading' && n.attrs.level == 1)
+        }).get()
+    },
     onChange: (editor) => { editor?.tipTap.chain().focus().toggleHeading({ level: 1}).run() }
 })
 
 export const H2 = createControl({
     label: "Heading 2",
     icon: IconH2,
-    isActive: (editor) => editor?.proseCache.obj.activeMarks.has(editor.tipTap.schema.marks['heading']) || false,
+    isActive: (editor) => {
+        return computed(() => {
+            return Array.from(editor?.proseCache.obj.containingNodes.keys() || []).some(n => n.type.name == 'heading' && n.attrs.level == 2)
+        }).get()
+    },
     onChange: (editor) => { editor?.tipTap.chain().focus().toggleHeading({ level: 2}).run() }
+})
+
+export const AlignTextLeft = createControl({
+    label: "Justify left",
+    icon: IconAlignLeft,
+    isActive: (editor) => false,
+    onChange: (editor) => { editor?.tipTap.chain().focus().setTextAlign("left").run() }
+})
+
+export const AlignTextCenter = createControl({
+    label: "Justify Center",
+    icon: IconAlignCenter,
+    isActive: (editor) => false,
+    onChange: (editor) => { editor?.tipTap.chain().focus().setTextAlign("center").run() }
+})
+
+export const AlignTextRight = createControl({
+    label: "Justify left",
+    icon: IconAlignRight,
+    isActive: (editor) => false,
+    onChange: (editor) => { editor?.tipTap.chain().focus().setTextAlign("right").run() }
 })

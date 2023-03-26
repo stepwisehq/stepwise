@@ -49,10 +49,10 @@ public class RunbookListHandler : AuthorizationHandler<RunbookListRequirement, i
     }
 }
 
-public class RunbookCreateHandler : AuthorizationHandler<RunbookListRequirement, int?> {
+public class RunbookCreateHandler : AuthorizationHandler<RunbookCreateRequirement, int?> {
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
-        RunbookListRequirement requirement,
+        RunbookCreateRequirement requirement,
         int? org) {
 
         if (context.User == null || org == null)

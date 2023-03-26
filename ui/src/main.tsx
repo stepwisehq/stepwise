@@ -34,11 +34,12 @@ const rootStore = new RootStore(client)
 
 const container = document.getElementById('root')
 const root = createRoot(container!)
+const orgCtx = new OrgCtx()
 
 root.render(
   // <React.StrictMode>
     <RootContext.Provider value={rootStore}>
-    <OrgContext.Provider value={new OrgCtx}>
+    <OrgContext.Provider value={orgCtx}>
     <WorkspaceContext.Provider value={rootStore.workspaceCtx}>
       <RouterProvider router={router}/>
       {/* <TanRouterProvider router={tanRouter} /> */}

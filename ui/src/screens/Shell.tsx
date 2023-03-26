@@ -21,6 +21,7 @@ import { SplitGroup } from '@/components/SplitGroup/SplitGroup.js'
 
 export const Shell: React.FunctionComponent = observer(() => {
     const orgCtx = useContext(OrgContext)!
+    console.log(orgCtx)
     const workspaceCtx = useContext(WorkspaceContext)!
     const rootStore = useContext(RootContext)!
     const runbooks = rootStore.runbooks
@@ -52,7 +53,10 @@ export const Shell: React.FunctionComponent = observer(() => {
                     <TabList>
                       {tabsToInclude(!!workspaceCtx.activeRunbook)}
                     </TabList>
-                    <Button variant="link" onClick={() => runbooks.create(orgCtx.orgId!, 1, 'Foo')}>
+                    <Button variant="link" onClick={() => {
+                      console.log("Creating runbook for org", orgCtx.orgId)
+                      runbooks.create(orgCtx.orgId!, 1, 'Foo')
+                    }}>
                         <IconPlus/>
                     </Button>
                 </div>

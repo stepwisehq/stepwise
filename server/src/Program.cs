@@ -1,4 +1,5 @@
 using System.CommandLine;
+using System.Text;
 using System.Text.Json;
 using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -12,6 +13,7 @@ using Microsoft.Extensions.Options;
 
 using Serilog;
 
+using StepWise.AspNetCore.Extensions;
 using StepWise.Prose;
 using StepWise.Configuration.Options;
 using StepWise.Data.Models;
@@ -87,12 +89,21 @@ builder.Services.ConfigureApplicationCookie(options =>{
     };
 
     options.Events.OnSignedIn = context => {
-        context.Response.Cookies.Append("stepwise_auth", JsonSerializer.Serialize(new {
+        var swAuth = JsonSerializer.Serialize(new {
             id = context.Principal?.Identity?.Name,
+            org = int.Parse(context.Principal?.Claims?.FirstOrDefault(c => c.Type == "org")?.Value ?? "-1"),
             name = context.Principal?.Identity?.Name,
             email = context.Principal?.Identity?.Name,
             expiry = context.Properties.ExpiresUtc?.ToUnixTimeSeconds(),
-        }));
+        });
+
+        context.Response.AppendUnencodedCookie("stepwise_auth", Convert.ToBase64String(Encoding.UTF8.GetBytes(swAuth)), new CookieOptions {
+            Expires = context.Properties.ExpiresUtc,
+            HttpOnly = false,
+            SameSite = SameSiteMode.Strict,
+            Secure = true,
+
+        });
         return Task.CompletedTask;
     };
     options.Events.OnSigningOut = context => {

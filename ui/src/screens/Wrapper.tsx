@@ -17,7 +17,7 @@ export const Wrapper = ({children, routePath}: Props) => {
 
     useMemo(() => {
         console.log('Do params stuff')
-        orgCtx.orgId = Number(params.org)
+        if (params.org) orgCtx.orgId = Number(params.org)
         workspaceCtx.loadActiveRunbook(Number(params.runbook))
     }, [params])
 
