@@ -1,25 +1,27 @@
 using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 
+using StepWise.Security;
 using StepWise.Data.Models;
 
 namespace StepWise.Authorization;
 
 public class RunbookOperationRequirement: OperationAuthorizationRequirement {}
 
+public class RunbookListRequirement : IAuthorizationRequirement {}
+public class RunbookCreateRequirement : IAuthorizationRequirement {}
+
 public static class RunbookOperations {
-    public static readonly RunbookOperationRequirement
-    Create = new() { Name=RunbookOperationNames.CreateOperationName};
+    public static readonly RunbookCreateRequirement
+    Create = new();
     public static readonly RunbookOperationRequirement
     Read =  new () {Name=RunbookOperationNames.ReadOperationName};
     public static readonly RunbookOperationRequirement
     Update = new (){Name=RunbookOperationNames.UpdateOperationName};
     public static readonly RunbookOperationRequirement
     Delete = new () {Name=RunbookOperationNames.DeleteOperationName};
-    // public static OperationAuthorizationRequirement Approve =
-    //   new OperationAuthorizationRequirement {Name=Constants.ApproveOperationName};
-    // public static OperationAuthorizationRequirement Reject =
-    //   new OperationAuthorizationRequirement {Name=Constants.RejectOperationName};
+    public static readonly RunbookListRequirement
+    List = new ();
 }
 
 public class RunbookOperationNames {
@@ -29,12 +31,38 @@ public class RunbookOperationNames {
     public static readonly string UpdateOperationName = "Update";
     public static readonly string DeleteOperationName = "Delete";
     public static readonly string ListWorkspaceRunbooksOperationName = "List";
-    // public static readonly string ApproveOperationName = "Approve";
-    // public static readonly string RejectOperationName = "Reject";
+}
 
-    public static readonly string ContactAdministratorsRole =
-                                                            "ContactAdministrators";
-    public static readonly string ContactManagersRole = "ContactManagers";
+public class RunbookListHandler : AuthorizationHandler<RunbookListRequirement, int?> {
+    protected override Task HandleRequirementAsync(
+        AuthorizationHandlerContext context,
+        RunbookListRequirement requirement,
+        int? org) {
+
+        if (context.User == null || org == null)
+            return Task.CompletedTask;
+
+        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, org.ToString() ?? ""))
+            context.Succeed(requirement);
+
+        return Task.CompletedTask;
+    }
+}
+
+public class RunbookCreateHandler : AuthorizationHandler<RunbookListRequirement, int?> {
+    protected override Task HandleRequirementAsync(
+        AuthorizationHandlerContext context,
+        RunbookListRequirement requirement,
+        int? org) {
+
+        if (context.User == null || org == null)
+            return Task.CompletedTask;
+
+        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, org.ToString() ?? ""))
+            context.Succeed(requirement);
+
+        return Task.CompletedTask;
+    }
 }
 
 public class RunbookAuthorizationHandler : AuthorizationHandler<RunbookOperationRequirement, Runbook> {
@@ -55,6 +83,9 @@ public class RunbookAuthorizationHandler : AuthorizationHandler<RunbookOperation
             return Task.CompletedTask;
         }
 
+        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, resource.OrgId.ToString())) {
+            context.Succeed(requirement);
+        }
 
         return Task.CompletedTask;
     }

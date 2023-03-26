@@ -1,9 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
 using Swashbuckle.AspNetCore.Annotations;
 
+using StepWise.Authorization;
 using StepWise.Data.Models;
 using StepWise.Dto;
 namespace StepWise.Controllers;
@@ -13,17 +13,22 @@ namespace StepWise.Controllers;
 public class WorkspacesController : ControllerBase {
     private readonly StepWiseDbContext _context;
     private readonly ILogger<WorkspacesController> _logger;
+    private readonly IAuthorizationService _authorizationService;
 
-    public WorkspacesController(ILogger<WorkspacesController> logger, StepWiseDbContext context) {
+    public WorkspacesController(ILogger<WorkspacesController> logger, StepWiseDbContext context, IAuthorizationService authorizationService) {
         _context = context;
         _logger = logger;
+        _authorizationService = authorizationService;
     }
 
     [Tags("Workspaces", "Orgs")]
     [SwaggerOperation(Summary = "List Workspaces by Org")]
     [HttpGet("/api/orgs/{org:int}/[controller]", Name = "WorkspaceList")]
-    public async Task<ActionResult<IEnumerable<WorkspaceDto>>> GetWorkspaceByOrg(int org) =>
-        (await _context.Workspaces
+    public async Task<ActionResult<IEnumerable<WorkspaceDto>>> GetWorkspaceByOrg(int org) {
+        var authResult = await _authorizationService.AuthorizeAsync(User, org, WorkspaceOperations.List);
+        if (!authResult.Succeeded) return Forbid();
+
+        return (await _context.Workspaces
             .Where(w => w.OrgId == org)
             .ToListAsync())
             .Select(w => new WorkspaceDto {
@@ -31,14 +36,16 @@ public class WorkspacesController : ControllerBase {
                 OrgId = w.OrgId,
                 Name = w.Name,
             }).ToList();
+    }
 
     [SwaggerOperation(Summary = "Get Workspace by Id")]
     [HttpGet("{id:int}", Name = "WorkspaceGet")]
     public async Task<ActionResult<WorkspaceDto>> GetWorkspaceById(int id) {
         var workspace = await _context.Workspaces.FindAsync(id);
+        if (workspace == null) return NotFound();
 
-        if (workspace == null)
-            return NotFound();
+        var authResult = await _authorizationService.AuthorizeAsync(User, workspace, WorkspaceOperations.Read);
+        if (!authResult.Succeeded) return Forbid();
 
         var dto = new WorkspaceDto {
             Id = workspace.Id,
@@ -54,6 +61,9 @@ public class WorkspacesController : ControllerBase {
     [HttpPost("/api/orgs/{org:int}/[controller]", Name = "WorkspaceCreate")]
     [ProducesResponseType(typeof(WorkspaceDto), 201)]
     public async Task<ActionResult<WorkspaceDto>> PostWorkspace(int org, WorkspaceCreateDto dto) {
+        var authResult = await _authorizationService.AuthorizeAsync(User, org, WorkspaceOperations.Create);
+        if (!authResult.Succeeded) return Forbid();
+
         var workspace = new Workspace {
             Name = dto.Name,
             OrgId = org
@@ -68,8 +78,10 @@ public class WorkspacesController : ControllerBase {
     [HttpPut("{id}", Name = "WorkspaceUpdate")]
     public async Task<IActionResult> PutWorkspace(int id, WorkspaceCreateDto dto) {
         var dbWorkspace = await _context.Workspaces.FindAsync(id);
-        if (dbWorkspace == null)
-            return NotFound();
+        if (dbWorkspace == null) return NotFound();
+
+        var authResult = await _authorizationService.AuthorizeAsync(User, dbWorkspace, WorkspaceOperations.Update);
+        if (!authResult.Succeeded) return Forbid();
 
         dbWorkspace.Name = dto.Name;
 

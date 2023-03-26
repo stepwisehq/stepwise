@@ -69,15 +69,23 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 // builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options => {
-    options.SignIn.RequireConfirmedAccount = true;
+        options.SignIn.RequireConfirmedAccount = true;
     })
     .AddEntityFrameworkStores<StepWiseDbContext>();
+
+builder.Services.AddStepWiseAuthorization();
 
 builder.Services.ConfigureApplicationCookie(options =>{
     options.Events.OnRedirectToAccessDenied = context => {
              context.Response.StatusCode = 403;
              return Task.CompletedTask;
     };
+
+    options.Events.OnRedirectToLogin = context => {
+             context.Response.StatusCode = 401;
+             return Task.CompletedTask;
+    };
+
     options.Events.OnSignedIn = context => {
         context.Response.Cookies.Append("stepwise_auth", JsonSerializer.Serialize(new {
             id = context.Principal?.Identity?.Name,
@@ -93,8 +101,6 @@ builder.Services.ConfigureApplicationCookie(options =>{
     };
 });
 
-builder.Services.AddSingleton<IAuthorizationHandler, WorkspaceAuthorizationHandler>();
-builder.Services.AddSingleton<IAuthorizationHandler, OrgListRunbooksHandler>();
 
 builder.Services.AddSwaggerGen(o => {
     o.SwaggerDoc("v1", new OpenApiInfo { Title = "StepWise API", Version = "v1"});

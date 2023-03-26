@@ -286,13 +286,13 @@ namespace StepWise.Data.Migrations
                         {
                             Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "d574449d-cb66-4701-94e4-8b12a3d78793",
+                            ConcurrencyStamp = "d9138894-63a0-4f40-bea8-8952034fc704",
                             Email = "admin@gmail.com",
                             EmailConfirmed = true,
                             LockoutEnabled = false,
                             NormalizedUserName = "ADMIN@GMAIL.COM",
                             OrgId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAEKAtE0PyJHhdBWGw7t1nRZwl3uwrWWu78Tj99PsbEVMbZmhnO+NjXR5rxf0Hd7I0DA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEMHAkFO1jlmScqESDhlxYEMKfS8QlumPkmGPQ0Ll21YWGBbMn1nQl8zYKUiVjZPR6Q==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "b74ddd14-6340-4840-95c2-db12554843e5",
                             TwoFactorEnabled = false,
@@ -309,15 +309,29 @@ namespace StepWise.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
                         .HasColumnName("user_id");
 
+                    b.Property<int>("WorkspaceId")
+                        .HasColumnType("integer")
+                        .HasColumnName("workspace_id");
+
                     b.HasKey("Id")
                         .HasName("pk_docs");
 
+                    b.HasIndex("OrgId")
+                        .HasDatabaseName("ix_docs_org_id");
+
                     b.HasIndex("UserId")
                         .HasDatabaseName("ix_docs_user_id");
+
+                    b.HasIndex("WorkspaceId")
+                        .HasDatabaseName("ix_docs_workspace_id");
 
                     b.ToTable("docs");
                 });
@@ -540,6 +554,13 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Data.Models.Doc", b =>
                 {
+                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                        .WithMany()
+                        .HasForeignKey("OrgId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_docs_orgs_org_id");
+
                     b.HasOne("StepWise.Data.Models.ApplicationUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -547,7 +568,18 @@ namespace StepWise.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_docs_asp_net_users_user_id");
 
+                    b.HasOne("StepWise.Data.Models.Workspace", "Workspace")
+                        .WithMany()
+                        .HasForeignKey("WorkspaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_docs_workspaces_workspace_id");
+
+                    b.Navigation("Org");
+
                     b.Navigation("User");
+
+                    b.Navigation("Workspace");
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.DocCommit", b =>

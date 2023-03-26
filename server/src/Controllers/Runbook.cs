@@ -29,11 +29,8 @@ public class RunbooksController : ControllerBase {
     [SwaggerOperation(Summary = "List Runbooks by Org")]
     [HttpGet("/api/orgs/{org:int}/runbooks", Name = "RunbookListByOrg")]
     public async Task<ActionResult<IEnumerable<RunbookDto>>> GetRunbookByOrg(int org) {
-        var authResult = await _authorizationService.AuthorizeAsync(User, org, OrgOperations.ListRunbooks);
-
-        if (!authResult.Succeeded) {
-            return Forbid();
-        }
+        var authResult = await _authorizationService.AuthorizeAsync(User, org, RunbookOperations.List);
+        if (!authResult.Succeeded) return Forbid();
 
         return (await _context.Runbooks.Where(r => r.OrgId == org).ToListAsync()).Select(r => new RunbookDto {
             Id = r.Id,
@@ -46,8 +43,11 @@ public class RunbooksController : ControllerBase {
 
     [SwaggerOperation(Summary = "List Runbooks by Org and Workspace")]
     [HttpGet("/api/orgs/{org:int}/{workspace:int}/runbooks", Name = "RunbookListByOrgAndWorkspace")]
-    public async Task<ActionResult<IEnumerable<RunbookDto>>> GetRunbookByOrgAndWorkspace(int org, int workspace) =>
-        (await _context.Runbooks
+    public async Task<ActionResult<IEnumerable<RunbookDto>>> GetRunbookByOrgAndWorkspace(int org, int workspace) {
+        var authResult = await _authorizationService.AuthorizeAsync(User, org, RunbookOperations.List);
+        if (!authResult.Succeeded) return Forbid();
+
+        return (await _context.Runbooks
             .Where(
                 r => r.OrgId == org
                 && r.WorkspaceId == workspace)
@@ -59,14 +59,16 @@ public class RunbooksController : ControllerBase {
                 Name = r.Name,
                 DocId = r.DocId
             }).ToList();
+    }
 
     [SwaggerOperation(Summary = "Get Runbook by Id")]
     [HttpGet("{id}", Name = "RunbookGet")]
     public async Task<ActionResult<RunbookDto>> GetRunbook(int id) {
         var runbook = await _context.Runbooks.FindAsync(id);
+        if (runbook == null) return NotFound();
 
-        if (runbook == null)
-            return NotFound();
+        var authResult = await _authorizationService.AuthorizeAsync(User, runbook, RunbookOperations.Read);
+        if (!authResult.Succeeded) return Forbid();
 
         var dto = new RunbookDto {
             Id = runbook.Id,
@@ -83,8 +85,10 @@ public class RunbooksController : ControllerBase {
     [HttpPut("{id}", Name = "RunbookUpdate")]
     public async Task<IActionResult> PutRunbook(int id, RunbookCreateDto dto) {
         var dbRunbook = await _context.Runbooks.FindAsync(id);
-        if (dbRunbook == null)
-            return NotFound();
+        if (dbRunbook == null) return NotFound();
+
+        var authResult = await _authorizationService.AuthorizeAsync(User, dbRunbook, RunbookOperations.Update);
+        if (!authResult.Succeeded) return Forbid();
 
         dbRunbook.Name = dto.Name;
 
@@ -106,6 +110,8 @@ public class RunbooksController : ControllerBase {
     [HttpPost("/api/orgs/{org:int}/{workspace:int}/[controller]", Name = "RunbookCreate")]
     [ProducesResponseType(typeof(RunbookDto), 201)]
     public async Task<ActionResult<RunbookDto>> PostRunbook(int org, int workspace, RunbookCreateDto dto) {
+        var authResult = await _authorizationService.AuthorizeAsync(User, org, RunbookOperations.Create);
+        if (!authResult.Succeeded) return Forbid();
 
         var userId = Guid.Parse(_userManager.GetUserId(User)!);
 
@@ -116,7 +122,9 @@ public class RunbooksController : ControllerBase {
             WorkspaceId = workspace,
             Name = dto.Name,
             Doc = new Doc {
-                UserId = userId
+                UserId = userId,
+                OrgId = org,
+                WorkspaceId = workspace,
             }
         };
 
@@ -129,11 +137,13 @@ public class RunbooksController : ControllerBase {
     [SwaggerOperation(Summary = "Delete Runbook")]
     [HttpDelete("{id}", Name = "RunbookDelete")]
     public async Task<IActionResult> DeleteRunbook(int id) {
-        var runbook = await _context.Runbooks.FindAsync(id);
-        if (runbook == null)
-            return NotFound();
+        var dbRunbook = await _context.Runbooks.FindAsync(id);
+        if (dbRunbook == null) return NotFound();
 
-        _context.Runbooks.Remove(runbook);
+        var authResult = await _authorizationService.AuthorizeAsync(User, dbRunbook, RunbookOperations.Delete);
+        if (!authResult.Succeeded) return Forbid();
+
+        _context.Runbooks.Remove(dbRunbook);
         await _context.SaveChangesAsync();
 
         return NoContent();
@@ -143,4 +153,3 @@ public class RunbooksController : ControllerBase {
         return _context.Runbooks.Any(e => e.Id == id);
     }
 }
-

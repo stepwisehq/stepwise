@@ -30,9 +30,9 @@ export const Shell: React.FunctionComponent = observer(() => {
 
       client.runbookListByOrg(1).then(l => console.log(l))
 
-      client.authLogin({userName: 'admin@gmail.com', password: 'admin'}).then(e => {
-        orgCtx.orgId = e.orgId
-      }).catch(e => console.error(e))
+      // client.authLogin({userName: 'admin@gmail.com', password: 'admin'}).then(e => {
+      //   orgCtx.orgId = e.orgId
+      // }).catch(e => console.error(e))
 
       const signalR = new RunbookR('/hub/runbook')
 

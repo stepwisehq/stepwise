@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 using System.Diagnostics;
 
+using StepWise.Authorization;
 using StepWise.Prose;
 using StepWise.Data.Models;
 using StepWise.Dto;
@@ -19,17 +21,20 @@ public class DocHub : Hub<IDocClient>
     private readonly ILogger _logger;
     private readonly StepWiseDbContext _dbContext;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IAuthorizationService _authorizationService;
     private readonly Prose.Prose _prose;
 
     public DocHub(
         ILogger<DocHub> logger,
         StepWiseDbContext context,
         Prose.Prose prose,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager,
+        IAuthorizationService authorizationService)
     {
         _logger = logger;
         _dbContext = context;
         _userManager = userManager;
+        _authorizationService = authorizationService;
         _prose = prose;
     }
 
@@ -60,11 +65,23 @@ public class DocHub : Hub<IDocClient>
     }
 
     private async Task _subscribe(int docId) {
+        var doc = await _dbContext.Docs.FindAsync(docId);
+        if (doc is null || Context.User is null) return;
+
+        var authResult = await _authorizationService.AuthorizeAsync(Context.User, doc, DocOperations.Read);
+        if (!authResult.Succeeded) return;
+
         await Groups.AddToGroupAsync(Context.ConnectionId, docId.ToString());
         _logger.LogCritical("Subscribed user");
     }
 
     public async Task Commit(CommitDto dto) {
+        var dbDoc = await _dbContext.Docs.FindAsync(dto.DocId);
+        if (dbDoc is null || Context.User is null) return;
+
+        var authResult = await _authorizationService.AuthorizeAsync(Context.User, dbDoc, DocOperations.Update);
+        if (!authResult.Succeeded) return;
+
         var userId = Guid.Parse(_userManager.GetUserId(Context.User!)!);
 
         using var transaction = await _dbContext.Database.BeginTransactionAsync();
@@ -154,6 +171,9 @@ public class DocHub : Hub<IDocClient>
 
     private async Task<List<ICommit>> _syncCommits(int docId, int version) {
         var watch = Stopwatch.StartNew();
+
+        var doc = await _dbContext.Docs.FindAsync(docId);
+        if (doc is null || Context.User is null) return new List<ICommit>();
 
         var commits = await (
             from c in _dbContext.DocCommits

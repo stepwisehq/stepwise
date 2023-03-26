@@ -59,7 +59,7 @@ public class AuthController : ControllerBase {
         return Ok(true);
     }
 
-    [AllowAnonymous]
+    // [AllowAnonymous]
     [HttpPost("register", Name = "AuthRegister")]
     public async Task<ActionResult<bool>> PostRegister([BindRequired]AuthRegisterDto dto) {
 

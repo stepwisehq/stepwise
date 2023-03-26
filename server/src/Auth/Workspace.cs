@@ -8,21 +8,22 @@ namespace StepWise.Authorization;
 
 public class WorkspaceOperationRequirement: OperationAuthorizationRequirement {}
 
+public class WorkspaceListRequirement: OperationAuthorizationRequirement {}
+public class WorkspaceCreateRequirement: OperationAuthorizationRequirement {}
+
+
+
 public static class WorkspaceOperations {
-    public static readonly WorkspaceOperationRequirement
-    Create = new() { Name=WorkspaceOperationNames.CreateOperationName};
+    public static readonly WorkspaceCreateRequirement
+    Create = new();
     public static readonly WorkspaceOperationRequirement
     Read =  new () {Name=WorkspaceOperationNames.ReadOperationName};
     public static readonly WorkspaceOperationRequirement
     Update = new (){Name=WorkspaceOperationNames.UpdateOperationName};
     public static readonly WorkspaceOperationRequirement
     Delete = new () {Name=WorkspaceOperationNames.DeleteOperationName};
-    public static readonly WorkspaceOperationRequirement
-    ListWorkspaceRunbooks = new () {Name=WorkspaceOperationNames.ListWorkspaceRunbooksOperationName};
-    // public static OperationAuthorizationRequirement Approve =
-    //   new OperationAuthorizationRequirement {Name=Constants.ApproveOperationName};
-    // public static OperationAuthorizationRequirement Reject =
-    //   new OperationAuthorizationRequirement {Name=Constants.RejectOperationName};
+    public static readonly WorkspaceListRequirement
+    List = new ();
 }
 
 public class WorkspaceOperationNames {
@@ -32,12 +33,6 @@ public class WorkspaceOperationNames {
     public static readonly string UpdateOperationName = "Update";
     public static readonly string DeleteOperationName = "Delete";
     public static readonly string ListWorkspaceRunbooksOperationName = "List";
-    // public static readonly string ApproveOperationName = "Approve";
-    // public static readonly string RejectOperationName = "Reject";
-
-    public static readonly string ContactAdministratorsRole =
-                                                            "ContactAdministrators";
-    public static readonly string ContactManagersRole = "ContactManagers";
 }
 
 public class WorkspaceAuthorizationHandler : AuthorizationHandler<WorkspaceOperationRequirement, Workspace> {
@@ -59,13 +54,41 @@ public class WorkspaceAuthorizationHandler : AuthorizationHandler<WorkspaceOpera
             return Task.CompletedTask;
         }
 
-        // if (context.User.HasClaim(ClaimTypes.OrgIdentifier, resource.Id.ToString())) {
-        //     context.Succeed(requirement);
-        // }
+        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, resource.OrgId.ToString())) {
+            context.Succeed(requirement);
+        }
 
-        // if (context.User.IsInRole(Constants.ContactManagersRole)) {
-        //     context.Succeed(requirement);
-        // }
+        return Task.CompletedTask;
+    }
+}
+
+public class WorkspaceCreateHandler : AuthorizationHandler<WorkspaceCreateRequirement, int?> {
+    protected override Task HandleRequirementAsync(
+        AuthorizationHandlerContext context,
+        WorkspaceCreateRequirement requirement,
+        int? org) {
+
+        if (context.User == null || org == null)
+            return Task.CompletedTask;
+
+        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, org.ToString() ?? ""))
+            context.Succeed(requirement);
+
+        return Task.CompletedTask;
+    }
+}
+
+public class WorkspaceListHandler : AuthorizationHandler<WorkspaceListRequirement, int?> {
+    protected override Task HandleRequirementAsync(
+        AuthorizationHandlerContext context,
+        WorkspaceListRequirement requirement,
+        int? org) {
+
+        if (context.User == null || org == null)
+            return Task.CompletedTask;
+
+        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, org.ToString() ?? ""))
+            context.Succeed(requirement);
 
         return Task.CompletedTask;
     }

@@ -14,6 +14,14 @@ public class Doc {
     public int
     Id { get; set; }
 
+    public Org?
+    Org { get; init; }
+    [Required]public required int OrgId { get; set; }
+
+    public Workspace?
+    Workspace { get; init; }
+    [Required]public required int WorkspaceId { get; set; }
+
     public ApplicationUser?
     User { get; init; }
     [Required]public required Guid UserId { get; init; }
