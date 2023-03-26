@@ -33,7 +33,9 @@ namespace StepWise.Data.CompiledModles
             IdentityUserRoleEntityType.CreateForeignKey2(identityUserRole, applicationUser);
             IdentityUserTokenEntityType.CreateForeignKey1(identityUserToken, applicationUser);
             ApplicationUserEntityType.CreateForeignKey1(applicationUser, org);
-            DocEntityType.CreateForeignKey1(doc, applicationUser);
+            DocEntityType.CreateForeignKey1(doc, org);
+            DocEntityType.CreateForeignKey2(doc, applicationUser);
+            DocEntityType.CreateForeignKey3(doc, workspace);
             DocCommitEntityType.CreateForeignKey1(docCommit, doc);
             DocCommitEntityType.CreateForeignKey2(docCommit, applicationUser);
             RunbookEntityType.CreateForeignKey1(runbook, doc);
