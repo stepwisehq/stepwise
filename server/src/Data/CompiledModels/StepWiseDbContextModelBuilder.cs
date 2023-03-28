@@ -20,6 +20,7 @@ namespace StepWise.Data.CompiledModles
             var identityUserRole = IdentityUserRoleEntityType.Create(this);
             var identityUserToken = IdentityUserTokenEntityType.Create(this);
             var applicationUser = ApplicationUserEntityType.Create(this);
+            var blob = BlobEntityType.Create(this);
             var doc = DocEntityType.Create(this);
             var docCommit = DocCommitEntityType.Create(this);
             var org = OrgEntityType.Create(this);
@@ -51,6 +52,7 @@ namespace StepWise.Data.CompiledModles
             IdentityUserRoleEntityType.CreateAnnotations(identityUserRole);
             IdentityUserTokenEntityType.CreateAnnotations(identityUserToken);
             ApplicationUserEntityType.CreateAnnotations(applicationUser);
+            BlobEntityType.CreateAnnotations(blob);
             DocEntityType.CreateAnnotations(doc);
             DocCommitEntityType.CreateAnnotations(docCommit);
             OrgEntityType.CreateAnnotations(org);

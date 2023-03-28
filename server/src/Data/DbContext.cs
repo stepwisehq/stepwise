@@ -23,7 +23,7 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
     Docs { get; set; } = null!;
     public DbSet<DocCommit>
     DocCommits { get; set; } = null!;
-    public DbSet<File>
+    public DbSet<Blob>
     Files { get; set; } = null!;
 
 

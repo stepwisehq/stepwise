@@ -16,7 +16,8 @@ namespace StepWise.Data.Migrations
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
-                    content = table.Column<byte[]>(type: "bytea", nullable: false)
+                    content = table.Column<byte[]>(type: "bytea", nullable: true),
+                    largeobject = table.Column<uint>(name: "large_object", type: "oid", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -28,7 +29,7 @@ namespace StepWise.Data.Migrations
                 keyColumn: "id",
                 keyValue: new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                 columns: new[] { "concurrency_stamp", "password_hash" },
-                values: new object[] { "5404963e-52f6-4016-ba9c-3d335d3f0bac", "AQAAAAIAAYagAAAAEB8cPOsyM5iczliyTQC2CHxMwAciAn8dKXFnDXRPuP6HcQeskGom3TaFfhB8vb6n2w==" });
+                values: new object[] { "a6efb8f2-4126-4ab9-9a08-35c45e1dd259", "AQAAAAIAAYagAAAAECp0dlAYIQekwFlvY148AZFutEL4nhPOYNKSN7IQH7EPuaO3eMhr53WDmj7dwEDdBw==" });
         }
 
         /// <inheritdoc />
