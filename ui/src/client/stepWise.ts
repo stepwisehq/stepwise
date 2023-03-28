@@ -11,6 +11,9 @@ import {
   AuthRegisterDto,
   AuthRegisterOptionalParams,
   AuthRegisterResponse,
+  FileGetOptionalParams,
+  FileCreateOptionalParams,
+  FileCreateResponse,
   RunbookListByOrgOptionalParams,
   RunbookListByOrgResponse,
   RunbookListByOrgAndWorkspaceOptionalParams,
@@ -97,6 +100,28 @@ export class StepWise extends coreClient.ServiceClient {
     return this.sendOperationRequest(
       { body, options },
       authRegisterOperationSpec
+    );
+  }
+
+  /**
+   * @param id
+   * @param options The options parameters.
+   */
+  fileGet(id: string, options?: FileGetOptionalParams): Promise<void> {
+    return this.sendOperationRequest({ id, options }, fileGetOperationSpec);
+  }
+
+  /**
+   * @param contentLength
+   * @param options The options parameters.
+   */
+  fileCreate(
+    contentLength: number,
+    options?: FileCreateOptionalParams
+  ): Promise<FileCreateResponse> {
+    return this.sendOperationRequest(
+      { contentLength, options },
+      fileCreateOperationSpec
     );
   }
 
@@ -297,6 +322,34 @@ const authRegisterOperationSpec: coreClient.OperationSpec = {
   mediaType: "json",
   serializer
 };
+const fileGetOperationSpec: coreClient.OperationSpec = {
+  path: "/f/{id}",
+  httpMethod: "GET",
+  responses: { 200: {} },
+  urlParameters: [Parameters.$host, Parameters.id],
+  headerParameters: [Parameters.contentType1],
+  mediaType: "binary",
+  serializer
+};
+const fileCreateOperationSpec: coreClient.OperationSpec = {
+  path: "/api/files",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: Mappers.FileInfoDto
+    }
+  },
+  requestBody: Parameters.data,
+  urlParameters: [Parameters.$host],
+  headerParameters: [
+    Parameters.contentType1,
+    Parameters.accept1,
+    Parameters.xSwFilename,
+    Parameters.contentLength
+  ],
+  mediaType: "binary",
+  serializer
+};
 const runbookListByOrgOperationSpec: coreClient.OperationSpec = {
   path: "/api/orgs/{org}/runbooks",
   httpMethod: "GET",
@@ -353,7 +406,7 @@ const runbookGetOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.RunbookDto
     }
   },
-  urlParameters: [Parameters.$host, Parameters.id],
+  urlParameters: [Parameters.$host, Parameters.id1],
   headerParameters: [Parameters.accept],
   serializer
 };
@@ -362,7 +415,7 @@ const runbookUpdateOperationSpec: coreClient.OperationSpec = {
   httpMethod: "PUT",
   responses: { 200: {} },
   requestBody: Parameters.body2,
-  urlParameters: [Parameters.$host, Parameters.id],
+  urlParameters: [Parameters.$host, Parameters.id1],
   headerParameters: [Parameters.contentType],
   mediaType: "json",
   serializer
@@ -371,7 +424,7 @@ const runbookDeleteOperationSpec: coreClient.OperationSpec = {
   path: "/api/runbooks/{id}",
   httpMethod: "DELETE",
   responses: { 200: {} },
-  urlParameters: [Parameters.$host, Parameters.id],
+  urlParameters: [Parameters.$host, Parameters.id1],
   serializer
 };
 const workspaceListOperationSpec: coreClient.OperationSpec = {
@@ -413,7 +466,7 @@ const workspaceGetOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.WorkspaceDto
     }
   },
-  urlParameters: [Parameters.$host, Parameters.id],
+  urlParameters: [Parameters.$host, Parameters.id1],
   headerParameters: [Parameters.accept],
   serializer
 };
@@ -422,7 +475,7 @@ const workspaceUpdateOperationSpec: coreClient.OperationSpec = {
   httpMethod: "PUT",
   responses: { 200: {} },
   requestBody: Parameters.body3,
-  urlParameters: [Parameters.$host, Parameters.id],
+  urlParameters: [Parameters.$host, Parameters.id1],
   headerParameters: [Parameters.contentType],
   mediaType: "json",
   serializer

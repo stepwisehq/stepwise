@@ -52,6 +52,72 @@ export const body1: OperationParameter = {
   mapper: AuthRegisterDtoMapper
 };
 
+export const contentType1: OperationParameter = {
+  parameterPath: ["options", "contentType"],
+  mapper: {
+    defaultValue: "application/octet-stream",
+    isConstant: true,
+    serializedName: "Content-Type",
+    type: {
+      name: "String"
+    }
+  }
+};
+
+export const data: OperationParameter = {
+  parameterPath: ["options", "data"],
+  mapper: {
+    serializedName: "data",
+    type: {
+      name: "Stream"
+    }
+  }
+};
+
+export const id: OperationURLParameter = {
+  parameterPath: "id",
+  mapper: {
+    serializedName: "id",
+    required: true,
+    type: {
+      name: "Uuid"
+    }
+  }
+};
+
+export const accept1: OperationParameter = {
+  parameterPath: "accept",
+  mapper: {
+    defaultValue: "application/json, text/json",
+    isConstant: true,
+    serializedName: "Accept",
+    type: {
+      name: "String"
+    }
+  }
+};
+
+export const xSwFilename: OperationParameter = {
+  parameterPath: ["options", "xSwFilename"],
+  mapper: {
+    serializedName: "x-sw-filename",
+    type: {
+      name: "String"
+    }
+  }
+};
+
+export const contentLength: OperationParameter = {
+  parameterPath: "contentLength",
+  mapper: {
+    serializedName: "Content-Length",
+    required: true,
+    type: {
+      name: "Number"
+    }
+  }
+};
+
 export const org: OperationURLParameter = {
   parameterPath: "org",
   mapper: {
@@ -79,7 +145,7 @@ export const body2: OperationParameter = {
   mapper: RunbookCreateDtoMapper
 };
 
-export const id: OperationURLParameter = {
+export const id1: OperationURLParameter = {
   parameterPath: "id",
   mapper: {
     serializedName: "id",

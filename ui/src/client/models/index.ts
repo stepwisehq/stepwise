@@ -1,4 +1,5 @@
 import * as coreClient from "@azure/core-client";
+import * as coreRestPipeline from "@azure/core-rest-pipeline";
 
 export interface AuthLoginDto {
   userName: string;
@@ -15,6 +16,10 @@ export interface AuthRegisterDto {
   email: string;
   password: string;
   orgId: number;
+}
+
+export interface FileInfoDto {
+  id: string;
 }
 
 export interface RunbookDto {
@@ -63,6 +68,20 @@ export type AuthRegisterResponse = {
   /** The parsed response body. */
   body: boolean;
 };
+
+/** Optional parameters. */
+export interface FileGetOptionalParams extends coreClient.OperationOptions {
+  data?: coreRestPipeline.RequestBodyType;
+}
+
+/** Optional parameters. */
+export interface FileCreateOptionalParams extends coreClient.OperationOptions {
+  data?: coreRestPipeline.RequestBodyType;
+  xSwFilename?: string;
+}
+
+/** Contains response data for the fileCreate operation. */
+export type FileCreateResponse = FileInfoDto;
 
 /** Optional parameters. */
 export interface RunbookListByOrgOptionalParams

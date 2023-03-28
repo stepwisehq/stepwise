@@ -97,6 +97,22 @@ export const AuthRegisterDto: coreClient.CompositeMapper = {
   }
 };
 
+export const FileInfoDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "FileInfoDto",
+    modelProperties: {
+      id: {
+        serializedName: "id",
+        required: true,
+        type: {
+          name: "Uuid"
+        }
+      }
+    }
+  }
+};
+
 export const RunbookDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",

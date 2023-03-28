@@ -286,13 +286,13 @@ namespace StepWise.Data.Migrations
                         {
                             Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "d9138894-63a0-4f40-bea8-8952034fc704",
+                            ConcurrencyStamp = "5404963e-52f6-4016-ba9c-3d335d3f0bac",
                             Email = "admin@gmail.com",
                             EmailConfirmed = true,
                             LockoutEnabled = false,
                             NormalizedUserName = "ADMIN@GMAIL.COM",
                             OrgId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAEMHAkFO1jlmScqESDhlxYEMKfS8QlumPkmGPQ0Ll21YWGBbMn1nQl8zYKUiVjZPR6Q==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEB8cPOsyM5iczliyTQC2CHxMwAciAn8dKXFnDXRPuP6HcQeskGom3TaFfhB8vb6n2w==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "b74ddd14-6340-4840-95c2-db12554843e5",
                             TwoFactorEnabled = false,
@@ -371,6 +371,24 @@ namespace StepWise.Data.Migrations
                         .HasDatabaseName("ix_doc_commits_user_id");
 
                     b.ToTable("doc_commits", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.File", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("content");
+
+                    b.HasKey("Id")
+                        .HasName("pk_files");
+
+                    b.ToTable("files", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.Org", b =>

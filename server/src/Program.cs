@@ -14,6 +14,7 @@ using Microsoft.Extensions.Options;
 using Serilog;
 
 using StepWise.AspNetCore.Extensions;
+using StepWise.OpenApi;
 using StepWise.Prose;
 using StepWise.Configuration.Options;
 using StepWise.Data.Models;
@@ -78,6 +79,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options => {
 builder.Services.AddStepWiseAuthorization();
 
 builder.Services.ConfigureApplicationCookie(options =>{
+    options.Cookie.Name = "AUTH";
     options.Events.OnRedirectToAccessDenied = context => {
              context.Response.StatusCode = 403;
              return Task.CompletedTask;
@@ -97,7 +99,7 @@ builder.Services.ConfigureApplicationCookie(options =>{
             expiry = context.Properties.ExpiresUtc?.ToUnixTimeSeconds(),
         });
 
-        context.Response.AppendUnencodedCookie("stepwise_auth", Convert.ToBase64String(Encoding.UTF8.GetBytes(swAuth)), new CookieOptions {
+        context.Response.AppendUnencodedCookie("AUTH_CLIENT", Convert.ToBase64String(Encoding.UTF8.GetBytes(swAuth)), new CookieOptions {
             Expires = context.Properties.ExpiresUtc,
             HttpOnly = false,
             SameSite = SameSiteMode.Strict,
@@ -107,7 +109,7 @@ builder.Services.ConfigureApplicationCookie(options =>{
         return Task.CompletedTask;
     };
     options.Events.OnSigningOut = context => {
-        context.Response.Cookies.Delete("stepwise_auth");
+        context.Response.Cookies.Delete("AUTH_CLIENT");
         return Task.CompletedTask;
     };
 });
@@ -115,6 +117,7 @@ builder.Services.ConfigureApplicationCookie(options =>{
 
 builder.Services.AddSwaggerGen(o => {
     o.SwaggerDoc("v1", new OpenApiInfo { Title = "StepWise API", Version = "v1"});
+    o.OperationFilter<BinaryPayloadFilter>();
     o.EnableAnnotations();
 });
 
