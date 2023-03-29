@@ -25,6 +25,8 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
     DocCommits { get; set; } = null!;
     public DbSet<Blob>
     Files { get; set; } = null!;
+    public DbSet<LargeObjectBlob>
+    LargeObjects { get; set; } = null!;
 
 
     public StepWiseDbContext(DbContextOptions<StepWiseDbContext> options)

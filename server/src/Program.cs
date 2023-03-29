@@ -21,6 +21,8 @@ using StepWise.Data.Models;
 using StepWise.Authorization;
 using StepWise.Data.CompiledModles;
 using StepWise.Hubs;
+using StepWise.Security;
+using StepWise.Services.Storage;
 
 
 #if(DEBUG)
@@ -45,6 +47,9 @@ builder.Configuration.AddEnvironmentVariables(prefix: "StepWise_");
 builder.Services.Configure<StepWiseOptions>(builder.Configuration);
 builder.Services.Configure<RouteOptions>(options => options.LowercaseUrls = true);
 builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressModelStateInvalidFilter = true);
+
+// Add StepWise services
+builder.Services.AddScoped<BlobStorage>();
 
 // Add Prose
 builder.Services.Configure<ProseOptions>(options => options.SchemaDir = "./lib/schemas");
@@ -76,6 +81,8 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options => {
     })
     .AddEntityFrameworkStores<StepWiseDbContext>();
 
+builder.Services.AddAuthentication().AddScheme<AnonAuthenticationOptions, AnonAuthenticationHandler>("anonymous", opts => {});
+
 builder.Services.AddStepWiseAuthorization();
 
 builder.Services.ConfigureApplicationCookie(options =>{
@@ -84,6 +91,8 @@ builder.Services.ConfigureApplicationCookie(options =>{
              context.Response.StatusCode = 403;
              return Task.CompletedTask;
     };
+
+    options.ForwardDefaultSelector = ctx => ctx.Request.Cookies["AUTH"] == null ? "anonymous" : null;
 
     options.Events.OnRedirectToLogin = context => {
              context.Response.StatusCode = 401;
@@ -122,7 +131,6 @@ builder.Services.AddSwaggerGen(o => {
 });
 
 var app = builder.Build();
-
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment() || IsDebugBuild) {

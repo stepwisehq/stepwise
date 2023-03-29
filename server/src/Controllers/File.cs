@@ -10,6 +10,7 @@ using Npgsql.EntityFrameworkCore;
 using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.OpenApi;
+using StepWise.Services.Storage;
 
 namespace StepWise.Controllers;
 
@@ -18,12 +19,18 @@ namespace StepWise.Controllers;
 public class FilesController : ControllerBase {
     private readonly ILogger<OrgsController> _logger;
     private readonly StepWiseDbContext _db;
+    private readonly BlobStorage _blobStor;
+    private readonly LinkGenerator _linkGen;
 
     public FilesController(
         ILogger<OrgsController> logger,
-        StepWiseDbContext db) {
+        StepWiseDbContext db,
+        BlobStorage blobStor,
+        LinkGenerator linkGen) {
         _logger = logger;
         _db = db;
+        _blobStor = blobStor;
+        _linkGen = linkGen;
     }
 
     [AllowAnonymous]
@@ -34,18 +41,33 @@ public class FilesController : ControllerBase {
 
         Console.WriteLine($"Getting file with id {id}");
 
-        var blobInfo = await _db.Files.FindAsync(id);
+        var blob = await _db.Files.FindAsync(id);
 
-        if (blobInfo == null) return NotFound();
+        if (blob == null) return NotFound();
 
-        var npg = (NpgsqlConnection)_db.Database.GetDbConnection();
-        if (npg.State != ConnectionState.Open) await npg.OpenAsync();
-        var loManager = new NpgsqlLargeObjectManager(npg);
+        Response.Headers["Content-Type"] = blob.MediaType;
+        Response.Headers["Content-Length"] = blob.Length.ToString();
+        Response.StatusCode = StatusCodes.Status200OK;
 
-        await using var tx = await npg.BeginTransactionAsync();
-        using var stream = await loManager.OpenReadWriteAsync(blobInfo.LargeObject);
+        var res = await _blobStor.WriteBlobToStream(id, Response.Body);
 
-        await stream.CopyToAsync(Response.Body);
+        if (res == StatusCodes.Status404NotFound) return NotFound();
+        if (res == StatusCodes.Status200OK) return Empty;
+
+        // var blobInfo = await _db.Files.FindAsync(id);
+
+        // if (blobInfo == null) return NotFound();
+
+        // Response.Headers["Content-Type"] = "image/png";
+
+        // var npg = (NpgsqlConnection)_db.Database.GetDbConnection();
+        // if (npg.State != ConnectionState.Open) await npg.OpenAsync();
+        // var loManager = new NpgsqlLargeObjectManager(npg);
+
+        // await using var tx = await npg.BeginTransactionAsync();
+        // using var stream = await loManager.OpenReadWriteAsync(blobInfo.LargeObject);
+
+        // await stream.CopyToAsync(Response.Body);
 
 
         // var npg = (NpgsqlConnection)_db.Database.GetDbConnection();
@@ -71,15 +93,17 @@ public class FilesController : ControllerBase {
         // var stream = res.GetStream(0);
         // await stream.CopyToAsync(Response.Body);
 
-        return Ok();
+        return Empty;
     }
 
     [AllowAnonymous]
     [BinaryContent]
-    [HttpPost(Name="FileCreate")]
+    [HttpPost("/api/orgs/{org:int}/[controller]", Name="FileCreateInOrg")]
     public async Task<ActionResult<FileInfoDto>> PostFile(
+        [FromRoute]int org,
         [FromHeader(Name="x-sw-filename")]string fileName,
-        [FromHeader(Name="Content-Length")][Required]int contentLength)
+        [FromHeader(Name="Content-Length")][Required]int contentLength,
+        [FromHeader(Name="Content-Type")][Required]string contentType)
     {
         var npg = (NpgsqlConnection)_db.Database.GetDbConnection();
         if (npg.State != ConnectionState.Open) await npg.OpenAsync();
@@ -87,20 +111,29 @@ public class FilesController : ControllerBase {
 
         await using var tx = await npg.BeginTransactionAsync();
 
+        var fileId = Guid.NewGuid();
         var oid = await loManager.CreateAsync(0u);
         Console.WriteLine(oid);
 
         var file = new Blob() {
-            Id = Guid.NewGuid(),
-            LargeObject = oid
+            Id = fileId,
+            OrgId = org,
+            MediaType = contentType,
+            FileName = fileName,
+            Length = contentLength
         };
 
-        await _db.AddAsync(file);
-        await _db.SaveChangesAsync();
+        var lo = new LargeObjectBlob {
+            Id = fileId,
+            Oid = oid
+        };
 
         await using var stream = await loManager.OpenReadWriteAsync(oid);
 
         await Request.Body.CopyToAsync(stream);
+
+        await _db.AddAsync(file);
+        await _db.AddAsync(lo);
 
         await tx.CommitAsync();
 
@@ -128,6 +161,7 @@ public class FilesController : ControllerBase {
 
         var dto = new FileInfoDto {
             Id = file.Id,
+            MediaType = file.MediaType
         };
 
         return Ok(dto);

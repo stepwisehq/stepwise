@@ -12,6 +12,8 @@ export class OrgCtx {
             .find((row) => row.startsWith("stepwise_auth="))
                 ?.split("=")[1];
 
+        if (!swCookie) return
+
         const swAuth = JSON.parse(atob(swCookie!))
 
         this.orgId = swAuth.org

@@ -37,13 +37,25 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<any> = {}, deps: 
       props: {
         handleDrop(view, evt) {
           console.log('Drop!!!', evt, evt.dataTransfer?.getData("text"))
-          const data = evt.dataTransfer?.getData('stepwise/item')
 
-          if (!data) return
+          console.log(evt.dataTransfer?.types)
+          const imageStr = evt.dataTransfer?.getData("text/html")
+          const img = new DOMParser().parseFromString(imageStr!, "text/html").body.firstChild as HTMLImageElement
+          console.log(img.src)
+        },
+        handlePaste(view, evt) {
+          console.log('Paste!!!', evt, evt.clipboardData?.getData("text/html"))
+          const items = evt.clipboardData?.items!
 
-          const item = JSON.parse(data)
-
-          // alert(`StepWise item dropped type ${item.type} with id ${item.id}`)
+          for (let i = 0; i < items?.length; i++) {
+            console.log(items[i])
+            if (items[i].kind === 'file') {
+              const file = items[i].getAsFile()
+              file?.arrayBuffer().then( buffer => {
+                console.log(buffer.byteLength)
+              })
+            }
+          }
         }
       }
     }))
