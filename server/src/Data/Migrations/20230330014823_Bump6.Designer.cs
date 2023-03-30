@@ -13,7 +13,7 @@ using StepWise.Data.Models;
 namespace StepWise.Data.Migrations
 {
     [DbContext(typeof(StepWiseDbContext))]
-    [Migration("20230328045131_Bump6")]
+    [Migration("20230330014823_Bump6")]
     partial class Bump6
     {
         /// <inheritdoc />
@@ -289,13 +289,13 @@ namespace StepWise.Data.Migrations
                         {
                             Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "a6efb8f2-4126-4ab9-9a08-35c45e1dd259",
+                            ConcurrencyStamp = "1265b4ff-3acc-40d2-bdeb-d37745369de9",
                             Email = "admin@gmail.com",
                             EmailConfirmed = true,
                             LockoutEnabled = false,
                             NormalizedUserName = "ADMIN@GMAIL.COM",
                             OrgId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAECp0dlAYIQekwFlvY148AZFutEL4nhPOYNKSN7IQH7EPuaO3eMhr53WDmj7dwEDdBw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJswj5jcSZ4VrwR23Zvoo1jB7kNdQltPaIjVSsWwlwN/6UTIDjYoMNskAXQPmAIJwA==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "b74ddd14-6340-4840-95c2-db12554843e5",
                             TwoFactorEnabled = false,
@@ -314,12 +314,28 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("bytea")
                         .HasColumnName("content");
 
-                    b.Property<uint>("LargeObject")
-                        .HasColumnType("oid")
-                        .HasColumnName("large_object");
+                    b.Property<string>("FileName")
+                        .HasColumnType("text")
+                        .HasColumnName("file_name");
+
+                    b.Property<int>("Length")
+                        .HasColumnType("integer")
+                        .HasColumnName("length");
+
+                    b.Property<string>("MediaType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("media_type");
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
 
                     b.HasKey("Id")
                         .HasName("pk_files");
+
+                    b.HasIndex("OrgId")
+                        .HasDatabaseName("ix_files_org_id");
 
                     b.ToTable("files", (string)null);
                 });
@@ -395,6 +411,22 @@ namespace StepWise.Data.Migrations
                         .HasDatabaseName("ix_doc_commits_user_id");
 
                     b.ToTable("doc_commits", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.LargeObjectBlob", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<uint>("Loid")
+                        .HasColumnType("oid")
+                        .HasColumnName("loid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_large_objects");
+
+                    b.ToTable("large_objects", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.Org", b =>
@@ -576,6 +608,18 @@ namespace StepWise.Data.Migrations
                     b.Navigation("Org");
                 });
 
+            modelBuilder.Entity("StepWise.Data.Models.Blob", b =>
+                {
+                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                        .WithMany()
+                        .HasForeignKey("OrgId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_files_orgs_org_id");
+
+                    b.Navigation("Org");
+                });
+
             modelBuilder.Entity("StepWise.Data.Models.Doc", b =>
                 {
                     b.HasOne("StepWise.Data.Models.Org", "Org")
@@ -625,6 +669,18 @@ namespace StepWise.Data.Migrations
                     b.Navigation("Doc");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.LargeObjectBlob", b =>
+                {
+                    b.HasOne("StepWise.Data.Models.Blob", "Blob")
+                        .WithMany()
+                        .HasForeignKey("Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_large_objects_files_id");
+
+                    b.Navigation("Blob");
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.Runbook", b =>

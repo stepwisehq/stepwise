@@ -1,6 +1,5 @@
-using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Microsoft.EntityFrameworkCore;
+
 
 namespace StepWise.Data.Models;
 
@@ -26,10 +25,12 @@ public class Blob {
 }
 
 public class LargeObjectBlob {
+    [ForeignKey(nameof(Blob))]
     public required Guid
     Id { get; init; }
+    public Blob? Blob { get; init; }
 
     [Column(TypeName="oid")]
     required public uint
-    Oid { get; init; }
+    Loid { get; init; }
 }

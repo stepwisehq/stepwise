@@ -1,7 +1,9 @@
 using System.CommandLine;
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using Microsoft.OpenApi.Models;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -50,6 +52,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressModelS
 
 // Add StepWise services
 builder.Services.AddScoped<BlobStorage>();
+builder.Services.AddScoped<HttpContextLinkGenerator>();
 
 // Add Prose
 builder.Services.Configure<ProseOptions>(options => options.SchemaDir = "./lib/schemas");
@@ -59,6 +62,7 @@ builder.Services.AddControllers(options => {
     options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider());
     var policy = new AuthorizationPolicyBuilder()
                      .RequireAuthenticatedUser()
+                     .RequireAssertion(ctx => ctx.User.Identity?.AuthenticationType != "StepWise.Anonymous")
                      .Build();
     options.Filters.Add(new AuthorizeFilter(policy));
 });
@@ -81,18 +85,27 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options => {
     })
     .AddEntityFrameworkStores<StepWiseDbContext>();
 
-builder.Services.AddAuthentication().AddScheme<AnonAuthenticationOptions, AnonAuthenticationHandler>("anonymous", opts => {});
+builder.Services.AddAuthentication().AddCookie("StepWise.Anonymous", options => {
+    options.Cookie.Name = "AUTH_ANON";
+    options.Events.OnRedirectToAccessDenied = context => {
+             context.Response.StatusCode = 403;
+             return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToLogin = context => {
+             context.Response.StatusCode = 401;
+             return Task.CompletedTask;
+    };
+});
 
 builder.Services.AddStepWiseAuthorization();
 
 builder.Services.ConfigureApplicationCookie(options =>{
     options.Cookie.Name = "AUTH";
+    // options.ForwardDefaultSelector = ctx => ctx.Request.Cookies["AUTH_ANON"] != null ? "StepWise.Anonymous" : null;
     options.Events.OnRedirectToAccessDenied = context => {
              context.Response.StatusCode = 403;
              return Task.CompletedTask;
     };
-
-    options.ForwardDefaultSelector = ctx => ctx.Request.Cookies["AUTH"] == null ? "anonymous" : null;
 
     options.Events.OnRedirectToLogin = context => {
              context.Response.StatusCode = 401;
@@ -106,6 +119,7 @@ builder.Services.ConfigureApplicationCookie(options =>{
             name = context.Principal?.Identity?.Name,
             email = context.Principal?.Identity?.Name,
             expiry = context.Properties.ExpiresUtc?.ToUnixTimeSeconds(),
+            anonymous = context.Principal?.HasClaim(System.Security.Claims.ClaimTypes.Anonymous, "true") ?? false,
         });
 
         context.Response.AppendUnencodedCookie("AUTH_CLIENT", Convert.ToBase64String(Encoding.UTF8.GetBytes(swAuth)), new CookieOptions {
@@ -165,6 +179,23 @@ using (var serviceScope = app.Services.CreateScope()) {
 // app.UseHttpsRedirection();
 
 app.UseAuthentication();
+// app.Use(async (ctx, next) => {
+//     if (ctx.Request.Cookies["AUTH_ANON"] == null) {
+//         var claims = new List<Claim> {
+//             new Claim(System.Security.Claims.ClaimTypes.Anonymous, "true"),
+//             new Claim(System.Security.Claims.ClaimTypes.NameIdentifier, Guid.NewGuid().ToString()),
+//         };
+//         var identity = new ClaimsIdentity(claims, "StepWise.Anonymous");
+//         await ctx.SignInAsync("StepWise.Anonymous", new ClaimsPrincipal(identity));
+//     } else {
+//         Console.WriteLine("Authenticating");
+//         var authRes = await ctx.AuthenticateAsync("StepWise.Anonymous");
+//         Console.WriteLine(authRes.Dump());
+//         if (authRes.Succeeded) ctx.User = authRes.Principal;
+//     }
+//     Console.WriteLine(ctx.User.Identity?.Dump());
+//     await next.Invoke();
+// });
 app.UseAuthorization();
 
 app.MapControllers();

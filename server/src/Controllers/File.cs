@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Data;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,16 +20,19 @@ namespace StepWise.Controllers;
 public class FilesController : ControllerBase {
     private readonly ILogger<OrgsController> _logger;
     private readonly StepWiseDbContext _db;
+    UserManager<ApplicationUser> _userManager;
     private readonly BlobStorage _blobStor;
-    private readonly LinkGenerator _linkGen;
+    private readonly HttpContextLinkGenerator _linkGen;
 
     public FilesController(
         ILogger<OrgsController> logger,
         StepWiseDbContext db,
+        UserManager<ApplicationUser> userManager,
         BlobStorage blobStor,
-        LinkGenerator linkGen) {
+        HttpContextLinkGenerator linkGen) {
         _logger = logger;
         _db = db;
+        _userManager = userManager;
         _blobStor = blobStor;
         _linkGen = linkGen;
     }
@@ -37,9 +41,16 @@ public class FilesController : ControllerBase {
     [BinaryContent]
     [HttpGet("/f/{id}", Name="FileGet")]
     public async Task<ActionResult> GetFile([FromRoute]Guid id) {
+        var userId = _userManager.GetUserId(User);
+
         if (id == Guid.Empty) return BadRequest();
 
-        Console.WriteLine($"Getting file with id {id}");
+        var link = _linkGen.GetUriByAction(
+            action: nameof(GetFile),
+            values: new {id = "foo"}
+        );
+
+        Console.WriteLine(link);
 
         var blob = await _db.Files.FindAsync(id);
 
@@ -107,13 +118,10 @@ public class FilesController : ControllerBase {
     {
         var npg = (NpgsqlConnection)_db.Database.GetDbConnection();
         if (npg.State != ConnectionState.Open) await npg.OpenAsync();
-        var loManager = new NpgsqlLargeObjectManager(npg);
 
         await using var tx = await npg.BeginTransactionAsync();
 
         var fileId = Guid.NewGuid();
-        var oid = await loManager.CreateAsync(0u);
-        Console.WriteLine(oid);
 
         var file = new Blob() {
             Id = fileId,
@@ -122,18 +130,10 @@ public class FilesController : ControllerBase {
             FileName = fileName,
             Length = contentLength
         };
-
-        var lo = new LargeObjectBlob {
-            Id = fileId,
-            Oid = oid
-        };
-
-        await using var stream = await loManager.OpenReadWriteAsync(oid);
-
-        await Request.Body.CopyToAsync(stream);
-
         await _db.AddAsync(file);
-        await _db.AddAsync(lo);
+        await _db.SaveChangesAsync();
+
+        await _blobStor.CreateFromStream(fileId, Request.Body);
 
         await tx.CommitAsync();
 

@@ -31,8 +31,30 @@ public class BlobStorage {
         var loManager = new NpgsqlLargeObjectManager(npg);
 
         await using var tx = await npg.BeginTransactionAsync();
-        var blobSource = await loManager.OpenReadWriteAsync(blobInfo.Oid);
+        var blobSource = await loManager.OpenReadWriteAsync(blobInfo.Loid);
         await blobSource.CopyToAsync(stream);
+        return StatusCodes.Status200OK;
+    }
+
+    public async Task<int> CreateFromStream(Guid fileId, Stream srcStream) {
+        var npg = (NpgsqlConnection)_db.Database.GetDbConnection();
+        if (npg.State != ConnectionState.Open) await npg.OpenAsync();
+        var loManager = new NpgsqlLargeObjectManager(npg);
+
+        var oid = await loManager.CreateAsync(0u);
+
+        var lo = new LargeObjectBlob {
+            Id = fileId,
+            Loid = oid
+        };
+
+        await using var stream = await loManager.OpenReadWriteAsync(oid);
+
+        await srcStream.CopyToAsync(stream);
+
+        await _db.AddAsync(lo);
+        await _db.SaveChangesAsync();
+
         return StatusCodes.Status200OK;
     }
 }

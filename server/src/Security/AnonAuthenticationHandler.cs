@@ -21,8 +21,10 @@ public class AnonAuthenticationHandler : AuthenticationHandler<AnonAuthenticatio
         if (Request.Cookies["AUTH"] != null) return AuthenticateResult.Fail("Nope");
 
         // If the session is valid, return success:
-        var principal = new ClaimsPrincipal(new ClaimsIdentity("Test"));
+        Console.WriteLine("Anon signin");
+        var principal = new ClaimsPrincipal(new ClaimsIdentity("anonymous"));
         var ticket = new AuthenticationTicket(principal, this.Scheme.Name);
+
         return AuthenticateResult.Success(ticket);
 
         // If the token is missing or the session is invalid, return failure:
