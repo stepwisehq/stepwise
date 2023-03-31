@@ -14,6 +14,10 @@ public static class ServicesConfiguration {
         services.AddSingleton<IAuthorizationHandler, DocCreateHandler>();
         services.AddSingleton<IAuthorizationHandler, DocAuthorizationHandler>();
 
+        services.AddSingleton<IAuthorizationHandler, FileListHandler>();
+        services.AddSingleton<IAuthorizationHandler, FileCreateHandler>();
+        services.AddSingleton<IAuthorizationHandler, FileAuthorizationHandler>();
+
         services.AddSingleton<IAuthorizationHandler, WorkspaceAuthorizationHandler>();
 
         return services;

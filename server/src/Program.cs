@@ -52,6 +52,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressModelS
 
 // Add StepWise services
 builder.Services.AddScoped<BlobStorage>();
+builder.Services.AddScoped<FileSystem>();
 builder.Services.AddScoped<HttpContextLinkGenerator>();
 
 // Add Prose
@@ -137,6 +138,18 @@ builder.Services.ConfigureApplicationCookie(options =>{
     };
 });
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(name: "Any",
+                      policy  =>
+                      {
+                          policy
+                            .AllowAnyOrigin()
+                            .AllowAnyHeader()
+                            .AllowAnyMethod();
+                      });
+});
+
 
 builder.Services.AddSwaggerGen(o => {
     o.SwaggerDoc("v1", new OpenApiInfo { Title = "StepWise API", Version = "v1"});
@@ -178,6 +191,8 @@ using (var serviceScope = app.Services.CreateScope()) {
 
 // app.UseHttpsRedirection();
 
+
+app.UseCors("Any");
 app.UseAuthentication();
 // app.Use(async (ctx, next) => {
 //     if (ctx.Request.Cookies["AUTH_ANON"] == null) {

@@ -108,6 +108,33 @@ export const FileInfoDto: coreClient.CompositeMapper = {
         type: {
           name: "Uuid"
         }
+      },
+      mediaType: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "mediaType",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      fileName: {
+        serializedName: "fileName",
+        nullable: true,
+        type: {
+          name: "String"
+        }
+      },
+      url: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "url",
+        required: true,
+        type: {
+          name: "String"
+        }
       }
     }
   }

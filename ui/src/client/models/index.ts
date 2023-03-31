@@ -20,6 +20,9 @@ export interface AuthRegisterDto {
 
 export interface FileInfoDto {
   id: string;
+  mediaType: string;
+  fileName?: string;
+  url: string;
 }
 
 export interface RunbookDto {
@@ -75,13 +78,14 @@ export interface FileGetOptionalParams extends coreClient.OperationOptions {
 }
 
 /** Optional parameters. */
-export interface FileCreateOptionalParams extends coreClient.OperationOptions {
+export interface FileCreateInOrgOptionalParams
+  extends coreClient.OperationOptions {
   data?: coreRestPipeline.RequestBodyType;
   xSwFilename?: string;
 }
 
-/** Contains response data for the fileCreate operation. */
-export type FileCreateResponse = FileInfoDto;
+/** Contains response data for the fileCreateInOrg operation. */
+export type FileCreateInOrgResponse = FileInfoDto;
 
 /** Optional parameters. */
 export interface RunbookListByOrgOptionalParams

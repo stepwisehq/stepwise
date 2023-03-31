@@ -11,4 +11,6 @@ public record FileInfoDto {
     MediaType { get; init; }
     public string?
     FileName { get; set; }
+    [Required]public required string
+    Url { get; init;}
 }

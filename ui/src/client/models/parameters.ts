@@ -97,6 +97,17 @@ export const accept1: OperationParameter = {
   }
 };
 
+export const org: OperationURLParameter = {
+  parameterPath: "org",
+  mapper: {
+    serializedName: "org",
+    required: true,
+    type: {
+      name: "Number"
+    }
+  }
+};
+
 export const xSwFilename: OperationParameter = {
   parameterPath: ["options", "xSwFilename"],
   mapper: {
@@ -118,13 +129,13 @@ export const contentLength: OperationParameter = {
   }
 };
 
-export const org: OperationURLParameter = {
-  parameterPath: "org",
+export const contentType2: OperationParameter = {
+  parameterPath: "contentType",
   mapper: {
-    serializedName: "org",
+    serializedName: "Content-Type",
     required: true,
     type: {
-      name: "Number"
+      name: "String"
     }
   }
 };

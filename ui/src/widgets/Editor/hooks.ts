@@ -9,6 +9,7 @@ import { collab } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
 import { IDoc } from '@/stores/DocStore'
 import { cache, cacheKey } from './plugins/ProseCache'
 import { MobxContainer } from './plugins/MobxContainer'
+import { imageUploadPlugin } from './plugins/ImageUpload'
 import { autorun } from 'mobx'
 import { StepWiseEditor } from '@/stores/StepWiseEditor'
 
@@ -32,6 +33,7 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<any> = {}, deps: 
     console.log(schemaToJson(instance.schema))
     instance.registerPlugin(collab())
     instance.registerPlugin(cache({container: new MobxContainer}))
+    instance.registerPlugin(imageUploadPlugin)
     instance.registerPlugin(new Plugin({
       key: new PluginKey('drop'),
       props: {
@@ -43,20 +45,20 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<any> = {}, deps: 
           const img = new DOMParser().parseFromString(imageStr!, "text/html").body.firstChild as HTMLImageElement
           console.log(img.src)
         },
-        handlePaste(view, evt) {
-          console.log('Paste!!!', evt, evt.clipboardData?.getData("text/html"))
-          const items = evt.clipboardData?.items!
+        // handlePaste(view, evt) {
+        //   console.log('Paste!!!', evt, evt.clipboardData?.getData("text/html"))
+        //   const items = evt.clipboardData?.items!
 
-          for (let i = 0; i < items?.length; i++) {
-            console.log(items[i])
-            if (items[i].kind === 'file') {
-              const file = items[i].getAsFile()
-              file?.arrayBuffer().then( buffer => {
-                console.log(buffer.byteLength)
-              })
-            }
-          }
-        }
+        //   for (let i = 0; i < items?.length; i++) {
+        //     console.log(items[i])
+        //     if (items[i].kind === 'file') {
+        //       const file = items[i].getAsFile()
+        //       file?.arrayBuffer().then( buffer => {
+        //         console.log(buffer.byteLength)
+        //       })
+        //     }
+        //   }
+        // }
       }
     }))
 

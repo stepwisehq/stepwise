@@ -12,8 +12,8 @@ import {
   AuthRegisterOptionalParams,
   AuthRegisterResponse,
   FileGetOptionalParams,
-  FileCreateOptionalParams,
-  FileCreateResponse,
+  FileCreateInOrgOptionalParams,
+  FileCreateInOrgResponse,
   RunbookListByOrgOptionalParams,
   RunbookListByOrgResponse,
   RunbookListByOrgAndWorkspaceOptionalParams,
@@ -112,16 +112,20 @@ export class StepWise extends coreClient.ServiceClient {
   }
 
   /**
+   * @param org
    * @param contentLength
+   * @param contentType
    * @param options The options parameters.
    */
-  fileCreate(
+  fileCreateInOrg(
+    org: number,
     contentLength: number,
-    options?: FileCreateOptionalParams
-  ): Promise<FileCreateResponse> {
+    contentType: string,
+    options?: FileCreateInOrgOptionalParams
+  ): Promise<FileCreateInOrgResponse> {
     return this.sendOperationRequest(
-      { contentLength, options },
-      fileCreateOperationSpec
+      { org, contentLength, contentType, options },
+      fileCreateInOrgOperationSpec
     );
   }
 
@@ -331,8 +335,8 @@ const fileGetOperationSpec: coreClient.OperationSpec = {
   mediaType: "binary",
   serializer
 };
-const fileCreateOperationSpec: coreClient.OperationSpec = {
-  path: "/api/files",
+const fileCreateInOrgOperationSpec: coreClient.OperationSpec = {
+  path: "/api/orgs/{org}/files",
   httpMethod: "POST",
   responses: {
     200: {
@@ -340,12 +344,12 @@ const fileCreateOperationSpec: coreClient.OperationSpec = {
     }
   },
   requestBody: Parameters.data,
-  urlParameters: [Parameters.$host],
+  urlParameters: [Parameters.$host, Parameters.org],
   headerParameters: [
-    Parameters.contentType1,
     Parameters.accept1,
     Parameters.xSwFilename,
-    Parameters.contentLength
+    Parameters.contentLength,
+    Parameters.contentType2
   ],
   mediaType: "binary",
   serializer

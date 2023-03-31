@@ -21,7 +21,7 @@ public class BlobStorage {
         _db = db;
     }
 
-    public async Task<int> WriteBlobToStream(Guid id, Stream stream) {
+    public async Task<int> ReadAsync(Guid id, Stream stream) {
         var blobInfo = await _db.LargeObjects.FindAsync(id);
 
         if (blobInfo == null) return StatusCodes.Status404NotFound;
@@ -36,7 +36,7 @@ public class BlobStorage {
         return StatusCodes.Status200OK;
     }
 
-    public async Task<int> CreateFromStream(Guid fileId, Stream srcStream) {
+    public async Task<int> SaveAsync(Guid fileId, Stream srcStream) {
         var npg = (NpgsqlConnection)_db.Database.GetDbConnection();
         if (npg.State != ConnectionState.Open) await npg.OpenAsync();
         var loManager = new NpgsqlLargeObjectManager(npg);
@@ -58,3 +58,29 @@ public class BlobStorage {
         return StatusCodes.Status200OK;
     }
 }
+
+
+// Bytea streaming example:
+//
+// var connection = _db.Database.GetDbConnection();
+        // await connection.OpenAsync();
+        // var command = connection.CreateCommand();
+
+        // command.CommandText = "INSERT INTO files VALUES(@id, @content) RETURNING id";
+        // command.Parameters.Add(new NpgsqlParameter {
+        //     ParameterName = "@id",
+        //     Value = Guid.NewGuid(),
+        //     DbType = DbType.Guid
+        // });
+
+        // command.Parameters.Add(new NpgsqlParameter {
+        //     ParameterName = "@content",
+        //     Value = Request.Body,
+        //     DbType = DbType.Binary,
+        //     Size = contentLength,
+        // });
+
+        // var res = await command.ExecuteScalarAsync();
+
+        // if (res == null) return BadRequest();
+//
