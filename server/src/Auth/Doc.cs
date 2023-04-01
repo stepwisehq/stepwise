@@ -8,7 +8,7 @@ namespace StepWise.Authorization;
 
 public class DocOperationRequirement: OperationAuthorizationRequirement {}
 
-public class FileListRequirement : IAuthorizationRequirement {}
+public class DocListRequirement : IAuthorizationRequirement {}
 public class DocCreateRequirement : IAuthorizationRequirement {}
 
 public static class DocOperations {
@@ -20,7 +20,7 @@ public static class DocOperations {
     Update = new (){Name=DocOperationNames.UpdateOperationName};
     public static readonly DocOperationRequirement
     Delete = new () {Name=DocOperationNames.DeleteOperationName};
-    public static readonly FileListRequirement
+    public static readonly DocListRequirement
     List = new ();
 }
 
@@ -33,10 +33,10 @@ public class DocOperationNames {
     public static readonly string ListWorkspaceRunbooksOperationName = "List";
 }
 
-public class DocListHandler : AuthorizationHandler<FileListRequirement, int?> {
+public class DocListHandler : AuthorizationHandler<DocListRequirement, int?> {
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
-        FileListRequirement requirement,
+        DocListRequirement requirement,
         int? org) {
 
         if (context.User == null || org == null)
@@ -49,10 +49,10 @@ public class DocListHandler : AuthorizationHandler<FileListRequirement, int?> {
     }
 }
 
-public class DocCreateHandler : AuthorizationHandler<FileListRequirement, int?> {
+public class DocCreateHandler : AuthorizationHandler<DocListRequirement, int?> {
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
-        FileListRequirement requirement,
+        DocListRequirement requirement,
         int? org) {
 
         if (context.User == null || org == null)

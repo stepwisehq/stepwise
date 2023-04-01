@@ -52,35 +52,12 @@ export const body1: OperationParameter = {
   mapper: AuthRegisterDtoMapper
 };
 
-export const contentType1: OperationParameter = {
-  parameterPath: ["options", "contentType"],
-  mapper: {
-    defaultValue: "application/octet-stream",
-    isConstant: true,
-    serializedName: "Content-Type",
-    type: {
-      name: "String"
-    }
-  }
-};
-
 export const data: OperationParameter = {
   parameterPath: ["options", "data"],
   mapper: {
     serializedName: "data",
     type: {
       name: "Stream"
-    }
-  }
-};
-
-export const id: OperationURLParameter = {
-  parameterPath: "id",
-  mapper: {
-    serializedName: "id",
-    required: true,
-    type: {
-      name: "Uuid"
     }
   }
 };
@@ -97,6 +74,17 @@ export const accept1: OperationParameter = {
   }
 };
 
+export const id: OperationURLParameter = {
+  parameterPath: "id",
+  mapper: {
+    serializedName: "id",
+    required: true,
+    type: {
+      name: "Number"
+    }
+  }
+};
+
 export const org: OperationURLParameter = {
   parameterPath: "org",
   mapper: {
@@ -108,10 +96,11 @@ export const org: OperationURLParameter = {
   }
 };
 
-export const xSwFilename: OperationParameter = {
-  parameterPath: ["options", "xSwFilename"],
+export const contentType1: OperationParameter = {
+  parameterPath: "contentType",
   mapper: {
-    serializedName: "x-sw-filename",
+    serializedName: "Content-Type",
+    required: true,
     type: {
       name: "String"
     }
@@ -129,13 +118,23 @@ export const contentLength: OperationParameter = {
   }
 };
 
-export const contentType2: OperationParameter = {
-  parameterPath: "contentType",
+export const xSwFilename: OperationParameter = {
+  parameterPath: ["options", "xSwFilename"],
   mapper: {
-    serializedName: "Content-Type",
-    required: true,
+    serializedName: "x-sw-filename",
     type: {
       name: "String"
+    }
+  }
+};
+
+export const id1: OperationURLParameter = {
+  parameterPath: "id",
+  mapper: {
+    serializedName: "id",
+    required: true,
+    type: {
+      name: "Uuid"
     }
   }
 };
@@ -154,17 +153,6 @@ export const workspace: OperationURLParameter = {
 export const body2: OperationParameter = {
   parameterPath: ["options", "body"],
   mapper: RunbookCreateDtoMapper
-};
-
-export const id1: OperationURLParameter = {
-  parameterPath: "id",
-  mapper: {
-    serializedName: "id",
-    required: true,
-    type: {
-      name: "Number"
-    }
-  }
 };
 
 export const body3: OperationParameter = {

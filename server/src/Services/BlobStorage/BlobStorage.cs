@@ -8,13 +8,13 @@ using StepWise.Data.Models;
 
 namespace StepWise.Services.Storage;
 
-public class BlobStorage {
-    private readonly ILogger<BlobStorage> _logger;
+public class PgBlobStorage {
+    private readonly ILogger<PgBlobStorage> _logger;
     private readonly StepWiseDbContext _db;
 
 
-    public BlobStorage(
-        ILogger<BlobStorage> logger,
+    public PgBlobStorage(
+        ILogger<PgBlobStorage> logger,
         StepWiseDbContext db)
     {
         _logger = logger;

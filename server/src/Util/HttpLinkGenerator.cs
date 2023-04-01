@@ -32,13 +32,12 @@ public class HttpContextLinkGenerator {
         return link;
     }
 
-    public string? GetUriByAction(string action, object values) {
+    public string? GetUriByAction(string? action = null, string? controller = null, object? values = null, string? scheme = null, HostString? host = null, PathString? pathBase = null, FragmentString fragment = default(FragmentString), LinkOptions? options = null) {
         _ensureHttpContext();
         var link = _linkGen.GetUriByAction(
             _httpContextAccessor.HttpContext!,
-            action: action,
-            values: values
-        );
+            action, controller, values, scheme, host, pathBase, fragment, options
+            );
 
         return link;
     }

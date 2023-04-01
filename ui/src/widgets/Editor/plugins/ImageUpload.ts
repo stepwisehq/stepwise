@@ -1,10 +1,14 @@
-import { StepWise } from "@/client"
+import { FileInfoDto, StepWise } from "@/client"
 import {Plugin, PluginKey} from "prosemirror-state"
 import {Decoration, DecorationSet} from "prosemirror-view"
 
 const imageUploadKey = new PluginKey<DecorationSet>("imageUpload")
 
-export const imageUploadPlugin = new Plugin<DecorationSet>({
+export interface ImageUploadConfig {
+    upload: (file: File) => Promise<FileInfoDto>
+}
+
+export const imageUpload = (config: ImageUploadConfig) => new Plugin<DecorationSet>({
     state: {
         init() { return DecorationSet.empty },
         apply(tr, set) {
@@ -31,23 +35,30 @@ export const imageUploadPlugin = new Plugin<DecorationSet>({
 
             const sw = new StepWise("http://localhost:5000", {allowInsecureConnection: true})
 
-
-
             for (let i = 0; i < items?.length; i++) {
-              console.log(items[i])
               if (items[i].kind === 'file') {
+                console.log(items[i])
                 const file = items[i].getAsFile()
-                file?.arrayBuffer().then( buffer => {
-                  sw.fileCreateInOrg(1, buffer.byteLength, file.type, {data: buffer}).then(res => {
+                if (!file) return
+
+                config.upload(file).then(info => {
                     const tr = view.state.tr
                     if (tr.selection.empty) tr.deleteSelection()
-                    tr.replaceWith(tr.selection.head, tr.selection.head, view.state.schema.nodes.image.create({src: res.url}))
+                    tr.replaceWith(tr.selection.head, tr.selection.head, view.state.schema.nodes.image.create({src: info.url}))
                     view.dispatch(tr)
-                    console.log(res)
-
-                  })
-
                 })
+
+                // file?.arrayBuffer().then( buffer => {
+                //   sw.fileCreateInOrg(1, file.type, buffer.byteLength, {data: buffer}).then(res => {
+                //     const tr = view.state.tr
+                //     if (tr.selection.empty) tr.deleteSelection()
+                //     tr.replaceWith(tr.selection.head, tr.selection.head, view.state.schema.nodes.image.create({src: res.url}))
+                //     view.dispatch(tr)
+                //     console.log(res)
+
+                //   })
+
+                // })
               }
             }
 

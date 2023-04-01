@@ -34,15 +34,15 @@ public record StepWiseFileInfo {
 }
 
 public class FileSystem {
-    private readonly ILogger<BlobStorage> _logger;
+    private readonly ILogger<PgBlobStorage> _logger;
     private readonly StepWiseDbContext _db;
-    private readonly BlobStorage _stor;
+    private readonly PgBlobStorage _stor;
 
 
     public FileSystem(
-        ILogger<BlobStorage> logger,
+        ILogger<PgBlobStorage> logger,
         StepWiseDbContext db,
-        BlobStorage blobStore)
+        PgBlobStorage blobStore)
     {
         _logger = logger;
         _db = db;
@@ -71,10 +71,9 @@ public class FileSystem {
         return res;
     }
 
-    public async Task<StepWiseFileInfo> SaveAsync(CreateFileRequest dto, Stream stream) {
+    public async Task<Blob> SaveAsync(CreateFileRequest dto, Stream stream) {
         var npg = (NpgsqlConnection)_db.Database.GetDbConnection();
         if (npg.State != ConnectionState.Open) await npg.OpenAsync();
-        await using var tx = await npg.BeginTransactionAsync();
 
         var fileId = Guid.NewGuid();
 
@@ -90,8 +89,6 @@ public class FileSystem {
 
         await _stor.SaveAsync(fileId, stream);
 
-        await tx.CommitAsync();
-
         var fileInfo = new StepWiseFileInfo {
             OrgId = dto.OrgId,
             MediaType = dto.MediaType,
@@ -100,6 +97,6 @@ public class FileSystem {
             Id = file.Id,
         };
 
-        return fileInfo;
+        return file;
     }
 }

@@ -38,7 +38,7 @@ public class FilesController : ControllerBase {
     }
 
     [AllowAnonymous]
-    [BinaryContent]
+    [FileUpload]
     [HttpGet("/f/{id}", Name="FileGet")]
     public async Task<ActionResult> GetFile([FromRoute]Guid id) {
         if (id == Guid.Empty) return BadRequest();
@@ -56,26 +56,27 @@ public class FilesController : ControllerBase {
         return Empty;
     }
 
-    [BinaryContent]
+    [AllowAnonymous]
+    [FileUpload]
     [HttpPost("/api/orgs/{org:int}/[controller]", Name="FileCreateInOrg")]
     public async Task<ActionResult<FileInfoDto>> PostFile(
-        [FromRoute]int org,
-        [FromHeader(Name="x-sw-filename")]string fileName,
-        [FromHeader(Name="Content-Length")][Required]int contentLength,
-        [FromHeader(Name="Content-Type")][Required]string contentType)
+        [FromHeader]FileCreateDto dto)
     {
-        var authRes = await _auth.AuthorizeAsync(User, org, FileOperations.Create);
+        Console.WriteLine(dto.Dump());
+        // var authRes = await _auth.AuthorizeAsync(User, dto.Org, FileOperations.Create);
 
-        if (!authRes.Succeeded) return Forbid();
+        // if (!authRes.Succeeded) return Forbid();
 
         var fileReq = new CreateFileRequest() {
-            OrgId = org,
-            MediaType = contentType,
-            FileName = fileName,
-            Length = contentLength
+            OrgId = dto.Org,
+            MediaType = dto.MediaType,
+            FileName = dto.FileName,
+            Length = dto.Length
         };
 
+        var tx = await _db.Database.BeginTransactionAsync();
         var file = await _fileSystem.SaveAsync(fileReq, Request.Body);
+        await tx.CommitAsync();
 
         var link = _linkGen.GetUriByAction(
             action: nameof(GetFile),
@@ -84,12 +85,12 @@ public class FilesController : ControllerBase {
 
         if (link == null) return BadRequest();
 
-        var dto = new FileInfoDto {
+        var res = new FileInfoDto {
             Id = file.Id,
             MediaType = file.MediaType,
             Url = link
         };
 
-        return Ok(dto);
+        return Ok(res);
     }
 }

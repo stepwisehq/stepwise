@@ -257,3 +257,46 @@ export const WorkspaceCreateDto: coreClient.CompositeMapper = {
     }
   }
 };
+
+export const FileCreateDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "FileCreateDto",
+    modelProperties: {
+      org: {
+        serializedName: "org",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
+      length: {
+        serializedName: "length",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
+      mediaType: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "mediaType",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      fileName: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "fileName",
+        required: true,
+        type: {
+          name: "String"
+        }
+      }
+    }
+  }
+};

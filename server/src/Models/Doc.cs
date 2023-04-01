@@ -28,6 +28,9 @@ public class Doc {
 
     public List<DocCommit>
     Commits { get; set; } = new List<DocCommit>();
+
+    public List<DocAttachment>
+    Attachments { get; init; } = new List<DocAttachment>();
 }
 
 [Index(nameof(Ref), IsUnique = true)]
@@ -53,4 +56,26 @@ public class DocCommit : ICommit {
 
     public Doc?
     Doc { get; init; }
+}
+
+
+public class DocAttachment {
+    public Guid
+    Id { get; init; } = Guid.NewGuid();
+
+    public required int DocId { get; init; }
+    public Doc?
+    Doc { get; init; }
+
+    public required int OrgId { get; set; }
+    public Org?
+    Org { get; init; }
+
+    public required Guid UserId { get; init; }
+    public ApplicationUser?
+    User { get; init; }
+
+    public required Guid FileId { get; init; }
+    public required Blob
+    File { get; init; }
 }

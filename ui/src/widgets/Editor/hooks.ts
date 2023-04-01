@@ -9,9 +9,11 @@ import { collab } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
 import { IDoc } from '@/stores/DocStore'
 import { cache, cacheKey } from './plugins/ProseCache'
 import { MobxContainer } from './plugins/MobxContainer'
-import { imageUploadPlugin } from './plugins/ImageUpload'
+import { imageUpload } from './plugins/ImageUpload'
 import { autorun } from 'mobx'
 import { StepWiseEditor } from '@/stores/StepWiseEditor'
+import { StepWise } from '@/client'
+import { blobToBase64 } from '@/util/encoding'
 
 
 function useForceUpdate() {
@@ -33,7 +35,25 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<any> = {}, deps: 
     console.log(schemaToJson(instance.schema))
     instance.registerPlugin(collab())
     instance.registerPlugin(cache({container: new MobxContainer}))
-    instance.registerPlugin(imageUploadPlugin)
+    instance.registerPlugin(imageUpload({
+      upload: async (file: File) => {
+        const sw = new StepWise("http://localhost:5000", {allowInsecureConnection: true})
+
+        console.log(file)
+
+        const buffer = await file.arrayBuffer()
+        const data = await blobToBase64(new Blob([buffer]))
+        return {
+          id: 'foo',
+          length: 1,
+          mediaType: 'image/png',
+          url: `data:${data}`,
+        }
+
+        // const fileInfo = await sw.fileCreateInOrg(1, file.type, buffer.byteLength, {data: buffer})
+        // return fileInfo
+      }
+    }))
     instance.registerPlugin(new Plugin({
       key: new PluginKey('drop'),
       props: {

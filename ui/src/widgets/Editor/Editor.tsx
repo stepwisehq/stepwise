@@ -8,7 +8,7 @@ import 'prosemirror-menu/style/menu.css'
 import './Editor.css'
 
 import Highlight from '@tiptap/extension-highlight'
-import Image from '@tiptap/extension-image'
+import { Image } from './plugins/Image'
 import StarterKit from '@tiptap/starter-kit'
 import Underline from '@tiptap/extension-underline'
 import TextAlign from '@tiptap/extension-text-align'

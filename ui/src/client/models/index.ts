@@ -47,6 +47,13 @@ export interface WorkspaceCreateDto {
   name: string;
 }
 
+export interface FileCreateDto {
+  org: number;
+  length: number;
+  mediaType: string;
+  fileName: string;
+}
+
 /** Optional parameters. */
 export interface AuthLoginOptionalParams extends coreClient.OperationOptions {}
 
@@ -73,8 +80,19 @@ export type AuthRegisterResponse = {
 };
 
 /** Optional parameters. */
+export interface DocAttachmentCreateOptionalParams
+  extends coreClient.OperationOptions {
+  data?: coreRestPipeline.RequestBodyType;
+  xSwFilename?: string;
+}
+
+/** Contains response data for the docAttachmentCreate operation. */
+export type DocAttachmentCreateResponse = FileInfoDto;
+
+/** Optional parameters. */
 export interface FileGetOptionalParams extends coreClient.OperationOptions {
   data?: coreRestPipeline.RequestBodyType;
+  xSwFilename?: string;
 }
 
 /** Optional parameters. */
