@@ -14,7 +14,7 @@
                 }
             ]
         },
-        "reactComponent": {
+        "workflowStep": {
             "group": "block",
             "atom": true,
             "draggable": true,

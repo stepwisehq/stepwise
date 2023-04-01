@@ -1,0 +1,155 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Swashbuckle.AspNetCore.Annotations;
+
+using StepWise.Authorization;
+using StepWise.Data.Models;
+using StepWise.Dto;
+
+namespace StepWise.Controllers;
+
+[Route("api/[controller]")]
+[ApiController]
+public class RunbooksController : ControllerBase {
+    private readonly StepWiseDbContext _context;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IAuthorizationService _auth;
+
+    public RunbooksController(
+        StepWiseDbContext context,
+        UserManager<ApplicationUser> userManager,
+        IAuthorizationService authorizationService) {
+        _context = context;
+        _userManager = userManager;
+        _auth = authorizationService;
+    }
+
+    [SwaggerOperation(Summary = "List Runbooks by Org")]
+    [HttpGet("/api/orgs/{org:int}/runbooks", Name = "RunbookListByOrg")]
+    public async Task<ActionResult<IEnumerable<RunbookDto>>> GetRunbookByOrg(int org) {
+        var authResult = await _auth.AuthorizeAsync(User, org, RunbookOperations.List);
+        if (!authResult.Succeeded) return Forbid();
+
+        return (await _context.Runbooks.Where(r => r.OrgId == org).ToListAsync()).Select(r => new RunbookDto {
+            Id = r.Id,
+            OrgId = r.OrgId,
+            WorkspaceId = r.WorkspaceId,
+            Name = r.Name,
+            DocId = r.DocId
+        }).ToList();
+    }
+
+    [SwaggerOperation(Summary = "List Runbooks by Org and Workspace")]
+    [HttpGet("/api/orgs/{org:int}/{workspace:int}/runbooks", Name = "RunbookListByOrgAndWorkspace")]
+    public async Task<ActionResult<IEnumerable<RunbookDto>>> GetRunbookByOrgAndWorkspace(int org, int workspace) {
+        var authResult = await _auth.AuthorizeAsync(User, org, RunbookOperations.List);
+        if (!authResult.Succeeded) return Forbid();
+
+        return (await _context.Runbooks
+            .Where(
+                r => r.OrgId == org
+                && r.WorkspaceId == workspace)
+            .ToListAsync())
+            .Select(r => new RunbookDto {
+                Id = r.Id,
+                OrgId = r.OrgId,
+                WorkspaceId = r.WorkspaceId,
+                Name = r.Name,
+                DocId = r.DocId
+            }).ToList();
+    }
+
+    [SwaggerOperation(Summary = "Get Runbook by Id")]
+    [HttpGet("{id}", Name = "RunbookGet")]
+    public async Task<ActionResult<RunbookDto>> GetRunbook(int id) {
+        var runbook = await _context.Runbooks.FindAsync(id);
+        if (runbook == null) return NotFound();
+
+        var authResult = await _auth.AuthorizeAsync(User, runbook, RunbookOperations.Read);
+        if (!authResult.Succeeded) return Forbid();
+
+        var dto = new RunbookDto {
+            Id = runbook.Id,
+            OrgId = runbook.OrgId,
+            WorkspaceId = runbook.WorkspaceId,
+            Name = runbook.Name,
+            DocId = runbook.DocId
+        };
+
+        return dto;
+    }
+
+    [SwaggerOperation(Summary = "Update Runbook")]
+    [HttpPut("{id}", Name = "RunbookUpdate")]
+    public async Task<IActionResult> PutRunbook(int id, RunbookCreateDto dto) {
+        var dbRunbook = await _context.Runbooks.FindAsync(id);
+        if (dbRunbook == null) return NotFound();
+
+        var authResult = await _auth.AuthorizeAsync(User, dbRunbook, RunbookOperations.Update);
+        if (!authResult.Succeeded) return Forbid();
+
+        dbRunbook.Name = dto.Name;
+
+        try {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException) {
+            if (!RunbookExists(id))
+                return NotFound();
+            else
+                throw;
+        }
+
+        return NoContent();
+    }
+
+    [Tags("Runbooks", "Orgs")]
+    [SwaggerOperation(Summary = "Create Runbook in Org and Workspace")]
+    [HttpPost("/api/orgs/{org:int}/{workspace:int}/[controller]", Name = "RunbookCreate")]
+    [ProducesResponseType(typeof(RunbookDto), 201)]
+    public async Task<ActionResult<RunbookDto>> PostRunbook(int org, int workspace, RunbookCreateDto dto) {
+        var authResult = await _auth.AuthorizeAsync(User, org, RunbookOperations.Create);
+        if (!authResult.Succeeded) return Forbid();
+
+        var userId = Guid.Parse(_userManager.GetUserId(User)!);
+
+        var runbook = new Runbook {
+            Id = 0,
+            UserId = userId,
+            OrgId = org,
+            WorkspaceId = workspace,
+            Name = dto.Name,
+            Doc = new Doc {
+                UserId = userId,
+                OrgId = org,
+                WorkspaceId = workspace,
+            }
+        };
+
+        _context.Runbooks.Add(runbook);
+        await _context.SaveChangesAsync();
+
+        return CreatedAtAction("GetRunbook", new { id = runbook.Id}, runbook);
+    }
+
+    [SwaggerOperation(Summary = "Delete Runbook")]
+    [HttpDelete("{id}", Name = "RunbookDelete")]
+    public async Task<IActionResult> DeleteRunbook(int id) {
+        var dbRunbook = await _context.Runbooks.FindAsync(id);
+        if (dbRunbook == null) return NotFound();
+
+        var authResult = await _auth.AuthorizeAsync(User, dbRunbook, RunbookOperations.Delete);
+        if (!authResult.Succeeded) return Forbid();
+
+        _context.Runbooks.Remove(dbRunbook);
+        await _context.SaveChangesAsync();
+
+        return NoContent();
+    }
+
+    private bool RunbookExists(int id) {
+        return _context.Runbooks.Any(e => e.Id == id);
+    }
+}

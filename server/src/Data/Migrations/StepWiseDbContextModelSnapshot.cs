@@ -113,18 +113,25 @@ namespace StepWise.Data.Migrations
                         .HasDatabaseName("ix_asp_net_user_claims_user_id");
 
                     b.ToTable("asp_net_user_claims", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ClaimType = "org",
+                            ClaimValue = "1",
+                            UserId = new Guid("b74ddd14-6340-4840-95c2-db12554843e5")
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<System.Guid>", b =>
                 {
                     b.Property<string>("LoginProvider")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
+                        .HasColumnType("text")
                         .HasColumnName("login_provider");
 
                     b.Property<string>("ProviderKey")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
+                        .HasColumnType("text")
                         .HasColumnName("provider_key");
 
                     b.Property<string>("ProviderDisplayName")
@@ -170,13 +177,11 @@ namespace StepWise.Data.Migrations
                         .HasColumnName("user_id");
 
                     b.Property<string>("LoginProvider")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
+                        .HasColumnType("text")
                         .HasColumnName("login_provider");
 
                     b.Property<string>("Name")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
+                        .HasColumnType("text")
                         .HasColumnName("name");
 
                     b.Property<string>("Value")
@@ -187,73 +192,6 @@ namespace StepWise.Data.Migrations
                         .HasName("pk_asp_net_user_tokens");
 
                     b.ToTable("asp_net_user_tokens", (string)null);
-                });
-
-            modelBuilder.Entity("StepWise.Data.Company", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("name");
-
-                    b.HasKey("Id")
-                        .HasName("pk_companies");
-
-                    b.ToTable("companies", (string)null);
-                });
-
-            modelBuilder.Entity("StepWise.Data.Doc", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.HasKey("Id")
-                        .HasName("pk_docs");
-
-                    b.ToTable("docs");
-                });
-
-            modelBuilder.Entity("StepWise.Data.DocCommit", b =>
-                {
-                    b.Property<int>("DocId")
-                        .HasColumnType("integer")
-                        .HasColumnName("doc_id")
-                        .HasAnnotation("Relational:JsonPropertyName", "docId");
-
-                    b.Property<int>("Version")
-                        .HasColumnType("integer")
-                        .HasColumnName("version");
-
-                    b.Property<string>("Reference")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("reference")
-                        .HasAnnotation("Relational:JsonPropertyName", "ref");
-
-                    b.Property<JsonElement>("Steps")
-                        .HasColumnType("jsonb")
-                        .HasColumnName("steps")
-                        .HasAnnotation("Relational:JsonPropertyName", "steps");
-
-                    b.HasKey("DocId", "Version")
-                        .HasName("pk_doc_commits");
-
-                    b.HasIndex("Reference")
-                        .IsUnique()
-                        .HasDatabaseName("ix_doc_commits_reference");
-
-                    b.ToTable("doc_commits", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.ApplicationUser", b =>
@@ -299,6 +237,10 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("character varying(256)")
                         .HasColumnName("normalized_user_name");
 
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
                     b.Property<string>("PasswordHash")
                         .HasColumnType("text")
                         .HasColumnName("password_hash");
@@ -334,6 +276,9 @@ namespace StepWise.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("user_name_index");
 
+                    b.HasIndex("OrgId")
+                        .HasDatabaseName("ix_asp_net_users_org_id");
+
                     b.ToTable("asp_net_users", (string)null);
 
                     b.HasData(
@@ -341,18 +286,174 @@ namespace StepWise.Data.Migrations
                         {
                             Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "07e8d39c-1267-4d20-9ef4-4469366f6a66",
+                            ConcurrencyStamp = "1265b4ff-3acc-40d2-bdeb-d37745369de9",
                             Email = "admin@gmail.com",
-                            EmailConfirmed = false,
+                            EmailConfirmed = true,
                             LockoutEnabled = false,
-                            PhoneNumber = "1234567890",
+                            NormalizedUserName = "ADMIN@GMAIL.COM",
+                            OrgId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAEJswj5jcSZ4VrwR23Zvoo1jB7kNdQltPaIjVSsWwlwN/6UTIDjYoMNskAXQPmAIJwA==",
                             PhoneNumberConfirmed = false,
+                            SecurityStamp = "b74ddd14-6340-4840-95c2-db12554843e5",
                             TwoFactorEnabled = false,
-                            UserName = "admin"
+                            UserName = "admin@gmail.com"
                         });
                 });
 
-            modelBuilder.Entity("StepWise.Data.Runbook", b =>
+            modelBuilder.Entity("StepWise.Data.Models.Blob", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<byte[]>("Content")
+                        .HasColumnType("bytea")
+                        .HasColumnName("content");
+
+                    b.Property<string>("FileName")
+                        .HasColumnType("text")
+                        .HasColumnName("file_name");
+
+                    b.Property<int>("Length")
+                        .HasColumnType("integer")
+                        .HasColumnName("length");
+
+                    b.Property<string>("MediaType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("media_type");
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_files");
+
+                    b.HasIndex("OrgId")
+                        .HasDatabaseName("ix_files_org_id");
+
+                    b.ToTable("files", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.Doc", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("WorkspaceId")
+                        .HasColumnType("integer")
+                        .HasColumnName("workspace_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_docs");
+
+                    b.HasIndex("OrgId")
+                        .HasDatabaseName("ix_docs_org_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_docs_user_id");
+
+                    b.HasIndex("WorkspaceId")
+                        .HasDatabaseName("ix_docs_workspace_id");
+
+                    b.ToTable("docs");
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.DocCommit", b =>
+                {
+                    b.Property<int>("DocId")
+                        .HasColumnType("integer")
+                        .HasColumnName("doc_id")
+                        .HasAnnotation("Relational:JsonPropertyName", "docId");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<string>("Ref")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("ref");
+
+                    b.Property<JsonElement>("Steps")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("steps");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("DocId", "Version")
+                        .HasName("pk_doc_commits");
+
+                    b.HasIndex("Ref")
+                        .IsUnique()
+                        .HasDatabaseName("ix_doc_commits_ref");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_doc_commits_user_id");
+
+                    b.ToTable("doc_commits", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.LargeObjectBlob", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<uint>("Loid")
+                        .HasColumnType("oid")
+                        .HasColumnName("loid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_large_objects");
+
+                    b.ToTable("large_objects", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.Org", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_orgs");
+
+                    b.ToTable("orgs", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "StepWise"
+                        });
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.Runbook", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -370,13 +471,69 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("name");
 
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("WorkspaceId")
+                        .HasColumnType("integer")
+                        .HasColumnName("workspace_id");
+
                     b.HasKey("Id")
                         .HasName("pk_runbooks");
 
                     b.HasIndex("DocId")
                         .HasDatabaseName("ix_runbooks_doc_id");
 
+                    b.HasIndex("OrgId")
+                        .HasDatabaseName("ix_runbooks_org_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_runbooks_user_id");
+
+                    b.HasIndex("WorkspaceId")
+                        .HasDatabaseName("ix_runbooks_workspace_id");
+
                     b.ToTable("runbooks", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.Workspace", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_workspaces");
+
+                    b.HasIndex("OrgId")
+                        .HasDatabaseName("ix_workspaces_org_id");
+
+                    b.ToTable("workspaces", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Default",
+                            OrgId = 1
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -436,31 +593,145 @@ namespace StepWise.Data.Migrations
                         .HasConstraintName("fk_asp_net_user_tokens_asp_net_users_user_id");
                 });
 
-            modelBuilder.Entity("StepWise.Data.DocCommit", b =>
+            modelBuilder.Entity("StepWise.Data.Models.ApplicationUser", b =>
                 {
-                    b.HasOne("StepWise.Data.Doc", "Doc")
+                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                        .WithMany()
+                        .HasForeignKey("OrgId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_asp_net_users_orgs_org_id");
+
+                    b.Navigation("Org");
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.Blob", b =>
+                {
+                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                        .WithMany()
+                        .HasForeignKey("OrgId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_files_orgs_org_id");
+
+                    b.Navigation("Org");
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.Doc", b =>
+                {
+                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                        .WithMany()
+                        .HasForeignKey("OrgId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_docs_orgs_org_id");
+
+                    b.HasOne("StepWise.Data.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_docs_asp_net_users_user_id");
+
+                    b.HasOne("StepWise.Data.Models.Workspace", "Workspace")
+                        .WithMany()
+                        .HasForeignKey("WorkspaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_docs_workspaces_workspace_id");
+
+                    b.Navigation("Org");
+
+                    b.Navigation("User");
+
+                    b.Navigation("Workspace");
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.DocCommit", b =>
+                {
+                    b.HasOne("StepWise.Data.Models.Doc", "Doc")
                         .WithMany("Commits")
                         .HasForeignKey("DocId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_doc_commits_docs_doc_id");
 
+                    b.HasOne("StepWise.Data.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_doc_commits_users_user_id");
+
                     b.Navigation("Doc");
+
+                    b.Navigation("User");
                 });
 
-            modelBuilder.Entity("StepWise.Data.Runbook", b =>
+            modelBuilder.Entity("StepWise.Data.Models.LargeObjectBlob", b =>
                 {
-                    b.HasOne("StepWise.Data.Doc", "Doc")
+                    b.HasOne("StepWise.Data.Models.Blob", "Blob")
+                        .WithMany()
+                        .HasForeignKey("Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_large_objects_files_id");
+
+                    b.Navigation("Blob");
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.Runbook", b =>
+                {
+                    b.HasOne("StepWise.Data.Models.Doc", "Doc")
                         .WithMany()
                         .HasForeignKey("DocId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_runbooks_docs_doc_id");
 
+                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                        .WithMany()
+                        .HasForeignKey("OrgId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_runbooks_orgs_org_id");
+
+                    b.HasOne("StepWise.Data.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_runbooks_users_user_id");
+
+                    b.HasOne("StepWise.Data.Models.Workspace", "Workspace")
+                        .WithMany()
+                        .HasForeignKey("WorkspaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_runbooks_workspaces_workspace_id");
+
                     b.Navigation("Doc");
+
+                    b.Navigation("Org");
+
+                    b.Navigation("User");
+
+                    b.Navigation("Workspace");
                 });
 
-            modelBuilder.Entity("StepWise.Data.Doc", b =>
+            modelBuilder.Entity("StepWise.Data.Models.Workspace", b =>
+                {
+                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                        .WithMany()
+                        .HasForeignKey("OrgId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_workspaces_orgs_org_id");
+
+                    b.Navigation("Org");
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.Doc", b =>
                 {
                     b.Navigation("Commits");
                 });

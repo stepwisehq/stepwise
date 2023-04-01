@@ -1,0 +1,3 @@
+[data-state="selected"] {
+    @apply bg-gray-700 hover:bg-gray-900 text-gray-100 hover:text-white;
+}

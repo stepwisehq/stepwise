@@ -1,0 +1,96 @@
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+
+
+using StepWise.Authorization;
+using StepWise.Data.Models;
+using StepWise.Dto;
+using StepWise.OpenApi;
+using StepWise.Services.Storage;
+
+namespace StepWise.Controllers;
+
+[Route("api/[controller]")]
+[ApiController]
+public class FilesController : ControllerBase {
+    private readonly ILogger<OrgsController> _logger;
+    private readonly FileSystem _fileSystem;
+    private readonly HttpContextLinkGenerator _linkGen;
+    private readonly StepWiseDbContext _db;
+    private readonly UserManager<ApplicationUser> _userM;
+    private readonly IAuthorizationService _auth;
+
+    public FilesController (
+        StepWiseDbContext db,
+        UserManager<ApplicationUser> userManager,
+        IAuthorizationService authorizationService,
+        ILogger<OrgsController> logger,
+        FileSystem fileSystem,
+        HttpContextLinkGenerator linkGen) {
+        _db = db;
+        _userM = userManager;
+        _auth = authorizationService;
+        _logger = logger;
+        _fileSystem = fileSystem;
+        _linkGen = linkGen;
+    }
+
+    [AllowAnonymous]
+    [FileUpload]
+    [HttpGet("/f/{id}", Name="FileGet")]
+    public async Task<ActionResult> GetFile([FromRoute]Guid id) {
+        if (id == Guid.Empty) return BadRequest();
+        var blob = await _db.Files.FindAsync(id);
+        if (blob == null) return NotFound();
+
+        Response.Headers["Content-Type"] = blob.MediaType;
+        Response.Headers["Content-Length"] = blob.Length.ToString();
+        Response.StatusCode = StatusCodes.Status200OK;
+
+        var res = await _fileSystem.ReadAsync(id, Response.Body);
+        if (res == StatusCodes.Status404NotFound) return NotFound();
+        if (res == StatusCodes.Status200OK) return Empty;
+
+        return Empty;
+    }
+
+    [AllowAnonymous]
+    [FileUpload]
+    [HttpPost("/api/orgs/{org:int}/[controller]", Name="FileCreateInOrg")]
+    public async Task<ActionResult<FileInfoDto>> PostFile(
+        [FromHeader]FileCreateDto dto)
+    {
+        Console.WriteLine(dto.Dump());
+        // var authRes = await _auth.AuthorizeAsync(User, dto.Org, FileOperations.Create);
+
+        // if (!authRes.Succeeded) return Forbid();
+
+        var fileReq = new CreateFileRequest() {
+            OrgId = dto.Org,
+            MediaType = dto.MediaType,
+            FileName = dto.FileName,
+            Length = dto.Length
+        };
+
+        var tx = await _db.Database.BeginTransactionAsync();
+        var file = await _fileSystem.SaveAsync(fileReq, Request.Body);
+        await tx.CommitAsync();
+
+        var link = _linkGen.GetUriByAction(
+            action: nameof(GetFile),
+            values: new {id = file.Id}
+        );
+
+        if (link == null) return BadRequest();
+
+        var res = new FileInfoDto {
+            Id = file.Id,
+            MediaType = file.MediaType,
+            Url = link
+        };
+
+        return Ok(res);
+    }
+}

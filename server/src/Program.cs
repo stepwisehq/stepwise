@@ -1,8 +1,13 @@
 using System.CommandLine;
+using System.Security.Claims;
+using System.Text;
 using System.Text.Json;
 using Microsoft.OpenApi.Models;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,11 +15,16 @@ using Microsoft.Extensions.Options;
 
 using Serilog;
 
+using StepWise.AspNetCore.Extensions;
+using StepWise.OpenApi;
 using StepWise.Prose;
 using StepWise.Configuration.Options;
 using StepWise.Data.Models;
+using StepWise.Authorization;
 using StepWise.Data.CompiledModles;
 using StepWise.Hubs;
+using StepWise.Security;
+using StepWise.Services.Storage;
 
 
 #if(DEBUG)
@@ -40,17 +50,26 @@ builder.Services.Configure<StepWiseOptions>(builder.Configuration);
 builder.Services.Configure<RouteOptions>(options => options.LowercaseUrls = true);
 builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressModelStateInvalidFilter = true);
 
+// Add StepWise services
+builder.Services.AddScoped<PgBlobStorage>();
+builder.Services.AddScoped<FileSystem>();
+builder.Services.AddScoped<HttpContextLinkGenerator>();
+
 // Add Prose
 builder.Services.Configure<ProseOptions>(options => options.SchemaDir = "./lib/schemas");
 builder.Services.AddSingleton<Prose>();
 
 builder.Services.AddControllers(options => {
     options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider());
+    var policy = new AuthorizationPolicyBuilder()
+                     .RequireAuthenticatedUser()
+                     .RequireAssertion(ctx => ctx.User.Identity?.AuthenticationType != "StepWise.Anonymous")
+                     .Build();
+    options.Filters.Add(new AuthorizeFilter(policy));
 });
 builder.Services.AddSignalR();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-Console.WriteLine(connectionString);
-builder.Services.AddDbContext<StepWiseDbContext>(options =>
+    builder.Services.AddDbContextPool<StepWiseDbContext>(options =>
     options
     .UseNpgsql(connectionString, options =>
         options
@@ -62,13 +81,83 @@ builder.Services.AddDbContext<StepWiseDbContext>(options =>
 
 // builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
+builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options => {
+        options.SignIn.RequireConfirmedAccount = true;
+    })
     .AddEntityFrameworkStores<StepWiseDbContext>();
 
-builder.Services.AddSwaggerGen(o => o.SwaggerDoc("v1", new OpenApiInfo { Title = "StepWise API", Version = "v1"}));
+builder.Services.AddAuthentication().AddCookie("StepWise.Anonymous", options => {
+    options.Cookie.Name = "AUTH_ANON";
+    options.Events.OnRedirectToAccessDenied = context => {
+             context.Response.StatusCode = 403;
+             return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToLogin = context => {
+             context.Response.StatusCode = 401;
+             return Task.CompletedTask;
+    };
+});
+
+builder.Services.AddStepWiseAuthorization();
+
+builder.Services.ConfigureApplicationCookie(options =>{
+    options.Cookie.Name = "AUTH";
+    // options.ForwardDefaultSelector = ctx => ctx.Request.Cookies["AUTH_ANON"] != null ? "StepWise.Anonymous" : null;
+    options.Events.OnRedirectToAccessDenied = context => {
+             context.Response.StatusCode = 403;
+             return Task.CompletedTask;
+    };
+
+    options.Events.OnRedirectToLogin = context => {
+             context.Response.StatusCode = 401;
+             return Task.CompletedTask;
+    };
+
+    options.Events.OnSignedIn = context => {
+        var swAuth = JsonSerializer.Serialize(new {
+            id = context.Principal?.Identity?.Name,
+            org = int.Parse(context.Principal?.Claims?.FirstOrDefault(c => c.Type == "org")?.Value ?? "-1"),
+            name = context.Principal?.Identity?.Name,
+            email = context.Principal?.Identity?.Name,
+            expiry = context.Properties.ExpiresUtc?.ToUnixTimeSeconds(),
+            anonymous = context.Principal?.HasClaim(System.Security.Claims.ClaimTypes.Anonymous, "true") ?? false,
+        });
+
+        context.Response.AppendUnencodedCookie("AUTH_CLIENT", Convert.ToBase64String(Encoding.UTF8.GetBytes(swAuth)), new CookieOptions {
+            Expires = context.Properties.ExpiresUtc,
+            HttpOnly = false,
+            SameSite = SameSiteMode.Strict,
+            Secure = true,
+
+        });
+        return Task.CompletedTask;
+    };
+    options.Events.OnSigningOut = context => {
+        context.Response.Cookies.Delete("AUTH_CLIENT");
+        return Task.CompletedTask;
+    };
+});
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(name: "Any",
+                      policy  =>
+                      {
+                          policy
+                            .AllowAnyOrigin()
+                            .AllowAnyHeader()
+                            .AllowAnyMethod();
+                      });
+});
+
+
+builder.Services.AddSwaggerGen(o => {
+    o.SwaggerDoc("v1", new OpenApiInfo { Title = "StepWise API", Version = "v1"});
+    o.OperationFilter<BinaryPayloadFilter>();
+    o.EnableAnnotations();
+});
 
 var app = builder.Build();
-
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment() || IsDebugBuild) {
@@ -79,7 +168,7 @@ if (app.Environment.IsDevelopment() || IsDebugBuild) {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
- 
+
 using (var serviceScope = app.Services.CreateScope()) {
     var services = serviceScope.ServiceProvider;
 
@@ -102,7 +191,26 @@ using (var serviceScope = app.Services.CreateScope()) {
 
 // app.UseHttpsRedirection();
 
+
+app.UseCors("Any");
 app.UseAuthentication();
+// app.Use(async (ctx, next) => {
+//     if (ctx.Request.Cookies["AUTH_ANON"] == null) {
+//         var claims = new List<Claim> {
+//             new Claim(System.Security.Claims.ClaimTypes.Anonymous, "true"),
+//             new Claim(System.Security.Claims.ClaimTypes.NameIdentifier, Guid.NewGuid().ToString()),
+//         };
+//         var identity = new ClaimsIdentity(claims, "StepWise.Anonymous");
+//         await ctx.SignInAsync("StepWise.Anonymous", new ClaimsPrincipal(identity));
+//     } else {
+//         Console.WriteLine("Authenticating");
+//         var authRes = await ctx.AuthenticateAsync("StepWise.Anonymous");
+//         Console.WriteLine(authRes.Dump());
+//         if (authRes.Succeeded) ctx.User = authRes.Principal;
+//     }
+//     Console.WriteLine(ctx.User.Identity?.Dump());
+//     await next.Invoke();
+// });
 app.UseAuthorization();
 
 app.MapControllers();
@@ -112,3 +220,5 @@ app.UseStaticFiles();
 app.MapFallbackToFile("index.html");
 
 app.Run();
+
+public partial class Program { }

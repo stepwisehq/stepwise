@@ -13,17 +13,21 @@ namespace StepWise.Data.Models;
 
 public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
 {
+    public DbSet<Org>
+    Orgs { get; set; } = null!;
+    public DbSet<Workspace>
+    Workspaces { get; set; } = null!;
     public DbSet<Runbook>
     Runbooks { get; set; } = null!;
-
-    public DbSet<Company>
-    Companies { get; set; } = null!;
-
     public DbSet<Doc>
     Docs { get; set; } = null!;
-
     public DbSet<DocCommit>
     DocCommits { get; set; } = null!;
+    public DbSet<Blob>
+    Files { get; set; } = null!;
+    public DbSet<LargeObjectBlob>
+    LargeObjects { get; set; } = null!;
+
 
     public StepWiseDbContext(DbContextOptions<StepWiseDbContext> options)
         : base(options) {}
@@ -32,22 +36,54 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
         base.OnModelCreating(builder);
         MigrateTablenamesToPostgres(builder);
         SeedUsers(builder);
+        SeedStepWiseOrg(builder);
+    }
+
+    private void SeedStepWiseOrg(ModelBuilder builder) {
+        Org stepWise = new()
+        {
+            Id = 1,
+            Name = "StepWise",
+        };
+
+        Workspace workspace = new()
+        {
+            Id = 1,
+            OrgId = 1,
+            Name = "Default",
+        };
+
+        builder.Entity<Org>().HasData(stepWise);
+        builder.Entity<Workspace>().HasData(workspace);
     }
 
     private void SeedUsers(ModelBuilder builder) {
+        var userId = new Guid("b74ddd14-6340-4840-95c2-db12554843e5");
+
         ApplicationUser user = new()
-        {  
-            Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),  
-            UserName = "admin",  
-            Email = "admin@gmail.com",  
-            LockoutEnabled = false,  
-            PhoneNumber = "1234567890"  
-        };  
+        {
+            Id = userId,
+            OrgId = 1,
+            UserName = "admin@gmail.com",
+            NormalizedUserName = "ADMIN@GMAIL.COM",
+            Email = "admin@gmail.com",
+            EmailConfirmed = true,
+            LockoutEnabled = false,
+            SecurityStamp = userId.ToString(),
+        };
 
-        PasswordHasher<ApplicationUser> passwordHasher = new();  
-        passwordHasher.HashPassword(user, "admin");  
+        IdentityUserClaim<Guid> claim = new () {
+            Id = 1,
+            UserId = userId,
+            ClaimType = "org",
+            ClaimValue = "1",
+        };
 
-        builder.Entity<ApplicationUser>().HasData(user);  
+        PasswordHasher<ApplicationUser> passwordHasher = new();
+        user.PasswordHash = passwordHasher.HashPassword(user, "admin");
+
+        builder.Entity<ApplicationUser>().HasData(user);
+        builder.Entity<IdentityUserClaim<Guid>>().HasData(claim);
     }
 
     private void MigrateTablenamesToPostgres(ModelBuilder builder)

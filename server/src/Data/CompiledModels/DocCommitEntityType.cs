@@ -38,13 +38,12 @@ namespace StepWise.Data.CompiledModles
                 afterSaveBehavior: PropertySaveBehavior.Throw);
             version.AddAnnotation("Relational:ColumnName", "version");
 
-            var reference = runtimeEntityType.AddProperty(
-                "Reference",
+            var @ref = runtimeEntityType.AddProperty(
+                "Ref",
                 typeof(string),
-                propertyInfo: typeof(DocCommit).GetProperty("Reference", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-                fieldInfo: typeof(DocCommit).GetField("<Reference>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
-            reference.AddAnnotation("Relational:ColumnName", "reference");
-            reference.AddAnnotation("Relational:JsonPropertyName", "ref");
+                propertyInfo: typeof(DocCommit).GetProperty("Ref", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(DocCommit).GetField("<Ref>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
+            @ref.AddAnnotation("Relational:ColumnName", "ref");
 
             var steps = runtimeEntityType.AddProperty(
                 "Steps",
@@ -53,7 +52,13 @@ namespace StepWise.Data.CompiledModles
                 fieldInfo: typeof(DocCommit).GetField("<Steps>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
             steps.AddAnnotation("Relational:ColumnName", "steps");
             steps.AddAnnotation("Relational:ColumnType", "jsonb");
-            steps.AddAnnotation("Relational:JsonPropertyName", "steps");
+
+            var userId = runtimeEntityType.AddProperty(
+                "UserId",
+                typeof(Guid),
+                propertyInfo: typeof(DocCommit).GetProperty("UserId", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(DocCommit).GetField("<UserId>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
+            userId.AddAnnotation("Relational:ColumnName", "user_id");
 
             var key = runtimeEntityType.AddKey(
                 new[] { docId, version });
@@ -61,9 +66,13 @@ namespace StepWise.Data.CompiledModles
             key.AddAnnotation("Relational:Name", "pk_doc_commits");
 
             var index = runtimeEntityType.AddIndex(
-                new[] { reference },
+                new[] { @ref },
                 unique: true);
-            index.AddAnnotation("Relational:Name", "ix_doc_commits_reference");
+            index.AddAnnotation("Relational:Name", "ix_doc_commits_ref");
+
+            var index0 = runtimeEntityType.AddIndex(
+                new[] { userId });
+            index0.AddAnnotation("Relational:Name", "ix_doc_commits_user_id");
 
             return runtimeEntityType;
         }
@@ -91,6 +100,25 @@ namespace StepWise.Data.CompiledModles
                 fieldInfo: typeof(Doc).GetField("<Commits>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
 
             runtimeForeignKey.AddAnnotation("Relational:Name", "fk_doc_commits_docs_doc_id");
+            return runtimeForeignKey;
+        }
+
+        public static RuntimeForeignKey CreateForeignKey2(RuntimeEntityType declaringEntityType, RuntimeEntityType principalEntityType)
+        {
+            var runtimeForeignKey = declaringEntityType.AddForeignKey(new[] { declaringEntityType.FindProperty("UserId")! },
+                principalEntityType.FindKey(new[] { principalEntityType.FindProperty("Id")! })!,
+                principalEntityType,
+                deleteBehavior: DeleteBehavior.Cascade,
+                required: true);
+
+            var user = declaringEntityType.AddNavigation("User",
+                runtimeForeignKey,
+                onDependent: true,
+                typeof(ApplicationUser),
+                propertyInfo: typeof(DocCommit).GetProperty("User", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(DocCommit).GetField("<User>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
+
+            runtimeForeignKey.AddAnnotation("Relational:Name", "fk_doc_commits_users_user_id");
             return runtimeForeignKey;
         }
 

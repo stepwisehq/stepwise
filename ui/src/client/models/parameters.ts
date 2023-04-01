@@ -3,7 +3,7 @@ import {
   AuthLoginDto as AuthLoginDtoMapper,
   AuthRegisterDto as AuthRegisterDtoMapper,
   RunbookCreateDto as RunbookCreateDtoMapper,
-  RunbookDto as RunbookDtoMapper
+  WorkspaceCreateDto as WorkspaceCreateDtoMapper
 } from "../models/mappers";
 
 export const contentType: OperationParameter = {
@@ -52,9 +52,26 @@ export const body1: OperationParameter = {
   mapper: AuthRegisterDtoMapper
 };
 
-export const body2: OperationParameter = {
-  parameterPath: ["options", "body"],
-  mapper: RunbookCreateDtoMapper
+export const data: OperationParameter = {
+  parameterPath: ["options", "data"],
+  mapper: {
+    serializedName: "data",
+    type: {
+      name: "Stream"
+    }
+  }
+};
+
+export const accept1: OperationParameter = {
+  parameterPath: "accept",
+  mapper: {
+    defaultValue: "application/json, text/json",
+    isConstant: true,
+    serializedName: "Accept",
+    type: {
+      name: "String"
+    }
+  }
 };
 
 export const id: OperationURLParameter = {
@@ -68,7 +85,77 @@ export const id: OperationURLParameter = {
   }
 };
 
+export const org: OperationURLParameter = {
+  parameterPath: "org",
+  mapper: {
+    serializedName: "org",
+    required: true,
+    type: {
+      name: "Number"
+    }
+  }
+};
+
+export const contentType1: OperationParameter = {
+  parameterPath: "contentType",
+  mapper: {
+    serializedName: "Content-Type",
+    required: true,
+    type: {
+      name: "String"
+    }
+  }
+};
+
+export const contentLength: OperationParameter = {
+  parameterPath: "contentLength",
+  mapper: {
+    serializedName: "Content-Length",
+    required: true,
+    type: {
+      name: "Number"
+    }
+  }
+};
+
+export const xSwFilename: OperationParameter = {
+  parameterPath: ["options", "xSwFilename"],
+  mapper: {
+    serializedName: "x-sw-filename",
+    type: {
+      name: "String"
+    }
+  }
+};
+
+export const id1: OperationURLParameter = {
+  parameterPath: "id",
+  mapper: {
+    serializedName: "id",
+    required: true,
+    type: {
+      name: "Uuid"
+    }
+  }
+};
+
+export const workspace: OperationURLParameter = {
+  parameterPath: "workspace",
+  mapper: {
+    serializedName: "workspace",
+    required: true,
+    type: {
+      name: "Number"
+    }
+  }
+};
+
+export const body2: OperationParameter = {
+  parameterPath: ["options", "body"],
+  mapper: RunbookCreateDtoMapper
+};
+
 export const body3: OperationParameter = {
   parameterPath: ["options", "body"],
-  mapper: RunbookDtoMapper
+  mapper: WorkspaceCreateDtoMapper
 };

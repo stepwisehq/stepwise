@@ -23,6 +23,7 @@
   </ItemGroup>
 
   <Target Name="BuildTypeScript" BeforeTargets="CoreCompile" Outputs="dist/bundle.js" Inputs="src/index.ts">
+    <Exec Command="pnpm install" />
     <Exec Command="pnpm build" />
   </Target>
 

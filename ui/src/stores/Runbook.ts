@@ -1,6 +1,7 @@
 import { makeAutoObservable, observable } from "mobx"
 
 import { StepWise } from "../client/stepWise.js"
+import { IDoc } from "./DocStore.js"
 
 
 export class RunbookStore {
@@ -14,8 +15,8 @@ export class RunbookStore {
         makeAutoObservable(this)
     }
 
-    async create(name: string) {
-        const runbook = await this.sw.runbookCreate({
+    async create(org: number, workspace: number, name: string) {
+        const runbook = await this.sw.runbookCreate(org, workspace, {
             body: {
                 name
             }
@@ -38,9 +39,15 @@ export class RunbookStore {
         this.selectedRunbook = runbook
     }
 
-    async load() {
-        const runbooks = await this.sw.runbookList()
+    async load(org: number) {
+        const runbooks = await this.sw.runbookListByOrg(org)
         this.add(...runbooks)
+    }
+
+    async loadById(id: number) {
+        const runbook = await this.sw.runbookGet(id)
+        this.add(runbook)
+        return this.runbooksById.get(runbook.id)
     }
 }
 
@@ -55,6 +62,7 @@ export class Runbook {
     id!: number
     name!: string
     docId!: number
+    doc!: IDoc
 
     constructor(readonly store: RunbookStore, spec: IRunbook) {
         makeAutoObservable(this)
@@ -66,6 +74,7 @@ export class Runbook {
         this.id = spec.id
         this.name = spec.name!
         this.docId = spec.docId
+        this.doc = {id: this.docId, version: 0}
     }
 }
 

@@ -1,11 +1,14 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.Authorization;
 using StepWise.Data.Models;
 using StepWise.Dto;
 
 namespace StepWise.Controllers;
 
+[AllowAnonymous]
 [Route("api/[controller]")]
 [ApiController]
 public class AuthController : ControllerBase {
@@ -27,17 +30,27 @@ public class AuthController : ControllerBase {
         _logger = logger;
     }
 
+    [AllowAnonymous]
     [HttpPost("login", Name = "AuthLogin")]
-    [ProducesResponseType(typeof(bool), 200)]
+    [ProducesResponseType(typeof(UserDto), 200)]
     [ProducesResponseType(typeof(bool), 401)]
-    public async Task<ActionResult<bool>> PostLogin([BindRequired]AuthLoginDto dto) {
+    public async Task<ActionResult<UserDto>> PostLogin([BindRequired]AuthLoginDto dto) {
         var result = await _signInManager.PasswordSignInAsync(dto.UserName, dto.Password, dto.RememberMe, lockoutOnFailure: false);
-
-        _logger.LogCritical(result.Dump());
 
         if (!result.Succeeded) { return Unauthorized(false); }
 
-        return Ok(true);
+        var user = await _userManager.FindByNameAsync(dto.UserName);
+
+        if (user is null) { return Unauthorized(false); }
+
+        Console.WriteLine(user.Dump());
+
+        var resp = new UserDto {
+            UserName = user.UserName!,
+            OrgId = user.OrgId,
+        };
+
+        return Ok(resp);
     }
 
     [HttpPost("logout", Name = "AuthLogout")]
@@ -46,6 +59,7 @@ public class AuthController : ControllerBase {
         return Ok(true);
     }
 
+    // [AllowAnonymous]
     [HttpPost("register", Name = "AuthRegister")]
     public async Task<ActionResult<bool>> PostRegister([BindRequired]AuthRegisterDto dto) {
 
@@ -55,6 +69,8 @@ public class AuthController : ControllerBase {
         }
 
         var user = CreateUser();
+
+        user.OrgId = dto.OrgId;
 
         user.EmailConfirmed = true;
 

@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 
 using Microsoft.EntityFrameworkCore;
 
+using StepWise.Prose;
 
 namespace StepWise.Data.Models;
 
@@ -13,35 +14,68 @@ public class Doc {
     public int
     Id { get; set; }
 
+    public Org?
+    Org { get; init; }
+    [Required]public required int OrgId { get; set; }
+
+    public Workspace?
+    Workspace { get; init; }
+    [Required]public required int WorkspaceId { get; set; }
+
+    public ApplicationUser?
+    User { get; init; }
+    [Required]public required Guid UserId { get; init; }
+
     public List<DocCommit>
     Commits { get; set; } = new List<DocCommit>();
+
+    public List<DocAttachment>
+    Attachments { get; init; } = new List<DocAttachment>();
 }
 
-[Index(nameof(Reference), IsUnique = true)]
+[Index(nameof(Ref), IsUnique = true)]
 [PrimaryKey(nameof(DocId), nameof(Version))]
-public class DocCommit {
-    public int Version { get; set; }
+public class DocCommit : ICommit {
+    public ApplicationUser?
+    User { get; init; }
+    [Required]public required Guid UserId { get; init; }
 
-    [JsonPropertyName("ref")]
+    public int
+    Version { get; init; }
+
     public required string
-    Reference { get; set; }
+    Ref { get; init; }
 
-    [JsonPropertyName("steps")]
     [Column(TypeName="jsonb")]
     public JsonElement
-    Steps { get; set; }
+    Steps { get; init; }
 
     [JsonPropertyName("docId")]
-    public required int 
-    DocId { get; set; }
+    public required int
+    DocId { get; init; }
 
     public Doc?
-    Doc { get; set; }
+    Doc { get; init; }
 }
 
-public class Company {
-    public int Id { get; set; }
-    
-    [Required]public required string
-    Name { get; set; }
+
+public class DocAttachment {
+    public Guid
+    Id { get; init; } = Guid.NewGuid();
+
+    public required int DocId { get; init; }
+    public Doc?
+    Doc { get; init; }
+
+    public required int OrgId { get; set; }
+    public Org?
+    Org { get; init; }
+
+    public required Guid UserId { get; init; }
+    public ApplicationUser?
+    User { get; init; }
+
+    public required Guid FileId { get; init; }
+    public required Blob
+    File { get; init; }
 }

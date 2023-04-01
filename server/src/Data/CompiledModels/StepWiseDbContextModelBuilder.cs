@@ -20,10 +20,13 @@ namespace StepWise.Data.CompiledModles
             var identityUserRole = IdentityUserRoleEntityType.Create(this);
             var identityUserToken = IdentityUserTokenEntityType.Create(this);
             var applicationUser = ApplicationUserEntityType.Create(this);
-            var company = CompanyEntityType.Create(this);
+            var blob = BlobEntityType.Create(this);
             var doc = DocEntityType.Create(this);
             var docCommit = DocCommitEntityType.Create(this);
+            var largeObjectBlob = LargeObjectBlobEntityType.Create(this);
+            var org = OrgEntityType.Create(this);
             var runbook = RunbookEntityType.Create(this);
+            var workspace = WorkspaceEntityType.Create(this);
 
             IdentityRoleClaimEntityType.CreateForeignKey1(identityRoleClaim, identityRole);
             IdentityUserClaimEntityType.CreateForeignKey1(identityUserClaim, applicationUser);
@@ -31,8 +34,19 @@ namespace StepWise.Data.CompiledModles
             IdentityUserRoleEntityType.CreateForeignKey1(identityUserRole, identityRole);
             IdentityUserRoleEntityType.CreateForeignKey2(identityUserRole, applicationUser);
             IdentityUserTokenEntityType.CreateForeignKey1(identityUserToken, applicationUser);
+            ApplicationUserEntityType.CreateForeignKey1(applicationUser, org);
+            BlobEntityType.CreateForeignKey1(blob, org);
+            DocEntityType.CreateForeignKey1(doc, org);
+            DocEntityType.CreateForeignKey2(doc, applicationUser);
+            DocEntityType.CreateForeignKey3(doc, workspace);
             DocCommitEntityType.CreateForeignKey1(docCommit, doc);
+            DocCommitEntityType.CreateForeignKey2(docCommit, applicationUser);
+            LargeObjectBlobEntityType.CreateForeignKey1(largeObjectBlob, blob);
             RunbookEntityType.CreateForeignKey1(runbook, doc);
+            RunbookEntityType.CreateForeignKey2(runbook, org);
+            RunbookEntityType.CreateForeignKey3(runbook, applicationUser);
+            RunbookEntityType.CreateForeignKey4(runbook, workspace);
+            WorkspaceEntityType.CreateForeignKey1(workspace, org);
 
             IdentityRoleEntityType.CreateAnnotations(identityRole);
             IdentityRoleClaimEntityType.CreateAnnotations(identityRoleClaim);
@@ -41,10 +55,13 @@ namespace StepWise.Data.CompiledModles
             IdentityUserRoleEntityType.CreateAnnotations(identityUserRole);
             IdentityUserTokenEntityType.CreateAnnotations(identityUserToken);
             ApplicationUserEntityType.CreateAnnotations(applicationUser);
-            CompanyEntityType.CreateAnnotations(company);
+            BlobEntityType.CreateAnnotations(blob);
             DocEntityType.CreateAnnotations(doc);
             DocCommitEntityType.CreateAnnotations(docCommit);
+            LargeObjectBlobEntityType.CreateAnnotations(largeObjectBlob);
+            OrgEntityType.CreateAnnotations(org);
             RunbookEntityType.CreateAnnotations(runbook);
+            WorkspaceEntityType.CreateAnnotations(workspace);
 
             AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
             AddAnnotation("ProductVersion", "7.0.2");

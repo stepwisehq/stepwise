@@ -35,6 +35,32 @@ export const AuthLoginDto: coreClient.CompositeMapper = {
   }
 };
 
+export const UserDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "UserDto",
+    modelProperties: {
+      userName: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "userName",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      orgId: {
+        serializedName: "orgId",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      }
+    }
+  }
+};
+
 export const AuthRegisterDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
@@ -60,35 +86,52 @@ export const AuthRegisterDto: coreClient.CompositeMapper = {
           name: "String"
         }
       },
-      stuff: {
-        serializedName: "stuff",
+      orgId: {
+        serializedName: "orgId",
         required: true,
         type: {
-          name: "Sequence",
-          element: {
-            type: {
-              name: "Composite",
-              className: "Stuff"
-            }
-          }
+          name: "Number"
         }
       }
     }
   }
 };
 
-export const Stuff: coreClient.CompositeMapper = {
+export const FileInfoDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
-    className: "Stuff",
+    className: "FileInfoDto",
     modelProperties: {
-      name: {
+      id: {
+        serializedName: "id",
+        required: true,
+        type: {
+          name: "Uuid"
+        }
+      },
+      mediaType: {
         constraints: {
-          MaxLength: 10,
-          MinLength: 5
+          MinLength: 1
         },
-        serializedName: "name",
+        serializedName: "mediaType",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      fileName: {
+        serializedName: "fileName",
         nullable: true,
+        type: {
+          name: "String"
+        }
+      },
+      url: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "url",
+        required: true,
         type: {
           name: "String"
         }
@@ -119,6 +162,20 @@ export const RunbookDto: coreClient.CompositeMapper = {
           name: "String"
         }
       },
+      orgId: {
+        serializedName: "orgId",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
+      workspaceId: {
+        serializedName: "workspaceId",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
       docId: {
         serializedName: "docId",
         required: true,
@@ -140,6 +197,101 @@ export const RunbookCreateDto: coreClient.CompositeMapper = {
           MinLength: 1
         },
         serializedName: "name",
+        required: true,
+        type: {
+          name: "String"
+        }
+      }
+    }
+  }
+};
+
+export const WorkspaceDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "WorkspaceDto",
+    modelProperties: {
+      id: {
+        serializedName: "id",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
+      name: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "name",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      orgId: {
+        serializedName: "orgId",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      }
+    }
+  }
+};
+
+export const WorkspaceCreateDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "WorkspaceCreateDto",
+    modelProperties: {
+      name: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "name",
+        required: true,
+        type: {
+          name: "String"
+        }
+      }
+    }
+  }
+};
+
+export const FileCreateDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "FileCreateDto",
+    modelProperties: {
+      org: {
+        serializedName: "org",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
+      length: {
+        serializedName: "length",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
+      mediaType: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "mediaType",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      fileName: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "fileName",
         required: true,
         type: {
           name: "String"

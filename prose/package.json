@@ -5,7 +5,7 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "build": "tsc && rollup -c",
+    "build": "tsc -b && rollup -c",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -14,6 +14,7 @@
   "devDependencies": {
     "@rollup/plugin-node-resolve": "^15.0.1",
     "@stepwisehq/prosemirror-collab-commit": "workspace:*",
+    "rollup": "^3.19.1",
     "typescript": "^4.9.4"
   },
   "dependencies": {

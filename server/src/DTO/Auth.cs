@@ -3,6 +3,13 @@ using System.ComponentModel.DataAnnotations;
 
 namespace StepWise.Dto;
 
+public record UserDto {
+    [Required]public required string
+    UserName { get; init; }
+    [Required]public required int
+    OrgId { get; init; }
+}
+
 public record AuthLoginDto {
     [Required]public required string
     UserName { get; init; }
@@ -21,12 +28,6 @@ public record AuthRegisterDto {
     [Required]public required string
     Password { get; init; }
 
-    [Required]public required List<Stuff>
-    Stuff { get; init; } = new();
-}
-
-public record Stuff {
-    [StringLength(10, MinimumLength = 5)]
-    public required string
-    Name { get; init; }
+    [Required]public required int
+    OrgId { get; init; } = new();
 }

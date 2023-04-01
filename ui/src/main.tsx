@@ -1,28 +1,51 @@
-import React from 'react'
-import ReactDOM from 'react-dom'
 import { createRoot } from 'react-dom/client';
 import './main.css'
-import { Shell } from './screens/Shell.js'
-import { MantineProvider } from '@mantine/core'
 
 import { StepWise } from './client/index.js'
 import { RootStore } from './stores/Root.js'
-import { createContext } from 'react'
-import { RootContext } from './contexts.js'
+import { RootContext, WorkspaceContext, OrgContext } from './contexts.js'
+import { OrgCtx } from './stores/OrgCtx';
+
+import { Wrapper } from './screens/Wrapper';
+
+
+import {
+  createBrowserRouter,
+  RouterProvider,
+} from "react-router-dom"
+
+import { RoutePath } from './routes';
+
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: (<Wrapper/>)
+  },
+  {
+    path: RoutePath.EditRunbook,
+    element: <Wrapper routePath={RoutePath.EditRunbook}/>
+  },
+]);
+
+router.subscribe((state) => console.log(state))
 
 const client = new StepWise(location.origin, {allowInsecureConnection: true})
 const rootStore = new RootStore(client)
 
 const container = document.getElementById('root')
 const root = createRoot(container!)
+const orgCtx = new OrgCtx()
 
 root.render(
   // <React.StrictMode>
-    <MantineProvider withGlobalStyles withNormalizeCSS>
     <RootContext.Provider value={rootStore}>
-      <Shell />
+    <OrgContext.Provider value={orgCtx}>
+    <WorkspaceContext.Provider value={rootStore.workspaceCtx}>
+      <RouterProvider router={router}/>
+      {/* <TanRouterProvider router={tanRouter} /> */}
+    </WorkspaceContext.Provider>
+    </OrgContext.Provider>
     </RootContext.Provider>
-    </MantineProvider>
   // </React.StrictMode>
 )
 

@@ -1,7 +1,7 @@
 import { RootContext } from "@/contexts";
-import { Header, Input, Space, Switch, TextInput, Title } from "@mantine/core";
 import { observer } from "mobx-react-lite";
 import { useContext } from "react";
+import { TextField } from "./Input/TextField";
 
 
 export const StepSettings = observer(() => {
@@ -17,16 +17,12 @@ export const StepSettings = observer(() => {
 
     return (
         <div>
-            <Title order={2}>{step.name}</Title>
-            <TextInput
+            <TextField
                 label="Label"
             />
-            <Space h="md"/>
-            <TextInput
+            <TextField
                 label="Description"
             />
-            <Space h="md"/>
-            <Switch label="Pause after"/>
-        </div>    
+        </div>
     )
 })

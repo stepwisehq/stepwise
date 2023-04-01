@@ -27,7 +27,7 @@ export class HubClient {
         readonly stateProvider: IStateProvider,
     ) {
         this.hub = new SignalR.HubConnectionBuilder()
-            .withUrl(DocHubPath)
+            .withUrl(`${DocHubPath}?docId=${docId}&sync=0`)
             .withAutomaticReconnect()
             .build()
 
@@ -65,8 +65,8 @@ export class HubClient {
     }
 
     onStart = async () => {
-        await this.hub.send('Subscribe', this.docId)
-        await this.sync()
+        // await this.hub.send('Subscribe', this.docId)
+        // await this.sync()
     }
 
     async sync() {
@@ -77,15 +77,13 @@ export class HubClient {
         this.doCommit(commits)
     }
 
-    handleCommit = (commit: DocCommit) => {
-        console.timeEnd(commit.ref)
-
+    handleCommit = (commits: DocCommit[]) => {
         const collabState = collabKey.getState(this.editor)
-        if (commit.version != collabState?.nextVersion) return
+        if (commits[0].version != collabState?.nextVersion) return
 
         console.log('Applying commit')
         try {
-            this.doCommit([commit])
+            this.doCommit(commits)
         } catch(e) {console.error(e)}
 
     }

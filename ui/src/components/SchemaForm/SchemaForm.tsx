@@ -1,0 +1,52 @@
+import {
+  TemplatesType,
+  BaseInputTemplateProps,
+  FieldTemplateProps,
+  SubmitButtonProps,
+  getSubmitButtonOptions} from '@rjsf/utils'
+import { ThemeProps, withTheme } from '@rjsf/core'
+import { Button } from '../Button'
+import { TextField } from '../Input/TextField'
+
+const templates: Partial<TemplatesType> = {
+  BaseInputTemplate: (props: BaseInputTemplateProps) => {
+    const _onChange = (value: string) => props.onChange(value === '' ? props.options.emptyValue : value)
+    return (
+      <TextField
+        label={props.label}
+        id={props.id}
+        name={props.id}
+        type={props.type}
+        defaultValue={props.value}
+        onChange={_onChange}
+        />
+    )
+  },
+  FieldTemplate: (props: FieldTemplateProps) => {
+    return (
+      <>
+      {props.children}
+      </>
+    )
+  },
+  // @ts-ignore
+  ButtonTemplates: {
+    SubmitButton: (props: SubmitButtonProps) => {
+      const { uiSchema } = props
+      const { norender, submitText } = getSubmitButtonOptions(uiSchema);
+      if (norender) {
+        return null;
+      }
+      return (
+        <Button type="submit">{submitText || 'Submit'}</Button>
+      )
+    }
+  }
+}
+
+const theme: ThemeProps = {
+  templates: templates,
+
+}
+
+export const SchemaForm = withTheme(theme)
