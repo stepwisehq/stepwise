@@ -20,7 +20,7 @@ declare module '@tiptap/core' {
             /**
              * Add an image
              */
-            setImage: (options: { src: string, alt?: string, title?: string, id?: string }) => ReturnType,
+            setImage: (options: { src?: string, alt?: string, title?: string, id?: string }) => ReturnType,
         }
     }
 }
@@ -63,12 +63,27 @@ export const Image = Node.create<ImageOptions>({
                 tag: this.options.allowBase64
                     ? 'img[src]'
                     : 'img[src]:not([src^="data:"])',
+                getAttrs: (dom) => {
+                    if (typeof dom == "string") return {}
+
+                    const id = dom.getAttribute('id')
+
+                    return {
+                        id: id,
+                        src: id ? null : dom.getAttribute('src'),
+                        alt: dom.getAttribute('alt'),
+                        title: dom.getAttribute('title'),
+                    }
+                }
             },
         ]
     },
 
     renderHTML({ HTMLAttributes }) {
-        return ['img', mergeAttributes(this.options.HTMLAttributes, HTMLAttributes)]
+        console.log(HTMLAttributes)
+        const src = `${location.origin}/f/${HTMLAttributes.id}`
+
+        return ['img', mergeAttributes(this.options.HTMLAttributes, HTMLAttributes,{src})]
     },
 
     addCommands() {

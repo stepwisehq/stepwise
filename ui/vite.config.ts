@@ -17,11 +17,17 @@ export default defineConfig({
     port: 5001,
     proxy: {
       '/api': {
-        target: 'http://localhost:5000'
+        target: 'http://localhost:5000',
+        xfwd: true,
+      },
+      '/f': {
+        target: 'http://localhost:5000',
+        xfwd: true,
       },
       '/hub': {
         target: 'http://localhost:5000',
-        ws: true
+        ws: true,
+        xfwd: true,
       }
     }
   }

@@ -161,6 +161,7 @@ var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment() || IsDebugBuild) {
+    app.UseForwardedHeaders();
     app.UseDeveloperExceptionPage();
     app.UseMigrationsEndPoint();
     // app.UseHttpLogging();

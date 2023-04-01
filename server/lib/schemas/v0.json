@@ -169,6 +169,9 @@
             "inline": false,
             "draggable": true,
             "attrs": {
+                "id": {
+                    "default": null
+                },
                 "src": {
                     "default": null
                 },
@@ -187,25 +190,6 @@
         }
     },
     "marks": {
-        "link": {
-            "inclusive": true,
-            "attrs": {
-                "href": {
-                    "default": null
-                },
-                "target": {
-                    "default": "_blank"
-                },
-                "class": {
-                    "default": null
-                }
-            },
-            "parseDOM": [
-                {
-                    "tag": "a[href]:not([href *= \"javascript:\" i])"
-                }
-            ]
-        },
         "bold": {
             "parseDOM": [
                 {

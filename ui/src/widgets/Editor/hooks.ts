@@ -37,21 +37,20 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<any> = {}, deps: 
     instance.registerPlugin(cache({container: new MobxContainer}))
     instance.registerPlugin(imageUpload({
       upload: async (file: File) => {
-        const sw = new StepWise("http://localhost:5000", {allowInsecureConnection: true})
-
-        console.log(file)
-
+        const sw = new StepWise(location.origin, {allowInsecureConnection: true})
         const buffer = await file.arrayBuffer()
-        const data = await blobToBase64(new Blob([buffer]))
-        return {
-          id: 'foo',
-          length: 1,
-          mediaType: 'image/png',
-          url: `data:${data}`,
-        }
 
-        // const fileInfo = await sw.fileCreateInOrg(1, file.type, buffer.byteLength, {data: buffer})
-        // return fileInfo
+        // const data = await blobToBase64(new Blob([buffer]))
+        // return {
+        //   id: 'foo',
+        //   length: 1,
+        //   mediaType: 'image/png',
+        //   url: `data:${data}`,
+        // }
+
+        const fileInfo = await sw.docAttachmentCreate(doc.id, 1, file.type, buffer.byteLength, {data: buffer})
+        console.log(fileInfo)
+        return fileInfo
       }
     }))
     instance.registerPlugin(new Plugin({

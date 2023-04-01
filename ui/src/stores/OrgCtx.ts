@@ -9,7 +9,7 @@ export class OrgCtx {
 
         const swCookie = document.cookie
             .split("; ")
-            .find((row) => row.startsWith("stepwise_auth="))
+            .find((row) => row.startsWith("AUTH_CLIENT="))
                 ?.split("=")[1];
 
         if (!swCookie) return

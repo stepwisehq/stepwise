@@ -33,10 +33,10 @@ public class DocOperationNames {
     public static readonly string ListWorkspaceRunbooksOperationName = "List";
 }
 
-public class DocListHandler : AuthorizationHandler<DocListRequirement, int?> {
+public class DocListHandler : AuthorizationHandler<DocOperationRequirement, int?> {
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
-        DocListRequirement requirement,
+        DocOperationRequirement requirement,
         int? org) {
 
         if (context.User == null || org == null)

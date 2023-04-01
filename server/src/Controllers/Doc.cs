@@ -39,7 +39,7 @@ public class DocsController : ControllerBase {
 
 
     [FileUpload]
-    [HttpGet("/orgs/{org:int}/docs/{id:int}/attachments", Name="DocAttachmentCreate")]
+    [HttpPost("/api/orgs/{org:int}/docs/{id:int}/attachments", Name="DocAttachmentCreate")]
     public async Task<ActionResult<FileInfoDto>> CreateAttachment(
         [FromRoute][Required]int id,
         [FromHeader]FileCreateDto dto)
@@ -47,13 +47,13 @@ public class DocsController : ControllerBase {
         var authRes = await _auth.AuthorizeAsync(User, dto.Org, DocOperations.Update);
         if (!authRes.Succeeded) return Forbid();
 
-        var doc = await _db.Docs.FindAsync(id);
-        if (doc is null) return BadRequest();
-
         var userId = _userM.GetUserId(User);
         if (userId is null) return Unauthorized();
 
-        var tx = await _db.Database.BeginTransactionAsync();
+        await using var tx = await _db.Database.BeginTransactionAsync();
+
+        var doc = await _db.Docs.FindAsync(id);
+        if (doc is null) return BadRequest();
 
         var file = await _fileSystem.SaveAsync(new() {
             OrgId = dto.Org,
@@ -64,17 +64,18 @@ public class DocsController : ControllerBase {
         if (file is null) return BadRequest();
 
         doc.Attachments.Add(new() {
+            Id = Guid.NewGuid(),
             OrgId = file.OrgId,
             UserId = Guid.Parse(userId),
             FileId = file.Id,
             DocId = doc.Id,
             File = file,
         });
-
+        await _db.SaveChangesAsync();
         await tx.CommitAsync();
 
         var link = _linkGen.GetUriByAction(
-            controller: nameof(FilesController),
+            controller: "Files",
             action: nameof(FilesController.GetFile),
             values: new {id = file.Id}
         );

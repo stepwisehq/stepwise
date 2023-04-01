@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-
 using Microsoft.EntityFrameworkCore;
 
 using StepWise.Prose;
@@ -27,10 +26,10 @@ public class Doc {
     [Required]public required Guid UserId { get; init; }
 
     public List<DocCommit>
-    Commits { get; set; } = new List<DocCommit>();
+    Commits { get; init; } = null!;
 
     public List<DocAttachment>
-    Attachments { get; init; } = new List<DocAttachment>();
+    Attachments { get; } = new List<DocAttachment>();
 }
 
 [Index(nameof(Ref), IsUnique = true)]
@@ -60,7 +59,8 @@ public class DocCommit : ICommit {
 
 
 public class DocAttachment {
-    public Guid
+    [DatabaseGenerated(DatabaseGeneratedOption.None)]
+    public required Guid
     Id { get; init; } = Guid.NewGuid();
 
     public required int DocId { get; init; }

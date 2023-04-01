@@ -359,13 +359,14 @@ const authRegisterOperationSpec: coreClient.OperationSpec = {
   serializer
 };
 const docAttachmentCreateOperationSpec: coreClient.OperationSpec = {
-  path: "/orgs/{org}/docs/{id}/attachments",
-  httpMethod: "GET",
+  path: "/api/orgs/{org}/docs/{id}/attachments",
+  httpMethod: "POST",
   responses: {
     200: {
       bodyMapper: Mappers.FileInfoDto
     }
   },
+  requestBody: Parameters.data,
   urlParameters: [Parameters.$host, Parameters.id, Parameters.org],
   headerParameters: [
     Parameters.accept1,

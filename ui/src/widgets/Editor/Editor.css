@@ -2,9 +2,34 @@
     outline-style: none;
     padding-left: 20px;
     padding-right: 20px;
+    min-height: 110vh;
 }
 
 .mantine-TypographyStylesProvider-root {
     height: 100%;
     overflow: hidden;
+}
+
+.sw-editor {
+    /* min-height: 110vh; */
+}
+
+.sw-editor__scroller {
+    overflow-y: scroll;
+
+    &::-webkit-scrollbar {
+        min-height: 18px;
+        min-width: 18px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background-color: black;
+        border: 5px solid transparent;
+        border-radius: 9px;
+        background-clip: content-box;
+    }
+
+    &::-webkit-scrollbar-corner {
+        display: none;
+    }
 }

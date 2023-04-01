@@ -286,13 +286,13 @@ namespace StepWise.Data.Migrations
                         {
                             Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "1265b4ff-3acc-40d2-bdeb-d37745369de9",
+                            ConcurrencyStamp = "2edafe17-3f8b-4d74-b97f-3878584e54ea",
                             Email = "admin@gmail.com",
                             EmailConfirmed = true,
                             LockoutEnabled = false,
                             NormalizedUserName = "ADMIN@GMAIL.COM",
                             OrgId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAEJswj5jcSZ4VrwR23Zvoo1jB7kNdQltPaIjVSsWwlwN/6UTIDjYoMNskAXQPmAIJwA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEL2WesXLIy9aAMk0LcMZl+let/r/wJk68Rn6bP3tF1NZeB+pO2wvJR5jovGWfz+O8g==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "b74ddd14-6340-4840-95c2-db12554843e5",
                             TwoFactorEnabled = false,
@@ -371,6 +371,47 @@ namespace StepWise.Data.Migrations
                         .HasDatabaseName("ix_docs_workspace_id");
 
                     b.ToTable("docs");
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.DocAttachment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("DocId")
+                        .HasColumnType("integer")
+                        .HasColumnName("doc_id");
+
+                    b.Property<Guid>("FileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("file_id");
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_doc_attachments");
+
+                    b.HasIndex("DocId")
+                        .HasDatabaseName("ix_doc_attachments_doc_id");
+
+                    b.HasIndex("FileId")
+                        .HasDatabaseName("ix_doc_attachments_file_id");
+
+                    b.HasIndex("OrgId")
+                        .HasDatabaseName("ix_doc_attachments_org_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_doc_attachments_user_id");
+
+                    b.ToTable("doc_attachments", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.DocCommit", b =>
@@ -647,6 +688,45 @@ namespace StepWise.Data.Migrations
                     b.Navigation("Workspace");
                 });
 
+            modelBuilder.Entity("StepWise.Data.Models.DocAttachment", b =>
+                {
+                    b.HasOne("StepWise.Data.Models.Doc", "Doc")
+                        .WithMany("Attachments")
+                        .HasForeignKey("DocId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_doc_attachments_docs_doc_id");
+
+                    b.HasOne("StepWise.Data.Models.Blob", "File")
+                        .WithMany()
+                        .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_doc_attachments_files_file_id");
+
+                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                        .WithMany()
+                        .HasForeignKey("OrgId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_doc_attachments_orgs_org_id");
+
+                    b.HasOne("StepWise.Data.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_doc_attachments_users_user_id");
+
+                    b.Navigation("Doc");
+
+                    b.Navigation("File");
+
+                    b.Navigation("Org");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("StepWise.Data.Models.DocCommit", b =>
                 {
                     b.HasOne("StepWise.Data.Models.Doc", "Doc")
@@ -733,6 +813,8 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Data.Models.Doc", b =>
                 {
+                    b.Navigation("Attachments");
+
                     b.Navigation("Commits");
                 });
 #pragma warning restore 612, 618

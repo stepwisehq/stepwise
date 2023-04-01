@@ -56,8 +56,8 @@ export const Editor = ({doc}: EditorProps) => {
         <StepWiseEditorContext.Provider value={editor}>
             <div className="flex flex-col h-full w-full" {...dropProps}>
             <Controls/>
-            <div className='w-full h-full overflow-auto'>
-                <EditorContent editor={editor?.tipTap || null} className='stepwise-editor mx-auto prose'/>
+            <div className='w-full h-full overflow-auto sw-editor__scroller'>
+                <EditorContent editor={editor?.tipTap || null} className='sw-editor mx-auto prose'/>
             </div>
             </div>
         </StepWiseEditorContext.Provider>

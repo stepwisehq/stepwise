@@ -22,6 +22,7 @@ namespace StepWise.Data.CompiledModles
             var applicationUser = ApplicationUserEntityType.Create(this);
             var blob = BlobEntityType.Create(this);
             var doc = DocEntityType.Create(this);
+            var docAttachment = DocAttachmentEntityType.Create(this);
             var docCommit = DocCommitEntityType.Create(this);
             var largeObjectBlob = LargeObjectBlobEntityType.Create(this);
             var org = OrgEntityType.Create(this);
@@ -39,6 +40,10 @@ namespace StepWise.Data.CompiledModles
             DocEntityType.CreateForeignKey1(doc, org);
             DocEntityType.CreateForeignKey2(doc, applicationUser);
             DocEntityType.CreateForeignKey3(doc, workspace);
+            DocAttachmentEntityType.CreateForeignKey1(docAttachment, doc);
+            DocAttachmentEntityType.CreateForeignKey2(docAttachment, blob);
+            DocAttachmentEntityType.CreateForeignKey3(docAttachment, org);
+            DocAttachmentEntityType.CreateForeignKey4(docAttachment, applicationUser);
             DocCommitEntityType.CreateForeignKey1(docCommit, doc);
             DocCommitEntityType.CreateForeignKey2(docCommit, applicationUser);
             LargeObjectBlobEntityType.CreateForeignKey1(largeObjectBlob, blob);
@@ -57,6 +62,7 @@ namespace StepWise.Data.CompiledModles
             ApplicationUserEntityType.CreateAnnotations(applicationUser);
             BlobEntityType.CreateAnnotations(blob);
             DocEntityType.CreateAnnotations(doc);
+            DocAttachmentEntityType.CreateAnnotations(docAttachment);
             DocCommitEntityType.CreateAnnotations(docCommit);
             LargeObjectBlobEntityType.CreateAnnotations(largeObjectBlob);
             OrgEntityType.CreateAnnotations(org);
