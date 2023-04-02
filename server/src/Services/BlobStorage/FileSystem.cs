@@ -1,4 +1,5 @@
 using System.Data;
+using System.IO.Pipelines;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;
@@ -65,13 +66,13 @@ public class FileSystem {
         return fileInfo;
     }
 
-    public async Task<int> ReadAsync(Guid id, Stream stream) {
-        var res = await _stor.ReadAsync(id, stream);
+    public async Task<int> ReadAsync(Guid id, PipeWriter pWriter) {
+        var res = await _stor.ReadAsync(id, pWriter);
 
         return res;
     }
 
-    public async Task<Blob> SaveAsync(CreateFileRequest dto, Stream stream) {
+    public async Task<Blob> SaveAsync(CreateFileRequest dto, PipeReader pReader) {
         var npg = (NpgsqlConnection)_db.Database.GetDbConnection();
         if (npg.State != ConnectionState.Open) await npg.OpenAsync();
 
@@ -87,15 +88,7 @@ public class FileSystem {
         await _db.AddAsync(file);
         await _db.SaveChangesAsync();
 
-        await _stor.SaveAsync(fileId, stream);
-
-        var fileInfo = new StepWiseFileInfo {
-            OrgId = dto.OrgId,
-            MediaType = dto.MediaType,
-            FileName = dto.FileName,
-            Length = dto.Length,
-            Id = file.Id,
-        };
+        await _stor.SaveAsync(fileId, pReader);
 
         return file;
     }

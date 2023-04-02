@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -8,6 +9,7 @@ using StepWise.Authorization;
 using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.OpenApi;
+using StepWise.IO;
 using StepWise.Services.Storage;
 
 namespace StepWise.Controllers;
@@ -49,7 +51,8 @@ public class FilesController : ControllerBase {
         Response.Headers["Content-Length"] = blob.Length.ToString();
         Response.StatusCode = StatusCodes.Status200OK;
 
-        var res = await _fileSystem.ReadAsync(id, Response.Body);
+        var res = await _fileSystem.ReadAsync(id, Response.BodyWriter);
+
         if (res == StatusCodes.Status404NotFound) return NotFound();
         if (res == StatusCodes.Status200OK) return Empty;
 
@@ -75,7 +78,7 @@ public class FilesController : ControllerBase {
         };
 
         var tx = await _db.Database.BeginTransactionAsync();
-        var file = await _fileSystem.SaveAsync(fileReq, Request.Body);
+        var file = await _fileSystem.SaveAsync(fileReq, Request.BodyReader);
         await tx.CommitAsync();
 
         var link = _linkGen.GetUriByAction(

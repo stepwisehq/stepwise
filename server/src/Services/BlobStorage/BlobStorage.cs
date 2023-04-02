@@ -1,4 +1,5 @@
 using System.Data;
+using System.IO.Pipelines;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;
@@ -21,7 +22,7 @@ public class PgBlobStorage {
         _db = db;
     }
 
-    public async Task<int> ReadAsync(Guid id, Stream stream) {
+    public async Task<int> ReadAsync(Guid id, PipeWriter pWriter) {
         var blobInfo = await _db.LargeObjects.FindAsync(id);
 
         if (blobInfo == null) return StatusCodes.Status404NotFound;
@@ -32,11 +33,11 @@ public class PgBlobStorage {
 
         await using var tx = await npg.BeginTransactionAsync();
         var blobSource = await loManager.OpenReadWriteAsync(blobInfo.Loid);
-        await blobSource.CopyToAsync(stream);
+        await blobSource.CopyToAsync(pWriter);
         return StatusCodes.Status200OK;
     }
 
-    public async Task<int> SaveAsync(Guid fileId, Stream srcStream) {
+    public async Task<int> SaveAsync(Guid fileId, PipeReader pReader) {
         var npg = (NpgsqlConnection)_db.Database.GetDbConnection();
         if (npg.State != ConnectionState.Open) await npg.OpenAsync();
         var loManager = new NpgsqlLargeObjectManager(npg);
@@ -50,7 +51,7 @@ public class PgBlobStorage {
 
         await using var stream = await loManager.OpenReadWriteAsync(oid);
 
-        await srcStream.CopyToAsync(stream);
+        await pReader.CopyToAsync(stream);
 
         await _db.AddAsync(lo);
         await _db.SaveChangesAsync();

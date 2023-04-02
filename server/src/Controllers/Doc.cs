@@ -60,7 +60,7 @@ public class DocsController : ControllerBase {
             Length = dto.Length,
             MediaType = dto.MediaType,
             FileName = dto.FileName,
-        }, Request.Body);
+        }, Request.BodyReader);
         if (file is null) return BadRequest();
 
         doc.Attachments.Add(new() {
