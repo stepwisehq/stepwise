@@ -47,10 +47,11 @@ public class FilesController : ControllerBase {
         var blob = await _db.Files.FindAsync(id);
         if (blob == null) return NotFound();
 
-        Response.Headers["Content-Type"] = blob.MediaType;
-        Response.Headers["Content-Length"] = blob.Length.ToString();
+        Response.ContentType = blob.MediaType;
+        Response.ContentLength = blob.Length;
         Response.StatusCode = StatusCodes.Status200OK;
 
+        await Response.StartAsync();
         var res = await _fileSystem.ReadAsync(id, Response.BodyWriter);
 
         if (res == StatusCodes.Status404NotFound) return NotFound();

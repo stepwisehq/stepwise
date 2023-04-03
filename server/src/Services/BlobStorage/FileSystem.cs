@@ -66,11 +66,8 @@ public class FileSystem {
         return fileInfo;
     }
 
-    public async Task<int> ReadAsync(Guid id, PipeWriter pWriter) {
-        var res = await _stor.ReadAsync(id, pWriter);
-
-        return res;
-    }
+    public async Task<int> ReadAsync(Guid id, PipeWriter pWriter) =>
+        await _stor.ReadAsync(id, pWriter);
 
     public async Task<Blob> SaveAsync(CreateFileRequest dto, PipeReader pReader) {
         var npg = (NpgsqlConnection)_db.Database.GetDbConnection();

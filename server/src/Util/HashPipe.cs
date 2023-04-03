@@ -15,18 +15,26 @@ public class HashPipeReader : PipeReader {
         _hasher = IncrementalHash.CreateHash(algo);
     }
 
-    public override void AdvanceTo(SequencePosition consumed, SequencePosition examined) {
-        if (_mem != null)
-            _hasher.AppendData(_mem.Value.Slice(0, (int)_mem.Value.GetOffset(examined)).ToArray());
-
-        _mem = null;
-        _reader.AdvanceTo(consumed, examined);
-    }
-
     public override async ValueTask<ReadResult> ReadAsync(CancellationToken cancellationToken = default) {
         var result = await _reader.ReadAsync(cancellationToken);
         _mem = result.Buffer;
         return result;
+    }
+
+    public override void AdvanceTo(SequencePosition consumed, SequencePosition examined) {
+        if (_mem == null) throw new InvalidOperationException("ReadAsync must be called before AdvanceTo");
+
+        if (_mem.Value.IsSingleSegment) {
+            // For a single segement sequence we can avoid a copy by slicing the underlying span
+            var bytes = _mem.Value.FirstSpan[..(int)_mem.Value.GetOffset(examined)];
+            _hasher.AppendData(bytes);
+        } else {
+            // For multi-segment sequences we need to combine the data anyway for the hasher
+            _hasher.AppendData(_mem.Value.Slice(0, (int)_mem.Value.GetOffset(examined)).ToArray());
+        }
+        _mem = null;
+
+        _reader.AdvanceTo(consumed, examined);
     }
 
     public override bool TryRead(out ReadResult result) {
@@ -54,9 +62,17 @@ public class HashPipeWriter : PipeWriter {
 
     public byte[] GetHash() => _hasher.GetCurrentHash();
 
+    public override Span<byte> GetSpan(int sizeHint = 0) =>
+        throw new NotImplementedException("GetSpan is not implemented for HashPipeWriter");
+
+    public override Memory<byte> GetMemory(int sizeHint = 0) {
+        _mem = _writer.GetMemory(8192);
+        return _mem.Value;
+    }
+
     public override void Advance(int bytes) {
         if (_mem != null)
-            _hasher.AppendData(_mem.Value[..bytes].ToArray());
+            _hasher.AppendData(_mem.Value.Span[..bytes]);
 
         _mem = null;
         _writer.Advance(bytes);
@@ -74,14 +90,6 @@ public class HashPipeWriter : PipeWriter {
 
     public override void Complete(Exception? exception = null) => _writer.Complete(exception);
 
-    public override async ValueTask<FlushResult> FlushAsync(CancellationToken cancellationToken = default) =>
-        await _writer.FlushAsync(cancellationToken);
-
-    public override Memory<byte> GetMemory(int sizeHint = 0) {
-        _mem = _writer.GetMemory(sizeHint);
-        return _mem.Value;
-    }
-
-    public override Span<byte> GetSpan(int sizeHint = 0) =>
-        throw new NotImplementedException("GetSpan is not implemented for HashPipeWriter");
+    public override ValueTask<FlushResult> FlushAsync(CancellationToken cancellationToken = default) =>
+        _writer.FlushAsync(cancellationToken);
 }

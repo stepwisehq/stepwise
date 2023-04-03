@@ -33,7 +33,8 @@ public class PgBlobStorage {
 
         await using var tx = await npg.BeginTransactionAsync();
         var blobSource = await loManager.OpenReadWriteAsync(blobInfo.Loid);
-        await blobSource.CopyToAsync(pWriter);
+        var pReader = PipeReader.Create(blobSource, new StreamPipeReaderOptions(bufferSize: 8192, minimumReadSize: 8192));
+        await pReader.CopyToAsync(pWriter);
         return StatusCodes.Status200OK;
     }
 
