@@ -1,0 +1,84 @@
+using System.Text.Json.Serialization;
+
+namespace StepWise.Orchestration;
+
+public class Workflow {
+    public string StartAt { get; set; }
+    public Dictionary<string, AbstractState> States { get; init; } = new();
+}
+
+public enum StateType {
+    Task = 0,
+    Prompt = 1,
+    Pass = 2,
+    Success = 3,
+    Fail = 4,
+}
+
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "Type")]
+[JsonDerivedType(typeof(TaskState), typeDiscriminator: nameof(StateType.Task))]
+[JsonDerivedType(typeof(PassState), typeDiscriminator: nameof(StateType.Pass))]
+public abstract class AbstractState {
+    public abstract StateType Type { get; }
+    public Dictionary<string, Prompt> Prompts { get; init; } = new();
+}
+
+public class TaskState : AbstractState {
+    public override StateType Type { get; } = StateType.Task;
+    public string? Next { get; set; }
+
+    public TaskState() {}
+}
+
+public class PassState : AbstractState {
+    public override StateType Type { get; } = StateType.Pass;
+    public string? Next { get; set; }
+}
+
+public class PromptState : AbstractState {
+    public override StateType Type { get; } = StateType.Prompt;
+}
+
+public enum PromptMode {
+    UiOnly = 0,
+    ApiOnly = 1,
+    ApiAndUi = 2,
+}
+
+public enum PromptType {
+    Boolean = 0,
+    Text = 1,
+    Doc = 2,
+    Number = 3,
+    Date = 4,
+    File = 5,
+    Approval = 6,
+}
+
+public interface IPrompt<T> {
+    public T Default { get; init; }
+}
+
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "Type", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
+[JsonDerivedType(typeof(BooleanPrompt), typeDiscriminator: nameof(PromptType.Boolean))]
+[JsonDerivedType(typeof(TextPrompt), typeDiscriminator: nameof(PromptType.Text))]
+public abstract class Prompt {
+    public abstract PromptType
+    Type { get; }
+    public virtual PromptMode
+    Mode { get; init; } = PromptMode.ApiAndUi;
+    public virtual string?
+    Label { get; init; }
+    public virtual string?
+    Description { get; init; }
+}
+
+public class BooleanPrompt : Prompt, IPrompt<bool?> {
+    public override PromptType Type { get; } = PromptType.Boolean;
+    public bool? Default { get; init; }
+}
+
+public class TextPrompt : Prompt, IPrompt<string?> {
+    public override PromptType Type { get; } = PromptType.Text;
+    public string? Default { get; init; }
+}
