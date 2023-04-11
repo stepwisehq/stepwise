@@ -32,7 +32,7 @@ public class UnitTest1
             "States": {
                 "Foo1": {
                     "Type": "Task",
-                    "Next": "Foo9",
+                    "Next": "Foo12",
                     "Prompts": {
                       "SomeBool" : {
                         "Type" : "Boolean",
@@ -52,26 +52,29 @@ public class UnitTest1
         Output.WriteLine(workflow.Dump());
     }
 
-    // [Fact]
-    // public void Test2() {
-    //
-    //     JsonSerializerOptions options = new JsonSerializerOptions{
-    //         Converters ={
-    //             new JsonStringEnumConverter()
-    //         },
-    //
-    //     };
-    //
-    //     var workflow = new Workflow() {
-    //         StartAt = "Foo1",
-    //         States = new() {
-    //             ["Foo1"] = new TaskState() {
-    //                 Next = "Foo21"
-    //             }
-    //         }
-    //     };
-    //
-    //
-    //     Output.WriteLine(workflow.Dump());
-    // }
+    [Fact]
+    public void Test2() {
+        var workflow = new Workflow() {
+            StartAt = "Foo1",
+            States = new() {
+                ["Foo1"] = new TaskState() {
+                    Next = "Foo2"
+                },
+                ["Foo2"] = new TaskState() {
+                    Next = "Foo4"
+                }
+            }
+        };
+
+        var execution = new Execution()
+        {
+            Workflow = workflow,
+            CurrentState = workflow.StartAt
+        };
+
+        execution.Tick();
+    
+        Output.WriteLine(workflow.Dump());
+        Output.WriteLine(execution.Dump());
+    }
 }

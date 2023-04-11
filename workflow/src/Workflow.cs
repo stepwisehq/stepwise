@@ -20,23 +20,30 @@ public enum StateType {
 [JsonDerivedType(typeof(PassState), typeDiscriminator: nameof(StateType.Pass))]
 public abstract class AbstractState {
     public abstract StateType Type { get; }
+    public abstract string? Next { get; init; }
     public Dictionary<string, Prompt> Prompts { get; init; } = new();
 }
 
 public class TaskState : AbstractState {
     public override StateType Type { get; } = StateType.Task;
-    public string? Next { get; set; }
+    public override required string? Next { get; init; }
 
     public TaskState() {}
 }
 
 public class PassState : AbstractState {
     public override StateType Type { get; } = StateType.Pass;
-    public string? Next { get; set; }
+    public override required string? Next { get; init; }
+}
+
+public class FailState : AbstractState {
+    public override StateType Type { get; } = StateType.Fail;
+    public override string? Next { get; init; } = null;
 }
 
 public class PromptState : AbstractState {
     public override StateType Type { get; } = StateType.Prompt;
+    public override required string? Next { get; init; }
 }
 
 public enum PromptMode {
