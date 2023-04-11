@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Xunit.Abstractions;
+using FluentAssertions;
 
 using StepWise.Orchestration;
 
@@ -61,20 +62,24 @@ public class UnitTest1
                     Next = "Foo2"
                 },
                 ["Foo2"] = new TaskState() {
-                    Next = "Foo4"
+                    Next = "Foo3"
+                },
+                ["Foo3"] = new TaskState() {
+                    End = true
                 }
-            }
+            },
+            BreakPoints = { new() {State = "Foo2"} }
         };
 
         var execution = new Execution()
         {
             Workflow = workflow,
-            CurrentState = workflow.StartAt
+            CurrentState = workflow.StartAt,
+            
         };
 
-        execution.Tick();
-    
-        Output.WriteLine(workflow.Dump());
-        Output.WriteLine(execution.Dump());
+        execution.Run();
+
+        execution.CurrentState.Should().Be("Foo3");
     }
 }

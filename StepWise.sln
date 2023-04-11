@@ -9,6 +9,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "test", "test\StepWise.Serve
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "prose", "prose\prose.csproj", "{38B32CE8-F49C-41CE-984E-DBBA636A2F0D}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StepWise.Workflow", "workflow\src\StepWise.Workflow.csproj", "{D7D83DF7-F834-4536-97DD-CBD3A5BC9E63}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StepWise.Workflow.Text", "workflow\test\StepWise.Workflow.Text.csproj", "{151197F9-8D12-454C-971B-E6286E06FBBB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,5 +34,13 @@ Global
 		{38B32CE8-F49C-41CE-984E-DBBA636A2F0D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{38B32CE8-F49C-41CE-984E-DBBA636A2F0D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{38B32CE8-F49C-41CE-984E-DBBA636A2F0D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D7D83DF7-F834-4536-97DD-CBD3A5BC9E63}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D7D83DF7-F834-4536-97DD-CBD3A5BC9E63}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D7D83DF7-F834-4536-97DD-CBD3A5BC9E63}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D7D83DF7-F834-4536-97DD-CBD3A5BC9E63}.Release|Any CPU.Build.0 = Release|Any CPU
+		{151197F9-8D12-454C-971B-E6286E06FBBB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{151197F9-8D12-454C-971B-E6286E06FBBB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{151197F9-8D12-454C-971B-E6286E06FBBB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{151197F9-8D12-454C-971B-E6286E06FBBB}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

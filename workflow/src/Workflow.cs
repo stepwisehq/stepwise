@@ -3,8 +3,10 @@ using System.Text.Json.Serialization;
 namespace StepWise.Orchestration;
 
 public class Workflow {
-    public string StartAt { get; set; }
+    public required string StartAt { get; set; }
     public Dictionary<string, AbstractState> States { get; init; } = new();
+    public List<BreakPoint>
+    BreakPoints { get; init; } = new();
 }
 
 public enum StateType {
@@ -21,29 +23,41 @@ public enum StateType {
 public abstract class AbstractState {
     public abstract StateType Type { get; }
     public abstract string? Next { get; init; }
+    public abstract bool IsTerminal { get; }
     public Dictionary<string, Prompt> Prompts { get; init; } = new();
 }
 
 public class TaskState : AbstractState {
     public override StateType Type { get; } = StateType.Task;
-    public override required string? Next { get; init; }
+    public override string? Next { get; init; }
+    public bool End { get; init; } = false;
 
+    public override bool IsTerminal => End;
+    
     public TaskState() {}
 }
 
 public class PassState : AbstractState {
     public override StateType Type { get; } = StateType.Pass;
-    public override required string? Next { get; init; }
+    public override string? Next { get; init; }
+    public bool End { get; init; } = false;
+
+    public override bool IsTerminal => End;
 }
 
 public class FailState : AbstractState {
     public override StateType Type { get; } = StateType.Fail;
     public override string? Next { get; init; } = null;
+
+    public override bool IsTerminal => true;
 }
 
 public class PromptState : AbstractState {
     public override StateType Type { get; } = StateType.Prompt;
     public override required string? Next { get; init; }
+    public bool End { get; init; } = false;
+
+    public override bool IsTerminal => End;
 }
 
 public enum PromptMode {
