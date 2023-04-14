@@ -3,15 +3,15 @@ using System.Text.Json.Serialization;
 using Xunit.Abstractions;
 using FluentAssertions;
 
-using StepWise.Orchestration;
+using StepWise.Server.Orchestration;
 
 namespace test;
 
-public class UnitTest1
+public class WorkflowTest
 {
     ITestOutputHelper Output;
 
-    public UnitTest1(ITestOutputHelper output)
+    public WorkflowTest(ITestOutputHelper output)
     {
         Output = output;
     }
@@ -73,6 +73,7 @@ public class UnitTest1
 
         var execution = new Execution()
         {
+            OrgId = 0,
             Workflow = workflow,
             CurrentState = workflow.StartAt,
             
@@ -80,6 +81,44 @@ public class UnitTest1
 
         execution.Run();
 
+        execution.CurrentState.Should().Be("Foo3");
+    }
+    
+    [Fact]
+    public void HoldsAtBreakpoint() {
+        var workflow = new Workflow() {
+            StartAt = "Foo1",
+            States = new() {
+                ["Foo1"] = new TaskState() {
+                    Next = "Foo2"
+                },
+                ["Foo2"] = new TaskState() {
+                    Next = "Foo3"
+                },
+                ["Foo3"] = new TaskState() {
+                    End = true
+                }
+            },
+        };
+
+        var execution = new Execution()
+        {
+            OrgId = 0,
+            Workflow = workflow,
+            CurrentState = workflow.StartAt,
+            BreakPoints = new() {
+                new() {State = "Foo2"}
+            }
+        };
+
+        execution.Run();
+        execution.CurrentState.Should().Be("Foo2");
+        execution.Run();
+        execution.CurrentState.Should().Be("Foo2");
+
+        // Remove breakpoint
+        execution.RemoveBreakpoint(new("Foo2", ExecutionStateStatus.Pending));
+        execution.Run();
         execution.CurrentState.Should().Be("Foo3");
     }
 }

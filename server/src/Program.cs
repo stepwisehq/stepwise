@@ -2,6 +2,7 @@ using System.CommandLine;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -12,7 +13,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
 
 using Microsoft.Extensions.Options;
-
+using Npgsql;
 using Serilog;
 
 using StepWise.AspNetCore.Extensions;
@@ -24,6 +25,7 @@ using StepWise.Authorization;
 using StepWise.Data.CompiledModles;
 using StepWise.Hubs;
 using StepWise.Security;
+using StepWise.Server.Orchestration;
 using StepWise.Services.Storage;
 
 
@@ -62,16 +64,26 @@ builder.Services.AddSingleton<Prose>();
 builder.Services.AddControllers(options => {
     options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider());
     var policy = new AuthorizationPolicyBuilder()
-                     .RequireAuthenticatedUser()
-                     .RequireAssertion(ctx => ctx.User.Identity?.AuthenticationType != "StepWise.Anonymous")
-                     .Build();
+    .RequireAuthenticatedUser()
+    .RequireAssertion(ctx => ctx.User.Identity?.AuthenticationType != "StepWise.Anonymous")
+    .Build();
     options.Filters.Add(new AuthorizeFilter(policy));
+}).AddJsonOptions(options => {
+    var enumConverter = new JsonStringEnumConverter();
+    options.JsonSerializerOptions.Converters.Add(enumConverter);
 });
+
 builder.Services.AddSignalR();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-    builder.Services.AddDbContextPool<StepWiseDbContext>(options =>
+var dbDataSource = new NpgsqlDataSourceBuilder(connectionString);
+    dbDataSource
+    .MapEnum<PromptType>()
+    .MapEnum<ExecutionStatus>()
+    .MapEnum<ExecutionStateStatus>();
+
+builder.Services.AddDbContextPool<StepWiseDbContext>(options =>
     options
-    .UseNpgsql(connectionString, options =>
+    .UseNpgsql(dbDataSource.Build(), options =>
         options
             // .EnableRetryOnFailure()
             .MigrationsHistoryTable("__ef_migrations_history"))

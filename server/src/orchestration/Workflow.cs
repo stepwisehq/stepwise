@@ -1,12 +1,25 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace StepWise.Orchestration;
+namespace StepWise.Server.Orchestration;
 
 public class Workflow {
     public required string StartAt { get; set; }
     public Dictionary<string, AbstractState> States { get; init; } = new();
     public List<BreakPoint>
     BreakPoints { get; init; } = new();
+
+    public static JsonSerializerOptions JsonOptions = new JsonSerializerOptions {
+        Converters = {
+            new JsonStringEnumConverter()
+        }
+    };
+
+    public static Workflow FromJson(string json) {
+        var workflow = JsonSerializer.Deserialize<Workflow>(json, JsonOptions);
+        if (workflow is null) throw new ArgumentException("Unable to deserialize workflow definition!");
+        return workflow;
+    }
 }
 
 public enum StateType {

@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using EFCore.NamingConventions.Internal;
 
 using StepWise.Data.Models;
-
+using StepWise.Server.Orchestration;
 
 namespace StepWise.Data.Models;
 
@@ -25,11 +25,20 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
     DocCommits { get; set; } = null!;
     public DbSet<DocAttachment>
     DocAttachments { get; set; } = null!;
+    
     public DbSet<Blob>
     Files { get; set; } = null!;
     public DbSet<LargeObjectBlob>
     LargeObjects { get; set; } = null!;
 
+    public DbSet<Workflow>
+    Workflows { get; set; } = null!;
+    public DbSet<Execution>
+    Executions { get; set; } = null!;
+    public DbSet<ExecutionState>
+    ExecutionStates { get; set; } = null!;
+    // public DbSet<ExecutionPromptBool>
+    // ExecutionPromptBools { get; set; } = null!;
 
     public StepWiseDbContext(DbContextOptions<StepWiseDbContext> options)
         : base(options) {}
@@ -39,6 +48,10 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
         MigrateTablenamesToPostgres(builder);
         SeedUsers(builder);
         SeedStepWiseOrg(builder);
+
+        new ExecutionEntityTypeConfiguration().Configure(builder);
+        new ExecutionStateEntityTypeConfiguration().Configure(builder);
+        new ExecutionPromptEntityTypeConfiguration().Configure(builder);
     }
 
     private void SeedStepWiseOrg(ModelBuilder builder) {
