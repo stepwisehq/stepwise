@@ -39,7 +39,7 @@ dotnet_style_require_accessibility_modifiers = for_non_interface_members:suggest
 
 # ReSharper properties
 resharper_autodetect_indent_settings = true
-resharper_continuous_indent_multiplier = 0
+resharper_continuous_indent_multiplier = 1
 resharper_csharp_empty_block_style = together_same_line
 resharper_csharp_other_braces = end_of_line
 resharper_formatter_off_tag = @formatter:off

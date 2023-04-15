@@ -89,10 +89,9 @@ public enum PromptType {
     Approval = 6,
 }
 
-public interface IPrompt<T> {
-    public T Default { get; init; }
-}
-
+// public interface IPrompt<T> {
+//     public T Default { get; init; }
+// }
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "Type", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
 [JsonDerivedType(typeof(BooleanPrompt), typeDiscriminator: nameof(PromptType.Boolean))]
 [JsonDerivedType(typeof(TextPrompt), typeDiscriminator: nameof(PromptType.Text))]
@@ -105,14 +104,22 @@ public abstract class Prompt {
     Label { get; init; }
     public virtual string?
     Description { get; init; }
+
+    protected object? _default { get; set; }
 }
 
-public class BooleanPrompt : Prompt, IPrompt<bool?> {
+public abstract class Prompt<TDefault> : Prompt {
+    public virtual TDefault?
+    Default {
+        get => (TDefault?)_default;
+        init => _default = value;
+    }
+}
+
+public class BooleanPrompt : Prompt<bool?> {
     public override PromptType Type { get; } = PromptType.Boolean;
-    public bool? Default { get; init; }
 }
 
-public class TextPrompt : Prompt, IPrompt<string?> {
+public class TextPrompt : Prompt<string?> {
     public override PromptType Type { get; } = PromptType.Text;
-    public string? Default { get; init; }
 }

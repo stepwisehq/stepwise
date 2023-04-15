@@ -32,14 +32,15 @@ public class ExecutionEntityTypeConfiguration : IEntityTypeConfiguration<Executi
     }
 }
 
-public class ExecutionPromptEntityTypeConfiguration : IEntityTypeConfiguration<ExecutionPrompt> {
-    public void Configure(EntityTypeBuilder<ExecutionPrompt> builder) {
+public class ExecutionPromptEntityTypeConfiguration : IEntityTypeConfiguration<ExecutionPrompt<object>> {
+    public void Configure(EntityTypeBuilder<ExecutionPrompt<object>> builder) {
         builder.HasDiscriminator<PromptType>("prompt_type")
             .HasValue<ExecutionPromptBool>(PromptType.Boolean)
-            .HasValue<ExecutionPromptText>(PromptType.Text);
+            .HasValue<ExecutionPromptText>(PromptType.Text)
+            .HasValue<ExecutionPromptNumber>(PromptType.Number);
     }
 
     public void Configure(ModelBuilder builder) {
-        Configure(builder.Entity<ExecutionPrompt>());
+        Configure(builder.Entity<ExecutionPrompt<object>>());
     }
 }

@@ -94,6 +94,12 @@ public class Execution {
         };
     }
 
+    public void Respond(string state, string name, object value) {
+        if (!ExecutionStatesByName.TryGetValue(state, out var exState)) return;
+        if (!exState.State.Prompts.TryGetValue(name, out var prompt)) return;
+
+    }
+
     private bool Continue(string next) {
         CurrentState = next;
         return true;
@@ -129,8 +135,7 @@ public enum ExecutionStateStatus {
     Failed = 3,
 }
 
-
-public abstract class ExecutionPrompt {
+public abstract class ExecutionPrompt<TValue> {
     public ulong
     Id { get; init; }
     public abstract PromptType
@@ -139,28 +144,26 @@ public abstract class ExecutionPrompt {
     Name { get; init; }
     public ulong
     ExecutionStateId { get; init; }
-}
 
-public abstract class ExecutionPrompt<T> : ExecutionPrompt {
-    public T?
-    Value { get; init; }
+    public abstract TValue Value { get; init; }
 }
-
-// public class ExecutionPrompt<T> : ExecutionPrompt {
-//     public T?
-//     Value { get; init; }
-//     public virtual PromptType
-//     Type { get; }
-// }
 
 public class ExecutionPromptBool : ExecutionPrompt<bool?> {
     public override PromptType
     Type => PromptType.Boolean;
+    public override bool? Value { get; init; }
 }
 
 public class ExecutionPromptText : ExecutionPrompt<string?> {
     public override PromptType
     Type => PromptType.Text;
+    public override string? Value { get; init; }
+}
+
+public class ExecutionPromptNumber : ExecutionPrompt<double?> {
+    public override PromptType
+    Type => PromptType.Number;
+    public override double? Value { get; init; }
 }
 
 public class ExecutionState {
@@ -176,13 +179,17 @@ public class ExecutionState {
     State { get; init; }
     public HashSet<BreakPointRecord>
     BreakPoints { get; init; } = new();
-    public List<ExecutionPrompt>
+    public List<ExecutionPrompt<object>>
     Prompts { get; init; } = new();
     // public Dictionary<string, ExecutionPrompt<object>>
     // ExecutionPrompts { get; init; } = new();
+    
 
     public (ExecutionCommand, string?) Tick(AbstractState state) {
         if (BreakPoints.Contains(new(Name, Status)))
+            return (ExecutionCommand.Hold, null);
+
+        if (!IsSatisfyingPrompts())
             return (ExecutionCommand.Hold, null);
 
         Status = ExecutionStateStatus.Succeeded;
@@ -190,5 +197,16 @@ public class ExecutionState {
         var command = State.IsTerminal ? ExecutionCommand.Hold : ExecutionCommand.Continue;
         
         return (command, state.Next);
+    }
+
+    public bool IsSatisfyingPrompts() {
+        var satisfied = true;
+        foreach (var (key, val) in State.Prompts) {
+            if (Prompts.All(p => p.Name != key)) {
+                satisfied = false;
+                break;
+            }
+        }
+        return satisfied;
     }
 }

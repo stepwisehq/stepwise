@@ -17,7 +17,7 @@ public class WorkflowTest
     }
 
     [Fact]
-    public void Test1()
+    public void WorkflowDeserializesFromJson()
     {
 
         JsonSerializerOptions options = new JsonSerializerOptions{
@@ -51,6 +51,9 @@ public class WorkflowTest
         """, options);
 
         Output.WriteLine(workflow.Dump());
+
+        var def = ((Prompt<bool?>)workflow.States["Foo1"].Prompts["SomeBool"]).Default;
+        Output.WriteLine(def.GetType().Name);
     }
 
     [Fact]
@@ -120,5 +123,41 @@ public class WorkflowTest
         execution.RemoveBreakpoint(new("Foo2", ExecutionStateStatus.Pending));
         execution.Run();
         execution.CurrentState.Should().Be("Foo3");
+    }
+    
+    [Fact]
+    public void HoldsWhenPromptsAreNotSatisfied() {
+        var workflow = new Workflow() {
+            StartAt = "Foo1",
+            States = new() {
+                ["Foo1"] = new TaskState() {
+                    Next = "Foo2",
+                    Prompts = new() {
+                        ["Stuff"] = new BooleanPrompt() {
+                            
+                        }
+                    }
+                },
+                ["Foo2"] = new TaskState() {
+                    Next = "Foo3"
+                },
+                ["Foo3"] = new TaskState() {
+                    End = true
+                }
+            },
+        };
+
+        var execution = new Execution()
+        {
+            OrgId = 0,
+            Workflow = workflow,
+            CurrentState = workflow.StartAt,
+            BreakPoints = new() {
+                new() {State = "Foo2"}
+            }
+        };
+
+        execution.Run();
+        execution.CurrentState.Should().Be("Foo1");
     }
 }
