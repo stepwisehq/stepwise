@@ -52,8 +52,8 @@ public class WorkflowTest
 
         Output.WriteLine(workflow.Dump());
 
-        var def = ((Prompt<bool?>)workflow.States["Foo1"].Prompts["SomeBool"]).Default;
-        Output.WriteLine(def.GetType().Name);
+        var def = (IPrompt<string?>)workflow.States["Foo1"].Prompts["SomeText"];
+        Output.WriteLine(def.Default);
     }
 
     [Fact]
@@ -79,14 +79,14 @@ public class WorkflowTest
             OrgId = 0,
             Workflow = workflow,
             CurrentState = workflow.StartAt,
-            
+
         };
 
         execution.Run();
 
         execution.CurrentState.Should().Be("Foo3");
     }
-    
+
     [Fact]
     public void HoldsAtBreakpoint() {
         var workflow = new Workflow() {
@@ -124,7 +124,7 @@ public class WorkflowTest
         execution.Run();
         execution.CurrentState.Should().Be("Foo3");
     }
-    
+
     [Fact]
     public void HoldsWhenPromptsAreNotSatisfied() {
         var workflow = new Workflow() {
@@ -134,7 +134,7 @@ public class WorkflowTest
                     Next = "Foo2",
                     Prompts = new() {
                         ["Stuff"] = new BooleanPrompt() {
-                            
+
                         }
                     }
                 },

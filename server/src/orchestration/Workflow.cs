@@ -46,7 +46,7 @@ public class TaskState : AbstractState {
     public bool End { get; init; } = false;
 
     public override bool IsTerminal => End;
-    
+
     public TaskState() {}
 }
 
@@ -89,9 +89,19 @@ public enum PromptType {
     Approval = 6,
 }
 
-// public interface IPrompt<T> {
-//     public T Default { get; init; }
-// }
+public interface IPrompt<T> {
+    public PromptType
+    Type { get; }
+    public PromptMode
+    Mode { get; init; }
+    public string?
+    Label { get; init; }
+    public string?
+    Description { get; init; }
+    public T Default { get; init; }
+}
+
+
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "Type", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
 [JsonDerivedType(typeof(BooleanPrompt), typeDiscriminator: nameof(PromptType.Boolean))]
 [JsonDerivedType(typeof(TextPrompt), typeDiscriminator: nameof(PromptType.Text))]
@@ -116,10 +126,15 @@ public abstract class Prompt<TDefault> : Prompt {
     }
 }
 
-public class BooleanPrompt : Prompt<bool?> {
+public class BooleanPrompt : Prompt<bool?>, IPrompt<bool?> {
     public override PromptType Type { get; } = PromptType.Boolean;
+
+    bool? IPrompt<bool?>.Default {
+        get => (bool?)_default;
+        init => _default = value;
+    }
 }
 
-public class TextPrompt : Prompt<string?> {
+public class TextPrompt : Prompt<string?>, IPrompt<string?> {
     public override PromptType Type { get; } = PromptType.Text;
 }

@@ -135,7 +135,7 @@ public enum ExecutionStateStatus {
     Failed = 3,
 }
 
-public abstract class ExecutionPrompt<TValue> {
+public abstract class ExecutionPrompt {
     public ulong
     Id { get; init; }
     public abstract PromptType
@@ -144,7 +144,9 @@ public abstract class ExecutionPrompt<TValue> {
     Name { get; init; }
     public ulong
     ExecutionStateId { get; init; }
+}
 
+public abstract class ExecutionPrompt<TValue>: ExecutionPrompt {
     public abstract TValue Value { get; init; }
 }
 
@@ -179,11 +181,11 @@ public class ExecutionState {
     State { get; init; }
     public HashSet<BreakPointRecord>
     BreakPoints { get; init; } = new();
-    public List<ExecutionPrompt<object>>
+    public List<ExecutionPrompt>
     Prompts { get; init; } = new();
     // public Dictionary<string, ExecutionPrompt<object>>
     // ExecutionPrompts { get; init; } = new();
-    
+
 
     public (ExecutionCommand, string?) Tick(AbstractState state) {
         if (BreakPoints.Contains(new(Name, Status)))
@@ -195,7 +197,7 @@ public class ExecutionState {
         Status = ExecutionStateStatus.Succeeded;
 
         var command = State.IsTerminal ? ExecutionCommand.Hold : ExecutionCommand.Continue;
-        
+
         return (command, state.Next);
     }
 
