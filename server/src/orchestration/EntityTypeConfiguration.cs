@@ -15,7 +15,7 @@ public class ExecutionStateEntityTypeConfiguration : IEntityTypeConfiguration<Ex
             .HasPostgresEnum<ExecutionStateStatus>()
             .HasPostgresEnum<ExecutionStatus>()
             .HasPostgresEnum<PromptType>();
-        
+
         Configure(builder.Entity<ExecutionState>());
     }
 }
@@ -24,7 +24,7 @@ public class ExecutionEntityTypeConfiguration : IEntityTypeConfiguration<Executi
     public void Configure(EntityTypeBuilder<Execution> builder) {
         builder.Ignore(e => e.ExecutionStatesByName);
         builder.Ignore(e => e.Workflow);
-        
+
     }
 
     public void Configure(ModelBuilder builder) {
@@ -32,15 +32,15 @@ public class ExecutionEntityTypeConfiguration : IEntityTypeConfiguration<Executi
     }
 }
 
-public class ExecutionPromptEntityTypeConfiguration : IEntityTypeConfiguration<ExecutionPrompt<object>> {
-    public void Configure(EntityTypeBuilder<ExecutionPrompt<object>> builder) {
+public class ExecutionPromptEntityTypeConfiguration : IEntityTypeConfiguration<ExecutionResponse<object>> {
+    public void Configure(EntityTypeBuilder<ExecutionResponse<object>> builder) {
         builder.HasDiscriminator<PromptType>("prompt_type")
-            .HasValue<ExecutionPromptBool>(PromptType.Boolean)
-            .HasValue<ExecutionPromptText>(PromptType.Text)
-            .HasValue<ExecutionPromptNumber>(PromptType.Number);
+            .HasValue<ExecutionResponseBool>(PromptType.Boolean)
+            .HasValue<ExecutionResponseText>(PromptType.Text)
+            .HasValue<ExecutionResponseNumber>(PromptType.Number);
     }
 
     public void Configure(ModelBuilder builder) {
-        Configure(builder.Entity<ExecutionPrompt<object>>());
+        Configure(builder.Entity<ExecutionResponse<object>>());
     }
 }

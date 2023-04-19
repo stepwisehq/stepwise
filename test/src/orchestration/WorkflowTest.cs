@@ -57,7 +57,7 @@ public class WorkflowTest
     }
 
     [Fact]
-    public void Test2() {
+    public void BasicExecutionTest() {
         var workflow = new Workflow() {
             StartAt = "Foo1",
             States = new() {
@@ -74,13 +74,10 @@ public class WorkflowTest
             BreakPoints = { new() {State = "Foo2"} }
         };
 
-        var execution = new Execution()
-        {
-            OrgId = 0,
-            Workflow = workflow,
-            CurrentState = workflow.StartAt,
-
-        };
+        var execution = new Execution(
+            orgId: 0,
+            workflow: workflow
+        );
 
         execution.Run();
 
@@ -104,15 +101,13 @@ public class WorkflowTest
             },
         };
 
-        var execution = new Execution()
-        {
-            OrgId = 0,
-            Workflow = workflow,
-            CurrentState = workflow.StartAt,
-            BreakPoints = new() {
+        var execution = new Execution(
+            orgId: 0,
+            workflow: workflow,
+            breakpoints: new() {
                 new() {State = "Foo2"}
             }
-        };
+        );
 
         execution.Run();
         execution.CurrentState.Should().Be("Foo2");
@@ -133,9 +128,8 @@ public class WorkflowTest
                 ["Foo1"] = new TaskState() {
                     Next = "Foo2",
                     Prompts = new() {
-                        ["Stuff"] = new BooleanPrompt() {
-
-                        }
+                        ["Stuff"] = new BooleanPrompt() {},
+                        ["Stuff2"] = new TextPrompt() {}
                     }
                 },
                 ["Foo2"] = new TaskState() {
@@ -147,17 +141,18 @@ public class WorkflowTest
             },
         };
 
-        var execution = new Execution()
-        {
-            OrgId = 0,
-            Workflow = workflow,
-            CurrentState = workflow.StartAt,
-            BreakPoints = new() {
-                new() {State = "Foo2"}
-            }
-        };
+        var execution = new Execution(
+            orgId: 0,
+            workflow: workflow
+        );
 
         execution.Run();
         execution.CurrentState.Should().Be("Foo1");
+        execution.Respond("Foo1", "Stuff", true);
+        execution.Run();
+        execution.CurrentState.Should().Be("Foo1");
+        execution.Respond("Foo1", "Stuff2", "Hello World!");
+        execution.Run();
+        execution.CurrentState.Should().Be("Foo3");
     }
 }

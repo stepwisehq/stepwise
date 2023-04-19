@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.ClearScript.Util.Web;
 
 
 namespace StepWise.Server.Orchestration;
@@ -33,14 +34,14 @@ public class BreakPoint {
 public class Execution {
     public ulong
     Id { get; set; }
-    public required int
-    OrgId { get; set; }
+    public int
+    OrgId { get; }
     public ExecutionStatus
-    Status { get; set; } = ExecutionStatus.Running;
-    public required Workflow
-    Workflow { get; init; }
-    public required string
-    CurrentState { get; set; }
+    Status { get; private set; } = ExecutionStatus.Running;
+    public Workflow
+    Workflow { get; }
+    public string
+    CurrentState { get; private set; }
     public List<ExecutionState>
     ExecutionStates {
         get => _executionStates;
@@ -54,7 +55,7 @@ public class Execution {
     public List<BreakPoint>
     BreakPoints {
         get => _breakPointsByState.Select(bp => new BreakPoint() {State = bp.State, Status = bp.Status}).ToList();
-        init {
+        private set {
             value.ForEach(b => _breakPointsByState.Add(new(b.State, b.Status)));
         }
     }
@@ -63,6 +64,27 @@ public class Execution {
     _executionStates = new();
     private readonly HashSet<BreakPointRecord>
     _breakPointsByState = new();
+
+
+    public Execution(int orgId, Workflow workflow) :
+        this(orgId, workflow, new List<BreakPoint>()) {}
+
+    public Execution(int orgId, Workflow workflow, List<BreakPoint> breakpoints) {
+        OrgId = orgId;
+        Workflow = workflow;
+        CurrentState = Workflow.StartAt;
+        BreakPoints = breakpoints;
+
+        var executionStates = Workflow.States.Select(k => new ExecutionState(
+            name: k.Key,
+            orgId: OrgId,
+            state: k.Value,
+            breakpoints: _breakPointsByState
+        )).ToList();
+
+        ExecutionStates = executionStates;
+    }
+
 
     public void Run() {
         while (Tick()) {}
@@ -73,13 +95,7 @@ public class Execution {
             throw new Exception($"State {CurrentState} not found in state definition!");
 
         if (!ExecutionStatesByName.TryGetValue(CurrentState, out var ex)) {
-            ex = new() {
-                Name = CurrentState,
-                OrgId = OrgId,
-                State = state,
-                BreakPoints = _breakPointsByState
-            };
-            ExecutionStatesByName[CurrentState] = ex;
+            throw new Exception($"ExecutionState missing for {CurrentState}!");
         }
 
         var result = ex.Tick(state);
@@ -95,8 +111,9 @@ public class Execution {
     }
 
     public void Respond(string state, string name, object value) {
-        if (!ExecutionStatesByName.TryGetValue(state, out var exState)) return;
-        if (!exState.State.Prompts.TryGetValue(name, out var prompt)) return;
+        if (!ExecutionStatesByName.TryGetValue(state, out var exState)) throw new Exception($"State {state} not found!");
+
+        exState.Respond(name, value);
 
     }
 
@@ -135,7 +152,7 @@ public enum ExecutionStateStatus {
     Failed = 3,
 }
 
-public abstract class ExecutionPrompt {
+public abstract class ExecutionResponse {
     public ulong
     Id { get; init; }
     public abstract PromptType
@@ -144,48 +161,91 @@ public abstract class ExecutionPrompt {
     Name { get; init; }
     public ulong
     ExecutionStateId { get; init; }
+    public required ExecutionState
+    ExecutionState { get; init; }
+    public bool
+    IsSatisfied { get; protected set; }
+
+    public abstract void SetValue(object value);
 }
 
-public abstract class ExecutionPrompt<TValue>: ExecutionPrompt {
-    public abstract TValue Value { get; init; }
+public abstract class ExecutionResponse<TValue>: ExecutionResponse {
+    public abstract TValue? Value { get; set; }
 }
 
-public class ExecutionPromptBool : ExecutionPrompt<bool?> {
+public class ExecutionResponseBool : ExecutionResponse<bool?> {
     public override PromptType
     Type => PromptType.Boolean;
-    public override bool? Value { get; init; }
+    public override bool? Value { get; set; }
+
+    public override void SetValue(object value) {
+        if (value is not bool b) throw new ArgumentException("Value must be bool");
+        Value = b;
+        IsSatisfied = true;
+    }
 }
 
-public class ExecutionPromptText : ExecutionPrompt<string?> {
+public class ExecutionResponseText : ExecutionResponse<string?> {
     public override PromptType
     Type => PromptType.Text;
-    public override string? Value { get; init; }
+    public override string? Value { get; set; }
+
+    public override void SetValue(object value) {
+        if (value is not string s) throw new ArgumentException("Value must be bool");
+        Value = s;
+        IsSatisfied = true;
+    }
 }
 
-public class ExecutionPromptNumber : ExecutionPrompt<double?> {
+public class ExecutionResponseNumber : ExecutionResponse<double?> {
     public override PromptType
     Type => PromptType.Number;
-    public override double? Value { get; init; }
+    public override double? Value { get; set; }
+
+    public override void SetValue(object value) {
+        if (value is not double s) throw new ArgumentException("Value must be bool");
+        Value = s;
+        IsSatisfied = true;
+    }
 }
 
 public class ExecutionState {
     public ulong
-    Id { get; set; }
-    public required string
-    Name { get; init; }
-    public required int
-    OrgId { get; set; }
+    Id { get; private set; }
+    public string
+    Name { get; private set; }
+    public int
+    OrgId { get; private set; }
     public ExecutionStateStatus
-    Status { get; set; } = ExecutionStateStatus.Pending;
-    public required AbstractState
-    State { get; init; }
+    Status { get; private set; } = ExecutionStateStatus.Pending;
+    public AbstractState
+    State { get; private set; }
     public HashSet<BreakPointRecord>
-    BreakPoints { get; init; } = new();
-    public List<ExecutionPrompt>
-    Prompts { get; init; } = new();
+    BreakPoints { get; private set; }
+    public List<ExecutionResponse>
+    Responses { get; private set; } = new();
     // public Dictionary<string, ExecutionPrompt<object>>
     // ExecutionPrompts { get; init; } = new();
 
+    public ExecutionState(int orgId, string name, AbstractState state, HashSet<BreakPointRecord> breakpoints) {
+        OrgId = orgId;
+        Name = name;
+        State = state;
+        BreakPoints = breakpoints;
+
+        List<ExecutionResponse> responses = state.Prompts.Select(k => {
+            var name = k.Key;
+            var prompt = k.Value;
+            ExecutionResponse response = prompt switch {
+                BooleanPrompt => new ExecutionResponseBool() { Name = name, ExecutionState = this},
+                TextPrompt => new ExecutionResponseText() { Name = name, ExecutionState = this},
+                _ => throw new ArgumentException("Unsupported")
+            };
+            return response;
+        }).ToList();
+
+        Responses = responses;
+    }
 
     public (ExecutionCommand, string?) Tick(AbstractState state) {
         if (BreakPoints.Contains(new(Name, Status)))
@@ -202,13 +262,14 @@ public class ExecutionState {
     }
 
     public bool IsSatisfyingPrompts() {
-        var satisfied = true;
-        foreach (var (key, val) in State.Prompts) {
-            if (Prompts.All(p => p.Name != key)) {
-                satisfied = false;
-                break;
-            }
-        }
-        return satisfied;
+        return Responses.Count == 0 || Responses.All(r => r.IsSatisfied);
+    }
+
+    public void Respond(string name, object value, bool replace = false) {
+        ExecutionResponse? oldResp = Responses.Find(r => r.Name == name);
+        if (oldResp is null) throw new Exception("Response not found!");
+
+        if (oldResp.IsSatisfied && !replace) return;
+        oldResp.SetValue(value);
     }
 }
