@@ -25,7 +25,7 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
     DocCommits { get; set; } = null!;
     public DbSet<DocAttachment>
     DocAttachments { get; set; } = null!;
-    
+
     public DbSet<Blob>
     Files { get; set; } = null!;
     public DbSet<LargeObjectBlob>
@@ -49,9 +49,7 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
         SeedUsers(builder);
         SeedStepWiseOrg(builder);
 
-        new ExecutionEntityTypeConfiguration().Configure(builder);
-        new ExecutionStateEntityTypeConfiguration().Configure(builder);
-        new ExecutionPromptEntityTypeConfiguration().Configure(builder);
+        new OrchestrationEntityConfiguration().Configure(builder);
     }
 
     private void SeedStepWiseOrg(ModelBuilder builder) {

@@ -40,20 +40,20 @@ public class OrchestrationController : ControllerBase {
 
 
     [HttpPost("/api/orgs/{org:int}/workflows", Name = "WorkflowCreate")]
-    public async Task<ActionResult<bool>> PostStateMachine(int org, WorkflowCreateDto dto) {
+    public ActionResult<bool> PostStateMachine(int org, WorkflowCreateDto dto) {
 
         Console.WriteLine(dto.Dump());
-        
+
         return true;
     }
-    
+
     [AllowAnonymous]
     [HttpPost("/api/orgs/{org:int}/workflows/{id:int}", Name = "ExecutionCreate")]
-    public async Task<ActionResult<bool>> PostExecution(int org, WorkflowCreateDto dto) {
+    public ActionResult<bool> PostExecution(int org, WorkflowCreateDto dto) {
         var workflow = Workflow.FromJson(dto.Definition);
-        
+
         Console.WriteLine(workflow.Dump());
-        
+
         return true;
     }
 }

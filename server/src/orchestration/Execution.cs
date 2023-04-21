@@ -1,8 +1,3 @@
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using Microsoft.ClearScript.Util.Web;
-
-
 namespace StepWise.Server.Orchestration;
 
 
@@ -26,19 +21,18 @@ public enum ExecutionStatus {
 public readonly record struct BreakPointRecord(string State, ExecutionStateStatus Status);
 
 public class BreakPoint {
-    public ulong Id { get; init; }
     public required string State { get; init; }
     public ExecutionStateStatus Status { get; init; } = ExecutionStateStatus.Pending;
 }
 
 public class Execution {
-    public ulong
+    public long
     Id { get; set; }
     public int
-    OrgId { get; }
+    OrgId { get; private set; }
     public ExecutionStatus
     Status { get; private set; } = ExecutionStatus.Running;
-    public Workflow
+    public Workflow?
     Workflow { get; }
     public string
     CurrentState { get; private set; }
@@ -53,18 +47,23 @@ public class Execution {
     public Dictionary<string, ExecutionState>
     ExecutionStatesByName { get; } = new();
     public List<BreakPoint>
-    BreakPoints {
-        get => _breakPointsByState.Select(bp => new BreakPoint() {State = bp.State, Status = bp.Status}).ToList();
-        private set {
-            value.ForEach(b => _breakPointsByState.Add(new(b.State, b.Status)));
-        }
-    }
+    BreakPoints { get; init; } = new();
 
     private readonly List<ExecutionState>
     _executionStates = new();
-    private readonly HashSet<BreakPointRecord>
-    _breakPointsByState = new();
 
+
+    private Execution(
+        long id,
+        int orgId,
+        ExecutionStatus status,
+        string currentState)
+    {
+        Id = id;
+        OrgId = orgId;
+        Status = status;
+        CurrentState = currentState;
+    }
 
     public Execution(int orgId, Workflow workflow) :
         this(orgId, workflow, new List<BreakPoint>()) {}
@@ -79,7 +78,7 @@ public class Execution {
             name: k.Key,
             orgId: OrgId,
             state: k.Value,
-            breakpoints: _breakPointsByState
+            breakpoints: BreakPoints.FindAll(bp => bp.State == k.Key)
         )).ToList();
 
         ExecutionStates = executionStates;
@@ -140,7 +139,9 @@ public class Execution {
     }
 
     public void RemoveBreakpoint(BreakPointRecord bp) {
-        _breakPointsByState.Remove(bp);
+        if (!ExecutionStatesByName.TryGetValue(bp.State, out var exState)) throw new Exception($"State {bp.State} not found!");
+
+        exState.RemoveBreakpoint(bp);
     }
 }
 
@@ -153,13 +154,13 @@ public enum ExecutionStateStatus {
 }
 
 public abstract class ExecutionResponse {
-    public ulong
+    public ushort
     Id { get; init; }
     public abstract PromptType
     Type { get; }
     public required string
     Name { get; init; }
-    public ulong
+    public short
     ExecutionStateId { get; init; }
     public required ExecutionState
     ExecutionState { get; init; }
@@ -210,7 +211,7 @@ public class ExecutionResponseNumber : ExecutionResponse<double?> {
 }
 
 public class ExecutionState {
-    public ulong
+    public short
     Id { get; private set; }
     public string
     Name { get; private set; }
@@ -218,16 +219,30 @@ public class ExecutionState {
     OrgId { get; private set; }
     public ExecutionStateStatus
     Status { get; private set; } = ExecutionStateStatus.Pending;
-    public AbstractState
-    State { get; private set; }
-    public HashSet<BreakPointRecord>
-    BreakPoints { get; private set; }
+    public List<BreakPoint>
+    BreakPoints { get; private set; } = new();
     public List<ExecutionResponse>
     Responses { get; private set; } = new();
+    public Execution?
+    Execution { get; private set; }
     // public Dictionary<string, ExecutionPrompt<object>>
     // ExecutionPrompts { get; init; } = new();
+    private AbstractState?
+    State { get; set; }
 
-    public ExecutionState(int orgId, string name, AbstractState state, HashSet<BreakPointRecord> breakpoints) {
+    private ExecutionState(
+        short id,
+        string name,
+        int orgId,
+        ExecutionStateStatus status
+    ) {
+        Id = id;
+        Name = name;
+        OrgId = orgId;
+        Status = status;
+    }
+
+    public ExecutionState(int orgId, string name, AbstractState state, List<BreakPoint> breakpoints) {
         OrgId = orgId;
         Name = name;
         State = state;
@@ -248,7 +263,7 @@ public class ExecutionState {
     }
 
     public (ExecutionCommand, string?) Tick(AbstractState state) {
-        if (BreakPoints.Contains(new(Name, Status)))
+        if (BreakPoints.Exists(b => b.State == Name && b.Status == Status))
             return (ExecutionCommand.Hold, null);
 
         if (!IsSatisfyingPrompts())
@@ -256,7 +271,7 @@ public class ExecutionState {
 
         Status = ExecutionStateStatus.Succeeded;
 
-        var command = State.IsTerminal ? ExecutionCommand.Hold : ExecutionCommand.Continue;
+        var command = state.IsTerminal ? ExecutionCommand.Hold : ExecutionCommand.Continue;
 
         return (command, state.Next);
     }
@@ -271,5 +286,9 @@ public class ExecutionState {
 
         if (oldResp.IsSatisfied && !replace) return;
         oldResp.SetValue(value);
+    }
+
+    public void RemoveBreakpoint(BreakPointRecord bp) {
+        BreakPoints.RemoveAll(b => b.State == bp.State && b.Status == bp.Status);
     }
 }
