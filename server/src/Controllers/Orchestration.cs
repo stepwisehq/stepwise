@@ -12,12 +12,11 @@ using StepWise.Dto;
 using StepWise.OpenApi;
 using StepWise.IO;
 using StepWise.Server.Orchestration;
-using Workflow = StepWise.Server.Orchestration.Workflow;
 
 namespace StepWise.Controllers;
 
 [ApiController]
-[ProducesResponseType(typeof(Workflow), 200)]
+[ProducesResponseType(typeof(WorkflowDefinition), 200)]
 public class OrchestrationController : ControllerBase {
     private readonly ILogger<OrgsController> _logger;
     private readonly HttpContextLinkGenerator _linkGen;
@@ -50,7 +49,7 @@ public class OrchestrationController : ControllerBase {
     [AllowAnonymous]
     [HttpPost("/api/orgs/{org:int}/workflows/{id:int}", Name = "ExecutionCreate")]
     public ActionResult<bool> PostExecution(int org, WorkflowCreateDto dto) {
-        var workflow = Workflow.FromJson(dto.Definition);
+        var workflow = WorkflowDefinition.FromJson(dto.Definition);
 
         Console.WriteLine(workflow.Dump());
 

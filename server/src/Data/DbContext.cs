@@ -37,6 +37,8 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
     Executions { get; set; } = null!;
     public DbSet<ExecutionState>
     ExecutionStates { get; set; } = null!;
+    public DbSet<ExecutionResponse>
+    ExecutionResponses { get; set; } = null!;
     // public DbSet<ExecutionPromptBool>
     // ExecutionPromptBools { get; set; } = null!;
 

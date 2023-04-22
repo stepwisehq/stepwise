@@ -5,12 +5,23 @@ using Npgsql.EntityFrameworkCore;
 namespace StepWise.Server.Orchestration;
 
 public class OrchestrationEntityConfiguration {
+
+    private void ConfigureWorkflow(EntityTypeBuilder<Workflow> builder) {
+        builder.Property(w => w.Definition)
+            .HasColumnType("jsonb")
+            .HasConversion(
+                v => v.ToJson(),
+                v => WorkflowDefinition.FromJson(v));
+    }
+
     private void Configure(EntityTypeBuilder<Execution> builder) {
+        builder.ToTable("workflow_executions");
         builder.Ignore(e => e.ExecutionStatesByName);
         builder.Ignore(e => e.Workflow);
     }
 
     private void Configure(EntityTypeBuilder<ExecutionState> builder) {
+        builder.ToTable("workflow_execution_states");
         builder.HasKey("Id", "ExecutionId");
         builder
             .HasMany(e => e.BreakPoints)
@@ -20,11 +31,13 @@ public class OrchestrationEntityConfiguration {
     }
 
     private void ConfigureBreakpoint(EntityTypeBuilder<BreakPoint> builder) {
+        builder.ToTable("workflow_breakpoints");
         builder.HasKey("ExecutionId", "State", "Status");
     }
 
     private void ConfigureExecutionResponse(ModelBuilder builder) {
         builder.Entity<ExecutionResponse>()
+            .ToTable("workflow_execution_responses")
             .HasDiscriminator<PromptType>("prompt_type")
             .HasValue<ExecutionResponseBool>(PromptType.Boolean)
             .HasValue<ExecutionResponseText>(PromptType.Text)
@@ -50,6 +63,7 @@ public class OrchestrationEntityConfiguration {
             .HasPostgresEnum<ExecutionStatus>()
             .HasPostgresEnum<PromptType>();
 
+        ConfigureWorkflow(builder.Entity<Workflow>());
         Configure(builder.Entity<Execution>());
         Configure(builder.Entity<ExecutionState>());
         ConfigureBreakpoint(builder.Entity<BreakPoint>());

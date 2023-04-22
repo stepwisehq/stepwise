@@ -1,13 +1,31 @@
+using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+using StepWise.Data.Models;
+
 namespace StepWise.Server.Orchestration;
 
+
+
 public class Workflow {
-    public required string StartAt { get; set; }
-    public Dictionary<string, AbstractState> States { get; init; } = new();
-    public List<BreakPoint>
-    BreakPoints { get; init; } = new();
+    public int
+    Id { get; set; }
+    public Org?
+    Org { get; init; }
+    public required int
+    OrgId { get; init; }
+    public string?
+    Name { get; init; }
+    public required WorkflowDefinition
+    Definition { get; init; }
+}
+
+public class WorkflowDefinition {
+    public required string
+    StartAt { get; set; }
+    public Dictionary<string, AbstractState>
+    States { get; init; } = new();
 
     public static JsonSerializerOptions JsonOptions = new JsonSerializerOptions {
         Converters = {
@@ -15,11 +33,21 @@ public class Workflow {
         }
     };
 
-    public static Workflow FromJson(string json) {
-        var workflow = JsonSerializer.Deserialize<Workflow>(json, JsonOptions);
+    public static WorkflowDefinition FromJson(string json) {
+        var workflow = JsonSerializer.Deserialize<WorkflowDefinition>(json, JsonOptions);
         if (workflow is null) throw new ArgumentException("Unable to deserialize workflow definition!");
         return workflow;
     }
+
+    public static WorkflowDefinition FromJsonElement(JsonElement element) {
+        var workflow = JsonSerializer.Deserialize<WorkflowDefinition>(element, JsonOptions);
+        if (workflow is null) throw new ArgumentException("Unable to deserialize workflow definition!");
+        return workflow;
+    }
+
+    public string ToJson() => JsonSerializer.Serialize(this, JsonOptions);
+
+    public JsonElement ToJsonElement() => JsonSerializer.SerializeToElement(this, JsonOptions);
 }
 
 public enum StateType {

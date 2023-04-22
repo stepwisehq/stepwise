@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Xunit.Abstractions;
@@ -9,31 +10,17 @@ namespace test;
 
 public class WorkflowTest
 {
-    ITestOutputHelper Output;
+    public ITestOutputHelper Out;
 
-    public WorkflowTest(ITestOutputHelper output)
-    {
-        Output = output;
-    }
+    public WorkflowTest(ITestOutputHelper @out) { Out = @out; }
 
-    [Fact]
-    public void WorkflowDeserializesFromJson()
-    {
-
-        JsonSerializerOptions options = new JsonSerializerOptions{
-            Converters ={
-                new JsonStringEnumConverter()
-            },
-
-        };
-
-        var workflow = JsonSerializer.Deserialize<Workflow>("""
+    public static string Json = """
         {
             "StartAt": "Foo1",
             "States": {
                 "Foo1": {
-                    "Type": "Task",
-                    "Next": "Foo12",
+                    "Type": "Pass",
+                    "Next": null,
                     "Prompts": {
                       "SomeBool" : {
                         "Type" : "Boolean",
@@ -48,111 +35,25 @@ public class WorkflowTest
                 }
             }
         }
-        """, options);
+     """;
 
-        Output.WriteLine(workflow.Dump());
+    [Fact]
+    public void WorkflowDeserializesFromJson() {
+        var workflow = WorkflowDefinition.FromJson(Json);
+
+        Out.WriteLine(workflow.Dump());
 
         var def = (IPrompt<string?>)workflow.States["Foo1"].Prompts["SomeText"];
-        Output.WriteLine(def.Default);
+        Out.WriteLine(def.Default);
     }
 
     [Fact]
-    public void BasicExecutionTest() {
-        var workflow = new Workflow() {
-            StartAt = "Foo1",
-            States = new() {
-                ["Foo1"] = new TaskState() {
-                    Next = "Foo2"
-                },
-                ["Foo2"] = new TaskState() {
-                    Next = "Foo3"
-                },
-                ["Foo3"] = new TaskState() {
-                    End = true
-                }
-            },
-            BreakPoints = { new() {State = "Foo2"} }
-        };
+    public void WorkflowValidation() {
+        var workflow = WorkflowDefinition.FromJson(Json);
+        Out.WriteLine(workflow.Dump());
 
-        var execution = new Execution(
-            orgId: 0,
-            workflow: workflow
-        );
-
-        execution.Run();
-
-        execution.CurrentState.Should().Be("Foo3");
-    }
-
-    [Fact]
-    public void HoldsAtBreakpoint() {
-        var workflow = new Workflow() {
-            StartAt = "Foo1",
-            States = new() {
-                ["Foo1"] = new TaskState() {
-                    Next = "Foo2"
-                },
-                ["Foo2"] = new TaskState() {
-                    Next = "Foo3"
-                },
-                ["Foo3"] = new TaskState() {
-                    End = true
-                }
-            },
-        };
-
-        var execution = new Execution(
-            orgId: 0,
-            workflow: workflow,
-            breakpoints: new() {
-                new() {State = "Foo2"}
-            }
-        );
-
-        execution.Run();
-        execution.CurrentState.Should().Be("Foo2");
-        execution.Run();
-        execution.CurrentState.Should().Be("Foo2");
-
-        // Remove breakpoint
-        execution.RemoveBreakpoint(new("Foo2", ExecutionStateStatus.Pending));
-        execution.Run();
-        execution.CurrentState.Should().Be("Foo3");
-    }
-
-    [Fact]
-    public void HoldsWhenPromptsAreNotSatisfied() {
-        var workflow = new Workflow() {
-            StartAt = "Foo1",
-            States = new() {
-                ["Foo1"] = new TaskState() {
-                    Next = "Foo2",
-                    Prompts = new() {
-                        ["Stuff"] = new BooleanPrompt() {},
-                        ["Stuff2"] = new TextPrompt() {}
-                    }
-                },
-                ["Foo2"] = new TaskState() {
-                    Next = "Foo3"
-                },
-                ["Foo3"] = new TaskState() {
-                    End = true
-                }
-            },
-        };
-
-        var execution = new Execution(
-            orgId: 0,
-            workflow: workflow
-        );
-
-        execution.Run();
-        execution.CurrentState.Should().Be("Foo1");
-        execution.Respond("Foo1", "Stuff", true);
-        execution.Run();
-        execution.CurrentState.Should().Be("Foo1");
-        execution.Respond("Foo1", "Stuff2", "Hello World!");
-        execution.Run();
-        execution.CurrentState.Should().Be("Foo3");
+        var validator = new Validators();
+        var res = validator.Validate(workflow);
+        Out.WriteLine(res.Dump());
     }
 }

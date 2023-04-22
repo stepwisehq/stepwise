@@ -32,8 +32,8 @@ public class Execution {
     OrgId { get; private set; }
     public ExecutionStatus
     Status { get; private set; } = ExecutionStatus.Running;
-    public Workflow?
-    Workflow { get; }
+    public Workflow
+    Workflow { get; } = null!;
     public string
     CurrentState { get; private set; }
     public List<ExecutionState>
@@ -52,7 +52,7 @@ public class Execution {
     private readonly List<ExecutionState>
     _executionStates = new();
 
-
+    // Entity Framework constructor
     private Execution(
         long id,
         int orgId,
@@ -71,15 +71,21 @@ public class Execution {
     public Execution(int orgId, Workflow workflow, List<BreakPoint> breakpoints) {
         OrgId = orgId;
         Workflow = workflow;
-        CurrentState = Workflow.StartAt;
+        CurrentState = Workflow.Definition.StartAt;
         BreakPoints = breakpoints;
 
-        var executionStates = Workflow.States.Select(k => new ExecutionState(
-            name: k.Key,
-            orgId: OrgId,
-            state: k.Value,
-            breakpoints: BreakPoints.FindAll(bp => bp.State == k.Key)
-        )).ToList();
+        short stateId = 0;
+
+        var executionStates = Workflow.Definition.States.Select(k => {
+            stateId++;
+            return new ExecutionState(
+                id: stateId,
+                name: k.Key,
+                orgId: OrgId,
+                state: k.Value,
+                breakpoints: BreakPoints.FindAll(bp => bp.State == k.Key)
+            );
+        }).ToList();
 
         ExecutionStates = executionStates;
     }
@@ -90,7 +96,7 @@ public class Execution {
     }
 
     public bool Tick() {
-        if (!Workflow.States.TryGetValue(CurrentState, out var state))
+        if (!Workflow.Definition.States.TryGetValue(CurrentState, out var state))
             throw new Exception($"State {CurrentState} not found in state definition!");
 
         if (!ExecutionStatesByName.TryGetValue(CurrentState, out var ex)) {
@@ -225,11 +231,10 @@ public class ExecutionState {
     Responses { get; private set; } = new();
     public Execution?
     Execution { get; private set; }
-    // public Dictionary<string, ExecutionPrompt<object>>
-    // ExecutionPrompts { get; init; } = new();
     private AbstractState?
     State { get; set; }
 
+    // Entity Framework constructor
     private ExecutionState(
         short id,
         string name,
@@ -240,6 +245,12 @@ public class ExecutionState {
         Name = name;
         OrgId = orgId;
         Status = status;
+    }
+
+    public ExecutionState(short id, int orgId, string name, AbstractState state, List<BreakPoint> breakpoints)
+        : this(orgId, name, state, breakpoints)
+    {
+        Id = id;
     }
 
     public ExecutionState(int orgId, string name, AbstractState state, List<BreakPoint> breakpoints) {
