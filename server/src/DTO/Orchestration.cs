@@ -15,5 +15,6 @@ public record WorkflowCreateDto {
 public record ExecutionCreateDto {
     [Required]public required int
     WorkflowId { get; init; }
-    
+    public int?
+    Revision { get; init; }
 }

@@ -87,7 +87,7 @@ builder.Services.AddDbContextPool<StepWiseDbContext>(options =>
         options
             // .EnableRetryOnFailure()
             .MigrationsHistoryTable("__ef_migrations_history"))
-    .UseModel(StepWiseDbContextModel.Instance)
+    // .UseModel(StepWiseDbContextModel.Instance)
     .UseSnakeCaseNamingConvention());
 
 
@@ -111,6 +111,7 @@ builder.Services.AddAuthentication().AddCookie("StepWise.Anonymous", options => 
 });
 
 builder.Services.AddStepWiseAuthorization();
+builder.Services.AddStepWiseOrchestration();
 
 builder.Services.ConfigureApplicationCookie(options =>{
     options.Cookie.Name = "AUTH";

@@ -9,8 +9,10 @@ namespace StepWise.Server.Orchestration;
 
 
 public class Workflow {
+    public Guid
+    Id { get; init; } = Guid.NewGuid();
     public int
-    Id { get; set; }
+    Revision { get; init; } = 0;
     public Org?
     Org { get; init; }
     public required int
@@ -62,6 +64,7 @@ public enum StateType {
 [JsonDerivedType(typeof(TaskState), typeDiscriminator: nameof(StateType.Task))]
 [JsonDerivedType(typeof(PassState), typeDiscriminator: nameof(StateType.Pass))]
 public abstract class AbstractState {
+    [JsonIgnore]
     public abstract StateType Type { get; }
     public abstract string? Next { get; init; }
     public abstract bool IsTerminal { get; }
@@ -69,6 +72,7 @@ public abstract class AbstractState {
 }
 
 public class TaskState : AbstractState {
+    [JsonIgnore]
     public override StateType Type { get; } = StateType.Task;
     public override string? Next { get; init; }
     public bool End { get; init; } = false;
@@ -79,6 +83,7 @@ public class TaskState : AbstractState {
 }
 
 public class PassState : AbstractState {
+    [JsonIgnore]
     public override StateType Type { get; } = StateType.Pass;
     public override string? Next { get; init; }
     public bool End { get; init; } = false;
@@ -87,6 +92,7 @@ public class PassState : AbstractState {
 }
 
 public class FailState : AbstractState {
+    [JsonIgnore]
     public override StateType Type { get; } = StateType.Fail;
     public override string? Next { get; init; } = null;
 
@@ -94,6 +100,7 @@ public class FailState : AbstractState {
 }
 
 public class PromptState : AbstractState {
+    [JsonIgnore]
     public override StateType Type { get; } = StateType.Prompt;
     public override required string? Next { get; init; }
     public bool End { get; init; } = false;
@@ -134,6 +141,7 @@ public interface IPrompt<T> {
 [JsonDerivedType(typeof(BooleanPrompt), typeDiscriminator: nameof(PromptType.Boolean))]
 [JsonDerivedType(typeof(TextPrompt), typeDiscriminator: nameof(PromptType.Text))]
 public abstract class Prompt {
+    [JsonIgnore]
     public abstract PromptType
     Type { get; }
     public virtual PromptMode
@@ -155,6 +163,7 @@ public abstract class Prompt<TDefault> : Prompt {
 }
 
 public class BooleanPrompt : Prompt<bool?>, IPrompt<bool?> {
+    [JsonIgnore]
     public override PromptType Type { get; } = PromptType.Boolean;
 
     bool? IPrompt<bool?>.Default {
@@ -164,5 +173,6 @@ public class BooleanPrompt : Prompt<bool?>, IPrompt<bool?> {
 }
 
 public class TextPrompt : Prompt<string?>, IPrompt<string?> {
+    [JsonIgnore]
     public override PromptType Type { get; } = PromptType.Text;
 }

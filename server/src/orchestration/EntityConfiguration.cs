@@ -7,8 +7,10 @@ namespace StepWise.Server.Orchestration;
 public class OrchestrationEntityConfiguration {
 
     private void ConfigureWorkflow(EntityTypeBuilder<Workflow> builder) {
+        builder.HasKey(w => new { w.Id, w.Revision });
+        builder.Property(w => w.Id).ValueGeneratedNever();
         builder.Property(w => w.Definition)
-            .HasColumnType("jsonb")
+            .HasColumnType("json")
             .HasConversion(
                 v => v.ToJson(),
                 v => WorkflowDefinition.FromJson(v));
@@ -16,13 +18,14 @@ public class OrchestrationEntityConfiguration {
 
     private void Configure(EntityTypeBuilder<Execution> builder) {
         builder.ToTable("workflow_executions");
+        builder.Property(e => e.Id).UseHiLo();
         builder.Ignore(e => e.ExecutionStatesByName);
-        builder.Ignore(e => e.Workflow);
     }
 
     private void Configure(EntityTypeBuilder<ExecutionState> builder) {
         builder.ToTable("workflow_execution_states");
         builder.HasKey("Id", "ExecutionId");
+        builder.Property(e => e.Id).ValueGeneratedNever();
         builder
             .HasMany(e => e.BreakPoints)
             .WithOne()

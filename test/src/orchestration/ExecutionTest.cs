@@ -43,6 +43,8 @@ public class ExecutionTest
         execution.Run();
 
         execution.CurrentState.Should().Be("Foo3");
+        execution.ExecutionStates.ForEach(s => s.Status.Should().Be(ExecutionStateStatus.Succeeded));
+        execution.Status.Should().Be(ExecutionStatus.Succeeded);
     }
 
     [Fact]
@@ -115,6 +117,8 @@ public class ExecutionTest
 
         execution.Run();
         execution.CurrentState.Should().Be("Foo1");
+        var state = execution.ExecutionStatesByName["Foo1"];
+        state.Status.Should().Be(ExecutionStateStatus.Running);
         execution.Respond("Foo1", "Stuff", true);
         execution.Run();
         execution.CurrentState.Should().Be("Foo1");

@@ -3,7 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Xunit.Abstractions;
 using FluentAssertions;
-
+using NuGet.Protocol;
 using StepWise.Server.Orchestration;
 
 namespace test;
@@ -48,11 +48,32 @@ public class WorkflowTest
     }
 
     [Fact]
+    public void WorkflowSerializationRoundTrip() {
+        var definition = new WorkflowDefinition() {
+            StartAt = "Foo1",
+            States = {
+                ["Foo1"] = new PassState() {
+                    Next = "Foo2",
+                    Prompts = {
+                        ["Text"] = new TextPrompt() {},
+                        ["Bool"] = new BooleanPrompt() {}
+                    }
+                }
+            },
+        };
+
+        var json = definition.ToJson();
+        Out.WriteLine(json);
+        var deserialized = WorkflowDefinition.FromJson(json);
+        Out.WriteLine(deserialized.Dump());
+    }
+
+    [Fact]
     public void WorkflowValidation() {
         var workflow = WorkflowDefinition.FromJson(Json);
         Out.WriteLine(workflow.Dump());
 
-        var validator = new Validators();
+        var validator = new WorkflowDefinitionValidator();
         var res = validator.Validate(workflow);
         Out.WriteLine(res.Dump());
     }

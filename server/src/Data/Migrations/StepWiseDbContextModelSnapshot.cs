@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using StepWise.Data.Models;
+using StepWise.Server.Orchestration;
 
 #nullable disable
 
@@ -18,10 +19,16 @@ namespace StepWise.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "7.0.2")
+                .HasAnnotation("ProductVersion", "7.0.5")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "execution_state_status", new[] { "pending", "running", "succeeded", "failed" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "execution_status", new[] { "running", "succeeded", "failed", "timed_out", "aborted" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "prompt_type", new[] { "boolean", "text", "doc", "number", "date", "file", "approval" });
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.HasSequence("EntityFrameworkHiLoSequence")
+                .IncrementsBy(10);
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
                 {
@@ -286,13 +293,13 @@ namespace StepWise.Data.Migrations
                         {
                             Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "2edafe17-3f8b-4d74-b97f-3878584e54ea",
+                            ConcurrencyStamp = "2ebf03c7-f08e-4746-812a-2e95cc7f68aa",
                             Email = "admin@gmail.com",
                             EmailConfirmed = true,
                             LockoutEnabled = false,
                             NormalizedUserName = "ADMIN@GMAIL.COM",
                             OrgId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAEL2WesXLIy9aAMk0LcMZl+let/r/wJk68Rn6bP3tF1NZeB+pO2wvJR5jovGWfz+O8g==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEEmj5oTWX1+di1GpNiAYNfda6ZZNYHpzJOLsxspAdDHgeXtzcgoT1o+NpE0npClLTQ==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "b74ddd14-6340-4840-95c2-db12554843e5",
                             TwoFactorEnabled = false,
@@ -370,13 +377,12 @@ namespace StepWise.Data.Migrations
                     b.HasIndex("WorkspaceId")
                         .HasDatabaseName("ix_docs_workspace_id");
 
-                    b.ToTable("docs", (string)null);
+                    b.ToTable("docs");
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.DocAttachment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -575,6 +581,212 @@ namespace StepWise.Data.Migrations
                             Name = "Default",
                             OrgId = 1
                         });
+                });
+
+            modelBuilder.Entity("StepWise.Server.Orchestration.BreakPoint", b =>
+                {
+                    b.Property<long?>("ExecutionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("execution_id");
+
+                    b.Property<string>("State")
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<ExecutionStateStatus>("Status")
+                        .HasColumnType("execution_state_status")
+                        .HasColumnName("status");
+
+                    b.Property<short?>("ExecutionStateId")
+                        .HasColumnType("smallint")
+                        .HasColumnName("execution_state_id");
+
+                    b.HasKey("ExecutionId", "State", "Status")
+                        .HasName("pk_workflow_breakpoints");
+
+                    b.HasIndex("ExecutionId", "ExecutionStateId")
+                        .HasDatabaseName("ix_workflow_breakpoints_execution_id_execution_state_id");
+
+                    b.ToTable("workflow_breakpoints", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Server.Orchestration.Execution", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseHiLo(b.Property<long>("Id"), "EntityFrameworkHiLoSequence");
+
+                    b.Property<string>("CurrentState")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("current_state");
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.Property<ExecutionStatus>("Status")
+                        .HasColumnType("execution_status")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("WorkflowId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("workflow_id");
+
+                    b.Property<int>("WorkflowRevision")
+                        .HasColumnType("integer")
+                        .HasColumnName("workflow_revision");
+
+                    b.HasKey("Id")
+                        .HasName("pk_executions");
+
+                    b.HasIndex("WorkflowId", "WorkflowRevision")
+                        .HasDatabaseName("ix_workflow_executions_workflow_id_workflow_revision");
+
+                    b.ToTable("workflow_executions", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Server.Orchestration.ExecutionResponse", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<long>("ExecutionStateExecutionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("execution_state_execution_id");
+
+                    b.Property<short>("ExecutionStateId")
+                        .HasColumnType("smallint")
+                        .HasColumnName("execution_state_id");
+
+                    b.Property<bool>("IsSatisfied")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_satisfied");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<PromptType>("prompt_type")
+                        .HasColumnType("prompt_type")
+                        .HasColumnName("prompt_type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_execution_responses");
+
+                    b.HasIndex("ExecutionStateId", "ExecutionStateExecutionId")
+                        .HasDatabaseName("ix_workflow_execution_responses_execution_state_id_execution_s");
+
+                    b.ToTable("workflow_execution_responses", (string)null);
+
+                    b.HasDiscriminator<PromptType>("prompt_type");
+
+                    b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("StepWise.Server.Orchestration.ExecutionState", b =>
+                {
+                    b.Property<short>("Id")
+                        .HasColumnType("smallint")
+                        .HasColumnName("id");
+
+                    b.Property<long>("ExecutionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("execution_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.Property<ExecutionStateStatus>("Status")
+                        .HasColumnType("execution_state_status")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id", "ExecutionId")
+                        .HasName("pk_workflow_execution_states");
+
+                    b.HasAlternateKey("ExecutionId", "Id")
+                        .HasName("ak_workflow_execution_states_execution_id_id");
+
+                    b.ToTable("workflow_execution_states", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Server.Orchestration.Workflow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer")
+                        .HasColumnName("revision");
+
+                    b.Property<string>("Definition")
+                        .IsRequired()
+                        .HasColumnType("json")
+                        .HasColumnName("definition");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.HasKey("Id", "Revision")
+                        .HasName("pk_workflows");
+
+                    b.HasIndex("OrgId")
+                        .HasDatabaseName("ix_workflows_org_id");
+
+                    b.ToTable("workflows", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Server.Orchestration.ExecutionResponseBool", b =>
+                {
+                    b.HasBaseType("StepWise.Server.Orchestration.ExecutionResponse");
+
+                    b.Property<bool?>("Value")
+                        .HasColumnType("boolean")
+                        .HasColumnName("bool_value");
+
+                    b.HasDiscriminator().HasValue(PromptType.Boolean);
+                });
+
+            modelBuilder.Entity("StepWise.Server.Orchestration.ExecutionResponseNumber", b =>
+                {
+                    b.HasBaseType("StepWise.Server.Orchestration.ExecutionResponse");
+
+                    b.Property<double?>("Value")
+                        .HasColumnType("double precision")
+                        .HasColumnName("number_value");
+
+                    b.HasDiscriminator().HasValue(PromptType.Number);
+                });
+
+            modelBuilder.Entity("StepWise.Server.Orchestration.ExecutionResponseText", b =>
+                {
+                    b.HasBaseType("StepWise.Server.Orchestration.ExecutionResponse");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("text")
+                        .HasColumnName("text_value");
+
+                    b.HasDiscriminator().HasValue(PromptType.Text);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -811,11 +1023,89 @@ namespace StepWise.Data.Migrations
                     b.Navigation("Org");
                 });
 
+            modelBuilder.Entity("StepWise.Server.Orchestration.BreakPoint", b =>
+                {
+                    b.HasOne("StepWise.Server.Orchestration.Execution", null)
+                        .WithMany("BreakPoints")
+                        .HasForeignKey("ExecutionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_break_point_executions_execution_id");
+
+                    b.HasOne("StepWise.Server.Orchestration.ExecutionState", null)
+                        .WithMany("BreakPoints")
+                        .HasForeignKey("ExecutionId", "ExecutionStateId")
+                        .HasPrincipalKey("ExecutionId", "Id")
+                        .HasConstraintName("fk_break_point_execution_states_execution_state_id");
+                });
+
+            modelBuilder.Entity("StepWise.Server.Orchestration.Execution", b =>
+                {
+                    b.HasOne("StepWise.Server.Orchestration.Workflow", "Workflow")
+                        .WithMany()
+                        .HasForeignKey("WorkflowId", "WorkflowRevision")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_executions_workflows_workflow_id");
+
+                    b.Navigation("Workflow");
+                });
+
+            modelBuilder.Entity("StepWise.Server.Orchestration.ExecutionResponse", b =>
+                {
+                    b.HasOne("StepWise.Server.Orchestration.ExecutionState", "ExecutionState")
+                        .WithMany("Responses")
+                        .HasForeignKey("ExecutionStateId", "ExecutionStateExecutionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_execution_responses_execution_states_execution_state_id");
+
+                    b.Navigation("ExecutionState");
+                });
+
+            modelBuilder.Entity("StepWise.Server.Orchestration.ExecutionState", b =>
+                {
+                    b.HasOne("StepWise.Server.Orchestration.Execution", "Execution")
+                        .WithMany("ExecutionStates")
+                        .HasForeignKey("ExecutionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_execution_states_executions_execution_id");
+
+                    b.Navigation("Execution");
+                });
+
+            modelBuilder.Entity("StepWise.Server.Orchestration.Workflow", b =>
+                {
+                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                        .WithMany()
+                        .HasForeignKey("OrgId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_workflows_orgs_org_id");
+
+                    b.Navigation("Org");
+                });
+
             modelBuilder.Entity("StepWise.Data.Models.Doc", b =>
                 {
                     b.Navigation("Attachments");
 
                     b.Navigation("Commits");
+                });
+
+            modelBuilder.Entity("StepWise.Server.Orchestration.Execution", b =>
+                {
+                    b.Navigation("BreakPoints");
+
+                    b.Navigation("ExecutionStates");
+                });
+
+            modelBuilder.Entity("StepWise.Server.Orchestration.ExecutionState", b =>
+                {
+                    b.Navigation("BreakPoints");
+
+                    b.Navigation("Responses");
                 });
 #pragma warning restore 612, 618
         }

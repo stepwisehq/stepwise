@@ -33,7 +33,7 @@ public class Execution {
     public ExecutionStatus
     Status { get; private set; } = ExecutionStatus.Running;
     public Workflow
-    Workflow { get; } = null!;
+    Workflow { get; init; } = null!;
     public string
     CurrentState { get; private set; }
     public List<ExecutionState>
@@ -277,12 +277,14 @@ public class ExecutionState {
         if (BreakPoints.Exists(b => b.State == Name && b.Status == Status))
             return (ExecutionCommand.Hold, null);
 
+        if (Status == ExecutionStateStatus.Pending) Status = ExecutionStateStatus.Running;
+
         if (!IsSatisfyingPrompts())
             return (ExecutionCommand.Hold, null);
 
         Status = ExecutionStateStatus.Succeeded;
 
-        var command = state.IsTerminal ? ExecutionCommand.Hold : ExecutionCommand.Continue;
+        var command = state.IsTerminal ? ExecutionCommand.Succeed : ExecutionCommand.Continue;
 
         return (command, state.Next);
     }
