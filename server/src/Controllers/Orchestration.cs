@@ -86,7 +86,7 @@ public class OrchestrationController : ControllerBase {
         var execution = await _db.Executions
             .Include(e => e.Workflow)
             .Include(e => e.ExecutionStates)
-            .ThenInclude(e => e.Responses)
+            .ThenInclude(e => e.Prompts)
             .Where(e => e.Id == id).FirstAsync();
 
         Console.WriteLine(execution.Dump());
@@ -101,7 +101,7 @@ public class OrchestrationController : ControllerBase {
         var execution = await _db.Executions
             .Include(e => e.Workflow)
             .Include(e => e.ExecutionStates)
-            .ThenInclude(e => e.Responses)
+            .ThenInclude(e => e.Prompts)
             .Where(e => e.Id == executionId)
             .FirstAsync();
         execution.Init();

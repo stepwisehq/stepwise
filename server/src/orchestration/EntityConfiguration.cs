@@ -39,22 +39,22 @@ public class OrchestrationEntityConfiguration {
     }
 
     private void ConfigureExecutionResponse(ModelBuilder builder) {
-        builder.Entity<ExecutionResponse>()
-            .ToTable("workflow_execution_responses")
+        builder.Entity<ExecutionPrompt>()
+            .ToTable("workflow_execution_prompts")
             .HasDiscriminator<PromptType>("prompt_type")
-            .HasValue<ExecutionResponseBool>(PromptType.Boolean)
-            .HasValue<ExecutionResponseText>(PromptType.Text)
-            .HasValue<ExecutionResponseNumber>(PromptType.Number);
+            .HasValue<ExecutionPromptBool>(PromptType.Boolean)
+            .HasValue<ExecutionPromptText>(PromptType.Text)
+            .HasValue<ExecutionPromptNumber>(PromptType.Number);
 
-        builder.Entity<ExecutionResponseBool>()
+        builder.Entity<ExecutionPromptBool>()
             .Property(e => e.Value)
             .HasColumnName("bool_value");
 
-        builder.Entity<ExecutionResponseText>()
+        builder.Entity<ExecutionPromptText>()
             .Property(e => e.Value)
             .HasColumnName("text_value");
 
-        builder.Entity<ExecutionResponseNumber>()
+        builder.Entity<ExecutionPromptNumber>()
             .Property(e => e.Value)
             .HasColumnName("number_value");
     }

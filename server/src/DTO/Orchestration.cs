@@ -39,3 +39,24 @@ public record ResponseCreateDto {
         };
     }
 }
+
+public record ExecutionDto {
+    public long
+    Id { get; set; }
+    public int
+    OrgId { get; private set; }
+    public ExecutionStatus
+    Status { get; private set; } = ExecutionStatus.Running;
+    public Workflow
+    Workflow { get; private set; }
+    public string
+    CurrentState { get; private set; }
+    public Dictionary<string, ExecutionState>
+    States { get; } = new();
+    public List<BreakPoint>
+    BreakPoints { get; init; } = new();
+
+    static ExecutionDto FromExecution(Execution execution) {
+        
+    }
+}

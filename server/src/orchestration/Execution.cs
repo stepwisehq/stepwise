@@ -164,7 +164,7 @@ public enum ExecutionStateStatus {
     Failed = 3,
 }
 
-public abstract class ExecutionResponse {
+public abstract class ExecutionPrompt {
     public ushort
     Id { get; init; }
     public abstract PromptType
@@ -181,11 +181,11 @@ public abstract class ExecutionResponse {
     public abstract void SetValue(object? value);
 }
 
-public abstract class ExecutionResponse<TValue>: ExecutionResponse {
+public abstract class ExecutionPrompt<TValue>: ExecutionPrompt {
     public abstract TValue? Value { get; set; }
 }
 
-public class ExecutionResponseBool : ExecutionResponse<bool?> {
+public class ExecutionPromptBool : ExecutionPrompt<bool?> {
     public override PromptType
     Type => PromptType.Boolean;
     public override bool? Value { get; set; }
@@ -197,7 +197,7 @@ public class ExecutionResponseBool : ExecutionResponse<bool?> {
     }
 }
 
-public class ExecutionResponseText : ExecutionResponse<string?> {
+public class ExecutionPromptText : ExecutionPrompt<string?> {
     public override PromptType
     Type => PromptType.Text;
     public override string? Value { get; set; }
@@ -209,7 +209,7 @@ public class ExecutionResponseText : ExecutionResponse<string?> {
     }
 }
 
-public class ExecutionResponseNumber : ExecutionResponse<double?> {
+public class ExecutionPromptNumber : ExecutionPrompt<double?> {
     public override PromptType
     Type => PromptType.Number;
     public override double? Value { get; set; }
@@ -232,8 +232,8 @@ public class ExecutionState {
     Status { get; private set; } = ExecutionStateStatus.Pending;
     public List<BreakPoint>
     BreakPoints { get; private set; } = new();
-    public List<ExecutionResponse>
-    Responses { get; private set; } = new();
+    public List<ExecutionPrompt>
+    Prompts { get; private set; } = new();
     public Execution?
     Execution { get; private set; }
     private AbstractState?
@@ -264,18 +264,18 @@ public class ExecutionState {
         State = state;
         BreakPoints = breakpoints;
 
-        List<ExecutionResponse> responses = state.Prompts.Select(k => {
+        List<ExecutionPrompt> responses = state.Prompts.Select(k => {
             var name = k.Key;
-            var prompt = k.Value;
-            ExecutionResponse response = prompt switch {
-                BooleanPrompt => new ExecutionResponseBool() { Name = name, ExecutionState = this},
-                TextPrompt => new ExecutionResponseText() { Name = name, ExecutionState = this},
+            var statePrompt = k.Value;
+            ExecutionPrompt prompt = statePrompt switch {
+                BooleanPrompt => new ExecutionPromptBool() { Name = name, ExecutionState = this},
+                TextPrompt => new ExecutionPromptText() { Name = name, ExecutionState = this},
                 _ => throw new ArgumentException("Unsupported")
             };
-            return response;
+            return prompt;
         }).ToList();
 
-        Responses = responses;
+        Prompts = responses;
     }
 
     public (ExecutionCommand, string?) Tick(AbstractState state) {
@@ -295,17 +295,17 @@ public class ExecutionState {
     }
 
     public bool IsSatisfyingPrompts() {
-        return Responses.Count == 0 || Responses.All(r => r.IsSatisfied);
+        return Prompts.Count == 0 || Prompts.All(r => r.IsSatisfied);
     }
 
     public void Respond(short responseId, object? value, bool replace = false) {
-        var response = Responses.Find(r => r.Id == responseId);
+        var response = Prompts.Find(r => r.Id == responseId);
         if (response is null) throw new Exception("Response not found!");
         Respond(response.Name, value);
     }
 
     public void Respond(string name, object? value, bool replace = false) {
-        ExecutionResponse? oldResp = Responses.Find(r => r.Name == name);
+        ExecutionPrompt? oldResp = Prompts.Find(r => r.Name == name);
         if (oldResp is null) throw new Exception("Response not found!");
 
         if (oldResp.IsSatisfied && !replace) return;
