@@ -82,16 +82,16 @@ public class OrchestrationController : ControllerBase {
 
     [AllowAnonymous]
     [HttpGet("/api/orgs/{org:int}/executions/{id:long}", Name = "ExecutionGet")]
-    public async Task<ActionResult<bool>> PostResponse(long id) {
+    public async Task<ActionResult<ExecutionDto>> PostResponse(long id) {
         var execution = await _db.Executions
             .Include(e => e.Workflow)
             .Include(e => e.ExecutionStates)
             .ThenInclude(e => e.Prompts)
             .Where(e => e.Id == id).FirstAsync();
 
-        Console.WriteLine(execution.Dump());
+        var dto = ExecutionDto.FromEntity(execution);
 
-        return true;
+        return dto;
     }
 
     [AllowAnonymous]

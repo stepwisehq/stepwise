@@ -179,6 +179,7 @@ public abstract class ExecutionPrompt {
     IsSatisfied { get; protected set; }
 
     public abstract void SetValue(object? value);
+    public abstract object? GetValue();
 }
 
 public abstract class ExecutionPrompt<TValue>: ExecutionPrompt {
@@ -195,6 +196,8 @@ public class ExecutionPromptBool : ExecutionPrompt<bool?> {
         Value = b;
         IsSatisfied = true;
     }
+
+    public override object? GetValue() => Value;
 }
 
 public class ExecutionPromptText : ExecutionPrompt<string?> {
@@ -207,6 +210,8 @@ public class ExecutionPromptText : ExecutionPrompt<string?> {
         Value = s;
         IsSatisfied = true;
     }
+    
+    public override object? GetValue() => Value;
 }
 
 public class ExecutionPromptNumber : ExecutionPrompt<double?> {
@@ -219,6 +224,8 @@ public class ExecutionPromptNumber : ExecutionPrompt<double?> {
         Value = s;
         IsSatisfied = true;
     }
+    
+    public override object? GetValue() => Value;
 }
 
 public class ExecutionState {

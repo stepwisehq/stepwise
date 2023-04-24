@@ -14,7 +14,7 @@ using StepWise.Server.Orchestration;
 namespace StepWise.Data.Migrations
 {
     [DbContext(typeof(StepWiseDbContext))]
-    [Migration("20230423013419_Bump8")]
+    [Migration("20230424220106_Bump8")]
     partial class Bump8
     {
         /// <inheritdoc />
@@ -296,13 +296,13 @@ namespace StepWise.Data.Migrations
                         {
                             Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "2ebf03c7-f08e-4746-812a-2e95cc7f68aa",
+                            ConcurrencyStamp = "2a8fa579-f743-4532-87aa-6ed8cac5064b",
                             Email = "admin@gmail.com",
                             EmailConfirmed = true,
                             LockoutEnabled = false,
                             NormalizedUserName = "ADMIN@GMAIL.COM",
                             OrgId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAEEmj5oTWX1+di1GpNiAYNfda6ZZNYHpzJOLsxspAdDHgeXtzcgoT1o+NpE0npClLTQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEHQjNn//ezOalQKKcRo/rAFFlTpbYasv+1ZiebApsAfJnQCmkNcx44EyHka6zS8POw==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "b74ddd14-6340-4840-95c2-db12554843e5",
                             TwoFactorEnabled = false,
@@ -652,7 +652,7 @@ namespace StepWise.Data.Migrations
                     b.ToTable("workflow_executions", (string)null);
                 });
 
-            modelBuilder.Entity("StepWise.Server.Orchestration.ExecutionResponse", b =>
+            modelBuilder.Entity("StepWise.Server.Orchestration.ExecutionPrompt", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -686,9 +686,9 @@ namespace StepWise.Data.Migrations
                         .HasName("pk_execution_responses");
 
                     b.HasIndex("ExecutionStateId", "ExecutionStateExecutionId")
-                        .HasDatabaseName("ix_workflow_execution_responses_execution_state_id_execution_s");
+                        .HasDatabaseName("ix_workflow_execution_prompts_execution_state_id_execution_sta");
 
-                    b.ToTable("workflow_execution_responses", (string)null);
+                    b.ToTable("workflow_execution_prompts", (string)null);
 
                     b.HasDiscriminator<PromptType>("prompt_type");
 
@@ -759,9 +759,9 @@ namespace StepWise.Data.Migrations
                     b.ToTable("workflows", (string)null);
                 });
 
-            modelBuilder.Entity("StepWise.Server.Orchestration.ExecutionResponseBool", b =>
+            modelBuilder.Entity("StepWise.Server.Orchestration.ExecutionPromptBool", b =>
                 {
-                    b.HasBaseType("StepWise.Server.Orchestration.ExecutionResponse");
+                    b.HasBaseType("StepWise.Server.Orchestration.ExecutionPrompt");
 
                     b.Property<bool?>("Value")
                         .HasColumnType("boolean")
@@ -770,9 +770,9 @@ namespace StepWise.Data.Migrations
                     b.HasDiscriminator().HasValue(PromptType.Boolean);
                 });
 
-            modelBuilder.Entity("StepWise.Server.Orchestration.ExecutionResponseNumber", b =>
+            modelBuilder.Entity("StepWise.Server.Orchestration.ExecutionPromptNumber", b =>
                 {
-                    b.HasBaseType("StepWise.Server.Orchestration.ExecutionResponse");
+                    b.HasBaseType("StepWise.Server.Orchestration.ExecutionPrompt");
 
                     b.Property<double?>("Value")
                         .HasColumnType("double precision")
@@ -781,9 +781,9 @@ namespace StepWise.Data.Migrations
                     b.HasDiscriminator().HasValue(PromptType.Number);
                 });
 
-            modelBuilder.Entity("StepWise.Server.Orchestration.ExecutionResponseText", b =>
+            modelBuilder.Entity("StepWise.Server.Orchestration.ExecutionPromptText", b =>
                 {
-                    b.HasBaseType("StepWise.Server.Orchestration.ExecutionResponse");
+                    b.HasBaseType("StepWise.Server.Orchestration.ExecutionPrompt");
 
                     b.Property<string>("Value")
                         .HasColumnType("text")
@@ -1054,10 +1054,10 @@ namespace StepWise.Data.Migrations
                     b.Navigation("Workflow");
                 });
 
-            modelBuilder.Entity("StepWise.Server.Orchestration.ExecutionResponse", b =>
+            modelBuilder.Entity("StepWise.Server.Orchestration.ExecutionPrompt", b =>
                 {
                     b.HasOne("StepWise.Server.Orchestration.ExecutionState", "ExecutionState")
-                        .WithMany("Responses")
+                        .WithMany("Prompts")
                         .HasForeignKey("ExecutionStateId", "ExecutionStateExecutionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
@@ -1108,7 +1108,7 @@ namespace StepWise.Data.Migrations
                 {
                     b.Navigation("BreakPoints");
 
-                    b.Navigation("Responses");
+                    b.Navigation("Prompts");
                 });
 #pragma warning restore 612, 618
         }

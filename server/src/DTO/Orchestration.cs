@@ -40,23 +40,95 @@ public record ResponseCreateDto {
     }
 }
 
+public record WorkflowRef {
+    public Guid
+    Id { get; init; }
+    public int
+    Revision { get; init; }
+}
+
 public record ExecutionDto {
     public long
-    Id { get; set; }
+    Id { get; init; }
     public int
-    OrgId { get; private set; }
+    OrgId { get; init; }
     public ExecutionStatus
-    Status { get; private set; } = ExecutionStatus.Running;
-    public Workflow
-    Workflow { get; private set; }
-    public string
-    CurrentState { get; private set; }
-    public Dictionary<string, ExecutionState>
-    States { get; } = new();
+    Status { get; init; } = ExecutionStatus.Running;
+    public required WorkflowRef
+    Workflow { get; init; }
+    public required string
+    CurrentState { get; init; }
+    public Dictionary<string, ExecutionStateDto>
+    States { get; init; } = new();
     public List<BreakPoint>
     BreakPoints { get; init; } = new();
 
-    static ExecutionDto FromExecution(Execution execution) {
+    public static ExecutionDto FromEntity(Execution execution) {
+        var dto = new ExecutionDto {
+            Id = execution.Id,
+            OrgId = execution.OrgId,
+            Status = execution.Status,
+            Workflow = new WorkflowRef { Id = execution.Workflow.Id, Revision = execution.Workflow.Revision },
+            CurrentState = execution.CurrentState
+        };
         
+        execution.ExecutionStates.ForEach(e => {
+            dto.States[e.Name] = ExecutionStateDto.FromEntity(e);
+        });
+
+        return dto;
+    }
+}
+
+public record ExecutionStateDto {
+    public short
+    Id { get; init; }
+    public required string
+    Name { get; init; }
+    public int
+    OrgId { get; init; }
+    public ExecutionStateStatus
+    Status { get; init; } = ExecutionStateStatus.Pending;
+    public Dictionary<String, ExecutionPromptDto>
+    Prompts { get; init; } = new();
+
+    public static ExecutionStateDto FromEntity(ExecutionState state) {
+        var dto = new ExecutionStateDto {
+            Id = state.Id,
+            Name = state.Name,
+            OrgId = state.OrgId,
+            Status = state.Status
+        };
+        
+        state.Prompts.ForEach(p => {
+            dto.Prompts[p.Name] = ExecutionPromptDto.FromEntity(p);
+        });
+
+        return dto;
+    }
+}
+
+public record ExecutionPromptDto {
+    public ushort
+    Id { get; init; }
+    public PromptType
+    Type { get; init; }
+    public required string
+    Name { get; init; }
+    public bool
+    IsSatisfied { get; init; }
+    public object?
+    Value { get; init; }
+
+    public static ExecutionPromptDto FromEntity(ExecutionPrompt entity) {
+        var dto = new ExecutionPromptDto {
+            Id = entity.Id,
+            Name = entity.Name,
+            Type = entity.Type,
+            IsSatisfied = entity.IsSatisfied,
+            Value = entity.GetValue()
+        };
+
+        return dto;
     }
 }

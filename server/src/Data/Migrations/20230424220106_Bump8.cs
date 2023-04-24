@@ -113,7 +113,7 @@ namespace StepWise.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "workflow_execution_responses",
+                name: "workflow_execution_prompts",
                 columns: table => new
                 {
                     id = table.Column<int>(type: "integer", nullable: false)
@@ -143,7 +143,7 @@ namespace StepWise.Data.Migrations
                 keyColumn: "id",
                 keyValue: new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                 columns: new[] { "concurrency_stamp", "password_hash" },
-                values: new object[] { "2ebf03c7-f08e-4746-812a-2e95cc7f68aa", "AQAAAAIAAYagAAAAEEmj5oTWX1+di1GpNiAYNfda6ZZNYHpzJOLsxspAdDHgeXtzcgoT1o+NpE0npClLTQ==" });
+                values: new object[] { "2a8fa579-f743-4532-87aa-6ed8cac5064b", "AQAAAAIAAYagAAAAEHQjNn//ezOalQKKcRo/rAFFlTpbYasv+1ZiebApsAfJnQCmkNcx44EyHka6zS8POw==" });
 
             migrationBuilder.CreateIndex(
                 name: "ix_workflow_breakpoints_execution_id_execution_state_id",
@@ -151,8 +151,8 @@ namespace StepWise.Data.Migrations
                 columns: new[] { "execution_id", "execution_state_id" });
 
             migrationBuilder.CreateIndex(
-                name: "ix_workflow_execution_responses_execution_state_id_execution_s",
-                table: "workflow_execution_responses",
+                name: "ix_workflow_execution_prompts_execution_state_id_execution_sta",
+                table: "workflow_execution_prompts",
                 columns: new[] { "execution_state_id", "execution_state_execution_id" });
 
             migrationBuilder.CreateIndex(
@@ -173,7 +173,7 @@ namespace StepWise.Data.Migrations
                 name: "workflow_breakpoints");
 
             migrationBuilder.DropTable(
-                name: "workflow_execution_responses");
+                name: "workflow_execution_prompts");
 
             migrationBuilder.DropTable(
                 name: "workflow_execution_states");
