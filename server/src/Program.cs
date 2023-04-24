@@ -23,6 +23,7 @@ using StepWise.Configuration.Options;
 using StepWise.Data.Models;
 using StepWise.Authorization;
 using StepWise.Data.CompiledModles;
+using StepWise.Data.Models.Interceptors;
 using StepWise.Hubs;
 using StepWise.Security;
 using StepWise.Server.Orchestration;
@@ -80,6 +81,7 @@ var dbDataSource = new NpgsqlDataSourceBuilder(connectionString);
     .MapEnum<PromptType>()
     .MapEnum<ExecutionStatus>()
     .MapEnum<ExecutionStateStatus>();
+
 
 builder.Services.AddDbContextPool<StepWiseDbContext>(options =>
     options

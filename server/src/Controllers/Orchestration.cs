@@ -64,7 +64,10 @@ public class OrchestrationController : ControllerBase {
     [AllowAnonymous]
     [HttpPost("/api/orgs/{org:int}/workflows/{id:Guid}/executions", Name = "ExecutionCreate")]
     public async Task<ActionResult<bool>> PostExecution(int org, Guid id) {
-        var workflow = await _db.Workflows.Where(w => w.Id == id).OrderByDescending(w => w.Revision).FirstAsync();
+        var workflow = await _db.Workflows
+            .Where(w => w.Id == id)
+            .OrderByDescending(w => w.Revision)
+            .FirstAsync();
 
         Console.WriteLine(workflow.Dump());
 
@@ -72,6 +75,41 @@ public class OrchestrationController : ControllerBase {
         execution.Run();
 
         _db.Add(execution);
+        await _db.SaveChangesAsync();
+
+        return true;
+    }
+
+    [AllowAnonymous]
+    [HttpGet("/api/orgs/{org:int}/executions/{id:long}", Name = "ExecutionGet")]
+    public async Task<ActionResult<bool>> PostResponse(long id) {
+        var execution = await _db.Executions
+            .Include(e => e.Workflow)
+            .Include(e => e.ExecutionStates)
+            .ThenInclude(e => e.Responses)
+            .Where(e => e.Id == id).FirstAsync();
+
+        Console.WriteLine(execution.Dump());
+
+        return true;
+    }
+
+    [AllowAnonymous]
+    [HttpPost("/api/orgs/{org:int}/executions/{executionId:long}/responses", Name = "ExecutionResponseCreate")]
+    public async Task<ActionResult<bool>> PostResponse(int org, long executionId, ResponseCreateDto dto) {
+        Console.Write(dto.Dump());
+        var execution = await _db.Executions
+            .Include(e => e.Workflow)
+            .Include(e => e.ExecutionStates)
+            .ThenInclude(e => e.Responses)
+            .Where(e => e.Id == executionId)
+            .FirstAsync();
+        execution.Init();
+        Console.WriteLine(execution.Dump());
+
+        execution.Respond(dto.State, dto.Prompt, dto.GetValue());
+        execution.Run();
+
         await _db.SaveChangesAsync();
 
         return true;

@@ -49,11 +49,11 @@ public class ExecutionTest
 
     [Fact]
     public void HoldsAtBreakpoint() {
-        var workflow = new Workflow() {
+        var workflow = new Workflow {
             OrgId = 0,
             Definition = new() {
                 StartAt = "Foo1",
-                States = new() {
+                States = {
                     ["Foo1"] = new TaskState() {
                         Next = "Foo2"
                     },

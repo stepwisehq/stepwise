@@ -7,12 +7,14 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using EFCore.NamingConventions.Internal;
 
 using StepWise.Data.Models;
+using StepWise.Data.Models.Interceptors;
 using StepWise.Server.Orchestration;
 
 namespace StepWise.Data.Models;
 
-public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
-{
+public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid> {
+    private static readonly InitInterceptor _initInterceptor = new ();
+
     public DbSet<Org>
     Orgs { get; set; } = null!;
     public DbSet<Workspace>

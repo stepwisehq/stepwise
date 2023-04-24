@@ -1,3 +1,5 @@
+using StepWise.Data.Models.Interceptors;
+
 namespace StepWise.Server.Orchestration;
 
 
@@ -25,7 +27,7 @@ public class BreakPoint {
     public ExecutionStateStatus Status { get; init; } = ExecutionStateStatus.Pending;
 }
 
-public class Execution {
+public class Execution : IHasInit {
     public long
     Id { get; set; }
     public int
@@ -37,20 +39,12 @@ public class Execution {
     public string
     CurrentState { get; private set; }
     public List<ExecutionState>
-    ExecutionStates {
-        get => _executionStates;
-        init {
-            _executionStates = value;
-            value.ForEach(e => ExecutionStatesByName.Add(e.Name, e));
-        }
-    }
+    ExecutionStates { get; init; } = new();
     public Dictionary<string, ExecutionState>
     ExecutionStatesByName { get; } = new();
     public List<BreakPoint>
     BreakPoints { get; init; } = new();
 
-    private readonly List<ExecutionState>
-    _executionStates = new();
 
     // Entity Framework constructor
     private Execution(
@@ -88,8 +82,14 @@ public class Execution {
         }).ToList();
 
         ExecutionStates = executionStates;
+        Init();
     }
 
+    public void Init() {
+        Console.WriteLine("We are initing");
+        Console.Write(ExecutionStates.Count);
+        ExecutionStates.ForEach(s => ExecutionStatesByName[s.Name] = s);
+    }
 
     public void Run() {
         while (Tick()) {}
@@ -111,15 +111,20 @@ public class Execution {
             (ExecutionCommand.Succeed, _) => Succeed(),
             (ExecutionCommand.Error, _) => Error(),
             (ExecutionCommand.Fail, _) => Fail(),
-            _ => throw new Exception("Unsupported state")
+            _ => throw new Exception($"Unsupported state {result}")
         };
     }
 
-    public void Respond(string state, string name, object value) {
+    public void Respond(long stateId, short responseId, object value) {
+        var exState = ExecutionStates.Find(e => e.Id == stateId);
+        if (exState is null) throw new Exception($"State with Id {stateId} not found!");
+        exState.Respond(responseId, value);
+    }
+
+    public void Respond(string state, string name, object? value) {
         if (!ExecutionStatesByName.TryGetValue(state, out var exState)) throw new Exception($"State {state} not found!");
 
         exState.Respond(name, value);
-
     }
 
     private bool Continue(string next) {
@@ -173,7 +178,7 @@ public abstract class ExecutionResponse {
     public bool
     IsSatisfied { get; protected set; }
 
-    public abstract void SetValue(object value);
+    public abstract void SetValue(object? value);
 }
 
 public abstract class ExecutionResponse<TValue>: ExecutionResponse {
@@ -185,7 +190,7 @@ public class ExecutionResponseBool : ExecutionResponse<bool?> {
     Type => PromptType.Boolean;
     public override bool? Value { get; set; }
 
-    public override void SetValue(object value) {
+    public override void SetValue(object? value) {
         if (value is not bool b) throw new ArgumentException("Value must be bool");
         Value = b;
         IsSatisfied = true;
@@ -197,7 +202,7 @@ public class ExecutionResponseText : ExecutionResponse<string?> {
     Type => PromptType.Text;
     public override string? Value { get; set; }
 
-    public override void SetValue(object value) {
+    public override void SetValue(object? value) {
         if (value is not string s) throw new ArgumentException("Value must be bool");
         Value = s;
         IsSatisfied = true;
@@ -209,7 +214,7 @@ public class ExecutionResponseNumber : ExecutionResponse<double?> {
     Type => PromptType.Number;
     public override double? Value { get; set; }
 
-    public override void SetValue(object value) {
+    public override void SetValue(object? value) {
         if (value is not double s) throw new ArgumentException("Value must be bool");
         Value = s;
         IsSatisfied = true;
@@ -293,7 +298,13 @@ public class ExecutionState {
         return Responses.Count == 0 || Responses.All(r => r.IsSatisfied);
     }
 
-    public void Respond(string name, object value, bool replace = false) {
+    public void Respond(short responseId, object? value, bool replace = false) {
+        var response = Responses.Find(r => r.Id == responseId);
+        if (response is null) throw new Exception("Response not found!");
+        Respond(response.Name, value);
+    }
+
+    public void Respond(string name, object? value, bool replace = false) {
         ExecutionResponse? oldResp = Responses.Find(r => r.Name == name);
         if (oldResp is null) throw new Exception("Response not found!");
 

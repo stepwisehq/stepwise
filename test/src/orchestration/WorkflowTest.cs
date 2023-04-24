@@ -52,11 +52,11 @@ public class WorkflowTest
         var definition = new WorkflowDefinition() {
             StartAt = "Foo1",
             States = {
-                ["Foo1"] = new PassState() {
+                ["Foo1"] = new PassState {
                     Next = "Foo2",
                     Prompts = {
-                        ["Text"] = new TextPrompt() {},
-                        ["Bool"] = new BooleanPrompt() {}
+                        ["Text"] = new TextPrompt {},
+                        ["Bool"] = new BooleanPrompt {}
                     }
                 }
             },
