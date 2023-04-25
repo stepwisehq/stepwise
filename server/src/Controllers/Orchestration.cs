@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
 using FluentValidation;
@@ -16,7 +17,6 @@ using StepWise.Server.Orchestration;
 namespace StepWise.Controllers;
 
 [ApiController]
-[ProducesResponseType(typeof(WorkflowDefinition), 200)]
 public class OrchestrationController : ControllerBase {
     private readonly ILogger<OrgsController> _logger;
     private readonly HttpContextLinkGenerator _linkGen;
@@ -82,15 +82,15 @@ public class OrchestrationController : ControllerBase {
 
     [AllowAnonymous]
     [HttpGet("/api/orgs/{org:int}/executions/{id:long}", Name = "ExecutionGet")]
-    public async Task<ActionResult<ExecutionDto>> PostResponse(long id) {
+    public async Task<ActionResult<ExecutionDto>> GetExecution(int org, long id) {
         var execution = await _db.Executions
             .Include(e => e.Workflow)
             .Include(e => e.ExecutionStates)
             .ThenInclude(e => e.Prompts)
-            .Where(e => e.Id == id).FirstAsync();
+            .Where(e => e.Id == id)
+            .FirstAsync();
 
         var dto = ExecutionDto.FromEntity(execution);
-
         return dto;
     }
 
