@@ -2,6 +2,8 @@ import { OperationParameter, OperationURLParameter } from "@azure/core-client";
 import {
   AuthLoginDto as AuthLoginDtoMapper,
   AuthRegisterDto as AuthRegisterDtoMapper,
+  WorkflowCreateDto as WorkflowCreateDtoMapper,
+  ResponseCreateDto as ResponseCreateDtoMapper,
   RunbookCreateDto as RunbookCreateDtoMapper,
   WorkspaceCreateDto as WorkspaceCreateDtoMapper
 } from "../models/mappers";
@@ -139,6 +141,27 @@ export const id1: OperationURLParameter = {
   }
 };
 
+export const body2: OperationParameter = {
+  parameterPath: ["options", "body"],
+  mapper: WorkflowCreateDtoMapper
+};
+
+export const body3: OperationParameter = {
+  parameterPath: ["options", "body"],
+  mapper: ResponseCreateDtoMapper
+};
+
+export const executionId: OperationURLParameter = {
+  parameterPath: "executionId",
+  mapper: {
+    serializedName: "executionId",
+    required: true,
+    type: {
+      name: "Number"
+    }
+  }
+};
+
 export const workspace: OperationURLParameter = {
   parameterPath: "workspace",
   mapper: {
@@ -150,12 +173,12 @@ export const workspace: OperationURLParameter = {
   }
 };
 
-export const body2: OperationParameter = {
+export const body4: OperationParameter = {
   parameterPath: ["options", "body"],
   mapper: RunbookCreateDtoMapper
 };
 
-export const body3: OperationParameter = {
+export const body5: OperationParameter = {
   parameterPath: ["options", "body"],
   mapper: WorkspaceCreateDtoMapper
 };

@@ -140,6 +140,290 @@ export const FileInfoDto: coreClient.CompositeMapper = {
   }
 };
 
+export const WorkflowDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "WorkflowDto",
+    modelProperties: {
+      name: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "name",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      definition: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "definition",
+        required: true,
+        type: {
+          name: "String"
+        }
+      }
+    }
+  }
+};
+
+export const WorkflowCreateDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "WorkflowCreateDto",
+    modelProperties: {
+      name: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "name",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      definition: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "definition",
+        required: true,
+        type: {
+          name: "String"
+        }
+      }
+    }
+  }
+};
+
+export const ExecutionDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "ExecutionDto",
+    modelProperties: {
+      id: {
+        serializedName: "id",
+        type: {
+          name: "Number"
+        }
+      },
+      orgId: {
+        serializedName: "orgId",
+        type: {
+          name: "Number"
+        }
+      },
+      status: {
+        serializedName: "status",
+        type: {
+          name: "String"
+        }
+      },
+      workflow: {
+        serializedName: "workflow",
+        type: {
+          name: "Composite",
+          className: "WorkflowRef"
+        }
+      },
+      currentState: {
+        serializedName: "currentState",
+        nullable: true,
+        type: {
+          name: "String"
+        }
+      },
+      states: {
+        serializedName: "states",
+        nullable: true,
+        type: {
+          name: "Dictionary",
+          value: { type: { name: "Composite", className: "ExecutionStateDto" } }
+        }
+      },
+      breakPoints: {
+        serializedName: "breakPoints",
+        nullable: true,
+        type: {
+          name: "Sequence",
+          element: {
+            type: {
+              name: "Composite",
+              className: "BreakPoint"
+            }
+          }
+        }
+      }
+    }
+  }
+};
+
+export const WorkflowRef: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "WorkflowRef",
+    modelProperties: {
+      id: {
+        serializedName: "id",
+        type: {
+          name: "Uuid"
+        }
+      },
+      revision: {
+        serializedName: "revision",
+        type: {
+          name: "Number"
+        }
+      }
+    }
+  }
+};
+
+export const ExecutionStateDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "ExecutionStateDto",
+    modelProperties: {
+      id: {
+        serializedName: "id",
+        type: {
+          name: "Number"
+        }
+      },
+      name: {
+        serializedName: "name",
+        nullable: true,
+        type: {
+          name: "String"
+        }
+      },
+      orgId: {
+        serializedName: "orgId",
+        type: {
+          name: "Number"
+        }
+      },
+      status: {
+        serializedName: "status",
+        type: {
+          name: "String"
+        }
+      },
+      prompts: {
+        serializedName: "prompts",
+        nullable: true,
+        type: {
+          name: "Dictionary",
+          value: {
+            type: { name: "Composite", className: "ExecutionPromptDto" }
+          }
+        }
+      }
+    }
+  }
+};
+
+export const ExecutionPromptDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "ExecutionPromptDto",
+    modelProperties: {
+      id: {
+        serializedName: "id",
+        type: {
+          name: "Number"
+        }
+      },
+      type: {
+        serializedName: "type",
+        type: {
+          name: "String"
+        }
+      },
+      name: {
+        serializedName: "name",
+        nullable: true,
+        type: {
+          name: "String"
+        }
+      },
+      isSatisfied: {
+        serializedName: "isSatisfied",
+        type: {
+          name: "Boolean"
+        }
+      },
+      value: {
+        serializedName: "value",
+        nullable: true,
+        type: {
+          name: "any"
+        }
+      }
+    }
+  }
+};
+
+export const BreakPoint: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "BreakPoint",
+    modelProperties: {
+      state: {
+        serializedName: "state",
+        nullable: true,
+        type: {
+          name: "String"
+        }
+      },
+      status: {
+        serializedName: "status",
+        type: {
+          name: "String"
+        }
+      }
+    }
+  }
+};
+
+export const ResponseCreateDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "ResponseCreateDto",
+    modelProperties: {
+      state: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "state",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      prompt: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "prompt",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      value: {
+        serializedName: "value",
+        required: true,
+        type: {
+          name: "any"
+        }
+      }
+    }
+  }
+};
+
 export const RunbookDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",

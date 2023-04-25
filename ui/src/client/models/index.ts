@@ -25,6 +25,62 @@ export interface FileInfoDto {
   url: string;
 }
 
+export interface WorkflowDto {
+  name: string;
+  definition: string;
+}
+
+export interface WorkflowCreateDto {
+  name: string;
+  definition: string;
+}
+
+export interface ExecutionDto {
+  id?: number;
+  orgId?: number;
+  status?: ExecutionStatus;
+  workflow?: WorkflowRef;
+  currentState?: string;
+  /** Dictionary of <ExecutionStateDto> */
+  states?: { [propertyName: string]: ExecutionStateDto };
+  breakPoints?: BreakPoint[];
+}
+
+export interface WorkflowRef {
+  id?: string;
+  revision?: number;
+}
+
+export interface ExecutionStateDto {
+  id?: number;
+  name?: string;
+  orgId?: number;
+  status?: ExecutionStateStatus;
+  /** Dictionary of <ExecutionPromptDto> */
+  prompts?: { [propertyName: string]: ExecutionPromptDto };
+}
+
+export interface ExecutionPromptDto {
+  id?: number;
+  type?: PromptType;
+  name?: string;
+  isSatisfied?: boolean;
+  /** Anything */
+  value?: any;
+}
+
+export interface BreakPoint {
+  state?: string;
+  status?: ExecutionStateStatus;
+}
+
+export interface ResponseCreateDto {
+  state: string;
+  prompt: string;
+  /** Anything */
+  value: any;
+}
+
 export interface RunbookDto {
   id: number;
   name: string;
@@ -53,6 +109,90 @@ export interface FileCreateDto {
   mediaType: string;
   fileName: string;
 }
+
+/** Known values of {@link ExecutionStatus} that the service accepts. */
+export enum KnownExecutionStatus {
+  /** Running */
+  Running = "Running",
+  /** Succeeded */
+  Succeeded = "Succeeded",
+  /** Failed */
+  Failed = "Failed",
+  /** TimedOut */
+  TimedOut = "TimedOut",
+  /** Aborted */
+  Aborted = "Aborted"
+}
+
+/**
+ * Defines values for ExecutionStatus. \
+ * {@link KnownExecutionStatus} can be used interchangeably with ExecutionStatus,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Running** \
+ * **Succeeded** \
+ * **Failed** \
+ * **TimedOut** \
+ * **Aborted**
+ */
+export type ExecutionStatus = string;
+
+/** Known values of {@link ExecutionStateStatus} that the service accepts. */
+export enum KnownExecutionStateStatus {
+  /** Pending */
+  Pending = "Pending",
+  /** Running */
+  Running = "Running",
+  /** Succeeded */
+  Succeeded = "Succeeded",
+  /** Failed */
+  Failed = "Failed"
+}
+
+/**
+ * Defines values for ExecutionStateStatus. \
+ * {@link KnownExecutionStateStatus} can be used interchangeably with ExecutionStateStatus,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Pending** \
+ * **Running** \
+ * **Succeeded** \
+ * **Failed**
+ */
+export type ExecutionStateStatus = string;
+
+/** Known values of {@link PromptType} that the service accepts. */
+export enum KnownPromptType {
+  /** Boolean */
+  Boolean = "Boolean",
+  /** Text */
+  Text = "Text",
+  /** Doc */
+  Doc = "Doc",
+  /** Number */
+  Number = "Number",
+  /** Date */
+  Date = "Date",
+  /** File */
+  File = "File",
+  /** Approval */
+  Approval = "Approval"
+}
+
+/**
+ * Defines values for PromptType. \
+ * {@link KnownPromptType} can be used interchangeably with PromptType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Boolean** \
+ * **Text** \
+ * **Doc** \
+ * **Number** \
+ * **Date** \
+ * **File** \
+ * **Approval**
+ */
+export type PromptType = string;
 
 /** Optional parameters. */
 export interface AuthLoginOptionalParams extends coreClient.OperationOptions {}
@@ -104,6 +244,54 @@ export interface FileCreateInOrgOptionalParams
 
 /** Contains response data for the fileCreateInOrg operation. */
 export type FileCreateInOrgResponse = FileInfoDto;
+
+/** Optional parameters. */
+export interface WorkflowGetOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the workflowGet operation. */
+export type WorkflowGetResponse = WorkflowDto;
+
+/** Optional parameters. */
+export interface WorkflowCreateOptionalParams
+  extends coreClient.OperationOptions {
+  body?: WorkflowCreateDto;
+}
+
+/** Contains response data for the workflowCreate operation. */
+export type WorkflowCreateResponse = {
+  /** The parsed response body. */
+  body: boolean;
+};
+
+/** Optional parameters. */
+export interface ExecutionCreateOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the executionCreate operation. */
+export type ExecutionCreateResponse = {
+  /** The parsed response body. */
+  body: boolean;
+};
+
+/** Optional parameters. */
+export interface ExecutionGetOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the executionGet operation. */
+export type ExecutionGetResponse = ExecutionDto;
+
+/** Optional parameters. */
+export interface ExecutionResponseCreateOptionalParams
+  extends coreClient.OperationOptions {
+  body?: ResponseCreateDto;
+}
+
+/** Contains response data for the executionResponseCreate operation. */
+export type ExecutionResponseCreateResponse = {
+  /** The parsed response body. */
+  body: boolean;
+};
 
 /** Optional parameters. */
 export interface RunbookListByOrgOptionalParams

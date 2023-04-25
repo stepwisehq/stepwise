@@ -7,10 +7,24 @@ using StepWise.Server.Orchestration;
 namespace StepWise.Dto;
 
 public record WorkflowCreateDto {
+    [Required] public required string?
+    Name { get; init; }
+    [Required] public required string
+    Definition { get; init; }
+}
+
+public record WorkflowDto {
     [Required] public required string
     Name { get; init; }
     [Required] public required string
     Definition { get; init; }
+
+    public static WorkflowDto FromEntity(Workflow entity) {
+        return new WorkflowDto {
+            Name = entity.Name,
+            Definition = entity.Definition.ToJson()
+        };
+    }
 }
 
 public record ExecutionCreateDto {

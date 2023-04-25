@@ -39,6 +39,19 @@ public class OrchestrationController : ControllerBase {
         _linkGen = linkGen;
         _wfValidator = wfValidator;
     }
+    
+    [AllowAnonymous]
+    [HttpPost("/api/orgs/{org:int}/workflows/{id:Guid}", Name = "WorkflowGet")]
+    public async Task<ActionResult<WorkflowDto>> GetStateMachine(int org, Guid id) {
+        var workflow = await _db.Workflows
+            .Where(w => w.Id == id)
+            .OrderByDescending(w => w.Revision)
+            .FirstOrDefaultAsync();
+
+        if (workflow is null) return NotFound($"Workflow {id} not found.");
+
+        return WorkflowDto.FromEntity(workflow);
+    }
 
     [AllowAnonymous]
     [HttpPost("/api/orgs/{org:int}/workflows", Name = "WorkflowCreate")]
@@ -67,7 +80,9 @@ public class OrchestrationController : ControllerBase {
         var workflow = await _db.Workflows
             .Where(w => w.Id == id)
             .OrderByDescending(w => w.Revision)
-            .FirstAsync();
+            .FirstOrDefaultAsync();
+
+        if (workflow is null) return NotFound($"Workflow {id} not found.");
 
         Console.WriteLine(workflow.Dump());
 

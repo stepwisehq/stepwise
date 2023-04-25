@@ -16,6 +16,16 @@ import {
   FileGetOptionalParams,
   FileCreateInOrgOptionalParams,
   FileCreateInOrgResponse,
+  WorkflowGetOptionalParams,
+  WorkflowGetResponse,
+  WorkflowCreateOptionalParams,
+  WorkflowCreateResponse,
+  ExecutionCreateOptionalParams,
+  ExecutionCreateResponse,
+  ExecutionGetOptionalParams,
+  ExecutionGetResponse,
+  ExecutionResponseCreateOptionalParams,
+  ExecutionResponseCreateResponse,
   RunbookListByOrgOptionalParams,
   RunbookListByOrgResponse,
   RunbookListByOrgAndWorkspaceOptionalParams,
@@ -158,6 +168,84 @@ export class StepWise extends coreClient.ServiceClient {
     return this.sendOperationRequest(
       { org, contentType, contentLength, options },
       fileCreateInOrgOperationSpec
+    );
+  }
+
+  /**
+   * @param org
+   * @param id
+   * @param options The options parameters.
+   */
+  workflowGet(
+    org: number,
+    id: string,
+    options?: WorkflowGetOptionalParams
+  ): Promise<WorkflowGetResponse> {
+    return this.sendOperationRequest(
+      { org, id, options },
+      workflowGetOperationSpec
+    );
+  }
+
+  /**
+   * @param org
+   * @param options The options parameters.
+   */
+  workflowCreate(
+    org: number,
+    options?: WorkflowCreateOptionalParams
+  ): Promise<WorkflowCreateResponse> {
+    return this.sendOperationRequest(
+      { org, options },
+      workflowCreateOperationSpec
+    );
+  }
+
+  /**
+   * @param org
+   * @param id
+   * @param options The options parameters.
+   */
+  executionCreate(
+    org: number,
+    id: string,
+    options?: ExecutionCreateOptionalParams
+  ): Promise<ExecutionCreateResponse> {
+    return this.sendOperationRequest(
+      { org, id, options },
+      executionCreateOperationSpec
+    );
+  }
+
+  /**
+   * @param org
+   * @param id
+   * @param options The options parameters.
+   */
+  executionGet(
+    org: number,
+    id: number,
+    options?: ExecutionGetOptionalParams
+  ): Promise<ExecutionGetResponse> {
+    return this.sendOperationRequest(
+      { org, id, options },
+      executionGetOperationSpec
+    );
+  }
+
+  /**
+   * @param org
+   * @param executionId
+   * @param options The options parameters.
+   */
+  executionResponseCreate(
+    org: number,
+    executionId: number,
+    options?: ExecutionResponseCreateOptionalParams
+  ): Promise<ExecutionResponseCreateResponse> {
+    return this.sendOperationRequest(
+      { org, executionId, options },
+      executionResponseCreateOperationSpec
     );
   }
 
@@ -409,6 +497,70 @@ const fileCreateInOrgOperationSpec: coreClient.OperationSpec = {
   mediaType: "binary",
   serializer
 };
+const workflowGetOperationSpec: coreClient.OperationSpec = {
+  path: "/api/orgs/{org}/workflows/{id}",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: Mappers.WorkflowDto
+    }
+  },
+  urlParameters: [Parameters.$host, Parameters.org, Parameters.id1],
+  headerParameters: [Parameters.accept],
+  serializer
+};
+const workflowCreateOperationSpec: coreClient.OperationSpec = {
+  path: "/api/orgs/{org}/workflows",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: { type: { name: "Boolean" } }
+    }
+  },
+  requestBody: Parameters.body2,
+  urlParameters: [Parameters.$host, Parameters.org],
+  headerParameters: [Parameters.contentType, Parameters.accept],
+  mediaType: "json",
+  serializer
+};
+const executionCreateOperationSpec: coreClient.OperationSpec = {
+  path: "/api/orgs/{org}/workflows/{id}/executions",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: { type: { name: "Boolean" } }
+    }
+  },
+  urlParameters: [Parameters.$host, Parameters.org, Parameters.id1],
+  headerParameters: [Parameters.accept],
+  serializer
+};
+const executionGetOperationSpec: coreClient.OperationSpec = {
+  path: "/api/orgs/{org}/executions/{id}",
+  httpMethod: "GET",
+  responses: {
+    200: {
+      bodyMapper: Mappers.ExecutionDto
+    }
+  },
+  urlParameters: [Parameters.$host, Parameters.id, Parameters.org],
+  headerParameters: [Parameters.accept],
+  serializer
+};
+const executionResponseCreateOperationSpec: coreClient.OperationSpec = {
+  path: "/api/orgs/{org}/executions/{executionId}/responses",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: { type: { name: "Boolean" } }
+    }
+  },
+  requestBody: Parameters.body3,
+  urlParameters: [Parameters.$host, Parameters.org, Parameters.executionId],
+  headerParameters: [Parameters.contentType, Parameters.accept],
+  mediaType: "json",
+  serializer
+};
 const runbookListByOrgOperationSpec: coreClient.OperationSpec = {
   path: "/api/orgs/{org}/runbooks",
   httpMethod: "GET",
@@ -451,7 +603,7 @@ const runbookCreateOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.RunbookDto
     }
   },
-  requestBody: Parameters.body2,
+  requestBody: Parameters.body4,
   urlParameters: [Parameters.$host, Parameters.org, Parameters.workspace],
   headerParameters: [Parameters.contentType, Parameters.accept],
   mediaType: "json",
@@ -473,7 +625,7 @@ const runbookUpdateOperationSpec: coreClient.OperationSpec = {
   path: "/api/runbooks/{id}",
   httpMethod: "PUT",
   responses: { 200: {} },
-  requestBody: Parameters.body2,
+  requestBody: Parameters.body4,
   urlParameters: [Parameters.$host, Parameters.id],
   headerParameters: [Parameters.contentType],
   mediaType: "json",
@@ -511,7 +663,7 @@ const workspaceCreateOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.WorkspaceDto
     }
   },
-  requestBody: Parameters.body3,
+  requestBody: Parameters.body5,
   urlParameters: [Parameters.$host, Parameters.org],
   headerParameters: [Parameters.contentType, Parameters.accept],
   mediaType: "json",
@@ -533,7 +685,7 @@ const workspaceUpdateOperationSpec: coreClient.OperationSpec = {
   path: "/api/workspaces/{id}",
   httpMethod: "PUT",
   responses: { 200: {} },
-  requestBody: Parameters.body3,
+  requestBody: Parameters.body5,
   urlParameters: [Parameters.$host, Parameters.id],
   headerParameters: [Parameters.contentType],
   mediaType: "json",
