@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
+using StepWise.Server.Orchestration;
 
 namespace StepWise.Data.Models;
 
@@ -26,4 +27,9 @@ public class Runbook {
     public required Doc
     Doc { get; init; }
     public int DocId { get; init; }
+    
+    public required Workflow
+    Workflow { get; init; }
+    public Guid WorkflowId { get; init; }
+    public int WorkflowRevision { get; init; }
 }

@@ -58,6 +58,9 @@ public class WorkflowTest
                         ["Text"] = new TextPrompt {},
                         ["Bool"] = new BooleanPrompt {}
                     }
+                },
+                ["Foo2"] = new PromptState {
+                    End = true
                 }
             },
         };

@@ -1,5 +1,6 @@
-import { StepWise } from "@/client"
+import { StepWise, WorkflowDto, WorkflowRef } from "@/client"
 import { makeAutoObservable } from "mobx"
+import { Workflow } from "./WorkflowDefinition"
 
 
 export interface IWorkflow {
@@ -34,63 +35,79 @@ const Sample = {
 
 export class WorkflowStore {
     workflows: Workflow[] = []
+    workflowsByRef = new Map<string, Workflow>()
 
     constructor(readonly sw: StepWise) {
         makeAutoObservable(this)
+    }
 
-        this.workflows.push(new Workflow(this, Sample))
+    add(workflow: Workflow) {
+        const key = this.refToKey(workflow.ref!)
+        if (this.workflowsByRef.has(key)) return
+        this.workflowsByRef.set(this.refToKey(workflow.ref!), workflow)
+    }
+
+    async load(org: number, id: string, revision?: number) {
+        const workflowDto = await this.sw.workflowGet(org, id)
+
+        const workflow = Workflow.FromWorkflowDto(workflowDto)
+        this.add(workflow)
+    }
+
+    refToKey(ref: WorkflowRef) {
+        return `${ref.id}-${ref.revision}`
     }
 }
 
 
-export class Workflow {
-    id!: number
-    name!: string
-    steps: WorkflowStep[] = []
-    stepsById: Map<number, WorkflowStep> = new Map
+// export class Workflow {
+//     id!: number
+//     name!: string
+//     steps: WorkflowStep[] = []
+//     stepsById: Map<number, WorkflowStep> = new Map
 
-    selectedStep?: WorkflowStep
+//     selectedStep?: WorkflowStep
 
-    constructor(readonly store: WorkflowStore, readonly spec: IWorkflow) {
-        makeAutoObservable(this)
+//     constructor(readonly store: WorkflowStore, readonly spec: IWorkflow) {
+//         makeAutoObservable(this)
 
-        this.fromSpec(spec)
-    }
+//         this.fromSpec(spec)
+//     }
 
-    fromSpec(spec: IWorkflow) {
-        this.id = spec.id
-        this.name = spec.name
+//     fromSpec(spec: IWorkflow) {
+//         this.id = spec.id
+//         this.name = spec.name
 
-        spec.steps.forEach(s => {
-            const step = new WorkflowStep(this, s)
-            this.steps.push(step)
-            this.stepsById.set(step.id, step)
-        })
-    }
+//         spec.steps.forEach(s => {
+//             const step = new WorkflowStep(this, s)
+//             this.steps.push(step)
+//             this.stepsById.set(step.id, step)
+//         })
+//     }
 
-    setSelectedStep(step: WorkflowStep) {
-        this.selectedStep = step
-    }
-}
+//     setSelectedStep(step: WorkflowStep) {
+//         this.selectedStep = step
+//     }
+// }
 
 
-export class WorkflowStep {
-    id!: number
-    name!: string
+// export class WorkflowStep {
+//     id!: number
+//     name!: string
 
-    constructor(readonly workflow: Workflow, readonly spec: IWorkflowStep) {
-        makeAutoObservable(this)
+//     constructor(readonly workflow: Workflow, readonly spec: IWorkflowStep) {
+//         makeAutoObservable(this)
 
-        this.fromSpec(spec)
-    }
+//         this.fromSpec(spec)
+//     }
 
-    fromSpec(spec: IWorkflowStep) {
-        this.id = spec.id
-        this.name = spec.name!
-    }
+//     fromSpec(spec: IWorkflowStep) {
+//         this.id = spec.id
+//         this.name = spec.name!
+//     }
 
-    setSelected() {
-        console.log('Set selected')
-        this.workflow.setSelectedStep(this)
-    }
-}
+//     setSelected() {
+//         console.log('Set selected')
+//         this.workflow.setSelectedStep(this)
+//     }
+// }

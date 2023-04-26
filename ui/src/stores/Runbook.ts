@@ -2,6 +2,7 @@ import { makeAutoObservable, observable } from "mobx"
 
 import { StepWise } from "../client/stepWise.js"
 import { IDoc } from "./DocStore.js"
+import { WorkflowRef } from "@/client/index.js"
 
 
 export class RunbookStore {
@@ -56,6 +57,7 @@ export interface IRunbook {
     id: number
     name?: string
     docId: number
+    workflow: WorkflowRef
 }
 
 export class Runbook {
@@ -63,6 +65,7 @@ export class Runbook {
     name!: string
     docId!: number
     doc!: IDoc
+    workflow!: WorkflowRef
 
     constructor(readonly store: RunbookStore, spec: IRunbook) {
         makeAutoObservable(this)
@@ -75,6 +78,7 @@ export class Runbook {
         this.name = spec.name!
         this.docId = spec.docId
         this.doc = {id: this.docId, version: 0}
+        this.workflow = { id: spec.workflow.id, revision: spec.workflow.revision }
     }
 }
 

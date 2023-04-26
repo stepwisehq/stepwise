@@ -11,10 +11,10 @@ describe('WorkflowDefinition', () => {
         var workflow = await client.workflowGet(1,'edd8e274-26db-4edb-b654-83845df5b165');
         var execution = await client.executionGet(1, 11)
 
-        var definition = JSON.parse(workflow.definition) as IWorkflowDefinition
-
-        const wf = Workflow.FromDefinitionSpec(definition)
+        const wf = Workflow.FromWorkflowDto(workflow)
         wf.updateFromExecutionDto(execution)
         console.log(wf)
+
+        console.log(wf.toDefinition())
     })
 })

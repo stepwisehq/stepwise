@@ -22,6 +22,20 @@ namespace StepWise.Data.Migrations
                 name: "EntityFrameworkHiLoSequence",
                 incrementBy: 10);
 
+            migrationBuilder.AddColumn<Guid>(
+                name: "workflow_id",
+                table: "runbooks",
+                type: "uuid",
+                nullable: false,
+                defaultValue: new Guid("00000000-0000-0000-0000-000000000000"));
+
+            migrationBuilder.AddColumn<int>(
+                name: "workflow_revision",
+                table: "runbooks",
+                type: "integer",
+                nullable: false,
+                defaultValue: 0);
+
             migrationBuilder.CreateTable(
                 name: "workflows",
                 columns: table => new
@@ -143,7 +157,12 @@ namespace StepWise.Data.Migrations
                 keyColumn: "id",
                 keyValue: new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                 columns: new[] { "concurrency_stamp", "password_hash" },
-                values: new object[] { "2a8fa579-f743-4532-87aa-6ed8cac5064b", "AQAAAAIAAYagAAAAEHQjNn//ezOalQKKcRo/rAFFlTpbYasv+1ZiebApsAfJnQCmkNcx44EyHka6zS8POw==" });
+                values: new object[] { "c95641ac-af67-48ae-9c67-d6502c01a811", "AQAAAAIAAYagAAAAEJxdaJHTlJvbutlomf5EE65ICyxSgf74AZx7ZVESoCP7pSfvuf9YywFyhksP57ucFA==" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_runbooks_workflow_id_workflow_revision",
+                table: "runbooks",
+                columns: new[] { "workflow_id", "workflow_revision" });
 
             migrationBuilder.CreateIndex(
                 name: "ix_workflow_breakpoints_execution_id_execution_state_id",
@@ -164,11 +183,23 @@ namespace StepWise.Data.Migrations
                 name: "ix_workflows_org_id",
                 table: "workflows",
                 column: "org_id");
+
+            migrationBuilder.AddForeignKey(
+                name: "fk_runbooks_workflows_workflow_id",
+                table: "runbooks",
+                columns: new[] { "workflow_id", "workflow_revision" },
+                principalTable: "workflows",
+                principalColumns: new[] { "id", "revision" },
+                onDelete: ReferentialAction.Cascade);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropForeignKey(
+                name: "fk_runbooks_workflows_workflow_id",
+                table: "runbooks");
+
             migrationBuilder.DropTable(
                 name: "workflow_breakpoints");
 
@@ -183,6 +214,18 @@ namespace StepWise.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "workflows");
+
+            migrationBuilder.DropIndex(
+                name: "ix_runbooks_workflow_id_workflow_revision",
+                table: "runbooks");
+
+            migrationBuilder.DropColumn(
+                name: "workflow_id",
+                table: "runbooks");
+
+            migrationBuilder.DropColumn(
+                name: "workflow_revision",
+                table: "runbooks");
 
             migrationBuilder.DropSequence(
                 name: "EntityFrameworkHiLoSequence");

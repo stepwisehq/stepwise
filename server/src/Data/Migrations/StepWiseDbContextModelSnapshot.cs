@@ -293,13 +293,13 @@ namespace StepWise.Data.Migrations
                         {
                             Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "2a8fa579-f743-4532-87aa-6ed8cac5064b",
+                            ConcurrencyStamp = "c95641ac-af67-48ae-9c67-d6502c01a811",
                             Email = "admin@gmail.com",
                             EmailConfirmed = true,
                             LockoutEnabled = false,
                             NormalizedUserName = "ADMIN@GMAIL.COM",
                             OrgId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAEHQjNn//ezOalQKKcRo/rAFFlTpbYasv+1ZiebApsAfJnQCmkNcx44EyHka6zS8POw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJxdaJHTlJvbutlomf5EE65ICyxSgf74AZx7ZVESoCP7pSfvuf9YywFyhksP57ucFA==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "b74ddd14-6340-4840-95c2-db12554843e5",
                             TwoFactorEnabled = false,
@@ -526,6 +526,14 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("user_id");
 
+                    b.Property<Guid>("WorkflowId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("workflow_id");
+
+                    b.Property<int>("WorkflowRevision")
+                        .HasColumnType("integer")
+                        .HasColumnName("workflow_revision");
+
                     b.Property<int>("WorkspaceId")
                         .HasColumnType("integer")
                         .HasColumnName("workspace_id");
@@ -544,6 +552,9 @@ namespace StepWise.Data.Migrations
 
                     b.HasIndex("WorkspaceId")
                         .HasDatabaseName("ix_runbooks_workspace_id");
+
+                    b.HasIndex("WorkflowId", "WorkflowRevision")
+                        .HasDatabaseName("ix_runbooks_workflow_id_workflow_revision");
 
                     b.ToTable("runbooks", (string)null);
                 });
@@ -1002,11 +1013,20 @@ namespace StepWise.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_runbooks_workspaces_workspace_id");
 
+                    b.HasOne("StepWise.Server.Orchestration.Workflow", "Workflow")
+                        .WithMany()
+                        .HasForeignKey("WorkflowId", "WorkflowRevision")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_runbooks_workflows_workflow_id");
+
                     b.Navigation("Doc");
 
                     b.Navigation("Org");
 
                     b.Navigation("User");
+
+                    b.Navigation("Workflow");
 
                     b.Navigation("Workspace");
                 });

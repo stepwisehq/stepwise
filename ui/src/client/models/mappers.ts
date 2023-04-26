@@ -145,6 +145,20 @@ export const WorkflowDto: coreClient.CompositeMapper = {
     name: "Composite",
     className: "WorkflowDto",
     modelProperties: {
+      id: {
+        serializedName: "id",
+        required: true,
+        type: {
+          name: "Uuid"
+        }
+      },
+      revision: {
+        serializedName: "revision",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
       name: {
         constraints: {
           MinLength: 1
@@ -465,6 +479,13 @@ export const RunbookDto: coreClient.CompositeMapper = {
         required: true,
         type: {
           name: "Number"
+        }
+      },
+      workflow: {
+        serializedName: "workflow",
+        type: {
+          name: "Composite",
+          className: "WorkflowRef"
         }
       }
     }

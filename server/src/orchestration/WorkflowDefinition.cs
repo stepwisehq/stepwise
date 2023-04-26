@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -28,7 +29,8 @@ public class WorkflowDefinition {
     StartAt { get; set; }
     public Dictionary<string, AbstractState>
     States { get; init; } = new();
-
+    
+    
     public static JsonSerializerOptions JsonOptions = new JsonSerializerOptions {
         Converters = {
             new JsonStringEnumConverter()
@@ -61,6 +63,7 @@ public enum StateType {
 }
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "Type")]
+[JsonDerivedType(typeof(PromptState), typeDiscriminator: nameof(StateType.Prompt))]
 [JsonDerivedType(typeof(TaskState), typeDiscriminator: nameof(StateType.Task))]
 [JsonDerivedType(typeof(PassState), typeDiscriminator: nameof(StateType.Pass))]
 public abstract class AbstractState {
@@ -102,7 +105,7 @@ public class FailState : AbstractState {
 public class PromptState : AbstractState {
     [JsonIgnore]
     public override StateType Type { get; } = StateType.Prompt;
-    public override required string? Next { get; init; }
+    public override string? Next { get; init; }
     public bool End { get; init; } = false;
 
     public override bool IsTerminal => End;

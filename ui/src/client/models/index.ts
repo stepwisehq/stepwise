@@ -26,6 +26,8 @@ export interface FileInfoDto {
 }
 
 export interface WorkflowDto {
+  id: string;
+  revision: number;
   name: string;
   definition: string;
 }
@@ -87,6 +89,7 @@ export interface RunbookDto {
   orgId: number;
   workspaceId: number;
   docId: number;
+  workflow: WorkflowRef;
 }
 
 export interface RunbookCreateDto {

@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
-
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using StepWise.Server.Orchestration;
 
 namespace StepWise.Dto;
@@ -14,6 +14,10 @@ public record WorkflowCreateDto {
 }
 
 public record WorkflowDto {
+    [Required] public required Guid
+    Id { get; init; }
+    [Required] public int
+    Revision { get; init; }
     [Required] public required string
     Name { get; init; }
     [Required] public required string
@@ -21,6 +25,8 @@ public record WorkflowDto {
 
     public static WorkflowDto FromEntity(Workflow entity) {
         return new WorkflowDto {
+            Id = entity.Id,
+            Revision = entity.Revision,
             Name = entity.Name,
             Definition = entity.Definition.ToJson()
         };

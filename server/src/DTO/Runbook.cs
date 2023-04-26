@@ -19,4 +19,6 @@ public record RunbookDto {
     WorkspaceId { get; init; }
     [Required]public required int
     DocId { get; init; }
+    [Required]public required WorkflowRef
+    Workflow { get; init; }
 }

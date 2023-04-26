@@ -7,6 +7,7 @@ using Swashbuckle.AspNetCore.Annotations;
 using StepWise.Authorization;
 using StepWise.Data.Models;
 using StepWise.Dto;
+using StepWise.Server.Orchestration;
 
 namespace StepWise.Controllers;
 
@@ -37,7 +38,8 @@ public class RunbooksController : ControllerBase {
             OrgId = r.OrgId,
             WorkspaceId = r.WorkspaceId,
             Name = r.Name,
-            DocId = r.DocId
+            DocId = r.DocId,
+            Workflow = new() { Id = r.WorkflowId, Revision = r.WorkflowRevision }
         }).ToList();
     }
 
@@ -57,7 +59,8 @@ public class RunbooksController : ControllerBase {
                 OrgId = r.OrgId,
                 WorkspaceId = r.WorkspaceId,
                 Name = r.Name,
-                DocId = r.DocId
+                DocId = r.DocId,
+                Workflow = new() { Id = r.WorkflowId, Revision = r.WorkflowRevision }
             }).ToList();
     }
 
@@ -75,7 +78,8 @@ public class RunbooksController : ControllerBase {
             OrgId = runbook.OrgId,
             WorkspaceId = runbook.WorkspaceId,
             Name = runbook.Name,
-            DocId = runbook.DocId
+            DocId = runbook.DocId,
+            Workflow = new() { Id = runbook.WorkflowId, Revision = runbook.WorkflowRevision }
         };
 
         return dto;
@@ -125,6 +129,16 @@ public class RunbooksController : ControllerBase {
                 UserId = userId,
                 OrgId = org,
                 WorkspaceId = workspace,
+            },
+            Workflow = new Workflow {
+                OrgId = org,
+                Name = dto.Name,
+                Definition = new WorkflowDefinition {
+                    StartAt = "Start",
+                    States = new() {
+                        ["Start"] = new PromptState() { End = true }
+                    }
+                }
             }
         };
 
