@@ -14,7 +14,7 @@ export class RootStore {
     constructor(readonly sw: StepWise) {
         this.runbooks = new RunbookStore(this.sw)
         this.workflows = new WorkflowStore(this.sw)
-        this.workspaceCtx = new WorkspaceCtx(this.runbooks)
+        this.workspaceCtx = new WorkspaceCtx(this.runbooks, this.workflows)
         this.auth = new AuthStore(this.sw)
     }
 }

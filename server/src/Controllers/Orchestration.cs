@@ -52,10 +52,27 @@ public class OrchestrationController : ControllerBase {
 
         return WorkflowDto.FromEntity(workflow);
     }
+    
+    [AllowAnonymous]
+    [HttpPut("/api/orgs/{org:int}/workflows/{id:Guid}", Name = "WorkflowUpdate")]
+    public async Task<ActionResult<WorkflowDto>> PutStateMachine(int org, Guid id, [Required]WorkflowCreateDto dto) {
+        var workflow = await _db.Workflows
+            .Where(w => w.Id == id)
+            .OrderByDescending(w => w.Revision)
+            .FirstOrDefaultAsync();
+        
+        if (workflow is null) return NotFound($"Workflow {id} not found.");
+
+        workflow.Name = dto.Name;
+        workflow.Definition = WorkflowDefinition.FromJson(dto.Definition);
+        await _db.SaveChangesAsync();
+
+        return WorkflowDto.FromEntity(workflow);
+    }
 
     [AllowAnonymous]
     [HttpPost("/api/orgs/{org:int}/workflows", Name = "WorkflowCreate")]
-    public async Task<ActionResult<bool>> PostStateMachine(int org, WorkflowCreateDto dto) {
+    public async Task<ActionResult<bool>> PostStateMachine(int org, [Required]WorkflowCreateDto dto) {
 
         Console.WriteLine(dto.Dump());
 
@@ -111,7 +128,7 @@ public class OrchestrationController : ControllerBase {
 
     [AllowAnonymous]
     [HttpPost("/api/orgs/{org:int}/executions/{executionId:long}/responses", Name = "ExecutionResponseCreate")]
-    public async Task<ActionResult<bool>> PostResponse(int org, long executionId, ResponseCreateDto dto) {
+    public async Task<ActionResult<bool>> PostResponse(int org, long executionId, [Required]ResponseCreateDto dto) {
         Console.Write(dto.Dump());
         var execution = await _db.Executions
             .Include(e => e.Workflow)

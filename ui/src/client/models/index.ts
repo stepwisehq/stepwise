@@ -30,6 +30,7 @@ export interface WorkflowDto {
   revision: number;
   name: string;
   definition: string;
+  orgId: number;
 }
 
 export interface WorkflowCreateDto {
@@ -49,8 +50,8 @@ export interface ExecutionDto {
 }
 
 export interface WorkflowRef {
-  id?: string;
-  revision?: number;
+  id: string;
+  revision: number;
 }
 
 export interface ExecutionStateDto {
@@ -256,10 +257,15 @@ export interface WorkflowGetOptionalParams
 export type WorkflowGetResponse = WorkflowDto;
 
 /** Optional parameters. */
+export interface WorkflowUpdateOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the workflowUpdate operation. */
+export type WorkflowUpdateResponse = WorkflowDto;
+
+/** Optional parameters. */
 export interface WorkflowCreateOptionalParams
-  extends coreClient.OperationOptions {
-  body?: WorkflowCreateDto;
-}
+  extends coreClient.OperationOptions {}
 
 /** Contains response data for the workflowCreate operation. */
 export type WorkflowCreateResponse = {
@@ -286,9 +292,7 @@ export type ExecutionGetResponse = ExecutionDto;
 
 /** Optional parameters. */
 export interface ExecutionResponseCreateOptionalParams
-  extends coreClient.OperationOptions {
-  body?: ResponseCreateDto;
-}
+  extends coreClient.OperationOptions {}
 
 /** Contains response data for the executionResponseCreate operation. */
 export type ExecutionResponseCreateResponse = {
@@ -312,9 +316,7 @@ export type RunbookListByOrgAndWorkspaceResponse = RunbookDto[];
 
 /** Optional parameters. */
 export interface RunbookCreateOptionalParams
-  extends coreClient.OperationOptions {
-  body?: RunbookCreateDto;
-}
+  extends coreClient.OperationOptions {}
 
 /** Contains response data for the runbookCreate operation. */
 export type RunbookCreateResponse = RunbookDto;
@@ -327,9 +329,7 @@ export type RunbookGetResponse = RunbookDto;
 
 /** Optional parameters. */
 export interface RunbookUpdateOptionalParams
-  extends coreClient.OperationOptions {
-  body?: RunbookCreateDto;
-}
+  extends coreClient.OperationOptions {}
 
 /** Optional parameters. */
 export interface RunbookDeleteOptionalParams
@@ -344,9 +344,7 @@ export type WorkspaceListResponse = WorkspaceDto[];
 
 /** Optional parameters. */
 export interface WorkspaceCreateOptionalParams
-  extends coreClient.OperationOptions {
-  body?: WorkspaceCreateDto;
-}
+  extends coreClient.OperationOptions {}
 
 /** Contains response data for the workspaceCreate operation. */
 export type WorkspaceCreateResponse = WorkspaceDto;

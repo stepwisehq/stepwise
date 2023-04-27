@@ -142,12 +142,12 @@ export const id1: OperationURLParameter = {
 };
 
 export const body2: OperationParameter = {
-  parameterPath: ["options", "body"],
+  parameterPath: "body",
   mapper: WorkflowCreateDtoMapper
 };
 
 export const body3: OperationParameter = {
-  parameterPath: ["options", "body"],
+  parameterPath: "body",
   mapper: ResponseCreateDtoMapper
 };
 
@@ -174,11 +174,16 @@ export const workspace: OperationURLParameter = {
 };
 
 export const body4: OperationParameter = {
-  parameterPath: ["options", "body"],
+  parameterPath: "body",
   mapper: RunbookCreateDtoMapper
 };
 
 export const body5: OperationParameter = {
+  parameterPath: "body",
+  mapper: WorkspaceCreateDtoMapper
+};
+
+export const body6: OperationParameter = {
   parameterPath: ["options", "body"],
   mapper: WorkspaceCreateDtoMapper
 };

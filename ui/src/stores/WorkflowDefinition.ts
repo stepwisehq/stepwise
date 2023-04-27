@@ -32,12 +32,16 @@ export class Task implements IState {
 }
 
 export class Workflow {
+    name!: string
+    orgId!: number
     startAt!: string
     states: Map<string, State> = new Map<string, State>()
     ref?: {
         id: string
         revision: number
     }
+
+    selectedState?: State
 
     constructor() {
         makeAutoObservable(this)
@@ -48,6 +52,8 @@ export class Workflow {
         var spec = JSON.parse(dto.definition) as IWorkflowDefinition
 
         var wf = new Workflow
+        wf.name = dto.name
+        wf.orgId = dto.orgId
         wf.ref = {
             id: dto.id,
             revision: dto.revision
@@ -71,8 +77,18 @@ export class Workflow {
         return wf
     }
 
+    toWorkflowDto(): WorkflowDto {
+        return {
+            id: this.ref!.id,
+            orgId: this.orgId,
+            revision: this.ref!.revision,
+            name: this.name,
+            definition: JSON.stringify(this.toDefinition())
+        }
+    }
+
     addState(name?: string) {
-        name = name || `state-${this.states.size + 1}`
+        name = name || `Step${this.states.size + 1}`
         const end = Array.from(this.states.values()).find(s => s.end)
         if (!end) throw new Error("Unable to locate end state.")
         const state = new State(name, {End: true})

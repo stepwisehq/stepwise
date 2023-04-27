@@ -13,9 +13,20 @@ public record WorkflowCreateDto {
     Definition { get; init; }
 }
 
+public record WorkflowUpdateDto {
+    [Required] public required Guid
+    Id { get; init; }
+    [Required] public required string?
+    Name { get; init; }
+    [Required] public required string
+    Definition { get; init; }
+}
+
 public record WorkflowDto {
     [Required] public required Guid
     Id { get; init; }
+    [Required] public required int
+    OrgId { get; init; }
     [Required] public int
     Revision { get; init; }
     [Required] public required string
@@ -26,6 +37,7 @@ public record WorkflowDto {
     public static WorkflowDto FromEntity(Workflow entity) {
         return new WorkflowDto {
             Id = entity.Id,
+            OrgId = entity.OrgId,
             Revision = entity.Revision,
             Name = entity.Name,
             Definition = entity.Definition.ToJson()
@@ -61,9 +73,9 @@ public record ResponseCreateDto {
 }
 
 public record WorkflowRef {
-    public Guid
+    [Required] public Guid
     Id { get; init; }
-    public int
+    [Required] public int
     Revision { get; init; }
 }
 

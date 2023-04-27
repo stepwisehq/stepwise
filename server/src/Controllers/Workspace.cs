@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -60,7 +61,7 @@ public class WorkspacesController : ControllerBase {
     [SwaggerOperation(Summary = "Create Workspace in Org")]
     [HttpPost("/api/orgs/{org:int}/[controller]", Name = "WorkspaceCreate")]
     [ProducesResponseType(typeof(WorkspaceDto), 201)]
-    public async Task<ActionResult<WorkspaceDto>> PostWorkspace(int org, WorkspaceCreateDto dto) {
+    public async Task<ActionResult<WorkspaceDto>> PostWorkspace(int org, [Required]WorkspaceCreateDto dto) {
         var authResult = await _authorizationService.AuthorizeAsync(User, org, WorkspaceOperations.Create);
         if (!authResult.Succeeded) return Forbid();
 

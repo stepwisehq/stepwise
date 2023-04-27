@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -87,7 +88,7 @@ public class RunbooksController : ControllerBase {
 
     [SwaggerOperation(Summary = "Update Runbook")]
     [HttpPut("{id}", Name = "RunbookUpdate")]
-    public async Task<IActionResult> PutRunbook(int id, RunbookCreateDto dto) {
+    public async Task<IActionResult> PutRunbook(int id, [Required]RunbookCreateDto dto) {
         var dbRunbook = await _context.Runbooks.FindAsync(id);
         if (dbRunbook == null) return NotFound();
 
@@ -113,7 +114,7 @@ public class RunbooksController : ControllerBase {
     [SwaggerOperation(Summary = "Create Runbook in Org and Workspace")]
     [HttpPost("/api/orgs/{org:int}/{workspace:int}/[controller]", Name = "RunbookCreate")]
     [ProducesResponseType(typeof(RunbookDto), 201)]
-    public async Task<ActionResult<RunbookDto>> PostRunbook(int org, int workspace, RunbookCreateDto dto) {
+    public async Task<ActionResult<RunbookDto>> PostRunbook(int org, int workspace, [Required]RunbookCreateDto dto) {
         var authResult = await _auth.AuthorizeAsync(User, org, RunbookOperations.Create);
         if (!authResult.Succeeded) return Forbid();
 

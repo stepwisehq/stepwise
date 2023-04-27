@@ -18,9 +18,7 @@ export class RunbookStore {
 
     async create(org: number, workspace: number, name: string) {
         const runbook = await this.sw.runbookCreate(org, workspace, {
-            body: {
-                name
-            }
+            name
         })
 
         this.add(runbook)
@@ -46,15 +44,16 @@ export class RunbookStore {
     }
 
     async loadById(id: number) {
-        const runbook = await this.sw.runbookGet(id)
-        this.add(runbook)
-        return this.runbooksById.get(runbook.id)
+        const runbookDto = await this.sw.runbookGet(id)
+        this.add(runbookDto)
+        return this.runbooksById.get(runbookDto.id)!
     }
 }
 
 
 export interface IRunbook {
     id: number
+    orgId: number
     name?: string
     docId: number
     workflow: WorkflowRef
@@ -62,6 +61,7 @@ export interface IRunbook {
 
 export class Runbook {
     id!: number
+    orgId!: number
     name!: string
     docId!: number
     doc!: IDoc
@@ -75,6 +75,7 @@ export class Runbook {
 
     fromSpec(spec: IRunbook) {
         this.id = spec.id
+        this.orgId = spec.orgId
         this.name = spec.name!
         this.docId = spec.docId
         this.doc = {id: this.docId, version: 0}

@@ -41,6 +41,11 @@ export class WorkflowStore {
         makeAutoObservable(this)
     }
 
+    async save(workflow: Workflow) {
+        const dto = workflow.toWorkflowDto()
+        await this.sw.workflowUpdate(1, dto.id, dto)
+    }
+
     add(workflow: Workflow) {
         const key = this.refToKey(workflow.ref!)
         if (this.workflowsByRef.has(key)) return

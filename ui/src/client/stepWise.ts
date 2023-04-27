@@ -18,18 +18,23 @@ import {
   FileCreateInOrgResponse,
   WorkflowGetOptionalParams,
   WorkflowGetResponse,
+  WorkflowCreateDto,
+  WorkflowUpdateOptionalParams,
+  WorkflowUpdateResponse,
   WorkflowCreateOptionalParams,
   WorkflowCreateResponse,
   ExecutionCreateOptionalParams,
   ExecutionCreateResponse,
   ExecutionGetOptionalParams,
   ExecutionGetResponse,
+  ResponseCreateDto,
   ExecutionResponseCreateOptionalParams,
   ExecutionResponseCreateResponse,
   RunbookListByOrgOptionalParams,
   RunbookListByOrgResponse,
   RunbookListByOrgAndWorkspaceOptionalParams,
   RunbookListByOrgAndWorkspaceResponse,
+  RunbookCreateDto,
   RunbookCreateOptionalParams,
   RunbookCreateResponse,
   RunbookGetOptionalParams,
@@ -38,6 +43,7 @@ import {
   RunbookDeleteOptionalParams,
   WorkspaceListOptionalParams,
   WorkspaceListResponse,
+  WorkspaceCreateDto,
   WorkspaceCreateOptionalParams,
   WorkspaceCreateResponse,
   WorkspaceGetOptionalParams,
@@ -189,14 +195,34 @@ export class StepWise extends coreClient.ServiceClient {
 
   /**
    * @param org
+   * @param id
+   * @param body
+   * @param options The options parameters.
+   */
+  workflowUpdate(
+    org: number,
+    id: string,
+    body: WorkflowCreateDto,
+    options?: WorkflowUpdateOptionalParams
+  ): Promise<WorkflowUpdateResponse> {
+    return this.sendOperationRequest(
+      { org, id, body, options },
+      workflowUpdateOperationSpec
+    );
+  }
+
+  /**
+   * @param org
+   * @param body
    * @param options The options parameters.
    */
   workflowCreate(
     org: number,
+    body: WorkflowCreateDto,
     options?: WorkflowCreateOptionalParams
   ): Promise<WorkflowCreateResponse> {
     return this.sendOperationRequest(
-      { org, options },
+      { org, body, options },
       workflowCreateOperationSpec
     );
   }
@@ -236,15 +262,17 @@ export class StepWise extends coreClient.ServiceClient {
   /**
    * @param org
    * @param executionId
+   * @param body
    * @param options The options parameters.
    */
   executionResponseCreate(
     org: number,
     executionId: number,
+    body: ResponseCreateDto,
     options?: ExecutionResponseCreateOptionalParams
   ): Promise<ExecutionResponseCreateResponse> {
     return this.sendOperationRequest(
-      { org, executionId, options },
+      { org, executionId, body, options },
       executionResponseCreateOperationSpec
     );
   }
@@ -285,15 +313,17 @@ export class StepWise extends coreClient.ServiceClient {
    * Create Runbook in Org and Workspace
    * @param org
    * @param workspace
+   * @param body
    * @param options The options parameters.
    */
   runbookCreate(
     org: number,
     workspace: number,
+    body: RunbookCreateDto,
     options?: RunbookCreateOptionalParams
   ): Promise<RunbookCreateResponse> {
     return this.sendOperationRequest(
-      { org, workspace, options },
+      { org, workspace, body, options },
       runbookCreateOperationSpec
     );
   }
@@ -313,14 +343,16 @@ export class StepWise extends coreClient.ServiceClient {
   /**
    * Update Runbook
    * @param id
+   * @param body
    * @param options The options parameters.
    */
   runbookUpdate(
     id: number,
+    body: RunbookCreateDto,
     options?: RunbookUpdateOptionalParams
   ): Promise<void> {
     return this.sendOperationRequest(
-      { id, options },
+      { id, body, options },
       runbookUpdateOperationSpec
     );
   }
@@ -358,14 +390,16 @@ export class StepWise extends coreClient.ServiceClient {
   /**
    * Create Workspace in Org
    * @param org
+   * @param body
    * @param options The options parameters.
    */
   workspaceCreate(
     org: number,
+    body: WorkspaceCreateDto,
     options?: WorkspaceCreateOptionalParams
   ): Promise<WorkspaceCreateResponse> {
     return this.sendOperationRequest(
-      { org, options },
+      { org, body, options },
       workspaceCreateOperationSpec
     );
   }
@@ -507,6 +541,20 @@ const workflowGetOperationSpec: coreClient.OperationSpec = {
   },
   urlParameters: [Parameters.$host, Parameters.org, Parameters.id1],
   headerParameters: [Parameters.accept],
+  serializer
+};
+const workflowUpdateOperationSpec: coreClient.OperationSpec = {
+  path: "/api/orgs/{org}/workflows/{id}",
+  httpMethod: "PUT",
+  responses: {
+    200: {
+      bodyMapper: Mappers.WorkflowDto
+    }
+  },
+  requestBody: Parameters.body2,
+  urlParameters: [Parameters.$host, Parameters.org, Parameters.id1],
+  headerParameters: [Parameters.contentType, Parameters.accept],
+  mediaType: "json",
   serializer
 };
 const workflowCreateOperationSpec: coreClient.OperationSpec = {
@@ -685,7 +733,7 @@ const workspaceUpdateOperationSpec: coreClient.OperationSpec = {
   path: "/api/workspaces/{id}",
   httpMethod: "PUT",
   responses: { 200: {} },
-  requestBody: Parameters.body5,
+  requestBody: Parameters.body6,
   urlParameters: [Parameters.$host, Parameters.id],
   headerParameters: [Parameters.contentType],
   mediaType: "json",

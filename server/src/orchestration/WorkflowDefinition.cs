@@ -19,9 +19,9 @@ public class Workflow {
     public required int
     OrgId { get; init; }
     public string?
-    Name { get; init; }
+    Name { get; set; }
     public required WorkflowDefinition
-    Definition { get; init; }
+    Definition { get; set; }
 }
 
 public class WorkflowDefinition {

@@ -11,17 +11,15 @@ export const StepSettings = observer(() => {
 
     const workspaceCtx = useContext(WorkspaceContext)!
 
-
-
-    const runbook = runbooks.selectedRunbook
-    const step = workflows.workflows[0]
-
-    if (!runbook || !step) return <></>
-
-    const wf = runbook
+    const runbook = workspaceCtx.activeRunbook
+    if (!runbook) return <></>
+    const workflow = workflows.workflowsByRef.get(workflows.refToKey(runbook.workflow))
+    const step = workflow?.selectedState
+    if (!step) return <></>
 
     return (
         <div>
+            {step.name}
             <TextField
                 label="Label"
             />

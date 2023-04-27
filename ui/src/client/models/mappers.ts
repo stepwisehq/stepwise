@@ -178,6 +178,13 @@ export const WorkflowDto: coreClient.CompositeMapper = {
         type: {
           name: "String"
         }
+      },
+      orgId: {
+        serializedName: "orgId",
+        required: true,
+        type: {
+          name: "Number"
+        }
       }
     }
   }
@@ -281,12 +288,14 @@ export const WorkflowRef: coreClient.CompositeMapper = {
     modelProperties: {
       id: {
         serializedName: "id",
+        required: true,
         type: {
           name: "Uuid"
         }
       },
       revision: {
         serializedName: "revision",
+        required: true,
         type: {
           name: "Number"
         }
