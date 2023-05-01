@@ -20,6 +20,7 @@ export enum StateStatus {
 
 export interface IState {
     Type: StateType,
+    Comment?: string,
     Status?: StateStatus,
     Next?: string,
     End: boolean
@@ -88,10 +89,10 @@ export class Workflow {
     }
 
     addState(name?: string) {
-        name = name || `Step${this.states.size + 1}`
+        name = name || `Step ${this.states.size + 1}`
         const end = Array.from(this.states.values()).find(s => s.end)
         if (!end) throw new Error("Unable to locate end state.")
-        const state = new State(name, {End: true})
+        const state = new State(name, {End: true, Comment: "Do some stuff."})
         this.states.set(name, state)
         end.addNext(state)
     }
@@ -123,6 +124,7 @@ export class State {
     type: StateType = StateType.Prompt
     status?: StateStatus
     name!: string
+    comment?: string
     next?: State
     end: boolean = false
 
@@ -135,6 +137,7 @@ export class State {
     updateFromSpec(spec: Partial<IState>) {
         spec.Type && (this.type = spec.Type)
         spec.Status && (this.status = spec.Status)
+        spec.Comment && (this.comment = spec.Comment)
         spec.End !== undefined && (this.end = spec.End)
     }
 
@@ -147,6 +150,7 @@ export class State {
     toDefinition() {
         const def: IState = {
             Type: this.type,
+            Comment: this.comment,
             End: this.end
         }
 

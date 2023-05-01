@@ -27,10 +27,10 @@ export interface FileInfoDto {
 
 export interface WorkflowDto {
   id: string;
+  orgId: number;
   revision: number;
   name: string;
   definition: string;
-  orgId: number;
 }
 
 export interface WorkflowCreateDto {

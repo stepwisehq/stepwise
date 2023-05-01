@@ -69,6 +69,7 @@ public enum StateType {
 public abstract class AbstractState {
     [JsonIgnore]
     public abstract StateType Type { get; }
+    public string? Comment { get; init; }
     public abstract string? Next { get; init; }
     public abstract bool IsTerminal { get; }
     public Dictionary<string, Prompt> Prompts { get; init; } = new();

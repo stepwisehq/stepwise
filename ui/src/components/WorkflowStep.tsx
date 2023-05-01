@@ -5,10 +5,11 @@ import clsx from "clsx"
 import { State } from "@/stores/WorkflowDefinition"
 import { useRef } from "react"
 import { IconUsers } from "@tabler/icons-react"
+import { WorkflowStepInfo } from "./Workflow/StepInfo"
 
 const Styles = {
     focus: 'focus:ring-gray-300 dark:focus:ring-gray-800 focus:ring-4',
-    selected: 'ring-gray-300 dark:ring-gray-800 ring-2',
+    selected: 'ring-blue-300 dark:ring-gray-800 ring-2',
 }
 
 interface Props extends React.PropsWithChildren<AriaButtonProps> {
@@ -36,11 +37,8 @@ export const WorkflowStepEntry = observer(({step, selected = false, ...props}: P
     });
 
     return (
-        <div className={clsx("hover:cursor-grab w-full rounded bg-slate-200 p-1.5 flex flex-row items-center outline-none", isFocusVisible && Styles.focus, selected && Styles.selected)} key={step.name} {...mergeProps(dragProps, buttonProps, focusProps)} ref={ref} >
-                <div className="rounded bg-orange-400 p-1 mr-1 flex items-center" ><IconUsers className="text-white" size={20}/></div>
-                <div>
-                    <span className={clsx(selected && "underline")}>{`${step.name}`}</span>
-                </div>
+        <div className={clsx("hover:cursor-grab w-full rounded bg-slate-200 p-1.5 outline-none", isFocusVisible && Styles.focus, selected && Styles.selected)} key={step.name} {...mergeProps(dragProps, buttonProps, focusProps)} ref={ref} >
+            <WorkflowStepInfo step={step}/>
         </div>
     )
 })
