@@ -76,9 +76,12 @@ export const Icon: Story = {
 
 
 export const IconPlusLabel: Story = {
-    render: () => {
+    args: {
+      isQuiet: false,
+    },
+    render: ({...args}) => {
         return (
-        <ActionButton>
+        <ActionButton {...args}>
             <IconBold className="h-5 w-5 m-1" />
             <Text className='mr-3 only:ml-3'>Hello world</Text>
         </ActionButton>)

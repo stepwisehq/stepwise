@@ -11,7 +11,7 @@ function renderStep(workflow: Workflow, state: string) {
     const step = workflow.states.get(state)
 
     return (<>
-        <WorkflowStepInfo step={step!}/>
+        {step ? <WorkflowStepInfo step={step}/> : renderPlaceholder()}
     </>
 )}
 

@@ -137,7 +137,13 @@ public class RunbooksController : ControllerBase {
                 Definition = new WorkflowDefinition {
                     StartAt = "Start",
                     States = new() {
-                        ["Start"] = new PromptState() { End = true }
+                        ["Start"] = new PromptState() {
+                            End = true,
+                            Comment = "First steps.",
+                            Prompts = {
+                                ["Approve"] = new ApprovalPrompt() {}
+                            }
+                        }
                     }
                 }
             }

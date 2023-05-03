@@ -1,5 +1,5 @@
 import { StepWise, WorkflowDto, WorkflowRef } from "@/client"
-import { makeAutoObservable } from "mobx"
+import { makeAutoObservable, toJS } from "mobx"
 import { Workflow } from "./WorkflowDefinition"
 
 
@@ -56,6 +56,7 @@ export class WorkflowStore {
         const workflowDto = await this.sw.workflowGet(org, id)
 
         const workflow = Workflow.FromWorkflowDto(workflowDto)
+        console.log("Workflow", toJS(workflow))
         this.add(workflow)
     }
 

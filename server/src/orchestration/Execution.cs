@@ -210,7 +210,7 @@ public class ExecutionPromptText : ExecutionPrompt<string?> {
         Value = s;
         IsSatisfied = true;
     }
-    
+
     public override object? GetValue() => Value;
 }
 
@@ -224,7 +224,21 @@ public class ExecutionPromptNumber : ExecutionPrompt<double?> {
         Value = s;
         IsSatisfied = true;
     }
-    
+
+    public override object? GetValue() => Value;
+}
+
+public class ExecutionPromptApproval : ExecutionPrompt<bool?> {
+    public override PromptType
+    Type => PromptType.Boolean;
+    public override bool? Value { get; set; }
+
+    public override void SetValue(object? value) {
+        if (value is not bool b) throw new ArgumentException("Value must be bool");
+        Value = b;
+        IsSatisfied = true;
+    }
+
     public override object? GetValue() => Value;
 }
 

@@ -24,12 +24,14 @@ export interface IState {
     Status?: StateStatus,
     Next?: string,
     End: boolean
+    Prompts: { [key: string]: IPrompt }
 }
 
 export class Task implements IState {
     Type = StateType.Task
     Status?: StateStatus
     End = false
+    Prompts = {}
 }
 
 export class Workflow {
@@ -127,6 +129,7 @@ export class State {
     comment?: string
     next?: State
     end: boolean = false
+    prompts: Map<string, Prompt> = new Map<string, Prompt>()
 
     constructor(name: string, spec?: Partial<IState>) {
         makeAutoObservable(this)
@@ -139,6 +142,12 @@ export class State {
         spec.Status && (this.status = spec.Status)
         spec.Comment && (this.comment = spec.Comment)
         spec.End !== undefined && (this.end = spec.End)
+
+        if (!spec.Prompts) return
+        for (const [k, v] of Object.entries(spec.Prompts)) {
+            const prompt = Prompt.FromDefinitionSpec(k, v)
+            this.prompts.set(k, prompt)
+        }
     }
 
     static FromDefinitionSpec(name: string, spec: IState) {
@@ -148,10 +157,17 @@ export class State {
     }
 
     toDefinition() {
+        const prompts: {[key: string]: IPrompt} = {}
+
+        for (const [k, v] of this.prompts.entries()) {
+            prompts[k] = v.toDefinition()
+        }
+
         const def: IState = {
             Type: this.type,
             Comment: this.comment,
-            End: this.end
+            End: this.end,
+            Prompts: prompts
         }
 
         if (this.next) def.Next = this.next.name
@@ -168,9 +184,41 @@ export class State {
 export enum PromptType {
     Confirm = "Confirm",
     Bool = "Bool",
-    Text = "Text"
+    Text = "Text",
+    Approval = "Approval"
+}
+
+export interface IPrompt {
+    Type: PromptType,
+    Comment?: string
 }
 
 export class Prompt {
-    Type!: PromptType
+    type: PromptType = PromptType.Approval
+    name!: string
+    comment?: string
+
+    constructor(name: string, spec?: Partial<IPrompt>) {
+        makeAutoObservable(this)
+        this.name = name
+        if (spec) this.updateFromSpec(spec)
+    }
+
+    updateFromSpec(spec: Partial<IPrompt>) {
+        spec.Type && (this.type = spec.Type)
+        spec.Comment && (this.comment = spec.Comment)
+    }
+
+    static FromDefinitionSpec(name: string, spec: IPrompt) {
+        const prompt = new Prompt(name)
+        prompt.updateFromSpec(spec)
+        return prompt
+    }
+
+    toDefinition(): IPrompt {
+        return {
+            Type: this.type,
+            Comment: this.comment
+        }
+    }
 }

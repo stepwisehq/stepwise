@@ -1,15 +1,15 @@
 import React, { useContext, useEffect } from 'react'
 import { StepWise } from '../client/stepWise.js'
 import { Editor } from '../widgets/Editor/Editor'
-import { StepSettings } from '../components/StepSettings.js'
+import { StepSettings } from '../components/Workflow/StepSettings.js'
 
 
-import { IconBell, IconPlus } from '@tabler/icons-react'
+import { IconBell, IconEdit, IconPlayerPlay, IconPlus, IconRun, IconWriting } from '@tabler/icons-react'
 
 
 import { RunbookR } from '../SignalR.js'
 import { RunbookList } from '../components/RunbookList.js'
-import { WorkflowStepList } from '@/components/WorkflowStepList.js'
+import { WorkflowStepList } from '@/components/Workflow/WorkflowStepList.js'
 import { Item, TabList, Tabs } from '@/components/Tabs/index.js'
 import { observer } from 'mobx-react-lite'
 import { OrgContext, RootContext, WorkspaceContext } from '@/contexts.js'
@@ -17,6 +17,9 @@ import { Button } from '@/components/Button/Button.js'
 
 import {Header} from './shell/Header'
 import { SplitGroup } from '@/components/SplitGroup/SplitGroup.js'
+import { ActionButton } from '@/components/ActionButton/ActionButton.js'
+import { Text } from '@/components/Text/Text.js'
+import { ContextBar } from './shell/ContextBar.js'
 
 
 export const Shell: React.FunctionComponent = observer(() => {
@@ -46,8 +49,9 @@ export const Shell: React.FunctionComponent = observer(() => {
     return (
         <div style={{height: '100vh', width: '100vw', display: 'flex', flexDirection: 'column', overflow: 'hidden'}}>
           <Header/>
+          <ContextBar/>
           <div style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
-            <div style={{width: '300px', padding: '20px', flexShrink: 0}}>
+            <div className="px-4" style={{width: '300px', flexShrink: 0}}>
               <Tabs>
                 <div className="flex justify-between w-full mb-1.5 items-center">
                     <TabList>
@@ -62,17 +66,7 @@ export const Shell: React.FunctionComponent = observer(() => {
                 </div>
               </Tabs>
             </div>
-            <div style={{display: 'flex', flexDirection: 'column', minHeight: 0}}>
-              <div style={{height: '50px', flexGrow: 0, flexShrink: 0, display: 'flex', justifyContent: 'space-around', alignItems: 'center'}}>
-                  <SplitGroup>
-                  <ul style={{listStyle: 'none', display: 'flex'}}>
-                    <li className='underline' style={{display: 'inline-block', margin: '0 5px'}}>Edit</li>
-                    <li style={{display: 'inline-block', margin: '0 5px'}}>Workflow</li>
-                    <li style={{display: 'inline-block', margin: '0 5px'}}>Settings</li>
-                  </ul>
-                  <Button>Publish</Button>
-                  </SplitGroup>
-              </div>
+            <div className="mt-2" style={{display: 'flex', flexDirection: 'column', minHeight: 0}}>
               <div style={{flexGrow: 1, minHeight: 0, overflow: 'hidden', width: '700px'}} className='border-black border-t border-l border-r rounded-t'>
                 <Editor doc={workspaceCtx?.activeRunbook?.doc}/>
               </div>

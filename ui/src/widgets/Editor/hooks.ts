@@ -1,4 +1,4 @@
-import { DependencyList, useEffect, useState } from 'react'
+import { DependencyList, useContext, useEffect, useState } from 'react'
 
 import { Editor } from '@tiptap/react'
 import { HubClient } from '../../hub-client/HubClient'
@@ -14,6 +14,8 @@ import { autorun } from 'mobx'
 import { StepWiseEditor } from '@/stores/StepWiseEditor'
 import { StepWise } from '@/client'
 import { blobToBase64 } from '@/util/encoding'
+import { WorkspaceEditor } from './StepWiseEditor'
+import { WorkspaceContext } from '@/contexts'
 
 
 function useForceUpdate() {
@@ -24,6 +26,9 @@ function useForceUpdate() {
 
 export const useStepWiseEditor = (doc?: IDoc, options: Partial<any> = {}, deps: DependencyList = []) => {
   const [editor, setEditor] = useState<StepWiseEditor | null>(null)
+  const workspaceCtx = useContext(WorkspaceContext)!
+  // @ts-ignore
+  window.ws = workspaceCtx
 //   const forceUpdate = useForceUpdate()
 
   useEffect(() => {
@@ -31,8 +36,9 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<any> = {}, deps: 
     let isMounted = true
 
     // @ts-ignore
-    const instance = new Editor(options)
+    const instance = new WorkspaceEditor(workspaceCtx, options)
     console.log(schemaToJson(instance.schema))
+    instance.setEditable(false)
     instance.registerPlugin(collab())
     instance.registerPlugin(cache({container: new MobxContainer}))
     instance.registerPlugin(imageUpload({

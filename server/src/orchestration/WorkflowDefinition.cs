@@ -29,8 +29,8 @@ public class WorkflowDefinition {
     StartAt { get; set; }
     public Dictionary<string, AbstractState>
     States { get; init; } = new();
-    
-    
+
+
     public static JsonSerializerOptions JsonOptions = new JsonSerializerOptions {
         Converters = {
             new JsonStringEnumConverter()
@@ -144,6 +144,7 @@ public interface IPrompt<T> {
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "Type", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
 [JsonDerivedType(typeof(BooleanPrompt), typeDiscriminator: nameof(PromptType.Boolean))]
 [JsonDerivedType(typeof(TextPrompt), typeDiscriminator: nameof(PromptType.Text))]
+[JsonDerivedType(typeof(ApprovalPrompt), typeDiscriminator: nameof(PromptType.Approval))]
 public abstract class Prompt {
     [JsonIgnore]
     public abstract PromptType
@@ -179,4 +180,14 @@ public class BooleanPrompt : Prompt<bool?>, IPrompt<bool?> {
 public class TextPrompt : Prompt<string?>, IPrompt<string?> {
     [JsonIgnore]
     public override PromptType Type { get; } = PromptType.Text;
+}
+
+public class ApprovalPrompt : Prompt<bool?>, IPrompt<bool?> {
+    [JsonIgnore]
+    public override PromptType Type { get; } = PromptType.Approval;
+
+    bool? IPrompt<bool?>.Default {
+        get => (bool?)_default;
+        init => _default = value;
+    }
 }

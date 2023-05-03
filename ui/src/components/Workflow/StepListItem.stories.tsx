@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { TextField } from '../Input/TextField'
 import { FormEvent, useState } from 'react'
 import { Button } from '../Button';
-import { WorkflowStepEntry } from '../WorkflowStep';
+import { WorkflowStepEntry } from './WorkflowStep';
 import { State, StateType } from '@/stores/WorkflowDefinition';
 
 
@@ -17,12 +17,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default = {
-
-
     render: () => {
     const [value, setValue] = useState('')
 
     return (
-        <WorkflowStepEntry step={State.FromDefinitionSpec("StepOne", {Type: StateType.Prompt, End: true})}></WorkflowStepEntry>
+        <WorkflowStepEntry step={State.FromDefinitionSpec("Step One", {Type: StateType.Prompt, End: true, Comment: "The first step"})}></WorkflowStepEntry>
     )},
 }

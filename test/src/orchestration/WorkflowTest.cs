@@ -56,7 +56,8 @@ public class WorkflowTest
                     Next = "Foo2",
                     Prompts = {
                         ["Text"] = new TextPrompt {},
-                        ["Bool"] = new BooleanPrompt {}
+                        ["Bool"] = new BooleanPrompt {},
+                        ["Approval"] = new ApprovalPrompt {}
                     }
                 },
                 ["Foo2"] = new PromptState {

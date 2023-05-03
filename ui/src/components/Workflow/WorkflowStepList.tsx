@@ -1,7 +1,7 @@
 import { Button } from "@/components/Button"
 import { observer } from "mobx-react-lite"
 import { useContext, useEffect } from "react"
-import { OrgContext, RootContext, WorkspaceContext } from "../contexts.js"
+import { OrgContext, RootContext, WorkspaceContext } from "../../contexts.js"
 import { WorkflowStepEntry } from "./WorkflowStep.js"
 
 
@@ -24,9 +24,9 @@ export const WorkflowStepList = observer(() => {
                     <span className="underline">Create</span>
                 </Button>
             </div>
-            <div className="flex flex-col pl-2">
+            <div className="flex flex-col gap-y-2">
                 {[...workflow.states].map(([k,v]) =>
-                    <div key={k} className="my-0.5 w-full flex-grow"><WorkflowStepEntry selected={workflow.selectedState === v} step={v} onPress={() => {workflow.selectedState = v}} /></div>
+                    <div key={k} className="w-full flex-grow"><WorkflowStepEntry selected={workflow.selectedState === v} step={v} onPress={() => {workflow.selectedState = v}} /></div>
                 )}
             </div>
         </div>

@@ -3,6 +3,7 @@ import { RootStore } from "./stores/Root.js"
 import { OrgCtx } from "./stores/OrgCtx.js"
 import { WorkspaceCtx } from "./stores/WorkspaceCtx.js"
 import { AuthStore } from "./stores/AuthStore.js"
+import { StepWiseEditor } from "./stores/StepWiseEditor.js"
 
 
 export const RootContext = createContext<RootStore | null>(null)
@@ -12,3 +13,5 @@ export const OrgContext = createContext<OrgCtx | null>(null)
 export const WorkspaceContext = createContext<WorkspaceCtx | null>(null)
 
 export const AuthContext = createContext<AuthStore | null>(null)
+
+export const EditorContext = createContext<StepWiseEditor | null>(null)

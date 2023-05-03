@@ -13,10 +13,10 @@ import { useContext } from "react"
 export const Header = observer(() => {
   const orgCtx = useContext(OrgContext)!
     return (
-        <div style={{height: '40px'}} className="flex-shrink-0">
+        <div style={{height: '40px'}} className="flex-shrink-0 px-6">
             <SplitGroup>
-              <span className='text-2xl font-bold underline' style={{marginLeft: '30px'}}>StepWise</span>
-              <div className="flex gap-4 mr-1 items-center shrink">
+              <span className='text-2xl font-bold underline'>StepWise</span>
+              <div className="flex gap-4 items-center shrink">
                 <Button variant="link">Runbooks</Button>
                 <Button variant="link">Activity</Button>
                 <Button variant="link">Vault</Button>
