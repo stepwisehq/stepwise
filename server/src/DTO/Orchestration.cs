@@ -80,20 +80,25 @@ public record WorkflowRef {
 }
 
 public record ExecutionDto {
-    public long
+    [Required] public long
     Id { get; init; }
-    public int
+    [Required] public int
     OrgId { get; init; }
-    public ExecutionStatus
+    [Required] public ExecutionStatus
     Status { get; init; } = ExecutionStatus.Running;
-    public required WorkflowRef
+    [Required] public required WorkflowRef
     Workflow { get; init; }
     public required string
     CurrentState { get; init; }
-    public Dictionary<string, ExecutionStateDto>
+    [Required] public Dictionary<string, ExecutionStateDto>
     States { get; init; } = new();
-    public List<BreakPoint>
+    [Required] public List<BreakPoint>
     BreakPoints { get; init; } = new();
+
+    public DateTime?
+    StartedAt { get; init; }
+    public DateTime?
+    FinishedAt { get; init; }
 
     public static ExecutionDto FromEntity(Execution execution) {
         var dto = new ExecutionDto {
@@ -101,9 +106,11 @@ public record ExecutionDto {
             OrgId = execution.OrgId,
             Status = execution.Status,
             Workflow = new WorkflowRef { Id = execution.Workflow.Id, Revision = execution.Workflow.Revision },
-            CurrentState = execution.CurrentState
+            CurrentState = execution.CurrentState,
+            StartedAt = execution.StartedAt,
+            FinishedAt = execution.FinishedAt
         };
-        
+
         execution.ExecutionStates.ForEach(e => {
             dto.States[e.Name] = ExecutionStateDto.FromEntity(e);
         });
@@ -113,25 +120,32 @@ public record ExecutionDto {
 }
 
 public record ExecutionStateDto {
-    public short
+    [Required] public short
     Id { get; init; }
-    public required string
+    [Required] public required string
     Name { get; init; }
-    public int
+    [Required] public int
     OrgId { get; init; }
-    public ExecutionStateStatus
+    [Required] public ExecutionStateStatus
     Status { get; init; } = ExecutionStateStatus.Pending;
-    public Dictionary<String, ExecutionPromptDto>
+    [Required] public Dictionary<String, ExecutionPromptDto>
     Prompts { get; init; } = new();
+
+    public DateTime?
+    StartedAt { get; init; }
+    public DateTime?
+    FinishedAt { get; init; }
 
     public static ExecutionStateDto FromEntity(ExecutionState state) {
         var dto = new ExecutionStateDto {
             Id = state.Id,
             Name = state.Name,
             OrgId = state.OrgId,
-            Status = state.Status
+            Status = state.Status,
+            StartedAt = state.StartedAt,
+            FinishedAt = state.FinishedAt
         };
-        
+
         state.Prompts.ForEach(p => {
             dto.Prompts[p.Name] = ExecutionPromptDto.FromEntity(p);
         });

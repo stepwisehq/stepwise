@@ -53,6 +53,7 @@ public class WorkflowTest
             StartAt = "Foo1",
             States = {
                 ["Foo1"] = new PassState {
+                    Id = Guid.Parse("13218c53-460b-44fd-8322-a51965cd1f40"),
                     Next = "Foo2",
                     Prompts = {
                         ["Text"] = new TextPrompt {},
@@ -69,6 +70,7 @@ public class WorkflowTest
         var json = definition.ToJson();
         Out.WriteLine(json);
         var deserialized = WorkflowDefinition.FromJson(json);
+        deserialized.States["Foo1"]?.Id.Should().Be(Guid.Parse("13218c53-460b-44fd-8322-a51965cd1f40"));
         Out.WriteLine(deserialized.Dump());
     }
 

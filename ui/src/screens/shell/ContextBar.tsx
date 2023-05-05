@@ -7,6 +7,8 @@ import { ModalTrigger } from "@/components/Modal"
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
 import { Text } from "@/components/Text/Text"
 import { OrgContext, WorkspaceContext } from "@/contexts"
+import { WorkflowStore } from "@/stores/Workflow"
+import { Workflow } from "@/stores/WorkflowDefinition"
 import { WorkspaceCtx, WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { LoginWidget } from "@/widgets/Login"
 import { IconEdit, IconFolder, IconPlayerPlay, IconSettings, IconShare } from "@tabler/icons-react"
@@ -55,7 +57,10 @@ function writeControls(workspace: WorkspaceCtx) {return (
     </div>
 )}
 
-function readControls(workspace: WorkspaceCtx) {return (
+function readControls(workspace: WorkspaceCtx) {
+    const { workflow } = workspace.activeRunbook!
+
+    return (
     <div className="flex gap-2">
         <ActionButton isQuiet onPress={() => workspace.setMode(WorkspaceMode.Write)}>
             <IconEdit className="h-5 w-5 m-1" />
@@ -67,7 +72,7 @@ function readControls(workspace: WorkspaceCtx) {return (
             <IconShare className="h-5 w-5 m-1" />
             <Text className='mr-3 only:ml-3'>Share</Text>
         </ActionButton>
-        <ActionButton>
+        <ActionButton onPress={() => workflow && workspace.executeWorkflow(workflow)}>
             <IconPlayerPlay className="h-5 w-5 m-1" />
             <Text className='mr-3 only:ml-3'>Run</Text>
         </ActionButton>

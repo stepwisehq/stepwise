@@ -1,25 +1,40 @@
 import { observer } from "mobx-react-lite"
 import { Button } from "@/components/Button"
-import { AriaButtonProps, DragPreview, mergeProps, useButton, useDrag, useFocusRing } from "react-aria"
+import { AriaButtonProps, DragPreview, TextDropItem, mergeProps, useButton, useDrag, useDrop, useFocusRing } from "react-aria"
 import clsx from "clsx"
-import { State } from "@/stores/WorkflowDefinition"
+import { State, StateStatus } from "@/stores/WorkflowDefinition"
 import { useRef } from "react"
-import { IconDragDrop, IconUsers } from "@tabler/icons-react"
+import { IconCircleDotted, IconDragDrop, IconProgress, IconProgressCheck, IconUsers } from "@tabler/icons-react"
 import { WorkflowStepInfo } from "./StepInfo"
 
 const Styles = {
     focus: 'focus:ring-gray-300 dark:focus:ring-gray-800 focus:ring-4',
+    dropTarget: 'after:ring-green-300 after:dark:ring-green-800 after:ring-2 after:absolute after:left-0 after:right-0 after:-bottom-1',
     selected: 'ring-blue-300 dark:ring-gray-800 ring-2',
 }
 
 interface Props extends React.PropsWithChildren<AriaButtonProps> {
     step: State
     selected?: boolean
+    edit?: boolean
+    onInsertAfter: (step: State, nextId: string) => void
 }
 
-export const WorkflowStepEntry = observer(({step, selected = false, ...props}: Props) => {
+export const WorkflowStepEntry = observer(({step, selected = false, edit = false, ...props}: Props) => {
     const preview = useRef(null);
     let ref = useRef<HTMLDivElement>(null)
+    let { dropProps, isDropTarget } = useDrop({
+        ref,
+        async onDrop(e) {
+            const item = e.items.find(i => i.kind === 'text') as TextDropItem | undefined
+            if (!item || !item.types.has('stepwise/item')) return
+            const {id} = JSON.parse(await item.getText('stepwise/item')!) as {id: string}
+            props.onInsertAfter(step, id)
+        },
+        getDropOperation(types, allowedOperations) {
+            return step.next ? 'move' : 'cancel'
+        },
+    })
     let { buttonProps } = useButton({...props, elementType: 'div'}, ref)
     let { isFocusVisible, focusProps } = useFocusRing()
 
@@ -28,10 +43,10 @@ export const WorkflowStepEntry = observer(({step, selected = false, ...props}: P
         preview,
         getItems() {
           return [{
-            'text/html': `<stepwise-step step-id="${step.name}"/>`,
+            'text/html': `<stepwise-step step-id="${step.id}"/>`,
             'stepwise/item': JSON.stringify({
                 type: 'WorkflowStep',
-                id: step.name,
+                id: step.id,
             })
           }];
         },
@@ -41,16 +56,25 @@ export const WorkflowStepEntry = observer(({step, selected = false, ...props}: P
     const { buttonProps: buttonDragProps } = useButton({...dragButtonProps, elementType: 'div'}, dragRef)
 
     return (
-        <div className={clsx(" w-full rounded bg-slate-200 p-1.5 outline-none flex items-center justify-between", isFocusVisible && Styles.focus, selected && Styles.selected)} key={step.name} {...mergeProps(dragProps, buttonProps, focusProps)} ref={ref} >
+        <div
+            className={clsx(
+                " w-full rounded bg-slate-200 p-1.5 outline-none flex items-center justify-between relative",
+                isFocusVisible && Styles.focus,
+                selected && Styles.selected,
+                isDropTarget && Styles.dropTarget)}
+            key={step.name}
+            {...mergeProps(buttonProps, focusProps, dropProps)}
+            ref={ref}
+        >
             <WorkflowStepInfo step={step}/>
-            <div
+            {edit && <div
                 className="hover:cursor-grab outline-none"
                 {...buttonDragProps}
                 {...dragProps}
                 ref={dragRef}
             >
                 <IconDragDrop/>
-            </div>
+            </div>}
             <DragPreview ref={preview}>
                 {(items) => (
                     renderIcon()

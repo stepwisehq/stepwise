@@ -1,5 +1,6 @@
 import { ExecutionDto, WorkflowDto } from "@/client"
-import { makeAutoObservable } from "mobx"
+import { makeAutoObservable, toJS } from "mobx"
+import { v4 as uuidv4 } from 'uuid'
 
 export interface IWorkflowDefinition {
     StartAt: string,
@@ -20,15 +21,17 @@ export enum StateStatus {
 
 export interface IState {
     Type: StateType,
+    Id?: string,
     Comment?: string,
     Status?: StateStatus,
     Next?: string,
     End: boolean
-    Prompts: { [key: string]: IPrompt }
+    Prompts?: { [key: string]: IPrompt }
 }
 
 export class Task implements IState {
     Type = StateType.Task
+    Id = uuidv4()
     Status?: StateStatus
     End = false
     Prompts = {}
@@ -37,17 +40,32 @@ export class Task implements IState {
 export class Workflow {
     name!: string
     orgId!: number
-    startAt!: string
+    startAt!: State
     states: Map<string, State> = new Map<string, State>()
+    statesById = new Map<string, State>()
     ref?: {
         id: string
         revision: number
     }
+    executionId?: number
+
+    startedAt?: Date
+    finishedAt?: Date
 
     selectedState?: State
 
     constructor() {
         makeAutoObservable(this)
+    }
+
+    get stateList() {
+        const list = Array.from(this.states.values())
+        let curState = list.find(s => !s.previous)
+        const orderedStates: State[] = [curState!]
+        while (curState = curState?.next) {
+            orderedStates.push(curState)
+        }
+        return orderedStates
     }
 
     static FromWorkflowDto(dto: WorkflowDto) {
@@ -61,11 +79,11 @@ export class Workflow {
             id: dto.id,
             revision: dto.revision
         }
-        wf.startAt = spec.StartAt
 
         for (const [k, v] of Object.entries(spec.States)) {
-            const state = State.FromDefinitionSpec(k, v)
+            const state = State.FromDefinitionSpec(wf, k, v)
             wf.states.set(k, state)
+            wf.statesById.set(state.id, state)
         }
 
         for (const [k, v] of Object.entries(spec.States)) {
@@ -75,7 +93,10 @@ export class Workflow {
             const next = wf.states.get(v.Next)
             if (!next) throw new Error(`Unable to find next state ${v.Next}`)
             state.next = next
+            next.previous = state
         }
+
+        wf.startAt = wf.states.get(spec.StartAt)!
 
         return wf
     }
@@ -94,23 +115,35 @@ export class Workflow {
         name = name || `Step ${this.states.size + 1}`
         const end = Array.from(this.states.values()).find(s => s.end)
         if (!end) throw new Error("Unable to locate end state.")
-        const state = new State(name, {End: true, Comment: "Do some stuff."})
+        const state = new State(this, name, {
+            End: true,
+            Comment: "Do some stuff.",
+            Prompts: {Approve: {Type: PromptType.Approval}}}
+        )
         this.states.set(name, state)
+        this.statesById.set(state.id, state)
         end.addNext(state)
     }
 
     updateFromExecutionDto(dto: ExecutionDto) {
+        this.executionId = dto.id
+        this.startedAt = dto.startedAt
+        this.finishedAt = dto.finishedAt
         for (const [k, v] of Object.entries(dto.states!)) {
+            console.log(k, v)
             const state = this.states.get(k)
+            console.log(state)
             if (!state) continue
             state.status = v.status as StateStatus
+            state.startedAt = v.startedAt
+            state.finishedAt = v.finishedAt
         }
 
     }
 
     toDefinition() {
         const def: IWorkflowDefinition = {
-            StartAt: this.startAt,
+            StartAt: this.startAt.name,
             States: {}
         }
 
@@ -120,19 +153,32 @@ export class Workflow {
 
         return def
     }
+
+    insertAfter(state: State, next: State) {
+        state.addNext(next)
+        if (!state.previous) this.startAt = state
+    }
 }
 
 export class State {
     type: StateType = StateType.Prompt
+    id: string = uuidv4()
     status?: StateStatus
     name!: string
     comment?: string
+    previous?: State
     next?: State
     end: boolean = false
     prompts: Map<string, Prompt> = new Map<string, Prompt>()
 
-    constructor(name: string, spec?: Partial<IState>) {
+    startedAt?: Date
+    finishedAt?: Date
+
+    private workflow: Workflow
+
+    constructor(workflow: Workflow, name: string, spec?: Partial<IState>) {
         makeAutoObservable(this)
+        this.workflow = workflow
         this.name = name
         if (spec) this.updateFromSpec(spec)
     }
@@ -142,6 +188,7 @@ export class State {
         spec.Status && (this.status = spec.Status)
         spec.Comment && (this.comment = spec.Comment)
         spec.End !== undefined && (this.end = spec.End)
+        spec.Id && (this.id = spec.Id) || (this.id = uuidv4())
 
         if (!spec.Prompts) return
         for (const [k, v] of Object.entries(spec.Prompts)) {
@@ -150,8 +197,8 @@ export class State {
         }
     }
 
-    static FromDefinitionSpec(name: string, spec: IState) {
-        const state = new State(name)
+    static FromDefinitionSpec(workflow: Workflow, name: string, spec: IState) {
+        const state = new State(workflow, name)
         state.updateFromSpec(spec)
         return state
     }
@@ -165,6 +212,7 @@ export class State {
 
         const def: IState = {
             Type: this.type,
+            Id: this.id,
             Comment: this.comment,
             End: this.end,
             Prompts: prompts
@@ -174,11 +222,31 @@ export class State {
         return def
     }
 
-    addNext(next: State) {
-        this.end = false
-        this.next = next
+    addNextId(id: string) {
+        const next = this.workflow.statesById.get(id)
+        if (!next) return
+        this.addNext(next)
     }
 
+    /** Remove state from graph and close the hole */
+    unlink() {
+        this.next && (this.next.previous = this.previous)
+        this.previous && (this.previous.next = this.next)
+
+        this.next = this.previous = undefined
+    }
+
+    addNext(next: State) {
+        if (this === next) return
+        this.end = false
+
+        next.unlink()
+
+        next.next = this.next
+        this.next && (this.next.previous = next)
+        this.next = next
+        next.previous = this
+    }
 }
 
 export enum PromptType {

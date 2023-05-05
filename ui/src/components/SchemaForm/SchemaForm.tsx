@@ -10,6 +10,7 @@ import { TextField } from '../Input/TextField'
 
 const templates: Partial<TemplatesType> = {
   BaseInputTemplate: (props: BaseInputTemplateProps) => {
+    console.log('Base input', props)
     const _onChange = (value: string) => props.onChange(value === '' ? props.options.emptyValue : value)
     return (
       <TextField
@@ -17,6 +18,7 @@ const templates: Partial<TemplatesType> = {
         id={props.id}
         name={props.id}
         type={props.type}
+        value={props.value}
         defaultValue={props.value}
         onChange={_onChange}
         />

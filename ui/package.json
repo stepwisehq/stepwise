@@ -20,7 +20,7 @@
     "@rjsf/utils": "^5.3.0",
     "@rjsf/validator-ajv8": "^5.3.0",
     "@stepwisehq/prosemirror-collab-commit": "workspace:*",
-    "@tabler/icons-react": "^2.11.0",
+    "@tabler/icons-react": "2.17.0",
     "@tiptap/core": "2.0.0-beta.209",
     "@tiptap/extension-dropcursor": "2.0.0-beta.209",
     "@tiptap/extension-highlight": "2.0.0-beta.209",
@@ -34,6 +34,7 @@
     "clsx": "^1.2.1",
     "mobx": "^6.6.1",
     "mobx-react-lite": "^3.4.0",
+    "mobx-utils": "^6.0.6",
     "prosemirror-example-setup": "^1.2.1",
     "prosemirror-menu": "^1.2.1",
     "prosemirror-model": "^1.18.1",
@@ -47,7 +48,8 @@
     "react-dom": "^18.2.0",
     "react-router-dom": "^6.9.0",
     "react-stately": "^3.20.0",
-    "tslib": "^2.2.0"
+    "tslib": "^2.2.0",
+    "uuid": "^9.0.0"
   },
   "devDependencies": {
     "@react-types/shared": "^3.17.0",
@@ -66,6 +68,7 @@
     "@types/react": "18.0.26",
     "@types/react-beautiful-dnd": "^13.1.2",
     "@types/react-dom": "18.0.10",
+    "@types/uuid": "^9.0.1",
     "@vitejs/plugin-react-swc": "^3.0.0",
     "autoprefixer": "^10.4.13",
     "nswag": "^13.18.2",

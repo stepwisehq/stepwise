@@ -28,7 +28,7 @@ export const RunbookList = observer(() => {
                 {[...runbooks.runbooks].map(r =>
                     <div className="my-0.5">
                         <Button variant="link" key={r.id} onPress={() => {
-                            runbooks.setSelected(r)
+                            // runbooks.setSelected(r)
                             navigate(`/1/1/${r.id}`)
                         }}>
                             <span className={clsx(

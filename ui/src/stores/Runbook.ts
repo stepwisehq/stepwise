@@ -3,6 +3,8 @@ import { makeAutoObservable, observable } from "mobx"
 import { StepWise } from "../client/stepWise.js"
 import { IDoc } from "./DocStore.js"
 import { WorkflowRef } from "@/client/index.js"
+import { WorkflowLoadedEvt, WorkflowStore } from "./Workflow.js"
+import { Workflow } from "./WorkflowDefinition.js"
 
 
 export class RunbookStore {
@@ -12,8 +14,9 @@ export class RunbookStore {
 
     selectedRunbook?: Runbook
 
-    constructor(readonly sw: StepWise) {
+    constructor(readonly sw: StepWise, readonly workflows: WorkflowStore) {
         makeAutoObservable(this)
+        this.workflows.onDidChangeMode(this.handleWorkflowLoaded.bind(this))
     }
 
     async create(org: number, workspace: number, name: string) {
@@ -48,6 +51,13 @@ export class RunbookStore {
         this.add(runbookDto)
         return this.runbooksById.get(runbookDto.id)!
     }
+
+    handleWorkflowLoaded({detail: workflow}: WorkflowLoadedEvt) {
+        const runbook = this.runbooks.find(r => r.workflowRef.id === workflow.ref!.id)
+        if (!runbook) return
+        runbook.workflow = workflow
+        console.log("Workflow loaded")
+    }
 }
 
 
@@ -65,7 +75,8 @@ export class Runbook {
     name!: string
     docId!: number
     doc!: IDoc
-    workflow!: WorkflowRef
+    workflowRef!: WorkflowRef
+    workflow?: Workflow
 
     constructor(readonly store: RunbookStore, spec: IRunbook) {
         makeAutoObservable(this)
@@ -79,7 +90,7 @@ export class Runbook {
         this.name = spec.name!
         this.docId = spec.docId
         this.doc = {id: this.docId, version: 0}
-        this.workflow = { id: spec.workflow.id, revision: spec.workflow.revision }
+        this.workflowRef = { id: spec.workflow.id, revision: spec.workflow.revision }
     }
 }
 

@@ -3,7 +3,7 @@ import { TextField } from '../Input/TextField'
 import { FormEvent, useState } from 'react'
 import { Button } from '../Button';
 import { WorkflowStepEntry } from './WorkflowStep';
-import { State, StateType } from '@/stores/WorkflowDefinition';
+import { State, StateType, Workflow } from '@/stores/WorkflowDefinition';
 
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
@@ -21,6 +21,10 @@ export const Default = {
     const [value, setValue] = useState('')
 
     return (
-        <WorkflowStepEntry step={State.FromDefinitionSpec("Step One", {Type: StateType.Prompt, End: true, Comment: "The first step"})}></WorkflowStepEntry>
+        <WorkflowStepEntry
+          step={State.FromDefinitionSpec(new Workflow(), "Step One", {Type: StateType.Prompt, End: true, Comment: "The first step"})}
+          onInsertAfter={(step, next) => {}}>
+
+        </WorkflowStepEntry>
     )},
 }

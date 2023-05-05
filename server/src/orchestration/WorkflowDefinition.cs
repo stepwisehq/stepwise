@@ -69,6 +69,7 @@ public enum StateType {
 public abstract class AbstractState {
     [JsonIgnore]
     public abstract StateType Type { get; }
+    public Guid Id { get; init; } = Guid.NewGuid();
     public string? Comment { get; init; }
     public abstract string? Next { get; init; }
     public abstract bool IsTerminal { get; }

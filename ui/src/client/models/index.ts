@@ -39,14 +39,16 @@ export interface WorkflowCreateDto {
 }
 
 export interface ExecutionDto {
-  id?: number;
-  orgId?: number;
-  status?: ExecutionStatus;
-  workflow?: WorkflowRef;
+  id: number;
+  orgId: number;
+  status: ExecutionStatus;
+  workflow: WorkflowRef;
   currentState?: string;
   /** Dictionary of <ExecutionStateDto> */
-  states?: { [propertyName: string]: ExecutionStateDto };
-  breakPoints?: BreakPoint[];
+  states: { [propertyName: string]: ExecutionStateDto };
+  breakPoints: BreakPoint[];
+  startedAt?: Date;
+  finishedAt?: Date;
 }
 
 export interface WorkflowRef {
@@ -55,12 +57,14 @@ export interface WorkflowRef {
 }
 
 export interface ExecutionStateDto {
-  id?: number;
-  name?: string;
-  orgId?: number;
-  status?: ExecutionStateStatus;
+  id: number;
+  name: string;
+  orgId: number;
+  status: ExecutionStateStatus;
   /** Dictionary of <ExecutionPromptDto> */
-  prompts?: { [propertyName: string]: ExecutionPromptDto };
+  prompts: { [propertyName: string]: ExecutionPromptDto };
+  startedAt?: Date;
+  finishedAt?: Date;
 }
 
 export interface ExecutionPromptDto {
@@ -278,10 +282,7 @@ export interface ExecutionCreateOptionalParams
   extends coreClient.OperationOptions {}
 
 /** Contains response data for the executionCreate operation. */
-export type ExecutionCreateResponse = {
-  /** The parsed response body. */
-  body: boolean;
-};
+export type ExecutionCreateResponse = ExecutionDto;
 
 /** Optional parameters. */
 export interface ExecutionGetOptionalParams

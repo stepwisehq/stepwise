@@ -57,6 +57,7 @@ export const Editor = ({doc}: EditorProps) => {
             <div className="flex flex-col h-full w-full" {...dropProps}>
             <Controls/>
             <div className='w-full h-full overflow-auto sw-editor__scroller'>
+                <div className="h-8 bg-slate-100"/>
                 <EditorContent editor={editor?.tipTap || null} className='sw-editor mx-auto prose'/>
             </div>
             </div>

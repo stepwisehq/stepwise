@@ -39,7 +39,7 @@ public class OrchestrationController : ControllerBase {
         _linkGen = linkGen;
         _wfValidator = wfValidator;
     }
-    
+
     [AllowAnonymous]
     [HttpPost("/api/orgs/{org:int}/workflows/{id:Guid}", Name = "WorkflowGet")]
     public async Task<ActionResult<WorkflowDto>> GetStateMachine(int org, Guid id) {
@@ -52,7 +52,7 @@ public class OrchestrationController : ControllerBase {
 
         return WorkflowDto.FromEntity(workflow);
     }
-    
+
     [AllowAnonymous]
     [HttpPut("/api/orgs/{org:int}/workflows/{id:Guid}", Name = "WorkflowUpdate")]
     public async Task<ActionResult<WorkflowDto>> PutStateMachine(int org, Guid id, [Required]WorkflowCreateDto dto) {
@@ -60,7 +60,7 @@ public class OrchestrationController : ControllerBase {
             .Where(w => w.Id == id)
             .OrderByDescending(w => w.Revision)
             .FirstOrDefaultAsync();
-        
+
         if (workflow is null) return NotFound($"Workflow {id} not found.");
 
         workflow.Name = dto.Name;
@@ -93,7 +93,7 @@ public class OrchestrationController : ControllerBase {
 
     [AllowAnonymous]
     [HttpPost("/api/orgs/{org:int}/workflows/{id:Guid}/executions", Name = "ExecutionCreate")]
-    public async Task<ActionResult<bool>> PostExecution(int org, Guid id) {
+    public async Task<ActionResult<ExecutionDto>> PostExecution(int org, Guid id) {
         var workflow = await _db.Workflows
             .Where(w => w.Id == id)
             .OrderByDescending(w => w.Revision)
@@ -109,7 +109,7 @@ public class OrchestrationController : ControllerBase {
         _db.Add(execution);
         await _db.SaveChangesAsync();
 
-        return true;
+        return ExecutionDto.FromEntity(execution);
     }
 
     [AllowAnonymous]

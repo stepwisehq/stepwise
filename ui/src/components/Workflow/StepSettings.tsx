@@ -1,8 +1,43 @@
-import { RootContext } from "@/contexts";
-import { observer } from "mobx-react-lite";
-import { useContext } from "react";
-import { TextField } from "../Input/TextField";
-import { WorkspaceContext } from "@/contexts";
+import { RootContext } from "@/contexts"
+import { observer } from "mobx-react-lite"
+import { memo, useContext, useState } from "react"
+import { TextField } from "../Input/TextField"
+import { WorkspaceContext } from "@/contexts"
+import validator from '@rjsf/validator-ajv8'
+import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
+import { WorkspaceMode } from "@/stores/WorkspaceCtx"
+import { RJSFSchema, UiSchema } from "@rjsf/utils"
+import { State } from "@/stores/WorkflowDefinition"
+import { createViewModel } from "mobx-utils"
+import { Button } from "../Button"
+import { SplitGroup } from "../SplitGroup/SplitGroup"
+import { ActionButton } from "../ActionButton"
+import { Text } from "../Text/Text"
+
+
+const schema: RJSFSchema = {
+    type: 'object',
+    required: [
+        "name",
+        "comment"
+    ],
+    properties: {
+        name: {
+            type: "string",
+            title: "Name"
+        },
+        comment: {
+            type: "string",
+            title: "Description"
+        },
+    }
+}
+
+const uiSchema: UiSchema = {
+    "ui:submitButtonOptions": {
+        submitText: "Save"
+    }
+}
 
 
 export const StepSettings = observer(() => {
@@ -11,25 +46,28 @@ export const StepSettings = observer(() => {
 
     const workspaceCtx = useContext(WorkspaceContext)!
 
+    const readOnly = [WorkspaceMode.Execute, WorkspaceMode.Read].includes(workspaceCtx.mode)
+    console.log(workspaceCtx.mode, readOnly)
+
     const runbook = workspaceCtx.activeRunbook
     if (!runbook) return <></>
-    const workflow = workflows.workflowsByRef.get(workflows.refToKey(runbook.workflow))
+    const workflow = workflows.workflowsByRef.get(workflows.refToKey(runbook.workflowRef))
     const step = workflow?.selectedState
     if (!step) return <></>
+
+    console.log('Render step settings!!!')
 
     return (
         <div>
             <div className="t text-xl font-semibold">{step.name}</div>
             <TextField
-                label="Label"
-                value={step.name}
-                onChange={e => step.name = e}
+                label="Type"
+                value={step.type}
+                isDisabled={true}
             />
-            <TextField
-                label="Description"
-                value={step.comment}
-                onChange={e => step.comment = e}
-            />
+
+            <StepSetting step={step} key={step.name} onSubmit={() => workflows.save(workflow)}/>
+
             <div className="text-lg font-semibold">Prompts</div>
             {Array.from(step.prompts.entries()).map( ([key, prompt]) => (
                 <div className="rounded border border-black p-2">
@@ -42,9 +80,40 @@ export const StepSettings = observer(() => {
                         label="Name"
                         value={prompt.name}
                         onChange={e => prompt.name = e}
+                        isDisabled={readOnly}
                     />
+                    <ActionButton onPress={() => workflows.response(workflow.executionId!, step.name, key, true)}>
+                        <Text>Reply</Text>
+                    </ActionButton>
                 </div>
             ))}
         </div>
+    )
+})
+
+interface StepSettingProps extends React.PropsWithoutRef<{}> {
+    step: State
+    onSubmit: () => void
+}
+
+export const StepSetting = observer(({step, onSubmit}: StepSettingProps) => {
+    const [vm] = useState(createViewModel(step))
+
+    const formData = { name: vm.name, comment: vm.comment }
+    console.log(formData)
+
+    return (
+        <SchemaForm
+            schema={schema}
+            uiSchema={uiSchema}
+            formData={formData}
+            validator={validator}
+            onChange={(e, id) => Object.assign(vm, e.formData)}
+            onSubmit={({formData}) => {Object.assign(step, formData); onSubmit()}}>
+            <SplitGroup>
+                <div>{vm.isDirty && <Button type="submit">Save</Button>}</div>
+                <div>{vm.isDirty && <Button onPress={() => vm.reset()}>Reset</Button>}</div>
+            </SplitGroup>
+        </SchemaForm>
     )
 })

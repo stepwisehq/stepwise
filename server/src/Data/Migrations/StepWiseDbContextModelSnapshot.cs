@@ -293,13 +293,13 @@ namespace StepWise.Data.Migrations
                         {
                             Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "c95641ac-af67-48ae-9c67-d6502c01a811",
+                            ConcurrencyStamp = "faeed5c3-57f6-4896-a70f-7372e0de93b0",
                             Email = "admin@gmail.com",
                             EmailConfirmed = true,
                             LockoutEnabled = false,
                             NormalizedUserName = "ADMIN@GMAIL.COM",
                             OrgId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAEJxdaJHTlJvbutlomf5EE65ICyxSgf74AZx7ZVESoCP7pSfvuf9YywFyhksP57ucFA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEPsKKmdw//R4mIcDEQ5HX9aIJV5M0Vk3NhXufBNv6YiTktAbPp4iegmaSmEr88Zt0Q==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "b74ddd14-6340-4840-95c2-db12554843e5",
                             TwoFactorEnabled = false,
@@ -635,9 +635,17 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("current_state");
 
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("finished_at");
+
                     b.Property<int>("OrgId")
                         .HasColumnType("integer")
                         .HasColumnName("org_id");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
 
                     b.Property<ExecutionStatus>("Status")
                         .HasColumnType("execution_status")
@@ -713,6 +721,10 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("execution_id");
 
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("finished_at");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text")
@@ -721,6 +733,10 @@ namespace StepWise.Data.Migrations
                     b.Property<int>("OrgId")
                         .HasColumnType("integer")
                         .HasColumnName("org_id");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
 
                     b.Property<ExecutionStateStatus>("Status")
                         .HasColumnType("execution_state_status")

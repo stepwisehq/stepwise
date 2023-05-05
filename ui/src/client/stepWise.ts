@@ -576,7 +576,7 @@ const executionCreateOperationSpec: coreClient.OperationSpec = {
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: { type: { name: "Boolean" } }
+      bodyMapper: Mappers.ExecutionDto
     }
   },
   urlParameters: [Parameters.$host, Parameters.org, Parameters.id1],

@@ -45,6 +45,11 @@ public class Execution : IHasInit {
     public List<BreakPoint>
     BreakPoints { get; init; } = new();
 
+    public DateTime?
+    StartedAt { get; set; } = DateTime.UtcNow;
+    public DateTime?
+    FinishedAt { get; set; }
+
 
     // Entity Framework constructor
     private Execution(
@@ -136,6 +141,7 @@ public class Execution : IHasInit {
 
     private bool Succeed() {
         Status = ExecutionStatus.Succeeded;
+        FinishedAt = DateTime.UtcNow;
         return false;
     }
 
@@ -259,6 +265,10 @@ public class ExecutionState {
     Execution { get; private set; }
     private AbstractState?
     State { get; set; }
+    public DateTime?
+    StartedAt { get; set; }
+    public DateTime?
+    FinishedAt { get; set; }
 
     // Entity Framework constructor
     private ExecutionState(
@@ -291,6 +301,7 @@ public class ExecutionState {
             ExecutionPrompt prompt = statePrompt switch {
                 BooleanPrompt => new ExecutionPromptBool() { Name = name, ExecutionState = this},
                 TextPrompt => new ExecutionPromptText() { Name = name, ExecutionState = this},
+                ApprovalPrompt => new ExecutionPromptApproval() { Name = name, ExecutionState = this},
                 _ => throw new ArgumentException("Unsupported")
             };
             return prompt;
@@ -303,12 +314,16 @@ public class ExecutionState {
         if (BreakPoints.Exists(b => b.State == Name && b.Status == Status))
             return (ExecutionCommand.Hold, null);
 
-        if (Status == ExecutionStateStatus.Pending) Status = ExecutionStateStatus.Running;
+        if (Status == ExecutionStateStatus.Pending) {
+            Status = ExecutionStateStatus.Running;
+            StartedAt = DateTime.UtcNow;
+        }
 
         if (!IsSatisfyingPrompts())
             return (ExecutionCommand.Hold, null);
 
         Status = ExecutionStateStatus.Succeeded;
+        FinishedAt = DateTime.UtcNow;
 
         var command = state.IsTerminal ? ExecutionCommand.Succeed : ExecutionCommand.Continue;
 

@@ -37,6 +37,8 @@ export class WorkflowStore {
     workflows: Workflow[] = []
     workflowsByRef = new Map<string, Workflow>()
 
+    private eventTarget: WorkflowEventTarget = new WorkflowEventTarget
+
     constructor(readonly sw: StepWise) {
         makeAutoObservable(this)
     }
@@ -46,10 +48,16 @@ export class WorkflowStore {
         await this.sw.workflowUpdate(1, dto.id, dto)
     }
 
+    async execute(workflow: Workflow) {
+        const execution = await this.sw.executionCreate(1, workflow.ref!.id)
+        workflow.updateFromExecutionDto(execution)
+    }
+
     add(workflow: Workflow) {
         const key = this.refToKey(workflow.ref!)
         if (this.workflowsByRef.has(key)) return
         this.workflowsByRef.set(this.refToKey(workflow.ref!), workflow)
+        this.eventTarget.dispatchEvent(new CustomEvent(WorkflowEvent.Loaded, {detail: workflow}))
     }
 
     async load(org: number, id: string, revision?: number) {
@@ -60,60 +68,40 @@ export class WorkflowStore {
         this.add(workflow)
     }
 
+    async response(executionId: number, state: string, prompt: string, value: any) {
+        await this.sw.executionResponseCreate(1, executionId, {
+            state,
+            prompt,
+            value
+        })
+        const executionDto = await this.sw.executionGet(1, executionId)
+        console.log(executionDto)
+        const workflow = this.workflowsByRef.get(this.refToKey(executionDto.workflow!))
+        workflow?.updateFromExecutionDto(executionDto)
+    }
+
     refToKey(ref: WorkflowRef) {
         return `${ref.id}-${ref.revision}`
     }
+
+    onDidChangeMode(fn: WorkflowLoadedEvtHandler): () => void {
+        this.eventTarget.addEventListener(WorkflowEvent.Loaded, fn)
+        return () => this.eventTarget.removeEventListener(WorkflowEvent.Loaded, fn)
+    }
 }
 
+export enum WorkflowEvent {
+    Loaded = 'Loaded'
+}
 
-// export class Workflow {
-//     id!: number
-//     name!: string
-//     steps: WorkflowStep[] = []
-//     stepsById: Map<number, WorkflowStep> = new Map
+export interface WorkflowLoadedEvt extends CustomEvent<Workflow> {}
 
-//     selectedStep?: WorkflowStep
+type WorkflowLoadedEvtHandler = (this: any, e: WorkflowLoadedEvt) => void
 
-//     constructor(readonly store: WorkflowStore, readonly spec: IWorkflow) {
-//         makeAutoObservable(this)
-
-//         this.fromSpec(spec)
-//     }
-
-//     fromSpec(spec: IWorkflow) {
-//         this.id = spec.id
-//         this.name = spec.name
-
-//         spec.steps.forEach(s => {
-//             const step = new WorkflowStep(this, s)
-//             this.steps.push(step)
-//             this.stepsById.set(step.id, step)
-//         })
-//     }
-
-//     setSelectedStep(step: WorkflowStep) {
-//         this.selectedStep = step
-//     }
-// }
-
-
-// export class WorkflowStep {
-//     id!: number
-//     name!: string
-
-//     constructor(readonly workflow: Workflow, readonly spec: IWorkflowStep) {
-//         makeAutoObservable(this)
-
-//         this.fromSpec(spec)
-//     }
-
-//     fromSpec(spec: IWorkflowStep) {
-//         this.id = spec.id
-//         this.name = spec.name!
-//     }
-
-//     setSelected() {
-//         console.log('Set selected')
-//         this.workflow.setSelectedStep(this)
-//     }
-// }
+interface WorkflowEventTarget extends EventTarget {
+    addEventListener(type: WorkflowEvent.Loaded, listener: WorkflowLoadedEvtHandler, options?: AddEventListenerOptions | boolean): void
+    removeEventListener(type: WorkflowEvent.Loaded, listener: WorkflowLoadedEvtHandler, options?: AddEventListenerOptions | boolean): void
+    addEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: AddEventListenerOptions | boolean): void
+    removeEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: AddEventListenerOptions | boolean): void
+}
+class WorkflowEventTarget extends EventTarget {}

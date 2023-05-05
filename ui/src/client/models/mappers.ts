@@ -226,18 +226,21 @@ export const ExecutionDto: coreClient.CompositeMapper = {
     modelProperties: {
       id: {
         serializedName: "id",
+        required: true,
         type: {
           name: "Number"
         }
       },
       orgId: {
         serializedName: "orgId",
+        required: true,
         type: {
           name: "Number"
         }
       },
       status: {
         serializedName: "status",
+        required: true,
         type: {
           name: "String"
         }
@@ -258,7 +261,7 @@ export const ExecutionDto: coreClient.CompositeMapper = {
       },
       states: {
         serializedName: "states",
-        nullable: true,
+        required: true,
         type: {
           name: "Dictionary",
           value: { type: { name: "Composite", className: "ExecutionStateDto" } }
@@ -266,7 +269,7 @@ export const ExecutionDto: coreClient.CompositeMapper = {
       },
       breakPoints: {
         serializedName: "breakPoints",
-        nullable: true,
+        required: true,
         type: {
           name: "Sequence",
           element: {
@@ -275,6 +278,20 @@ export const ExecutionDto: coreClient.CompositeMapper = {
               className: "BreakPoint"
             }
           }
+        }
+      },
+      startedAt: {
+        serializedName: "startedAt",
+        nullable: true,
+        type: {
+          name: "DateTime"
+        }
+      },
+      finishedAt: {
+        serializedName: "finishedAt",
+        nullable: true,
+        type: {
+          name: "DateTime"
         }
       }
     }
@@ -311,37 +328,57 @@ export const ExecutionStateDto: coreClient.CompositeMapper = {
     modelProperties: {
       id: {
         serializedName: "id",
+        required: true,
         type: {
           name: "Number"
         }
       },
       name: {
+        constraints: {
+          MinLength: 1
+        },
         serializedName: "name",
-        nullable: true,
+        required: true,
         type: {
           name: "String"
         }
       },
       orgId: {
         serializedName: "orgId",
+        required: true,
         type: {
           name: "Number"
         }
       },
       status: {
         serializedName: "status",
+        required: true,
         type: {
           name: "String"
         }
       },
       prompts: {
         serializedName: "prompts",
-        nullable: true,
+        required: true,
         type: {
           name: "Dictionary",
           value: {
             type: { name: "Composite", className: "ExecutionPromptDto" }
           }
+        }
+      },
+      startedAt: {
+        serializedName: "startedAt",
+        nullable: true,
+        type: {
+          name: "DateTime"
+        }
+      },
+      finishedAt: {
+        serializedName: "finishedAt",
+        nullable: true,
+        type: {
+          name: "DateTime"
         }
       }
     }

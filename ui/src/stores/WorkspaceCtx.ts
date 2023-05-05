@@ -1,6 +1,7 @@
 import { makeAutoObservable } from "mobx";
 import { Runbook, RunbookStore } from "./Runbook";
 import { WorkflowStore } from "./Workflow";
+import { Workflow } from "./WorkflowDefinition";
 
 
 export enum WorkspaceMode {
@@ -43,8 +44,9 @@ export class WorkspaceCtx {
         this.workflows = workflows
     }
 
-    setActiveRunbook(runbook: Runbook) {
+    setActiveRunbook(runbook: Runbook, mode = WorkspaceMode.Read) {
         this.activeRunbook = runbook
+        this.setMode(mode)
     }
 
     setMode(mode: WorkspaceMode) {
@@ -52,16 +54,19 @@ export class WorkspaceCtx {
         this.eventTarget.dispatchEvent(new CustomEvent(WorkspaceEvent.ModeChanged, {detail: mode}))
     }
 
-    async loadActiveRunbook(id: number) {
+    async loadActiveRunbook(id: number, mode = WorkspaceMode.Read) {
         const runbook = await this.runbooks.loadById(id)
-        this.activeRunbook = runbook
-        await this.workflows.load(runbook.orgId, runbook.workflow.id)
+        this.setActiveRunbook(runbook)
+        await this.workflows.load(runbook.orgId, runbook.workflowRef.id)
+    }
+
+    async executeWorkflow(workflow: Workflow) {
+        await this.workflows.execute(workflow)
+        this.setMode(WorkspaceMode.Execute)
     }
 
     onDidChangeMode(fn: ModeChangedEvtHandler): () => void {
         this.eventTarget.addEventListener(WorkspaceEvent.ModeChanged, fn)
-        return () => {
-            this.eventTarget.removeEventListener(WorkspaceEvent.ModeChanged, fn)
-        }
+        return () => this.eventTarget.removeEventListener(WorkspaceEvent.ModeChanged, fn)
     }
 }
