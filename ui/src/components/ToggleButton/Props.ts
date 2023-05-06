@@ -10,6 +10,8 @@ export interface ButtonProps extends React.PropsWithChildren<AriaToggleButtonPro
 
   isQuiet?: boolean
 
+  isDisabled?: boolean
+
   variant?: 'primary' | 'secondary' | 'icon' | 'link'
 
   /**

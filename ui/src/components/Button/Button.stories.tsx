@@ -4,52 +4,52 @@ import { Button } from '@/components/Button'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
-  title: 'Components/Button',
-  component: Button,
-  tags: ['autodocs'],
-  argTypes: {
-    backgroundColor: { control: 'color' },
-  },
+    title: 'Components/Button',
+    component: Button,
+    tags: ['autodocs'],
+    argTypes: {
+        backgroundColor: { control: 'color' },
+    },
 } satisfies Meta<typeof Button>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Sizes = {
-  render: () => (
-    <div>
-      <Button size='xs' label="XSmall" />
-      <Button size='sm' label="Small" />
-      <Button size='md' label="Medium" />
-      <Button size='lg' label="Large" />
-    </div>
-  ),
-};
+    render: () => (
+        <div>
+            <Button size='xs'>XSmall</Button>
+            <Button size='sm'>Small</Button>
+            <Button size='md'>Medium</Button>
+            <Button size='lg'>Large</Button>
+        </div>
+    ),
+}
 
 // More on writing stories with args: https://storybook.js.org/docs/7.0/react/writing-stories/args
 export const Primary: Story = {
-  args: {
-    primary: true,
-    label: 'Button',
-  },
+    args: {
+        primary: true,
+        children: 'Button'
+    },
 };
 
 export const Secondary: Story = {
-  args: {
-    label: 'Button',
-  },
+    args: {
+        children: 'Button'
+    },
 };
 
 export const Small: Story = {
-  args: {
-    size: 'sm',
-    label: 'Button',
-  },
+    args: {
+        size: 'sm',
+        children: 'Button'
+    },
 };
 
 export const ExtraSmall: Story = {
-  args: {
-    size: 'xs',
-    label: 'Button',
-  },
+    args: {
+        size: 'xs',
+        children: 'Button'
+    },
 };

@@ -1,5 +1,6 @@
 import { ActionButton } from "@/components/ActionButton"
 import { Button } from "@/components/Button"
+import { Icon } from "@/components/Icon"
 import { SearchField } from "@/components/Input/SearchField"
 import { TextField } from "@/components/Input/TextField"
 import { Link } from "@/components/Link"
@@ -11,7 +12,7 @@ import { WorkflowStore } from "@/stores/Workflow"
 import { Workflow } from "@/stores/WorkflowDefinition"
 import { WorkspaceCtx, WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { LoginWidget } from "@/widgets/Login"
-import { IconEdit, IconFolder, IconPlayerPlay, IconSettings, IconShare } from "@tabler/icons-react"
+import { IconEdit, IconExternalLink, IconFolder, IconPlayerPlay, IconSettings, IconShare } from "@tabler/icons-react"
 import { observer } from "mobx-react-lite"
 import { useContext } from "react"
 
@@ -63,18 +64,18 @@ function readControls(workspace: WorkspaceCtx) {
     return (
     <div className="flex gap-2">
         <ActionButton isQuiet onPress={() => workspace.setMode(WorkspaceMode.Write)}>
-            <IconEdit className="h-5 w-5 m-1" />
+            <Icon icon={IconEdit}/>
         </ActionButton>
         <ActionButton isQuiet>
-            <IconSettings className="h-5 w-5 m-1" />
+            <Icon icon={IconSettings}/>
         </ActionButton>
         <ActionButton isQuiet>
-            <IconShare className="h-5 w-5 m-1" />
-            <Text className='mr-3 only:ml-3'>Share</Text>
+            <Text>Share</Text>
+            <Icon icon={IconExternalLink}/>
         </ActionButton>
         <ActionButton onPress={() => workflow && workspace.executeWorkflow(workflow)}>
-            <IconPlayerPlay className="h-5 w-5 m-1" />
-            <Text className='mr-3 only:ml-3'>Run</Text>
+            <Icon icon={IconPlayerPlay}/>
+            <Text>Run</Text>
         </ActionButton>
     </div>
 )}

@@ -17,11 +17,11 @@ type Story = StoryObj<typeof meta>;
 
 export const Sizes = {
   render: () => (
-    <div>
-      <ToggleButton size='xs' label="XSmall" />
-      <ToggleButton size='sm' label="Small" />
-      <ToggleButton size='md' label="Medium" />
-      <ToggleButton size='lg' label="Large" />
+    <div className="flex gap-x-2 items-center">
+      <ToggleButton size='xs'>XSmall</ToggleButton>
+      <ToggleButton size='sm'>Small</ToggleButton>
+      <ToggleButton size='md'>Medium</ToggleButton>
+      <ToggleButton size='lg'>Large</ToggleButton>
     </div>
   ),
 };

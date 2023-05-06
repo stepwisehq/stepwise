@@ -1,3 +1,4 @@
+import { useSlotProps } from "@react-spectrum/utils"
 import { ElementType, HTMLAttributes, ReactNode } from "react"
 
 export interface TextProps extends HTMLAttributes<HTMLElement> {
@@ -5,5 +6,6 @@ export interface TextProps extends HTMLAttributes<HTMLElement> {
 }
 
 export const Text: React.FC<TextProps> = ({children, ...otherProps}) => {
-    return <span {...otherProps}>{children}</span>
+    const props = useSlotProps(otherProps, 'text')
+    return <span {...props}>{children}</span>
 }

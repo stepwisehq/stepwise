@@ -4,6 +4,7 @@ import { TextField } from "@/components/Input/TextField"
 import { Link } from "@/components/Link"
 import { ModalTrigger } from "@/components/Modal"
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
+import { ToggleButton } from "@/components/ToggleButton"
 import { OrgContext } from "@/contexts"
 import { LoginWidget } from "@/widgets/Login"
 import { observer } from "mobx-react-lite"
@@ -17,11 +18,11 @@ export const Header = observer(() => {
             <SplitGroup>
               <span className='text-2xl font-bold underline'>StepWise</span>
               <div className="flex gap-4 items-center shrink">
-                <Button variant="link">Runbooks</Button>
-                <Button variant="link">Activity</Button>
-                <Button variant="link">Vault</Button>
-                <Button variant="link">Integrations</Button>
-                <Button variant="link">Settings</Button>
+                <ToggleButton isQuiet isSelected isDisabled>Runbooks</ToggleButton>
+                <ToggleButton isQuiet isDisabled>Activity</ToggleButton>
+                <ToggleButton isQuiet isDisabled>Vault</ToggleButton>
+                <ToggleButton isQuiet isDisabled>Integrations</ToggleButton>
+                <ToggleButton isQuiet isDisabled>Settings</ToggleButton>
                 <SearchField aria-label="Search" placeholder="Search" tight/>
                 <ModalTrigger label="Login">
                   {close =>
