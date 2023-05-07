@@ -1,12 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { Editor } from '.'
 import { useLayoutEffect, useState } from 'react'
-import { RootContext } from '@/contexts';
+import { RootContext, WorkspaceContext } from '@/contexts';
 import { RootStore } from '@/stores/Root';
 import { StepWise } from '@/client';
+import { WorkspaceMode } from '@/stores/WorkspaceCtx';
 
 
 const rootStore = new RootStore(new StepWise('localhost'))
+rootStore.workspaceCtx.setMode(WorkspaceMode.Write)
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
@@ -19,7 +21,9 @@ const meta = {
   decorators: [
     (Story) => (
       <RootContext.Provider value={rootStore}>
+      <WorkspaceContext.Provider value={rootStore.workspaceCtx}>
         <Story/>
+      </WorkspaceContext.Provider>
       </RootContext.Provider>
     ),
     (Story) => {

@@ -1,4 +1,4 @@
-import { ToggleButton } from "@/components/ToggleButton"
+import { AriaToggleButton } from "@/components/AriaToggleButton"
 import { Icon, IconBold } from "@tabler/icons-react"
 
 export interface BoldButtonProps {
@@ -8,7 +8,7 @@ export interface BoldButtonProps {
 }
 
 export const BoldButton = ({isActive, onChange, icon: Icon}: BoldButtonProps) => (
-    <ToggleButton isQuiet isSelected={isActive} onChange={onChange}>
+    <AriaToggleButton isQuiet isSelected={isActive} onChange={onChange}>
         <Icon size={20} className="m-1" />
-    </ToggleButton>
+    </AriaToggleButton>
 )

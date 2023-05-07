@@ -16,6 +16,20 @@ const config: StorybookConfig = {
   },
   "docs": {
     "autodocs": "tag"
+  },
+  typescript: {
+    check: false,
+    reactDocgenTypescriptOptions: {
+      shouldExtractLiteralValuesFromEnum: true,
+      shouldRemoveUndefinedFromOptional: true,
+      propFilter: (prop: any) => {
+        const isAriaProp = /(react-aria)|(react-types)/.test(prop.parent?.fileName)
+        const isNodeModule = /node_modules/.test(prop.parent?.fileName)
+        return prop.parent ? !isNodeModule || isAriaProp : true
+      },
+      // NOTE: this default cannot be changed
+      savePropValueAsString: true,
+    },
   }
 };
 export default config;

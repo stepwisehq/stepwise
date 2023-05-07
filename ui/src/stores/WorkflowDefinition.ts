@@ -1,4 +1,4 @@
-import { ExecutionDto, WorkflowDto } from "@/client"
+import { ExecutionDto, WorkflowDto, WorkflowRef } from "@/client"
 import { makeAutoObservable, toJS } from "mobx"
 import { v4 as uuidv4 } from 'uuid'
 
@@ -69,19 +69,18 @@ export class Workflow {
     }
 
     static FromWorkflowDto(dto: WorkflowDto) {
-
         var spec = JSON.parse(dto.definition) as IWorkflowDefinition
+        return Workflow.FromDefinition(dto.name, dto.orgId, {id: dto.id, revision: dto.revision} ,spec)
+    }
 
+    static FromDefinition(name: string, orgId: number, ref: WorkflowRef, spec: IWorkflowDefinition) {
         var wf = new Workflow
-        wf.name = dto.name
-        wf.orgId = dto.orgId
-        wf.ref = {
-            id: dto.id,
-            revision: dto.revision
-        }
+        wf.name = name
+        wf.orgId = orgId
+        wf.ref = ref
 
         for (const [k, v] of Object.entries(spec.States)) {
-            const state = State.FromDefinitionSpec(wf, k, v)
+            const state = new State(k, v, wf)
             wf.states.set(k, state)
             wf.statesById.set(state.id, state)
         }
@@ -115,10 +114,12 @@ export class Workflow {
         name = name || `Step ${this.states.size + 1}`
         const end = Array.from(this.states.values()).find(s => s.end)
         if (!end) throw new Error("Unable to locate end state.")
-        const state = new State(this, name, {
-            End: true,
-            Comment: "Do some stuff.",
-            Prompts: {Approve: {Type: PromptType.Approval}}}
+        const state = new State(name, {
+                End: true,
+                Comment: "Do some stuff.",
+                Prompts: {Approve: {Type: PromptType.Approval}}
+            },
+            this
         )
         this.states.set(name, state)
         this.statesById.set(state.id, state)
@@ -174,9 +175,9 @@ export class State {
     startedAt?: Date
     finishedAt?: Date
 
-    private workflow: Workflow
+    private workflow?: Workflow
 
-    constructor(workflow: Workflow, name: string, spec?: Partial<IState>) {
+    constructor(name: string, spec?: Partial<IState>, workflow?: Workflow) {
         makeAutoObservable(this)
         this.workflow = workflow
         this.name = name
@@ -197,9 +198,8 @@ export class State {
         }
     }
 
-    static FromDefinitionSpec(workflow: Workflow, name: string, spec: IState) {
-        const state = new State(workflow, name)
-        state.updateFromSpec(spec)
+    static FromDefinitionSpec(name: string, spec: IState, workflow?: Workflow) {
+        const state = new State(name, spec, workflow)
         return state
     }
 
@@ -223,6 +223,7 @@ export class State {
     }
 
     addNextId(id: string) {
+        if (!this.workflow) throw new Error("addNextId requires State to be attached to workflow")
         const next = this.workflow.statesById.get(id)
         if (!next) return
         this.addNext(next)
@@ -243,6 +244,7 @@ export class State {
         next.unlink()
 
         next.next = this.next
+        if (!next.next) next.end = true
         this.next && (this.next.previous = next)
         this.next = next
         next.previous = this

@@ -9,6 +9,7 @@ import { WorkflowStepList } from "@/components/Workflow/WorkflowStepList"
 import { OrgContext, RootContext, WorkspaceContext } from "@/contexts"
 import { Editor } from "@/widgets/Editor"
 import { IconPlus } from "@tabler/icons-react"
+import { Designer } from "@/widgets/Designer"
 
 
 export const MainContent = observer(() => {
@@ -17,6 +18,9 @@ export const MainContent = observer(() => {
     const workspaceCtx = useContext(WorkspaceContext)!
     const rootStore = useContext(RootContext)!
     const runbooks = rootStore.runbooks
+
+    const runbook = workspaceCtx.activeRunbook
+    const workflow = runbook?.workflow
 
     return (
         <div style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
@@ -37,7 +41,8 @@ export const MainContent = observer(() => {
             </div>
             <div className="mt-2" style={{display: 'flex', flexDirection: 'column', minHeight: 0}}>
                 <div style={{flexGrow: 1, minHeight: 0, overflow: 'hidden', width: '700px'}} className='border-black border-t border-l border-r rounded-t'>
-                <Editor doc={workspaceCtx?.activeRunbook?.doc}/>
+                {/* <Editor doc={workspaceCtx?.activeRunbook?.doc}/> */}
+                {workflow && <Designer workflow={workflow} />}
                 </div>
             </div>
             <div style={{width: '300px', padding: '20px', flexGrow: 0}}>

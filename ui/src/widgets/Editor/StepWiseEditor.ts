@@ -31,7 +31,7 @@ export class WorkspaceEditor extends SWTipTapEditor {
 
     constructor(readonly workspace: WorkspaceCtx, options?: Partial<EditorOptions>) {
         super(options)
-        if (workspace.mode in [WorkspaceMode.Read, WorkspaceMode.Execute]) this.setEditable(false)
+        if ([WorkspaceMode.Read, WorkspaceMode.Execute].includes(workspace.mode)) this.setEditable(false)
         this.disposers.push(this.workspace.onDidChangeMode(this.handleModeChange.bind(this)))
     }
 
