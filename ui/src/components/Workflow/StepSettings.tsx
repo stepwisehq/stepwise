@@ -13,6 +13,7 @@ import { Button } from "../Button"
 import { SplitGroup } from "../SplitGroup/SplitGroup"
 import { ActionButton } from "../ActionButton"
 import { Text } from "../Text/Text"
+import { AriaButton } from "../AriaButton/AriaButton"
 
 
 const schema: RJSFSchema = {
@@ -82,9 +83,10 @@ export const StepSettings = observer(() => {
                         onChange={e => prompt.name = e}
                         isDisabled={readOnly}
                     />
-                    <ActionButton onPress={() => workflows.response(workflow.executionId!, step.name, key, true)}>
+                    {workspaceCtx.mode == WorkspaceMode.Execute &&
+                    <AriaButton variant="primary" onPress={() => workflows.response(workflow.executionId!, step.name, key, true)}>
                         <Text>Reply</Text>
-                    </ActionButton>
+                    </AriaButton>}
                 </div>
             ))}
         </div>

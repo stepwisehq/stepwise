@@ -1,4 +1,6 @@
 import { ActionButton } from "@/components/ActionButton"
+import { AriaButton } from "@/components/AriaButton/AriaButton"
+import { Tab, TabList, Tabs } from "@/components/AriaTabs/Tabs"
 import { Button } from "@/components/Button"
 import { Icon } from "@/components/Icon"
 import { SearchField } from "@/components/Input/SearchField"
@@ -10,9 +12,9 @@ import { Text } from "@/components/Text/Text"
 import { OrgContext, WorkspaceContext } from "@/contexts"
 import { WorkflowStore } from "@/stores/Workflow"
 import { Workflow } from "@/stores/WorkflowDefinition"
-import { WorkspaceCtx, WorkspaceMode } from "@/stores/WorkspaceCtx"
+import { RunbookView, WorkspaceCtx, WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { LoginWidget } from "@/widgets/Login"
-import { IconEdit, IconExternalLink, IconFolder, IconPlayerPlay, IconSettings, IconShare } from "@tabler/icons-react"
+import { IconBook, IconCheckbox, IconChecklist, IconChecks, IconCheckupList, IconEdit, IconExternalLink, IconFolder, IconGraph, IconListCheck, IconListDetails, IconPlayerPlay, IconSettings, IconShare } from "@tabler/icons-react"
 import { observer } from "mobx-react-lite"
 import { useContext } from "react"
 
@@ -32,11 +34,13 @@ export const ContextBar = observer(() => {
                         <IconFolder className="h-5 w-5 m-1"/>
                         <Text className='mr-3 only:ml-3'>Search box eventually but what width?</Text>
                     </ActionButton>
-                    <ul style={{listStyle: 'none', display: 'flex'}}>
-                            <li className='underline' style={{display: 'inline-block', margin: '0 5px'}}>Runbook</li>
-                            <li style={{display: 'inline-block', margin: '0 5px'}}>Workflow</li>
-                            <li style={{display: 'inline-block', margin: '0 5px'}}>Log Output</li>
-                    </ul>
+                    <Tabs>
+                        <TabList aria-label="Runbook View" disabledKeys={['output']} onSelectionChange={(e) => workspaceCtx.setRunbookView(e == 'runbook' ? RunbookView.Runbook : RunbookView.Workflow)}>
+                            <Tab id="runbook"><Icon icon={IconBook}/>Runbook</Tab>
+                            <Tab id="workflow"><Icon icon={IconListCheck}/>Workflow</Tab>
+                            <Tab id="output"><Icon icon={IconListDetails}/>Output</Tab>
+                        </TabList>
+                    </Tabs>
                 </div>
                 <div>
                     {shouldShowReadControls ? readControls(workspaceCtx) : <></>}
@@ -73,9 +77,9 @@ function readControls(workspace: WorkspaceCtx) {
             <Text>Share</Text>
             <Icon icon={IconExternalLink}/>
         </ActionButton>
-        <ActionButton onPress={() => workflow && workspace.executeWorkflow(workflow)}>
+        <AriaButton variant="primary" onPress={() => workflow && workspace.executeWorkflow(workflow)}>
             <Icon icon={IconPlayerPlay}/>
             <Text>Run</Text>
-        </ActionButton>
+        </AriaButton>
     </div>
 )}

@@ -139,7 +139,7 @@ export class Workflow {
             state.startedAt = v.startedAt
             state.finishedAt = v.finishedAt
         }
-
+        this.selectedState = this.stateList.find(s => s.status === StateStatus.Running)
     }
 
     toDefinition() {
@@ -169,13 +169,16 @@ export class State {
     comment?: string
     previous?: State
     next?: State
-    end: boolean = false
     prompts: Map<string, Prompt> = new Map<string, Prompt>()
 
     startedAt?: Date
     finishedAt?: Date
 
     private workflow?: Workflow
+
+    get end() {
+        return ! !!this.next
+    }
 
     constructor(name: string, spec?: Partial<IState>, workflow?: Workflow) {
         makeAutoObservable(this)
@@ -188,7 +191,7 @@ export class State {
         spec.Type && (this.type = spec.Type)
         spec.Status && (this.status = spec.Status)
         spec.Comment && (this.comment = spec.Comment)
-        spec.End !== undefined && (this.end = spec.End)
+        // spec.End !== undefined && (this.end = spec.End)
         spec.Id && (this.id = spec.Id) || (this.id = uuidv4())
 
         if (!spec.Prompts) return
@@ -239,12 +242,11 @@ export class State {
 
     addNext(next: State) {
         if (this === next) return
-        this.end = false
 
         next.unlink()
 
         next.next = this.next
-        if (!next.next) next.end = true
+        // if (!next.next) next.end = true
         this.next && (this.next.previous = next)
         this.next = next
         next.previous = this

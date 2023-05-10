@@ -10,6 +10,11 @@ export enum WorkspaceMode {
     Execute = "Execute"
 }
 
+export enum RunbookView {
+    Workflow = "Workflow",
+    Runbook = "Runbook",
+}
+
 export enum WorkspaceEvent {
     ModeChanged = "ModeChanged"
 }
@@ -33,6 +38,7 @@ export class WorkspaceCtx {
     workflows: WorkflowStore
 
     mode: WorkspaceMode = WorkspaceMode.Read
+    view: RunbookView = RunbookView.Runbook
     activeRunbook?: Runbook
 
     private eventTarget: WorkspaceEventTarget = new WorkspaceEventTarget
@@ -52,6 +58,10 @@ export class WorkspaceCtx {
     setMode(mode: WorkspaceMode) {
         this.mode = mode
         this.eventTarget.dispatchEvent(new CustomEvent(WorkspaceEvent.ModeChanged, {detail: mode}))
+    }
+
+    setRunbookView(view: RunbookView) {
+        this.view = view
     }
 
     async loadActiveRunbook(id: number, mode = WorkspaceMode.Read) {

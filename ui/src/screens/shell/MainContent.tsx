@@ -10,6 +10,7 @@ import { OrgContext, RootContext, WorkspaceContext } from "@/contexts"
 import { Editor } from "@/widgets/Editor"
 import { IconPlus } from "@tabler/icons-react"
 import { Designer } from "@/widgets/Designer"
+import { RunbookView } from "@/stores/WorkspaceCtx"
 
 
 export const MainContent = observer(() => {
@@ -41,8 +42,8 @@ export const MainContent = observer(() => {
             </div>
             <div className="mt-2" style={{display: 'flex', flexDirection: 'column', minHeight: 0}}>
                 <div style={{flexGrow: 1, minHeight: 0, overflow: 'hidden', width: '700px'}} className='border-black border-t border-l border-r rounded-t'>
-                {/* <Editor doc={workspaceCtx?.activeRunbook?.doc}/> */}
-                {workflow && <Designer workflow={workflow} />}
+                {workspaceCtx.view == RunbookView.Runbook && <Editor doc={workspaceCtx?.activeRunbook?.doc}/>}
+                {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
                 </div>
             </div>
             <div style={{width: '300px', padding: '20px', flexGrow: 0}}>

@@ -47,7 +47,7 @@
     "react-aria": "3.24.0",
     "react-aria-components": "1.0.0-alpha.3",
     "react-dom": "^18.2.0",
-    "react-router-dom": "^6.9.0",
+    "react-router-dom": "6.11.1",
     "react-stately": "^3.20.0",
     "reactflow": "^11.7.0",
     "tslib": "^2.2.0",

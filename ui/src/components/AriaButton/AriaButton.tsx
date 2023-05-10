@@ -23,7 +23,7 @@ export const BaseButtonStyles = {
     hover: 'hover:text-white hover:bg-gray-900 dark:hover:text-white dark:hover:bg-gray-600',
     focus: 'focus:ring-gray-300 dark:focus:ring-gray-800 focus:ring-4',
     variant: {
-        primary: '',
+        primary: 'border-blue-800 bg-blue-800 text-white font-semibold',
         secondary: '',
         icon: 'border-transparent',
         link: 'border-none !p-0 hover:underline hover:!text-black hover:!bg-white'
