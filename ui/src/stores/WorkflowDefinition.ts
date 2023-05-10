@@ -159,6 +159,15 @@ export class Workflow {
         state.addNext(next)
         if (!state.previous) this.startAt = state
     }
+
+    updateState(state: State, spec: Partial<State>) {
+        const key = state.name
+        Object.assign(state, spec)
+        if (key !== state.name) {
+            this.states.delete(key)
+            this.states.set(state.name, state)
+        }
+    }
 }
 
 export class State {

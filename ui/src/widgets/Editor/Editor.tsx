@@ -58,7 +58,7 @@ export const Editor = ({doc}: EditorProps) => {
             <Controls/>
             <div className='w-full h-full overflow-auto sw-editor__scroller'>
                 <div className="h-8 bg-slate-100"/>
-                <EditorContent editor={editor?.tipTap || null} className='sw-editor mx-auto prose'/>
+                <EditorContent editor={editor?.tipTap || null} className='sw-editor mx-auto prose max-w-none'/>
             </div>
             </div>
         </StepWiseEditorContext.Provider>

@@ -4,7 +4,32 @@ module.exports = {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      typography: ({theme}) => ({
+        DEFAULT: {
+          css: {
+            '--tw-prose-bullets': theme('colors.slate[800]'),
+            '--tw-prose-counters': theme('colors.slate[800]'),
+            lineHeight: 1.25,
+            h1: {
+              marginBottom: '0.4em'
+            },
+            h2: {
+              marginTop: '1.5em',
+              marginBottom: '0.7em'
+            },
+            p: {
+              marginTop: '0',
+              marginBottom: '0'
+            },
+            li: {
+              marginTop: '0',
+              marginBottom: '0'
+            }
+          },
+        },
+      }),
+    },
   },
   plugins: [
     require('@tailwindcss/typography'),

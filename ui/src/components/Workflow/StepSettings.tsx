@@ -7,7 +7,7 @@ import validator from '@rjsf/validator-ajv8'
 import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { RJSFSchema, UiSchema } from "@rjsf/utils"
-import { State } from "@/stores/WorkflowDefinition"
+import { State, StateStatus } from "@/stores/WorkflowDefinition"
 import { createViewModel } from "mobx-utils"
 import { Button } from "../Button"
 import { SplitGroup } from "../SplitGroup/SplitGroup"
@@ -67,7 +67,10 @@ export const StepSettings = observer(() => {
                 isDisabled={true}
             />
 
-            <StepSetting step={step} key={step.name} onSubmit={() => workflows.save(workflow)}/>
+            <StepSetting step={step} key={step.name} onSubmit={(data) => {
+                workflow.updateState(step, data)
+                workflows.save(workflow)
+            }}/>
 
             <div className="text-lg font-semibold">Prompts</div>
             {Array.from(step.prompts.entries()).map( ([key, prompt]) => (
@@ -83,7 +86,7 @@ export const StepSettings = observer(() => {
                         onChange={e => prompt.name = e}
                         isDisabled={readOnly}
                     />
-                    {workspaceCtx.mode == WorkspaceMode.Execute &&
+                    {workspaceCtx.mode == WorkspaceMode.Execute && step.status == StateStatus.Running &&
                     <AriaButton variant="primary" onPress={() => workflows.response(workflow.executionId!, step.name, key, true)}>
                         <Text>Reply</Text>
                     </AriaButton>}
@@ -95,7 +98,7 @@ export const StepSettings = observer(() => {
 
 interface StepSettingProps extends React.PropsWithoutRef<{}> {
     step: State
-    onSubmit: () => void
+    onSubmit: (data: Partial<State>) => void
 }
 
 export const StepSetting = observer(({step, onSubmit}: StepSettingProps) => {
@@ -111,7 +114,7 @@ export const StepSetting = observer(({step, onSubmit}: StepSettingProps) => {
             formData={formData}
             validator={validator}
             onChange={(e, id) => Object.assign(vm, e.formData)}
-            onSubmit={({formData}) => {Object.assign(step, formData); onSubmit()}}>
+            onSubmit={({formData}) => {onSubmit(formData)}}>
             <SplitGroup>
                 <div>{vm.isDirty && <Button type="submit">Save</Button>}</div>
                 <div>{vm.isDirty && <Button onPress={() => vm.reset()}>Reset</Button>}</div>

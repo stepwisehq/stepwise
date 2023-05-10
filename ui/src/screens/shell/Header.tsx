@@ -1,3 +1,4 @@
+import { AriaTextField } from "@/components/AriaTextField/TextField"
 import { Button } from "@/components/Button"
 import { SearchField } from "@/components/Input/SearchField"
 import { TextField } from "@/components/Input/TextField"
@@ -7,6 +8,7 @@ import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
 import { ToggleButton } from "@/components/ToggleButton"
 import { OrgContext } from "@/contexts"
 import { LoginWidget } from "@/widgets/Login"
+import { IconSearch } from "@tabler/icons-react"
 import { observer } from "mobx-react-lite"
 import { useContext } from "react"
 
@@ -23,7 +25,7 @@ export const Header = observer(() => {
                 <ToggleButton isQuiet isDisabled>Vault</ToggleButton>
                 <ToggleButton isQuiet isDisabled>Integrations</ToggleButton>
                 <ToggleButton isQuiet isDisabled>Settings</ToggleButton>
-                <SearchField aria-label="Search" placeholder="Search" tight/>
+                <AriaTextField aria-label="Search" icon={IconSearch} placeholder="Search"/>
                 <ModalTrigger label="Login">
                   {close =>
                     <div>

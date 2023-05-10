@@ -10,7 +10,7 @@ import { TablerIconsProps } from "@tabler/icons-react"
 const Styles = {
         focusRing: 'ring-gray-300 dark:ring-gray-800 ring-4 shadow-outline',
         focus: 'focus:ring-gray-300 focus:dark:ring-gray-800 focus:ring-2',
-        border: 'border border-gray-200 rounded',
+        border: 'border border-gray-400 rounded',
         transition: 'transition ease-in-out duration-150'
 }
 
@@ -54,16 +54,16 @@ function InputInternals(props: AriaTextFieldProps) {
         <div className={clsx(
             "textfield__input-wrapper relative flex items-center",
         )}>
-            {icon && <Icon className="absolute left-1" icon={icon}/>}
             <Input
                 className={({isFocusVisible}) => clsx(
-                    icon && "px-8",
                     isFocusVisible ? Styles.focusRing : Styles.focus,
                     Styles.border,
                     Styles.transition,
-                    "relative bg-gray-200 appearance-none w-full text-gray-700 leading-tight",
-                    "form-input bg-transparent py-1 px-4 w-full outline-none rounded",
+                    "relative bg-gray-100 appearance-none w-full text-gray-700 leading-tight",
+                    "form-input bg-transparent py-1 w-full outline-none rounded",
+                    icon ? "px-8" : "px-4",
             )}/>
+            {icon && <Icon className="absolute left-1 text-gray-500" icon={icon}/>}
         </div>
         {description && <Text slot="description">{description}</Text>}
         {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}

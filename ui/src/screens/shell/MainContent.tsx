@@ -33,7 +33,7 @@ export const MainContent = observer(() => {
                     </TabList>
                     <Button variant="link" onClick={() => {
                         console.log("Creating runbook for org", orgCtx.orgId)
-                        runbooks.create(orgCtx.orgId!, 1, 'Foo')
+                        runbooks.create(orgCtx.orgId!, 1, 'Runbook')
                     }}>
                         <IconPlus/>
                     </Button>
