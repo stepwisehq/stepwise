@@ -255,7 +255,6 @@ export class State {
         next.unlink()
 
         next.next = this.next
-        // if (!next.next) next.end = true
         this.next && (this.next.previous = next)
         this.next = next
         next.previous = this

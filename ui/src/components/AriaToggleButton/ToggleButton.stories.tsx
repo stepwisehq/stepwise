@@ -10,10 +10,10 @@ const meta = {
   title: 'Components/AriaToggleButton',
   component: ToggleButton,
   tags: ['autodocs'],
-} satisfies Meta<typeof ToggleButton>;
+} satisfies Meta<typeof ToggleButton>
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<typeof meta>
 
 export const Sizes = {
   render: () => (

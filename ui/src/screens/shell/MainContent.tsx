@@ -8,9 +8,13 @@ import { StepSettings } from "@/components/Workflow/StepSettings"
 import { WorkflowStepList } from "@/components/Workflow/WorkflowStepList"
 import { OrgContext, RootContext, WorkspaceContext } from "@/contexts"
 import { Editor } from "@/widgets/Editor"
-import { IconPlus } from "@tabler/icons-react"
+import { IconLayoutSidebarRightExpand, IconPlus } from "@tabler/icons-react"
 import { Designer } from "@/widgets/Designer"
 import { RunbookView } from "@/stores/WorkspaceCtx"
+import { Tabs as AriaTabs, Tab, TabList as AriaTabList } from "@/components/AriaTabs/Tabs"
+import { Icon } from "@/components/Icon"
+import { AriaToggleButton } from "@/components/AriaToggleButton"
+import { Tooltip, TooltipTrigger } from "@/components/Tooltip/Tooltip"
 
 
 export const MainContent = observer(() => {
@@ -25,7 +29,7 @@ export const MainContent = observer(() => {
 
     return (
         <div style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
-            <div className="px-4" style={{width: '300px', flexShrink: 0}}>
+            <div className="px-4" style={{width: '250px', flexShrink: 0}}>
                 <Tabs>
                 <div className="flex justify-between w-full mb-1.5 items-center">
                     <TabList>
@@ -40,13 +44,28 @@ export const MainContent = observer(() => {
                 </div>
                 </Tabs>
             </div>
-            <div className="mt-2" style={{display: 'flex', flexDirection: 'column', minHeight: 0}}>
-                <div style={{flexGrow: 1, minHeight: 0, overflow: 'hidden', width: '700px'}} className='border-black border-t border-l border-r rounded-t'>
-                {workspaceCtx.view == RunbookView.Runbook && <Editor doc={workspaceCtx?.activeRunbook?.doc}/>}
-                {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
-                </div>
+            <div
+                className='border-black border-l border-r'
+                style={{width: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', flexGrow: 1}}
+            >
+                {/* <div style={{flexGrow: 1, minHeight: 0, overflow: 'hidden', width: '700px'}}> */}
+                    {workspaceCtx.view == RunbookView.Runbook && <Editor doc={workspaceCtx?.activeRunbook?.doc}/>}
+                    {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
+                {/* </div> */}
             </div>
-            <div style={{width: '300px', padding: '20px', flexGrow: 0}}>
+            <div className="px-4" style={{width: '350px', flexGrow: 0, flexShrink: 0}}>
+                <div className="flex items-center justify-between">
+                    <AriaTabs>
+                    <AriaTabList aria-label="Right Bar" onSelectionChange={() => {}}>
+                        <Tab id="options">Options</Tab>
+                        <Tab id="activity">Activity</Tab>
+                    </AriaTabList>
+                    </AriaTabs>
+                    <TooltipTrigger>
+                        <AriaToggleButton isQuiet><Icon icon={IconLayoutSidebarRightExpand}/></AriaToggleButton>
+                        <Tooltip placement="bottom">Expand</Tooltip>
+                    </TooltipTrigger>
+                </div>
                 <StepSettings/>
             </div>
         </div>

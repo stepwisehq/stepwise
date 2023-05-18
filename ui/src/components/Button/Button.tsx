@@ -19,7 +19,7 @@ export const BaseButtonStyles = {
         md: 'text-xs h-8',
         lg: 'text-base px-3 py-1',
     },
-    main: 'inline-flex max-w-fit items-center text-gray-900 font-medium text-center dark:text-gray-400',
+    main: 'inline-flex max-w-fit items-center text-gray-900 font-medium text-center dark:text-gray-400 relative',
     hover: 'hover:text-white hover:bg-gray-900 dark:hover:text-white dark:hover:bg-gray-600',
     focus: 'focus:ring-gray-300 dark:focus:ring-gray-800 focus:ring-4',
     variant: {

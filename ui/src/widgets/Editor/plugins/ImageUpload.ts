@@ -48,6 +48,8 @@ export const imageUpload = (config: ImageUploadConfig) => new Plugin<DecorationS
                     view.dispatch(tr)
                 })
 
+                return true
+
                 // file?.arrayBuffer().then( buffer => {
                 //   sw.fileCreateInOrg(1, file.type, buffer.byteLength, {data: buffer}).then(res => {
                 //     const tr = view.state.tr
@@ -61,8 +63,6 @@ export const imageUpload = (config: ImageUploadConfig) => new Plugin<DecorationS
                 // })
               }
             }
-
-            return true
         }
     },
 })

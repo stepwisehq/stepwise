@@ -30,4 +30,18 @@ export class StepWiseEditor {
 
         this.proseCache = cacheState
     }
+
+    setCursorAtCoords(x: number, y: number) {
+        const rect = this.view.dom.getBoundingClientRect()
+
+        const yClamped = Math.min(Math.max(y, rect.top), rect.bottom)
+        const xClamped = Math.min(Math.max(x, rect.left), rect.right)
+
+        console.log(xClamped, yClamped)
+
+        const pos = this.view.posAtCoords({left: xClamped, top: yClamped})
+
+        console.log(pos, rect)
+        this.tipTap.chain().focus().setTextSelection(pos!.pos).run()
+    }
 }

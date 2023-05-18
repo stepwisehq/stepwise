@@ -1,0 +1,78 @@
+.react-aria-Menu {
+    @apply outline-none;
+    min-width: 100px;
+
+    .react-aria-Item {
+        @apply p-1 outline-none text-xs;
+        border-radius: 6px;
+        cursor: default;
+        position: relative;
+
+        display: grid;
+        grid-template-areas: "label kbd"
+                            "desc  kbd";
+        align-items: center;
+        column-gap: 20px;
+
+        &[data-focused] {
+            @apply bg-stone-50;
+        }
+
+        &[aria-disabled] {
+          color: var(--text-color-disabled);
+        }
+
+        [slot=label] {
+          @apply text-sm font-medium;
+          grid-area: label;
+        }
+
+        [slot=description] {
+          @apply text-xs;
+          grid-area: desc;
+        }
+
+        & kbd {
+          @apply font-mono text-base;
+          grid-area: kbd;
+          text-align: end;
+        }
+
+        &[aria-checked] {
+            padding-left: 24px;
+
+            &[aria-checked=true]::before {
+                content: '✓';
+                content: '✓' / '';
+                alt: ' ';
+                position: absolute;
+                left: 4px;
+                font-weight: 600;
+            }
+
+            &[role=menuitemradio][aria-checked=true]::before {
+                content: '●';
+                content: '●' / '';
+                transform: scale(0.7)
+            }
+        }
+      }
+}
+
+.my-item {
+        @apply p-1 outline-none text-xs;
+        border-radius: 6px;
+        cursor: default;
+        position: relative;
+
+        &[data-focused=true] {
+            @apply bg-stone-50;
+        }
+}
+
+@media (forced-colors: active) {
+    .my-item[data-focused=true] {
+        background: Highlight;
+        color: HighlightText;
+    }
+}

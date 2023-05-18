@@ -21,6 +21,7 @@ import { IDoc } from '@/stores/DocStore'
 import { EditorContent } from '@tiptap/react'
 import { StepWiseEditorContext } from './context'
 import { Controls } from './Controls'
+import clsx from 'clsx'
 
 const mouseToDragMap = new Map([
     ['mouseover', 'dragover'],
@@ -31,13 +32,20 @@ const mouseToDragMap = new Map([
 
  export interface EditorProps {
     doc?: IDoc
+    layout?: 'doc' | 'blog'
  }
 
-export const Editor = ({doc}: EditorProps) => {
-    let ref = React.useRef(null);
+export const Editor = ({doc, layout = 'doc'}: EditorProps) => {
+    const ref = React.useRef(null);
+    const wrapperRef = React.useRef(null);
     const {dropProps} = useDrop({ref})
 
     const editor = useStepWiseEditor(doc, {
+        editorProps: {
+            attributes: {
+                class: 'prose prose-doc max-w-none'
+            }
+        },
         extensions: [
           ReactNodeExt,
           StarterKit,
@@ -54,11 +62,19 @@ export const Editor = ({doc}: EditorProps) => {
 
     return (
         <StepWiseEditorContext.Provider value={editor}>
-            <div className="flex flex-col h-full w-full" {...dropProps}>
+            <div className="flex flex-col h-full w-full grow" {...dropProps}>
             <Controls/>
-            <div className='w-full h-full overflow-auto sw-editor__scroller'>
+            <div className='w-full h-full sw-editor__scroller'>
                 <div className="h-8 bg-slate-100"/>
-                <EditorContent editor={editor?.tipTap || null} className='sw-editor mx-auto prose max-w-none'/>
+                <div className='sw-editor__content-wrapper' ref={wrapperRef} onClick={(e) => {
+                    console.log(e)
+                    if (e.target !== wrapperRef.current) return
+                    editor?.setCursorAtCoords(e.clientX, e.clientY)
+                }}>
+                    <EditorContent editor={editor?.tipTap || null} className={clsx(
+                        'sw-editor mx-auto'
+                    )}/>
+                </div>
             </div>
             </div>
         </StepWiseEditorContext.Provider>

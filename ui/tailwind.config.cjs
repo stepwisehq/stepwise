@@ -6,7 +6,8 @@ module.exports = {
   theme: {
     extend: {
       typography: ({theme}) => ({
-        DEFAULT: {
+        /** Documentation optimized typography */
+        doc: {
           css: {
             '--tw-prose-bullets': theme('colors.slate[800]'),
             '--tw-prose-counters': theme('colors.slate[800]'),
@@ -28,6 +29,8 @@ module.exports = {
             }
           },
         },
+        /** Blog optimized typography */
+        blog: {}
       }),
     },
   },

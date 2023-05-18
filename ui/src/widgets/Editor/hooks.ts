@@ -86,6 +86,9 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<EditorOptions> = 
             }
         }))
 
+        // @ts-ignore
+        window.editor = instance
+
         const swEditor = new StepWiseEditor(doc, instance)
 
         setEditor(swEditor)
