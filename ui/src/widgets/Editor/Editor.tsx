@@ -65,14 +65,14 @@ export const Editor = ({doc, layout = 'doc'}: EditorProps) => {
             <div className="flex flex-col h-full w-full grow" {...dropProps}>
             <Controls/>
             <div className='w-full h-full sw-editor__scroller'>
-                <div className="h-8 bg-slate-100"/>
+                <div className="sw-editor__header h-8 bg-slate-100"/>
                 <div className='sw-editor__content-wrapper' ref={wrapperRef} onClick={(e) => {
                     console.log(e)
                     if (e.target !== wrapperRef.current) return
                     editor?.setCursorAtCoords(e.clientX, e.clientY)
                 }}>
                     <EditorContent editor={editor?.tipTap || null} className={clsx(
-                        'sw-editor mx-auto'
+                        'sw-editor'
                     )}/>
                 </div>
             </div>

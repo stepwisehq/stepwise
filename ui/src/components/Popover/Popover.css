@@ -1,9 +1,9 @@
 .react-aria-Popover {
-    box-shadow: 0 10px 10px rgba(0 0 0 / 0.1);
+    box-shadow: 0px 0px 5px rgba(0 0 0 / 0.1), 0px 14px 28px rgba(0 0 0 / 0.15);
     border-radius: 6px;
     outline: none;
     max-width: 250px;
-    @apply p-2 bg-stone-200;
+    @apply p-2 bg-stone-100;
 
     .react-aria-OverlayArrow svg {
         display: block;
@@ -42,11 +42,11 @@
     }
 
     &[data-entering] {
-        animation: slide 50ms;
+        animation: slide 70ms;
     }
 
     &[data-exiting] {
-        animation: slide 50ms reverse ease-in;
+        animation: slide 70ms reverse ease-in;
     }
 }
 

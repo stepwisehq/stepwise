@@ -48,6 +48,7 @@ export const AriaButton = forwardRef((props: ButtonProps, ref: ForwardedRef<HTML
         <Button
             className={({isFocusVisible, isDisabled}) =>
                 clsx(
+                    "sw-Button",
                     ...[BaseButtonStyles.outline, BaseButtonStyles.main],
                     BaseButtonStyles.size[size],
                     BaseButtonStyles.variant[variant],

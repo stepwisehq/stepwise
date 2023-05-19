@@ -8,6 +8,11 @@ public record RunbookCreateDto {
     Name { get; init; }
 }
 
+public record RunbookUpdateDto {
+    public string?
+    Name { get; init; }
+}
+
 public record RunbookDto {
     [Required]public required int
     Id { get; init; }

@@ -10,11 +10,11 @@
     justify-content: center;
 
     &[data-entering] {
-        animation: fade 50ms;
+        animation: fade 70ms;
     }
 
     &[data-exiting] {
-        animation: fade 50ms reverse ease-in;
+        animation: fade 70ms reverse ease-in;
     }
 }
 

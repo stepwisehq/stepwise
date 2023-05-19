@@ -88,14 +88,14 @@ public class RunbooksController : ControllerBase {
 
     [SwaggerOperation(Summary = "Update Runbook")]
     [HttpPut("{id}", Name = "RunbookUpdate")]
-    public async Task<IActionResult> PutRunbook(int id, [Required]RunbookCreateDto dto) {
+    public async Task<IActionResult> PutRunbook(int id, [Required]RunbookUpdateDto dto) {
         var dbRunbook = await _context.Runbooks.FindAsync(id);
         if (dbRunbook == null) return NotFound();
 
         var authResult = await _auth.AuthorizeAsync(User, dbRunbook, RunbookOperations.Update);
         if (!authResult.Succeeded) return Forbid();
 
-        dbRunbook.Name = dto.Name;
+        if (dto.Name is not null) dbRunbook.Name = dto.Name;
 
         try {
             await _context.SaveChangesAsync();

@@ -1,0 +1,146 @@
+import { observer } from "mobx-react-lite"
+import { Key, useContext, useEffect, useState } from "react"
+import clsx from "clsx"
+import { useNavigate } from "react-router-dom"
+import { IconDots, IconPlus } from "@tabler/icons-react"
+
+
+import { Button } from "@/components/Button"
+import { GridList, Item } from '../../GridList/GridList'
+import { OrgContext, RootContext, WorkspaceContext } from "../../../contexts.js"
+import { AriaButton } from "@/components/AriaButton/AriaButton"
+import { Popover } from "@/components/Popover/Popover"
+import { Menu, MenuItem, MenuTrigger } from "@/components/Menu/Menu"
+import { Icon } from "@/components/Icon"
+import { Runbook } from "@/stores/Runbook"
+import { Dialog, DialogTrigger } from "react-aria-components"
+import { Modal } from "@/components/Modal"
+import { RJSFSchema, UiSchema } from "@rjsf/utils"
+import validator from '@rjsf/validator-ajv8'
+import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
+import { createViewModel } from "mobx-utils"
+import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
+
+
+export const RunbookList = observer(() => {
+    const orgCtx = useContext(OrgContext)!
+    const workspaceCtx = useContext(WorkspaceContext)!
+    const rootStore = useContext(RootContext)!
+    const runbooks = rootStore.runbooks
+
+    const navigate = useNavigate()
+
+    useEffect(() => {
+        if (!orgCtx.orgId) return
+        runbooks.load(orgCtx.orgId)
+    }, [orgCtx.orgId])
+
+    const listItems = runbooks.runbooks.map(r => ({
+        id: r.id,
+        name: r.name,
+        runbook: r
+    }))
+
+    const selectedKeys = workspaceCtx.activeRunbook ? [workspaceCtx.activeRunbook.id] : []
+
+    return (
+        <GridList aria-label="Favorite pokemon" selectedKeys={selectedKeys} selectionMode="single" selectionBehavior="replace" items={listItems} onAction={(id) => {
+            navigate(`/1/1/${id}`)
+        }}>
+            {(item) => (
+                <Item className="react-aria-Item !cursor-pointer" textValue="Foo" id={item.id}>
+                    {item.name}
+                    <RunbookItemMenu runbook={item.runbook}/>
+                </Item>
+            )}
+        </GridList>
+    )
+}) as React.FunctionComponent
+RunbookList.displayName = 'RunbookList'
+
+
+interface RunbookItemMenuProps {
+    runbook: Runbook
+}
+
+const RunbookItemMenu = observer(({runbook}: RunbookItemMenuProps) => {
+    const [isEditOpen, setIsEditOpen] = useState(false)
+
+    const handleSelect = (id: Key) => {
+        if (id == 'rename') {
+            setIsEditOpen(true)
+        }
+    }
+
+    return (
+    <MenuTrigger>
+        <AriaButton isQuiet><Icon icon={IconDots}/></AriaButton>
+        <Popover>
+            <Menu autoFocus={true} onAction={handleSelect}>
+                <MenuItem id="rename">Rename - {runbook.name}</MenuItem>
+                <MenuItem id="copy">Delete - {runbook.name}</MenuItem>
+            </Menu>
+        </Popover>
+        {isEditOpen && <RunbookEditModal isOpen={isEditOpen} runbook={runbook} close={() => setIsEditOpen(false)}/>}
+    </MenuTrigger>)
+})
+
+
+const schema: RJSFSchema = {
+    type: 'object',
+    required: [
+        "name",
+    ],
+    properties: {
+        name: {
+            type: "string",
+            title: "Name"
+        },
+    }
+  };
+
+  const uiSchema: UiSchema = {
+    "ui:submitButtonOptions": {
+        submitText: "Save"
+    }
+}
+
+interface RunbookEditModalProps {
+    isOpen: boolean
+    runbook: Runbook
+    close: () => void
+    // onSubmit: (data: Partial<Runbook>) => void
+}
+
+const RunbookEditModal = observer(({isOpen, runbook, close}: RunbookEditModalProps) => {
+    const [vm] = useState(createViewModel(runbook))
+    const formData = { name: vm.name }
+
+    const runbooks = useContext(RootContext)!.runbooks
+
+    const onSubmit = (data: Partial<Runbook>) => {
+        runbook.update(data)
+        runbooks.save(vm).then(() => vm.submit())
+        close()
+    }
+
+    return (
+        <Modal isOpen={isOpen} isDismissable isKeyboardDismissDisabled onOpenChange={close}>
+            <Dialog>
+                <SchemaForm
+                    schema={schema}
+                    uiSchema={uiSchema}
+                    formData={formData}
+                    onChange={(e, id) => Object.assign(vm, e.formData)}
+                    onSubmit={({formData}) => onSubmit(formData)}
+                    validator={validator}
+                >
+                    <SplitGroup>
+                        <div><AriaButton isDisabled={!vm.isDirty} type="submit">Save</AriaButton></div>
+                        <div><AriaButton onPress={close}>Cancel</AriaButton></div>
+                    </SplitGroup>
+                </SchemaForm>
+            </Dialog>
+        </Modal>
+    )
+})

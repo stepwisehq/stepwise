@@ -2,7 +2,7 @@ import { observer } from "mobx-react-lite"
 import { useContext } from "react"
 
 import { Button } from "@/components/Button"
-import { RunbookList } from "@/components/RunbookList"
+import { RunbookList } from "@/components/widgets/RunbookList/RunbookList"
 import { Item, TabList, Tabs } from "@/components/Tabs"
 import { StepSettings } from "@/components/Workflow/StepSettings"
 import { WorkflowStepList } from "@/components/Workflow/WorkflowStepList"
@@ -15,6 +15,7 @@ import { Tabs as AriaTabs, Tab, TabList as AriaTabList } from "@/components/Aria
 import { Icon } from "@/components/Icon"
 import { AriaToggleButton } from "@/components/AriaToggleButton"
 import { Tooltip, TooltipTrigger } from "@/components/Tooltip/Tooltip"
+import { Panel } from "@/components/Panel/Panel"
 
 
 export const MainContent = observer(() => {
@@ -29,7 +30,7 @@ export const MainContent = observer(() => {
 
     return (
         <div style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
-            <div className="px-4" style={{width: '250px', flexShrink: 0}}>
+            <div className="px-1" style={{width: '250px', flexShrink: 0}}>
                 <Tabs>
                 <div className="flex justify-between w-full mb-1.5 items-center">
                     <TabList>
@@ -53,7 +54,7 @@ export const MainContent = observer(() => {
                     {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
                 {/* </div> */}
             </div>
-            <div className="px-4" style={{width: '350px', flexGrow: 0, flexShrink: 0}}>
+            <Panel id="main-panel-right" className="px-4 grow-0 shrink-0" initX={400}>
                 <div className="flex items-center justify-between">
                     <AriaTabs>
                     <AriaTabList aria-label="Right Bar" onSelectionChange={() => {}}>
@@ -67,7 +68,7 @@ export const MainContent = observer(() => {
                     </TooltipTrigger>
                 </div>
                 <StepSettings/>
-            </div>
+            </Panel>
         </div>
     )
 })

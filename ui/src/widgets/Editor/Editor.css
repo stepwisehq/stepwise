@@ -1,9 +1,7 @@
 .ProseMirror {
     outline-style: none;
     min-height: 110vh;
-    & > * {
-        width: 40rem;
-    }
+    max-width: 40rem;
 }
 
 .mantine-TypographyStylesProvider-root {
@@ -14,6 +12,10 @@
 .sw-editor {
     /* min-height: 110vh; */
     /* width: 80ch; */
+}
+
+.sw-editor__header {
+    max-width: calc(40rem + 10rem);
 }
 
 .sw-editor__scroller {
@@ -41,7 +43,5 @@
     cursor: text;
     min-width: 45rem;
     padding-left: 5rem;
-    padding-right: 5rem;
-    display: flex;
-    align-items: center;
+    padding-right: 1rem;
 }

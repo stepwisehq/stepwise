@@ -5,6 +5,7 @@ import {
   WorkflowCreateDto as WorkflowCreateDtoMapper,
   ResponseCreateDto as ResponseCreateDtoMapper,
   RunbookCreateDto as RunbookCreateDtoMapper,
+  RunbookUpdateDto as RunbookUpdateDtoMapper,
   WorkspaceCreateDto as WorkspaceCreateDtoMapper
 } from "../models/mappers";
 
@@ -180,10 +181,15 @@ export const body4: OperationParameter = {
 
 export const body5: OperationParameter = {
   parameterPath: "body",
-  mapper: WorkspaceCreateDtoMapper
+  mapper: RunbookUpdateDtoMapper
 };
 
 export const body6: OperationParameter = {
+  parameterPath: "body",
+  mapper: WorkspaceCreateDtoMapper
+};
+
+export const body7: OperationParameter = {
   parameterPath: ["options", "body"],
   mapper: WorkspaceCreateDtoMapper
 };

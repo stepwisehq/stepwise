@@ -20,8 +20,8 @@ import { useContext } from "react"
 
 
 export const ContextBar = observer(() => {
-  const orgCtx = useContext(OrgContext)!
-  const workspaceCtx = useContext(WorkspaceContext)!
+    const orgCtx = useContext(OrgContext)!
+    const workspaceCtx = useContext(WorkspaceContext)!
 
     const shouldShowReadControls = workspaceCtx.mode == WorkspaceMode.Read && workspaceCtx.activeRunbook
     const shouldShowWriteControls = workspaceCtx.mode == WorkspaceMode.Write && workspaceCtx.activeRunbook

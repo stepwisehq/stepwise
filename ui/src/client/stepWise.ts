@@ -39,6 +39,7 @@ import {
   RunbookCreateResponse,
   RunbookGetOptionalParams,
   RunbookGetResponse,
+  RunbookUpdateDto,
   RunbookUpdateOptionalParams,
   RunbookDeleteOptionalParams,
   WorkspaceListOptionalParams,
@@ -348,7 +349,7 @@ export class StepWise extends coreClient.ServiceClient {
    */
   runbookUpdate(
     id: number,
-    body: RunbookCreateDto,
+    body: RunbookUpdateDto,
     options?: RunbookUpdateOptionalParams
   ): Promise<void> {
     return this.sendOperationRequest(
@@ -673,7 +674,7 @@ const runbookUpdateOperationSpec: coreClient.OperationSpec = {
   path: "/api/runbooks/{id}",
   httpMethod: "PUT",
   responses: { 200: {} },
-  requestBody: Parameters.body4,
+  requestBody: Parameters.body5,
   urlParameters: [Parameters.$host, Parameters.id],
   headerParameters: [Parameters.contentType],
   mediaType: "json",
@@ -711,7 +712,7 @@ const workspaceCreateOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.WorkspaceDto
     }
   },
-  requestBody: Parameters.body5,
+  requestBody: Parameters.body6,
   urlParameters: [Parameters.$host, Parameters.org],
   headerParameters: [Parameters.contentType, Parameters.accept],
   mediaType: "json",
@@ -733,7 +734,7 @@ const workspaceUpdateOperationSpec: coreClient.OperationSpec = {
   path: "/api/workspaces/{id}",
   httpMethod: "PUT",
   responses: { 200: {} },
-  requestBody: Parameters.body6,
+  requestBody: Parameters.body7,
   urlParameters: [Parameters.$host, Parameters.id],
   headerParameters: [Parameters.contentType],
   mediaType: "json",

@@ -557,6 +557,22 @@ export const RunbookCreateDto: coreClient.CompositeMapper = {
   }
 };
 
+export const RunbookUpdateDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "RunbookUpdateDto",
+    modelProperties: {
+      name: {
+        serializedName: "name",
+        nullable: true,
+        type: {
+          name: "String"
+        }
+      }
+    }
+  }
+};
+
 export const WorkspaceDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",

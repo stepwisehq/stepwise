@@ -46,6 +46,11 @@ export class RunbookStore {
         this.add(...runbooks)
     }
 
+    async save(runbook: Runbook) {
+        const dto = runbook.toSpec()
+        await this.sw.runbookUpdate(dto.id, dto)
+    }
+
     async loadById(id: number) {
         const runbookDto = await this.sw.runbookGet(id)
         this.add(runbookDto)
@@ -91,6 +96,20 @@ export class Runbook {
         this.docId = spec.docId
         this.doc = {id: this.docId, version: 0}
         this.workflowRef = { id: spec.workflow.id, revision: spec.workflow.revision }
+    }
+
+    toSpec(): IRunbook {
+        return {
+            id: this.id,
+            orgId: this.orgId,
+            name: this.name,
+            docId: this.docId,
+            workflow: this.workflowRef
+        }
+    }
+
+    update(data: Partial<Runbook>) {
+        data.name && (this.name = data.name!)
     }
 }
 

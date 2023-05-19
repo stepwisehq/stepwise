@@ -101,6 +101,10 @@ export interface RunbookCreateDto {
   name: string;
 }
 
+export interface RunbookUpdateDto {
+  name?: string;
+}
+
 export interface WorkspaceDto {
   id: number;
   name: string;
