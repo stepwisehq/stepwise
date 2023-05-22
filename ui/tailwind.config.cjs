@@ -9,8 +9,9 @@ module.exports = {
         /** Documentation optimized typography */
         doc: {
           css: {
-            '--tw-prose-bullets': theme('colors.slate[800]'),
-            '--tw-prose-counters': theme('colors.slate[800]'),
+            color: theme('colors.slate[900]'),
+            '--tw-prose-bullets': theme('colors.slate[900]'),
+            '--tw-prose-counters': theme('colors.slate[900]'),
             lineHeight: 1.25,
             h1: {
               marginBottom: '0.4em'
@@ -23,6 +24,9 @@ module.exports = {
               marginTop: '0',
               marginBottom: '0'
             },
+            // "p + p": {
+            //   marginTop: "1.5em"
+            // },
             li: {
               marginTop: '0',
               marginBottom: '0'

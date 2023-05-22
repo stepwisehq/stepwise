@@ -1,12 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react'
-import { useArgs } from '@storybook/client-api'
 
 import { GridList, Item } from './GridList'
 import { AriaButton } from '../AriaButton/AriaButton'
 import { Icon } from '../Icon'
-import { IconDots, IconEdit, IconInfoCircle } from '@tabler/icons-react'
-import { DialogTrigger } from 'react-aria-components'
-import { Checkbox } from '../Checkbox/Checkbox'
+import { IconDots, IconInfoCircle } from '@tabler/icons-react'
 import { Popover } from '../Popover/Popover'
 import { Menu, MenuItem, MenuTrigger } from '../Menu/Menu'
 import { memo } from 'react'

@@ -1,4 +1,4 @@
-import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconBold, IconCode, IconH1, IconH2, IconItalic, IconStrikethrough } from "@tabler/icons-react";
+import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconBold, IconCode, IconH1, IconH2, IconH3, IconItalic, IconStrikethrough } from "@tabler/icons-react";
 import { createControl } from "./createControl";
 import { computed } from "mobx";
 
@@ -51,6 +51,17 @@ export const H2 = createControl({
         }).get()
     },
     onChange: (editor) => { editor?.tipTap.chain().focus().toggleHeading({ level: 2}).run() }
+})
+
+export const H3 = createControl({
+    label: "Heading 3",
+    icon: IconH3,
+    isActive: (editor) => {
+        return computed(() => {
+            return Array.from(editor?.proseCache.obj.containingNodes.keys() || []).some(n => n.type.name == 'heading' && n.attrs.level == 3)
+        }).get()
+    },
+    onChange: (editor) => { editor?.tipTap.chain().focus().toggleHeading({ level: 3}).run() }
 })
 
 export const AlignTextLeft = createControl({

@@ -2,7 +2,7 @@ import { observer } from "mobx-react-lite"
 import { Key, useContext, useEffect, useState } from "react"
 import clsx from "clsx"
 import { useNavigate } from "react-router-dom"
-import { IconDots, IconPlus } from "@tabler/icons-react"
+import { IconCursorText, IconDots, IconPlus, IconTrash } from "@tabler/icons-react"
 
 
 import { Button } from "@/components/Button"
@@ -20,6 +20,7 @@ import validator from '@rjsf/validator-ajv8'
 import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
 import { createViewModel } from "mobx-utils"
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
+import { Text } from "@/components/Text/Text"
 
 
 export const RunbookList = observer(() => {
@@ -77,8 +78,14 @@ const RunbookItemMenu = observer(({runbook}: RunbookItemMenuProps) => {
         <AriaButton isQuiet><Icon icon={IconDots}/></AriaButton>
         <Popover>
             <Menu autoFocus={true} onAction={handleSelect}>
-                <MenuItem id="rename">Rename - {runbook.name}</MenuItem>
-                <MenuItem id="copy">Delete - {runbook.name}</MenuItem>
+                <MenuItem id="rename">
+                    <Icon icon={IconCursorText}/>
+                    <Text slot="label">Rename</Text>
+                </MenuItem>
+                <MenuItem id="copy">
+                    <Icon icon={IconTrash}/>
+                    <Text slot="label">Delete</Text>
+                </MenuItem>
             </Menu>
         </Popover>
         {isEditOpen && <RunbookEditModal isOpen={isEditOpen} runbook={runbook} close={() => setIsEditOpen(false)}/>}
@@ -100,6 +107,9 @@ const schema: RJSFSchema = {
   };
 
   const uiSchema: UiSchema = {
+    name: {
+        "ui:autofocus": true,
+    },
     "ui:submitButtonOptions": {
         submitText: "Save"
     }
@@ -119,7 +129,8 @@ const RunbookEditModal = observer(({isOpen, runbook, close}: RunbookEditModalPro
     const runbooks = useContext(RootContext)!.runbooks
 
     const onSubmit = (data: Partial<Runbook>) => {
-        runbook.update(data)
+        // vm.submit()
+        // runbook.update(data)
         runbooks.save(vm).then(() => vm.submit())
         close()
     }

@@ -2,7 +2,7 @@
     box-shadow: 0 8px 20px rgba(0 0 0 / 0.1);
     border-radius: 4px;
     /* background: slateblue; */
-    @apply border-slate-900 border;
+    @apply border-slate-900 border bg-stone-50;
     /* color: white; */
     outline: none;
     padding: 2px 8px;

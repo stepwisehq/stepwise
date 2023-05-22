@@ -25,7 +25,7 @@ export const Tooltip = ({children, ...props}: TooltipProps) => {
 
 
 export const TooltipTrigger = ({children, ...props}: TooltipTriggerComponentProps) => {
-    props.delay ||= 200
+    props.delay ||= 400
     props.closeDelay ||= 100
 
     return (

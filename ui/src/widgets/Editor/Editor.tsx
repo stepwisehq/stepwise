@@ -65,7 +65,7 @@ export const Editor = ({doc, layout = 'doc'}: EditorProps) => {
             <div className="flex flex-col h-full w-full grow" {...dropProps}>
             <Controls/>
             <div className='w-full h-full sw-editor__scroller'>
-                <div className="sw-editor__header h-8 bg-slate-100"/>
+                <div className="sw-editor__header"/>
                 <div className='sw-editor__content-wrapper' ref={wrapperRef} onClick={(e) => {
                     console.log(e)
                     if (e.target !== wrapperRef.current) return

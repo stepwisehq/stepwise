@@ -3,16 +3,16 @@
     min-width: 100px;
 
     .react-aria-Item {
-        @apply p-1 outline-none text-xs;
+        @apply p-1 outline-none text-sm;
         border-radius: 6px;
         cursor: default;
         position: relative;
 
         display: grid;
-        grid-template-areas: "label kbd"
-                            "desc  kbd";
+        grid-template-areas: "icon . label . kbd"
+                            ".  . desc  . kbd";
         align-items: center;
-        column-gap: 20px;
+        grid-template-columns: 20px 5px auto 20px auto;
 
         &[data-focused] {
             @apply bg-stone-50;
@@ -22,9 +22,19 @@
           color: var(--text-color-disabled);
         }
 
+        [slot=icon] {
+          grid-area: icon;
+          height: 20px;
+          width: 20px;
+          stroke-width: 1;
+        }
+
         [slot=label] {
-          @apply text-sm font-medium;
+          @apply text-sm;
           grid-area: label;
+          :not(:last-child) {
+            @apply font-medium;
+          }
         }
 
         [slot=description] {
@@ -36,6 +46,10 @@
           @apply font-mono text-base;
           grid-area: kbd;
           text-align: end;
+        }
+
+        :last-child:not([slot]) {
+          margin-left: 10px;
         }
 
         &[aria-checked] {

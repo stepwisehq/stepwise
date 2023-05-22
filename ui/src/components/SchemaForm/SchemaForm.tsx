@@ -6,7 +6,7 @@ import {
   getSubmitButtonOptions} from '@rjsf/utils'
 import { ThemeProps, withTheme } from '@rjsf/core'
 import { Button } from '../Button'
-import { TextField } from '../Input/TextField'
+import { AriaTextField as TextField } from '../AriaTextField/TextField'
 
 const templates: Partial<TemplatesType> = {
   BaseInputTemplate: (props: BaseInputTemplateProps) => {
@@ -14,6 +14,7 @@ const templates: Partial<TemplatesType> = {
     const _onChange = (value: string) => props.onChange(value === '' ? props.options.emptyValue : value)
     return (
       <TextField
+        autoFocus={props.autofocus}
         label={props.label}
         id={props.id}
         name={props.id}

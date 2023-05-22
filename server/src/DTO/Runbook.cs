@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 
+using StepWise.Data.Models;
+
 
 namespace StepWise.Dto;
 
@@ -26,4 +28,15 @@ public record RunbookDto {
     DocId { get; init; }
     [Required]public required WorkflowRef
     Workflow { get; init; }
+
+    public static RunbookDto FromEntity(Runbook runbook) {
+        return new RunbookDto {
+            Id = runbook.Id,
+            OrgId = runbook.OrgId,
+            WorkspaceId = runbook.WorkspaceId,
+            Name = runbook.Name,
+            DocId = runbook.DocId,
+            Workflow = new() { Id = runbook.WorkflowId, Revision = runbook.WorkflowRevision }
+        };
+    }
 }

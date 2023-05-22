@@ -36,12 +36,16 @@ export const MainContent = observer(() => {
                     <TabList>
                         {tabsToInclude(!!workspaceCtx.activeRunbook)}
                     </TabList>
-                    <Button variant="link" onClick={() => {
-                        console.log("Creating runbook for org", orgCtx.orgId)
-                        runbooks.create(orgCtx.orgId!, 1, 'Runbook')
-                    }}>
+                    <TooltipTrigger>
+                        <Button variant="link" onClick={() => {
+                            console.log("Creating runbook for org", orgCtx.orgId)
+                            workspaceCtx.createRunbook()
+                        }}>
                         <IconPlus/>
-                    </Button>
+                        </Button>
+                        <Tooltip placement="bottom">Create Runbook</Tooltip>
+                    </TooltipTrigger>
+
                 </div>
                 </Tabs>
             </div>

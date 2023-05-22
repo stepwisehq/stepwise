@@ -88,7 +88,7 @@ public class RunbooksController : ControllerBase {
 
     [SwaggerOperation(Summary = "Update Runbook")]
     [HttpPut("{id}", Name = "RunbookUpdate")]
-    public async Task<IActionResult> PutRunbook(int id, [Required]RunbookUpdateDto dto) {
+    public async Task<ActionResult<RunbookDto>> PutRunbook(int id, [Required]RunbookUpdateDto dto) {
         var dbRunbook = await _context.Runbooks.FindAsync(id);
         if (dbRunbook == null) return NotFound();
 
@@ -107,7 +107,7 @@ public class RunbooksController : ControllerBase {
                 throw;
         }
 
-        return NoContent();
+        return RunbookDto.FromEntity(dbRunbook);
     }
 
     [Tags("Runbooks", "Orgs")]

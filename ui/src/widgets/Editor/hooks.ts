@@ -43,7 +43,6 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<EditorOptions> = 
         instance.registerPlugin(imageUpload({
             upload: async (file: File) => {
                 const sw = new StepWise(location.origin, {allowInsecureConnection: true})
-                const buffer = await file.arrayBuffer()
 
                 // const data = await blobToBase64(new Blob([buffer]))
                 // return {
@@ -53,7 +52,7 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<EditorOptions> = 
                 //   url: `data:${data}`,
                 // }
 
-                const fileInfo = await sw.docAttachmentCreate(doc.id, 1, file.type, buffer.byteLength, {data: buffer})
+                const fileInfo = await sw.docAttachmentCreate(doc.id, 1, file.type, file.size, {data: file})
                 console.log(fileInfo)
                 return fileInfo
             }

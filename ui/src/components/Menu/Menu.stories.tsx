@@ -4,7 +4,7 @@ import { useArgs } from '@storybook/client-api'
 import { Menu, MenuButton, MenuItem, MenuTrigger } from './Menu'
 import { AriaButton } from '../AriaButton/AriaButton'
 import { Icon } from '../Icon'
-import { IconEdit } from '@tabler/icons-react'
+import { IconCursorText, IconEdit, IconTrash } from '@tabler/icons-react'
 import { IconDots } from '@tabler/icons-react'
 import { Popover } from '../Popover/Popover'
 import { Keyboard, Text } from 'react-aria-components'
@@ -13,9 +13,9 @@ import { Keyboard, Text } from 'react-aria-components'
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
   title: 'Components/Menu',
-  component: MenuButton,
+  component: MenuTrigger,
   tags: ['autodocs'],
-} satisfies Meta<typeof MenuButton>
+} satisfies Meta<typeof MenuTrigger>
 
 export default meta;
 type Story = StoryObj<typeof meta>
@@ -23,14 +23,24 @@ type Story = StoryObj<typeof meta>
 
 
 export const Default: Story = {
-    render() {return (
-        <MenuTrigger>
+    render(args) {
+        const [_, updateArgs] = useArgs()
+
+        return (
+        <MenuTrigger {...args} onOpenChange={(isOpen) => updateArgs({isOpen})}>
             <AriaButton isQuiet><Icon icon={IconDots}/></AriaButton>
             <Popover>
                 <Menu>
-                    <MenuItem id="cut">Cut</MenuItem>
+                    <MenuItem id="cut">
+                        <Icon icon={IconCursorText}/>
+                        <Text slot="label">Cut</Text>
+                    </MenuItem>
+                    <MenuItem id="delete">
+                        <Icon icon={IconTrash}/>
+                        <Text slot="label">Delete</Text>
+                    </MenuItem>
                     <MenuItem id="copy">Copy</MenuItem>
-                    <MenuItem id="pate">Paste</MenuItem>
+                    <MenuItem id="paste">Paste</MenuItem>
                 </Menu>
             </Popover>
         </MenuTrigger>
@@ -52,6 +62,16 @@ export const IsOpen: Story = {
                     <Text slot="label">Paste</Text>
                     <Text slot="description">Paste the selected text</Text>
                     <Keyboard>⌘V</Keyboard>
+                </MenuItem>
+                <MenuItem id="rename" textValue='Rename'>
+                    <Icon icon={IconCursorText}/>
+                    <Text slot="label">Rename</Text>
+                    <Text slot="description">Paste the selected text here.</Text>
+                    <Keyboard>⌘V</Keyboard>
+                </MenuItem>
+                <MenuItem id="move" textValue='Move'>
+                    <Icon icon={IconCursorText}/>
+                    <Text slot="label">Move</Text>
                 </MenuItem>
             </Menu>
             </Popover>

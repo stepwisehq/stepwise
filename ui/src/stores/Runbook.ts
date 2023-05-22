@@ -19,22 +19,26 @@ export class RunbookStore {
         this.workflows.onDidChangeMode(this.handleWorkflowLoaded.bind(this))
     }
 
-    async create(org: number, workspace: number, name: string) {
+    async create(org: number, workspace: number, name: string = "Untitled Runbook") {
         const runbook = await this.sw.runbookCreate(org, workspace, {
             name
         })
-
-        this.add(runbook)
+        return this.add(runbook)
     }
 
     add(...runbooks: IRunbook[]) {
+        const newRunbooks: Runbook[] = []
+
         runbooks.forEach(r => {
             if (this.runbooksById.has(r.id)) return
 
             const runbook = new Runbook(this, r)
             this.runbooksById.set(r.id, runbook)
             this.runbooks.push(runbook)
+            newRunbooks.push(runbook)
         })
+
+        return newRunbooks
     }
 
     setSelected(runbook: Runbook) {
