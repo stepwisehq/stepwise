@@ -16,10 +16,9 @@ export const Shell: React.FunctionComponent = observer(() => {
     console.log(orgCtx)
 
     useEffect(() => {
-        console.log('Shell mount')
-        const client = new StepWise('http://localhost:5001', {allowInsecureConnection: true})
-
-        client.runbookListByOrg(1).then(l => console.log(l))
+        // console.log('Shell mount')
+        // const client = new StepWise('http://localhost:5001', {allowInsecureConnection: true})
+        // client.runbookListByOrg(1).then(l => console.log(l))
 
         return () => {
             console.log('Unmounted')

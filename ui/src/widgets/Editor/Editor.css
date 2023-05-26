@@ -15,8 +15,7 @@
 }
 
 .sw-editor__header {
-    @apply h-8 bg-slate-100;
-    width: 45rem;
+    @apply h-8 bg-slate-100 shrink-0;
 }
 
 .sw-editor__scroller {
@@ -41,8 +40,9 @@
 }
 
 .sw-editor__content-wrapper {
+    @apply mr-auto ml-auto;
     cursor: text;
-    min-width: 45rem;
+    width: 45rem;
     padding-left: 2.5rem;
     padding-right: 1rem;
     padding-top: 1rem;

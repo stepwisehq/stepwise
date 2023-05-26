@@ -45,8 +45,11 @@ export const RunbookList = observer(() => {
     const selectedKeys = workspaceCtx.activeRunbook ? [workspaceCtx.activeRunbook.id] : []
 
     return (
-        <GridList aria-label="Favorite pokemon" selectedKeys={selectedKeys} selectionMode="single" selectionBehavior="replace" items={listItems} onAction={(id) => {
-            navigate(`/1/1/${id}`)
+        <GridList aria-label="Favorite pokemon" selectedKeys={selectedKeys} selectionMode="single" items={listItems} onSelectionChange={(id) => {
+            if (id == 'all' || id.size == 0) return
+            console.log(id)
+            const key = id.entries().next().value[0]
+            navigate(`/1/1/${key}`)
         }}>
             {(item) => (
                 <Item className="react-aria-Item !cursor-pointer" textValue="Foo" id={item.id}>
