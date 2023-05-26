@@ -75,8 +75,18 @@ builder.Services.AddControllers(options => {
 });
 
 builder.Services.AddSignalR();
+
+
+var dataOptions = new StepWiseDataOptions();
+builder.Configuration.GetSection("Data").Bind(dataOptions);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-var dbDataSource = new NpgsqlDataSourceBuilder(connectionString);
+var connStringBuilder = new NpgsqlConnectionStringBuilder(connectionString) {
+    Host = dataOptions.DbHost,
+    Username = dataOptions.DbUsername,
+    Password = dataOptions.DbPassword
+};
+
+var dbDataSource = new NpgsqlDataSourceBuilder(connStringBuilder.ToString());
     dbDataSource
     .MapEnum<PromptType>()
     .MapEnum<ExecutionStatus>()

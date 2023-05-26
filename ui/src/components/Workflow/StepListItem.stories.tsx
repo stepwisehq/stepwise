@@ -22,7 +22,7 @@ export const Default = {
 
     return (
         <WorkflowStepEntry
-          step={State.FromDefinitionSpec(new Workflow(), "Step One", {Type: StateType.Prompt, End: true, Comment: "The first step"})}
+          step={State.FromDefinitionSpec("Step One", {Type: StateType.Prompt, End: true, Comment: "The first step"})}
           onInsertAfter={(step, next) => {}}>
 
         </WorkflowStepEntry>

@@ -104,7 +104,7 @@ export function TabList<T>(props: SpectrumTabListProps<T>) {
   const {tablistRef, wrapperRef} = refs;
 
   // Pass original Tab props but override children to create the collection.
-  const state = useTabListState({...tabProps, children: props.children})
+  const state = useTabListState<any>({...tabProps, children: props.children})
   const {tabListProps} = useTabList({...tabProps, ...props}, state, tablistRef)
 
   useEffect(() => {
