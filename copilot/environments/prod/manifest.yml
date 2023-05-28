@@ -30,7 +30,7 @@ network:
 http:
   public:
     ingress:
-      source_ips: ["23.118.233.136/32"]
+      source_ips: ["23.118.233.136/32", "99.173.154.12/32"]
   private:
 
 # Configure observability for your environment resources.

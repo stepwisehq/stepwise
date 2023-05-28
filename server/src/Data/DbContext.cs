@@ -2,6 +2,7 @@
 
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using EFCore.NamingConventions.Internal;
@@ -12,7 +13,7 @@ using StepWise.Server.Orchestration;
 
 namespace StepWise.Data.Models;
 
-public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid> {
+public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>, IDataProtectionKeyContext {
     private static readonly InitInterceptor _initInterceptor = new ();
 
     public DbSet<Org>
@@ -43,6 +44,8 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
     ExecutionResponses { get; set; } = null!;
     // public DbSet<ExecutionPromptBool>
     // ExecutionPromptBools { get; set; } = null!;
+
+    public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
 
     public StepWiseDbContext(DbContextOptions<StepWiseDbContext> options)
         : base(options) {}

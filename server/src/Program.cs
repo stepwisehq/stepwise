@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Authorization;
@@ -16,6 +17,7 @@ using Microsoft.Extensions.Options;
 using Npgsql;
 using Serilog;
 
+using StepWise.Startup;
 using StepWise.AspNetCore.Extensions;
 using StepWise.OpenApi;
 using StepWise.Prose;
@@ -102,6 +104,8 @@ builder.Services.AddDbContextPool<StepWiseDbContext>(options =>
     // .UseModel(StepWiseDbContextModel.Instance)
     .UseSnakeCaseNamingConvention());
 
+// Configure Data Protection to use EF Core storage
+builder.Services.AddDataProtection().PersistKeysToDbContext<StepWiseDbContext>();
 
 // builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
