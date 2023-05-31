@@ -167,7 +167,7 @@ public class RunbooksController : ControllerBase {
         _context.Runbooks.Remove(dbRunbook);
         await _context.SaveChangesAsync();
 
-        return NoContent();
+        return Ok();
     }
 
     private bool RunbookExists(int id) {

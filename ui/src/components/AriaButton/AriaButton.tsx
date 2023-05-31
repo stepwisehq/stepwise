@@ -28,6 +28,12 @@ export const BaseButtonStyles = {
         icon: 'border-transparent',
         link: 'border-none !p-0 hover:underline hover:!text-black hover:!bg-white'
     },
+    disabled: {
+        primary: 'border-gray-300 bg-gray-300 text-gray-400',
+        secondary: '',
+        icon: '',
+        link: '',
+    }
 }
 
 /**
@@ -54,6 +60,7 @@ export const AriaButton = forwardRef((props: ButtonProps, ref: ForwardedRef<HTML
                     BaseButtonStyles.variant[variant],
                     isFocusVisible && BaseButtonStyles.focus,
                     isQuiet ? BaseButtonStyles.border.quiet : BaseButtonStyles.border.loud,
+                    isDisabled && BaseButtonStyles.disabled[variant],
                     !isDisabled && BaseButtonStyles.hover
                 )}
             {...otherProps}

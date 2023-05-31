@@ -41,6 +41,11 @@ export class RunbookStore {
         return newRunbooks
     }
 
+    remove(runbook: Runbook) {
+        this.runbooksById.delete(runbook.id)
+        this.runbooks.splice(this.runbooks.indexOf(runbook), 1)
+    }
+
     setSelected(runbook: Runbook) {
         this.selectedRunbook = runbook
     }
@@ -53,6 +58,11 @@ export class RunbookStore {
     async save(runbook: Runbook) {
         const dto = runbook.toSpec()
         await this.sw.runbookUpdate(dto.id, dto)
+    }
+
+    async delete(runbook: Runbook) {
+        await this.sw.runbookDelete(runbook.id)
+        this.remove(runbook)
     }
 
     async loadById(id: number) {

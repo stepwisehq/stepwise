@@ -12,6 +12,7 @@ http:
   # To match all requests you can use the "/" path.
   path: '/'
   alias: app.stepwisehq.com
+  deregistration_delay: 10s
   # You can specify a custom health check path. The default is "/".
   healthcheck:
     path: '/'
@@ -19,12 +20,13 @@ http:
     unhealthy_threshold: 3
     interval: 5s
     timeout: 3s
+    grace_period: 30s
 
 # Configuration for your containers and service.
 image:
   # Docker build arguments. For additional overrides: https://aws.github.io/copilot-cli/docs/manifest/lb-web-service/#image-build
   # build: server/Dockerfile
-  location: stepwisehq/stepwise@sha256:39b1bcb81a9d462fecf27422e03c6a6523567afbc98194bfad37bf1785acdff1
+  location: 305527289111.dkr.ecr.us-east-2.amazonaws.com/stepwise/app@sha256:bd53e66e7a7472d51c763fa9809528cf620e24b686df0f515d242ea2a984f33a
   # Port exposed through your container to route traffic to it.
   port: 5000
 

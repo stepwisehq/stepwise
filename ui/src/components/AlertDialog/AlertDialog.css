@@ -1,0 +1,16 @@
+.sw-AlertDialog {
+    @apply w-96 outline-none;
+
+    .react-aria-Separator {
+        @apply bg-slate-400 mt-2 mb-4 border-t-0;
+        height: 1px;
+    }
+
+    [slot=heading] {
+        @apply text-lg font-semibold;
+    }
+
+    [slot=content] {
+        @apply mb-8;
+    }
+}

@@ -13,7 +13,7 @@ import { Popover } from "@/components/Popover/Popover"
 import { Menu, MenuItem, MenuTrigger } from "@/components/Menu/Menu"
 import { Icon } from "@/components/Icon"
 import { Runbook } from "@/stores/Runbook"
-import { Dialog, DialogTrigger } from "react-aria-components"
+import { DialogTrigger, Heading, Separator } from "react-aria-components"
 import { Modal } from "@/components/Modal"
 import { RJSFSchema, UiSchema } from "@rjsf/utils"
 import validator from '@rjsf/validator-ajv8'
@@ -21,6 +21,9 @@ import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
 import { createViewModel } from "mobx-utils"
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
 import { Text } from "@/components/Text/Text"
+import { Dialog } from "@/components/Dialog/Dialog"
+import { Content } from "@/components/Content/Content"
+import { AlertDialog } from "@/components/AlertDialog/AlertDialog"
 
 
 export const RunbookList = observer(() => {
@@ -69,10 +72,14 @@ interface RunbookItemMenuProps {
 
 const RunbookItemMenu = observer(({runbook}: RunbookItemMenuProps) => {
     const [isEditOpen, setIsEditOpen] = useState(false)
+    const [isDeleteOpen, setIsDeleteOpen] = useState(false)
 
     const handleSelect = (id: Key) => {
         if (id == 'rename') {
             setIsEditOpen(true)
+        }
+        if (id == 'delete') {
+            setIsDeleteOpen(true)
         }
     }
 
@@ -85,13 +92,14 @@ const RunbookItemMenu = observer(({runbook}: RunbookItemMenuProps) => {
                     <Icon icon={IconCursorText}/>
                     <Text slot="label">Rename</Text>
                 </MenuItem>
-                <MenuItem id="copy">
+                <MenuItem id="delete">
                     <Icon icon={IconTrash}/>
                     <Text slot="label">Delete</Text>
                 </MenuItem>
             </Menu>
         </Popover>
         {isEditOpen && <RunbookEditModal isOpen={isEditOpen} runbook={runbook} close={() => setIsEditOpen(false)}/>}
+        {isDeleteOpen && <RunbookDeleteModal isOpen={isDeleteOpen} runbook={runbook} close={() => setIsDeleteOpen(false)}/>}
     </MenuTrigger>)
 })
 
@@ -118,22 +126,42 @@ const schema: RJSFSchema = {
     }
 }
 
-interface RunbookEditModalProps {
+interface RunbookActionProps {
     isOpen: boolean
     runbook: Runbook
     close: () => void
-    // onSubmit: (data: Partial<Runbook>) => void
 }
 
-const RunbookEditModal = observer(({isOpen, runbook, close}: RunbookEditModalProps) => {
+const RunbookDeleteModal = observer(({isOpen, runbook, close}: RunbookActionProps) => {
+    const runbooks = useContext(RootContext)!.runbooks
+
+    const onSubmit = () => {
+        runbooks.delete(runbook)
+    }
+
+    return (
+        <AlertDialog
+            title="Delete runbook"
+            isOpen={isOpen}
+            primaryActionLabel="Delete"
+            secondaryActionLabel="Cancel"
+            onPrimaryAction={onSubmit}
+            onSecondaryAction={close}>
+            Are you sure you would like to delete this runbook? Deleting the runbook will also
+            delete all of its associated [stuff].
+        </AlertDialog>
+    )
+})
+
+
+
+const RunbookEditModal = observer(({isOpen, runbook, close}: RunbookActionProps) => {
     const [vm] = useState(createViewModel(runbook))
     const formData = { name: vm.name }
 
     const runbooks = useContext(RootContext)!.runbooks
 
     const onSubmit = (data: Partial<Runbook>) => {
-        // vm.submit()
-        // runbook.update(data)
         runbooks.save(vm).then(() => vm.submit())
         close()
     }
@@ -141,6 +169,8 @@ const RunbookEditModal = observer(({isOpen, runbook, close}: RunbookEditModalPro
     return (
         <Modal isOpen={isOpen} isDismissable isKeyboardDismissDisabled onOpenChange={close}>
             <Dialog>
+                <Heading slot="heading">Rename</Heading>
+                <Separator slot="separator"/>
                 <SchemaForm
                     schema={schema}
                     uiSchema={uiSchema}
@@ -149,10 +179,10 @@ const RunbookEditModal = observer(({isOpen, runbook, close}: RunbookEditModalPro
                     onSubmit={({formData}) => onSubmit(formData)}
                     validator={validator}
                 >
-                    <SplitGroup>
-                        <div><AriaButton isDisabled={!vm.isDirty} type="submit">Save</AriaButton></div>
+                    <div className="mt-8 flex flex-row-reverse gap-x-4">
                         <div><AriaButton onPress={close}>Cancel</AriaButton></div>
-                    </SplitGroup>
+                        <div><AriaButton variant="primary" isDisabled={!vm.isDirty} type="submit">Save</AriaButton></div>
+                    </div>
                 </SchemaForm>
             </Dialog>
         </Modal>

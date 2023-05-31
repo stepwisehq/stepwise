@@ -105,7 +105,9 @@ builder.Services.AddDbContextPool<StepWiseDbContext>(options =>
     .UseSnakeCaseNamingConvention());
 
 // Configure Data Protection to use EF Core storage
-builder.Services.AddDataProtection().PersistKeysToDbContext<StepWiseDbContext>();
+builder.Services.AddDataProtection()
+    .SetApplicationName("stepwise")
+    .PersistKeysToDbContext<StepWiseDbContext>();
 
 // builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
