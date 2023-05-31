@@ -1,4 +1,4 @@
-import { makeAutoObservable, observable } from "mobx"
+import { makeAutoObservable } from "mobx"
 
 import { StepWise } from "../client/stepWise.js"
 import { IDoc } from "./DocStore.js"

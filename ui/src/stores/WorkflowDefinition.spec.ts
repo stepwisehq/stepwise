@@ -1,7 +1,7 @@
 import { StepWise } from '@/client'
 import { describe, it } from 'vitest'
 
-import {Workflow, IWorkflowDefinition} from './WorkflowDefinition'
+import {Workflow} from './WorkflowDefinition'
 
 
 describe('WorkflowDefinition', () => {

@@ -1,23 +1,20 @@
 import { makeAutoObservable } from "mobx"
+import { AuthLoginEvt, AuthStore, User } from "./AuthStore";
 
 export class OrgCtx {
     orgId?: number
     name?: string
 
-    constructor() {
+    constructor(auth: AuthStore) {
         makeAutoObservable(this)
 
-        const swCookie = document.cookie
-            .split("; ")
-            .find((row) => row.startsWith("AUTH_CLIENT="))
-                ?.split("=")[1];
+        if (auth.user)
+            this.orgId = auth.user.orgId
 
-        if (!swCookie) return
+        auth.onDidLogin(this.handleAuthLogin.bind(this))
+    }
 
-        const swAuth = JSON.parse(atob(swCookie!))
-
-        this.orgId = swAuth.org
-
-        console.log(this.orgId)
+    handleAuthLogin(evt: AuthLoginEvt) {
+        this.orgId = evt.detail.orgId
     }
 }

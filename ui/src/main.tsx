@@ -15,8 +15,13 @@ import {
 } from "react-router-dom"
 
 import { RoutePath } from './routes';
+import { LoginScreen } from './screens/Login';
 
 const router = createBrowserRouter([
+  {
+    path: "/login",
+    element: (<LoginScreen/>)
+  },
   {
     path: "/",
     element: (<Wrapper/>)
@@ -27,14 +32,18 @@ const router = createBrowserRouter([
   },
 ]);
 
-router.subscribe((state) => console.log(state))
+router.subscribe((state) => console.log('Router', state))
 
 const client = new StepWise(location.origin, {allowInsecureConnection: true})
 const rootStore = new RootStore(client)
+const orgCtx = new OrgCtx(rootStore.auth)
+
+rootStore.auth.onDidLogout((evt) => {
+  router.navigate('/login')
+})
 
 const container = document.getElementById('root')
 const root = createRoot(container!)
-const orgCtx = new OrgCtx()
 
 root.render(
   // <React.StrictMode>

@@ -14,7 +14,7 @@ import { MemoryRouter, Route, RouterProvider, Routes, createBrowserRouter } from
 
 
 const rootStore = new RootStore(new StepWise('http://localhost:5001', {allowInsecureConnection: true}))
-const orgCtx = new OrgCtx
+const orgCtx = new OrgCtx(rootStore.auth)
 orgCtx.orgId = 1
 rootStore.workspaceCtx.setMode(WorkspaceMode.Write)
 

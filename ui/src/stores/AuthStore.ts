@@ -1,13 +1,23 @@
-import { makeAutoObservable } from "mobx";
-import { Runbook, RunbookStore } from "./Runbook";
-import { StepWise } from "@/client";
+import { makeAutoObservable } from "mobx"
+import { StepWise } from "@/client"
+import { EventHandler } from "react"
 
 
 export class AuthStore {
     user?: User
 
+    private eventTarget = new AuthEventTarget
+
     constructor(readonly sw: StepWise) {
         makeAutoObservable(this)
+
+        const authCookie = parseAuthCookieOrg()
+
+        if (authCookie) {
+            this.user = new User(this, {userName: authCookie.name, orgId: parseInt(authCookie.org)})
+        }
+
+        console.log(this.user)
     }
 
     async login(userName: string, password: string) {
@@ -17,10 +27,25 @@ export class AuthStore {
             this.user.fromSpec(user)
         else
             this.user = new User(this, user)
+
+        this.eventTarget.dispatchEvent(new CustomEvent(AuthEvent.Login, {detail: user}))
     }
 
     async logout() {
-        return await this.sw.authLogout()
+        await this.sw.authLogout()
+        const user = this.user
+        this.user = undefined
+        this.eventTarget.dispatchEvent(new CustomEvent(AuthEvent.Logout, {detail: user}))
+    }
+
+    onDidLogin(handler: EvtListener<AuthLoginEvt>) {
+        this.eventTarget.addEventListener(AuthEvent.Login, handler)
+        return () => this.eventTarget.removeEventListener(AuthEvent.Login, handler)
+    }
+
+    onDidLogout(handler: EvtListener<AuthLoginEvt>) {
+        this.eventTarget.addEventListener(AuthEvent.Logout, handler)
+        return () => this.eventTarget.removeEventListener(AuthEvent.Logout, handler)
     }
 }
 
@@ -45,5 +70,55 @@ export class User implements IUser {
         Object.assign(this, spec)
     }
 
+    fromCookie(cookie: AuthCookie) {
+        this.orgId = parseInt(cookie.org)
+        this.userName = cookie.id
+    }
+
     async logout() {return await this._store.logout()}
 }
+
+
+
+interface AuthCookie {
+    org: string
+    id: string
+    name: string
+}
+
+function parseAuthCookieOrg(): AuthCookie | undefined {
+    const swCookie = document.cookie
+            .split("; ")
+            .find((row) => row.startsWith("AUTH_CLIENT="))
+                ?.split("=")[1];
+
+        if (!swCookie) return
+
+        const swAuth = JSON.parse(atob(swCookie!)) as AuthCookie
+
+        console.log('Auth cookie', swAuth)
+
+        return swAuth
+}
+
+
+export enum AuthEvent {
+    Login = 'Loaded',
+    Logout = 'Logout'
+}
+
+export interface AuthLoginEvt extends CustomEvent<User> {}
+
+type EvtListener<T extends CustomEvent> = (this: any, e: T) => void
+
+type EvtListenerObject<T extends CustomEvent> = { handleEvent(object: T): void }
+
+type EvtListenerOrEvtListenerObject<T extends CustomEvent> = EvtListener<T> | EvtListenerObject<T>
+
+type AddEventListener<EvtName extends string, T extends CustomEvent> = (type: EvtName, listener: EvtListenerOrEvtListenerObject<T> | null, options?: AddEventListenerOptions | boolean) => void
+
+interface AuthEventTarget extends EventTarget {
+    addEventListener: AddEventListener<AuthEvent, AuthLoginEvt>
+    removeEventListener: AddEventListener<AuthEvent, AuthLoginEvt>
+}
+class AuthEventTarget extends EventTarget {}

@@ -4,6 +4,7 @@ import { AriaButton } from './AriaButton'
 import { Icon } from '../Icon';
 import { Text } from '../Text/Text';
 import { IconBold } from '@tabler/icons-react';
+import { ButtonProps } from './Props';
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
@@ -31,39 +32,46 @@ export const Sizes: Story = {
     ),
 };
 
+
+const AligmentSheet = (args: ButtonProps) => (
+    <div className="flex gap-2">
+        <div className="flex flex-col gap-1">
+            <AriaButton {...args} >Label</AriaButton>
+            <AriaButton {...args} >
+                <Icon icon={IconBold} />
+                <Text>Icon + Label</Text>
+            </AriaButton>
+            <AriaButton {...args} >
+                <Text>Label + Icon</Text>
+                <Icon icon={IconBold} />
+            </AriaButton>
+            <AriaButton {...args} >
+                <Icon icon={IconBold} />
+            </AriaButton>
+        </div>
+        <div className="flex gap-1">
+            <AriaButton {...args} >Label</AriaButton>
+            <AriaButton {...args} >
+                <Icon icon={IconBold} />
+                <Text>Icon + Label</Text>
+            </AriaButton>
+            <AriaButton {...args} >
+                <Text>Label + Icon</Text>
+                <Icon icon={IconBold} />
+            </AriaButton>
+            <AriaButton {...args} >
+                <Icon icon={IconBold} />
+            </AriaButton>
+        </div>
+    </div>
+)
+
 export const Alignment: Story = {
     render: ({...args}) => (
-        <div className="flex gap-2">
-            <div className="flex flex-col gap-1">
-                <AriaButton {...args} >Label</AriaButton>
-                <AriaButton {...args} >
-                    <Icon icon={IconBold} />
-                    <Text>Icon + Label</Text>
-                </AriaButton>
-                <AriaButton {...args} >
-                    <Text>Label + Icon</Text>
-                    <Icon icon={IconBold} />
-                </AriaButton>
-                <AriaButton {...args} >
-                    <Icon icon={IconBold} />
-                </AriaButton>
-            </div>
-        <div>
-            <div className="flex gap-1">
-                <AriaButton {...args} >Label</AriaButton>
-                <AriaButton {...args} >
-                    <Icon icon={IconBold} />
-                    <Text>Icon + Label</Text>
-                </AriaButton>
-                <AriaButton {...args} >
-                    <Text>Label + Icon</Text>
-                    <Icon icon={IconBold} />
-                </AriaButton>
-                <AriaButton {...args} >
-                    <Icon icon={IconBold} />
-                </AriaButton>
-            </div>
-        </div>
+        <div className="flex flex-col gap-3">
+            <AligmentSheet {...args} />
+            <AligmentSheet {...args} variant="primary" />
+            <AligmentSheet {...args} variant="primary" isDisabled />
         </div>
     ),
 };

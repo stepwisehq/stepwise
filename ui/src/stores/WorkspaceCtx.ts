@@ -1,7 +1,7 @@
-import { makeAutoObservable } from "mobx";
-import { Runbook, RunbookStore } from "./Runbook";
-import { WorkflowStore } from "./Workflow";
-import { Workflow } from "./WorkflowDefinition";
+import { makeAutoObservable } from "mobx"
+import { Runbook, RunbookStore } from "./Runbook"
+import { WorkflowStore } from "./Workflow"
+import { Workflow } from "./WorkflowDefinition"
 
 
 export enum WorkspaceMode {

@@ -1,7 +1,7 @@
 import { EditorState } from "prosemirror-state"
 import { IDoc } from "./DocStore"
 import { EditorView } from "prosemirror-view"
-import { CacheState, ICacheContainer, cacheKey } from "@/widgets/Editor/plugins/ProseCache"
+import { CacheState, cacheKey } from "@/widgets/Editor/plugins/ProseCache"
 import { Editor } from "@tiptap/react"
 import { SWTipTapEditor } from "@/widgets/Editor/StepWiseEditor"
 

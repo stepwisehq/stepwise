@@ -1,6 +1,6 @@
 import { ExecutionDto, WorkflowDto, WorkflowRef } from "@/client"
-import { makeAutoObservable, toJS } from "mobx"
-import { v4 as uuidv4 } from 'uuid'
+import { makeAutoObservable } from "mobx"
+import { v4 as uuidv4 } from "uuid"
 
 export interface IWorkflowDefinition {
     StartAt: string,

@@ -1,6 +1,5 @@
-import { StepWise } from "@/client"
 import { makeAutoObservable } from "mobx"
-
+import { StepWise } from "@/client"
 
 export class ExecutionStore {
     executions: Execution[] = []
