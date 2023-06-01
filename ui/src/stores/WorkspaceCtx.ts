@@ -52,6 +52,7 @@ export class WorkspaceCtx {
 
     async createRunbook(name?: string) {
         const [runbook] = await this.runbooks.create(1, 1, name)
+        this.workflows.load(runbook.orgId, runbook.workflowRef.id)
         this.setActiveRunbook(runbook, WorkspaceMode.Write)
     }
 
@@ -71,7 +72,7 @@ export class WorkspaceCtx {
 
     async loadActiveRunbook(id: number, mode = WorkspaceMode.Read) {
         const runbook = await this.runbooks.loadById(id)
-        this.setActiveRunbook(runbook)
+        this.setActiveRunbook(runbook, mode)
         await this.workflows.load(runbook.orgId, runbook.workflowRef.id)
     }
 
