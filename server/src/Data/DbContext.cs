@@ -16,7 +16,7 @@ namespace StepWise.Data.Models;
 public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>, IDataProtectionKeyContext {
     private static readonly InitInterceptor _initInterceptor = new ();
 
-    public DbSet<Org>
+    public DbSet<Organization>
     Orgs { get; set; } = null!;
     public DbSet<Workspace>
     Workspaces { get; set; } = null!;
@@ -60,7 +60,7 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
     }
 
     private void SeedStepWiseOrg(ModelBuilder builder) {
-        Org stepWise = new()
+        Organization stepWise = new()
         {
             Id = 1,
             Name = "StepWise",
@@ -73,7 +73,7 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
             Name = "Default",
         };
 
-        builder.Entity<Org>().HasData(stepWise);
+        builder.Entity<Organization>().HasData(stepWise);
         builder.Entity<Workspace>().HasData(workspace);
     }
 

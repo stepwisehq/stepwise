@@ -14,7 +14,7 @@ public class Workflow {
     Id { get; init; } = Guid.NewGuid();
     public int
     Revision { get; init; } = 0;
-    public Org?
+    public Organization?
     Org { get; init; }
     public required int
     OrgId { get; init; }

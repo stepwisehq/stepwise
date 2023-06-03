@@ -4,6 +4,8 @@ public record StepWiseOptions
 {
     public StepWiseDataOptions
     Data { get; set; } = new();
+    public MailOptions
+    Mail { get; set; } = new();
 }
 
 public record StepWiseDataOptions {
@@ -15,4 +17,34 @@ public record StepWiseDataOptions {
     DbUsername { get; set; }
     public string?
     DbPassword { get; set; }
+}
+
+public record MailOptions {
+    public string
+    DefaultFromAddress { get; set; } = "noreply@localhost";
+    public string
+    DefaultFromName { get; set; } = "noreply";
+    public string
+    DefaultSenderAddress { get; set; } = "mail@localhost";
+    public string
+    DefaultSenderName { get; set; } = "noreply";
+    public SmtpOptions
+    Smtp { get; set; } = new();
+}
+
+public record SmtpOptions {
+    public string?
+    Host { get; set; } = "localhost";
+    public int
+    Port { get; set; } = 25;
+    public string?
+    DefaultSender { get; set; }
+    public bool
+    UseStartTls { get; set; } = false;
+    public bool
+    UseSsl { get; set; } = false;
+    public string
+    Username { get; set; }
+    public string
+    Password { get; set; }
 }

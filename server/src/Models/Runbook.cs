@@ -16,7 +16,7 @@ public class Runbook {
     User { get; init; }
     [Required]public required Guid UserId { get; init; }
 
-    public Org?
+    public Organization?
     Org { get; init; }
     [Required]public required int OrgId { get; set; }
 

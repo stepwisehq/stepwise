@@ -10,7 +10,7 @@ public class Workspace {
     required public string
     Name { get; set; }
 
-    public Org?
+    public Organization?
     Org { get; init; }
     public int OrgId { get; set; }
 }

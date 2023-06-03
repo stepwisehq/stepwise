@@ -13,7 +13,7 @@ public class Doc {
     public int
     Id { get; set; }
 
-    public Org?
+    public Organization?
     Org { get; init; }
     [Required]public required int OrgId { get; set; }
 
@@ -68,7 +68,7 @@ public class DocAttachment {
     Doc { get; init; }
 
     public required int OrgId { get; set; }
-    public Org?
+    public Organization?
     Org { get; init; }
 
     public required Guid UserId { get; init; }

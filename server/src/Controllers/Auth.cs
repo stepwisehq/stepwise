@@ -3,8 +3,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Authorization;
+using MimeKit;
 using StepWise.Data.Models;
 using StepWise.Dto;
+using StepWise.Services.Mail;
 
 namespace StepWise.Controllers;
 
@@ -16,17 +18,20 @@ public class AuthController : ControllerBase {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IUserStore<ApplicationUser> _userStore;
     private readonly IUserEmailStore<ApplicationUser> _emailStore;
+    private readonly IMailService _mail;
     private readonly ILogger<AuthController> _logger;
 
     public AuthController(
         SignInManager<ApplicationUser> signInManager,
         UserManager<ApplicationUser> userManager,
         IUserStore<ApplicationUser> userStore,
-        ILogger<AuthController> logger) {
+        ILogger<AuthController> logger,
+        IMailService mail) {
         _signInManager = signInManager;
         _userManager = userManager;
         _userStore = userStore;
         _emailStore = GetEmailStore();
+        _mail = mail;
         _logger = logger;
     }
 
@@ -79,6 +84,18 @@ public class AuthController : ControllerBase {
         var result = await _userManager.CreateAsync(user, dto.Password);
 
         _logger.LogCritical(result.Dump());
+
+
+
+        var mail = new MimeMessage();
+        mail.From.Add(new MailboxAddress("notifications", "notifications@stepwise"));
+        mail.To.Add(new MailboxAddress("User", dto.Email));
+        mail.Body = new TextPart("plain") {
+            Text = "Hello World!"
+        };
+        mail.Subject = "New user";
+
+        await _mail.Send(mail, new CancellationToken());
 
         return Ok(true);
     }

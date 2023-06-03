@@ -12,6 +12,11 @@ services:
     environment:
       POSTGRES_PASSWORD: scoobydoo
     shm_size: 1g
+  smtp:
+    image: rnwood/smtp4dev
+    ports:
+    - "3000:80"
+    - "2525:25"
   # redis:
   #   image: redis
   #   ports:

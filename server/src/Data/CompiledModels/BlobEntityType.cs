@@ -88,7 +88,7 @@ namespace StepWise.Data.CompiledModles
             var org = declaringEntityType.AddNavigation("Org",
                 runtimeForeignKey,
                 onDependent: true,
-                typeof(Org),
+                typeof(Organization),
                 propertyInfo: typeof(Blob).GetProperty("Org", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 fieldInfo: typeof(Blob).GetField("<Org>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
 

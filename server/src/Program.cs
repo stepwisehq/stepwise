@@ -15,6 +15,7 @@ using Microsoft.EntityFrameworkCore;
 
 using Microsoft.Extensions.Options;
 using Npgsql;
+// using Quartz;
 using Serilog;
 
 using StepWise.Startup;
@@ -29,6 +30,7 @@ using StepWise.Data.Models.Interceptors;
 using StepWise.Hubs;
 using StepWise.Security;
 using StepWise.Server.Orchestration;
+using StepWise.Services.Mail;
 using StepWise.Services.Storage;
 
 
@@ -48,21 +50,26 @@ var builder = WebApplication.CreateBuilder(args);
 // builder.Host.UseSerilog();
 
 // Set our envar configuration prefix to STEPWISE_
-builder.Configuration.AddEnvironmentVariables(prefix: "StepWise_");
+builder.Configuration.AddEnvironmentVariables(prefix: "SW_");
 
 // Add services to the container.
 builder.Services.Configure<StepWiseOptions>(builder.Configuration);
+builder.Services.Configure<MailOptions>(builder.Configuration.GetSection("Mail"));
 builder.Services.Configure<RouteOptions>(options => options.LowercaseUrls = true);
 builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressModelStateInvalidFilter = true);
 
 // Add StepWise services
 builder.Services.AddScoped<PgBlobStorage>();
+builder.Services.AddTransient<IMailService, MailKitMailService>();
 builder.Services.AddScoped<FileSystem>();
 builder.Services.AddScoped<HttpContextLinkGenerator>();
 
 // Add Prose
 builder.Services.Configure<ProseOptions>(options => options.SchemaDir = "./lib/schemas");
 builder.Services.AddSingleton<Prose>();
+
+// Add Quartz
+// builder.Services.AddQuartz(q => { });
 
 builder.Services.AddControllers(options => {
     options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider());

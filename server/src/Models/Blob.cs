@@ -7,7 +7,7 @@ public class Blob {
     public required Guid
     Id { get; init; }
 
-    public Org?
+    public Organization?
     Org { get; init; }
     public required int OrgId { get; set; }
 
