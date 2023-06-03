@@ -23,11 +23,15 @@ public record MailOptions {
     public string
     DefaultFromAddress { get; set; } = "noreply@localhost";
     public string
-    DefaultFromName { get; set; } = "noreply";
+    DefaultFromName { get; set; } = "StepWise";
     public string
     DefaultSenderAddress { get; set; } = "mail@localhost";
     public string
     DefaultSenderName { get; set; } = "noreply";
+    public string
+    DefaultReplyAddress { get; set; } = "reply.localhost";
+    public string
+    DefaultReplyName { get; set; } = "noreply";
     public SmtpOptions
     Smtp { get; set; } = new();
 }
