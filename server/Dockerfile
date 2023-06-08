@@ -41,9 +41,9 @@ RUN echo "dash dash/sh boolean false" | debconf-set-selections \
     && dpkg-reconfigure dash
 
 ## Install .Net deps
-# RUN apt-get update \
-#     && apt-get install -y --no-install-recommends \
-#         ca-certificates \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
 #         \
         # .NET dependencies
         # libc6 \
@@ -53,7 +53,7 @@ RUN echo "dash dash/sh boolean false" | debconf-set-selections \
         # libssl3 \
         # libstdc++6 \
         # zlib1g \
-    # && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/*
 
 COPY --from=installer ["/dotnet", "/usr/share/dotnet"]
 

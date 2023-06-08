@@ -27,7 +27,7 @@ http:
 image:
   # Docker build arguments. For additional overrides: https://aws.github.io/copilot-cli/docs/manifest/lb-web-service/#image-build
   # build: server/Dockerfile
-  location: 305527289111.dkr.ecr.us-east-2.amazonaws.com/stepwise/app@sha256:7d252a8b0b8a98cd71b13472220543ec8271d753946a74e38aa4a5f9a1a39234
+  location: 305527289111.dkr.ecr.us-east-2.amazonaws.com/stepwise/app@sha256:04959d6c0fc777f48c00dc924169fac91230d093f01701b108533d5c9f27a19d
   # Port exposed through your container to route traffic to it.
   port: 5000
 
@@ -47,19 +47,30 @@ network:
 # Optional fields for more advanced use-cases.
 #
 variables:                    # Pass environment variables as key value pairs.
-  StepWise_ConnectionStrings__DefaultConnection: Database=stepwise;Minimum Pool Size=5;Maximum Pool Size=5;Application Name=StepWise;Max Auto Prepare=50;Auto Prepare Min Usages=1
-  StepWise_Kestrel__Endpoints__Http__Url: http://0.0.0.0:5000
-  StepWise_Data__AutoMigrate: true
+  SW_ConnectionStrings__DefaultConnection: Database=stepwise;Minimum Pool Size=5;Maximum Pool Size=5;Application Name=StepWise;Max Auto Prepare=50;Auto Prepare Min Usages=1
+  SW_Kestrel__Endpoints__Http__Url: http://0.0.0.0:5000
+  SW_Data__AutoMigrate: true
+  SW_Mail__Smtp__Host: email-smtp.us-east-2.amazonaws.com
+  SW_Mail__Smtp__Port: 465
+  SW_Mail__Smtp__UseTls: true
+  SW_Mail__Smtp__DefaultFromAddress: noreply@stepwisehq.com
+  SW_Mail__Smtp__DefaultSenderAddress: mail@stepwisehq.com
+  SW_Mail__Smtp__DefaultReplyAddress: reply.stepwisehq.com
+
 
 #secrets:                      # Pass secrets from AWS Systems Manager (SSM) Parameter Store.
 #  GITHUB_TOKEN: GITHUB_TOKEN  # The key is the name of the environment variable, the value is the name of the SSM parameter.
 secrets:
-  StepWise_Data__DbHost:
+  SW_Data__DbHost:
     secretsmanager: '${COPILOT_APPLICATION_NAME}/${COPILOT_ENVIRONMENT_NAME}/stepwise-postgres:host::'
-  StepWise_Data__DbPassword:
+  SW_Data__DbPassword:
     secretsmanager: '${COPILOT_APPLICATION_NAME}/${COPILOT_ENVIRONMENT_NAME}/stepwise-postgres:password::'
-  StepWise_Data__DbUsername:
+  SW_Data__DbUsername:
     secretsmanager: '${COPILOT_APPLICATION_NAME}/${COPILOT_ENVIRONMENT_NAME}/stepwise-postgres:username::'
+  SW_Mail__Smtp__Username:
+    secretsmanager: '${COPILOT_APPLICATION_NAME}/${COPILOT_ENVIRONMENT_NAME}/smtp:username::'
+  SW_Mail__Smtp__Password:
+    secretsmanager: '${COPILOT_APPLICATION_NAME}/${COPILOT_ENVIRONMENT_NAME}/smtp:password::'
 
 # You can override any of the values defined above by environment.
 #environments:

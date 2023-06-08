@@ -88,7 +88,8 @@ public class AuthController : ControllerBase {
 
 
         var mail = new MimeMessage();
-        mail.From.Add(new MailboxAddress("notifications", "notifications@stepwise"));
+        mail.From.Add(new MailboxAddress("StepWise", "notifications@stepwisehq.com"));
+        mail.ReplyTo.Add(new MailboxAddress("StepWise", "reply@reply.stepwisehq.com"));
         mail.To.Add(new MailboxAddress("User", dto.Email));
         mail.Body = new TextPart("plain") {
             Text = "Hello World!"

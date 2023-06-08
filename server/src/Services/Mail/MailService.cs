@@ -55,7 +55,7 @@ public class MailKitMailService : IMailService {
     public async Task<bool> Send(MimeMessage mail, CancellationToken ct) {
         using var smtp = new SmtpClient();
 
-        if (_settings.Smtp.UseSsl)
+        if (_settings.Smtp.UseTls)
         {
             await smtp.ConnectAsync(_settings.Smtp.Host, _settings.Smtp.Port, SecureSocketOptions.SslOnConnect, ct);
         }
@@ -68,7 +68,9 @@ public class MailKitMailService : IMailService {
             await smtp.ConnectAsync(_settings.Smtp.Host, _settings.Smtp.Port, SecureSocketOptions.None, ct);
         }
 
-        // await smtp.AuthenticateAsync(_settings.Smtp.Username, _settings.Smtp.Password, ct);
+        if (_settings.Smtp.Username is not null)
+            await smtp.AuthenticateAsync(_settings.Smtp.Username, _settings.Smtp.Password, ct);
+
         await smtp.SendAsync(mail, ct);
         await smtp.DisconnectAsync(true, ct);
 

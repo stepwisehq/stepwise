@@ -46,9 +46,9 @@ public record SmtpOptions {
     public bool
     UseStartTls { get; set; } = false;
     public bool
-    UseSsl { get; set; } = false;
-    public string
+    UseTls { get; set; } = false;
+    public string?
     Username { get; set; }
-    public string
+    public string?
     Password { get; set; }
 }
