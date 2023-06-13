@@ -16,11 +16,21 @@ import {
 
 import { RoutePath } from './routes';
 import { LoginScreen } from './screens/Login';
+import { RegistrationScreen } from './screens/auth/Registration';
+import { ConfirmEmailScreen } from './screens/auth/ConfirmEmail';
 
 const router = createBrowserRouter([
   {
-    path: "/login",
+    path: RoutePath.AuthLogin,
     element: (<LoginScreen/>)
+  },
+  {
+    path: RoutePath.AuthRegistration,
+    element: (<RegistrationScreen/>)
+  },
+  {
+    path: RoutePath.AuthConfirmEmail,
+    element: (<ConfirmEmailScreen/>)
   },
   {
     path: "/",
@@ -39,7 +49,7 @@ const rootStore = new RootStore(client)
 const orgCtx = new OrgCtx(rootStore.auth)
 
 rootStore.auth.onDidLogout((evt) => {
-  router.navigate('/login')
+  router.navigate(RoutePath.AuthLogin)
 })
 
 const container = document.getElementById('root')

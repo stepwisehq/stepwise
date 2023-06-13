@@ -26,17 +26,6 @@ public record MailData {
     public string? Body { get; init; }
 }
 
-// public record MailOptions {
-//     public string? DisplayName { get; set; }
-//     public string? From { get; set; }
-//     public string? UserName { get; set; }
-//     public string? Password { get; set; }
-//     public string? Host { get; set; }
-//     public int Port { get; set; }
-//     public bool UseSSL { get; set; }
-//     public bool UseStartTls { get; set; }
-// }
-
 public interface IMailService {
     Task<bool> Send(MimeMessage mail, CancellationToken ct);
     // Task<bool> SendAsync(MailData mailData, CancellationToken ct);
@@ -53,6 +42,15 @@ public class MailKitMailService : IMailService {
     }
 
     public async Task<bool> Send(MimeMessage mail, CancellationToken ct) {
+        if (mail.From.Count == 0)
+            mail.From.Add(new MailboxAddress(_settings.DefaultFromName, _settings.DefaultFromAddress));
+        if (mail.ReplyTo.Count == 0)
+            mail.ReplyTo.Add(new MailboxAddress(_settings.DefaultReplyName, _settings.DefaultReplyAddress));
+
+        return await SendRaw(mail, ct);
+    }
+
+    public async Task<bool> SendRaw(MimeMessage mail, CancellationToken ct) {
         using var smtp = new SmtpClient();
 
         if (_settings.Smtp.UseTls)

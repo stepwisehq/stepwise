@@ -15,7 +15,18 @@ export interface UserDto {
 export interface AuthRegisterDto {
   email: string;
   password: string;
-  orgId: number;
+}
+
+export interface ErrorDto {
+  message: string;
+  code: string;
+  errors: ValidationErrorDto[];
+}
+
+export interface ValidationErrorDto {
+  property: string;
+  message: string;
+  code: string;
 }
 
 export interface FileInfoDto {
@@ -232,6 +243,19 @@ export type AuthRegisterResponse = {
 };
 
 /** Optional parameters. */
+export interface AuthEmailConfirmOptionalParams
+  extends coreClient.OperationOptions {
+  userId?: string;
+  code?: string;
+}
+
+/** Contains response data for the authEmailConfirm operation. */
+export type AuthEmailConfirmResponse = {
+  /** The parsed response body. */
+  body: boolean;
+};
+
+/** Optional parameters. */
 export interface DocAttachmentCreateOptionalParams
   extends coreClient.OperationOptions {
   data?: coreRestPipeline.RequestBodyType;
@@ -335,6 +359,9 @@ export type RunbookGetResponse = RunbookDto;
 /** Optional parameters. */
 export interface RunbookUpdateOptionalParams
   extends coreClient.OperationOptions {}
+
+/** Contains response data for the runbookUpdate operation. */
+export type RunbookUpdateResponse = RunbookDto;
 
 /** Optional parameters. */
 export interface RunbookDeleteOptionalParams

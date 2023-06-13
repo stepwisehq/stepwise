@@ -11,6 +11,8 @@ import {
   AuthRegisterDto,
   AuthRegisterOptionalParams,
   AuthRegisterResponse,
+  AuthEmailConfirmOptionalParams,
+  AuthEmailConfirmResponse,
   DocAttachmentCreateOptionalParams,
   DocAttachmentCreateResponse,
   FileGetOptionalParams,
@@ -41,6 +43,7 @@ import {
   RunbookGetResponse,
   RunbookUpdateDto,
   RunbookUpdateOptionalParams,
+  RunbookUpdateResponse,
   RunbookDeleteOptionalParams,
   WorkspaceListOptionalParams,
   WorkspaceListResponse,
@@ -119,6 +122,16 @@ export class StepWise extends coreClient.ServiceClient {
     return this.sendOperationRequest(
       { body, options },
       authRegisterOperationSpec
+    );
+  }
+
+  /** @param options The options parameters. */
+  authEmailConfirm(
+    options?: AuthEmailConfirmOptionalParams
+  ): Promise<AuthEmailConfirmResponse> {
+    return this.sendOperationRequest(
+      { options },
+      authEmailConfirmOperationSpec
     );
   }
 
@@ -351,7 +364,7 @@ export class StepWise extends coreClient.ServiceClient {
     id: number,
     body: RunbookUpdateDto,
     options?: RunbookUpdateOptionalParams
-  ): Promise<void> {
+  ): Promise<RunbookUpdateResponse> {
     return this.sendOperationRequest(
       { id, body, options },
       runbookUpdateOperationSpec
@@ -468,17 +481,33 @@ const authLogoutOperationSpec: coreClient.OperationSpec = {
   serializer
 };
 const authRegisterOperationSpec: coreClient.OperationSpec = {
-  path: "/api/auth/register",
+  path: "/api/auth/registration",
   httpMethod: "POST",
   responses: {
-    200: {
+    201: {
       bodyMapper: { type: { name: "Boolean" } }
+    },
+    default: {
+      bodyMapper: Mappers.ErrorDto
     }
   },
   requestBody: Parameters.body1,
   urlParameters: [Parameters.$host],
   headerParameters: [Parameters.contentType, Parameters.accept],
   mediaType: "json",
+  serializer
+};
+const authEmailConfirmOperationSpec: coreClient.OperationSpec = {
+  path: "/api/auth/registration/confirmation",
+  httpMethod: "GET",
+  responses: {
+    200: {
+      bodyMapper: { type: { name: "Boolean" } }
+    }
+  },
+  queryParameters: [Parameters.userId, Parameters.code],
+  urlParameters: [Parameters.$host],
+  headerParameters: [Parameters.accept],
   serializer
 };
 const docAttachmentCreateOperationSpec: coreClient.OperationSpec = {
@@ -673,10 +702,14 @@ const runbookGetOperationSpec: coreClient.OperationSpec = {
 const runbookUpdateOperationSpec: coreClient.OperationSpec = {
   path: "/api/runbooks/{id}",
   httpMethod: "PUT",
-  responses: { 200: {} },
+  responses: {
+    200: {
+      bodyMapper: Mappers.RunbookDto
+    }
+  },
   requestBody: Parameters.body5,
   urlParameters: [Parameters.$host, Parameters.id],
-  headerParameters: [Parameters.contentType],
+  headerParameters: [Parameters.contentType, Parameters.accept],
   mediaType: "json",
   serializer
 };

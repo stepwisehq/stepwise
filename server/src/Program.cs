@@ -32,10 +32,13 @@ using StepWise.Security;
 using StepWise.Server.Orchestration;
 using StepWise.Services.Mail;
 using StepWise.Services.Storage;
+using StepWise.Dto;
+using FluentValidation;
+using StepWise.FluentValidation;
 
 
-#if(DEBUG)
-    var IsDebugBuild = true;
+#if (DEBUG)
+var IsDebugBuild = true;
 #else
     var IsDebugBuild = false;
 #endif
@@ -67,6 +70,10 @@ builder.Services.AddScoped<HttpContextLinkGenerator>();
 // Add Prose
 builder.Services.Configure<ProseOptions>(options => options.SchemaDir = "./lib/schemas");
 builder.Services.AddSingleton<Prose>();
+
+// Add validators
+ValidatorOptions.Global.PropertyNameResolver = CamelCasePropertyNameResolver.ResolvePropertyName;
+builder.Services.AddScoped<IValidator<AuthRegisterDto>, AuthRegisterDtoValidator>();
 
 // Add Quartz
 // builder.Services.AddQuartz(q => { });
@@ -120,8 +127,14 @@ builder.Services.AddDataProtection()
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options => {
         options.SignIn.RequireConfirmedAccount = true;
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+        options.Password.RequiredUniqueChars = 0;
     })
-    .AddEntityFrameworkStores<StepWiseDbContext>();
+    .AddEntityFrameworkStores<StepWiseDbContext>()
+    .AddDefaultTokenProviders();
 
 builder.Services.AddAuthentication().AddCookie("StepWise.Anonymous", options => {
     options.Cookie.Name = "AUTH_ANON";

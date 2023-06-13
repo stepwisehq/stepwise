@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-
+using FluentValidation;
+using Microsoft.AspNetCore.Mvc;
+using FluentResult = FluentValidation.Results.ValidationResult;
 
 namespace StepWise.Dto;
 
@@ -27,7 +29,11 @@ public record AuthRegisterDto {
 
     [Required]public required string
     Password { get; init; }
+}
 
-    [Required]public required int
-    OrgId { get; init; } = new();
+public class AuthRegisterDtoValidator : AbstractValidator<AuthRegisterDto> {
+    public AuthRegisterDtoValidator() {
+        RuleFor(x => x.Email).EmailAddress().WithMessage("Email is not valid.");
+        RuleFor(x => x.Password).MinimumLength(8);
+    }
 }

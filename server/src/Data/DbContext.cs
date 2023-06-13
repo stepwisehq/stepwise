@@ -64,6 +64,7 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
         {
             Id = 1,
             Name = "StepWise",
+            EmailDomain = "stepwise.dev",
         };
 
         Workspace workspace = new()

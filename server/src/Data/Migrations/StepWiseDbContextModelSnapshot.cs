@@ -316,13 +316,13 @@ namespace StepWise.Data.Migrations
                         {
                             Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "87a3eb9c-58b7-4e55-80c3-66b23c6b26d5",
+                            ConcurrencyStamp = "881e13da-b0a8-4c59-bb25-27c53306964a",
                             Email = "admin@gmail.com",
                             EmailConfirmed = true,
                             LockoutEnabled = false,
                             NormalizedUserName = "ADMIN@GMAIL.COM",
                             OrgId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAEOG4+zMm+TOcI/j3ttarIVkU6kLubP5DbR8cQ0Pa+KTKRHEVkDGddk/QEqtlBi1zOQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEFyOVExewcIMZtruIRQT+FlUi5d7LWLJHNkudnZRLbPGLf18njsS+wuzRicT6e/3Rw==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "b74ddd14-6340-4840-95c2-db12554843e5",
                             TwoFactorEnabled = false,
@@ -496,7 +496,7 @@ namespace StepWise.Data.Migrations
                     b.ToTable("large_objects", (string)null);
                 });
 
-            modelBuilder.Entity("StepWise.Data.Models.Org", b =>
+            modelBuilder.Entity("StepWise.Data.Models.Organization", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -504,6 +504,11 @@ namespace StepWise.Data.Migrations
                         .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("EmailDomain")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("email_domain");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -513,12 +518,13 @@ namespace StepWise.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_orgs");
 
-                    b.ToTable("orgs", (string)null);
+                    b.ToTable("orgs");
 
                     b.HasData(
                         new
                         {
                             Id = 1,
+                            EmailDomain = "stepwise.dev",
                             Name = "StepWise"
                         });
                 });
@@ -898,7 +904,7 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Data.Models.ApplicationUser", b =>
                 {
-                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
                         .WithMany()
                         .HasForeignKey("OrgId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -910,7 +916,7 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Data.Models.Blob", b =>
                 {
-                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
                         .WithMany()
                         .HasForeignKey("OrgId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -922,7 +928,7 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Data.Models.Doc", b =>
                 {
-                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
                         .WithMany()
                         .HasForeignKey("OrgId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -966,7 +972,7 @@ namespace StepWise.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_doc_attachments_files_file_id");
 
-                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
                         .WithMany()
                         .HasForeignKey("OrgId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1031,7 +1037,7 @@ namespace StepWise.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_runbooks_docs_doc_id");
 
-                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
                         .WithMany()
                         .HasForeignKey("OrgId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1072,7 +1078,7 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Data.Models.Workspace", b =>
                 {
-                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
                         .WithMany()
                         .HasForeignKey("OrgId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1136,7 +1142,7 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Server.Orchestration.Workflow", b =>
                 {
-                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
                         .WithMany()
                         .HasForeignKey("OrgId")
                         .OnDelete(DeleteBehavior.Cascade)

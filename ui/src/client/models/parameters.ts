@@ -1,4 +1,8 @@
-import { OperationParameter, OperationURLParameter } from "@azure/core-client";
+import {
+  OperationParameter,
+  OperationURLParameter,
+  OperationQueryParameter
+} from "@azure/core-client";
 import {
   AuthLoginDto as AuthLoginDtoMapper,
   AuthRegisterDto as AuthRegisterDtoMapper,
@@ -53,6 +57,26 @@ export const $host: OperationURLParameter = {
 export const body1: OperationParameter = {
   parameterPath: "body",
   mapper: AuthRegisterDtoMapper
+};
+
+export const userId: OperationQueryParameter = {
+  parameterPath: ["options", "userId"],
+  mapper: {
+    serializedName: "userId",
+    type: {
+      name: "String"
+    }
+  }
+};
+
+export const code: OperationQueryParameter = {
+  parameterPath: ["options", "code"],
+  mapper: {
+    serializedName: "code",
+    type: {
+      name: "String"
+    }
+  }
 };
 
 export const data: OperationParameter = {

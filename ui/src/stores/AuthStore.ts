@@ -1,7 +1,10 @@
 import { makeAutoObservable } from "mobx"
-import { StepWise } from "@/client"
+import { ErrorDto, StepWise } from "@/client"
 import { EventHandler } from "react"
+import { RestError } from "@azure/core-rest-pipeline"
 
+import { JSONPath } from 'jsonpath-plus'
+import { ValidationErrorDto } from "@/client/models/mappers"
 
 export class AuthStore {
     user?: User
@@ -18,6 +21,19 @@ export class AuthStore {
         }
 
         console.log(this.user)
+    }
+
+    async register(email: string, password: string) {
+        try {
+            await this.sw.authRegister({email, password})
+        } catch (e) {
+            const ex = e as RestError
+            throw ex.details as ErrorDto
+        }
+    }
+
+    async confirmEmail(userId: string, code: string) {
+        return await this.sw.authEmailConfirm({userId, code})
     }
 
     async login(userName: string, password: string) {

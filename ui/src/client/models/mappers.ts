@@ -85,12 +85,86 @@ export const AuthRegisterDto: coreClient.CompositeMapper = {
         type: {
           name: "String"
         }
-      },
-      orgId: {
-        serializedName: "orgId",
+      }
+    }
+  }
+};
+
+export const ErrorDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "ErrorDto",
+    modelProperties: {
+      message: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "message",
         required: true,
         type: {
-          name: "Number"
+          name: "String"
+        }
+      },
+      code: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "code",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      errors: {
+        serializedName: "errors",
+        required: true,
+        type: {
+          name: "Sequence",
+          element: {
+            type: {
+              name: "Composite",
+              className: "ValidationErrorDto"
+            }
+          }
+        }
+      }
+    }
+  }
+};
+
+export const ValidationErrorDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "ValidationErrorDto",
+    modelProperties: {
+      property: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "property",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      message: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "message",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      code: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "code",
+        required: true,
+        type: {
+          name: "String"
         }
       }
     }

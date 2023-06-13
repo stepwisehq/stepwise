@@ -23,7 +23,7 @@ export const Wrapper = ({children, routePath}: Props) => {
         if (!orgCtx.orgId) {
             console.log('Navigating to login')
             navigate({
-                pathname: '/login',
+                pathname: '/auth/login',
                 search: createSearchParams({
                     continueTo: location.pathname
                 }).toString()

@@ -25,5 +25,18 @@ export function getTypedParams<T extends string>(path: T, params: any) {
 }
 
 export const enum RoutePath {
-    EditRunbook = "/:org/:workspace/:runbook?"
+    EditRunbook = "/:org/:workspace/:runbook?",
+    AuthLogin = "/auth/login",
+    AuthRegistration = "/auth/register",
+    AuthConfirmEmail = "/auth/confirm-email",
 }
+
+
+export interface Routes {
+    [RoutePath.AuthConfirmEmail]: {
+        queryParams: {
+            code?: string
+        }
+    }
+}
+

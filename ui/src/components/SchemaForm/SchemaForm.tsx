@@ -22,6 +22,7 @@ const templates: Partial<TemplatesType> = {
         value={props.value}
         defaultValue={props.value}
         onChange={_onChange}
+        errorMessage={props.rawErrors?.join(', ')}
         />
     )
   },

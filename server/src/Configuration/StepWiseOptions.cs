@@ -41,8 +41,6 @@ public record SmtpOptions {
     Host { get; set; } = "localhost";
     public int
     Port { get; set; } = 25;
-    public string?
-    DefaultSender { get; set; }
     public bool
     UseStartTls { get; set; } = false;
     public bool
