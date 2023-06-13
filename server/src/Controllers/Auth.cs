@@ -12,6 +12,7 @@ using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.Services.Mail;
 using FluentValidation;
+using System.ComponentModel.DataAnnotations;
 
 namespace StepWise.Controllers;
 
@@ -50,16 +51,17 @@ public class AuthController : ControllerBase {
     [HttpPost("login", Name = "AuthLogin")]
     [ProducesResponseType(typeof(UserDto), 200)]
     [ProducesResponseType(typeof(bool), 401)]
+    [ProducesDefaultResponseType(typeof(ErrorDto))]
     public async Task<ActionResult<UserDto>> PostLogin([BindRequired]AuthLoginDto dto) {
         var result = await _signInManager.PasswordSignInAsync(dto.UserName, dto.Password, dto.RememberMe, lockoutOnFailure: false);
 
-        if (!result.Succeeded) { return Unauthorized(false); }
+        if (!result.Succeeded) {
+            return Unauthorized(false);
+        }
 
         var user = await _userManager.FindByNameAsync(dto.UserName);
 
         if (user is null) { return Unauthorized(false); }
-
-        Console.WriteLine(user.Dump());
 
         var resp = new UserDto {
             UserName = user.UserName!,
@@ -86,7 +88,6 @@ public class AuthController : ControllerBase {
         var validation = validator.Validate(dto);
 
         if (!validation.IsValid) {
-            Console.WriteLine(validation.Dump());
             return UnprocessableEntity(new ErrorDto {
                 Message = "Validation failed",
                 Code = "RegistrationFailed",
@@ -173,7 +174,10 @@ public class AuthController : ControllerBase {
 
     // [AllowAnonymous]
     [HttpGet("registration/confirmation", Name = "AuthEmailConfirm")]
-    public async Task<ActionResult<bool>> PostRegistrationConfirm(string userId, string code) {
+    public async Task<ActionResult<bool>> PostRegistrationConfirm(
+        [Required]string userId,
+        [Required]string code)
+    {
         var user = await _userManager.FindByIdAsync(userId);
         if (user is null)
             return NotFound($"Unable to load user with ID '{userId}'.");
@@ -184,7 +188,61 @@ public class AuthController : ControllerBase {
         if (!result.Succeeded)
             return NotFound($"Error confirming email address");
 
-        await _signInManager.SignInAsync(user, isPersistent: true);
+        // await _signInManager.SignInAsync(user, isPersistent: true);
+        return Ok(true);
+    }
+
+    [HttpPost("password/forgot", Name = "AuthPasswordForgot")]
+    public async Task<ActionResult<bool>> PostPasswordForgot([Required]string email) {
+        var user = await _userManager.FindByEmailAsync(email);
+        if (user == null || !await _userManager.IsEmailConfirmedAsync(user)) {
+            return Ok(true);
+        }
+
+        // For more information on how to enable account confirmation and password reset please
+        // visit https://go.microsoft.com/fwlink/?LinkID=532713
+        var code = await _userManager.GeneratePasswordResetTokenAsync(user);
+        code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+
+        var callbackUrl = $"{Request.Scheme}://{Request.Host}/auth/reset-password?email={email}&code={code}";
+
+        var bodyTemplate = Template.Parse(@"
+            <p>Click the following link to reset your password: <a href='{{callback_url}}'>{{callback_url}}</a></p>
+            <p>Thanks,</p>
+            <p>StepWise</p>
+        ");
+        var bodyText = bodyTemplate.Render(new {
+            CallbackUrl = callbackUrl
+        });
+
+        var mail = new MimeMessage();
+        mail.From.Add(new MailboxAddress("StepWise", "notifications@stepwisehq.com"));
+        mail.ReplyTo.Add(new MailboxAddress("StepWise", "reply@reply.stepwisehq.com"));
+        mail.To.Add(new MailboxAddress("User", email));
+        mail.Subject = "Reset password";
+        mail.Body = new TextPart("html") {
+            Text = bodyText
+        };
+
+        await _mail.Send(mail, new CancellationToken());
+
+        return Ok(true);
+    }
+
+    [HttpPost("password/reset", Name = "AuthPasswordReset")]
+    public async Task<ActionResult<bool>> PostPasswordReset(
+        [Required]string email,
+        [Required]string code,
+        [Required]string password)
+    {
+        var user = await _userManager.FindByEmailAsync(email);
+        if (user == null) return Ok(true);
+
+        code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
+
+        var result = await _userManager.ResetPasswordAsync(user, code, password);
+        if (result.Succeeded) return Ok(true);
+
         return Ok(true);
     }
 

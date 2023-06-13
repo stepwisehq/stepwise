@@ -60,9 +60,10 @@ export const body1: OperationParameter = {
 };
 
 export const userId: OperationQueryParameter = {
-  parameterPath: ["options", "userId"],
+  parameterPath: "userId",
   mapper: {
     serializedName: "userId",
+    required: true,
     type: {
       name: "String"
     }
@@ -70,9 +71,32 @@ export const userId: OperationQueryParameter = {
 };
 
 export const code: OperationQueryParameter = {
-  parameterPath: ["options", "code"],
+  parameterPath: "code",
   mapper: {
     serializedName: "code",
+    required: true,
+    type: {
+      name: "String"
+    }
+  }
+};
+
+export const email: OperationQueryParameter = {
+  parameterPath: "email",
+  mapper: {
+    serializedName: "email",
+    required: true,
+    type: {
+      name: "String"
+    }
+  }
+};
+
+export const password: OperationQueryParameter = {
+  parameterPath: "password",
+  mapper: {
+    serializedName: "password",
+    required: true,
     type: {
       name: "String"
     }

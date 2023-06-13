@@ -12,11 +12,6 @@ export interface UserDto {
   orgId: number;
 }
 
-export interface AuthRegisterDto {
-  email: string;
-  password: string;
-}
-
 export interface ErrorDto {
   message: string;
   code: string;
@@ -27,6 +22,11 @@ export interface ValidationErrorDto {
   property: string;
   message: string;
   code: string;
+}
+
+export interface AuthRegisterDto {
+  email: string;
+  password: string;
 }
 
 export interface FileInfoDto {
@@ -244,13 +244,30 @@ export type AuthRegisterResponse = {
 
 /** Optional parameters. */
 export interface AuthEmailConfirmOptionalParams
-  extends coreClient.OperationOptions {
-  userId?: string;
-  code?: string;
-}
+  extends coreClient.OperationOptions {}
 
 /** Contains response data for the authEmailConfirm operation. */
 export type AuthEmailConfirmResponse = {
+  /** The parsed response body. */
+  body: boolean;
+};
+
+/** Optional parameters. */
+export interface AuthPasswordForgotOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the authPasswordForgot operation. */
+export type AuthPasswordForgotResponse = {
+  /** The parsed response body. */
+  body: boolean;
+};
+
+/** Optional parameters. */
+export interface AuthPasswordResetOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the authPasswordReset operation. */
+export type AuthPasswordResetResponse = {
   /** The parsed response body. */
   body: boolean;
 };

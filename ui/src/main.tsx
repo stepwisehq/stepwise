@@ -18,6 +18,8 @@ import { RoutePath } from './routes';
 import { LoginScreen } from './screens/Login';
 import { RegistrationScreen } from './screens/auth/Registration';
 import { ConfirmEmailScreen } from './screens/auth/ConfirmEmail';
+import { ForgotPasswordScreen } from './screens/auth/ForgotPassword';
+import { ResetPasswordScreen } from './screens/auth/ResetPassword';
 
 const router = createBrowserRouter([
   {
@@ -32,6 +34,8 @@ const router = createBrowserRouter([
     path: RoutePath.AuthConfirmEmail,
     element: (<ConfirmEmailScreen/>)
   },
+  { path: RoutePath.AuthForgotPassword, element: (<ForgotPasswordScreen/>)},
+  { path: RoutePath.AuthResetPassword, element: (<ResetPasswordScreen/>)},
   {
     path: "/",
     element: (<Wrapper/>)

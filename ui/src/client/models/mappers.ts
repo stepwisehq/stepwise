@@ -61,35 +61,6 @@ export const UserDto: coreClient.CompositeMapper = {
   }
 };
 
-export const AuthRegisterDto: coreClient.CompositeMapper = {
-  type: {
-    name: "Composite",
-    className: "AuthRegisterDto",
-    modelProperties: {
-      email: {
-        constraints: {
-          MinLength: 1
-        },
-        serializedName: "email",
-        required: true,
-        type: {
-          name: "String"
-        }
-      },
-      password: {
-        constraints: {
-          MinLength: 1
-        },
-        serializedName: "password",
-        required: true,
-        type: {
-          name: "String"
-        }
-      }
-    }
-  }
-};
-
 export const ErrorDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
@@ -162,6 +133,35 @@ export const ValidationErrorDto: coreClient.CompositeMapper = {
           MinLength: 1
         },
         serializedName: "code",
+        required: true,
+        type: {
+          name: "String"
+        }
+      }
+    }
+  }
+};
+
+export const AuthRegisterDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "AuthRegisterDto",
+    modelProperties: {
+      email: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "email",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      password: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "password",
         required: true,
         type: {
           name: "String"

@@ -33,7 +33,7 @@ export class AuthStore {
     }
 
     async confirmEmail(userId: string, code: string) {
-        return await this.sw.authEmailConfirm({userId, code})
+        return await this.sw.authEmailConfirm(userId, code)
     }
 
     async login(userName: string, password: string) {
@@ -45,6 +45,14 @@ export class AuthStore {
             this.user = new User(this, user)
 
         this.eventTarget.dispatchEvent(new CustomEvent(AuthEvent.Login, {detail: user}))
+    }
+
+    async passwordForgot(email: string) {
+        return await this.sw.authPasswordForgot(email)
+    }
+
+    async passwordReset(email: string, code: string, password: string) {
+        return await this.sw.authPasswordReset(email, code, password)
     }
 
     async logout() {

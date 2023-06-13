@@ -4,9 +4,11 @@ import {
   FieldTemplateProps,
   SubmitButtonProps,
   getSubmitButtonOptions} from '@rjsf/utils'
-import { ThemeProps, withTheme } from '@rjsf/core'
+import { FormProps, ThemeProps, withTheme } from '@rjsf/core'
 import { Button } from '../Button'
 import { AriaTextField as TextField } from '../AriaTextField/TextField'
+import { ErrorDto } from '@/client'
+import { JSONPath } from 'jsonpath-plus'
 
 const templates: Partial<TemplatesType> = {
   BaseInputTemplate: (props: BaseInputTemplateProps) => {
@@ -53,4 +55,31 @@ const theme: ThemeProps = {
 
 }
 
-export const SchemaForm = withTheme(theme)
+export interface SchemaFormProps extends FormProps {
+  swError?: ErrorDto
+}
+
+export const ThemedForm = withTheme(theme)
+
+export const SchemaForm = ({extraErrors, ...props}: SchemaFormProps) => {
+  extraErrors = props.swError ? swErrorToExtraErrors(props.swError) : extraErrors
+
+  return <ThemedForm {...props} extraErrors={extraErrors} />
+}
+
+export function swErrorToExtraErrors(error: ErrorDto) {
+  const errors = {
+    "__errors": [error.message]
+  } as any
+  for (const err of error.errors ?? []) {
+    const path = JSONPath.toPathArray(err.property)
+    let pointer = errors
+    for (const part of path) {
+      pointer[part] ??= {}
+      pointer = pointer[part]
+    }
+    pointer["__errors"] ??= []
+    pointer["__errors"].push(err.message)
+  }
+  return errors
+}

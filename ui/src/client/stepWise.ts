@@ -13,6 +13,10 @@ import {
   AuthRegisterResponse,
   AuthEmailConfirmOptionalParams,
   AuthEmailConfirmResponse,
+  AuthPasswordForgotOptionalParams,
+  AuthPasswordForgotResponse,
+  AuthPasswordResetOptionalParams,
+  AuthPasswordResetResponse,
   DocAttachmentCreateOptionalParams,
   DocAttachmentCreateResponse,
   FileGetOptionalParams,
@@ -125,13 +129,51 @@ export class StepWise extends coreClient.ServiceClient {
     );
   }
 
-  /** @param options The options parameters. */
+  /**
+   * @param userId
+   * @param code
+   * @param options The options parameters.
+   */
   authEmailConfirm(
+    userId: string,
+    code: string,
     options?: AuthEmailConfirmOptionalParams
   ): Promise<AuthEmailConfirmResponse> {
     return this.sendOperationRequest(
-      { options },
+      { userId, code, options },
       authEmailConfirmOperationSpec
+    );
+  }
+
+  /**
+   * @param email
+   * @param options The options parameters.
+   */
+  authPasswordForgot(
+    email: string,
+    options?: AuthPasswordForgotOptionalParams
+  ): Promise<AuthPasswordForgotResponse> {
+    return this.sendOperationRequest(
+      { email, options },
+      authPasswordForgotOperationSpec
+    );
+  }
+
+  /**
+   * @param email
+   * @param code
+   * @param password
+   * @param options The options parameters.
+   */
+  authPasswordReset(
+    email: string,
+    code: string,
+    password: string,
+    options?: AuthPasswordResetOptionalParams
+  ): Promise<AuthPasswordResetResponse> {
+    return this.sendOperationRequest(
+      { email, code, password, options },
+      authPasswordResetOperationSpec
     );
   }
 
@@ -460,6 +502,9 @@ const authLoginOperationSpec: coreClient.OperationSpec = {
     },
     401: {
       bodyMapper: { type: { name: "Boolean" } }
+    },
+    default: {
+      bodyMapper: Mappers.ErrorDto
     }
   },
   requestBody: Parameters.body,
@@ -506,6 +551,32 @@ const authEmailConfirmOperationSpec: coreClient.OperationSpec = {
     }
   },
   queryParameters: [Parameters.userId, Parameters.code],
+  urlParameters: [Parameters.$host],
+  headerParameters: [Parameters.accept],
+  serializer
+};
+const authPasswordForgotOperationSpec: coreClient.OperationSpec = {
+  path: "/api/auth/password/forgot",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: { type: { name: "Boolean" } }
+    }
+  },
+  queryParameters: [Parameters.email],
+  urlParameters: [Parameters.$host],
+  headerParameters: [Parameters.accept],
+  serializer
+};
+const authPasswordResetOperationSpec: coreClient.OperationSpec = {
+  path: "/api/auth/password/reset",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: { type: { name: "Boolean" } }
+    }
+  },
+  queryParameters: [Parameters.code, Parameters.email, Parameters.password],
   urlParameters: [Parameters.$host],
   headerParameters: [Parameters.accept],
   serializer

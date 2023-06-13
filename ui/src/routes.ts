@@ -29,6 +29,8 @@ export const enum RoutePath {
     AuthLogin = "/auth/login",
     AuthRegistration = "/auth/register",
     AuthConfirmEmail = "/auth/confirm-email",
+    AuthResetPassword = "/auth/reset-password",
+    AuthForgotPassword = "/auth/forgot-password",
 }
 
 
