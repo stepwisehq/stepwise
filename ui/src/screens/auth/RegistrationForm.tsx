@@ -46,7 +46,6 @@ export interface RegistrationFormProps {
 export const RegistrationForm = observer(({onLogin}: RegistrationFormProps) => {
     const [formData, setFormData] = useState(null)
     const [swError, setSwError] = useState<ErrorDto | undefined>(undefined)
-    const [extraErrors, setExtraErrors] = useState({})
     const auth = useAuthStore()
 
     const _onSubmit = useCallback(async (e: IChangeEvent<{email: string, password: string}>) => {

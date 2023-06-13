@@ -25,6 +25,7 @@ namespace StepWise.Data.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "execution_state_status", new[] { "pending", "running", "succeeded", "failed" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "execution_status", new[] { "running", "succeeded", "failed", "timed_out", "aborted" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "prompt_type", new[] { "boolean", "text", "doc", "number", "date", "file", "approval" });
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "citext");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.HasSequence("EntityFrameworkHiLoSequence")
@@ -316,13 +317,13 @@ namespace StepWise.Data.Migrations
                         {
                             Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "881e13da-b0a8-4c59-bb25-27c53306964a",
+                            ConcurrencyStamp = "2b5dd3ef-75d3-4665-8bbb-9b7f59d6c1b3",
                             Email = "admin@gmail.com",
                             EmailConfirmed = true,
                             LockoutEnabled = false,
                             NormalizedUserName = "ADMIN@GMAIL.COM",
                             OrgId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAEFyOVExewcIMZtruIRQT+FlUi5d7LWLJHNkudnZRLbPGLf18njsS+wuzRicT6e/3Rw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEP+hGAyLP/ABUXoUPF1lzy8thDpic/o+OAyLI+KpNjR0QrS6mRRjak0TVmukEfS0PQ==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "b74ddd14-6340-4840-95c2-db12554843e5",
                             TwoFactorEnabled = false,
@@ -507,7 +508,7 @@ namespace StepWise.Data.Migrations
 
                     b.Property<string>("EmailDomain")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasColumnType("citext")
                         .HasColumnName("email_domain");
 
                     b.Property<string>("Name")
@@ -517,6 +518,10 @@ namespace StepWise.Data.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_orgs");
+
+                    b.HasIndex("EmailDomain")
+                        .IsUnique()
+                        .HasDatabaseName("ix_orgs_email_domain");
 
                     b.ToTable("orgs");
 

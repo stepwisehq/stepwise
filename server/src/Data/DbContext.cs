@@ -51,6 +51,7 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
         : base(options) {}
 
     protected override void OnModelCreating(ModelBuilder builder) {
+        builder.HasPostgresExtension("citext");
         base.OnModelCreating(builder);
         MigrateTablenamesToPostgres(builder);
         SeedUsers(builder);

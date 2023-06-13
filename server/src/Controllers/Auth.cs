@@ -77,11 +77,10 @@ public class AuthController : ControllerBase {
         return Ok(true);
     }
 
-    // [AllowAnonymous]
     [HttpPost("registration", Name = "AuthRegister")]
     [ProducesResponseType(typeof(bool), 201)]
     [ProducesDefaultResponseType(typeof(ErrorDto))]
-    public async Task<ActionResult<bool>> PostRegister(
+    public async Task<IActionResult> PostRegister(
         [BindRequired]AuthRegisterDto dto,
         [FromServices]IValidator<AuthRegisterDto> validator) {
 
@@ -127,8 +126,6 @@ public class AuthController : ControllerBase {
 
             var callbackUrl = $"{Request.Scheme}://{Request.Host}/auth/confirm-email?userId={userId}&code={code}";
 
-            _logger.LogCritical(result.Dump());
-
             var bodyTemplate = Template.Parse(@"
                 <p>Click the following link to confirm your email address: <a href='{{callback_url}}'>{{callback_url}}</a></p>
                 <p>Thanks,</p>
@@ -149,7 +146,9 @@ public class AuthController : ControllerBase {
 
             await _mail.Send(mail, new CancellationToken());
 
-            return Ok(true);
+            return new ObjectResult(true) {
+                StatusCode = 201,
+            };
         } else {
             var error = new ErrorDto {
                 Message = "Registration failed",
@@ -172,21 +171,28 @@ public class AuthController : ControllerBase {
         }
     }
 
-    // [AllowAnonymous]
     [HttpGet("registration/confirmation", Name = "AuthEmailConfirm")]
-    public async Task<ActionResult<bool>> PostRegistrationConfirm(
+    [ProducesResponseType(typeof(bool), 200)]
+    [ProducesDefaultResponseType(typeof(ErrorDto))]
+    public async Task<IActionResult> PostRegistrationConfirm(
         [Required]string userId,
         [Required]string code)
     {
         var user = await _userManager.FindByIdAsync(userId);
         if (user is null)
-            return NotFound($"Unable to load user with ID '{userId}'.");
+            return NotFound(new ErrorDto {
+                Message = "User not found",
+                Code = "UserNotFound",
+            });
 
         code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
         var result = await _userManager.ConfirmEmailAsync(user, code);
 
         if (!result.Succeeded)
-            return NotFound($"Error confirming email address");
+            return NotFound(new ErrorDto {
+                Message = "User not found",
+                Code = "UserNotFound",
+            });
 
         // await _signInManager.SignInAsync(user, isPersistent: true);
         return Ok(true);

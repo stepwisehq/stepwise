@@ -28,6 +28,7 @@ export class AuthStore {
             await this.sw.authRegister({email, password})
         } catch (e) {
             const ex = e as RestError
+            console.error(ex)
             throw ex.details as ErrorDto
         }
     }

@@ -228,8 +228,15 @@ using (var serviceScope = app.Services.CreateScope()) {
     var config = services.GetRequiredService<IOptions<StepWiseOptions>>().Value;
 
     if (config.Data.AutoMigrate) {
-        Console.WriteLine("Migrating DB");
-        dbContext.Database.Migrate();
+        var migrations = dbContext.Database.GetPendingMigrations().ToList();
+        if (migrations.Count > 0) {
+            Console.WriteLine("Migrating DB");
+            dbContext.Database.Migrate();
+            var conn = (NpgsqlConnection)dbContext.Database.GetDbConnection();
+            conn.Open();
+            // Reload types so extensions, enums, and other new types are detected
+            conn.ReloadTypes();
+        }
     }
 
     Console.WriteLine("Warming DB");
