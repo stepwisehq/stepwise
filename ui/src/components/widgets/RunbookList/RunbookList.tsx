@@ -52,7 +52,8 @@ export const RunbookList = observer(() => {
             if (id == 'all' || id.size == 0) return
             console.log(id)
             const key = id.entries().next().value[0]
-            navigate(`/1/1/${key}`)
+            const runbook = runbooks.runbooks.find(r => r.id == key)
+            if (runbook) navigate(`/${runbook.orgId}/${runbook.workspaceId}/${runbook.id}`)
         }}>
             {(item) => (
                 <Item className="react-aria-Item !cursor-pointer" textValue="Foo" id={item.id}>

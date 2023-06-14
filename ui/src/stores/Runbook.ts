@@ -83,6 +83,7 @@ export class RunbookStore {
 export interface IRunbook {
     id: number
     orgId: number
+    workspaceId: number
     name?: string
     docId: number
     workflow: WorkflowRef
@@ -91,6 +92,7 @@ export interface IRunbook {
 export class Runbook {
     id!: number
     orgId!: number
+    workspaceId!: number
     name!: string
     docId!: number
     doc!: IDoc
@@ -106,6 +108,7 @@ export class Runbook {
     fromSpec(spec: IRunbook) {
         this.id = spec.id
         this.orgId = spec.orgId
+        this.workspaceId = spec.workspaceId
         this.name = spec.name!
         this.docId = spec.docId
         this.doc = {id: this.docId, version: 0}
@@ -116,6 +119,7 @@ export class Runbook {
         return {
             id: this.id,
             orgId: this.orgId,
+            workspaceId: this.workspaceId,
             name: this.name,
             docId: this.docId,
             workflow: this.workflowRef

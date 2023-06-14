@@ -1,4 +1,4 @@
-import { DependencyList, useContext, useEffect, useState } from 'react'
+import { DependencyList, useContext, useEffect, useMemo, useState } from 'react'
 
 import { Editor, EditorOptions } from '@tiptap/react'
 import { HubClient } from '../../hub-client/HubClient'
@@ -31,8 +31,8 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<EditorOptions> = 
     window.ws = workspaceCtx
 //   const forceUpdate = useForceUpdate()
 
-    useEffect(() => {
-        if (!doc) return
+    const [instance, hubClient] = useMemo(() => {
+        if (!doc) return [null, null]
         let isMounted = true
 
         // @ts-ignore
@@ -99,30 +99,25 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<EditorOptions> = 
 
         const cacheState = cacheKey.getState(instance.state)
 
-        const disposeLogger = autorun(() => {
-                console.log('Active marks')
-                cacheState?.obj.activeMarks.forEach((v, k) => console.log(k.name))
-        })
+        // const disposeLogger = autorun(() => {
+        //         console.log('Active marks')
+        //         cacheState?.obj.activeMarks.forEach((v, k) => console.log(k.name))
+        // })
 
         instance.on('update', ()=> hubclient.update())
 
-        // @ts-ignore
-        // instance.on('transaction', () => {
-        //   requestAnimationFrame(() => {
-        //     requestAnimationFrame(() => {
-        //       if (isMounted) {
-        //         forceUpdate()
-        //       }
-        //     })
-        //   })
-        // })
+        return [instance, hubclient]
+    }, deps)
+
+    useEffect(() => {
+        if (!instance || !hubClient) return
 
         return () => {
             // @ts-ignore
             instance.destroy()
-            hubclient.close()
-            isMounted = false
-            disposeLogger()
+            hubClient.close()
+            // isMounted = false
+            // disposeLogger()
         }
     }, deps)
 

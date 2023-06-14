@@ -26,7 +26,7 @@ export const Header = observer(() => {
         return (
                 <div style={{height: '40px'}} className="flex-shrink-0 px-6">
                         <SplitGroup>
-                            <span className='text-2xl font-bold underline'>StepWise</span>
+                            <span className='text-2xl font-bold underline'>{orgCtx.org?.name ?? ""}</span>
                             <div className="flex gap-4 items-center shrink">
                                 <ToggleButton isQuiet isSelected isDisabled>Runbooks</ToggleButton>
                                 <ToggleButton isQuiet isDisabled>Activity</ToggleButton>
@@ -47,6 +47,7 @@ export const Header = observer(() => {
                 </div>
         )
 })
+Header.displayName = 'Header'
 
 const UserMenu = observer(() => {
     const auth = useAuthStore()

@@ -99,6 +99,13 @@ export interface ResponseCreateDto {
   value: any;
 }
 
+export interface OrgDto {
+  id: number;
+  name: string;
+  key: string;
+  emailDomain: string;
+}
+
 export interface RunbookDto {
   id: number;
   name: string;
@@ -345,6 +352,12 @@ export type ExecutionResponseCreateResponse = {
   /** The parsed response body. */
   body: boolean;
 };
+
+/** Optional parameters. */
+export interface OrgGetByIdOptionalParams extends coreClient.OperationOptions {}
+
+/** Contains response data for the orgGetById operation. */
+export type OrgGetByIdResponse = OrgDto;
 
 /** Optional parameters. */
 export interface RunbookListByOrgOptionalParams

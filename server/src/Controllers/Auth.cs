@@ -13,6 +13,7 @@ using StepWise.Dto;
 using StepWise.Services.Mail;
 using FluentValidation;
 using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 
 namespace StepWise.Controllers;
 
@@ -53,15 +54,24 @@ public class AuthController : ControllerBase {
     [ProducesResponseType(typeof(bool), 401)]
     [ProducesDefaultResponseType(typeof(ErrorDto))]
     public async Task<ActionResult<UserDto>> PostLogin([BindRequired]AuthLoginDto dto) {
-        var result = await _signInManager.PasswordSignInAsync(dto.UserName, dto.Password, dto.RememberMe, lockoutOnFailure: false);
+        var user = await _userManager.FindByNameAsync(dto.UserName);
+        if (user is null) return Unauthorized(false);
+
+        var result = await _signInManager.CheckPasswordSignInAsync(user, dto.Password, false);
+        if (!result.Succeeded) return Unauthorized(false);
+
+        var claims = new[] { new Claim("org", user.OrgId.ToString()) };
+        await _signInManager.SignInWithClaimsAsync(user, true, claims);
+
+        // var result = await _signInManager.PasswordSignInAsync(dto.UserName, dto.Password, dto.RememberMe, lockoutOnFailure: false);
 
         if (!result.Succeeded) {
             return Unauthorized(false);
         }
 
-        var user = await _userManager.FindByNameAsync(dto.UserName);
+        // var user = await _userManager.FindByNameAsync(dto.UserName);
 
-        if (user is null) { return Unauthorized(false); }
+        // if (user is null) { return Unauthorized(false); }
 
         var resp = new UserDto {
             UserName = user.UserName!,
@@ -100,7 +110,8 @@ public class AuthController : ControllerBase {
 
         if (org is null) {
             org = new Organization {
-                Name = dto.Email,
+                Name = emailAddress.Domain,
+                Key = emailAddress.Domain.Split(".")[0],
                 EmailDomain = emailAddress.Domain,
             };
             _db.Orgs.Add(org);

@@ -1,13 +1,24 @@
-<Project>
+<Project DefaultTarget="Build">
 
-<Target Name="Build" Outputs="@(DistFiles->'%(FullPath)')">
+<ItemGroup>
+    <SrcFiles Include="src\**" />
+    <DistFiles Include="dist\**" />
+</ItemGroup>
+
+<Target Name="BuildSpa" Inputs="@(SrcFiles)" Outputs="@(DistFiles)">
+    <Message Text="Hrmm" />
     <Exec Command="pnpm install" />
     <Exec Command="pnpm build" />
+</Target>
 
+
+<Target Name="Build" Outputs="@(Dist->'%(FullPath)')" DependsOnTargets="BuildSpa">
     <ItemGroup>
-        <DistFiles Include="dist">
+        <!-- <SrcFiles Include="src" /> -->
+        <!-- <SrcFiles Include="src/**" /> -->
+        <Dist Include="dist">
             <!-- <RelPath>%(RecursiveDir)%(FileName)%(Extension)</RelPath> -->
-        </DistFiles>
+        </Dist>
     </ItemGroup>
 </Target>
 

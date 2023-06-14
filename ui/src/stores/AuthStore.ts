@@ -1,10 +1,7 @@
 import { makeAutoObservable } from "mobx"
 import { ErrorDto, StepWise } from "@/client"
-import { EventHandler } from "react"
-import { RestError } from "@azure/core-rest-pipeline"
+import { PipelineRequest, RestError, SendRequest } from "@azure/core-rest-pipeline"
 
-import { JSONPath } from 'jsonpath-plus'
-import { ValidationErrorDto } from "@/client/models/mappers"
 
 export class AuthStore {
     user?: User
@@ -13,13 +10,17 @@ export class AuthStore {
 
     constructor(readonly sw: StepWise) {
         makeAutoObservable(this)
+    }
 
+    init() {
         const authCookie = parseAuthCookieOrg()
 
         if (authCookie) {
             this.user = new User(this, {userName: authCookie.name, orgId: parseInt(authCookie.org)})
+            this.eventTarget.dispatchEvent(new CustomEvent(AuthEvent.Login, {detail: this.user}))
         }
 
+        this.listenForBadCredentials()
         console.log(this.user)
     }
 
@@ -71,6 +72,24 @@ export class AuthStore {
     onDidLogout(handler: EvtListener<AuthLoginEvt>) {
         this.eventTarget.addEventListener(AuthEvent.Logout, handler)
         return () => this.eventTarget.removeEventListener(AuthEvent.Logout, handler)
+    }
+
+    // Install a policy into the StepWise client to hook 403 responses and logout user
+    private listenForBadCredentials() {
+        this.sw.pipeline.addPolicy({
+            name: "Bad Credentials Policy",
+            sendRequest: async (request: PipelineRequest, next: SendRequest) => {
+                try {
+                    const result = await next(request)
+                    return result
+                } catch (e) {
+                    const ex = e as RestError
+                    if (ex.statusCode == 403)
+                        this.logout.bind(this)()
+                    throw e
+                }
+            }
+        })
     }
 }
 

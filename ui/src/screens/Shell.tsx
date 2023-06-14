@@ -11,7 +11,7 @@ import { UtilityBar } from './shell/UtilityBar.js'
 import { MainContent } from './shell/MainContent.js'
 
 
-export const Shell: React.FunctionComponent = observer(() => {
+const _Shell: React.FunctionComponent = () => {
     const orgCtx = useContext(OrgContext)!
     console.log(orgCtx)
 
@@ -33,5 +33,5 @@ export const Shell: React.FunctionComponent = observer(() => {
             <UtilityBar/>
         </div>
       )
-})
-Shell.displayName = "Shell"
+}
+export const Shell = observer(_Shell)

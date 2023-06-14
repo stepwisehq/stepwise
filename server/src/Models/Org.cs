@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace StepWise.Data.Models;
 
 [Index(nameof(EmailDomain), IsUnique = true)]
+[Index(nameof(Key), IsUnique = true)]
 [Table("Orgs")]
 public class Organization {
     public int
@@ -12,6 +13,10 @@ public class Organization {
 
     public required string
     Name { get; init; }
+
+    [Column(TypeName = "citext")]
+    public required string
+    Key { get; init; }
 
     [Column(TypeName = "citext")]
     public required string

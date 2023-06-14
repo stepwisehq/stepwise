@@ -15,6 +15,7 @@ export const ContextBar = observer(() => {
     const orgCtx = useContext(OrgContext)!
     const workspaceCtx = useContext(WorkspaceContext)!
 
+    const shouldShowViewTabs = !!workspaceCtx.activeRunbook
     const shouldShowReadControls = workspaceCtx.mode == WorkspaceMode.Read && workspaceCtx.activeRunbook
     const shouldShowWriteControls = workspaceCtx.mode == WorkspaceMode.Write && workspaceCtx.activeRunbook
 
@@ -26,13 +27,15 @@ export const ContextBar = observer(() => {
                         <IconFolder className="h-5 w-5 m-1"/>
                         <Text className='mr-3 only:ml-3'>Search box eventually but what width?</Text>
                     </ActionButton>
-                    <Tabs>
-                        <TabList aria-label="Runbook View" disabledKeys={['output']} onSelectionChange={(e) => workspaceCtx.setRunbookView(e == 'runbook' ? RunbookView.Runbook : RunbookView.Workflow)}>
-                            <Tab id="runbook"><Icon icon={IconBook}/>Runbook</Tab>
-                            <Tab id="workflow"><Icon icon={IconListCheck}/>Workflow</Tab>
-                            <Tab id="output"><Icon icon={IconListDetails}/>Output</Tab>
-                        </TabList>
-                    </Tabs>
+                    {shouldShowViewTabs ?
+                        <Tabs>
+                            <TabList aria-label="Runbook View" disabledKeys={['output']} onSelectionChange={(e) => workspaceCtx.setRunbookView(e == 'runbook' ? RunbookView.Runbook : RunbookView.Workflow)}>
+                                <Tab id="runbook"><Icon icon={IconBook}/>Runbook</Tab>
+                                <Tab id="workflow"><Icon icon={IconListCheck}/>Workflow</Tab>
+                                <Tab id="output"><Icon icon={IconListDetails}/>Output</Tab>
+                            </TabList>
+                        </Tabs> :
+                    <></>}
                 </div>
                 <div>
                     {shouldShowReadControls ? readControls(workspaceCtx) : <></>}
@@ -42,6 +45,7 @@ export const ContextBar = observer(() => {
           </div>
     )
 })
+ContextBar.displayName = 'ContextBar'
 
 function writeControls(workspace: WorkspaceCtx) {return (
     <div className="flex gap-2">

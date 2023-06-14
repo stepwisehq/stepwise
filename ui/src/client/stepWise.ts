@@ -36,6 +36,8 @@ import {
   ResponseCreateDto,
   ExecutionResponseCreateOptionalParams,
   ExecutionResponseCreateResponse,
+  OrgGetByIdOptionalParams,
+  OrgGetByIdResponse,
   RunbookListByOrgOptionalParams,
   RunbookListByOrgResponse,
   RunbookListByOrgAndWorkspaceOptionalParams,
@@ -334,6 +336,17 @@ export class StepWise extends coreClient.ServiceClient {
   }
 
   /**
+   * @param id
+   * @param options The options parameters.
+   */
+  orgGetById(
+    id: number,
+    options?: OrgGetByIdOptionalParams
+  ): Promise<OrgGetByIdResponse> {
+    return this.sendOperationRequest({ id, options }, orgGetByIdOperationSpec);
+  }
+
+  /**
    * List Runbooks by Org
    * @param org
    * @param options The options parameters.
@@ -548,6 +561,9 @@ const authEmailConfirmOperationSpec: coreClient.OperationSpec = {
   responses: {
     200: {
       bodyMapper: { type: { name: "Boolean" } }
+    },
+    default: {
+      bodyMapper: Mappers.ErrorDto
     }
   },
   queryParameters: [Parameters.userId, Parameters.code],
@@ -708,6 +724,18 @@ const executionResponseCreateOperationSpec: coreClient.OperationSpec = {
   urlParameters: [Parameters.$host, Parameters.org, Parameters.executionId],
   headerParameters: [Parameters.contentType, Parameters.accept],
   mediaType: "json",
+  serializer
+};
+const orgGetByIdOperationSpec: coreClient.OperationSpec = {
+  path: "/api/orgs/{id}",
+  httpMethod: "GET",
+  responses: {
+    200: {
+      bodyMapper: Mappers.OrgDto
+    }
+  },
+  urlParameters: [Parameters.$host, Parameters.id],
+  headerParameters: [Parameters.accept],
   serializer
 };
 const runbookListByOrgOperationSpec: coreClient.OperationSpec = {

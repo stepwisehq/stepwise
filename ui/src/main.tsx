@@ -50,11 +50,12 @@ router.subscribe((state) => console.log('Router', state))
 
 const client = new StepWise(location.origin, {allowInsecureConnection: true})
 const rootStore = new RootStore(client)
-const orgCtx = new OrgCtx(rootStore.auth)
+const orgCtx = new OrgCtx(rootStore.auth, rootStore.orgs)
 
 rootStore.auth.onDidLogout((evt) => {
   router.navigate(RoutePath.AuthLogin)
 })
+rootStore.init()
 
 const container = document.getElementById('root')
 const root = createRoot(container!)

@@ -46,7 +46,7 @@ export class WorkflowStore {
     async save(workflow: Workflow) {
         const dto = workflow.toWorkflowDto()
         console.log(dto)
-        await this.sw.workflowUpdate(1, dto.id, dto)
+        await this.sw.workflowUpdate(workflow.orgId, dto.id, dto)
     }
 
     async execute(workflow: Workflow) {

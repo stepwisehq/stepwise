@@ -20,7 +20,6 @@ import { Panel } from "@/components/Panel/Panel"
 
 export const MainContent = observer(() => {
     const orgCtx = useContext(OrgContext)!
-    console.log(orgCtx)
     const workspaceCtx = useContext(WorkspaceContext)!
     const rootStore = useContext(RootContext)!
     const runbooks = rootStore.runbooks
@@ -39,7 +38,7 @@ export const MainContent = observer(() => {
                     <TooltipTrigger>
                         <Button variant="link" onClick={() => {
                             console.log("Creating runbook for org", orgCtx.orgId)
-                            workspaceCtx.createRunbook()
+                            workspaceCtx.createRunbook(orgCtx.orgId!)
                         }}>
                         <IconPlus/>
                         </Button>
@@ -76,6 +75,7 @@ export const MainContent = observer(() => {
         </div>
     )
 })
+MainContent.displayName = 'MainContent'
 
 function tabsToInclude(runbookSelected: boolean) {
     const tabs = [

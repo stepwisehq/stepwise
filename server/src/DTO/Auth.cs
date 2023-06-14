@@ -33,7 +33,11 @@ public record AuthRegisterDto {
 
 public class AuthRegisterDtoValidator : AbstractValidator<AuthRegisterDto> {
     public AuthRegisterDtoValidator() {
-        RuleFor(x => x.Email).EmailAddress().WithMessage("Email is not valid.");
+        RuleFor(x => x.Email)
+            .Must(email => email.All(char.IsAscii))
+            .WithMessage("Email must contain all ASCII characters.")
+            .EmailAddress()
+            .WithMessage("Email is not valid.");
         RuleFor(x => x.Password).MinimumLength(8);
     }
 }

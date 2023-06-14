@@ -558,6 +558,52 @@ export const ResponseCreateDto: coreClient.CompositeMapper = {
   }
 };
 
+export const OrgDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "OrgDto",
+    modelProperties: {
+      id: {
+        serializedName: "id",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
+      name: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "name",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      key: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "key",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      emailDomain: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "emailDomain",
+        required: true,
+        type: {
+          name: "String"
+        }
+      }
+    }
+  }
+};
+
 export const RunbookDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",

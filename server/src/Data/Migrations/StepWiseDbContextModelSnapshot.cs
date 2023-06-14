@@ -317,13 +317,13 @@ namespace StepWise.Data.Migrations
                         {
                             Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "2b5dd3ef-75d3-4665-8bbb-9b7f59d6c1b3",
+                            ConcurrencyStamp = "89ff3cf0-9025-4ef0-a248-f192d1c1803b",
                             Email = "admin@gmail.com",
                             EmailConfirmed = true,
                             LockoutEnabled = false,
                             NormalizedUserName = "ADMIN@GMAIL.COM",
                             OrgId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAEP+hGAyLP/ABUXoUPF1lzy8thDpic/o+OAyLI+KpNjR0QrS6mRRjak0TVmukEfS0PQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEAsDY7ij/Uew5rcw5WqDvQTbuG3Wev5s1//5WQaSw5vUxqdhb/kVyp4B8yWInOKspQ==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "b74ddd14-6340-4840-95c2-db12554843e5",
                             TwoFactorEnabled = false,
@@ -511,6 +511,11 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("citext")
                         .HasColumnName("email_domain");
 
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasColumnType("citext")
+                        .HasColumnName("key");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text")
@@ -523,6 +528,10 @@ namespace StepWise.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_orgs_email_domain");
 
+                    b.HasIndex("Key")
+                        .IsUnique()
+                        .HasDatabaseName("ix_orgs_key");
+
                     b.ToTable("orgs");
 
                     b.HasData(
@@ -530,6 +539,7 @@ namespace StepWise.Data.Migrations
                         {
                             Id = 1,
                             EmailDomain = "stepwise.dev",
+                            Key = "stepwise",
                             Name = "StepWise"
                         });
                 });

@@ -30,7 +30,7 @@
   <ItemGroup>
     <EmbeddedResource Include="dist\**" />
     <EmbeddedResource Include="lib\**" />
-    <Watch Include="src/**" />
+    <Watch Include="src\**" />
   </ItemGroup>
 
   <ItemGroup>

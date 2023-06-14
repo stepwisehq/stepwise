@@ -20,6 +20,10 @@ Parameters:
     Type: String
     Description: The IDs of the private subnets in which to create the Aurora Serverless v2 cluster.
     Default: ""
+  PublicSubnets:
+    Type: String
+    Description: The IDs of the public subnets in which to create the Aurora Serverless v2 cluster.
+    Default: ""
 
 Mappings:
   stepwiseapprdsEnvScalingConfigurationMap:
@@ -38,6 +42,13 @@ Resources:
       DBSubnetGroupDescription: Group of private subnets for Aurora Serverless v2 cluster.
       SubnetIds:
         !Split [',', !Ref PrivateSubnets]
+
+  stepwiseapprdsPublicDBSubnetGroup:
+    Type: 'AWS::RDS::DBSubnetGroup'
+    Properties:
+      DBSubnetGroupDescription: Group of private subnets for Aurora Serverless v2 cluster.
+      SubnetIds:
+        !Split [',', !Ref PublicSubnets]
 
   stepwiseapprdsWorkloadSecurityGroup:
     Metadata:
@@ -70,6 +81,16 @@ Resources:
       ToPort: 5432
       FromPort: 5432
       SourceSecurityGroupId: !Ref stepwiseapprdsWorkloadSecurityGroup
+
+  stepwiseapprdsDBClusterSecurityGroupIngressFromPublic:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      Description: Ingress from one or more workloads in the environment.
+      GroupId: !Ref stepwiseapprdsDBClusterSecurityGroup
+      IpProtocol: tcp
+      ToPort: 5432
+      FromPort: 5432
+      CidrIp: "23.118.233.136/32"
 
   stepwiseapprdsAuroraSecret:
     Metadata:
@@ -107,7 +128,7 @@ Resources:
       Engine: 'aurora-postgresql'
       EngineVersion: '14.4'
       DBClusterParameterGroupName: !Ref stepwiseapprdsDBClusterParameterGroup
-      DBSubnetGroupName: !Ref stepwiseapprdsDBSubnetGroup
+      DBSubnetGroupName: !Ref stepwiseapprdsPublicDBSubnetGroup
       Port: 5432
       VpcSecurityGroupIds:
         - !Ref stepwiseapprdsDBClusterSecurityGroup
@@ -121,6 +142,7 @@ Resources:
       'aws:copilot:description': 'The stepwiseapprds Aurora Serverless v2 writer instance'
     Type: 'AWS::RDS::DBInstance'
     Properties:
+      PubliclyAccessible: true
       DBClusterIdentifier: !Ref stepwiseapprdsDBCluster
       DBInstanceClass: db.serverless
       Engine: 'aurora-postgresql'
