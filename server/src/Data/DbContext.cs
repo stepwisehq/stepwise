@@ -10,10 +10,16 @@ using EFCore.NamingConventions.Internal;
 using StepWise.Data.Models;
 using StepWise.Data.Models.Interceptors;
 using StepWise.Server.Orchestration;
+using StepWise.Data.Extensions;
 
 namespace StepWise.Data.Models;
 
-public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>, IDataProtectionKeyContext {
+public class StepWiseDbContext :
+        IdentityDbContext<ApplicationUser,
+        IdentityRole<Guid>, Guid>,
+        IDataProtectionKeyContext,
+        IRankableDbContext<RankContainer>
+    {
     private static readonly InitInterceptor _initInterceptor = new ();
 
     public DbSet<Organization>
@@ -33,6 +39,9 @@ public class StepWiseDbContext : IdentityDbContext<ApplicationUser, IdentityRole
     Files { get; set; } = null!;
     public DbSet<LargeObjectBlob>
     LargeObjects { get; set; } = null!;
+
+    public DbSet<RankContainer>
+    RankContainers { get; set; } = null!;
 
     public DbSet<Workflow>
     Workflows { get; set; } = null!;

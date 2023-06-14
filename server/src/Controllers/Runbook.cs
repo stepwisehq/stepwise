@@ -7,6 +7,7 @@ using Swashbuckle.AspNetCore.Annotations;
 
 using StepWise.Authorization;
 using StepWise.Data.Models;
+using StepWise.Data.Extensions;
 using StepWise.Dto;
 using StepWise.Server.Orchestration;
 

@@ -26,6 +26,7 @@ using StepWise.Configuration.Options;
 using StepWise.Data.Models;
 using StepWise.Authorization;
 using StepWise.Data.CompiledModles;
+using StepWise.Data.Interceptors;
 using StepWise.Data.Models.Interceptors;
 using StepWise.Hubs;
 using StepWise.Security;
@@ -111,6 +112,7 @@ var dbDataSource = new NpgsqlDataSourceBuilder(connStringBuilder.ToString());
 
 builder.Services.AddDbContextPool<StepWiseDbContext>(options =>
     options
+    .AddInterceptors(new SelectForUpdateCommandInterceptor())
     .UseNpgsql(dbDataSource.Build(), options =>
         options
             // .EnableRetryOnFailure()

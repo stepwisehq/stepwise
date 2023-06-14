@@ -1,11 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
+using StepWise.Data.Extensions;
 using StepWise.Server.Orchestration;
 
 namespace StepWise.Data.Models;
 
 [Index(nameof(OrgId))]
-public class Runbook {
+public class Runbook : IRankable {
     [Required]public required int
     Id { get; set; }
 
@@ -24,10 +25,13 @@ public class Runbook {
     Workspace { get; init; }
     [Required]public required int WorkspaceId { get; set; }
 
+    public string
+    Rank { get; set; }
+
     public required Doc
     Doc { get; init; }
     public int DocId { get; init; }
-    
+
     public required Workflow
     Workflow { get; init; }
     public Guid WorkflowId { get; init; }
