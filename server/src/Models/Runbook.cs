@@ -27,6 +27,8 @@ public class Runbook : IRankable {
 
     public string
     Rank { get; set; }
+    public Guid
+    RankContainerId { get; set; }
 
     public required Doc
     Doc { get; init; }
