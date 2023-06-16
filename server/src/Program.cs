@@ -36,6 +36,7 @@ using StepWise.Services.Storage;
 using StepWise.Dto;
 using FluentValidation;
 using StepWise.FluentValidation;
+using StepWise.Services;
 
 
 #if (DEBUG)
@@ -64,6 +65,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressModelS
 
 // Add StepWise services
 builder.Services.AddScoped<PgBlobStorage>();
+builder.Services.AddScoped<OrganizationService>();
 builder.Services.AddTransient<IMailService, MailKitMailService>();
 builder.Services.AddScoped<FileSystem>();
 builder.Services.AddScoped<HttpContextLinkGenerator>();

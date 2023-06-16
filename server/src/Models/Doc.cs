@@ -18,8 +18,8 @@ public class Doc {
     [Required]public required int OrgId { get; set; }
 
     public Workspace?
-    Workspace { get; init; }
-    [Required]public required int WorkspaceId { get; set; }
+    Workspace { get; set; }
+    public int WorkspaceId { get; set; }
 
     public ApplicationUser?
     User { get; init; }

@@ -317,13 +317,13 @@ namespace StepWise.Data.Migrations
                         {
                             Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "89ff3cf0-9025-4ef0-a248-f192d1c1803b",
+                            ConcurrencyStamp = "d875e7a4-241c-43de-af4c-e6a17d3fa6f3",
                             Email = "admin@gmail.com",
                             EmailConfirmed = true,
                             LockoutEnabled = false,
                             NormalizedUserName = "ADMIN@GMAIL.COM",
                             OrgId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAEAsDY7ij/Uew5rcw5WqDvQTbuG3Wev5s1//5WQaSw5vUxqdhb/kVyp4B8yWInOKspQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEKS6qs4fkfFwiLdslqXFSb8oszP6evjeHDp8EQPzaJV5zarveca6K4p/tvmELbTjuA==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "b74ddd14-6340-4840-95c2-db12554843e5",
                             TwoFactorEnabled = false,
@@ -481,6 +481,29 @@ namespace StepWise.Data.Migrations
                     b.ToTable("doc_commits", (string)null);
                 });
 
+            modelBuilder.Entity("StepWise.Data.Models.ItemContainer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Max")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("max");
+
+                    b.Property<string>("Min")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("min");
+
+                    b.HasKey("Id")
+                        .HasName("pk_item_containers");
+
+                    b.ToTable("item_containers", (string)null);
+                });
+
             modelBuilder.Entity("StepWise.Data.Models.LargeObjectBlob", b =>
                 {
                     b.Property<Guid>("Id")
@@ -533,15 +556,6 @@ namespace StepWise.Data.Migrations
                         .HasDatabaseName("ix_orgs_key");
 
                     b.ToTable("orgs");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            EmailDomain = "stepwise.dev",
-                            Key = "stepwise",
-                            Name = "StepWise"
-                        });
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.Runbook", b =>
@@ -553,9 +567,17 @@ namespace StepWise.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
                     b.Property<int>("DocId")
                         .HasColumnType("integer")
                         .HasColumnName("doc_id");
+
+                    b.Property<Guid?>("ItemContainerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("item_container_id");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -565,6 +587,18 @@ namespace StepWise.Data.Migrations
                     b.Property<int>("OrgId")
                         .HasColumnType("integer")
                         .HasColumnName("org_id");
+
+                    b.Property<string>("Rank")
+                        .HasColumnType("text")
+                        .HasColumnName("rank");
+
+                    b.Property<Guid>("RankContainerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rank_container_id");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
@@ -587,6 +621,9 @@ namespace StepWise.Data.Migrations
 
                     b.HasIndex("DocId")
                         .HasDatabaseName("ix_runbooks_doc_id");
+
+                    b.HasIndex("ItemContainerId")
+                        .HasDatabaseName("ix_runbooks_item_container_id");
 
                     b.HasIndex("OrgId")
                         .HasDatabaseName("ix_runbooks_org_id");
@@ -612,6 +649,10 @@ namespace StepWise.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_default");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text")
@@ -621,21 +662,20 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("org_id");
 
+                    b.Property<Guid>("RunbookContainerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("runbook_container_id");
+
                     b.HasKey("Id")
                         .HasName("pk_workspaces");
 
                     b.HasIndex("OrgId")
                         .HasDatabaseName("ix_workspaces_org_id");
 
-                    b.ToTable("workspaces", (string)null);
+                    b.HasIndex("RunbookContainerId")
+                        .HasDatabaseName("ix_workspaces_runbook_container_id");
 
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Name = "Default",
-                            OrgId = 1
-                        });
+                    b.ToTable("workspaces", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Server.Orchestration.BreakPoint", b =>
@@ -1052,6 +1092,11 @@ namespace StepWise.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_runbooks_docs_doc_id");
 
+                    b.HasOne("StepWise.Data.Models.ItemContainer", "ItemContainer")
+                        .WithMany()
+                        .HasForeignKey("ItemContainerId")
+                        .HasConstraintName("fk_runbooks_item_containers_item_container_id");
+
                     b.HasOne("StepWise.Data.Models.Organization", "Org")
                         .WithMany()
                         .HasForeignKey("OrgId")
@@ -1082,6 +1127,8 @@ namespace StepWise.Data.Migrations
 
                     b.Navigation("Doc");
 
+                    b.Navigation("ItemContainer");
+
                     b.Navigation("Org");
 
                     b.Navigation("User");
@@ -1100,7 +1147,16 @@ namespace StepWise.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_workspaces_orgs_org_id");
 
+                    b.HasOne("StepWise.Data.Models.ItemContainer", "RunbookContainer")
+                        .WithMany()
+                        .HasForeignKey("RunbookContainerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_workspaces_item_containers_runbook_container_id");
+
                     b.Navigation("Org");
+
+                    b.Navigation("RunbookContainer");
                 });
 
             modelBuilder.Entity("StepWise.Server.Orchestration.BreakPoint", b =>

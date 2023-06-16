@@ -18,7 +18,7 @@ public class StepWiseDbContext :
         IdentityDbContext<ApplicationUser,
         IdentityRole<Guid>, Guid>,
         IDataProtectionKeyContext,
-        IRankableDbContext<RankContainer>
+        IRankableDbContext<ItemContainer>
     {
     private static readonly InitInterceptor _initInterceptor = new ();
 
@@ -40,8 +40,8 @@ public class StepWiseDbContext :
     public DbSet<LargeObjectBlob>
     LargeObjects { get; set; } = null!;
 
-    public DbSet<RankContainer>
-    RankContainers { get; set; } = null!;
+    public DbSet<ItemContainer>
+    ItemContainers { get; set; } = null!;
 
     public DbSet<Workflow>
     Workflows { get; set; } = null!;
@@ -64,7 +64,7 @@ public class StepWiseDbContext :
         base.OnModelCreating(builder);
         MigrateTablenamesToPostgres(builder);
         SeedUsers(builder);
-        SeedStepWiseOrg(builder);
+        // SeedStepWiseOrg(builder);
 
         new OrchestrationEntityConfiguration().Configure(builder);
     }
@@ -83,6 +83,7 @@ public class StepWiseDbContext :
             Id = 1,
             OrgId = 1,
             Name = "Default",
+            RunbookContainer = new()
         };
 
         builder.Entity<Organization>().HasData(stepWise);

@@ -10,11 +10,11 @@ public interface IRankContainer {
 }
 
 public interface IRankableDbContext<T> where T : class, IRankContainer {
-    public DbSet<T> RankContainers { get; }
+    public DbSet<T> ItemContainers { get; }
 }
 
 public interface IRankable {
-    public string Rank { get; set; }
+    public string? Rank { get; set; }
     public Guid RankContainerId { get; set; }
 }
 
@@ -24,7 +24,7 @@ public static class RankableExtensions {
         DbSet<IRankable> set,
         Guid containerKey) where TDb : class, IRankContainer
     {
-        var container = await db.RankContainers
+        var container = await db.ItemContainers
             .TagWith("ForUpdate")
             .Where(r => r.Id == containerKey)
             .FirstOrDefaultAsync();
@@ -39,8 +39,14 @@ public static class RankableExtensions {
         return lastRank.GenPrev().ToString();
     }
 
-    public static async Task<string?> NextRankAsync<TDb>(this IRankableDbContext<TDb> db, DbSet<IRankable> set, Guid containerKey) where TDb : class, IRankContainer {
-        var container = await db.RankContainers
+    public static async Task<string?> NextRankAsync<TDb, TEntity>(
+        this IRankableDbContext<TDb> db,
+        DbSet<TEntity> set,
+        Guid containerKey)
+        where TDb : class, IRankContainer
+        where TEntity : class, IRankable
+    {
+        var container = await db.ItemContainers
             .TagWith("ForUpdate")
             .Where(r => r.Id == containerKey)
             .FirstOrDefaultAsync();
@@ -68,7 +74,7 @@ public static class RankableExtensions {
         DbSet<IRankable> set,
         Guid containerKey, string pivot) where TDb : class, IRankContainer
     {
-        var container = await db.RankContainers.TagWith("ForUpdate").Where(r => r.Id == containerKey).FirstOrDefaultAsync();
+        var container = await db.ItemContainers.TagWith("ForUpdate").Where(r => r.Id == containerKey).FirstOrDefaultAsync();
 
         if (container is null) return null;
 
@@ -79,9 +85,9 @@ public static class RankableExtensions {
             .TagWith("ForUpdate")
             .Where(r => r.RankContainerId == containerKey)
             // Select ranks greater than or equal to pivot
-            .Where(r => r.Rank.CompareTo(pivot) > 0 || r.Rank == pivot)
+            .Where(r => r.Rank!.CompareTo(pivot) > 0 || r.Rank == pivot)
             // And less than or equal to the next rank
-            .Where(r => r.Rank.CompareTo(nextRank) < 0 || r.Rank == nextRank)
+            .Where(r => r.Rank!.CompareTo(nextRank) < 0 || r.Rank == nextRank)
             .OrderBy(r => r.Rank)
             .Take(2)
             .ToListAsync();

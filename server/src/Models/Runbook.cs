@@ -1,14 +1,15 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 using StepWise.Data.Extensions;
+using StepWise.Data.Models.Intefaces;
 using StepWise.Server.Orchestration;
 
 namespace StepWise.Data.Models;
 
 [Index(nameof(OrgId))]
-public class Runbook : IRankable {
-    [Required]public required int
-    Id { get; set; }
+public class Runbook : IRankable, ITemporal {
+    [Required]public int
+    Id { get; init; }
 
     [Required]public required string
     Name { get; set;}
@@ -22,13 +23,15 @@ public class Runbook : IRankable {
     [Required]public required int OrgId { get; set; }
 
     public Workspace?
-    Workspace { get; init; }
-    [Required]public required int WorkspaceId { get; set; }
+    Workspace { get; set; }
+    public int WorkspaceId { get; set; }
 
-    public string
+    public string?
     Rank { get; set; }
     public Guid
     RankContainerId { get; set; }
+    public ItemContainer?
+    ItemContainer { get; set; }
 
     public required Doc
     Doc { get; init; }
@@ -38,4 +41,9 @@ public class Runbook : IRankable {
     Workflow { get; init; }
     public Guid WorkflowId { get; init; }
     public int WorkflowRevision { get; init; }
+
+    public DateTime
+    CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime
+    UpdatedAt { get; set; } = DateTime.UtcNow;
 }

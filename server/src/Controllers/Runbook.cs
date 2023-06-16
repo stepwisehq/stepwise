@@ -119,18 +119,32 @@ public class RunbooksController : ControllerBase {
         var authResult = await _auth.AuthorizeAsync(User, org, RunbookOperations.Create);
         if (!authResult.Succeeded) return Forbid();
 
+        var dbOrg = await _context.Orgs.FindAsync(org);
+        if (dbOrg is null) return  NotFound("Org not found.");
+
+        var dbWorkspace = await _context.Workspaces.Where(w => w.OrgId == org && w.Id == workspace).FirstOrDefaultAsync();
+        dbWorkspace ??= await _context.Workspaces.Where(w => w.OrgId == org && w.IsDefault).FirstOrDefaultAsync();
+
+        if (dbWorkspace is null) return NotFound("Workspace not found.");
+
         var userId = Guid.Parse(_userManager.GetUserId(User)!);
+
+        await using var tx = await _context.Database.BeginTransactionAsync();
+
+        var rank = await _context.NextRankAsync(_context.Runbooks, dbWorkspace.RunbookContainerId);
 
         var runbook = new Runbook {
             Id = 0,
             UserId = userId,
             OrgId = org,
-            WorkspaceId = workspace,
+            Workspace = dbWorkspace,
             Name = dto.Name,
+            Rank = rank,
+            RankContainerId = dbWorkspace.RunbookContainerId,
             Doc = new Doc {
                 UserId = userId,
                 OrgId = org,
-                WorkspaceId = workspace,
+                Workspace = dbWorkspace,
             },
             Workflow = new Workflow {
                 OrgId = org,
@@ -152,6 +166,7 @@ public class RunbooksController : ControllerBase {
 
         _context.Runbooks.Add(runbook);
         await _context.SaveChangesAsync();
+        await tx.CommitAsync();
 
         return CreatedAtAction("GetRunbook", new { id = runbook.Id}, runbook);
     }

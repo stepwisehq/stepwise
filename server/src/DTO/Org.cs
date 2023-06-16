@@ -24,3 +24,12 @@ public record OrgDto {
         };
     }
 }
+
+public record OrgCreateDto {
+    [Required]public required string
+    Name { get; init; }
+    [Required]public required string
+    Key { get; init; }
+    [Required]public required string
+    EmailDomain { get; init; }
+}

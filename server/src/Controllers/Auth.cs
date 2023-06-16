@@ -14,6 +14,7 @@ using StepWise.Services.Mail;
 using FluentValidation;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using StepWise.Services;
 
 namespace StepWise.Controllers;
 
@@ -27,6 +28,7 @@ public class AuthController : ControllerBase {
     private readonly IUserStore<ApplicationUser> _userStore;
     private readonly IUserEmailStore<ApplicationUser> _emailStore;
     private readonly IMailService _mail;
+    private readonly OrganizationService _orgs;
     private readonly HttpContextLinkGenerator _linkGen;
     private readonly ILogger<AuthController> _logger;
 
@@ -37,13 +39,16 @@ public class AuthController : ControllerBase {
         IUserStore<ApplicationUser> userStore,
         ILogger<AuthController> logger,
         IMailService mail,
-        HttpContextLinkGenerator linkGen) {
+        OrganizationService orgs,
+        HttpContextLinkGenerator linkGen)
+    {
         _db = db;
         _signInManager = signInManager;
         _userManager = userManager;
         _userStore = userStore;
         _emailStore = GetEmailStore();
         _mail = mail;
+        _orgs = orgs;
         _linkGen = linkGen;
         _logger = logger;
     }
@@ -106,28 +111,27 @@ public class AuthController : ControllerBase {
 
         var emailAddress = MailboxAddress.Parse(dto.Email);
 
-        var org = await _db.Orgs.Where(o => o.EmailDomain == emailAddress.Domain).FirstOrDefaultAsync();
+        var dbOrg = await _db.Orgs.Where(o => o.EmailDomain == emailAddress.Domain).FirstOrDefaultAsync();
 
-        if (org is null) {
-            org = new Organization {
-                Name = emailAddress.Domain,
-                Key = emailAddress.Domain.Split(".")[0],
-                EmailDomain = emailAddress.Domain,
-            };
-            _db.Orgs.Add(org);
-            await _db.SaveChangesAsync();
-        }
+        await using var tx = await _db.Database.BeginTransactionAsync();
+
+        dbOrg ??= await _orgs.CreateOrg(new OrgCreateDto {
+            Name = emailAddress.Domain,
+            Key = emailAddress.Domain.Split(".")[0],
+            EmailDomain = emailAddress.Domain,
+        });
 
         var returnUrl = Url.Content("~/");
         var user = CreateUser();
 
-        user.OrgId = org.Id;
+        user.OrgId = dbOrg.Id;
 
         await _userStore.SetUserNameAsync(user, dto.Email, CancellationToken.None);
         await _emailStore.SetEmailAsync(user, dto.Email, CancellationToken.None);
         var result = await _userManager.CreateAsync(user, dto.Password);
 
         if (result.Succeeded) {
+            await tx.CommitAsync();
 
             var userId = await _userManager.GetUserIdAsync(user);
             var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
