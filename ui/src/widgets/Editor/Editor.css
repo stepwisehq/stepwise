@@ -10,12 +10,17 @@
 }
 
 .sw-editor {
+    @apply mr-auto ml-auto;
+    width: 45rem;
+    padding-left: 2.5rem;
+    padding-right: 1rem;
     /* min-height: 110vh; */
     /* width: 80ch; */
 }
 
 .sw-editor__header {
-    @apply h-8 bg-slate-100 shrink-0;
+    @apply h-8 bg-slate-100;
+    min-width: 45rem;
 }
 
 .sw-editor__scroller {
@@ -40,10 +45,6 @@
 }
 
 .sw-editor__content-wrapper {
-    @apply mr-auto ml-auto;
     cursor: text;
-    width: 45rem;
-    padding-left: 2.5rem;
-    padding-right: 1rem;
     padding-top: 1rem;
 }

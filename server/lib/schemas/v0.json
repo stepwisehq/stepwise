@@ -180,6 +180,9 @@
                 },
                 "title": {
                     "default": null
+                },
+                "width": {
+                    "default": 100
                 }
             },
             "parseDOM": [

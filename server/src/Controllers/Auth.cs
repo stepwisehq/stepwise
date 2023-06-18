@@ -15,6 +15,7 @@ using FluentValidation;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using StepWise.Services;
+using Quartz;
 
 namespace StepWise.Controllers;
 
@@ -30,6 +31,7 @@ public class AuthController : ControllerBase {
     private readonly IMailService _mail;
     private readonly OrganizationService _orgs;
     private readonly HttpContextLinkGenerator _linkGen;
+    private readonly ISchedulerFactory _schedulerFactory;
     private readonly ILogger<AuthController> _logger;
 
     public AuthController(
@@ -40,6 +42,7 @@ public class AuthController : ControllerBase {
         ILogger<AuthController> logger,
         IMailService mail,
         OrganizationService orgs,
+        ISchedulerFactory schedulerFactory,
         HttpContextLinkGenerator linkGen)
     {
         _db = db;
@@ -49,6 +52,7 @@ public class AuthController : ControllerBase {
         _emailStore = GetEmailStore();
         _mail = mail;
         _orgs = orgs;
+        _schedulerFactory = schedulerFactory;
         _linkGen = linkGen;
         _logger = logger;
     }
@@ -59,6 +63,10 @@ public class AuthController : ControllerBase {
     [ProducesResponseType(typeof(bool), 401)]
     [ProducesDefaultResponseType(typeof(ErrorDto))]
     public async Task<ActionResult<UserDto>> PostLogin([BindRequired]AuthLoginDto dto) {
+        var scheduler = await _schedulerFactory.GetScheduler();
+        var jobKey = new JobKey("SendEmailJob");
+        await scheduler.TriggerJob(jobKey);
+
         var user = await _userManager.FindByNameAsync(dto.UserName);
         if (user is null) return Unauthorized(false);
 

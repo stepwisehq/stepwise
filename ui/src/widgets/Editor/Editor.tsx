@@ -22,6 +22,7 @@ import { EditorContent } from '@tiptap/react'
 import { StepWiseEditorContext } from './context'
 import { Controls } from './Controls'
 import clsx from 'clsx'
+import { ImageExt } from '@/editor/nodes/image/Extension'
 
 const mouseToDragMap = new Map([
     ['mouseover', 'dragover'],
@@ -50,7 +51,8 @@ export const Editor = ({doc, layout = 'doc'}: EditorProps) => {
           ReactNodeExt,
           StarterKit,
           Underline,
-          Image,
+        //   Image,
+          ImageExt,
           Superscript,
           SubScript,
           Highlight,

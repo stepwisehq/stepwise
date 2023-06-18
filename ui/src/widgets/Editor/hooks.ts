@@ -52,7 +52,7 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<EditorOptions> = 
                 //   url: `data:${data}`,
                 // }
 
-                const fileInfo = await sw.docAttachmentCreate(doc.id, 1, file.type, file.size, {data: file})
+                const fileInfo = await sw.docAttachmentCreate(doc.id, doc.orgId, file.type, file.size, {data: file})
                 console.log(fileInfo)
                 return fileInfo
             }

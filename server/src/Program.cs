@@ -15,6 +15,7 @@ using Microsoft.EntityFrameworkCore;
 
 using Microsoft.Extensions.Options;
 using Npgsql;
+using Quartz;
 // using Quartz;
 using Serilog;
 
@@ -28,6 +29,7 @@ using StepWise.Authorization;
 using StepWise.Data.CompiledModles;
 using StepWise.Data.Interceptors;
 using StepWise.Data.Models.Interceptors;
+using StepWise.Jobs;
 using StepWise.Hubs;
 using StepWise.Security;
 using StepWise.Server.Orchestration;
@@ -78,9 +80,6 @@ builder.Services.AddSingleton<Prose>();
 ValidatorOptions.Global.PropertyNameResolver = CamelCasePropertyNameResolver.ResolvePropertyName;
 builder.Services.AddScoped<IValidator<AuthRegisterDto>, AuthRegisterDtoValidator>();
 
-// Add Quartz
-// builder.Services.AddQuartz(q => { });
-
 builder.Services.AddControllers(options => {
     options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider());
     var policy = new AuthorizationPolicyBuilder()
@@ -128,6 +127,29 @@ builder.Services.AddDataProtection()
     .PersistKeysToDbContext<StepWiseDbContext>();
 
 // builder.Services.AddDatabaseDeveloperPageExceptionFilter();
+Console.WriteLine(connStringBuilder.ToString());
+// Add Quartz
+builder.Services.AddQuartz(q => {
+    q.UseMicrosoftDependencyInjectionJobFactory();
+    q.UsePersistentStore(options => {
+        options.UseJsonSerializer();
+        options.UsePostgres(connStringBuilder.ToString());
+    });
+
+    var jobKey = new JobKey("SendEmailJob");
+    q.AddJob<Test>(opts => {
+        opts.WithIdentity(jobKey).StoreDurably();
+    });
+
+    q.AddTrigger(opts => opts
+        .ForJob(jobKey)
+        .WithIdentity("SendEmailJob-trigger"));
+         //This Cron interval can be described as "run every minute" (when second is zero)
+});
+
+builder.Services.AddQuartzServer(options => {
+    options.WaitForJobsToComplete = true;
+});
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options => {
         options.SignIn.RequireConfirmedAccount = true;

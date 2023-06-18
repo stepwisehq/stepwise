@@ -9,6 +9,7 @@ using EFCore.NamingConventions.Internal;
 
 using StepWise.Data.Models;
 using StepWise.Data.Models.Interceptors;
+using StepWise.Data.Models.Quartz;
 using StepWise.Server.Orchestration;
 using StepWise.Data.Extensions;
 
@@ -53,6 +54,29 @@ public class StepWiseDbContext :
     ExecutionResponses { get; set; } = null!;
     // public DbSet<ExecutionPromptBool>
     // ExecutionPromptBools { get; set; } = null!;
+
+    public DbSet<JobDetail>
+    QuartzJobDetails { get; set; } = null!;
+    public DbSet<Trigger>
+    QuartzTriggers { get; set; } = null!;
+    public DbSet<SimpleTrigger>
+    QuartzSimpleTriggers { get; set; } = null!;
+    public DbSet<SimpropTrigger>
+    QuartzSimpropTriggers { get; set; } = null!;
+    public DbSet<CronTrigger>
+    QuartzCronTriggers { get; set; } = null!;
+    public DbSet<BlobTrigger>
+    QuartzBlobTriggers { get; set; } = null!;
+    public DbSet<QuartzCalendar>
+    QuartzCalendars { get; set; } = null!;
+    public DbSet<PausedTriggerGroup>
+    QuartzPausedTriggerGroups { get; set; } = null!;
+    public DbSet<FiredTrigger>
+    QuartzFiredTriggers { get; set; } = null!;
+    public DbSet<SchedulerState>
+    QuartzSchedulerStates { get; set; } = null!;
+    public DbSet<Lock>
+    QuartzLocks { get; set; } = null!;
 
     public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
 

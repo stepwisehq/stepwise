@@ -111,7 +111,7 @@ export class Runbook {
         this.workspaceId = spec.workspaceId
         this.name = spec.name!
         this.docId = spec.docId
-        this.doc = {id: this.docId, version: 0}
+        this.doc = {id: this.docId, version: 0, orgId: this.orgId}
         this.workflowRef = { id: spec.workflow.id, revision: spec.workflow.revision }
     }
 

@@ -10,12 +10,14 @@ export class DocStore {
 
 export interface IDoc {
     id: number
+    orgId: number
     version: number
     content?: string
 }
 
 export class Doc implements IDoc {
     id!: number
+    orgId!: number
     version = 0
     content!: string
 
