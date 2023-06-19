@@ -7,6 +7,7 @@ using StepWise.Server.Orchestration;
 
 namespace StepWise.Data.Models;
 
+[Index(nameof(Rank))]
 [Index(nameof(OrgId))]
 public class Runbook : IRankable, ITemporal {
     [Required]public int

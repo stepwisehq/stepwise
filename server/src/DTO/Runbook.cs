@@ -24,6 +24,8 @@ public record RunbookDto {
     OrgId { get; init; }
     [Required]public required int
     WorkspaceId { get; init; }
+    [Required]public required string
+    Rank { get; init; }
     [Required]public required int
     DocId { get; init; }
     [Required]public required WorkflowRef
@@ -34,6 +36,7 @@ public record RunbookDto {
             Id = runbook.Id,
             OrgId = runbook.OrgId,
             WorkspaceId = runbook.WorkspaceId,
+            Rank = runbook.Rank,
             Name = runbook.Name,
             DocId = runbook.DocId,
             Workflow = new() { Id = runbook.WorkflowId, Revision = runbook.WorkflowRevision }

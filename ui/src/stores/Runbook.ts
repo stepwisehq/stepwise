@@ -38,6 +38,8 @@ export class RunbookStore {
             newRunbooks.push(runbook)
         })
 
+        this.runbooks.sort((a, b) => a.rank.localeCompare(b.rank))
+
         return newRunbooks
     }
 
@@ -52,6 +54,7 @@ export class RunbookStore {
 
     async load(org: number) {
         const runbooks = await this.sw.runbookListByOrg(org)
+        console.log('Loaded runbooks', runbooks)
         this.add(...runbooks)
     }
 
@@ -87,6 +90,7 @@ export interface IRunbook {
     name?: string
     docId: number
     workflow: WorkflowRef
+    rank: string
 }
 
 export class Runbook {
@@ -98,6 +102,7 @@ export class Runbook {
     doc!: IDoc
     workflowRef!: WorkflowRef
     workflow?: Workflow
+    rank!: string
 
     constructor(readonly store: RunbookStore, spec: IRunbook) {
         makeAutoObservable(this)
@@ -113,6 +118,7 @@ export class Runbook {
         this.docId = spec.docId
         this.doc = {id: this.docId, version: 0, orgId: this.orgId}
         this.workflowRef = { id: spec.workflow.id, revision: spec.workflow.revision }
+        this.rank = spec.rank
     }
 
     toSpec(): IRunbook {
@@ -122,7 +128,8 @@ export class Runbook {
             workspaceId: this.workspaceId,
             name: this.name,
             docId: this.docId,
-            workflow: this.workflowRef
+            workflow: this.workflowRef,
+            rank: this.rank
         }
     }
 

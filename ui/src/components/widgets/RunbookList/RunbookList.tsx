@@ -39,11 +39,15 @@ export const RunbookList = observer(() => {
         runbooks.load(orgCtx.orgId)
     }, [orgCtx.orgId])
 
-    const listItems = runbooks.runbooks.map(r => ({
+    console.log(runbooks.runbooks)
+
+    const listItems = runbooks.runbooks.slice().map(r => ({
         id: r.id,
         name: r.name,
         runbook: r
     }))
+
+    console.log('List items', listItems)
 
     const selectedKeys = workspaceCtx.activeRunbook ? [workspaceCtx.activeRunbook.id] : []
 

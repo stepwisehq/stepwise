@@ -653,6 +653,16 @@ export const RunbookDto: coreClient.CompositeMapper = {
           name: "Composite",
           className: "WorkflowRef"
         }
+      },
+      rank: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "rank",
+        required: true,
+        type: {
+          name: "String"
+        }
       }
     }
   }

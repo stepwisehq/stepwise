@@ -107,4 +107,14 @@ public static class RankableExtensions {
         // Pivot was missing
         return null;
     }
+
+    public static IOrderedQueryable<TEntity> OrderByRank<TEntity>(
+        this IQueryable<TEntity> queryable
+    ) where TEntity : class, IRankable
+        => queryable.OrderBy(r => r.Rank);
+
+    public static IOrderedQueryable<TEntity> OrderByRank<TEntity>(
+        this DbSet<TEntity> queryable
+    ) where TEntity : class, IRankable
+        => queryable.OrderBy(r => r.Rank);
 }

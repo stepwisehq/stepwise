@@ -35,14 +35,7 @@ public class RunbooksController : ControllerBase {
         var authResult = await _auth.AuthorizeAsync(User, org, RunbookOperations.List);
         if (!authResult.Succeeded) return Forbid();
 
-        return (await _context.Runbooks.Where(r => r.OrgId == org).ToListAsync()).Select(r => new RunbookDto {
-            Id = r.Id,
-            OrgId = r.OrgId,
-            WorkspaceId = r.WorkspaceId,
-            Name = r.Name,
-            DocId = r.DocId,
-            Workflow = new() { Id = r.WorkflowId, Revision = r.WorkflowRevision }
-        }).ToList();
+        return (await _context.Runbooks.Where(r => r.OrgId == org).OrderByRank().ToListAsync()).Select(r => RunbookDto.FromEntity(r)).ToList();
     }
 
     [SwaggerOperation(Summary = "List Runbooks by Org and Workspace")]
@@ -55,15 +48,9 @@ public class RunbooksController : ControllerBase {
             .Where(
                 r => r.OrgId == org
                 && r.WorkspaceId == workspace)
+            .OrderByRank()
             .ToListAsync())
-            .Select(r => new RunbookDto {
-                Id = r.Id,
-                OrgId = r.OrgId,
-                WorkspaceId = r.WorkspaceId,
-                Name = r.Name,
-                DocId = r.DocId,
-                Workflow = new() { Id = r.WorkflowId, Revision = r.WorkflowRevision }
-            }).ToList();
+            .Select(r => RunbookDto.FromEntity(r)).ToList();
     }
 
     [SwaggerOperation(Summary = "Get Runbook by Id")]
@@ -75,14 +62,7 @@ public class RunbooksController : ControllerBase {
         var authResult = await _auth.AuthorizeAsync(User, runbook, RunbookOperations.Read);
         if (!authResult.Succeeded) return Forbid();
 
-        var dto = new RunbookDto {
-            Id = runbook.Id,
-            OrgId = runbook.OrgId,
-            WorkspaceId = runbook.WorkspaceId,
-            Name = runbook.Name,
-            DocId = runbook.DocId,
-            Workflow = new() { Id = runbook.WorkflowId, Revision = runbook.WorkflowRevision }
-        };
+        var dto = RunbookDto.FromEntity(runbook);
 
         return dto;
     }
