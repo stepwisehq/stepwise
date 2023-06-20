@@ -7,6 +7,8 @@ import { useHover, useMove } from "react-aria"
 
 
 export const Component =  observer((props: NodeViewProps) => {
+    const {isEditable} = props.editor
+
     const id =  props.node.attrs.id
     const src = `${location.origin}/f/${id}`
     const alt = props.node.attrs.alt || ''
@@ -37,7 +39,8 @@ export const Component =  observer((props: NodeViewProps) => {
         }
     }
 
-    const displayHandles = isHovered || isMoving
+    const displayHandles = isEditable && (isHovered || isMoving)
+    const displaySelectRing = isEditable && props.selected
 
     return (
         <NodeViewWrapper
@@ -48,7 +51,7 @@ export const Component =  observer((props: NodeViewProps) => {
             data-drag-handle
         >
             <div
-                className={clsx("relative grow-0 shrink-0", props.selected ? 'ring-2 ring-blue-300' : '')}
+                className={clsx("relative grow-0 shrink-0", displaySelectRing && 'ring-2 ring-blue-300')}
                 style={{maxWidth: isMoving ? `${x}%` : `${width}%`}}
                 {...hoverProps}
             >

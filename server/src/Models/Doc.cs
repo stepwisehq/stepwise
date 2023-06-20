@@ -32,6 +32,19 @@ public class Doc {
     Attachments { get; } = new List<DocAttachment>();
 }
 
+[Index(nameof(DocId), nameof(IsPublished), nameof(Version))]
+[PrimaryKey(nameof(DocId), nameof(Version))]
+public class DocSnapshot {
+    public int
+    DocId { get; init; }
+    public int
+    Version { get; init; }
+    public bool
+    IsPublished { get; init; }
+    public required JsonElement
+    DocJson { get; init; }
+}
+
 [Index(nameof(Ref), IsUnique = true)]
 [PrimaryKey(nameof(DocId), nameof(Version))]
 public class DocCommit : ICommit {

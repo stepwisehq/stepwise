@@ -8,14 +8,27 @@ export function registerSchema(req) {
     const dto = JSON.parse(req);
     SchemaMap.set(dto.schemaName, new Schema(dto.schema));
 }
+export function snapshot(_req) {
+    const req = JSON.parse(_req);
+    const resp = _snapshot(req);
+    return JSON.stringify(resp);
+}
 export function mapCommit(_req) {
-    const { version, schema: schemaName, docMaterial, commits, commit } = JSON.parse(_req);
-    const schema = SchemaMap.get(schemaName);
-    if (!schema)
-        throw Error(`Schema [${schemaName}] not registered!`);
-    const doc = constructDocument(schema, docMaterial);
-    const mappedCommit = applyCommitJSON(version, schema, doc, commits, commit);
-    return JSON.stringify(mappedCommit);
+    const req = JSON.parse(_req);
+    const { commitJSON } = _mapCommit(req);
+    return JSON.stringify(commitJSON);
+}
+export function mapCommitWithSnapshot(_req) {
+    const req = JSON.parse(_req);
+    const { docJSON, commitJSON } = _mapCommit(req);
+    return JSON.stringify({
+        docMaterial: {
+            version: commitJSON.version,
+            baseDoc: docJSON,
+            commits: []
+        },
+        commit: commitJSON
+    });
 }
 export async function fooAsync(str) {
     return encode({ foo: str });
@@ -28,6 +41,30 @@ export function echo(message) {
 }
 export function callSync() {
     return true;
+}
+function _mapCommit(req) {
+    const { version, schema: schemaName, docMaterial, commits, commit } = req;
+    const schema = SchemaMap.get(schemaName);
+    if (!schema)
+        throw Error(`Schema [${schemaName}] not registered!`);
+    const doc = constructDocument(schema, docMaterial);
+    return applyCommitJSON(version, schema, doc, commits, commit);
+}
+function _snapshot(req) {
+    const { docMaterial, schema: schemaName } = req;
+    const lastCommit = docMaterial.commits.at(-1);
+    if (!lastCommit)
+        throw Error('No commits to snapshot!');
+    const schema = SchemaMap.get(schemaName);
+    if (!schema)
+        throw Error(`Schema [${schemaName}] not registered!`);
+    const doc = constructDocument(schema, docMaterial);
+    const resp = {
+        version: lastCommit.version,
+        baseDoc: doc,
+        commits: []
+    };
+    return resp;
 }
 function constructDocument(schema, { baseDoc, commits }) {
     const schemaCommits = commits.map(c => Commit.FromJSON(schema, c));

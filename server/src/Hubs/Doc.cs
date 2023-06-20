@@ -9,6 +9,7 @@ using StepWise.Authorization;
 using StepWise.Prose;
 using StepWise.Data.Models;
 using StepWise.Dto;
+using StepWise.Services;
 
 namespace StepWise.Hubs;
 
@@ -22,18 +23,21 @@ public class DocHub : Hub<IDocClient>
     private readonly StepWiseDbContext _dbContext;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IAuthorizationService _authorizationService;
-    private readonly Prose.Prose _prose;
+    private readonly ProseMirror _prose;
+    private readonly DocService _docs;
 
     public DocHub(
         ILogger<DocHub> logger,
         StepWiseDbContext context,
-        Prose.Prose prose,
+        ProseMirror prose,
+        DocService docs,
         UserManager<ApplicationUser> userManager,
         IAuthorizationService authorizationService)
     {
         _logger = logger;
         _dbContext = context;
         _userManager = userManager;
+        _docs = docs;
         _authorizationService = authorizationService;
         _prose = prose;
     }
@@ -84,85 +88,9 @@ public class DocHub : Hub<IDocClient>
 
         var userId = Guid.Parse(_userManager.GetUserId(Context.User!)!);
 
-        using var transaction = await _dbContext.Database.BeginTransactionAsync();
-
-        await _dbContext.Database.ExecuteSqlAsync($"SELECT id FROM docs WHERE id = {dto.DocId} FOR UPDATE");
-
-        var watch = Stopwatch.StartNew();
-
-        var commits = await (
-            from c in _dbContext.DocCommits
-            where c.DocId == dto.DocId && c.Version > dto.Version
-            orderby c.Version ascending
-            select c
-        ).AsNoTracking().ToListAsync();
-
-        var allCommits = await (
-            from c in _dbContext.DocCommits
-            where c.DocId == dto.DocId
-            orderby c.Version ascending
-            select c
-        ).AsNoTracking().ToListAsync();
-
-        Console.WriteLine($"DB load timex {watch.Elapsed.TotalMicroseconds}us");
-
-        var doc = JsonSerializer.Deserialize<JsonElement>("""
-        {
-            "type": "doc",
-            "content": [
-                {
-                "type": "paragraph"
-                }
-            ]
-        }
-        """);
-
-        var mapCommitToProseCommit = (CommitDto commit) => new StepWise.Prose.Commit {
-            Version = commit.Version,
-            Ref = commit.Ref,
-            Steps = commit.Steps
-        };
-
-        var mapDocCommitToProseCommit = (List<DocCommit> commits) => commits.Select(c => {
-            return new StepWise.Prose.Commit {
-                Version = c.Version,
-                Ref = c.Ref,
-                Steps = c.Steps
-            };
-        }).ToList();
-
-        var mappedCommit = _prose.MapCommit(new MapCommitDto {
-            Version = allCommits.LastOrDefault()?.Version ?? 0,
-            Schema = "v0",
-            DocMaterial = new DocMaterial {
-                BaseDoc = doc,
-                Commits = mapDocCommitToProseCommit(allCommits)
-            },
-            Commits = mapDocCommitToProseCommit(commits),
-            Commit = mapCommitToProseCommit(dto)
-        });
-
-        Console.WriteLine($"Map commit timexs {watch.Elapsed.TotalMicroseconds}us");
-
-        var commit = new DocCommit {
-            DocId = dto.DocId,
-            UserId = userId,
-            Version = mappedCommit.Version,
-            Ref = mappedCommit.Ref,
-            Steps = mappedCommit.Steps,
-        };
-
-        _dbContext.Add(commit);
-        await _dbContext.SaveChangesAsync();
-        await transaction.CommitAsync();
-
-        Console.WriteLine($"DB save timexs {watch.Elapsed.TotalMicroseconds}us");
+        var mappedCommit = await _docs.Commit(dto, userId);
 
         await Clients.Group(dto.DocId.ToString()).Commit(new List<ICommit> {mappedCommit});
-
-        watch.Stop();
-
-        Console.WriteLine($"Elapsed timexs {watch.Elapsed.TotalMicroseconds}us");
     }
 
     public async Task<List<ICommit>> Sync(int docId, int version) {

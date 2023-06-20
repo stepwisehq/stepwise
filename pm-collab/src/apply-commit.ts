@@ -11,7 +11,7 @@ import { Commit, CommitJSON, NodeJSON } from "./collab-commit.js"
  * @param doc Current document
  * @param commitsJSON Commits since the commit base version
  * @param commitJSON Commit to apply forward
- * @returns A commit JSON with the version set to next and steps mapped forward.
+ * @returns New doc and mapped commit with the version set to next and steps mapped forward.
  */
 export function applyCommitJSON(version: number, schema: Schema, docJSON: NodeJSON, commitsJSON: CommitJSON[], commitJSON: CommitJSON) {
     const doc = Node.fromJSON(schema, docJSON)
@@ -34,9 +34,13 @@ export function applyCommitJSON(version: number, schema: Schema, docJSON: NodeJS
       const result = tr.maybeStep(step)
     }
 
+    const newState = state.apply(tr)
     const appliedCommit = new Commit(version + 1, commit.ref, tr.steps)
 
-    return appliedCommit.toJSON()
+    return {
+      docJSON: newState.doc.toJSON() as NodeJSON,
+      commitJSON: appliedCommit.toJSON()
+    }
 }
 
 export function schemaToJson(schema: Schema) {

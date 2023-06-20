@@ -67,6 +67,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressModelS
 
 // Add StepWise services
 builder.Services.AddScoped<PgBlobStorage>();
+builder.Services.AddScoped<DocService>();
 builder.Services.AddScoped<OrganizationService>();
 builder.Services.AddTransient<IMailService, MailKitMailService>();
 builder.Services.AddScoped<FileSystem>();
@@ -74,7 +75,7 @@ builder.Services.AddScoped<HttpContextLinkGenerator>();
 
 // Add Prose
 builder.Services.Configure<ProseOptions>(options => options.SchemaDir = "./lib/schemas");
-builder.Services.AddSingleton<Prose>();
+builder.Services.AddSingleton<ProseMirror>();
 
 // Add validators
 ValidatorOptions.Global.PropertyNameResolver = CamelCasePropertyNameResolver.ResolvePropertyName;

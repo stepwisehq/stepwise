@@ -10,6 +10,7 @@ using StepWise.Data.Models;
 using StepWise.Data.Extensions;
 using StepWise.Dto;
 using StepWise.Server.Orchestration;
+using StepWise.Services;
 
 namespace StepWise.Controllers;
 
@@ -19,14 +20,17 @@ public class RunbooksController : ControllerBase {
     private readonly StepWiseDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IAuthorizationService _auth;
+    private readonly DocService _docs;
 
     public RunbooksController(
         StepWiseDbContext context,
         UserManager<ApplicationUser> userManager,
-        IAuthorizationService authorizationService) {
+        IAuthorizationService authorizationService,
+        DocService docs) {
         _context = context;
         _userManager = userManager;
         _auth = authorizationService;
+        _docs = docs;
     }
 
     [SwaggerOperation(Summary = "List Runbooks by Org")]
@@ -113,6 +117,8 @@ public class RunbooksController : ControllerBase {
 
         var rank = await _context.NextRankAsync(_context.Runbooks, dbWorkspace.RunbookContainerId);
 
+        var doc = await _docs.CreateDoc(org, userId, dbWorkspace.Id);
+
         var runbook = new Runbook {
             Id = 0,
             UserId = userId,
@@ -121,11 +127,7 @@ public class RunbooksController : ControllerBase {
             Name = dto.Name,
             Rank = rank,
             RankContainerId = dbWorkspace.RunbookContainerId,
-            Doc = new Doc {
-                UserId = userId,
-                OrgId = org,
-                Workspace = dbWorkspace,
-            },
+            Doc = doc,
             Workflow = new Workflow {
                 OrgId = org,
                 Name = dto.Name,

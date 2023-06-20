@@ -10,7 +10,7 @@
     "build:docker": "docker build -t stepwisehq/stepwise -t 305527289111.dkr.ecr.us-east-2.amazonaws.com/stepwise/app .",
     "build:dotnet": "dotnet publish -c Release",
     "publish:docker:ecr": "docker push 305527289111.dkr.ecr.us-east-2.amazonaws.com/stepwise/app",
-    "ecr:login": "ecr get-login-password --region us-east-2 | docker login --username AWS --password-stdin 305527289111.dkr.ecr.us"
+    "ecr:login": "aws ecr get-login-password --region us-east-2 | docker login --username AWS --password-stdin 305527289111.dkr.ecr.us-east-2.amazonaws.com"
   },
   "keywords": [],
   "author": "",

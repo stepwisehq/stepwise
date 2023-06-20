@@ -11,6 +11,8 @@ using Microsoft.Extensions.Options;
 namespace StepWise.Prose;
 
 public record DocMaterial {
+    required public int
+    Version { get; init; }
     required public JsonElement
     BaseDoc { get; init; }
     required public List<Commit>
@@ -34,6 +36,13 @@ public record Commit : ICommit
     Steps { get; init; }
 }
 
+public record SnapshotDto {
+    required public string
+    Schema { get; init; }
+    required public DocMaterial
+    DocMaterial { get; init; }
+}
+
 public record MapCommitDto {
     required public int
     Version { get; init; }
@@ -45,6 +54,13 @@ public record MapCommitDto {
     Commits { get; init; }
     required public Commit
     Commit { get; init; }
+}
+
+public record MapCommitWithSnapshotResult {
+    required public Commit
+    Commit { get; init; }
+    required public DocMaterial
+    DocMaterial { get; init; }
 }
 
 public record RegisterSchemaDto {
@@ -61,7 +77,7 @@ public record ProseOptions {
     V8ScriptEngineFlags { get; set; }
 }
 
-public class Prose: IDisposable {
+public class ProseMirror: IDisposable {
     private readonly ProseOptions _options;
     private readonly ILogger _logger;
 
@@ -77,6 +93,12 @@ public class Prose: IDisposable {
     public readonly Func<string, string>
     _mapCommit;
 
+    public readonly Func<string, string>
+    _mapCommitWithSnapshot;
+
+    public readonly Func<string, string>
+    _snapshot;
+
     public readonly Action<string>
     _registerSchema;
 
@@ -91,7 +113,7 @@ public class Prose: IDisposable {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase
     };
 
-    public Prose(IOptions<ProseOptions> options, ILogger<Prose> logger) {
+    public ProseMirror(IOptions<ProseOptions> options, ILogger<ProseMirror> logger) {
         _options = options.Value;
         _logger = logger;
 
@@ -157,6 +179,23 @@ public class Prose: IDisposable {
             if (ret is null) { throw new Exception("Unable to parse v8 return value!"); }
 
             return ret;
+        } catch (Exception ex) {
+            if (ex is IScriptEngineException scriptException) {
+                Console.WriteLine(scriptException.ErrorDetails);
+            }
+            throw;
+        }
+    }
+
+    public (DocMaterial doc, Commit commit) MapCommitWithSnapshot(MapCommitDto dto) {
+        try {
+            var dtoString = JsonSerializer.Serialize(dto, JsonOptions);
+            var resString = _mapCommit(dtoString);
+
+            var ret = JsonSerializer.Deserialize<MapCommitWithSnapshotResult>(resString, JsonOptions);
+            if (ret is null) { throw new Exception("Unable to parse v8 return value!"); }
+
+            return (ret.DocMaterial, ret.Commit);
         } catch (Exception ex) {
             if (ex is IScriptEngineException scriptException) {
                 Console.WriteLine(scriptException.ErrorDetails);

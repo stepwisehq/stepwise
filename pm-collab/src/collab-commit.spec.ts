@@ -79,7 +79,7 @@ class DummyServer {
       const schemaSpec = JSON.parse(JSON.stringify(schemaToJson(this.state.schema)))
       const schema = new Schema(schemaSpec)
 
-      const appliedCommitJSON = applyCommitJSON(
+      const {commitJSON: appliedCommitJSON} = applyCommitJSON(
         this.commits.length,
         schema,
         this.state.doc.toJSON(),

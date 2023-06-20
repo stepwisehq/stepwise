@@ -19,6 +19,11 @@ interface RegisterSchemaDto {
   schema: SchemaSpec
 }
 
+interface SnapShotDto {
+  docMaterial: DocMaterial,
+  schema: string
+}
+
 interface MapCommitDto {
   version: number,
   schema: string,
@@ -35,18 +40,38 @@ export function registerSchema(req: string) {
   SchemaMap.set(dto.schemaName, new Schema(dto.schema))
 }
 
+export function snapshot(_req: string) {
+  const req = JSON.parse(_req) as SnapShotDto
+
+  const resp = _snapshot(req)
+
+  return JSON.stringify(resp)
+}
+
 export function mapCommit(_req: string) {
-  const {version, schema: schemaName, docMaterial, commits, commit} = JSON.parse(_req) as MapCommitDto
+  const req = JSON.parse(_req) as MapCommitDto
 
-  const schema = SchemaMap.get(schemaName)
+  const { commitJSON } = _mapCommit(req)
 
-  if (!schema) throw Error(`Schema [${schemaName}] not registered!`)
+  return JSON.stringify(commitJSON)
+}
 
-  const doc = constructDocument(schema, docMaterial)
+export function mapCommitWithSnapshot(_req: string) {
+  const req = JSON.parse(_req) as MapCommitDto
 
-  const mappedCommit = applyCommitJSON(version, schema, doc, commits, commit)
+  const {
+    docJSON,
+    commitJSON
+  } = _mapCommit(req)
 
-  return JSON.stringify(mappedCommit)
+  return JSON.stringify({
+    docMaterial: {
+      version: commitJSON.version,
+      baseDoc: docJSON,
+      commits: []
+    },
+    commit: commitJSON
+  })
 }
 
 export async function fooAsync(str: string) {
@@ -63,6 +88,39 @@ export function echo(message: string) {
 
 export function callSync() {
   return true
+}
+
+
+function _mapCommit(req: MapCommitDto) {
+  const {version, schema: schemaName, docMaterial, commits, commit} = req
+
+  const schema = SchemaMap.get(schemaName)
+
+  if (!schema) throw Error(`Schema [${schemaName}] not registered!`)
+
+  const doc = constructDocument(schema, docMaterial)
+
+  return applyCommitJSON(version, schema, doc, commits, commit)
+}
+
+function _snapshot(req: SnapShotDto): DocMaterial {
+  const { docMaterial, schema: schemaName } = req
+
+  const lastCommit = docMaterial.commits.at(-1)
+  if (!lastCommit) throw Error('No commits to snapshot!')
+
+  const schema = SchemaMap.get(schemaName)
+  if (!schema) throw Error(`Schema [${schemaName}] not registered!`)
+
+  const doc = constructDocument(schema, docMaterial)
+
+  const resp: DocMaterial = {
+    version: lastCommit.version,
+    baseDoc: doc,
+    commits: []
+  }
+
+  return resp
 }
 
 

@@ -317,13 +317,13 @@ namespace StepWise.Data.Migrations
                         {
                             Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "8c0db735-dcdc-4c01-a084-3fa2550e8fa8",
+                            ConcurrencyStamp = "29bd8035-45c0-430e-a538-4aa1b02eac0c",
                             Email = "admin@gmail.com",
                             EmailConfirmed = true,
                             LockoutEnabled = false,
                             NormalizedUserName = "ADMIN@GMAIL.COM",
                             OrgId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAEDvCl/xOKkOPeZ6nMupw0/EezTqfJkG58LOb6F2WNEdqPH+jPtLA4YtIwDVMAQrmGQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEIdyAzD+lqGSWa0BkzkXcgNZR3HNFwIC36hJ/3SNS4wbrxdm1dQgDmYxGRMnPfaDAQ==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "b74ddd14-6340-4840-95c2-db12554843e5",
                             TwoFactorEnabled = false,
@@ -479,6 +479,33 @@ namespace StepWise.Data.Migrations
                         .HasDatabaseName("ix_doc_commits_user_id");
 
                     b.ToTable("doc_commits", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.DocSnapshot", b =>
+                {
+                    b.Property<int>("DocId")
+                        .HasColumnType("integer")
+                        .HasColumnName("doc_id");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<JsonElement>("DocJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("doc_json");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_published");
+
+                    b.HasKey("DocId", "Version")
+                        .HasName("pk_doc_snapshots");
+
+                    b.HasIndex("DocId", "IsPublished", "Version")
+                        .HasDatabaseName("ix_doc_snapshots_doc_id_is_published_version");
+
+                    b.ToTable("doc_snapshots", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.ItemContainer", b =>
@@ -1076,6 +1103,9 @@ namespace StepWise.Data.Migrations
 
                     b.HasIndex("OrgId")
                         .HasDatabaseName("ix_runbooks_org_id");
+
+                    b.HasIndex("Rank")
+                        .HasDatabaseName("ix_runbooks_rank");
 
                     b.HasIndex("UserId")
                         .HasDatabaseName("ix_runbooks_user_id");

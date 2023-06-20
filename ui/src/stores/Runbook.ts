@@ -90,7 +90,7 @@ export interface IRunbook {
     name?: string
     docId: number
     workflow: WorkflowRef
-    rank: string
+    rank?: string
 }
 
 export class Runbook {
@@ -118,7 +118,7 @@ export class Runbook {
         this.docId = spec.docId
         this.doc = {id: this.docId, version: 0, orgId: this.orgId}
         this.workflowRef = { id: spec.workflow.id, revision: spec.workflow.revision }
-        this.rank = spec.rank
+        this.rank = spec.rank ?? ''
     }
 
     toSpec(): IRunbook {

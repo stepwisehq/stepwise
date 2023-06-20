@@ -31,6 +31,8 @@ public class StepWiseDbContext :
     Runbooks { get; set; } = null!;
     public DbSet<Doc>
     Docs { get; set; } = null!;
+    public DbSet<DocSnapshot>
+    DocSnapshots { get; set; } = null!;
     public DbSet<DocCommit>
     DocCommits { get; set; } = null!;
     public DbSet<DocAttachment>
