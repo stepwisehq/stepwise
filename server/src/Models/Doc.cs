@@ -5,13 +5,14 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 
 using StepWise.Prose;
+using StepWise.Data.Interceptors;
 
 namespace StepWise.Data.Models;
 
 [Table("Docs")]
 public class Doc {
-    public int
-    Id { get; set; }
+    public Guid
+    Id { get; init; } = Guid.NewGuid();
 
     public Organization?
     Org { get; init; }
@@ -30,12 +31,16 @@ public class Doc {
 
     public List<DocAttachment>
     Attachments { get; } = new List<DocAttachment>();
+
+    public List<DocSnapshot>
+    Snapshots { get; init; } = new();
 }
 
 [Index(nameof(DocId), nameof(IsPublished), nameof(Version))]
 [PrimaryKey(nameof(DocId), nameof(Version))]
 public class DocSnapshot {
-    public int
+    public Doc? Doc { get; init; }
+    public Guid
     DocId { get; init; }
     public int
     Version { get; init; }
@@ -63,7 +68,7 @@ public class DocCommit : ICommit {
     Steps { get; init; }
 
     [JsonPropertyName("docId")]
-    public required int
+    public required Guid
     DocId { get; init; }
 
     public Doc?
@@ -76,7 +81,7 @@ public class DocAttachment {
     public required Guid
     Id { get; init; } = Guid.NewGuid();
 
-    public required int DocId { get; init; }
+    public required Guid DocId { get; init; }
     public Doc?
     Doc { get; init; }
 
@@ -91,4 +96,18 @@ public class DocAttachment {
     public required Guid FileId { get; init; }
     public required Blob
     File { get; init; }
+}
+
+public static class DocExtensions {
+    public static async Task<DocSnapshot> LockContent(this DbSet<Doc> docs, Doc doc) {
+        var lockedSnapshot = await docs.Entry(doc).Collection(d => d.Snapshots).Query()
+            .TagWith(UpdateTags.ForUpdate)
+            .Where(s => s.DocId == doc.Id)
+            .OrderBy(s => s.Version)
+            .AsNoTracking()
+            .FirstOrDefaultAsync()
+            ?? throw new Exception("Unable to lock document without initial snapshot.");
+
+        return lockedSnapshot;
+    }
 }

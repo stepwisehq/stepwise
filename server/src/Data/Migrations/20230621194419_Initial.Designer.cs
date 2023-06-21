@@ -14,8 +14,8 @@ using StepWise.Server.Orchestration;
 namespace StepWise.Data.Migrations
 {
     [DbContext(typeof(StepWiseDbContext))]
-    [Migration("20230504220902_Bump9")]
-    partial class Bump9
+    [Migration("20230621194419_Initial")]
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -28,10 +28,34 @@ namespace StepWise.Data.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "execution_state_status", new[] { "pending", "running", "succeeded", "failed" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "execution_status", new[] { "running", "succeeded", "failed", "timed_out", "aborted" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "prompt_type", new[] { "boolean", "text", "doc", "number", "date", "file", "approval" });
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "citext");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.HasSequence("EntityFrameworkHiLoSequence")
                 .IncrementsBy(10);
+
+            modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FriendlyName")
+                        .HasColumnType("text")
+                        .HasColumnName("friendly_name");
+
+                    b.Property<string>("Xml")
+                        .HasColumnType("text")
+                        .HasColumnName("xml");
+
+                    b.HasKey("Id")
+                        .HasName("pk_data_protection_keys");
+
+                    b.ToTable("data_protection_keys", (string)null);
+                });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
                 {
@@ -296,13 +320,13 @@ namespace StepWise.Data.Migrations
                         {
                             Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "faeed5c3-57f6-4896-a70f-7372e0de93b0",
+                            ConcurrencyStamp = "cefa2d69-067d-45bf-a25c-232757670958",
                             Email = "admin@gmail.com",
                             EmailConfirmed = true,
                             LockoutEnabled = false,
                             NormalizedUserName = "ADMIN@GMAIL.COM",
                             OrgId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAEPsKKmdw//R4mIcDEQ5HX9aIJV5M0Vk3NhXufBNv6YiTktAbPp4iegmaSmEr88Zt0Q==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEHwgeuuT7n4JFFaSlIvPIVex2fInPLiVVekpGb5MG9y1zq/zZpUPDR2UXHZiyOH7qQ==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "b74ddd14-6340-4840-95c2-db12554843e5",
                             TwoFactorEnabled = false,
@@ -349,12 +373,10 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Data.Models.Doc", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
+                        .HasColumnType("uuid")
                         .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<int>("OrgId")
                         .HasColumnType("integer")
@@ -389,8 +411,8 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<int>("DocId")
-                        .HasColumnType("integer")
+                    b.Property<Guid>("DocId")
+                        .HasColumnType("uuid")
                         .HasColumnName("doc_id");
 
                     b.Property<Guid>("FileId")
@@ -425,8 +447,8 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Data.Models.DocCommit", b =>
                 {
-                    b.Property<int>("DocId")
-                        .HasColumnType("integer")
+                    b.Property<Guid>("DocId")
+                        .HasColumnType("uuid")
                         .HasColumnName("doc_id")
                         .HasAnnotation("Relational:JsonPropertyName", "docId");
 
@@ -460,6 +482,56 @@ namespace StepWise.Data.Migrations
                     b.ToTable("doc_commits", (string)null);
                 });
 
+            modelBuilder.Entity("StepWise.Data.Models.DocSnapshot", b =>
+                {
+                    b.Property<Guid>("DocId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("doc_id");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<JsonElement>("DocJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("doc_json");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_published");
+
+                    b.HasKey("DocId", "Version")
+                        .HasName("pk_doc_snapshots");
+
+                    b.HasIndex("DocId", "IsPublished", "Version")
+                        .HasDatabaseName("ix_doc_snapshots_doc_id_is_published_version");
+
+                    b.ToTable("doc_snapshots", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.ItemContainer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Max")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("max");
+
+                    b.Property<string>("Min")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("min");
+
+                    b.HasKey("Id")
+                        .HasName("pk_item_containers");
+
+                    b.ToTable("item_containers", (string)null);
+                });
+
             modelBuilder.Entity("StepWise.Data.Models.LargeObjectBlob", b =>
                 {
                     b.Property<Guid>("Id")
@@ -476,7 +548,7 @@ namespace StepWise.Data.Migrations
                     b.ToTable("large_objects", (string)null);
                 });
 
-            modelBuilder.Entity("StepWise.Data.Models.Org", b =>
+            modelBuilder.Entity("StepWise.Data.Models.Organization", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -484,6 +556,16 @@ namespace StepWise.Data.Migrations
                         .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("EmailDomain")
+                        .IsRequired()
+                        .HasColumnType("citext")
+                        .HasColumnName("email_domain");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasColumnType("citext")
+                        .HasColumnName("key");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -493,14 +575,464 @@ namespace StepWise.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_orgs");
 
-                    b.ToTable("orgs", (string)null);
+                    b.HasIndex("EmailDomain")
+                        .IsUnique()
+                        .HasDatabaseName("ix_orgs_email_domain");
 
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Name = "StepWise"
-                        });
+                    b.HasIndex("Key")
+                        .IsUnique()
+                        .HasDatabaseName("ix_orgs_key");
+
+                    b.ToTable("orgs");
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.Quartz.BlobTrigger", b =>
+                {
+                    b.Property<string>("sched_name")
+                        .HasColumnType("text")
+                        .HasColumnName("sched_name");
+
+                    b.Property<string>("trigger_name")
+                        .HasColumnType("text")
+                        .HasColumnName("trigger_name");
+
+                    b.Property<string>("trigger_group")
+                        .HasColumnType("text")
+                        .HasColumnName("trigger_group");
+
+                    b.Property<byte[]>("blob_data")
+                        .HasColumnType("bytea")
+                        .HasColumnName("blob_data");
+
+                    b.HasKey("sched_name", "trigger_name", "trigger_group")
+                        .HasName("pk_qrtz_blob_triggers");
+
+                    b.ToTable("qrtz_blob_triggers", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.Quartz.CronTrigger", b =>
+                {
+                    b.Property<string>("sched_name")
+                        .HasColumnType("text")
+                        .HasColumnName("sched_name");
+
+                    b.Property<string>("trigger_name")
+                        .HasColumnType("text")
+                        .HasColumnName("trigger_name");
+
+                    b.Property<string>("trigger_group")
+                        .HasColumnType("text")
+                        .HasColumnName("trigger_group");
+
+                    b.Property<string>("cron_expression")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("cron_expression");
+
+                    b.Property<string>("time_zone_id")
+                        .HasColumnType("text")
+                        .HasColumnName("time_zone_id");
+
+                    b.HasKey("sched_name", "trigger_name", "trigger_group")
+                        .HasName("pk_qrtz_cron_triggers");
+
+                    b.ToTable("qrtz_cron_triggers", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.Quartz.FiredTrigger", b =>
+                {
+                    b.Property<string>("sched_name")
+                        .HasColumnType("text")
+                        .HasColumnName("sched_name");
+
+                    b.Property<string>("entry_id")
+                        .HasColumnType("text")
+                        .HasColumnName("entry_id");
+
+                    b.Property<long>("fired_time")
+                        .HasColumnType("bigint")
+                        .HasColumnName("fired_time");
+
+                    b.Property<string>("instance_name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("instance_name");
+
+                    b.Property<bool>("is_nonconcurrent")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_nonconcurrent");
+
+                    b.Property<string>("job_group")
+                        .HasColumnType("text")
+                        .HasColumnName("job_group");
+
+                    b.Property<string>("job_name")
+                        .HasColumnType("text")
+                        .HasColumnName("job_name");
+
+                    b.Property<int>("priority")
+                        .HasColumnType("integer")
+                        .HasColumnName("priority");
+
+                    b.Property<bool?>("requests_recovery")
+                        .HasColumnType("boolean")
+                        .HasColumnName("requests_recovery");
+
+                    b.Property<long>("sched_time")
+                        .HasColumnType("bigint")
+                        .HasColumnName("sched_time");
+
+                    b.Property<string>("state")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<string>("trigger_group")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("trigger_group");
+
+                    b.Property<string>("trigger_name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("trigger_name");
+
+                    b.HasKey("sched_name", "entry_id")
+                        .HasName("pk_qrtz_fired_triggers");
+
+                    b.HasIndex("instance_name")
+                        .HasDatabaseName("ix_qrtz_fired_triggers_instance_name");
+
+                    b.HasIndex("job_group")
+                        .HasDatabaseName("ix_qrtz_fired_triggers_job_group");
+
+                    b.HasIndex("job_name")
+                        .HasDatabaseName("ix_qrtz_fired_triggers_job_name");
+
+                    b.HasIndex("trigger_group")
+                        .HasDatabaseName("ix_qrtz_fired_triggers_trigger_group");
+
+                    b.HasIndex("trigger_name")
+                        .HasDatabaseName("ix_qrtz_fired_triggers_trigger_name");
+
+                    b.HasIndex("sched_name", "trigger_name", "trigger_group")
+                        .HasDatabaseName("ix_qrtz_fired_triggers_sched_name_trigger_name_trigger_group");
+
+                    b.ToTable("qrtz_fired_triggers", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.Quartz.JobDetail", b =>
+                {
+                    b.Property<string>("sched_name")
+                        .HasColumnType("text")
+                        .HasColumnName("sched_name");
+
+                    b.Property<string>("job_name")
+                        .HasColumnType("text")
+                        .HasColumnName("job_name");
+
+                    b.Property<string>("job_group")
+                        .HasColumnType("text")
+                        .HasColumnName("job_group");
+
+                    b.Property<string>("description")
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<bool>("is_durable")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_durable");
+
+                    b.Property<bool>("is_nonconcurrent")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_nonconcurrent");
+
+                    b.Property<bool>("is_update_data")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_update_data");
+
+                    b.Property<string>("job_class_name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("job_class_name");
+
+                    b.Property<byte[]>("job_data")
+                        .HasColumnType("bytea")
+                        .HasColumnName("job_data");
+
+                    b.Property<bool>("requests_recovery")
+                        .HasColumnType("boolean")
+                        .HasColumnName("requests_recovery");
+
+                    b.HasKey("sched_name", "job_name", "job_group")
+                        .HasName("pk_qrtz_job_details");
+
+                    b.HasIndex("requests_recovery")
+                        .HasDatabaseName("ix_qrtz_job_details_requests_recovery");
+
+                    b.ToTable("qrtz_job_details", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.Quartz.Lock", b =>
+                {
+                    b.Property<string>("sched_name")
+                        .HasColumnType("text")
+                        .HasColumnName("sched_name");
+
+                    b.Property<string>("lock_name")
+                        .HasColumnType("text")
+                        .HasColumnName("lock_name");
+
+                    b.HasKey("sched_name", "lock_name")
+                        .HasName("pk_qrtz_locks");
+
+                    b.ToTable("qrtz_locks", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.Quartz.PausedTriggerGroup", b =>
+                {
+                    b.Property<string>("sched_name")
+                        .HasColumnType("text")
+                        .HasColumnName("sched_name");
+
+                    b.Property<string>("trigger_group")
+                        .HasColumnType("text")
+                        .HasColumnName("trigger_group");
+
+                    b.HasKey("sched_name", "trigger_group")
+                        .HasName("pk_qrtz_paused_trigger_grps");
+
+                    b.ToTable("qrtz_paused_trigger_grps", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.Quartz.QuartzCalendar", b =>
+                {
+                    b.Property<string>("sched_name")
+                        .HasColumnType("text")
+                        .HasColumnName("sched_name");
+
+                    b.Property<string>("calendar_name")
+                        .HasColumnType("text")
+                        .HasColumnName("calendar_name");
+
+                    b.Property<byte[]>("calendar")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("calendar");
+
+                    b.HasKey("sched_name", "calendar_name")
+                        .HasName("pk_qrtz_calendars");
+
+                    b.ToTable("qrtz_calendars", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.Quartz.SchedulerState", b =>
+                {
+                    b.Property<string>("sched_name")
+                        .HasColumnType("text")
+                        .HasColumnName("sched_name");
+
+                    b.Property<string>("instance_name")
+                        .HasColumnType("text")
+                        .HasColumnName("instance_name");
+
+                    b.Property<long>("checkin_interval")
+                        .HasColumnType("bigint")
+                        .HasColumnName("checkin_interval");
+
+                    b.Property<long>("last_checkin_time")
+                        .HasColumnType("bigint")
+                        .HasColumnName("last_checkin_time");
+
+                    b.HasKey("sched_name", "instance_name")
+                        .HasName("pk_qrtz_scheduler_state");
+
+                    b.ToTable("qrtz_scheduler_state", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.Quartz.SimpleTrigger", b =>
+                {
+                    b.Property<string>("sched_name")
+                        .HasColumnType("text")
+                        .HasColumnName("sched_name");
+
+                    b.Property<string>("trigger_name")
+                        .HasColumnType("text")
+                        .HasColumnName("trigger_name");
+
+                    b.Property<string>("trigger_group")
+                        .HasColumnType("text")
+                        .HasColumnName("trigger_group");
+
+                    b.Property<long>("repeat_count")
+                        .HasColumnType("bigint")
+                        .HasColumnName("repeat_count");
+
+                    b.Property<long>("repeat_interval")
+                        .HasColumnType("bigint")
+                        .HasColumnName("repeat_interval");
+
+                    b.Property<long>("times_triggered")
+                        .HasColumnType("bigint")
+                        .HasColumnName("times_triggered");
+
+                    b.HasKey("sched_name", "trigger_name", "trigger_group")
+                        .HasName("pk_qrtz_simple_triggers");
+
+                    b.ToTable("qrtz_simple_triggers", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.Quartz.SimpropTrigger", b =>
+                {
+                    b.Property<string>("sched_name")
+                        .HasColumnType("text")
+                        .HasColumnName("sched_name");
+
+                    b.Property<string>("trigger_name")
+                        .HasColumnType("text")
+                        .HasColumnName("trigger_name");
+
+                    b.Property<string>("trigger_group")
+                        .HasColumnType("text")
+                        .HasColumnName("trigger_group");
+
+                    b.Property<bool?>("bool_prop_1")
+                        .HasColumnType("boolean")
+                        .HasColumnName("bool_prop_1");
+
+                    b.Property<bool?>("bool_prop_2")
+                        .HasColumnType("boolean")
+                        .HasColumnName("bool_prop_2");
+
+                    b.Property<decimal?>("dec_prop_1")
+                        .HasColumnType("numeric")
+                        .HasColumnName("dec_prop_1");
+
+                    b.Property<decimal?>("dec_prop_2")
+                        .HasColumnType("numeric")
+                        .HasColumnName("dec_prop_2");
+
+                    b.Property<int?>("int_prop_1")
+                        .HasColumnType("integer")
+                        .HasColumnName("int_prop_1");
+
+                    b.Property<int?>("int_prop_2")
+                        .HasColumnType("integer")
+                        .HasColumnName("int_prop_2");
+
+                    b.Property<long?>("long_prop_1")
+                        .HasColumnType("bigint")
+                        .HasColumnName("long_prop_1");
+
+                    b.Property<long?>("long_prop_2")
+                        .HasColumnType("bigint")
+                        .HasColumnName("long_prop_2");
+
+                    b.Property<string>("str_prop_1")
+                        .HasColumnType("text")
+                        .HasColumnName("str_prop_1");
+
+                    b.Property<string>("str_prop_2")
+                        .HasColumnType("text")
+                        .HasColumnName("str_prop_2");
+
+                    b.Property<string>("str_prop_3")
+                        .HasColumnType("text")
+                        .HasColumnName("str_prop_3");
+
+                    b.Property<string>("time_zone_id")
+                        .HasColumnType("text")
+                        .HasColumnName("time_zone_id");
+
+                    b.HasKey("sched_name", "trigger_name", "trigger_group")
+                        .HasName("pk_qrtz_simprop_triggers");
+
+                    b.ToTable("qrtz_simprop_triggers");
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.Quartz.Trigger", b =>
+                {
+                    b.Property<string>("sched_name")
+                        .HasColumnType("text")
+                        .HasColumnName("sched_name");
+
+                    b.Property<string>("trigger_name")
+                        .HasColumnType("text")
+                        .HasColumnName("trigger_name");
+
+                    b.Property<string>("trigger_group")
+                        .HasColumnType("text")
+                        .HasColumnName("trigger_group");
+
+                    b.Property<string>("calendar_name")
+                        .HasColumnType("text")
+                        .HasColumnName("calendar_name");
+
+                    b.Property<string>("description")
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<long?>("end_time")
+                        .HasColumnType("bigint")
+                        .HasColumnName("end_time");
+
+                    b.Property<byte[]>("job_data")
+                        .HasColumnType("bytea")
+                        .HasColumnName("job_data");
+
+                    b.Property<string>("job_group")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("job_group");
+
+                    b.Property<string>("job_name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("job_name");
+
+                    b.Property<short?>("misfire_instr")
+                        .HasColumnType("smallint")
+                        .HasColumnName("misfire_instr");
+
+                    b.Property<long?>("next_fire_time")
+                        .HasColumnType("bigint")
+                        .HasColumnName("next_fire_time");
+
+                    b.Property<long?>("prev_fire_time")
+                        .HasColumnType("bigint")
+                        .HasColumnName("prev_fire_time");
+
+                    b.Property<int?>("priority")
+                        .HasColumnType("integer")
+                        .HasColumnName("priority");
+
+                    b.Property<long>("start_time")
+                        .HasColumnType("bigint")
+                        .HasColumnName("start_time");
+
+                    b.Property<string>("trigger_state")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("trigger_state");
+
+                    b.Property<string>("trigger_type")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("trigger_type");
+
+                    b.HasKey("sched_name", "trigger_name", "trigger_group")
+                        .HasName("pk_qrtz_triggers");
+
+                    b.HasIndex("next_fire_time")
+                        .HasDatabaseName("ix_qrtz_triggers_next_fire_time");
+
+                    b.HasIndex("trigger_state")
+                        .HasDatabaseName("ix_qrtz_triggers_trigger_state");
+
+                    b.HasIndex("next_fire_time", "trigger_state")
+                        .HasDatabaseName("ix_qrtz_triggers_next_fire_time_trigger_state");
+
+                    b.ToTable("qrtz_triggers", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.Runbook", b =>
@@ -512,9 +1044,17 @@ namespace StepWise.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("DocId")
-                        .HasColumnType("integer")
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("DocId")
+                        .HasColumnType("uuid")
                         .HasColumnName("doc_id");
+
+                    b.Property<Guid?>("ItemContainerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("item_container_id");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -524,6 +1064,18 @@ namespace StepWise.Data.Migrations
                     b.Property<int>("OrgId")
                         .HasColumnType("integer")
                         .HasColumnName("org_id");
+
+                    b.Property<string>("Rank")
+                        .HasColumnType("text")
+                        .HasColumnName("rank");
+
+                    b.Property<Guid>("RankContainerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rank_container_id");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
@@ -547,8 +1099,14 @@ namespace StepWise.Data.Migrations
                     b.HasIndex("DocId")
                         .HasDatabaseName("ix_runbooks_doc_id");
 
+                    b.HasIndex("ItemContainerId")
+                        .HasDatabaseName("ix_runbooks_item_container_id");
+
                     b.HasIndex("OrgId")
                         .HasDatabaseName("ix_runbooks_org_id");
+
+                    b.HasIndex("Rank")
+                        .HasDatabaseName("ix_runbooks_rank");
 
                     b.HasIndex("UserId")
                         .HasDatabaseName("ix_runbooks_user_id");
@@ -571,6 +1129,10 @@ namespace StepWise.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_default");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text")
@@ -580,21 +1142,20 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("org_id");
 
+                    b.Property<Guid>("RunbookContainerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("runbook_container_id");
+
                     b.HasKey("Id")
                         .HasName("pk_workspaces");
 
                     b.HasIndex("OrgId")
                         .HasDatabaseName("ix_workspaces_org_id");
 
-                    b.ToTable("workspaces", (string)null);
+                    b.HasIndex("RunbookContainerId")
+                        .HasDatabaseName("ix_workspaces_runbook_container_id");
 
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Name = "Default",
-                            OrgId = 1
-                        });
+                    b.ToTable("workspaces", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Server.Orchestration.BreakPoint", b =>
@@ -878,7 +1439,7 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Data.Models.ApplicationUser", b =>
                 {
-                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
                         .WithMany()
                         .HasForeignKey("OrgId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -890,7 +1451,7 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Data.Models.Blob", b =>
                 {
-                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
                         .WithMany()
                         .HasForeignKey("OrgId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -902,7 +1463,7 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Data.Models.Doc", b =>
                 {
-                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
                         .WithMany()
                         .HasForeignKey("OrgId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -946,7 +1507,7 @@ namespace StepWise.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_doc_attachments_files_file_id");
 
-                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
                         .WithMany()
                         .HasForeignKey("OrgId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -990,6 +1551,18 @@ namespace StepWise.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("StepWise.Data.Models.DocSnapshot", b =>
+                {
+                    b.HasOne("StepWise.Data.Models.Doc", "Doc")
+                        .WithMany("Snapshots")
+                        .HasForeignKey("DocId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_doc_snapshots_docs_doc_id");
+
+                    b.Navigation("Doc");
+                });
+
             modelBuilder.Entity("StepWise.Data.Models.LargeObjectBlob", b =>
                 {
                     b.HasOne("StepWise.Data.Models.Blob", "Blob")
@@ -1011,7 +1584,12 @@ namespace StepWise.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_runbooks_docs_doc_id");
 
-                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                    b.HasOne("StepWise.Data.Models.ItemContainer", "ItemContainer")
+                        .WithMany()
+                        .HasForeignKey("ItemContainerId")
+                        .HasConstraintName("fk_runbooks_item_containers_item_container_id");
+
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
                         .WithMany()
                         .HasForeignKey("OrgId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1041,6 +1619,8 @@ namespace StepWise.Data.Migrations
 
                     b.Navigation("Doc");
 
+                    b.Navigation("ItemContainer");
+
                     b.Navigation("Org");
 
                     b.Navigation("User");
@@ -1052,14 +1632,23 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Data.Models.Workspace", b =>
                 {
-                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
                         .WithMany()
                         .HasForeignKey("OrgId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_workspaces_orgs_org_id");
 
+                    b.HasOne("StepWise.Data.Models.ItemContainer", "RunbookContainer")
+                        .WithMany()
+                        .HasForeignKey("RunbookContainerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_workspaces_item_containers_runbook_container_id");
+
                     b.Navigation("Org");
+
+                    b.Navigation("RunbookContainer");
                 });
 
             modelBuilder.Entity("StepWise.Server.Orchestration.BreakPoint", b =>
@@ -1116,7 +1705,7 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Server.Orchestration.Workflow", b =>
                 {
-                    b.HasOne("StepWise.Data.Models.Org", "Org")
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
                         .WithMany()
                         .HasForeignKey("OrgId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1131,6 +1720,8 @@ namespace StepWise.Data.Migrations
                     b.Navigation("Attachments");
 
                     b.Navigation("Commits");
+
+                    b.Navigation("Snapshots");
                 });
 
             modelBuilder.Entity("StepWise.Server.Orchestration.Execution", b =>

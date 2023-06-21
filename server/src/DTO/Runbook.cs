@@ -26,7 +26,7 @@ public record RunbookDto {
     WorkspaceId { get; init; }
     [Required]public required string
     Rank { get; init; }
-    [Required]public required int
+    [Required]public required Guid
     DocId { get; init; }
     [Required]public required WorkflowRef
     Workflow { get; init; }

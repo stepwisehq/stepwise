@@ -111,9 +111,9 @@ export interface RunbookDto {
   name: string;
   orgId: number;
   workspaceId: number;
-  docId: number;
-  workflow: WorkflowRef;
   rank: string;
+  docId: string;
+  workflow: WorkflowRef;
 }
 
 export interface RunbookCreateDto {

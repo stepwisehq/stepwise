@@ -89,7 +89,7 @@ public class StepWiseDbContext :
         builder.HasPostgresExtension("citext");
         base.OnModelCreating(builder);
         MigrateTablenamesToPostgres(builder);
-        SeedUsers(builder);
+        // SeedUsers(builder);
         // SeedStepWiseOrg(builder);
 
         new OrchestrationEntityConfiguration().Configure(builder);

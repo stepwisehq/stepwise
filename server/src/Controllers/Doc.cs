@@ -39,9 +39,9 @@ public class DocsController : ControllerBase {
 
 
     [FileUpload]
-    [HttpPost("/api/orgs/{org:int}/docs/{id:int}/attachments", Name="DocAttachmentCreate")]
+    [HttpPost("/api/orgs/{org:int}/docs/{id:Guid}/attachments", Name="DocAttachmentCreate")]
     public async Task<ActionResult<FileInfoDto>> CreateAttachment(
-        [FromRoute][Required]int id,
+        [FromRoute][Required]Guid id,
         [FromHeader]FileCreateDto dto)
     {
         var authRes = await _auth.AuthorizeAsync(User, dto.Org, DocOperations.Update);

@@ -187,7 +187,7 @@ export class StepWise extends coreClient.ServiceClient {
    * @param options The options parameters.
    */
   docAttachmentCreate(
-    id: number,
+    id: string,
     org: number,
     contentType: string,
     contentLength: number,
@@ -620,7 +620,7 @@ const fileGetOperationSpec: coreClient.OperationSpec = {
   path: "/f/{id}",
   httpMethod: "GET",
   responses: { 200: {} },
-  urlParameters: [Parameters.$host, Parameters.id1],
+  urlParameters: [Parameters.$host, Parameters.id],
   headerParameters: [
     Parameters.contentType1,
     Parameters.contentLength,
@@ -656,7 +656,7 @@ const workflowGetOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.WorkflowDto
     }
   },
-  urlParameters: [Parameters.$host, Parameters.org, Parameters.id1],
+  urlParameters: [Parameters.$host, Parameters.id, Parameters.org],
   headerParameters: [Parameters.accept],
   serializer
 };
@@ -669,7 +669,7 @@ const workflowUpdateOperationSpec: coreClient.OperationSpec = {
     }
   },
   requestBody: Parameters.body2,
-  urlParameters: [Parameters.$host, Parameters.org, Parameters.id1],
+  urlParameters: [Parameters.$host, Parameters.id, Parameters.org],
   headerParameters: [Parameters.contentType, Parameters.accept],
   mediaType: "json",
   serializer
@@ -696,7 +696,7 @@ const executionCreateOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.ExecutionDto
     }
   },
-  urlParameters: [Parameters.$host, Parameters.org, Parameters.id1],
+  urlParameters: [Parameters.$host, Parameters.id, Parameters.org],
   headerParameters: [Parameters.accept],
   serializer
 };
@@ -708,7 +708,7 @@ const executionGetOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.ExecutionDto
     }
   },
-  urlParameters: [Parameters.$host, Parameters.id, Parameters.org],
+  urlParameters: [Parameters.$host, Parameters.org, Parameters.id1],
   headerParameters: [Parameters.accept],
   serializer
 };
@@ -734,7 +734,7 @@ const orgGetByIdOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.OrgDto
     }
   },
-  urlParameters: [Parameters.$host, Parameters.id],
+  urlParameters: [Parameters.$host, Parameters.id1],
   headerParameters: [Parameters.accept],
   serializer
 };
@@ -794,7 +794,7 @@ const runbookGetOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.RunbookDto
     }
   },
-  urlParameters: [Parameters.$host, Parameters.id],
+  urlParameters: [Parameters.$host, Parameters.id1],
   headerParameters: [Parameters.accept],
   serializer
 };
@@ -807,7 +807,7 @@ const runbookUpdateOperationSpec: coreClient.OperationSpec = {
     }
   },
   requestBody: Parameters.body5,
-  urlParameters: [Parameters.$host, Parameters.id],
+  urlParameters: [Parameters.$host, Parameters.id1],
   headerParameters: [Parameters.contentType, Parameters.accept],
   mediaType: "json",
   serializer
@@ -816,7 +816,7 @@ const runbookDeleteOperationSpec: coreClient.OperationSpec = {
   path: "/api/runbooks/{id}",
   httpMethod: "DELETE",
   responses: { 200: {} },
-  urlParameters: [Parameters.$host, Parameters.id],
+  urlParameters: [Parameters.$host, Parameters.id1],
   serializer
 };
 const workspaceListOperationSpec: coreClient.OperationSpec = {
@@ -858,7 +858,7 @@ const workspaceGetOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.WorkspaceDto
     }
   },
-  urlParameters: [Parameters.$host, Parameters.id],
+  urlParameters: [Parameters.$host, Parameters.id1],
   headerParameters: [Parameters.accept],
   serializer
 };
@@ -867,7 +867,7 @@ const workspaceUpdateOperationSpec: coreClient.OperationSpec = {
   httpMethod: "PUT",
   responses: { 200: {} },
   requestBody: Parameters.body7,
-  urlParameters: [Parameters.$host, Parameters.id],
+  urlParameters: [Parameters.$host, Parameters.id1],
   headerParameters: [Parameters.contentType],
   mediaType: "json",
   serializer

@@ -10,11 +10,19 @@ using StepWise.Prose;
 using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.Services;
+using StepWise.Server.Orchestration;
 
 namespace StepWise.Hubs;
 
 public interface IDocClient {
     Task Commit(List<ICommit> commits);
+    Task Init(DocMaterial doc);
+}
+
+public record InitDto {
+    public required int DocId { get; init; }
+    public required int Version { get; init; }
+    public required JsonElement Doc { get; init; }
 }
 
 public class DocHub : Hub<IDocClient>
@@ -52,23 +60,24 @@ public class DocHub : Hub<IDocClient>
         var sync = (string?)ctx.Request.Query["sync"] ?? string.Empty;
 
         if (docId != string.Empty) {
-            var docIdInt = int.Parse(docId);
-            await _subscribe(docIdInt);
+            var docIdGuid = Guid.Parse(docId);
+            await _subscribe(docIdGuid);
         }
 
         if (sync != string.Empty && docId != string.Empty) {
             var syncInt = int.Parse(sync);
-            var docIdInt = int.Parse(docId);
-            var commits = await _syncCommits(docIdInt, syncInt);
-            await Clients.Client(Context.ConnectionId).Commit(commits);
+            var docIdGuid = Guid.Parse(docId);
+            // var commits = await _syncCommits(docIdInt, syncInt);
+            // await Clients.Client(Context.ConnectionId).Commit(commits);
+            await Clients.Client(Context.ConnectionId).Init(await Init(docIdGuid));
         }
     }
 
-    public async Task Subscribe(int docId) {
+    public async Task Subscribe(Guid docId) {
         await _subscribe(docId);
     }
 
-    private async Task _subscribe(int docId) {
+    private async Task _subscribe(Guid docId) {
         var doc = await _dbContext.Docs.FindAsync(docId);
         if (doc is null || Context.User is null) return;
 
@@ -93,11 +102,15 @@ public class DocHub : Hub<IDocClient>
         await Clients.Group(dto.DocId.ToString()).Commit(new List<ICommit> {mappedCommit});
     }
 
-    public async Task<List<ICommit>> Sync(int docId, int version) {
+    public async Task<List<ICommit>> Sync(Guid docId, int version) {
         return await _syncCommits(docId, version);
     }
 
-    private async Task<List<ICommit>> _syncCommits(int docId, int version) {
+    public async Task<DocMaterial> Init(Guid docId) {
+        return await _docs.GetDoc(docId);
+    }
+
+    private async Task<List<ICommit>> _syncCommits(Guid docId, int version) {
         var watch = Stopwatch.StartNew();
 
         var doc = await _dbContext.Docs.FindAsync(docId);

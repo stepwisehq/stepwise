@@ -1,4 +1,4 @@
-import { Schema } from "prosemirror-model"
+import { Schema, Node } from "prosemirror-model"
 import {Plugin, PluginKey, TextSelection, EditorState} from "prosemirror-state"
 import {Mapping, Step, Transform} from "prosemirror-transform"
 
@@ -117,7 +117,7 @@ class CollabState {
   /**
    * Create a commit from a slice of unconfirmed steps.
    * Assign a unique ref and ensure this commit is always returned
-   * from the same document sta
+   * from the same document state.
   */
   getCommit(size: number = 20) {
     if (this.commit) return this.commit
@@ -186,6 +186,17 @@ export function collab(config: CollabConfig = {}): Plugin {
     // so that the history can be rebased.
     historyPreserveItems: true
   })
+}
+
+// Initialize existing state.
+export function initCollabState(state: EditorState, version: number, doc: NodeJSON) {
+  const newCollabState = new CollabState(version, [])
+  const content = Node.fromJSON(state.schema, doc)
+
+  const tr = state.tr
+  tr.replaceWith(0, state.doc.content.size, content)
+  tr.setMeta("addToHistory", false).setMeta(collabKey, newCollabState)
+  return tr
 }
 
 export function receiveCommitTransaction(

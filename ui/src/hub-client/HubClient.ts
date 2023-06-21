@@ -2,7 +2,7 @@ import { EditorState, Transaction } from "prosemirror-state"
 import { Step } from 'prosemirror-transform'
 import * as SignalR from "@microsoft/signalr"
 
-import { Commit, CommitJSON, collabKey, receiveCommitTransaction } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
+import { Commit, CommitJSON, collabKey, receiveCommitTransaction, initCollabState, NodeJSON } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
 
 
 const DocHubPath = '/hub/doc'
@@ -12,8 +12,20 @@ export interface IStateProvider {
     dispatch(tr: Transaction): void
 }
 
+interface DocMaterial {
+    version: number
+    baseDoc: NodeJSON
+    commits: DocCommit[]
+}
+
+interface Doc {
+    docId: string
+    version: number
+    doc: NodeJSON
+}
+
 interface DocCommit extends CommitJSON {
-    readonly docId: number
+    readonly docId: string
 }
 
 export class HubClient {
@@ -23,7 +35,7 @@ export class HubClient {
     get editor() { return this.stateProvider.getState() }
 
     constructor(
-        readonly docId: number,
+        readonly docId: string,
         readonly stateProvider: IStateProvider,
     ) {
         this.hub = new SignalR.HubConnectionBuilder()
@@ -32,6 +44,7 @@ export class HubClient {
             .build()
 
         this.hub.on('Commit', this.handleCommit)
+        this.hub.on('Init', this.handleInit)
         this.hub.start().then(this.onStart)
     }
 
@@ -50,7 +63,7 @@ export class HubClient {
 
         console.log(commit?.ref)
         console.time(commit.ref)
-        
+
         this.sendCommit(commit).catch(e => {console.error(e)})
     }
 
@@ -75,6 +88,12 @@ export class HubClient {
         const commits = await this.hub.invoke<DocCommit[]>('Sync', this.docId, collabState?.nextVersion)
 
         this.doCommit(commits)
+    }
+
+    handleInit = (doc: DocMaterial) => {
+        const tr = initCollabState(this.editor, doc.version, doc.baseDoc)
+        this.stateProvider.dispatch(tr)
+        this.doCommit(doc.commits)
     }
 
     handleCommit = (commits: DocCommit[]) => {

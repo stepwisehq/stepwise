@@ -40,3 +40,8 @@ public class SelectForUpdateCommandInterceptor : DbCommandInterceptor { // https
         }
     }
 }
+
+public static class UpdateTags {
+    public static readonly string ForUpdate = "ForUpdate";
+    public static readonly string ForUpdateSkipLocked = "ForUpdateSkipLocked";
+}

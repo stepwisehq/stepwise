@@ -640,20 +640,6 @@ export const RunbookDto: coreClient.CompositeMapper = {
           name: "Number"
         }
       },
-      docId: {
-        serializedName: "docId",
-        required: true,
-        type: {
-          name: "Number"
-        }
-      },
-      workflow: {
-        serializedName: "workflow",
-        type: {
-          name: "Composite",
-          className: "WorkflowRef"
-        }
-      },
       rank: {
         constraints: {
           MinLength: 1
@@ -662,6 +648,20 @@ export const RunbookDto: coreClient.CompositeMapper = {
         required: true,
         type: {
           name: "String"
+        }
+      },
+      docId: {
+        serializedName: "docId",
+        required: true,
+        type: {
+          name: "Uuid"
+        }
+      },
+      workflow: {
+        serializedName: "workflow",
+        type: {
+          name: "Composite",
+          className: "WorkflowRef"
         }
       }
     }

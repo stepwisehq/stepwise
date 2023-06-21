@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 namespace StepWise.Dto;
 
 public record CommitDto {
-    [Required]public required int
+    [Required]public required Guid
     DocId { get; init; }
 
     [Required]public int
@@ -17,4 +17,15 @@ public record CommitDto {
 
     [Required]public required JsonElement
     Steps { get; init; }
+}
+
+public record DocSnapshotDto {
+    [Required]public required int
+    DocId { get; init; }
+
+    [Required]public int
+    Version { get; init; }
+
+    [Required]public required JsonElement
+    Doc { get; init; }
 }

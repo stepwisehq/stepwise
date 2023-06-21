@@ -15,7 +15,7 @@ public record DocMaterial {
     Version { get; init; }
     required public JsonElement
     BaseDoc { get; init; }
-    required public List<Commit>
+    required public List<ICommit>
     Commits { get; init; }
 }
 

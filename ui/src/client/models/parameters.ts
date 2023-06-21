@@ -131,7 +131,7 @@ export const id: OperationURLParameter = {
     serializedName: "id",
     required: true,
     type: {
-      name: "Number"
+      name: "Uuid"
     }
   }
 };
@@ -179,20 +179,20 @@ export const xSwFilename: OperationParameter = {
   }
 };
 
+export const body2: OperationParameter = {
+  parameterPath: "body",
+  mapper: WorkflowCreateDtoMapper
+};
+
 export const id1: OperationURLParameter = {
   parameterPath: "id",
   mapper: {
     serializedName: "id",
     required: true,
     type: {
-      name: "Uuid"
+      name: "Number"
     }
   }
-};
-
-export const body2: OperationParameter = {
-  parameterPath: "body",
-  mapper: WorkflowCreateDtoMapper
 };
 
 export const body3: OperationParameter = {

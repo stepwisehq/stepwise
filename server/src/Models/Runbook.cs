@@ -37,7 +37,7 @@ public class Runbook : IRankable, ITemporal {
 
     public required Doc
     Doc { get; init; }
-    public int DocId { get; init; }
+    public Guid DocId { get; init; }
 
     public required Workflow
     Workflow { get; init; }

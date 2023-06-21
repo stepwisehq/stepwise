@@ -317,13 +317,13 @@ namespace StepWise.Data.Migrations
                         {
                             Id = new Guid("b74ddd14-6340-4840-95c2-db12554843e5"),
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "29bd8035-45c0-430e-a538-4aa1b02eac0c",
+                            ConcurrencyStamp = "cefa2d69-067d-45bf-a25c-232757670958",
                             Email = "admin@gmail.com",
                             EmailConfirmed = true,
                             LockoutEnabled = false,
                             NormalizedUserName = "ADMIN@GMAIL.COM",
                             OrgId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAEIdyAzD+lqGSWa0BkzkXcgNZR3HNFwIC36hJ/3SNS4wbrxdm1dQgDmYxGRMnPfaDAQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEHwgeuuT7n4JFFaSlIvPIVex2fInPLiVVekpGb5MG9y1zq/zZpUPDR2UXHZiyOH7qQ==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "b74ddd14-6340-4840-95c2-db12554843e5",
                             TwoFactorEnabled = false,
@@ -370,12 +370,10 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Data.Models.Doc", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
+                        .HasColumnType("uuid")
                         .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<int>("OrgId")
                         .HasColumnType("integer")
@@ -410,8 +408,8 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<int>("DocId")
-                        .HasColumnType("integer")
+                    b.Property<Guid>("DocId")
+                        .HasColumnType("uuid")
                         .HasColumnName("doc_id");
 
                     b.Property<Guid>("FileId")
@@ -446,8 +444,8 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Data.Models.DocCommit", b =>
                 {
-                    b.Property<int>("DocId")
-                        .HasColumnType("integer")
+                    b.Property<Guid>("DocId")
+                        .HasColumnType("uuid")
                         .HasColumnName("doc_id")
                         .HasAnnotation("Relational:JsonPropertyName", "docId");
 
@@ -483,8 +481,8 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Data.Models.DocSnapshot", b =>
                 {
-                    b.Property<int>("DocId")
-                        .HasColumnType("integer")
+                    b.Property<Guid>("DocId")
+                        .HasColumnType("uuid")
                         .HasColumnName("doc_id");
 
                     b.Property<int>("Version")
@@ -1047,8 +1045,8 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
-                    b.Property<int>("DocId")
-                        .HasColumnType("integer")
+                    b.Property<Guid>("DocId")
+                        .HasColumnType("uuid")
                         .HasColumnName("doc_id");
 
                     b.Property<Guid?>("ItemContainerId")
@@ -1550,6 +1548,18 @@ namespace StepWise.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("StepWise.Data.Models.DocSnapshot", b =>
+                {
+                    b.HasOne("StepWise.Data.Models.Doc", "Doc")
+                        .WithMany("Snapshots")
+                        .HasForeignKey("DocId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_doc_snapshots_docs_doc_id");
+
+                    b.Navigation("Doc");
+                });
+
             modelBuilder.Entity("StepWise.Data.Models.LargeObjectBlob", b =>
                 {
                     b.HasOne("StepWise.Data.Models.Blob", "Blob")
@@ -1707,6 +1717,8 @@ namespace StepWise.Data.Migrations
                     b.Navigation("Attachments");
 
                     b.Navigation("Commits");
+
+                    b.Navigation("Snapshots");
                 });
 
             modelBuilder.Entity("StepWise.Server.Orchestration.Execution", b =>
