@@ -1,7 +1,7 @@
 import { DependencyList, useContext, useEffect, useMemo, useState } from 'react'
 
 import { Editor, EditorOptions } from '@tiptap/react'
-import { HubClient } from '../../hub-client/HubClient'
+import { DocMode, HubClient } from '../../hub-client/HubClient'
 import { EditorState, Plugin, PluginKey } from 'prosemirror-state'
 
 import { schemaToJson } from '@stepwisehq/prosemirror-collab-commit/apply-commit'
@@ -16,6 +16,7 @@ import { StepWise } from '@/client'
 import { blobToBase64 } from '@/util/encoding'
 import { WorkspaceEditor } from './StepWiseEditor'
 import { WorkspaceContext } from '@/contexts'
+import { WorkspaceMode } from '@/stores/WorkspaceCtx'
 
 
 function useForceUpdate() {
@@ -25,13 +26,13 @@ function useForceUpdate() {
 }
 
 export const useStepWiseEditor = (doc?: IDoc, options: Partial<EditorOptions> = {}, deps: DependencyList = []) => {
-    const [editor, setEditor] = useState<StepWiseEditor | null>(null)
+    // const [editor, setEditor] = useState<StepWiseEditor | null>(null)
     const workspaceCtx = useContext(WorkspaceContext)!
     // @ts-ignore
     window.ws = workspaceCtx
-//   const forceUpdate = useForceUpdate()
 
-    const [instance, hubClient] = useMemo(() => {
+
+    const [editor, hubClient] = useMemo(() => {
         if (!doc) return [null, null]
         let isMounted = true
 
@@ -43,15 +44,6 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<EditorOptions> = 
         instance.registerPlugin(imageUpload({
             upload: async (file: File) => {
                 const sw = new StepWise(location.origin, {allowInsecureConnection: true})
-
-                // const data = await blobToBase64(new Blob([buffer]))
-                // return {
-                //   id: 'foo',
-                //   length: 1,
-                //   mediaType: 'image/png',
-                //   url: `data:${data}`,
-                // }
-
                 const fileInfo = await sw.docAttachmentCreate(doc.id, doc.orgId, file.type, file.size, {data: file})
                 console.log(fileInfo)
                 return fileInfo
@@ -68,20 +60,6 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<EditorOptions> = 
                     const img = new DOMParser().parseFromString(imageStr!, "text/html").body.firstChild as HTMLImageElement
                     console.log(img.src)
                 },
-                // handlePaste(view, evt) {
-                //   console.log('Paste!!!', evt, evt.clipboardData?.getData("text/html"))
-                //   const items = evt.clipboardData?.items!
-
-                //   for (let i = 0; i < items?.length; i++) {
-                //     console.log(items[i])
-                //     if (items[i].kind === 'file') {
-                //       const file = items[i].getAsFile()
-                //       file?.arrayBuffer().then( buffer => {
-                //         console.log(buffer.byteLength)
-                //       })
-                //     }
-                //   }
-                // }
             }
         }))
 
@@ -90,12 +68,12 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<EditorOptions> = 
 
         const swEditor = new StepWiseEditor(doc, instance)
 
-        setEditor(swEditor)
+        // setEditor(swEditor)
 
         const hubclient = new HubClient(doc.id, {
                 getState() { return instance.state as EditorState},
-                dispatch(tr) { instance.view.dispatch(tr) }
-        })
+                dispatch(tr) { instance.view.dispatch(tr) }},
+                workspaceCtx.mode == WorkspaceMode.Read ? DocMode.Read : DocMode.Write)
 
         const cacheState = cacheKey.getState(instance.state)
 
@@ -106,20 +84,19 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<EditorOptions> = 
 
         instance.on('update', ()=> hubclient.update())
 
-        return [instance, hubclient]
-    }, deps)
+        return [swEditor, hubclient]
+    }, [...deps, workspaceCtx.mode])
 
     useEffect(() => {
-        if (!instance || !hubClient) return
+        if (!editor || !hubClient) return
 
         return () => {
-            // @ts-ignore
-            instance.destroy()
+            editor.destroy()
             hubClient.close()
             // isMounted = false
             // disposeLogger()
         }
-    }, deps)
+    }, [...deps, workspaceCtx.mode])
 
     return editor
 }

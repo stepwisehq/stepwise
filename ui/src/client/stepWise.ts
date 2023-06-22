@@ -17,6 +17,8 @@ import {
   AuthPasswordForgotResponse,
   AuthPasswordResetOptionalParams,
   AuthPasswordResetResponse,
+  DocPublishOptionalParams,
+  DocPublishResponse,
   DocAttachmentCreateOptionalParams,
   DocAttachmentCreateResponse,
   FileGetOptionalParams,
@@ -176,6 +178,22 @@ export class StepWise extends coreClient.ServiceClient {
     return this.sendOperationRequest(
       { email, code, password, options },
       authPasswordResetOperationSpec
+    );
+  }
+
+  /**
+   * @param id
+   * @param org
+   * @param options The options parameters.
+   */
+  docPublish(
+    id: string,
+    org: number,
+    options?: DocPublishOptionalParams
+  ): Promise<DocPublishResponse> {
+    return this.sendOperationRequest(
+      { id, org, options },
+      docPublishOperationSpec
     );
   }
 
@@ -594,6 +612,18 @@ const authPasswordResetOperationSpec: coreClient.OperationSpec = {
   },
   queryParameters: [Parameters.code, Parameters.email, Parameters.password],
   urlParameters: [Parameters.$host],
+  headerParameters: [Parameters.accept],
+  serializer
+};
+const docPublishOperationSpec: coreClient.OperationSpec = {
+  path: "/api/orgs/{org}/docs/{id}/publication",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: { type: { name: "Boolean" } }
+    }
+  },
+  urlParameters: [Parameters.$host, Parameters.id, Parameters.org],
   headerParameters: [Parameters.accept],
   serializer
 };

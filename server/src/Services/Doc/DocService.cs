@@ -87,7 +87,7 @@ public class DocService {
         await transaction.CommitAsync();
     }
 
-    public async Task<Doc> GetDoc(Guid docId) {
+    public async Task<Doc> GetDoc(Guid docId, bool published = false) {
         var doc = await _db.Docs.FindAsync(docId) ?? throw new Exception("Document not found.");
         await _db.Docs.LockContent(doc);
 
@@ -95,20 +95,23 @@ public class DocService {
 
         var snap = await _db.Entry(doc).Collection(d => d.Snapshots)
             .Query()
+            .Where(s => s.IsPublished == published)
             .OrderByDescending(s => s.Version)
             .FirstOrDefaultAsync() ?? throw new Exception("Snapshot not found for document.");
 
-        var commits = await _db.Entry(doc).Collection(d => d.Commits)
-            .Query()
-            .Where(c => c.Version > snap.Version)
-            .OrderBy(c => c.Version)
-            .ToListAsync();
+        if (!published) {
+            await _db.Entry(doc).Collection(d => d.Commits)
+                .Query()
+                .Where(c => c.Version > snap.Version)
+                .OrderBy(c => c.Version)
+                .ToListAsync();
+        }
 
         return doc;
     }
 
     public async Task<DocMaterial> GetDocMaterial(Guid docId, bool published = false) {
-        var doc = await GetDoc(docId);
+        var doc = await GetDoc(docId, published);
         return new DocMaterial {
             Schema = "v0",
             Version = doc.Snapshot.Version,

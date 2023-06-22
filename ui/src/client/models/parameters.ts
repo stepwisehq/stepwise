@@ -103,28 +103,6 @@ export const password: OperationQueryParameter = {
   }
 };
 
-export const data: OperationParameter = {
-  parameterPath: ["options", "data"],
-  mapper: {
-    serializedName: "data",
-    type: {
-      name: "Stream"
-    }
-  }
-};
-
-export const accept1: OperationParameter = {
-  parameterPath: "accept",
-  mapper: {
-    defaultValue: "application/json, text/json",
-    isConstant: true,
-    serializedName: "Accept",
-    type: {
-      name: "String"
-    }
-  }
-};
-
 export const id: OperationURLParameter = {
   parameterPath: "id",
   mapper: {
@@ -143,6 +121,28 @@ export const org: OperationURLParameter = {
     required: true,
     type: {
       name: "Number"
+    }
+  }
+};
+
+export const data: OperationParameter = {
+  parameterPath: ["options", "data"],
+  mapper: {
+    serializedName: "data",
+    type: {
+      name: "Stream"
+    }
+  }
+};
+
+export const accept1: OperationParameter = {
+  parameterPath: "accept",
+  mapper: {
+    defaultValue: "application/json, text/json",
+    isConstant: true,
+    serializedName: "Accept",
+    type: {
+      name: "String"
     }
   }
 };

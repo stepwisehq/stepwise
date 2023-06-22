@@ -1,7 +1,7 @@
 import { makeAutoObservable } from "mobx"
 
 import { StepWise } from "../client/stepWise.js"
-import { IDoc } from "./DocStore.js"
+import { DocStore, IDoc } from "./DocStore.js"
 import { WorkflowRef } from "@/client/index.js"
 import { WorkflowLoadedEvt, WorkflowStore } from "./Workflow.js"
 import { Workflow } from "./WorkflowDefinition.js"
@@ -14,7 +14,7 @@ export class RunbookStore {
 
     selectedRunbook?: Runbook
 
-    constructor(readonly sw: StepWise, readonly workflows: WorkflowStore) {
+    constructor(readonly sw: StepWise, readonly workflows: WorkflowStore, readonly docs: DocStore) {
         makeAutoObservable(this)
         this.workflows.onDidChangeMode(this.handleWorkflowLoaded.bind(this))
     }
@@ -68,6 +68,10 @@ export class RunbookStore {
         this.remove(runbook)
     }
 
+    async publish(runbook: Runbook) {
+        await this.docs.publish(runbook.doc)
+    }
+
     async loadById(id: number) {
         const runbookDto = await this.sw.runbookGet(id)
         this.add(runbookDto)
@@ -88,7 +92,7 @@ export interface IRunbook {
     orgId: number
     workspaceId: number
     name?: string
-    docId: number
+    docId: string
     workflow: WorkflowRef
     rank?: string
 }
@@ -98,7 +102,7 @@ export class Runbook {
     orgId!: number
     workspaceId!: number
     name!: string
-    docId!: number
+    docId!: string
     doc!: IDoc
     workflowRef!: WorkflowRef
     workflow?: Workflow

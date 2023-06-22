@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useContext } from 'react'
 
 
 import 'prosemirror-view/style/prosemirror.css'
@@ -23,12 +23,9 @@ import { StepWiseEditorContext } from './context'
 import { Controls } from './Controls'
 import clsx from 'clsx'
 import { ImageExt } from '@/editor/nodes/image/Extension'
+import { observer } from 'mobx-react-lite'
+import { WorkspaceContext } from '@/contexts'
 
-const mouseToDragMap = new Map([
-    ['mouseover', 'dragover'],
-    ['mouseleave', 'dragleave'],
-    ['mouseup', 'dragend'],
- ]);
  export type Id = string;
 
  export interface EditorProps {
@@ -36,10 +33,13 @@ const mouseToDragMap = new Map([
     layout?: 'doc' | 'blog'
  }
 
-export const Editor = ({doc, layout = 'doc'}: EditorProps) => {
+export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
     const ref = React.useRef(null);
     const wrapperRef = React.useRef(null);
     const {dropProps} = useDrop({ref})
+
+    const workspaceCtx = useContext(WorkspaceContext)!
+    const mode = workspaceCtx.mode
 
     const editor = useStepWiseEditor(doc, {
         editorProps: {
@@ -51,7 +51,6 @@ export const Editor = ({doc, layout = 'doc'}: EditorProps) => {
           ReactNodeExt,
           StarterKit,
           Underline,
-        //   Image,
           ImageExt,
           Superscript,
           SubScript,
@@ -81,5 +80,5 @@ export const Editor = ({doc, layout = 'doc'}: EditorProps) => {
             </div>
         </StepWiseEditorContext.Provider>
     )
-}
+})
 Editor.displayName = 'Editor'

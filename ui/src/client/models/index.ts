@@ -281,6 +281,15 @@ export type AuthPasswordResetResponse = {
 };
 
 /** Optional parameters. */
+export interface DocPublishOptionalParams extends coreClient.OperationOptions {}
+
+/** Contains response data for the docPublish operation. */
+export type DocPublishResponse = {
+  /** The parsed response body. */
+  body: boolean;
+};
+
+/** Optional parameters. */
 export interface DocAttachmentCreateOptionalParams
   extends coreClient.OperationOptions {
   data?: coreRestPipeline.RequestBodyType;

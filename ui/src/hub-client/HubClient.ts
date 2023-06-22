@@ -28,6 +28,11 @@ interface DocCommit extends CommitJSON {
     readonly docId: string
 }
 
+export const enum DocMode {
+    Read = "Read",
+    Write = "Write"
+}
+
 export class HubClient {
     commit?: Commit
     hub: SignalR.HubConnection
@@ -37,9 +42,13 @@ export class HubClient {
     constructor(
         readonly docId: string,
         readonly stateProvider: IStateProvider,
+        readonly mode: DocMode = DocMode.Read
     ) {
+
+        const modeStr = mode == DocMode.Read ? 'read' : 'write'
+
         this.hub = new SignalR.HubConnectionBuilder()
-            .withUrl(`${DocHubPath}?docId=${docId}&sync=0`)
+            .withUrl(`${DocHubPath}?docId=${docId}&sync=0&mode=${modeStr}`)
             .withAutomaticReconnect()
             .build()
 

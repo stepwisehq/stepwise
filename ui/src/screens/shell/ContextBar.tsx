@@ -52,9 +52,12 @@ function writeControls(workspace: WorkspaceCtx) {return (
         <ActionButton isQuiet>
             <IconSettings className="h-5 w-5 m-1" />
         </ActionButton>
-        <ActionButton onPress={() => workspace.setMode(WorkspaceMode.Read)}>
+        <AriaButton isQuiet onPress={() => workspace.setMode(WorkspaceMode.Read)}>
+            <Text className='mr-3 only:ml-3'>Close</Text>
+        </AriaButton>
+        <AriaButton variant="primary" onPress={() => workspace.publishActiveRunbook()}>
             <Text className='mr-3 only:ml-3'>Publish</Text>
-        </ActionButton>
+        </AriaButton>
     </div>
 )}
 

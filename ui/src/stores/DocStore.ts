@@ -1,10 +1,15 @@
+import { StepWise } from "@/client"
 import { makeAutoObservable } from "mobx"
 
 
 export class DocStore {
 
-    constructor() {
+    constructor(readonly sw: StepWise) {
         makeAutoObservable(this)
+    }
+
+    async publish(doc: IDoc) {
+        await this.sw.docPublish(doc.id, doc.orgId)
     }
 }
 

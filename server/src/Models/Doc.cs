@@ -27,7 +27,7 @@ public class Doc {
     [Required]public required Guid UserId { get; init; }
 
     public List<DocCommit>
-    Commits { get; init; } = null!;
+    Commits { get; init; } = new();
 
     public List<DocAttachment>
     Attachments { get; } = new List<DocAttachment>();

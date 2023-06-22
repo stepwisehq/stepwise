@@ -84,7 +84,7 @@ export class AuthStore {
                     return result
                 } catch (e) {
                     const ex = e as RestError
-                    if (ex.statusCode == 403)
+                    if (ex.statusCode == 401)
                         this.logout.bind(this)()
                     throw e
                 }

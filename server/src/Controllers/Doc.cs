@@ -8,6 +8,7 @@ using StepWise.Authorization;
 using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.OpenApi;
+using StepWise.Services;
 using StepWise.Services.Storage;
 
 namespace StepWise.Controllers;
@@ -16,6 +17,7 @@ namespace StepWise.Controllers;
 [ApiController]
 public class DocsController : ControllerBase {
     private readonly ILogger<OrgsController> _logger;
+    private readonly DocService _docs;
     private readonly FileSystem _fileSystem;
     private readonly HttpContextLinkGenerator _linkGen;
     private readonly StepWiseDbContext _db;
@@ -23,12 +25,15 @@ public class DocsController : ControllerBase {
     private readonly IAuthorizationService _auth;
 
     public DocsController (
+        DocService docs,
         StepWiseDbContext db,
         UserManager<ApplicationUser> userManager,
         IAuthorizationService authorizationService,
         ILogger<OrgsController> logger,
         FileSystem fileSystem,
-        HttpContextLinkGenerator linkGen) {
+        HttpContextLinkGenerator linkGen)
+    {
+        _docs = docs;
         _db = db;
         _userM = userManager;
         _auth = authorizationService;
@@ -37,6 +42,18 @@ public class DocsController : ControllerBase {
         _linkGen = linkGen;
     }
 
+    [HttpPost("/api/orgs/{org:int}/docs/{id:Guid}/publication", Name="DocPublish")]
+    public async Task<ActionResult<bool>> Publish(
+        [FromRoute][Required]Guid id,
+        [FromRoute][Required]int org)
+    {
+        var authRes = await _auth.AuthorizeAsync(User, org, DocOperations.Update);
+        if (!authRes.Succeeded) return Forbid();
+
+        await _docs.Publish(id);
+
+        return true;
+    }
 
     [FileUpload]
     [HttpPost("/api/orgs/{org:int}/docs/{id:Guid}/attachments", Name="DocAttachmentCreate")]

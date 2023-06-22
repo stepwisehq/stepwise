@@ -44,4 +44,8 @@ export class StepWiseEditor {
         console.log(pos, rect)
         this.tipTap.chain().focus().setTextSelection(pos!.pos).run()
     }
+
+    destroy() {
+        this.tipTap.destroy()
+    }
 }

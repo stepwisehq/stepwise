@@ -70,6 +70,13 @@ export class WorkspaceCtx {
         this.view = view
     }
 
+    async publishActiveRunbook() {
+        if (!this.activeRunbook) return
+
+        await this.runbooks.publish(this.activeRunbook)
+        this.setMode(WorkspaceMode.Read)
+    }
+
     async loadActiveRunbook(id: number, mode = WorkspaceMode.Read) {
         const runbook = await this.runbooks.loadById(id)
         this.setActiveRunbook(runbook, mode)

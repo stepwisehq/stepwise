@@ -58,10 +58,11 @@ public class DocHub : Hub<IDocClient>
 
         var docId = (string?)ctx.Request.Query["docId"] ?? string.Empty;
         var sync = (string?)ctx.Request.Query["sync"] ?? string.Empty;
+        var mode = (string?)ctx.Request.Query["mode"] ?? "read";
 
         if (docId != string.Empty) {
             var docIdGuid = Guid.Parse(docId);
-            await _subscribe(docIdGuid);
+            await _subscribe(docIdGuid, mode);
         }
 
         if (sync != string.Empty && docId != string.Empty) {
@@ -69,7 +70,7 @@ public class DocHub : Hub<IDocClient>
             var docIdGuid = Guid.Parse(docId);
             // var commits = await _syncCommits(docIdInt, syncInt);
             // await Clients.Client(Context.ConnectionId).Commit(commits);
-            await Clients.Client(Context.ConnectionId).Init(await Init(docIdGuid));
+            await Clients.Client(Context.ConnectionId).Init(await Init(docIdGuid, mode));
         }
     }
 
@@ -77,14 +78,17 @@ public class DocHub : Hub<IDocClient>
         await _subscribe(docId);
     }
 
-    private async Task _subscribe(Guid docId) {
+    private async Task _subscribe(Guid docId, string mode = "read") {
         var doc = await _dbContext.Docs.FindAsync(docId);
         if (doc is null || Context.User is null) return;
 
         var authResult = await _authorizationService.AuthorizeAsync(Context.User, doc, DocOperations.Read);
         if (!authResult.Succeeded) return;
 
-        await Groups.AddToGroupAsync(Context.ConnectionId, docId.ToString());
+        Console.WriteLine($"{mode}");
+
+        if (mode == "write") await Groups.AddToGroupAsync(Context.ConnectionId, $"write:{docId}");
+        if (mode == "read") await Groups.AddToGroupAsync(Context.ConnectionId, $"read:{docId}");
         _logger.LogCritical("Subscribed user");
     }
 
@@ -99,15 +103,17 @@ public class DocHub : Hub<IDocClient>
 
         var mappedCommit = await _docs.Commit(dto, userId);
 
-        await Clients.Group(dto.DocId.ToString()).Commit(new List<ICommit> {mappedCommit});
+        await Clients.Group($"write:{dto.DocId}").Commit(new List<ICommit> {mappedCommit});
     }
 
     public async Task<List<ICommit>> Sync(Guid docId, int version) {
         return await _syncCommits(docId, version);
     }
 
-    public async Task<DocMaterial> Init(Guid docId) {
-        return await _docs.GetDocMaterial(docId);
+    public async Task<DocMaterial> Init(Guid docId, string mode = "read") {
+        var getPublished = mode == "read";
+        Console.WriteLine(getPublished);
+        return await _docs.GetDocMaterial(docId, getPublished);
     }
 
     private async Task<List<ICommit>> _syncCommits(Guid docId, int version) {
