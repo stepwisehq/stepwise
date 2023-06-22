@@ -9,6 +9,7 @@ import { Commit, CommitJSON, NodeJSON } from '@stepwisehq/prosemirror-collab-com
 import { applyCommitJSON } from '@stepwisehq/prosemirror-collab-commit/apply-commit'
 
 interface DocMaterial {
+  schema: string,
   version: number,
   baseDoc: NodeJSON,
   commits: CommitJSON[]
@@ -20,16 +21,15 @@ interface RegisterSchemaDto {
 }
 
 interface SnapShotDto {
-  docMaterial: DocMaterial,
-  schema: string
+  docMaterial: DocMaterial
 }
 
 interface MapCommitDto {
-  version: number,
-  schema: string,
-  docMaterial: DocMaterial,
-  commits: CommitJSON[],
-  commit: CommitJSON,
+  version: number
+  docMaterial: DocMaterial
+  commits: CommitJSON[]
+  commit: CommitJSON
+  returnNewDoc: boolean
 }
 
 const SchemaMap = new Map<string, Schema>()
@@ -51,25 +51,15 @@ export function snapshot(_req: string) {
 export function mapCommit(_req: string) {
   const req = JSON.parse(_req) as MapCommitDto
 
-  const { commitJSON } = _mapCommit(req)
-
-  return JSON.stringify(commitJSON)
-}
-
-export function mapCommitWithSnapshot(_req: string) {
-  const req = JSON.parse(_req) as MapCommitDto
-
-  const {
-    docJSON,
-    commitJSON
-  } = _mapCommit(req)
+  const { commitJSON, docJSON } = _mapCommit(req)
 
   return JSON.stringify({
-    docMaterial: {
+    docMaterial: req.returnNewDoc ? {
+      schema: req.docMaterial.schema,
       version: commitJSON.version,
       baseDoc: docJSON,
       commits: []
-    },
+    } as DocMaterial : undefined,
     commit: commitJSON
   })
 }
@@ -92,7 +82,8 @@ export function callSync() {
 
 
 function _mapCommit(req: MapCommitDto) {
-  const {version, schema: schemaName, docMaterial, commits, commit} = req
+  const {version, docMaterial, commits, commit} = req
+  const { schema: schemaName } = docMaterial
 
   const schema = SchemaMap.get(schemaName)
 
@@ -104,7 +95,8 @@ function _mapCommit(req: MapCommitDto) {
 }
 
 function _snapshot(req: SnapShotDto): DocMaterial {
-  const { docMaterial, schema: schemaName } = req
+  const { docMaterial } = req
+  const { schema: schemaName } = docMaterial
 
   const lastCommit = docMaterial.commits.at(-1)
   if (!lastCommit) throw Error('No commits to snapshot!')
@@ -115,6 +107,7 @@ function _snapshot(req: SnapShotDto): DocMaterial {
   const doc = constructDocument(schema, docMaterial)
 
   const resp: DocMaterial = {
+    schema: schemaName,
     version: lastCommit.version,
     baseDoc: doc,
     commits: []

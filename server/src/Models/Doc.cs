@@ -33,7 +33,15 @@ public class Doc {
     Attachments { get; } = new List<DocAttachment>();
 
     public List<DocSnapshot>
-    Snapshots { get; init; } = new();
+    Snapshots { get; } = new();
+
+    [NotMapped]
+    public int
+    Version => Commits.LastOrDefault()?.Version ?? Snapshots.LastOrDefault()?.Version ?? 0;
+
+    [NotMapped]
+    public DocSnapshot
+    Snapshot => Snapshots.Last();
 }
 
 [Index(nameof(DocId), nameof(IsPublished), nameof(Version))]
@@ -45,7 +53,7 @@ public class DocSnapshot {
     public int
     Version { get; init; }
     public bool
-    IsPublished { get; init; }
+    IsPublished { get; set; }
     public required JsonElement
     DocJson { get; init; }
 }

@@ -11,6 +11,9 @@ using StepWise.Prose;
 namespace StepWise.Services;
 
 public class DocService {
+    // Create a snapshot after this many commits build up.
+    private static readonly int OUTSTANDING_COMMIT_THRESHOLD = 100;
+
     private readonly StepWiseDbContext _db;
     private readonly ProseMirror _prose;
 
@@ -51,26 +54,66 @@ public class DocService {
         return doc;
     }
 
-    public async Task<DocMaterial> GetDoc(Guid docId) {
-        var latestSnapshot = await _db.DocSnapshots
-            .Where(s => s.DocId == docId)
+    public async Task Publish(Guid docId) {
+        await using var transaction = await _db.Database.BeginTransactionAsync();
+        var dbDoc = await GetDoc(docId);
+
+        if (dbDoc.Commits.Count == 0) dbDoc.Snapshot.IsPublished = true;
+
+        if (dbDoc.Commits.Count > 0 ) {
+            var docMaterial = new DocMaterial {
+                Schema = "v0",
+                Version = dbDoc.Snapshot.Version,
+                BaseDoc = dbDoc.Snapshot.DocJson,
+                Commits = dbDoc.Commits.ToList<ICommit>()
+            };
+
+            var mapCommitReq = new SnapshotRequest {
+                Schema = "v0",
+                DocMaterial = docMaterial,
+            };
+            var newDocMaterial = _prose.Snapshot(mapCommitReq);
+
+            var snapshot = new DocSnapshot {
+                Version = newDocMaterial.Version,
+                DocId = dbDoc.Id,
+                IsPublished = true,
+                DocJson = newDocMaterial.BaseDoc
+            };
+            dbDoc.Snapshots.Add(snapshot);
+        }
+
+        await _db.SaveChangesAsync();
+        await transaction.CommitAsync();
+    }
+
+    public async Task<Doc> GetDoc(Guid docId) {
+        var doc = await _db.Docs.FindAsync(docId) ?? throw new Exception("Document not found.");
+        await _db.Docs.LockContent(doc);
+
+        if (doc is null) throw new Exception("Document not found.");
+
+        var snap = await _db.Entry(doc).Collection(d => d.Snapshots)
+            .Query()
             .OrderByDescending(s => s.Version)
-            .AsNoTracking()
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync() ?? throw new Exception("Snapshot not found for document.");
 
-        if (latestSnapshot is null ) throw new Exception("Snapshot not found for document.");
+        var commits = await _db.Entry(doc).Collection(d => d.Commits)
+            .Query()
+            .Where(c => c.Version > snap.Version)
+            .OrderBy(c => c.Version)
+            .ToListAsync();
 
-        var baseCommits = await (
-            from c in _db.DocCommits
-            where c.DocId == docId && c.Version > latestSnapshot.Version
-            orderby c.Version ascending
-            select c
-        ).AsNoTracking().ToListAsync<ICommit>();
+        return doc;
+    }
 
+    public async Task<DocMaterial> GetDocMaterial(Guid docId, bool published = false) {
+        var doc = await GetDoc(docId);
         return new DocMaterial {
-            Version = latestSnapshot.Version,
-            BaseDoc = latestSnapshot.DocJson,
-            Commits = baseCommits
+            Schema = "v0",
+            Version = doc.Snapshot.Version,
+            BaseDoc = doc.Snapshot.DocJson,
+            Commits = doc.Commits.ToList<ICommit>()
         };
     }
 
@@ -79,26 +122,7 @@ public class DocService {
 
         var watch = Stopwatch.StartNew();
 
-        var doc = await _db.Docs.FindAsync(dto.DocId) ?? throw new Exception("Document not found.");
-
-        // Always lock the initial snapshot so we can ensure linear history
-        var lockSnapshot = await _db.Docs.LockContent(doc);
-
-        var latestSnapshot = await _db.DocSnapshots
-            .Where(s => s.DocId == dto.DocId)
-            .OrderByDescending(s => s.Version)
-            .AsNoTracking()
-            .FirstOrDefaultAsync();
-
-        if (latestSnapshot is null || lockSnapshot is null) throw new Exception("Snapshots not found for document.");
-
-        // Commits since the last snapshot to bring document up-to-date
-        var baseCommits = await (
-            from c in _db.DocCommits
-            where c.DocId == dto.DocId && c.Version > latestSnapshot.Version
-            orderby c.Version ascending
-            select c
-        ).AsNoTracking().ToListAsync<ICommit>();
+        var dbDoc = await GetDoc(dto.DocId);
 
         // Commits since the commit base version we need to map through
         var mapCommits = await (
@@ -124,17 +148,32 @@ public class DocService {
             };
         }).ToList();
 
-        var mappedCommit = _prose.MapCommit(new MapCommitDto {
-            Version = baseCommits.LastOrDefault()?.Version ?? 0,
+        var docMaterial = new DocMaterial {
             Schema = "v0",
-            DocMaterial = new DocMaterial {
-                Version = latestSnapshot.Version,
-                BaseDoc = latestSnapshot.DocJson,
-                Commits = baseCommits
-            },
+            Version = dbDoc.Snapshot.Version,
+            BaseDoc = dbDoc.Snapshot.DocJson,
+            Commits = dbDoc.Commits.ToList<ICommit>()
+        };
+
+        var shouldSnapshot = dbDoc.Commits.Count > OUTSTANDING_COMMIT_THRESHOLD;
+        var mapCommitReq = new MapCommitRequest {
+            Version = docMaterial.Commits.LastOrDefault()?.Version ?? docMaterial.Version,
+            DocMaterial = docMaterial,
             Commits = mapDocCommitToProseCommit(mapCommits),
-            Commit = mapCommitToProseCommit(dto)
-        });
+            Commit = mapCommitToProseCommit(dto),
+            ReturnNewDoc = shouldSnapshot
+        };
+        var (mappedCommit, newDoc) = _prose.MapCommit(mapCommitReq);
+
+        if (newDoc is not null) {
+            var snapshot = new DocSnapshot {
+                Version = newDoc.Version,
+                DocId = dbDoc.Id,
+                IsPublished = false,
+                DocJson = newDoc.BaseDoc
+            };
+            _db.Add(snapshot);
+        }
 
         Console.WriteLine($"Map commit timexs {watch.Elapsed.TotalMicroseconds}us");
 
@@ -145,14 +184,13 @@ public class DocService {
             Ref = mappedCommit.Ref,
             Steps = mappedCommit.Steps,
         };
+        dbDoc.Commits.Add(commit);
 
-        _db.Add(commit);
         await _db.SaveChangesAsync();
         await transaction.CommitAsync();
 
         Console.WriteLine($"DB save timexs {watch.Elapsed.TotalMicroseconds}us");
 
-        // await Clients.Group(dto.DocId.ToString()).Commit(new List<ICommit> {mappedCommit});
         watch.Stop();
         Console.WriteLine($"Elapsed timexs {watch.Elapsed.TotalMicroseconds}us");
 

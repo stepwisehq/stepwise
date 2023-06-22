@@ -15,18 +15,14 @@ export function snapshot(_req) {
 }
 export function mapCommit(_req) {
     const req = JSON.parse(_req);
-    const { commitJSON } = _mapCommit(req);
-    return JSON.stringify(commitJSON);
-}
-export function mapCommitWithSnapshot(_req) {
-    const req = JSON.parse(_req);
-    const { docJSON, commitJSON } = _mapCommit(req);
+    const { commitJSON, docJSON } = _mapCommit(req);
     return JSON.stringify({
-        docMaterial: {
+        docMaterial: req.returnNewDoc ? {
+            schema: req.docMaterial.schema,
             version: commitJSON.version,
             baseDoc: docJSON,
             commits: []
-        },
+        } : undefined,
         commit: commitJSON
     });
 }
@@ -43,7 +39,8 @@ export function callSync() {
     return true;
 }
 function _mapCommit(req) {
-    const { version, schema: schemaName, docMaterial, commits, commit } = req;
+    const { version, docMaterial, commits, commit } = req;
+    const { schema: schemaName } = docMaterial;
     const schema = SchemaMap.get(schemaName);
     if (!schema)
         throw Error(`Schema [${schemaName}] not registered!`);
@@ -51,7 +48,8 @@ function _mapCommit(req) {
     return applyCommitJSON(version, schema, doc, commits, commit);
 }
 function _snapshot(req) {
-    const { docMaterial, schema: schemaName } = req;
+    const { docMaterial } = req;
+    const { schema: schemaName } = docMaterial;
     const lastCommit = docMaterial.commits.at(-1);
     if (!lastCommit)
         throw Error('No commits to snapshot!');
@@ -60,6 +58,7 @@ function _snapshot(req) {
         throw Error(`Schema [${schemaName}] not registered!`);
     const doc = constructDocument(schema, docMaterial);
     const resp = {
+        schema: schemaName,
         version: lastCommit.version,
         baseDoc: doc,
         commits: []

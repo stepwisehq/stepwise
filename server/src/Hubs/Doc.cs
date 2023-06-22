@@ -107,7 +107,7 @@ public class DocHub : Hub<IDocClient>
     }
 
     public async Task<DocMaterial> Init(Guid docId) {
-        return await _docs.GetDoc(docId);
+        return await _docs.GetDocMaterial(docId);
     }
 
     private async Task<List<ICommit>> _syncCommits(Guid docId, int version) {

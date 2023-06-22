@@ -399,7 +399,7 @@ namespace StepWise.Data.Migrations
                     b.HasIndex("WorkspaceId")
                         .HasDatabaseName("ix_docs_workspace_id");
 
-                    b.ToTable("docs");
+                    b.ToTable("docs", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.DocAttachment", b =>
@@ -580,7 +580,7 @@ namespace StepWise.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_orgs_key");
 
-                    b.ToTable("orgs");
+                    b.ToTable("orgs", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.Quartz.BlobTrigger", b =>
@@ -944,7 +944,7 @@ namespace StepWise.Data.Migrations
                     b.HasKey("sched_name", "trigger_name", "trigger_group")
                         .HasName("pk_qrtz_simprop_triggers");
 
-                    b.ToTable("qrtz_simprop_triggers");
+                    b.ToTable("qrtz_simprop_triggers", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.Quartz.Trigger", b =>

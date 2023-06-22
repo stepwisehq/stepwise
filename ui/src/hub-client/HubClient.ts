@@ -63,7 +63,7 @@ export class HubClient {
 
         console.log(commit?.ref)
         console.time(commit.ref)
-
+        console.log('Sending commit', commit)
         this.sendCommit(commit).catch(e => {console.error(e)})
     }
 
@@ -91,6 +91,7 @@ export class HubClient {
     }
 
     handleInit = (doc: DocMaterial) => {
+        console.log('Init', doc)
         const tr = initCollabState(this.editor, doc.version, doc.baseDoc)
         this.stateProvider.dispatch(tr)
         this.doCommit(doc.commits)

@@ -92,6 +92,11 @@ public class StepWiseDbContext :
         // SeedUsers(builder);
         // SeedStepWiseOrg(builder);
 
+        builder.Entity<DocSnapshot>()
+            .HasOne(s => s.Doc)
+            .WithMany(d => d.Snapshots)
+            .HasForeignKey(s => s.DocId);
+
         new OrchestrationEntityConfiguration().Configure(builder);
     }
 

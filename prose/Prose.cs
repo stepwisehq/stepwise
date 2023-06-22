@@ -11,6 +11,8 @@ using Microsoft.Extensions.Options;
 namespace StepWise.Prose;
 
 public record DocMaterial {
+    required public string
+    Schema { get; init; }
     required public int
     Version { get; init; }
     required public JsonElement
@@ -37,24 +39,34 @@ public record Commit : ICommit
 }
 
 public record SnapshotDto {
+    required public DocMaterial
+    DocMaterial { get; init; }
+}
+
+public record SnapshotRequest {
     required public string
     Schema { get; init; }
     required public DocMaterial
     DocMaterial { get; init; }
 }
 
-public record MapCommitDto {
+public record MapCommitRequest {
     required public int
     Version { get; init; }
-    required public string
-    Schema { get; init; }
     required public DocMaterial
     DocMaterial { get; init; }
     required public List<Commit>
     Commits { get; init; }
     required public Commit
     Commit { get; init; }
+    public bool
+    ReturnNewDoc { get; init; } = false;
 }
+
+public record MapCommitResponse(
+    Commit Commit,
+    DocMaterial? DocMaterial
+);
 
 public record MapCommitWithSnapshotResult {
     required public Commit
@@ -63,7 +75,7 @@ public record MapCommitWithSnapshotResult {
     DocMaterial { get; init; }
 }
 
-public record RegisterSchemaDto {
+public record RegisterSchemaRequest {
     required public string
     SchemaName { get; init; }
     required public JsonElement
@@ -142,13 +154,16 @@ public class ProseMirror: IDisposable {
         var mapCommit = (ScriptObject)Engine.Evaluate("prose.mapCommit");
         _mapCommit = (string req) => (string)mapCommit.InvokeAsFunction(req);
 
+        var snapshot = (ScriptObject)Engine.Evaluate("prose.snapshot");
+        _snapshot = (string req) => (string)snapshot.InvokeAsFunction(req);
+
         var registerSchema = (ScriptObject)Engine.Evaluate("prose.registerSchema");
         _registerSchema = (string req) => registerSchema.InvokeAsFunction(req);
 
         var echo = (ScriptObject)Engine.Evaluate("prose.echo");
         _echo = (string message) => (string)echo.InvokeAsFunction(message);
 
-        RegisterSchema(new RegisterSchemaDto{ SchemaName = "test", Schema = TestSchema});
+        RegisterSchema(new RegisterSchemaRequest{ SchemaName = "test", Schema = TestSchema});
 
         LoadSchemas();
     }
@@ -163,23 +178,24 @@ public class ProseMirror: IDisposable {
             _logger.LogInformation("Loading schema {name}", schemaName);
             var schemaText = File.ReadAllText(schemaFile.FullName);
             var schemaElement = JsonSerializer.Deserialize<JsonElement>(schemaText);
-            RegisterSchema(new RegisterSchemaDto {
+            RegisterSchema(new RegisterSchemaRequest {
                 SchemaName = schemaName,
                 Schema = schemaElement}
             );
         }
     }
 
-    public Commit MapCommit(MapCommitDto dto) {
+    public MapCommitResponse MapCommit(MapCommitRequest dto) {
         try {
             var dtoString = JsonSerializer.Serialize(dto, JsonOptions);
             var resString = _mapCommit(dtoString);
 
-            var ret = JsonSerializer.Deserialize<Commit>(resString, JsonOptions);
+            var ret = JsonSerializer.Deserialize<MapCommitResponse>(resString, JsonOptions);
             if (ret is null) { throw new Exception("Unable to parse v8 return value!"); }
 
             return ret;
         } catch (Exception ex) {
+            Console.WriteLine("OOPs");
             if (ex is IScriptEngineException scriptException) {
                 Console.WriteLine(scriptException.ErrorDetails);
             }
@@ -187,24 +203,17 @@ public class ProseMirror: IDisposable {
         }
     }
 
-    public (DocMaterial doc, Commit commit) MapCommitWithSnapshot(MapCommitDto dto) {
-        try {
-            var dtoString = JsonSerializer.Serialize(dto, JsonOptions);
-            var resString = _mapCommit(dtoString);
+    public DocMaterial Snapshot(SnapshotRequest dto) {
+        var dtoString = JsonSerializer.Serialize(dto, JsonOptions);
+        var resString = _snapshot(dtoString);
 
-            var ret = JsonSerializer.Deserialize<MapCommitWithSnapshotResult>(resString, JsonOptions);
-            if (ret is null) { throw new Exception("Unable to parse v8 return value!"); }
+        var ret = JsonSerializer.Deserialize<DocMaterial>(resString, JsonOptions);
+        if (ret is null) { throw new Exception("Unable to parse v8 return value!"); }
 
-            return (ret.DocMaterial, ret.Commit);
-        } catch (Exception ex) {
-            if (ex is IScriptEngineException scriptException) {
-                Console.WriteLine(scriptException.ErrorDetails);
-            }
-            throw;
-        }
+        return ret;
     }
 
-    public void RegisterSchema(RegisterSchemaDto dto) {
+    public void RegisterSchema(RegisterSchemaRequest dto) {
         var req = JsonSerializer.Serialize(dto, JsonOptions);
         _registerSchema(req);
     }
