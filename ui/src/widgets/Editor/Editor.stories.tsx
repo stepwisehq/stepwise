@@ -45,7 +45,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
     args: {
-        doc: {id:0, version: 0, orgId: 0, content: '<b>Foo</b>'}
+        doc: {id: "0", version: 0, orgId: 0, content: '<b>Foo</b>'}
     },
 
     decorators: [

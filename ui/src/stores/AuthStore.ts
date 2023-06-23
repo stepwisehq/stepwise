@@ -57,19 +57,19 @@ export class AuthStore {
         return await this.sw.authPasswordReset(email, code, password)
     }
 
-    async logout() {
+    async logout(returnUrl?: string) {
         await this.sw.authLogout()
         const user = this.user
         this.user = undefined
-        this.eventTarget.dispatchEvent(new CustomEvent(AuthEvent.Logout, {detail: user}))
+        this.eventTarget.dispatchEvent(new CustomEvent(AuthEvent.Logout, {detail: {user, returnUrl}}))
     }
 
-    onDidLogin(handler: EvtListener<AuthLoginEvt>) {
+    onDidLogin(handler: EvtHandler<AuthLoginEvt>) {
         this.eventTarget.addEventListener(AuthEvent.Login, handler)
         return () => this.eventTarget.removeEventListener(AuthEvent.Login, handler)
     }
 
-    onDidLogout(handler: EvtListener<AuthLoginEvt>) {
+    onDidLogout(handler: EvtHandler<AuthLogoutEvt>) {
         this.eventTarget.addEventListener(AuthEvent.Logout, handler)
         return () => this.eventTarget.removeEventListener(AuthEvent.Logout, handler)
     }
@@ -85,7 +85,7 @@ export class AuthStore {
                 } catch (e) {
                     const ex = e as RestError
                     if (ex.statusCode == 401)
-                        this.logout.bind(this)()
+                        this.logout.bind(this)(`${location.pathname}${location.search}${location.hash}`)
                     throw e
                 }
             }
@@ -151,18 +151,27 @@ export enum AuthEvent {
     Logout = 'Logout'
 }
 
+export interface LogoutEvent {
+    user: User
+    returnUrl?: string
+}
+
 export interface AuthLoginEvt extends CustomEvent<User> {}
+export interface AuthLogoutEvt extends CustomEvent<LogoutEvent> {}
 
 type EvtListener<T extends CustomEvent> = (this: any, e: T) => void
-
 type EvtListenerObject<T extends CustomEvent> = { handleEvent(object: T): void }
-
 type EvtListenerOrEvtListenerObject<T extends CustomEvent> = EvtListener<T> | EvtListenerObject<T>
 
-type AddEventListener<EvtName extends string, T extends CustomEvent> = (type: EvtName, listener: EvtListenerOrEvtListenerObject<T> | null, options?: AddEventListenerOptions | boolean) => void
+type EvtHandler<T extends CustomEvent> = EvtListenerOrEvtListenerObject<T> | null
+type EvtOptions = AddEventListenerOptions | boolean
+
+type AddEventListener<EvtName extends string, T extends CustomEvent> = (type: EvtName, listener: EvtHandler<T>, options?: AddEventListenerOptions | boolean) => void
 
 interface AuthEventTarget extends EventTarget {
-    addEventListener: AddEventListener<AuthEvent, AuthLoginEvt>
-    removeEventListener: AddEventListener<AuthEvent, AuthLoginEvt>
+    addEventListener(type: AuthEvent.Login, listener: EvtHandler<AuthLoginEvt>, options?: EvtOptions): void
+    removeEventListener(type: AuthEvent.Login, listener: EvtHandler<AuthLoginEvt>, options?: EvtOptions): void
+    addEventListener(type: AuthEvent.Logout, listener: EvtHandler<AuthLogoutEvt>, options?: EvtOptions): void
+    removeEventListener(type: AuthEvent.Logout, listener: EvtHandler<AuthLogoutEvt>, options?: EvtOptions): void
 }
 class AuthEventTarget extends EventTarget {}

@@ -6,9 +6,9 @@ export const LoginScreen = () => {
     const navigate = useNavigate()
 
     const continueTo = () => {
-        const continueTo = params.get('continueTo')
-        if (continueTo) {
-            navigate(continueTo)
+        const returnUrl = params.get('returnUrl')
+        if (returnUrl) {
+            navigate(returnUrl)
         } else {
             navigate('/')
         }

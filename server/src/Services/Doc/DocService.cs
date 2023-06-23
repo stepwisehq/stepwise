@@ -120,12 +120,23 @@ public class DocService {
         };
     }
 
-    public async Task<Commit> Commit(CommitDto dto, Guid userId) {
+    public async Task<ICommit> Commit(CommitDto dto, Guid userId) {
         await using var transaction = await _db.Database.BeginTransactionAsync();
 
         var watch = Stopwatch.StartNew();
 
+        // This may be a re-submission so we just return the existing commit
+        var maybeCommit = await _db.DocCommits
+            .AsNoTracking()
+            .Where(c => c.Ref == dto.Ref)
+            .SingleOrDefaultAsync();
+        if (maybeCommit is not null) return maybeCommit;
+
+        Console.WriteLine($"Existing commit check {watch.Elapsed.TotalMicroseconds}us");
+
         var dbDoc = await GetDoc(dto.DocId);
+
+        Console.WriteLine($"Fetched doc material {watch.Elapsed.TotalMicroseconds}us");
 
         // Commits since the commit base version we need to map through
         var mapCommits = await (
@@ -133,7 +144,7 @@ public class DocService {
             where c.DocId == dto.DocId && c.Version > dto.Version
             orderby c.Version ascending
             select c
-        ).AsNoTracking().ToListAsync();
+        ).AsNoTrackingWithIdentityResolution().ToListAsync();
 
         Console.WriteLine($"DB load timex {watch.Elapsed.TotalMicroseconds}us");
 
@@ -190,9 +201,9 @@ public class DocService {
         dbDoc.Commits.Add(commit);
 
         await _db.SaveChangesAsync();
-        await transaction.CommitAsync();
-
         Console.WriteLine($"DB save timexs {watch.Elapsed.TotalMicroseconds}us");
+        await transaction.CommitAsync();
+        Console.WriteLine($"DB commit timexs {watch.Elapsed.TotalMicroseconds}us");
 
         watch.Stop();
         Console.WriteLine($"Elapsed timexs {watch.Elapsed.TotalMicroseconds}us");

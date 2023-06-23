@@ -36,6 +36,8 @@ public class RunbooksController : ControllerBase {
     [SwaggerOperation(Summary = "List Runbooks by Org")]
     [HttpGet("/api/orgs/{org:int}/runbooks", Name = "RunbookListByOrg")]
     public async Task<ActionResult<IEnumerable<RunbookDto>>> GetRunbookByOrg(int org) {
+        Console.WriteLine("Checking auth");
+        Console.WriteLine(User.Dump());
         var authResult = await _auth.AuthorizeAsync(User, org, RunbookOperations.List);
         if (!authResult.Succeeded) return Forbid();
 
@@ -62,6 +64,8 @@ public class RunbooksController : ControllerBase {
     public async Task<ActionResult<RunbookDto>> GetRunbook(int id) {
         var runbook = await _context.Runbooks.FindAsync(id);
         if (runbook == null) return NotFound();
+
+        Console.WriteLine("Heyooo");
 
         var authResult = await _auth.AuthorizeAsync(User, runbook, RunbookOperations.Read);
         if (!authResult.Succeeded) return Forbid();

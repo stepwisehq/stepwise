@@ -11,11 +11,7 @@
 
 .sw-editor {
     @apply mr-auto ml-auto;
-    width: 45rem;
-    padding-left: 2.5rem;
-    padding-right: 1rem;
-    /* min-height: 110vh; */
-    /* width: 80ch; */
+    width: 40rem;
 }
 
 .sw-editor__header {
@@ -47,4 +43,6 @@
 .sw-editor__content-wrapper {
     cursor: text;
     padding-top: 1rem;
+    padding-left: 2.5rem;
+    padding-right: 1rem;
 }

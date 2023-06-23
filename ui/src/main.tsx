@@ -52,8 +52,11 @@ const client = new StepWise(location.origin, {allowInsecureConnection: true})
 const rootStore = new RootStore(client)
 const orgCtx = new OrgCtx(rootStore.auth, rootStore.orgs)
 
-rootStore.auth.onDidLogout((evt) => {
-  router.navigate(RoutePath.AuthLogin)
+rootStore.auth.onDidLogout(({detail: evt}) => {
+  router.navigate({
+    pathname: RoutePath.AuthLogin,
+    search: new URLSearchParams({returnUrl: evt.returnUrl ?? "/"}).toString()
+  })
 })
 rootStore.init()
 

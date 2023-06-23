@@ -161,7 +161,8 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options => {
         options.Password.RequiredUniqueChars = 0;
     })
     .AddEntityFrameworkStores<StepWiseDbContext>()
-    .AddDefaultTokenProviders();
+    .AddDefaultTokenProviders()
+    .AddSignInManager();
 
 builder.Services.AddAuthentication().AddCookie("StepWise.Anonymous", options => {
     options.Cookie.Name = "AUTH_ANON";
@@ -179,6 +180,7 @@ builder.Services.AddStepWiseAuthorization();
 builder.Services.AddStepWiseOrchestration();
 
 builder.Services.ConfigureApplicationCookie(options =>{
+    // options.ExpireTimeSpan = TimeSpan.FromMinutes(1);
     options.Cookie.Name = "AUTH";
     // options.ForwardDefaultSelector = ctx => ctx.Request.Cookies["AUTH_ANON"] != null ? "StepWise.Anonymous" : null;
     options.Events.OnRedirectToAccessDenied = context => {
@@ -186,12 +188,17 @@ builder.Services.ConfigureApplicationCookie(options =>{
              return Task.CompletedTask;
     };
 
+    options.Events.OnCheckSlidingExpiration = context => {
+        return Task.CompletedTask;
+    };
+
     options.Events.OnRedirectToLogin = context => {
-             context.Response.StatusCode = 401;
-             return Task.CompletedTask;
+            context.Response.StatusCode = 401;
+            return Task.CompletedTask;
     };
 
     options.Events.OnSignedIn = context => {
+        Console.WriteLine("OnSignedIn");
         var swAuth = JsonSerializer.Serialize(new {
             id = context.Principal?.Identity?.Name,
             org = int.Parse(context.Principal?.Claims?.FirstOrDefault(c => c.Type == "org")?.Value ?? "-1"),
