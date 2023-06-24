@@ -72,6 +72,7 @@ builder.Services.AddScoped<OrganizationService>();
 builder.Services.AddTransient<IMailService, MailKitMailService>();
 builder.Services.AddScoped<FileSystem>();
 builder.Services.AddScoped<HttpContextLinkGenerator>();
+builder.Services.AddScoped(s => s.GetRequiredService<IHttpContextAccessor>().HttpContext.User);
 
 // Add Prose
 builder.Services.Configure<ProseOptions>(options => options.SchemaDir = "./lib/schemas");

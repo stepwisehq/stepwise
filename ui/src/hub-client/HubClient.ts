@@ -157,7 +157,7 @@ export class HubClient {
 
 
 class CommitBuffer {
-    commits = new Map<number, Commit>
+    commits = new Map<number, Commit>()
 
     constructor() {}
 

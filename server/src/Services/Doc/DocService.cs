@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Security;
+using System.Security.Claims;
 using System.Text.Json;
 
 using Microsoft.EntityFrameworkCore;
@@ -13,16 +14,18 @@ namespace StepWise.Services;
 public class DocService {
     // Create a snapshot after this many commits build up.
     private static readonly int OUTSTANDING_COMMIT_THRESHOLD = 100;
-
     private readonly StepWiseDbContext _db;
     private readonly ProseMirror _prose;
+    private readonly ClaimsPrincipal _user;
 
     public DocService(
         StepWiseDbContext db,
-        ProseMirror prose)
+        ProseMirror prose,
+        ClaimsPrincipal user)
     {
         _db = db;
         _prose = prose;
+        _user = user;
     }
 
     public async Task<Doc> CreateDoc(int orgId, Guid userId, int workspaceId) {
@@ -121,6 +124,7 @@ public class DocService {
     }
 
     public async Task<ICommit> Commit(CommitDto dto, Guid userId) {
+        Console.WriteLine(_user.Dump());
         await using var transaction = await _db.Database.BeginTransactionAsync();
 
         var watch = Stopwatch.StartNew();

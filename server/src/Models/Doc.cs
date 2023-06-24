@@ -1,7 +1,5 @@
-using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 
 using StepWise.Prose;
@@ -16,7 +14,7 @@ public class Doc {
 
     public Organization?
     Org { get; init; }
-    [Required]public required int OrgId { get; set; }
+    public required int OrgId { get; set; }
 
     public Workspace?
     Workspace { get; set; }
@@ -24,7 +22,7 @@ public class Doc {
 
     public ApplicationUser?
     User { get; init; }
-    [Required]public required Guid UserId { get; init; }
+    public required Guid UserId { get; init; }
 
     public List<DocCommit>
     Commits { get; init; } = new();
@@ -63,7 +61,7 @@ public class DocSnapshot {
 public class DocCommit : ICommit {
     public ApplicationUser?
     User { get; init; }
-    [Required]public required Guid UserId { get; init; }
+    public required Guid UserId { get; init; }
 
     public int
     Version { get; init; }
@@ -75,7 +73,6 @@ public class DocCommit : ICommit {
     public JsonElement
     Steps { get; init; }
 
-    [JsonPropertyName("docId")]
     public required Guid
     DocId { get; init; }
 

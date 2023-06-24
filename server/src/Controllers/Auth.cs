@@ -70,21 +70,9 @@ public class AuthController : ControllerBase {
         var user = await _userManager.FindByNameAsync(dto.UserName);
         if (user is null) return Unauthorized(false);
 
-        var result = await _signInManager.CheckPasswordSignInAsync(user, dto.Password, false);
+        var result = await _signInManager.PasswordSignInAsync(dto.UserName, dto.Password, dto.RememberMe, lockoutOnFailure: false);
+
         if (!result.Succeeded) return Unauthorized(false);
-
-        var claims = new[] { new Claim("org", user.OrgId.ToString()) };
-        await _signInManager.SignInWithClaimsAsync(user, true, claims);
-
-        // var result = await _signInManager.PasswordSignInAsync(dto.UserName, dto.Password, dto.RememberMe, lockoutOnFailure: false);
-
-        if (!result.Succeeded) {
-            return Unauthorized(false);
-        }
-
-        // var user = await _userManager.FindByNameAsync(dto.UserName);
-
-        // if (user is null) { return Unauthorized(false); }
 
         var resp = new UserDto {
             UserName = user.UserName!,
@@ -134,9 +122,12 @@ public class AuthController : ControllerBase {
 
         user.OrgId = dbOrg.Id;
 
+        var claims = new[] { new Claim("org", user.OrgId.ToString()) };
+
         await _userStore.SetUserNameAsync(user, dto.Email, CancellationToken.None);
         await _emailStore.SetEmailAsync(user, dto.Email, CancellationToken.None);
         var result = await _userManager.CreateAsync(user, dto.Password);
+        await _userManager.AddClaimsAsync(user, claims);
 
         if (result.Succeeded) {
             await tx.CommitAsync();
