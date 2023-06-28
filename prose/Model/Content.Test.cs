@@ -35,13 +35,24 @@ public class ProseContentTest {
     [Fact]
     // [Benchmark]
     public void Test1() {
-    }
 
-    private Match(string expr, string types) {
-        var m = ContentMatch.Parse(expr);
-        // let m = get(expr), ts = types ? types.split(" ").map(t => schema.nodes[t]) : []
-        // for (let i = 0; m && i < ts.length; i++) m = m.matchType(ts[i])!
-        // return m && m.validEnd
+        var schema = new Schema(new SchemaSpec {
+            Nodes = new() {
+                ["doc"] = new() {
+                    Content = "paragraph+"
+                },
+                ["paragraph"] = new() {
+                    Content = "text*"
+                },
+                ["text"] = new()
+            },
+
+            Marks = new() {
+
+            }
+        });
+
+        var node = schema.Node("paragraph");
 
 
     }

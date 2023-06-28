@@ -6,7 +6,7 @@ using DotNext;
 using DotNext.Text.Json;
 using Json.More;
 using OneOf;
-using OneOf.Types;
+
 using StepWise.Prose.Collections;
 
 namespace StepWise.Prose.Model;
@@ -132,18 +132,40 @@ public class NodeType {
         else return Attrs.ComputeAttrs(attrs);
     }
 
-    public Node Create(Attrs? attrs = null, OneOf<Fragment, Node, List<Node>>? content = null, List<Mark>? marks = null) {
+
+    public Node Create(Attrs? attrs = null, IContentLike? content = null, List<Mark>? marks = null) {
         if (IsText) throw new Exception("NodeType.Create can't construct text nodes");
         return new Node(this, ComputeAttrs(attrs), Fragment.From(content), Mark.SetFrom(marks!));
     }
 
-    public Node CreateChecked(Attrs? attrs = null, OneOf<Fragment, Node, List<Node>>? content = null, List<Mark>? marks = null) {
+    // public Node Create(Attrs? attrs = null, Fragment? content = null, List<Mark>? marks = null) {
+    //     if (IsText) throw new Exception("NodeType.Create can't construct text nodes");
+    //     return new Node(this, ComputeAttrs(attrs), Fragment.From(content), Mark.SetFrom(marks!));
+    // }
+
+    // public Node Create(Attrs? attrs = null, Node? content = null, List<Mark>? marks = null) {
+    //     if (IsText) throw new Exception("NodeType.Create can't construct text nodes");
+    //     return new Node(this, ComputeAttrs(attrs), Fragment.From(content), Mark.SetFrom(marks!));
+    // }
+
+    // public Node Create(Attrs? attrs = null, List<Node>? content = null, List<Mark>? marks = null) {
+    //     if (IsText) throw new Exception("NodeType.Create can't construct text nodes");
+    //     return new Node(this, ComputeAttrs(attrs), Fragment.From(content), Mark.SetFrom(marks!));
+    // }
+
+    public Node CreateChecked(Attrs? attrs = null, IContentLike? content = null, List<Mark>? marks = null) {
         var _content = Fragment.From(content);
         CheckContent(_content);
-        return new Node(this, ComputeAttrs(attrs), _content, Mark.SetFrom(marks!));
+        return new Node(this, ComputeAttrs(attrs), _content, Mark.SetFrom(marks));
     }
 
-    public Node? CreateAndFill(Attrs? attrs = null, OneOf<Fragment, Node, List<Node>>? content = null, List<Mark>? marks = null) {
+    // public Node CreateChecked(Attrs? attrs = null, OneOf<Fragment, Node, List<Node>>? content = null, List<Mark>? marks = null) {
+    //     var _content = Fragment.From(content);
+    //     CheckContent(_content);
+    //     return new Node(this, ComputeAttrs(attrs), _content, Mark.SetFrom(marks));
+    // }
+
+    public Node? CreateAndFill(Attrs? attrs = null, IContentLike? content = null, List<Mark>? marks = null) {
         var _attrs = ComputeAttrs(attrs);
         var _content = Fragment.From(content);
         if (_content.Size > 0) {
@@ -156,6 +178,20 @@ public class NodeType {
         if (after is null) return null;
         return new Node(this, _attrs, _content.Append(after), Mark.SetFrom(marks!));
     }
+
+    // public Node? CreateAndFill(Attrs? attrs = null, OneOf<Fragment, Node, List<Node>>? content = null, List<Mark>? marks = null) {
+    //     var _attrs = ComputeAttrs(attrs);
+    //     var _content = Fragment.From(content);
+    //     if (_content.Size > 0) {
+    //         var before = ContentMatch.FillBefore(_content);
+    //         if (before is null) return null;
+    //         _content = before.Append(_content);
+    //     }
+    //     var matched = ContentMatch.MatchFragment(_content);
+    //     var after = matched?.FillBefore(Fragment.Empty, true);
+    //     if (after is null) return null;
+    //     return new Node(this, _attrs, _content.Append(after), Mark.SetFrom(marks!));
+    // }
 
     public bool ValidContent(Fragment content) {
         var result = ContentMatch.MatchFragment(content);
@@ -376,11 +412,11 @@ public class Schema {
     public Node Node(
         OneOf<string, NodeType> type,
         Attrs? attrs = null,
-        OneOf<Fragment, Node, List<Node>>? content = null,
+        IContentLike? content = null,
         List<Mark>? marks = null)
     {
         var _type = type.Match(
-            str => NodeType(str),
+            str => GetNodeType(str),
             nodeType => nodeType
         );
         if (!ReferenceEquals(_type.Schema, this)) throw new Exception($"Node type from different schema used ({_type.Name})");
@@ -401,7 +437,7 @@ public class Schema {
         return _type.Create(attrs);
     }
 
-    public NodeType NodeType(string name) {
+    public NodeType GetNodeType(string name) {
         if (Nodes.TryGetValue(name, out var node)) return node;
         throw new Exception($"Unknown node type: '{name}'");
     }

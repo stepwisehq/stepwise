@@ -64,16 +64,60 @@ public class ContentMatch {
     }
 
     public Fragment? FillBefore(Fragment after, bool toEnd = false, int startIndex = 0) {
-        var seen = new List<ContentMatch> {this};
+        List<ContentMatch> seen = new() {this};
+
         Fragment? search(ContentMatch match, List<NodeType> types) {
             var finished = match.MatchFragment(after, startIndex);
             if (finished is not null && (!toEnd || finished.ValidEnd))
-                return Fragment.From()
+                return Fragment.From(types.Select(tp => tp.CreateAndFill()!).ToList());
 
-            return null
+            for (var i = 0; i < match.Next.Count; i++) {
+                var (type, next) = match.Next[i];
+                if (!(type.IsText || type.HasRequiredAttrs()) && !seen.Contains(next)) {
+                    seen.Add(next);
+                    var found = search(next, types.Append(type).ToList());
+                    if (found is not null) return found;
+                }
+            }
+            return null;
         }
+        return search(this, new());
+    }
 
-        // return Search(this, new())
+    public List<NodeType>? FindWrapping(NodeType target) {
+        for (var i = 0; i < WrapCache.Count; i += 2)
+            if (ReferenceEquals(WrapCache[i].Value, target)) return (List<NodeType>)WrapCache[i + 1].Value;
+        var computed = ComputeWrapping(target);
+        WrapCache.Add(target);
+        if (computed is not null) WrapCache.Add(computed);
+        else WrapCache.Add(new None());
+        return computed;
+    }
+
+    public record Active(ContentMatch Match, NodeType? Type, Active? Via) {}
+    public List<NodeType>? ComputeWrapping(NodeType target) {
+        var seen = new Dictionary<string, bool>();
+        var active = new Queue<Active>();
+        active.Enqueue(new(this, null, null));
+        while (active.Count > 0) {
+            var current = active.Dequeue() ?? throw new Exception("Unexpected null current");
+            var match = current.Match;
+            if (match.MatchType(target) is not null) {
+                var result = new List<NodeType>();
+                for (var obj = current; obj.Type is not null; obj = obj.Via!)
+                    result.Add(obj.Type);
+                result.Reverse();
+                return result;
+            }
+            for (var i = 0; i < match.Next.Count; i++) {
+                var (type, next) = match.Next[i];
+                if (!type.IsLeaf && !type.HasRequiredAttrs() && !seen.ContainsKey(type.Name) && (current.Type is null || next.ValidEnd)) {
+                    active.Enqueue(new(type.ContentMatch, type, current));
+                    seen[type.Name] = true;
+                }
+            }
+        }
+        return null;
     }
 }
 

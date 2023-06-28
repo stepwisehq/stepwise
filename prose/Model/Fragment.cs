@@ -1,13 +1,14 @@
 using System.Text;
 using DotNext;
-using OneOf;
-using OneOf.Types;
+
 
 using StepWise.Prose.Collections;
 
 namespace StepWise.Prose.Model;
 
-public class Fragment {
+public interface IContentLike {}
+
+public class Fragment: IContentLike {
     public List<Node> Content { get; init; }
     public int Size { get; init; }
 
@@ -45,7 +46,10 @@ public class Fragment {
         NodesBetween(0, Size, f);
     }
 
-    public string TextBetween(int from, int to, string? blockSeparator, OneOf<string, Func<Node, string>>? leafText) {
+    public string TextBetween(int from, int to, string? blockSeparator, string leafText) =>
+        TextBetween(from, to, blockSeparator, _ => leafText);
+
+    public string TextBetween(int from, int to, string? blockSeparator, Func<Node, string>? leafText) {
         var estimatedStringSize = 0;
         NodesBetween(from, to, (node, pos, _, _) => {
             estimatedStringSize += node.NodeSize;
@@ -62,10 +66,7 @@ public class Fragment {
                 separated = blockSeparator is null;
             } else if (node.IsLeaf) {
                 if (leafText is not null) {
-                    var str = leafText.Value.Match(
-                        str => str,
-                        func => func(node)
-                    );
+                    var str = leafText(node);
                     text.Append(str);
                 } else if (node.Type.Spec.LeafText is not null) {
                     var str = node.Type.Spec.LeafText(node);
@@ -212,20 +213,34 @@ public class Fragment {
         for (var i = 0; i < array.Count; i++) {
             var node = array[i];
             size += node.NodeSize;
-            if (i > 0 && node.IsText && array[i - 1].SameMarkup(node)) {
-
+            if (i > 0 && node.IsText
+                && node is TextNode textNode
+                && array[i - 1].SameMarkup(node)
+                && array[i - 1] is TextNode prevTextNode)
+            {
+                joined ??= array.Slice(0, i);
+                joined[^1] = textNode.WithText(prevTextNode.Text + textNode.Text);
+            } else {
+                joined?.Add(node);
             }
         }
+        return new Fragment(joined ?? array, size);
     }
 
-    public static Fragment From(OneOf<Fragment, Node, List<Node>>? nodes = null) {
-        if (nodes is null) return Empty;
-        return nodes.Value.Match(
-            fragment => fragment,
-            node => new Fragment(new List<Node> {node}),
-            nodes => FromArray(nodes)
-        );
+    public static Fragment From(IContentLike? content) {
+        if (content is null) return Empty;
+        return content switch {
+            Fragment fragment => fragment,
+            Node node => From(node),
+            List<Node> nodes => From(nodes),
+            _ => throw new Exception($"Can't convert {content} to a fragment")
+        };
     }
+
+    public static Fragment From(Fragment? fragment) => fragment ?? Empty;
+    public static Fragment From(List<Node>? nodes) => nodes is null ? Empty : FromArray(nodes);
+    public static Fragment From(Node? node) => node is null ? Empty : new(new List<Node> {node}, node.NodeSize);
+
 
     public static int? FindDiffStart(Fragment a, Fragment b, int pos) {
         for (var i = 0;; i++) {

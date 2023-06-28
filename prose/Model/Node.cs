@@ -4,7 +4,9 @@ using System.Text.Json.Nodes;
 
 namespace StepWise.Prose.Model;
 
-public class Node {
+public class NodeList : List<Node>, IContentLike {}
+
+public class Node : IContentLike {
     public NodeType Type { get; init; }
     public Attrs Attrs { get; init; }
     public Fragment Content { get; init; } = new(new(), 0);

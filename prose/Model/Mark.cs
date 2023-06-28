@@ -1,8 +1,7 @@
-using OneOf;
-
 using StepWise.Prose.Collections;
 
 namespace StepWise.Prose.Model;
+
 
 public class Mark {
     public MarkType Type { get; init; }
@@ -67,17 +66,16 @@ public class Mark {
         return false;
     }
 
-    public static List<Mark> SetFrom(OneOf<Mark, List<Mark>>? marks) {
-        if (marks is null) return None;
-        return marks.Value.Match(
-            mark => new List<Mark> {mark},
-            marks => {
-                if (marks.Count == 0) return None;
-                var copy = marks.ToList();
-                copy.Sort((a, b) => a.Type.Rank - b.Type.Rank);
-                return copy;
-            }
-        );
+    public static List<Mark> SetFrom() => None;
+    public static List<Mark> SetFrom(Mark? mark) {
+        if (mark is null) return None;
+        return new() {mark};
+    }
+    public static List<Mark> SetFrom(List<Mark>? marks) {
+        if (marks is null || marks.Count == 0) return None;
+        var copy = marks.ToList();
+        copy.Sort((a, b) => a.Type.Rank - b.Type.Rank);
+        return copy;
     }
 
     public static string WrapMarks(List<Mark> marks, string str) {
