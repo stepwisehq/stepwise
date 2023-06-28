@@ -1,5 +1,9 @@
+using System.Text;
+using DotNext;
 using OneOf;
 using OneOf.Types;
+
+using StepWise.Prose.Collections;
 
 namespace StepWise.Prose.Model;
 
@@ -16,6 +20,141 @@ public class Fragment {
         }
     }
 
+    public void NodesBetween(
+        int from,
+        int to,
+        Func<Node, int, Node?, int, bool> f,
+        int nodeStart = 0,
+        Node? parent = null)
+    {
+        for (int i = 0, pos = 0; pos < to; i++) {
+            var child = Content[i];
+            var end = pos + child.NodeSize;
+            if (end > from && f(child, pos + nodeStart, parent, i)) {
+                var start = pos + 1;
+                child.NodesBetween(
+                    Math.Max(0, from - start),
+                    Math.Min(child.Content.Size, to - start),
+                    f, nodeStart + start);
+            }
+            pos = end;
+        }
+    }
+
+    public void Descendants(Func<Node, int, Node?, int, bool> f) {
+        NodesBetween(0, Size, f);
+    }
+
+    public string TextBetween(int from, int to, string? blockSeparator, OneOf<string, Func<Node, string>>? leafText) {
+        var estimatedStringSize = 0;
+        NodesBetween(from, to, (node, pos, _, _) => {
+            estimatedStringSize += node.NodeSize;
+            return true;
+        });
+
+        var text = new StringBuilder(estimatedStringSize);
+        var separated = true;
+
+        NodesBetween(from, to, (node, pos, _, _) => {
+            if (node.IsText) {
+                var str = node.Text.AsSpan(Math.Max(from, pos), to - pos);
+                text.Append(str);
+                separated = blockSeparator is null;
+            } else if (node.IsLeaf) {
+                if (leafText is not null) {
+                    var str = leafText.Value.Match(
+                        str => str,
+                        func => func(node)
+                    );
+                    text.Append(str);
+                } else if (node.Type.Spec.LeafText is not null) {
+                    var str = node.Type.Spec.LeafText(node);
+                    text.Append(str);
+                }
+                separated = blockSeparator is null;
+            } else if (!separated && node.IsBlock) {
+                text.Append(blockSeparator);
+                separated = true;
+            }
+            return true;
+        }, 0);
+        return text.ToString();
+    }
+
+    public Fragment Append(Fragment other) {
+        if (other.Size == 0) return this;
+        if (Size == 0) return other;
+        Node? last = LastChild, first = other.FirstChild;
+        if (last is null || first is null ) throw new Exception("Unexpected null node");
+        var content = Content.ToList();
+        var i = 0;
+        if (last.IsText && last is TextNode textNode && last.SameMarkup(first)) {
+            content[^1] = textNode.WithText(last.Text + first.Text);
+            i = 1;
+        }
+        for (;i < other.Content.Count; i++) content.Add(other.Content[i]);
+        return new Fragment(content, Size + other.Size);
+    }
+
+    public Fragment Cut(int from, int? _to = null) {
+        var to = _to ?? Size;
+        var result = new List<Node>();
+        var size = 0;
+        if (to > from) for (int i = 0, pos = 0; pos < to; i++) {
+            var child = Content[i];
+            var end = pos + child.NodeSize;
+            if (end > from) {
+                if (pos < from) {
+                    if (child.IsText && child is TextNode textNode)
+                        child = textNode.Cut(Math.Max(0, from - pos), Math.Min(textNode.Text.Length, to - pos));
+                    else
+                        child = child.Cut(Math.Max(0, from - pos), Math.Min(child.Content.Size, to - pos - 1));
+                }
+                result.Add(child);
+                size += child.NodeSize;
+            }
+            pos = end;
+        }
+        return new Fragment(result, to - from);
+    }
+
+    public Fragment CutByIndex(int from, int to) {
+        if (from == to) return Fragment.Empty;
+        if (from == 0 && to == Content.Count) return this;
+        return new Fragment(Content.Slice(from, to));
+    }
+
+    public Fragment ReplaceChild(int index, Node node) {
+        var current = Content[index];
+        if (ReferenceEquals(current, node)) return this;
+        var copy = Content.ToList();
+        var size = Size + node.NodeSize - current.NodeSize;
+        copy[index] = node;
+        return new Fragment(copy, size);
+    }
+
+    public Fragment AddToStart(Node node) {
+        var content = new List<Node> {node};
+        content.AddRange(Content);
+        return new Fragment(content, Size + node.NodeSize);
+    }
+
+    public Fragment AddToEnd(Node node) {
+        var content = Content.ToList();
+        content.Add(node);
+        return new Fragment(content, Size + node.NodeSize);
+    }
+
+    public bool Eq(Fragment other) {
+        if (Content.Count != other.Content.Count) return false;
+        for (var i = 0; i < Content.Count; i++)
+            if (!Content[i].Eq(other.Content[i])) return false;
+        return true;
+    }
+
+    public Node? FirstChild => Content.Count > 0 ? Content[0] : null;
+
+    public Node? LastChild => Content.Count > 0 ? Content[^1] : null;
 
     public int ChildCount => Content.Count;
 
@@ -27,6 +166,43 @@ public class Fragment {
     public Node? MaybeChild(int index) {
         return index >= 0 && index < Content.Count ? Content[index] : null;
     }
+
+    public void ForEach(Action<Node, int, int> f) {
+        for (int i = 0, p = 0; i < Content.Count; i++) {
+            var child = Content[i];
+            f(child, p, i);
+            p += child.NodeSize;
+        }
+    }
+
+    public int? FindDiffStart(Fragment other, int pos = 0) {
+        return FindDiffStart(this, other, pos);
+    }
+
+    public (int a, int b)? FindDiffEnd(Fragment other, int? pos = null, int? otherPos = null) {
+        var _pos = pos ?? Size;
+        var _otherPos = otherPos ?? other.Size;
+        return FindDiffEnd(this, other, _pos, _otherPos);
+    }
+
+    public RetIndex FindIndex(int pos, int round = -1) {
+        if (pos == 0) return new RetIndex(0, pos);
+        if (pos == Size) return new RetIndex(Content.Count, pos);
+        if (pos > Size || pos < 0) throw new Exception($"Position ${pos} outside of fragment ({this})");
+        for (int i = 0, curPos = 0;; i++) {
+            var cur = Child(i);
+            var end = curPos + cur.NodeSize;
+            if (end >= pos) {
+                if (end == pos || round > 0) return new RetIndex(i + 1, end);
+                return new RetIndex(i, curPos);
+            }
+            curPos = end;
+        }
+    }
+
+    public new string ToString() => $"<{ToStringInner()}>";
+
+    public string ToStringInner() => string.Join(", ", Content);
 
 
     public static Fragment FromArray(List<Node> array) {
@@ -42,14 +218,72 @@ public class Fragment {
         }
     }
 
-    public static Fragment From(OneOf<Fragment, Node, List<Node>, None> nodes) {
-        return nodes.Match(
+    public static Fragment From(OneOf<Fragment, Node, List<Node>>? nodes = null) {
+        if (nodes is null) return Empty;
+        return nodes.Value.Match(
             fragment => fragment,
             node => new Fragment(new List<Node> {node}),
-            nodes => FromArray(nodes),
-            _ => Empty
+            nodes => FromArray(nodes)
         );
+    }
+
+    public static int? FindDiffStart(Fragment a, Fragment b, int pos) {
+        for (var i = 0;; i++) {
+            if (i == a.ChildCount || i == b.ChildCount)
+                return a.ChildCount == b.ChildCount ? null : pos;
+
+            Node childA = a.Child(i), childB = b.Child(i);
+            if (ReferenceEquals(childA, childB)) { pos += childA.NodeSize; continue; }
+
+            if (!childA.SameMarkup(childB)) return pos;
+
+            if (childA.IsText && childA is TextNode textChildA && childA.Text != childB.Text) {
+                if (childB is TextNode textChildB)
+                    for (var j = 0; textChildA.Text[j] == textChildB.Text[j]; j++) pos++;
+                return pos;
+            }
+
+            if (childA.Content.Size > 0 || childB.Content.Size > 0) {
+                var inner = FindDiffStart(childA.Content, childB.Content, pos + 1);
+                if (inner is not null) return inner;
+            }
+            pos += childA.NodeSize;
+        }
+    }
+
+    public static (int a, int b)? FindDiffEnd(Fragment a, Fragment b, int posA, int posB) {
+        for (int iA = a.ChildCount, iB = b.ChildCount;;) {
+            if (iA == 0 || iB == 0)
+                return iA == iB ? null : (posA, posB);
+
+            Node childA = a.Child(--iA), childB = b.Child(--iB);
+            var size = childA.NodeSize;
+            if (ReferenceEquals(childA, childB)) {
+                posA -= size; posB -= size;
+                continue;
+            }
+
+            if (!childA.SameMarkup(childB)) return (posA, posB);
+
+            if (childA.IsText && childA is TextNode textChildA && childA.Text != childB.Text) {
+                if (childB is TextNode textChildB) {
+                    int same = 0, minSize = Math.Min(textChildA.Text.Length, textChildB.Text.Length);
+                    while (same < minSize && textChildA.Text[textChildA.Text.Length - same - 1] == textChildB.Text[textChildB.Text.Length - same -1]) {
+                        same++; posA--; posB--;
+                    }
+                }
+                return (posA, posB);
+            }
+
+            if (childA.Content.Size > 0 || childB.Content.Size > 0) {
+                var inner = FindDiffEnd(childA.Content, childB.Content, posA - 1, posB - 1);
+                if (inner is not null) return inner;
+            }
+            posA -= size; posB -= size;
+        }
     }
 
     public static Fragment Empty {get;} = new(new List<Node>());
 }
+
+public record struct RetIndex(int Index, int Offset) {}
