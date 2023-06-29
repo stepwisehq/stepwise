@@ -163,19 +163,19 @@ public class SyntaxException : Exception {
 
 public record Expression {
     public static Expression Parse(TokenStream stream) {
-        var expres = new List<Expression>();
-        do expres.Add(ParseSeq(stream));
+        var exprs = new List<Expression>();
+        do exprs.Add(ParseSeq(stream));
         while (stream.Eat("|"));
-        return expres.Count == 1 ? expres.First() : new Choice(expres);
+        return exprs.Count == 1 ? exprs.First() : new Choice(exprs);
     }
 
     public static Expression ParseSeq(TokenStream stream) {
-        var expres = new List<Expression>();
+        var exprs = new List<Expression>();
 
         do {
-            expres.Add(ParseSubscript(stream));
-        } while(stream.Next is not null && stream.Next != ")" && stream.Next != "|");
-        return expres.Count == 1 ? expres.First() : new Sequence(expres);
+            exprs.Add(ParseSubscript(stream));
+        } while(stream.Next?.Length > 0 && stream.Next != ")" && stream.Next != "|");
+        return exprs.Count == 1 ? exprs.First() : new Sequence(exprs);
     }
 
     public static Expression ParseSubscript(TokenStream stream) {
@@ -257,7 +257,7 @@ public record Expression {
             return nfa.Count - 1;
         };
 
-        Edge edge(int from, int? to, NodeType? term) {
+        Edge edge(int from, int? to = null, NodeType? term = null) {
             var edge = new Edge(term, to);
             nfa[from].Add(edge);
             return edge;
@@ -271,26 +271,23 @@ public record Expression {
             if (_expr is Choice choice)
                 return choice.exprs.Aggregate(new List<Edge>(), (outList, _expr) => outList.Concat(compile(_expr, from)).ToList());
             else if (_expr is Sequence seq) {
-                List<Edge> next = new();
-                for (var i = 0;i < seq.exprs.Count; i++) {
-                    next = compile(seq.exprs[i], from);
-                    if (i == seq.exprs.Count - 1) break;
-                    else from = node();
+                for (var i = 0 ;; i++) {
+                    var next = compile(seq.exprs[i], from);
+                    if (i == seq.exprs.Count - 1) return next;
                     connect(next, from = node());
                 }
-                return next;
             } else if (_expr is Star star) {
                 var loop = node();
-                edge(from, loop, null);
+                edge(from, loop);
                 connect(compile(star.expr, loop), loop);
-                return new List<Edge>() {edge(loop, null, null)};
+                return new List<Edge>() {edge(loop)};
             } else if (_expr is Plus plus) {
                 var loop = node();
                 connect(compile(plus.expr, from), loop);
                 connect(compile(plus.expr, loop), loop);
-                return new List<Edge>() {edge(loop, null, null)};
+                return new List<Edge>() {edge(loop)};
             } else if (_expr is Optional option) {
-                return new List<Edge>() {edge(from, null, null)}.Concat(compile(option.expr, from)).ToList();
+                return new List<Edge>() {edge(from)}.Concat(compile(option.expr, from)).ToList();
             } else if (_expr is Range range) {
                 var cur = from;
                 for (var i = 0; i < range.min; i++) {
@@ -303,12 +300,12 @@ public record Expression {
                 } else {
                     for (var i = range.min; i < range.max; i++) {
                         var next = node();
-                        edge(cur, next, null);
+                        edge(cur, next);
                         connect(compile(range.expr, cur), next);
                         cur = next;
                     }
                 }
-                return new List<Edge>() {edge(cur, null, null)};
+                return new List<Edge>() {edge(cur)};
             } else if (_expr is Name name) {
                 return new List<Edge>() {edge(from, null, name.value)};
             } else {
@@ -327,7 +324,7 @@ public record Expression {
         void scan(int? _node) {
             if (_node is null) throw new Exception("Unexpected null node");
             var edges = nfa[_node.Value];
-            if (edges.Count == 1 && edges.First().Term is not null) {
+            if (edges.Count == 1 && edges.First().Term is null) {
                 scan(edges.First().To);
                 return;
             }
@@ -349,9 +346,7 @@ public record Expression {
                 foreach (var (term, to) in nfa[node]) {
                     if (term is null) continue;
                     List<int>? set = null;
-                    for (var i = 0; i < _out.Count; i++) {
-                        if (_out[i].Item1 == term) set = _out[i].Item2;
-                    }
+                    for (var i = 0; i < _out.Count; i++) if (_out[i].Item1 == term) set = _out[i].Item2;
                     NullFrom(nfa, to).ForEach(node => {
                         if (set is null) _out.Add((term, set = new()));
                         if (!set.Contains(node)) set.Add(node);
@@ -366,7 +361,7 @@ public record Expression {
                 _states.Reverse();
                 var label = string.Join(",", _states);
                 if (!labeled.TryGetValue(label, out var labeledState))
-                    labeledState = labeled[label] = explore(_states);
+                    labeledState = explore(_states);
 
                 state.Next.Add(new MatchEdge(_type, labeledState));
             }
@@ -376,10 +371,8 @@ public record Expression {
 
     public static void CheckForDeads(ContentMatch match, TokenStream stream) {
         var work = new List<ContentMatch>{match};
-        for (var i = 0 ; i < work.Count; i++) {
-            var state = work[i];
-            var dead = !state.ValidEnd;
-            var nodes = new List<string>();
+        for (var i = 0; i < work.Count; i++) {
+            var state = work[i]; var dead = !state.ValidEnd; var nodes = new List<string>();
             for (var j = 0; j < state.Next.Count; j++) {
                 var (type, next) = state.Next[j];
                 nodes.Add(type.Name);
