@@ -136,9 +136,7 @@ public partial class TokenStream {
     public TokenStream(string _string, Dictionary<string, NodeType> nodeTypes) {
         this._string = _string;
         NodeTypes = nodeTypes;
-        Tokens = TokenSplitRegex().Split(_string).ToList();
-        if (Tokens.Last() == string.Empty) Tokens.RemoveAt(Tokens.Count - 1);
-        if (Tokens.First() == string.Empty) Tokens.RemoveAt(0);
+        Tokens = TokenSplitRegex().Split(_string).Where(s => s != string.Empty).ToList();
     }
 
     public string? Next => Pos < Tokens.Count ? Tokens[Pos] : null;
@@ -218,8 +216,10 @@ public record Expression {
 
     public static List<NodeType> ResolveName(TokenStream stream, string name) {
         var types = stream.NodeTypes;
-        var type = types[name];
-        if (type is not null) return new() {type};
+
+        if (types.TryGetValue(name, out var type))
+            return new() {type};
+
         var result = new List<NodeType>();
         foreach (var (typeName, _type) in types) {
             if (_type.Groups.Contains(name)) result.Add(_type);
@@ -248,7 +248,7 @@ public record Expression {
     }
 
     public static List<List<Edge>> Nfa(Expression expr) {
-        List<List<Edge>> nfa = new();
+        List<List<Edge>> nfa = new(){new()};
         connect(compile(expr, 0), node());
         return nfa;
 

@@ -254,7 +254,8 @@ public class Attribute {
 
     public Attribute(AttributeSpec spec) {
         HasDefault =  !spec.Default.IsUndefined;
-        Default = HasDefault ? spec.Default.Value : null;
+        if (HasDefault && spec.Default.IsNull) Default = null;
+        else if (HasDefault) Default = spec.Default.Value;
     }
 }
 
@@ -346,7 +347,7 @@ public class NodeSpec {
 
 public class MarkSpec {
     public Dictionary<string, AttributeSpec>? Attrs { get; init; }
-    public bool? InclusiveLeft { get; init; }
+    public bool? Inclusive { get; init; }
     public string? Excludes { get; init; }
     public string? Group { get; init; }
     public bool? Spanning { get; init; }
@@ -394,7 +395,7 @@ public class Schema {
             }
             type.InlineContent = type.ContentMatch.InlineContent;
             type.MarkSet = markExpr == "_" ? null :
-                markExpr is not null ? GatherMarks(markExpr.Split(" ").ToList()) :
+                markExpr?.Length > 0 ? GatherMarks(markExpr.Split(" ").ToList()) :
                 markExpr == string.Empty || !type.InlineContent ? new() : null;
         }
         foreach (var (prop, _) in Marks) {

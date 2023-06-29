@@ -49,7 +49,7 @@ public class Fragment: IContentLike {
     public string TextBetween(int from, int to, string? blockSeparator, string leafText) =>
         TextBetween(from, to, blockSeparator, _ => leafText);
 
-    public string TextBetween(int from, int to, string? blockSeparator, Func<Node, string>? leafText) {
+    public string TextBetween(int from, int to, string? blockSeparator = null, Func<Node, string>? leafText = null) {
         var estimatedStringSize = 0;
         NodesBetween(from, to, (node, pos, _, _) => {
             estimatedStringSize += node.NodeSize;
@@ -236,7 +236,6 @@ public class Fragment: IContentLike {
             _ => throw new Exception($"Can't convert {content} to a fragment")
         };
     }
-
     public static Fragment From(Fragment? fragment) => fragment ?? Empty;
     public static Fragment From(List<Node>? nodes) => nodes is null ? Empty : FromArray(nodes);
     public static Fragment From(Node? node) => node is null ? Empty : new(new List<Node> {node}, node.NodeSize);

@@ -1,6 +1,4 @@
-
-
-using System.Text.Json.Nodes;
+using OneOf;
 
 namespace StepWise.Prose.Model;
 
@@ -10,7 +8,7 @@ public class Node : IContentLike {
     public NodeType Type { get; init; }
     public Attrs Attrs { get; init; }
     public Fragment Content { get; init; } = new(new(), 0);
-    public List<Mark> Marks { get; init; } = Mark.None;
+    public List<Mark> Marks { get; init; } = Model.Mark.None;
 
     public string? Text { get; } = null;
 
@@ -23,7 +21,7 @@ public class Node : IContentLike {
         Type = type;
         Attrs = attrs;
         Content = content ?? Fragment.Empty;
-        Marks = marks ?? Mark.None;
+        Marks = marks ?? Model.Mark.None;
     }
 
 
@@ -46,6 +44,17 @@ public class Node : IContentLike {
         Content.NodesBetween(from, to, f, startPos);
     }
 
+    public void Descendants(Func<Node, int, Node?, int, bool> f) => NodesBetween(0, Content.Size, f);
+
+    public string TextContent => IsLeaf && (Type.Spec.LeafText is not null)
+        ? Type.Spec.LeafText(this)
+        : TextBetween(0, Content.Size, "");
+
+    public string TextBetween(int from, int to, string? blockSeparator, string leafText) =>
+        TextBetween(from, to, blockSeparator, _ => leafText);
+    public string TextBetween(int from, int to, string? blockSeparator, Func<Node, string>? leafText = null) =>
+        Content.TextBetween(from, to, blockSeparator, leafText);
+
     public Node? FirstChild => Content.FirstChild;
 
     public Node? LastChild => Content.LastChild;
@@ -61,7 +70,7 @@ public class Node : IContentLike {
     public bool HasMarkup(NodeType type, Attrs? attrs, List<Mark>? marks) {
         return Type == type &&
             Attrs.CompareDeep(Attrs, attrs ?? Type.DefaultAttrs ?? new()) &&
-            Mark.SameSet(Marks, marks ?? Mark.None);
+            Model.Mark.SameSet(Marks, marks ?? Model.Mark.None);
     }
 
     public Node Copy(Fragment? content = null) {
@@ -69,17 +78,79 @@ public class Node : IContentLike {
         return new Node(Type, Attrs, content, Marks);
     }
 
-    public Node WithMark(List<Mark> marks) {
+    public Node Mark(List<Mark> marks) {
         return ReferenceEquals(marks, Marks) ? this : new Node(Type, Attrs, Content, marks);
     }
 
-    public Node Cut(int from , int? to) {
-        to ??= Content.Size;
+    public Node Cut(int from) => Cut(from, Content.Size);
+    public Node Cut(int from , int to) {
         if (from == 0 && to == Content.Size) return this;
         return Copy(Content.Cut(from, to));
     }
 
+    public Slice Slice(int from) => Slice(from, Content.Size);
+    public Slice Slice(int from, int to, bool includeParents = false) {
+        if (from == to) return Model.Slice.Empty;
+
+        var _from = Resolve(from);
+        var _to = Resolve(to);
+        var depth = includeParents ? 0 : _from.SharedDepth(to);
+        var start = _from.Start(depth);
+        var node = _from.Node(depth);
+        var content = node.Content.Cut(_from.Pos - start, _to.Pos - start);
+        return new Slice(content, _from.Depth - depth, _to.Depth - depth);
+    }
+
+    public Node Replace(int from, int to, Slice slice) => ReplaceUtils.Replace(Resolve(from), Resolve(to), slice);
+
+    public Node? NodeAt(int pos) {
+        for (var node = this ;;) {
+            var (index, offset) = node.Content.FindIndex(pos);
+            node = node.MaybeChild(index);
+            if (node is null) return null;
+            if (offset == pos || node.IsText) return node;
+            pos -= offset + 1;
+        }
+    }
+
+    public PositionedNode ChildAfter(int pos) {
+        var (index, offset) = Content.FindIndex(pos);
+        return new(Content.MaybeChild(index), index, offset);
+    }
+
+    public PositionedNode ChildBefore(int pos) {
+        if (pos == 0) return new(null, 0, 0);
+        var (index, offset) = Content.FindIndex(pos);
+        if (offset < pos) return new(Content.Child(index), index, offset);
+        var node = Content.Child(index - 1);
+        return new(node, index - 1, offset - node.NodeSize);
+    }
+
+    public ResolvedPos Resolve(int pos) => ResolvedPos.ResolveCached(this, pos);
+
+    public ResolvedPos ResolveNoCache(int pos) => ResolvedPos.Resolve(this, pos);
+
+    public bool RangeHasMark(int from, int to, OneOf<Mark, MarkType> type) {
+        var found = false;
+        if (to > from) NodesBetween(from, to, (node, _, _, _) => {
+            var isInSet = false;
+            type.Switch(
+                mark => isInSet = mark.IsInSet(node.Marks),
+                markType => isInSet = markType.IsInSet(node.Marks) is not null
+            );
+            if (isInSet) found = true;
+            return !found;
+        });
+        return found;
+    }
+
     public bool IsBlock => Type.IsBlock;
+
+    public bool IsTextBlock => Type.IsTextBlock;
+
+    public bool InlineContent => Type.InlineContent;
+
+    public bool IsInline => Type.IsInline;
 
     public bool IsText => Type.IsText;
 
@@ -92,7 +163,7 @@ public class Node : IContentLike {
         var name = Type.Name;
         if (Content.Size > 0)
             name += $"({Content.ToStringInner()})";
-        return Mark.WrapMarks(Marks, name);
+        return Model.Mark.WrapMarks(Marks, name);
     }
 
     public ContentMatch ContentMatchAt(int index) {
@@ -137,3 +208,5 @@ public class TextNode : Node {
         return WithText(Text.Substring(from, _to));
     }
 }
+
+public record PositionedNode(Node? Node, int Index, int Offset) {}
