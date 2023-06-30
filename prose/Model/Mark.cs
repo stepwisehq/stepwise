@@ -63,7 +63,7 @@ public class Mark {
         if (a.Count != b.Count) return false;
         for (var i = 0; i < a.Count; i++)
             if (!a[i].Eq(b[i])) return false;
-        return false;
+        return true;
     }
 
     public static List<Mark> SetFrom() => None;

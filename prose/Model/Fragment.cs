@@ -16,8 +16,8 @@ public class Fragment: IContentLike {
         Content = content;
         Size = size ?? 0;
         if (size is null) {
-            // foreach (var node in content)
-            //     Size += node.NodeSize;
+            foreach (var node in content)
+                Size += node.NodeSize;
         }
     }
 
@@ -203,7 +203,7 @@ public class Fragment: IContentLike {
 
     public new string ToString() => $"<{ToStringInner()}>";
 
-    public string ToStringInner() => string.Join(", ", Content);
+    public string ToStringInner() => string.Join(", ", Content.Select(n => n.ToString()));
 
 
     public static Fragment FromArray(List<Node> array) {

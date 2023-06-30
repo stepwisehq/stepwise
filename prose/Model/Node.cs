@@ -10,7 +10,7 @@ public class Node : IContentLike {
     public Fragment Content { get; init; } = new(new(), 0);
     public List<Mark> Marks { get; init; } = Model.Mark.None;
 
-    public string? Text { get; } = null;
+    public virtual string? Text { get; }
 
     public Node(
         NodeType type,
@@ -25,7 +25,7 @@ public class Node : IContentLike {
     }
 
 
-    public int NodeSize => IsLeaf ? 1 : 2 + Content.Size;
+    public virtual int NodeSize => IsLeaf ? 1 : 2 + Content.Size;
 
     public int ChildCount => Content.ChildCount;
 
@@ -46,7 +46,7 @@ public class Node : IContentLike {
 
     public void Descendants(Func<Node, int, Node?, int, bool> f) => NodesBetween(0, Content.Size, f);
 
-    public string TextContent => IsLeaf && (Type.Spec.LeafText is not null)
+    public virtual string TextContent => IsLeaf && (Type.Spec.LeafText is not null)
         ? Type.Spec.LeafText(this)
         : TextBetween(0, Content.Size, "");
 
@@ -59,7 +59,7 @@ public class Node : IContentLike {
 
     public Node? LastChild => Content.LastChild;
 
-    public bool Eq(Node other) {
+    public virtual bool Eq(Node other) {
         return ReferenceEquals(this, other) || (SameMarkup(other) && Content.Eq(other.Content));
     }
 
@@ -78,14 +78,14 @@ public class Node : IContentLike {
         return new Node(Type, Attrs, content, Marks);
     }
 
-    public Node Mark(List<Mark> marks) {
+    public virtual Node Mark(List<Mark> marks) {
         return ReferenceEquals(marks, Marks) ? this : new Node(Type, Attrs, Content, marks);
     }
 
-    public Node Cut(int from) => Cut(from, Content.Size);
-    public Node Cut(int from , int to) {
-        if (from == 0 && to == Content.Size) return this;
-        return Copy(Content.Cut(from, to));
+    public virtual Node Cut(int from , int? to = null) {
+        var _to = to ?? Content.Size;
+        if (from == 0 && _to == Content.Size) return this;
+        return Copy(Content.Cut(from, _to));
     }
 
     public Slice Slice(int from) => Slice(from, Content.Size);
@@ -185,7 +185,7 @@ public class Node : IContentLike {
 }
 
 public class TextNode : Node {
-    public new string Text { get; init; }
+    public override string Text { get; }
 
     public TextNode(NodeType type, Attrs attrs, string content, List<Mark>? marks = null) : base(
         type,
@@ -193,8 +193,18 @@ public class TextNode : Node {
         null,
         marks)
     {
-        if (content == String.Empty) throw new ArgumentException("Empty text nodes are not allowed");
+        if (content == string.Empty) throw new ArgumentException("Empty text nodes are not allowed");
         Text = content;
+    }
+
+    public override string TextContent => Text;
+
+    public string TextBetween(int from , int to) => Text[from..to];
+
+    public override int NodeSize => Text.Length;
+
+    public override TextNode Mark(List<Mark> marks) {
+        return ReferenceEquals(marks, Marks) ? this : new TextNode(Type, Attrs, Text, marks);
     }
 
     public TextNode WithText(string text) {
@@ -202,10 +212,14 @@ public class TextNode : Node {
         return new TextNode(Type, Attrs, text, Marks);
     }
 
-    public new TextNode Cut(int from = 0, int? to = null) {
+    public override TextNode Cut(int from = 0, int? to = null) {
         var _to = to ?? Text.Length;
         if (from == 0 && to == Text.Length) return this;
         return WithText(Text.Substring(from, _to));
+    }
+
+    public override bool Eq(Node other) {
+        return SameMarkup(other) && Text == other.Text;
     }
 }
 

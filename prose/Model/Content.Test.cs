@@ -87,6 +87,45 @@ public class ProseContentTest {
     [Fact] public void Adds_A_Node_When_Necessary() {
         Fill("paragraph horizontal_rule paragraph", doc(p()), doc(p()), doc(hr())); }
     [Fact] public void Accepts_An_Asterisk_Across_The_Bound() { Fill("hard_break*", p(br()), p(br()), p()); }
+    [Fact] public void Accepts_An_Asterisk_On_The_Left() { Fill("hard_break*", p(br()), p(), p()); }
+    [Fact] public void Accepts_An_Asterisk_On_The_Right() { Fill("hard_break*", p(), p(br()), p()); }
+    [Fact] public void Accepts_An_Asterisk_With_No_Elements() { Fill("hard_break*", p(), p(), p()); }
+    [Fact] public void Accepts_A_Plus_Across_The_Bound() { Fill("hard_break+", p(br()), p(br()), p()); }
+    [Fact] public void Adds_An_Element_For_A_ContentLess_Plus() { Fill("hard_break+", p(), p(), p(br())); }
+    [Fact] public void Fails_For_A_Missmatched_Plus() { Fill("hard_break+", p(), p(img()), null); }
+    [Fact] public void Accepts_An_Asterisk_With_Content_On_Both_Sides() { Fill("heading* paragraph*", doc(h1()), doc(p()), doc()); }
+    [Fact] public void Accepts_An_Asterisk_With_No_Content_After() { Fill("heading* paragraph*", doc(h1()), doc(), doc()); }
+    [Fact] public void Accepts_A_Plus_With_Content_On_Both_Sides() { Fill("heading+ paragraph+", doc(h1()), doc(p()), doc()); }
+    [Fact] public void Accepts_A_Plus_With_No_Content_After() { Fill("heading+ paragraph+", doc(h1()), doc(), doc(p())); }
+    [Fact] public void Adds_Elements_To_Match_A_Count() { Fill("hard_break{3}", p(br()), p(br()), p(br())); }
+    [Fact] public void Fails_When_There_Are_Too_Many_Elements() { Fill("hard_break{3}", p(br(), br()), p(br(), br()), null); }
+    [Fact] public void Adds_Elements_For_Two_Counted_Groups() { Fill("code_block{2} paragraph{2}", doc(pre()), doc(p()), doc(pre(), p())); }
+    [Fact] public void Does_Not_Include_Optional_Elements() { Fill("heading paragraph? horizontal_rule", doc(h1()), doc(), doc(hr())); }
+
+    [Fact] public void Completes_A_Sequence() {
+        Fill3("paragraph horizontal_rule paragraph horizontal_rule paragraph",
+             doc(p()), doc(p()), doc(p()), doc(hr()), doc(hr())); }
+
+    [Fact] public void Accepts_Plus_Across_Two_Bounds() {
+        Fill3("code_block+ paragraph+",
+             doc(pre()), doc(pre()), doc(p()), doc(), doc()); }
+
+    [Fact] public void Fills_A_Plus_From_Empty_Input() {
+        Fill3("code_block+ paragraph+",
+             doc(), doc(), doc(), doc(), doc(pre(), p())); }
+
+    [Fact] public void Completes_A_Count() {
+        Fill3("code_block{3} paragraph{3}",
+             doc(pre()), doc(p()), doc(), doc(pre(), pre()), doc(p(), p())); }
+
+    [Fact] public void Fails_On_Non_Matching_Elements() {
+        Fill3("paragraph*", doc(p()), doc(pre()), doc(p()), null); }
+
+    [Fact] public void Completes_A_Plus_Across_Two_Bounds() {
+        Fill3("paragraph{4}", doc(p()), doc(p()), doc(p()), doc(), doc(p())); }
+
+    [Fact] public void Refuses_To_Complete_An_Overflown_Count_Across_Two_Bounds() {
+        Fill3("paragraph{2}", doc(p()), doc(p()), doc(p()), null); }
 
     private void Valid(string expr, string types) {
         Match(expr, types, schema).Should().BeTrue();
@@ -96,6 +135,18 @@ public class ProseContentTest {
         var filled = ContentMatch.Parse(expr, schema.Nodes).MatchFragment(before.Content)!.FillBefore(after.Content, true);
         if (result is not null) filled!.Eq(result.Content).Should().BeTrue();
         else filled.Should().BeNull();
+    }
+
+    private void Fill3(string expr, Node before, Node mid, Node after, Node? left, Node? right = null){
+        var content = ContentMatch.Parse(expr, schema.Nodes);
+        var a = content.MatchFragment(before.Content)!.FillBefore(mid.Content);
+        var b = a is not null ? content.MatchFragment(before.Content.Append(a).Append(mid.Content))!.FillBefore(after.Content, true) : null;
+        if (left is not null) {
+            a!.Eq(left.Content).Should().BeTrue();
+            b!.Eq(right!.Content).Should().BeTrue();
+        } else {
+            b.Should().BeNull();
+        }
     }
 
     private void Invalid(string expr, string types) {

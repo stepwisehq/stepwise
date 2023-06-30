@@ -12,6 +12,8 @@ using StepWise.Prose.Collections;
 namespace StepWise.Prose.Model;
 
 public class Attrs : Dictionary<string, JsonNode?> {
+    public Attrs() : base() {}
+    public Attrs(Attrs source) : base(source) {}
     public static bool CompareDeep(Attrs a, Attrs b) {
         if (ReferenceEquals(a, b)) return true;
 
@@ -22,7 +24,9 @@ public class Attrs : Dictionary<string, JsonNode?> {
         // Do basic reference equality check.
         if (a.Select(kv => kv.Key).All(k => ReferenceEquals(a[k], b[k]))) return true;
         // Do deep equality check.
-        if (a.Select(kv => kv.Key).All(k => a[k].IsEquivalentTo(b[k]))) return true;
+        if (a.Select(kv => kv.Key).All(k => a[k].IsEquivalentTo(b[k]))) {
+            return true;
+        }
 
         return false;
     }
@@ -132,6 +136,10 @@ public class NodeType {
         else return Attrs.ComputeAttrs(attrs);
     }
 
+    public Node Create(Attrs? attrs = null, List<Node>? content = null, List<Mark>? marks = null) {
+        if (IsText) throw new Exception("NodeType.Create can't construct text nodes");
+        return new Node(this, ComputeAttrs(attrs), Fragment.From(content), Mark.SetFrom(marks!));
+    }
 
     public Node Create(Attrs? attrs = null, IContentLike? content = null, List<Mark>? marks = null) {
         if (IsText) throw new Exception("NodeType.Create can't construct text nodes");
