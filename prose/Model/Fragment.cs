@@ -252,8 +252,10 @@ public class Fragment: IContentLike {
             if (!childA.SameMarkup(childB)) return pos;
 
             if (childA.IsText && childA is TextNode textChildA && childA.Text != childB.Text) {
-                if (childB is TextNode textChildB)
-                    for (var j = 0; textChildA.Text[j] == textChildB.Text[j]; j++) pos++;
+                if (childB is TextNode textChildB) {
+                    var minLength = Math.Min(textChildA.Text.Length, textChildB.Text.Length);
+                    for (var j = 0; j < minLength && textChildA.Text[j] == textChildB.Text[j]; j++) pos++;
+                }
                 return pos;
             }
 
