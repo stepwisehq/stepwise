@@ -205,6 +205,14 @@ public class Fragment: IContentLike {
 
     public string ToStringInner() => string.Join(", ", Content.Select(n => n.ToString()));
 
+    public List<NodeDto>? ToJSON() {
+        return Content.Count > 0 ? Content.Select(n => n.ToJSON()).ToList() : null;
+    }
+
+    public static Fragment FromJSON(Schema schema, List<NodeDto>? value) {
+        if (value is null) return Fragment.Empty;
+        return new(value.Select(schema.NodeFromJSON).ToList());
+    }
 
     public static Fragment FromArray(List<Node> array) {
         if (array.Count == 0) return Empty;

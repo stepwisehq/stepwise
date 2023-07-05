@@ -58,6 +58,19 @@ public class Mark {
             (ReferenceEquals(Type, other.Type) && Attrs.CompareDeep(Attrs, other.Attrs));
     }
 
+    public MarkDto ToJSON() {
+        return new() {
+            Type = Type.Name,
+            Attrs = Attrs
+        };
+    }
+
+    public static Mark FromJSON(Schema schema, MarkDto json) {
+        var type = schema.Marks[json.Type];
+        if (type is null) throw new Exception($"There is no mark type {json.Type}");
+        return type.Create(json.Attrs);
+    }
+
     public static bool SameSet(List<Mark> a, List<Mark> b) {
         if (ReferenceEquals(a, b)) return true;
         if (a.Count != b.Count) return false;
@@ -85,4 +98,9 @@ public class Mark {
     }
 
     public static List<Mark> None { get; } = new();
+}
+
+public record MarkDto {
+    public required string Type { get; init; }
+    public required Attrs Attrs { get; init; }
 }

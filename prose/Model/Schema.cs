@@ -385,7 +385,7 @@ public class Schema {
             TopNode = spec.TopNode
         };
 
-        Nodes = NodeType.Compile(Spec.Nodes, this);
+        Nodes = Model.NodeType.Compile(Spec.Nodes, this);
         Marks = MarkType.Compile(Spec.Marks, this);
 
         var contentExprCache = new Dictionary<string, ContentMatch>();
@@ -425,7 +425,7 @@ public class Schema {
         List<Mark>? marks = null)
     {
         var _type = type.Match(
-            str => GetNodeType(str),
+            str => NodeType(str),
             nodeType => nodeType
         );
         if (!ReferenceEquals(_type.Schema, this)) throw new Exception($"Node type from different schema used ({_type.Name})");
@@ -435,10 +435,10 @@ public class Schema {
 
     public TextNode Text(string text, List<Mark>? marks = null) {
         var type = Nodes["text"];
-        return new TextNode(type, type.DefaultAttrs, text, Mark.SetFrom(marks!));
+        return new TextNode(type, type.DefaultAttrs, text, Model.Mark.SetFrom(marks!));
     }
 
-    public Mark CreateMark(OneOf<string, MarkType> type, Attrs? attrs = null) {
+    public Mark Mark(OneOf<string, MarkType> type, Attrs? attrs = null) {
         var _type = type.Match(
             str => Marks[str],
             markType => markType
@@ -446,7 +446,15 @@ public class Schema {
         return _type.Create(attrs);
     }
 
-    public NodeType GetNodeType(string name) {
+    public Node NodeFromJSON(NodeDto json) {
+        return Model.Node.FromJSON(this, json);
+    }
+
+    public Mark MarkFromJSON(MarkDto json) {
+        return Model.Mark.FromJSON(this, json);
+    }
+
+    public NodeType NodeType(string name) {
         if (Nodes.TryGetValue(name, out var node)) return node;
         throw new Exception($"Unknown node type: '{name}'");
     }

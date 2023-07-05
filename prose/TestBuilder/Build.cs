@@ -98,7 +98,7 @@ public static class Builder {
     }
 
     private static Node CreateBlock(string type, Attrs defaultAttrs, Attrs suppliedAttrs, List<ChildSpec> children) {
-        var pType = schema.GetNodeType(type);
+        var pType = schema.NodeType(type);
         var attrs = new Attrs(defaultAttrs);
         foreach (var (name, value) in suppliedAttrs) attrs[name] = value;
         var (nodes, tag) = Flatten(children, n => n);

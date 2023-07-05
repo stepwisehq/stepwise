@@ -39,6 +39,23 @@ public class Slice {
         return $"{Content}({OpenStart},{OpenEnd})";
     }
 
+    public SliceDto? ToJSON() {
+        var content = Content.ToJSON();
+        if (content is null) return null;
+        return new() {
+            Content = content,
+            OpenStart = OpenStart > 0 ? OpenStart : null,
+            OpenEnd = OpenEnd > 0 ? OpenEnd : null,
+        };
+    }
+
+    public static Slice FromJSON(Schema schema, SliceDto? json) {
+        if (json is null) return Slice.Empty;
+        var openStart = json.OpenStart ?? 0;
+        var openEnd = json.OpenEnd ?? 0;
+        return new(Fragment.FromJSON(schema, json.Content), openStart, openEnd);
+    }
+
     public static Slice MaxOpen(Fragment fragment, bool openIsolating = true) {
         int openStart = 0, openEnd = 0;
         for (var n = fragment.FirstChild; n is not null && !n.IsLeaf && (openIsolating || !(n.Type.Spec.Isolating ?? false)); n = n.FirstChild) openStart++;
@@ -182,4 +199,10 @@ public static class ReplaceUtils {
             node = along.Node(i).Copy(Fragment.From(node));
         return (node.ResolveNoCache(slice.OpenStart + extra), node.ResolveNoCache(node.Content.Size - slice.OpenEnd - extra));
     }
+}
+
+public record SliceDto {
+    public required List<NodeDto> Content { get; init; }
+    public int? OpenStart { get; init; }
+    public int? OpenEnd { get; init; }
 }

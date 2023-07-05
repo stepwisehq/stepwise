@@ -182,6 +182,27 @@ public class Node : IContentLike {
             if (!Type.AllowsMarks(replacement.Child(i).Marks)) return false;
         return true;
     }
+
+    public virtual NodeDto ToJSON() {
+        return new() {
+            Type = Type.Name,
+            Attrs = Attrs,
+            Content = Content?.ToJSON(),
+            Marks = Marks.Select(m => m.ToJSON()).ToList(),
+        };
+    }
+
+    public static Node FromJSON(Schema schema, NodeDto json) {
+        List<Mark>? marks = null;
+        if (json.Marks is not null)
+            marks = json.Marks.Select(schema.MarkFromJSON).ToList();
+        if (json.Type == "text" && json.Text is not null)
+            return schema.Text(json.Text, marks);
+
+        var content = Fragment.FromJSON(schema, json.Content);
+        return schema.NodeType(json.Type).Create(json.Attrs, content, marks);
+
+    }
 }
 
 public class TextNode : Node {
@@ -221,6 +242,20 @@ public class TextNode : Node {
     public override bool Eq(Node other) {
         return SameMarkup(other) && Text == other.Text;
     }
+
+    public override NodeDto ToJSON() {
+        var dto = base.ToJSON();
+        dto.Text = Text;
+        return dto;
+    }
 }
 
 public record PositionedNode(Node? Node, int Index, int Offset) {}
+
+public record NodeDto {
+    public required string Type { get; init; }
+    public required Attrs Attrs { get; init; }
+    public List<NodeDto>? Content { get; init; }
+    public string? Text { get; set; }
+    public List<MarkDto>? Marks { get; init; }
+}

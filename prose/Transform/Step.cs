@@ -1,0 +1,53 @@
+using System.Reflection;
+using StepWise.Prose.Model;
+
+namespace StepWise.Prose.Transform;
+
+
+public abstract class Step {
+    public abstract StepResult Apply(Node doc);
+
+    public virtual StepMap GetMap() => StepMap.Empty;
+
+    public abstract Step Invert(Node doc);
+
+    public abstract Step? Map(IMappable mapping);
+
+    public virtual Step? Merge(Step other) => null;
+
+    public abstract StepDto ToJSON();
+
+    public static Step FromJSON(Schema schema, StepDto json) {
+        return json switch {
+            ReplaceStepDto => FromJSON(schema, json),
+            ReplaceAroundStepDto => FromJSON(schema, json),
+            _ => throw new Exception($"No step type {json.StepType} defined")
+        };
+    }
+}
+
+public class StepResult {
+    Node? Doc { get; }
+    string? Failed { get; }
+
+    public StepResult(Node? doc, string? failed) {
+        Doc = doc;
+        Failed = failed;
+    }
+
+    public static StepResult Ok(Node doc) => new(doc, null);
+
+    public static StepResult Fail(string message) => new(null, message);
+
+    public static StepResult FromReplace(Node doc, int from, int to, Slice slice) {
+        try {
+            return Ok(doc.Replace(from, to, slice));
+        } catch (ReplaceException e) {
+            return Fail(e.Message);
+        }
+    }
+}
+
+public abstract record StepDto {
+    public abstract string StepType { get; }
+}
