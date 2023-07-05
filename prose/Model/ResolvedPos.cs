@@ -45,7 +45,7 @@ public class ResolvedPos {
         return Index(_depth) + (_depth == Depth && TextOffset == 0 ? 0 : 1 );
     }
 
-    public int Start(int? depth) {
+    public int Start(int? depth = null) {
         var _depth = ResolveDepth(depth);
         return _depth == 0 ? 0 : (int)Path[_depth * 3 - 1].Value + 1;
     }

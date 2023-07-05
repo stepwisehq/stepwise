@@ -130,9 +130,12 @@ public class AddNodeMarkStep : Step {
 
     public override StepResult Apply(Node doc) {
         var node = doc.NodeAt(Pos);
+        if (node is null) return StepResult.Fail("No node at mark step's position");
+        var updated = node.Type.Create(node.Attrs, null, Mark.AddToSet(node.Marks));
+        return StepResult.FromReplace(doc, Pos, Pos + 1, new Slice(Fragment.From(updated), 0, node.IsLeaf ? 0 : 1));
     }
 
-    public override RemoveNodeMarkStep Invert(Node doc) {
+    public override Step Invert(Node doc) {
         var node = doc.NodeAt(Pos);
         if (node is not null) {
             var newSet = Mark.AddToSet(node.Marks);
@@ -140,10 +143,64 @@ public class AddNodeMarkStep : Step {
                 for (var i = 0; i < node.Marks.Count; i++)
                     if (!node.Marks[i].IsInSet(newSet))
                         return new AddNodeMarkStep(Pos, node.Marks[i]);
+                return new AddNodeMarkStep(Pos, Mark);
             }
         }
+        return new RemoveNodeMarkStep(Pos, Mark);
     }
+
+    public override AddNodeMarkStep? Map(IMappable mapping) {
+        var pos = mapping.MapResult(Pos, 1);
+        return pos.DeletedAfter ? null : new AddNodeMarkStep(Pos, Mark);
+    }
+
+    public override AddNodeMarkDto ToJSON() =>
+        new() {
+            Pos = Pos,
+            Mark = Mark.ToJSON(),
+        };
+
+    public static AddNodeMarkStep FromJSON(Schema schema, AddNodeMarkDto json) =>
+        new(json.Pos, schema.MarkFromJSON(json.Mark));
 }
+
+public class RemoveNodeMarkStep : Step {
+    public int Pos { get; }
+    public Model.Mark Mark { get; }
+
+    public RemoveNodeMarkStep(int pos, Model.Mark mark) {
+        Pos = pos;
+        Mark = mark;
+    }
+
+    public override StepResult Apply(Node doc) {
+        var node = doc.NodeAt(Pos);
+        if (node is null) return StepResult.Fail("No node at mark step's position");
+        var updated = node.Type.Create(node.Attrs, null, Mark.RemoveFromSet(node.Marks));
+        return StepResult.FromReplace(doc, Pos, Pos + 1, new Slice(Fragment.From(updated), 0, node.IsLeaf ? 0 : 1));
+    }
+
+    public override Step Invert(Node doc) {
+        var node = doc.NodeAt(Pos);
+        if (node is null || Mark.IsInSet(node.Marks)) return this;
+        return new AddNodeMarkStep(Pos, Mark);
+    }
+
+    public override RemoveNodeMarkStep? Map(IMappable mapping) {
+        var pos = mapping.MapResult(Pos, 1);
+        return pos.DeletedAfter ? null : new RemoveNodeMarkStep(Pos, Mark);
+    }
+
+    public override RemoveNodeMarkDto ToJSON() =>
+        new() {
+            Pos = Pos,
+            Mark = Mark.ToJSON(),
+        };
+
+    public static RemoveNodeMarkStep FromJSON(Schema schema, RemoveNodeMarkDto json) =>
+        new(json.Pos, schema.MarkFromJSON(json.Mark));
+}
+
 
 public record AddMarkDto : StepDto {
     public override string StepType { get; } = "addMark";
@@ -157,4 +214,16 @@ public record RemoveMarkDto : StepDto {
     public required MarkDto Mark { get; init; }
     public required int From { get; init; }
     public required int To { get; init; }
+}
+
+public record AddNodeMarkDto : StepDto {
+    public override string StepType { get; } = "addNodeMark";
+    public required int Pos { get; init; }
+    public required MarkDto Mark { get; init; }
+}
+
+public record RemoveNodeMarkDto : StepDto {
+    public override string StepType { get; } = "removeNodeMark";
+    public required int Pos { get; init; }
+    public required MarkDto Mark { get; init; }
 }
