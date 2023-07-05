@@ -67,7 +67,7 @@ public class Node : IContentLike {
         return HasMarkup(other.Type, other.Attrs, other.Marks);
     }
 
-    public bool HasMarkup(NodeType type, Attrs? attrs, List<Mark>? marks) {
+    public bool HasMarkup(NodeType type, Attrs? attrs, List<Mark>? marks = null) {
         return Type == type &&
             Attrs.CompareDeep(Attrs, attrs ?? Type.DefaultAttrs ?? new()) &&
             Model.Mark.SameSet(Marks, marks ?? Model.Mark.None);
@@ -181,6 +181,27 @@ public class Node : IContentLike {
         for (var i = start; i < _end; i++)
             if (!Type.AllowsMarks(replacement.Child(i).Marks)) return false;
         return true;
+    }
+
+    public bool CanReplaceWith(int from, int to, NodeType type, List<Mark>? marks = null) {
+        if (marks is not null && !Type.AllowsMarks(marks)) return false;
+        var start = ContentMatchAt(from).MatchType(type);
+        var end = start?.MatchFragment(Content, to);
+        return end?.ValidEnd ?? false;
+    }
+
+    public bool CanAppend(Node other) {
+        if (other.Content.Size > 0) return CanReplace(ChildCount, ChildCount, other.Content);
+        else return Type.CompatibleContent(other.Type);
+    }
+
+    public void Check() {
+        Type.CheckContent(Content);
+        var copy = Model.Mark.None;
+        for (var i = 0; i < Marks.Count; i++) copy = Marks[i].AddToSet(copy);
+        if (!Model.Mark.SameSet(copy, Marks))
+            throw new Exception($"Invalid collection of marks for node {Type.Name}: {Marks.Select(m => m.Type.Name)}");
+        Content.ForEach((node,_,_) => node.Check());
     }
 
     public virtual NodeDto ToJSON() {

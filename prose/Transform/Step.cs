@@ -27,8 +27,8 @@ public abstract class Step {
 }
 
 public class StepResult {
-    Node? Doc { get; }
-    string? Failed { get; }
+    public Node? Doc { get; }
+    public string? Failed { get; }
 
     public StepResult(Node? doc, string? failed) {
         Doc = doc;
