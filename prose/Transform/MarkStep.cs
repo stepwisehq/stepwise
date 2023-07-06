@@ -20,7 +20,7 @@ file static class Util {
 
 public class AddMarkStep : Step {
     public int From { get; }
-    public int To { get; }
+    public int To { get; set; }
     public Model.Mark Mark { get; }
 
     public AddMarkStep(int from, int to, Model.Mark mark) {
@@ -59,20 +59,20 @@ public class AddMarkStep : Step {
         return null;
     }
 
-    public override AddMarkDto ToJSON() =>
+    public override AddMarkStepDto ToJSON() =>
         new() {
             Mark = Mark.ToJSON(),
             From = From,
             To = To,
         };
 
-    public static AddMarkStep FromJSON(Schema schema, AddMarkDto json) =>
+    public static AddMarkStep FromJSON(Schema schema, AddMarkStepDto json) =>
         new(json.From, json.To, schema.MarkFromJSON(json.Mark));
 }
 
 public class RemoveMarkStep : Step {
     public int From { get; }
-    public int To { get; }
+    public int To { get; set; }
     public Model.Mark Mark { get; }
 
     public RemoveMarkStep(int from, int to, Model.Mark mark) {
@@ -108,14 +108,14 @@ public class RemoveMarkStep : Step {
         return null;
     }
 
-    public override RemoveMarkDto ToJSON() =>
+    public override RemoveMarkStepDto ToJSON() =>
         new() {
             Mark = Mark.ToJSON(),
             From = From,
             To = To,
         };
 
-    public static RemoveMarkStep FromJSON(Schema schema, RemoveMarkDto json) =>
+    public static RemoveMarkStep FromJSON(Schema schema, RemoveMarkStepDto json) =>
         new(json.From, json.To, schema.MarkFromJSON(json.Mark));
 }
 
@@ -154,13 +154,13 @@ public class AddNodeMarkStep : Step {
         return pos.DeletedAfter ? null : new AddNodeMarkStep(Pos, Mark);
     }
 
-    public override AddNodeMarkDto ToJSON() =>
+    public override AddNodeMarkStepDto ToJSON() =>
         new() {
             Pos = Pos,
             Mark = Mark.ToJSON(),
         };
 
-    public static AddNodeMarkStep FromJSON(Schema schema, AddNodeMarkDto json) =>
+    public static AddNodeMarkStep FromJSON(Schema schema, AddNodeMarkStepDto json) =>
         new(json.Pos, schema.MarkFromJSON(json.Mark));
 }
 
@@ -191,38 +191,38 @@ public class RemoveNodeMarkStep : Step {
         return pos.DeletedAfter ? null : new RemoveNodeMarkStep(Pos, Mark);
     }
 
-    public override RemoveNodeMarkDto ToJSON() =>
+    public override RemoveNodeMarkStepDto ToJSON() =>
         new() {
             Pos = Pos,
             Mark = Mark.ToJSON(),
         };
 
-    public static RemoveNodeMarkStep FromJSON(Schema schema, RemoveNodeMarkDto json) =>
+    public static RemoveNodeMarkStep FromJSON(Schema schema, RemoveNodeMarkStepDto json) =>
         new(json.Pos, schema.MarkFromJSON(json.Mark));
 }
 
 
-public record AddMarkDto : StepDto {
+public record AddMarkStepDto : StepDto {
     public override string StepType { get; } = "addMark";
     public required MarkDto Mark { get; init; }
     public required int From { get; init; }
     public required int To { get; init; }
 }
 
-public record RemoveMarkDto : StepDto {
+public record RemoveMarkStepDto : StepDto {
     public override string StepType { get; } = "removeMark";
     public required MarkDto Mark { get; init; }
     public required int From { get; init; }
     public required int To { get; init; }
 }
 
-public record AddNodeMarkDto : StepDto {
+public record AddNodeMarkStepDto : StepDto {
     public override string StepType { get; } = "addNodeMark";
     public required int Pos { get; init; }
     public required MarkDto Mark { get; init; }
 }
 
-public record RemoveNodeMarkDto : StepDto {
+public record RemoveNodeMarkStepDto : StepDto {
     public override string StepType { get; } = "removeNodeMark";
     public required int Pos { get; init; }
     public required MarkDto Mark { get; init; }

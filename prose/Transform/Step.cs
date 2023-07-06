@@ -19,8 +19,13 @@ public abstract class Step {
 
     public static Step FromJSON(Schema schema, StepDto json) {
         return json switch {
-            ReplaceStepDto => FromJSON(schema, json),
-            ReplaceAroundStepDto => FromJSON(schema, json),
+            ReplaceStepDto dto => ReplaceStep.FromJSON(schema, dto),
+            ReplaceAroundStepDto dto => ReplaceAroundStep.FromJSON(schema, dto),
+            AddMarkStepDto dto => AddMarkStep.FromJSON(schema, dto),
+            RemoveMarkStepDto dto => RemoveMarkStep.FromJSON(schema, dto),
+            AddNodeMarkStepDto dto => AddNodeMarkStep.FromJSON(schema, dto),
+            RemoveNodeMarkStepDto dto => RemoveNodeMarkStep.FromJSON(schema, dto),
+            AttrStepDto dto => AttrStep.FromJSON(schema, dto),
             _ => throw new Exception($"No step type {json.StepType} defined")
         };
     }

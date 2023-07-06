@@ -50,7 +50,7 @@ public class ResolvedPos {
         return _depth == 0 ? 0 : (int)Path[_depth * 3 - 1].Value + 1;
     }
 
-    public int End(int? depth) {
+    public int End(int? depth = null) {
         var _depth = ResolveDepth(depth);
         return Start(_depth) + Node(_depth).Content.Size;
     }
