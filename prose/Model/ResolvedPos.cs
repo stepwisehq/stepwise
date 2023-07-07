@@ -177,7 +177,7 @@ public class ResolvedPos {
             var (index, offset) = node.Content.FindIndex(parentOffset);
             var rem = parentOffset - offset;
             path.Add(node); path.Add(index); path.Add(start + offset);
-            if (rem == 0) break;
+            if (rem <= 0) break;
             node = node.Child(index);
             if (node.IsText) break;
             parentOffset = rem - 1;

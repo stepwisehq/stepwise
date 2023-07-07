@@ -116,7 +116,7 @@ public class Fragment: IContentLike {
             }
             pos = end;
         }
-        return new Fragment(result, to - from);
+        return new Fragment(result, size);
     }
 
     public Fragment CutByIndex(int from, int to) {

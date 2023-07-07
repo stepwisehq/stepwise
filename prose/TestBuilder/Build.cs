@@ -188,4 +188,7 @@ public static class TestUtils {
         a.Should().Be(b);
     public static void ist<A, B>(A a, B b, Func<A, B, bool> f) =>
         f(a, b).Should().BeTrue();
+
+    public static bool eq(Node a, Node b) =>
+        a.Eq(b);
 }
