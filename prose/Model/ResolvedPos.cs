@@ -93,7 +93,7 @@ public class ResolvedPos {
         return index == 0 ? null : Parent.Child(index - 1);
     }}
 
-    public int PosAtIndex(int index, int? depth) {
+    public int PosAtIndex(int index, int? depth = null) {
         var _depth = ResolveDepth(depth);
         var node = Node(depth);
         var pos = _depth == 0 ? 0 : (int)Path[_depth * 3 - 1].Value + 1;

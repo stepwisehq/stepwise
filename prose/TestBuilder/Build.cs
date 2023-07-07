@@ -4,6 +4,7 @@ using DotNext;
 
 using StepWise.Prose.Model;
 using System.Text.RegularExpressions;
+using StepWise.Prose.SchemaBasic;
 
 namespace StepWise.Prose.TestBuilder;
 using ChildSpec = OneOf<string, Node, MarkFlat>;
@@ -25,7 +26,7 @@ public static class BuilderNodeExtensions {
 }
 
 public static class Builder {
-    public static Schema schema { get; set; } = null!;
+    public static Schema schema { get; set; } = BasicSchema.Schema;
     public static Tags NoTag {get;} = new();
     public static readonly UserDataSlot<Tags> TagSlot = new();
 
