@@ -3,12 +3,9 @@ using Xunit;
 using Xunit.Abstractions;
 
 using StepWise.Prose.TestBuilder;
-using StepWise.Prose.Collections;
 using StepWise.Prose.SchemaBasic;
 
 namespace StepWise.Prose.Model.Test;
-
-using X = AssertionExtensions;
 
 using static StepWise.Prose.TestBuilder.Builder;
 
@@ -75,9 +72,10 @@ public class MarkTest {
     [Fact] public void Considers_Links_With_Different_Tittles_To_Differ() =>
         link("http://foo", "A").Eq(link("http://foo", "B")).Should().BeFalse();
 
-    private static void ist<A, B>(A a, B b, Func<A, B, bool> f) {
+    private static void ist(bool @bool) =>
+        @bool.Should().BeTrue();
+    private static void ist<A, B>(A a, B b, Func<A, B, bool> f) =>
         f(a, b).Should().BeTrue();
-    }
 
     [Fact] public void Can_Add_To_The_Empty_Set() =>
          ist(em_.AddToSet(new()), new List<Mark>() {em_}, Mark.SameSet);
@@ -127,7 +125,69 @@ public class MarkTest {
     [Fact] public void Remove_Excluded_Marks_When_Adding_A_Mark() =>
       ist(customStrong.AddToSet(new() {remark1,customEm}),new List<Mark> {remark1, customStrong},Mark.SameSet);
 
+   [Fact] public void Is_A_Noop_For_The_Empty_Set() =>
+      ist(Mark.SameSet(em_.RemoveFromSet(new() {}),new() {}));
+
+   [Fact] public void Can_Remove_The_Last_Mark_From_A_Set() =>
+      ist(Mark.SameSet(em_.RemoveFromSet(new() {em_}),new() {}));
+
+   [Fact] public void Is_A_Noop_When_The_Mark_Isnt_In_The_Set() =>
+      ist(Mark.SameSet(strong.RemoveFromSet(new() {em_}),new() {em_}));
+
+   [Fact] public void Can_Remove_A_Mark_With_Attributes() =>
+      ist(Mark.SameSet(link("http://foo", null).RemoveFromSet(new() {link("http://foo", null)}),new() {}));
+
+   [Fact] public void Doesnt_Remove_A_Mark_When_Its_Attrs_Differ() =>
+      ist(Mark.SameSet(link("http://foo","title").RemoveFromSet(new() {link("http://foo", null)}),
+                          new() {link("http://foo", null)}));
+
     private static void isAt(Node doc, Mark mark, bool result) {
         mark.IsInSet(doc.Resolve(doc.Tag()["a"]).Marks()).Should().Be(result);
     }
+
+   [Fact] public void Recognizes_A_Mark_Exists_Inside_Marked_Text() =>
+      isAt(doc(p(em("fo<a>o"))),em_,true);
+
+   [Fact] public void Recognizes_A_Mark_Doesnt_Exist_In_Nonmarked_Text() =>
+      isAt(doc(p(em("fo<a>o"))),strong,false);
+
+   [Fact] public void Considers_A_Mark_Active_After_The_Mark() =>
+      isAt(doc(p(em("hi"),"<a> there")),em_,true);
+
+   [Fact] public void Considers_A_Mark_Inactive_Before_The_Mark() =>
+      isAt(doc(p("one <a>",em("two"))),em_,false);
+
+   [Fact] public void Considers_A_Mark_Active_At_The_Start_Of_The_Textblock() =>
+      isAt(doc(p(em("<a>one"))),em_,true);
+
+   [Fact] public void Notices_That_Attributes_Differ() =>
+      isAt(doc(p(a("li<a>nk"))),link("http://baz", null),false);
+
+    public static Node customDoc { get; } = customSchema.Node("doc", null, new NodeList{
+        customSchema.Node("paragraph", null, new NodeList{ // pos 1
+            customSchema.Text("one", new MarkList{remark1, customStrong}), customSchema.Text("two"),
+        }),
+        customSchema.Node("paragraph", null, new NodeList{ // pos 9
+            customSchema.Text("one"), customSchema.Text("two", new() {remark1}), customSchema.Text("three", new() {remark1} )
+        }), // pos 22
+        customSchema.Node("paragraph", null, new NodeList{
+            customSchema.Text("one", new() {remark2}), customSchema.Text("two", new() {remark1})
+        })
+    });
+
+   [Fact] public void Omits_Non_Inclusive_Marks_At_End_Of_Mark() =>
+      ist(Mark.SameSet(customDoc.Resolve(4).Marks(),new() {customStrong}));
+
+   [Fact] public void Includes_Non_Inclusive_Marks_Inside_A_Text_Node() =>
+      ist(Mark.SameSet(customDoc.Resolve(3).Marks(),new() {remark1,customStrong}));
+
+   [Fact] public void Omits_Non_Inclusive_Marks_At_The_End_Of_A_Line() =>
+      ist(Mark.SameSet(customDoc.Resolve(20).Marks(),new() {}));
+
+   [Fact] public void Includes_Non_Inclusive_Marks_Between_Two_Marked_Nodes() =>
+      ist(Mark.SameSet(customDoc.Resolve(15).Marks(),new() {remark1}));
+
+   [Fact] public void Excludes_Non_Inclusive_Marks_At_A_Point_Where_Mark_Attrs_Change() =>
+      ist(Mark.SameSet(customDoc.Resolve(25).Marks(),new() {}));
+
 }

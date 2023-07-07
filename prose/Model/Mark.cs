@@ -2,6 +2,7 @@ using StepWise.Prose.Collections;
 
 namespace StepWise.Prose.Model;
 
+public class MarkList : List<Mark> {}
 
 public class Mark {
     public MarkType Type { get; init; }
