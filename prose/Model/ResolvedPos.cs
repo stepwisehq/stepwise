@@ -79,11 +79,11 @@ public class ResolvedPos {
 
     public Node? NodeAfter { get {
         var parent = Parent;
-        var index = IndexAfter(Depth);
+        var index = Index(Depth);
         if (index == parent.ChildCount) return null;
         var dOff = Pos - (int)Path[^1].Value;
         var child = parent.Child(index);
-        return dOff > 0 ? Parent.Child(index).Cut(dOff) : child;
+        return dOff > 0 ? parent.Child(index).Cut(dOff) : child;
     }}
 
     public Node? NodeBefore { get {
@@ -141,7 +141,8 @@ public class ResolvedPos {
         return 0;
     }
 
-    public NodeRange? BlockRange(ResolvedPos other, Func<Node, bool>? pred = null) {
+    public NodeRange? BlockRange(ResolvedPos? other = null, Func<Node, bool>? pred = null) {
+        other ??= this;
         if (other.Pos < Pos) return other.BlockRange(this);
         for (var d = Depth -(Parent.InlineContent || Pos == other.Pos ? 1 : 0); d >= 0; d--)
             if (other.Pos <= End(d) && (pred is null || pred(Node(d))))

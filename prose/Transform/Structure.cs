@@ -126,7 +126,7 @@ public static class Structure {
                 var startM = mapping.Map(pos, 1);
                 var endM = mapping.Map(pos + node.NodeSize, 1);
                 tr.Step(new ReplaceAroundStep(startM, endM, startM + 1, endM - 1,
-                                                new Slice(Fragment.From(type.Create(attrs, null, node.Marks)), 0, 0), 1, true));
+                                                new Slice(Fragment.From(type.Create(attrs, (Node?)null, node.Marks)), 0, 0), 1, true));
                 return false;
             }
             return true;
@@ -144,7 +144,7 @@ public static class Structure {
         var node = tr.Doc.NodeAt(pos);
         if (node is null) throw new Exception("No node at given position");
         type ??= node.Type;
-        var newNode = type.Create(attrs, null, marks ?? node.Marks);
+        var newNode = type.Create(attrs, null as Node, marks ?? node.Marks);
         if (node.IsLeaf)
             return tr.ReplaceWith(pos, pos + node.NodeSize, newNode);
 
@@ -156,25 +156,26 @@ public static class Structure {
         return tr;
     }
 
-    public static bool CanSplit(Node doc, int pos, int depth = 1,
+    public static bool CanSplit(Node doc, int pos, int? depth = null,
                                 List<Wrapper?>? typesAfter = null) {
+        depth ??= 1;
         var _pos = doc.Resolve(pos);
-        var @base = _pos.Depth - depth;
+        var @base = _pos.Depth - depth.Value;
         var innerType = typesAfter?.ElementAtOrDefault(^1)?.type ?? _pos.Parent.Type;
         if (@base < 0 || (_pos.Parent.Type.Spec.Isolating ?? false) ||
             !_pos.Parent.CanReplace(_pos.Index(), _pos.Parent.ChildCount) ||
             !innerType.ValidContent(_pos.Parent.Content.CutByIndex(_pos.Index(), _pos.Parent.ChildCount)))
             return false;
-        for (int d = _pos.Depth - 1, i = depth - 2; d > @base; d--, i--) {
+        for (int d = _pos.Depth - 1, i = depth.Value - 2; d > @base; d--, i--) {
             var node = _pos.Node(d);
-            var index = _pos.Index(d);
+            var _index = _pos.Index(d);
             if (node.Type.Spec.Isolating ?? false) return false;
-            var rest = node.Content.CutByIndex(index, node.ChildCount);
+            var rest = node.Content.CutByIndex(_index, node.ChildCount);
             var overrideChild = typesAfter?.ElementAtOrDefault(i + 1);
             if (overrideChild is not null)
                 rest = rest.ReplaceChild(0, overrideChild.type.Create(overrideChild.attrs));
             var afterType = typesAfter?.ElementAtOrDefault(i)?.type ?? node.Type;
-            if (!node.CanReplace(index + 1, node.ChildCount) || afterType.ValidContent(rest))
+            if (!node.CanReplace(_index + 1, node.ChildCount) || !afterType.ValidContent(rest))
                 return false;
         }
         var index = _pos.IndexAfter(@base);
@@ -258,10 +259,10 @@ public static class Structure {
         for (var i = 0; i < slice.OpenStart; i++) content = content.FirstChild!.Content;
         for (var pass = 1; pass <= (slice.OpenStart == 0 && slice.Size > 0 ? 2 : 1); pass++) {
             for (var d = _pos.Depth; d >= 0; d--) {
-                var bias = d == _pos.Depth ? 0 : _pos.Pos <= (_pos.Start(d + 1) + _pos.End(d + 1)) / 2 ? -1 : 1
+                var bias = d == _pos.Depth ? 0 : _pos.Pos <= (_pos.Start(d + 1) + _pos.End(d + 1)) / 2 ? -1 : 1;
                 var insertPos = _pos.Index(d) + (bias > 0 ? 1 : 0);
                 var parent = _pos.Node(d);
-                bool? fits = false;
+                bool? fits;
                 if (pass == 1) {
                     fits = parent.CanReplace(insertPos, insertPos, content);
                 } else {

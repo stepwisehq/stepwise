@@ -20,4 +20,10 @@ public static class ListExtensions {
 
     public static string Slice(this string str, int start, int end) =>
         str[start..Math.Min(end, str.Length)];
+
+    public static T Pop<T>(this List<T> list) {
+        var item = list[^1];
+        list.RemoveAt(list.Count - 1);
+        return item;
+    }
 }

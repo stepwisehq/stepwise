@@ -136,10 +136,10 @@ public class NodeType {
         else return Attrs.ComputeAttrs(attrs);
     }
 
-    // public Node Create(Attrs attrs = null, List<Node>? content = null, List<Mark>? marks = null) {
-    //     if (IsText) throw new Exception("NodeType.Create can't construct text nodes");
-    //     return new Node(this, ComputeAttrs(attrs), Fragment.From(content), Mark.SetFrom(marks!));
-    // }
+    public Node Create(Attrs? attrs, List<Node> content, List<Mark>? marks = null) {
+        if (IsText) throw new Exception("NodeType.Create can't construct text nodes");
+        return new Node(this, ComputeAttrs(attrs), Fragment.From(content), Mark.SetFrom(marks!));
+    }
 
     public Node Create(Attrs? attrs = null, IContentLike? content = null, List<Mark>? marks = null) {
         if (IsText) throw new Exception("NodeType.Create can't construct text nodes");

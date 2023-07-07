@@ -1,5 +1,7 @@
 using OneOf;
 
+using StepWise.Prose.Collections;
+
 namespace StepWise.Prose.Model;
 
 public class NodeList : List<Node>, IContentLike {}
@@ -158,7 +160,7 @@ public class Node : IContentLike {
 
     public bool IsAtom => Type.IsAtom;
 
-    public new string ToString() {
+    public new virtual string ToString() {
         if (Type.Spec.ToDebugString is not null) return Type.Spec.ToDebugString(this);
         var name = Type.Name;
         if (Content.Size > 0)
@@ -239,6 +241,11 @@ public class TextNode : Node {
         Text = content;
     }
 
+    public override string ToString() {
+        if (Type.Spec.ToDebugString is not null) return Type.Spec.ToDebugString(this);
+        return Model.Mark.WrapMarks(Marks, Text);
+    }
+
     public override string TextContent => Text;
 
     public string TextBetween(int from , int to) => Text[from..to];
@@ -257,7 +264,7 @@ public class TextNode : Node {
     public override TextNode Cut(int from = 0, int? to = null) {
         var _to = to ?? Text.Length;
         if (from == 0 && to == Text.Length) return this;
-        return WithText(Text.Substring(from, _to));
+        return WithText(Text.Slice(from, _to));
     }
 
     public override bool Eq(Node other) {

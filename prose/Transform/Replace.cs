@@ -1,3 +1,4 @@
+using StepWise.Prose.Collections;
 using StepWise.Prose.Model;
 
 
@@ -8,6 +9,8 @@ public static class Replace {
     public static Step? replaceStep(Node doc, int from, int? to = null, Slice? slice = null) {
         to ??= from;
         slice ??= Slice.Empty;
+
+        if (from == to && slice.Size == 0) return null;
 
         var _from = doc.Resolve(from);
         var _to = doc.Resolve(to.Value);
@@ -167,7 +170,7 @@ public record FrontierEntry( NodeType Type, ContentMatch Match) {
 }
 
 file class Fitter {
-    public Stack<FrontierEntry> Frontier { get; } = new();
+    public List<FrontierEntry> Frontier { get; } = new();
     public Fragment Placed { get; private set; } = Fragment.Empty;
     public ResolvedPos From { get; }
     public ResolvedPos To { get; }
@@ -180,7 +183,7 @@ file class Fitter {
 
         for (var i = 0; i<= from.Depth; i++) {
             var node = from.Node(i);
-            Frontier.Push(
+            Frontier.Add(
                 new(node.Type,
                 node.ContentMatchAt(from.IndexAfter(i)))
             );
@@ -224,7 +227,7 @@ file class Fitter {
         var startDepth = Unplaced.OpenStart;
         var cur = Unplaced.Content;
         int d = 0, openEnd = Unplaced.OpenEnd;
-        for (; d< startDepth; d++) {
+        for (; d < startDepth; d++) {
             var node = cur.FirstChild!;
             if (cur.ChildCount > 1) openEnd = 0;
             if ((node.Type.Spec.Isolating ?? false) && openEnd <= d) {
@@ -332,7 +335,7 @@ file class Fitter {
         var cur = fragment;
         for (var i = 0; i < openEndCount; i++) {
             var node = cur.LastChild!;
-            Frontier.Push(new(node.Type, node.ContentMatchAt(node.ChildCount)));
+            Frontier.Add(new(node.Type, node.ContentMatchAt(node.ChildCount)));
             cur = node.Content;
         }
 
@@ -361,7 +364,7 @@ file class Fitter {
     private record CloseLevel(int Depth, Fragment Fit, ResolvedPos Move);
 
     private CloseLevel? FindCloseLevel(ResolvedPos to) {
-        scan: for (var i = Math.Min(Depth, to.Depth); i >= 0; i--) {
+        for (var i = Math.Min(Depth, to.Depth); i >= 0; i--) {
             var (type, match) = Frontier.ElementAt(i);
             var dropInner = i < to.Depth && to.End(i + 1) == to.Pos + (to.Depth - (i + 1));
             var fit = ContentAfterFits(to, i, type, match, dropInner);
@@ -372,6 +375,7 @@ file class Fitter {
                 if (matches is null || matches.ChildCount > 0) goto scan;
             }
             return new(i, fit, dropInner ? to.Doc.Resolve(to.After(i + 1)) : to);
+            scan: continue;
         }
         return null;
     }
@@ -395,7 +399,7 @@ file class Fitter {
         var top = Frontier.ElementAt(Depth);
         top.Match = top.Match.MatchType(type)!;
         Placed = AddToFragment(Placed, Depth, Fragment.From(type.Create(attrs, content)));
-        Frontier.Push(new(type, type.ContentMatch));
+        Frontier.Add(new(type, type.ContentMatch));
     }
 
     public void CloseFrontierNode() {

@@ -75,8 +75,8 @@ public class StepMap : IMappable {
                 var result = start + diff + (side < 0 ? 0 : newSize);
                 if (simple) return result;
                 double? recover = pos == (assoc < 0 ? start : end) ? null : MapUtil.MakeRecover(i / 3, pos - start);
-                var del = pos == start ? Transform.MapResult.DEL_AFTER : pos == end ? Transform.MapResult.DEL_BEFORE : Transform.MapResult.DEL_ACROSS;
-                if (assoc < 0 ? pos != start : pos != end) del |= Transform.MapResult.DEL_SIDE;
+                var del = pos == start ? Prose.Transform.MapResult.DEL_AFTER : pos == end ? Prose.Transform.MapResult.DEL_BEFORE : Prose.Transform.MapResult.DEL_ACROSS;
+                if (assoc < 0 ? pos != start : pos != end) del |= Prose.Transform.MapResult.DEL_SIDE;
                 return new MapResult(result, del, recover);
             }
             diff += newSize - oldSize;
