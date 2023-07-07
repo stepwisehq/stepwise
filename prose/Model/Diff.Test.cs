@@ -4,20 +4,16 @@ using FluentAssertions;
 using Xunit;
 using Xunit.Abstractions;
 
-using StepWise.Prose.Model;
 using StepWise.Prose.TestBuilder;
+
 
 namespace StepWise.Prose.Model.Test;
 
 
 using static StepWise.Prose.TestBuilder.Builder;
 
-// it("accepts empty content for the empty expr", () => valid("", ""))
 
 public class DiffTest {
-    // private Prose _prose;
-    // private JsonElement _testData;
-
     public ITestOutputHelper Out;
 
     public static JsonSerializerOptions JsonOptions { get; } = new JsonSerializerOptions {

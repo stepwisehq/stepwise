@@ -105,11 +105,11 @@ public class Fragment: IContentLike {
             var child = Content[i];
             var end = pos + child.NodeSize;
             if (end > from) {
-                if (pos < from) {
+                if (pos < from || end > to) {
                     if (child.IsText && child is TextNode textNode)
                         child = textNode.Cut(Math.Max(0, from - pos), Math.Min(textNode.Text.Length, to - pos));
                     else
-                        child = child.Cut(Math.Max(0, from - pos), Math.Min(child.Content.Size, to - pos - 1));
+                        child = child.Cut(Math.Max(0, from - pos - 1), Math.Min(child.Content.Size, to - pos - 1));
                 }
                 result.Add(child);
                 size += child.NodeSize;
@@ -201,7 +201,7 @@ public class Fragment: IContentLike {
         }
     }
 
-    public new string ToString() => $"<{ToStringInner()}>";
+    public override string ToString() => $"<{ToStringInner()}>";
 
     public string ToStringInner() => string.Join(", ", Content.Select(n => n.ToString()));
 

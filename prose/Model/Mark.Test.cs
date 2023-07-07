@@ -5,9 +5,13 @@ using Xunit.Abstractions;
 using StepWise.Prose.TestBuilder;
 using StepWise.Prose.SchemaBasic;
 
+
 namespace StepWise.Prose.Model.Test;
 
+
 using static StepWise.Prose.TestBuilder.Builder;
+using static StepWise.Prose.TestBuilder.TestUtils;
+
 
 public class MarkTest {
     public ITestOutputHelper Out;
@@ -71,11 +75,6 @@ public class MarkTest {
 
     [Fact] public void Considers_Links_With_Different_Tittles_To_Differ() =>
         link("http://foo", "A").Eq(link("http://foo", "B")).Should().BeFalse();
-
-    private static void ist(bool @bool) =>
-        @bool.Should().BeTrue();
-    private static void ist<A, B>(A a, B b, Func<A, B, bool> f) =>
-        f(a, b).Should().BeTrue();
 
     [Fact] public void Can_Add_To_The_Empty_Set() =>
          ist(em_.AddToSet(new()), new List<Mark>() {em_}, Mark.SameSet);

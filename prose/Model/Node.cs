@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 using OneOf;
 
 using StepWise.Prose.Collections;
@@ -91,12 +93,13 @@ public class Node : IContentLike {
     }
 
     public Slice Slice(int from) => Slice(from, Content.Size);
-    public Slice Slice(int from, int to, bool includeParents = false) {
+    public Slice Slice(int from, int? to, bool includeParents = false) {
+        to ??= Content.Size;
         if (from == to) return Model.Slice.Empty;
 
         var _from = Resolve(from);
-        var _to = Resolve(to);
-        var depth = includeParents ? 0 : _from.SharedDepth(to);
+        var _to = Resolve(to.Value);
+        var depth = includeParents ? 0 : _from.SharedDepth(to.Value);
         var start = _from.Start(depth);
         var node = _from.Node(depth);
         var content = node.Content.Cut(_from.Pos - start, _to.Pos - start);
@@ -160,7 +163,7 @@ public class Node : IContentLike {
 
     public bool IsAtom => Type.IsAtom;
 
-    public new virtual string ToString() {
+    public override string ToString() {
         if (Type.Spec.ToDebugString is not null) return Type.Spec.ToDebugString(this);
         var name = Type.Name;
         if (Content.Size > 0)
@@ -243,7 +246,7 @@ public class TextNode : Node {
 
     public override string ToString() {
         if (Type.Spec.ToDebugString is not null) return Type.Spec.ToDebugString(this);
-        return Model.Mark.WrapMarks(Marks, Text);
+        return Model.Mark.WrapMarks(Marks, JsonSerializer.Serialize(Text));
     }
 
     public override string TextContent => Text;

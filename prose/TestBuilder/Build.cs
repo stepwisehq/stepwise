@@ -1,4 +1,6 @@
 using System.Text.Json.Nodes;
+
+using FluentAssertions;
 using OneOf;
 using DotNext;
 
@@ -59,6 +61,18 @@ public static class Builder {
     public static Node h3(params ChildSpec[] nodes) => h3(new(), nodes);
     public static Node h3(Attrs attrs, params ChildSpec[] nodes) =>
         CreateBlock("heading", new() {["level"] = 3}, attrs, nodes.ToList());
+
+    public static Node li(params ChildSpec[] nodes) => li(new(), nodes);
+    public static Node li(Attrs attrs, params ChildSpec[] nodes) =>
+        CreateBlock("list_item", new() {}, attrs, nodes.ToList());
+
+    public static Node ul(params ChildSpec[] nodes) => ul(new(), nodes);
+    public static Node ul(Attrs attrs, params ChildSpec[] nodes) =>
+        CreateBlock("bullet_list", new() {}, attrs, nodes.ToList());
+
+    public static Node ol(params ChildSpec[] nodes) => ol(new(), nodes);
+    public static Node ol(Attrs attrs, params ChildSpec[] nodes) =>
+        CreateBlock("ordered_list", new() {}, attrs, nodes.ToList());
 
     public static Node img(params ChildSpec[] nodes) => img(new(), nodes);
     public static Node img(object attrs, params ChildSpec[] nodes) =>
@@ -165,4 +179,13 @@ public static class Builder {
         }
         return (result, tag);
     }
+}
+
+public static class TestUtils {
+    public static void ist(bool @bool) =>
+        @bool.Should().BeTrue();
+    public static void ist<A, B>(A a, B b) =>
+        a.Should().Be(b);
+    public static void ist<A, B>(A a, B b, Func<A, B, bool> f) =>
+        f(a, b).Should().BeTrue();
 }
