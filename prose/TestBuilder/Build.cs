@@ -194,4 +194,7 @@ public static class TestUtils {
 
     public static bool eq(Node a, Node b) =>
         a.Eq(b);
+
+    public static void ist<A>(A? a) =>
+        a.Should().NotBeNull();
 }
