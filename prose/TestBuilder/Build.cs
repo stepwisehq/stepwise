@@ -92,6 +92,9 @@ public static class Builder {
     public static MarkFlat strong(params ChildSpec[] nodes) =>
         CreateMark("strong", new(), new(), nodes.ToList());
 
+    public static MarkFlat code(params ChildSpec[] nodes) =>
+        CreateMark("code", new(), new(), nodes.ToList());
+
     private static Attrs CreateAttrs(object obj) {
         var attrs = new Attrs();
         var props = obj.GetType().GetProperties();

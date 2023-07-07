@@ -56,7 +56,7 @@ public class Node : IContentLike {
 
     public string TextBetween(int from, int to, string? blockSeparator, string leafText) =>
         TextBetween(from, to, blockSeparator, _ => leafText);
-    public string TextBetween(int from, int to, string? blockSeparator, Func<Node, string>? leafText = null) =>
+    public string TextBetween(int from, int to, string? blockSeparator = null, Func<Node, string>? leafText = null) =>
         Content.TextBetween(from, to, blockSeparator, leafText);
 
     public Node? FirstChild => Content.FirstChild;

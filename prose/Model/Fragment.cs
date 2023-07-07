@@ -61,7 +61,9 @@ public class Fragment: IContentLike {
 
         NodesBetween(from, to, (node, pos, _, _) => {
             if (node.IsText) {
-                var str = node.Text.AsSpan(Math.Max(from, pos), to - pos);
+                var start = Math.Max(from, pos) - pos;
+                var end = Math.Min(node.Text!.Length, to - pos - start);
+                var str = node.Text!.AsSpan(start, end);
                 text.Append(str);
                 separated = blockSeparator is null;
             } else if (node.IsLeaf) {
