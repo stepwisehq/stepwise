@@ -1,16 +1,10 @@
-using System.Text.Json;
-
 using FluentAssertions;
-
 using Xunit;
 using Xunit.Abstractions;
 
-using StepWise.Prose.Model;
-using StepWise.Prose.TestBuilder;
-
 namespace StepWise.Prose.Model.Test;
 
-using X = FluentAssertions.AssertionExtensions;
+using X = AssertionExtensions;
 using static StepWise.Prose.TestBuilder.Builder;
 
 // it("accepts empty content for the empty expr", () => valid("", ""))
@@ -24,8 +18,6 @@ public class ResolvedPosTest {
     public static ResolveResult _p1 { get; } = new(testDoc.Child(0), 1, 3);
     public static ResolveResult _blk { get; } = new(testDoc.Child(1), 5, 11);
     public static ResolveResult _p2 { get; } = new(_blk.node.Child(0), 6, 10);
-
-
 
     public ResolvedPosTest(ITestOutputHelper @out) {
         Out = @out;

@@ -101,7 +101,7 @@ public class ResolvedPos {
         return pos;
     }
 
-    public List<Mark> marks() {
+    public List<Mark> Marks() {
         var parent = Parent;
         var index = Index();
 
