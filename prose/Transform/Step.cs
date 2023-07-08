@@ -1,4 +1,6 @@
-using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
 using StepWise.Prose.Model;
 
 namespace StepWise.Prose.Transform;
@@ -53,6 +55,25 @@ public class StepResult {
     }
 }
 
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "stepType")]
+[JsonDerivedType(typeof(ReplaceStepDto), typeDiscriminator: "replace")]
+[JsonDerivedType(typeof(ReplaceAroundStepDto), typeDiscriminator: "replaceAround")]
+[JsonDerivedType(typeof(AddMarkStepDto), typeDiscriminator: "addMark")]
+[JsonDerivedType(typeof(AddNodeMarkStepDto), typeDiscriminator: "addNodeMark")]
+[JsonDerivedType(typeof(RemoveMarkStepDto), typeDiscriminator: "removeMark")]
+[JsonDerivedType(typeof(RemoveNodeMarkStepDto), typeDiscriminator: "removeNodeMark")]
+[JsonDerivedType(typeof(AttrStepDto), typeDiscriminator: "attr")]
 public abstract record StepDto {
+    public static JsonSerializerOptions JsonOptions { get; } = new() {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+    };
+
+    [JsonIgnore]
     public abstract string StepType { get; }
+
+    public StepDto() {}
+
+    public string ToJson() => JsonSerializer.Serialize(this, JsonOptions);
+
+    public static StepDto? FromJson(string json) => JsonSerializer.Deserialize<StepDto>(json, JsonOptions);
 }

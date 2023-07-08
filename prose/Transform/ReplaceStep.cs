@@ -1,4 +1,5 @@
 
+using System.Text.Json.Serialization;
 using StepWise.Prose.Model;
 
 namespace StepWise.Prose.Transform;
@@ -56,7 +57,7 @@ public class ReplaceStep : Step {
         return new() {
             From = From,
             To = To,
-            Slice = Slice.Size > 0 ? null : Slice.ToJSON(),
+            Slice = Slice.Size == 0 ? null : Slice.ToJSON(),
             Structure = Structure
         };
     }
@@ -107,7 +108,8 @@ public class ReplaceAroundStep : Step {
     }
 
     public override StepMap GetMap() =>
-        new(new(){From, GapFrom - From, Insert, GapTo, To - GapTo, Slice.Size - Insert});
+        new(new(){From, GapFrom - From, Insert,
+                  GapTo, To - GapTo, Slice.Size - Insert});
 
     public override ReplaceAroundStep Invert(Node doc) {
         var gap = GapTo - GapFrom;
@@ -133,7 +135,7 @@ public class ReplaceAroundStep : Step {
             GapFrom = GapFrom,
             GapTo = GapTo,
             Insert = Insert,
-            Slice = Slice.Size > 0 ? null : Slice.ToJSON(),
+            Slice = Slice.Size == 0 ? null : Slice.ToJSON(),
             Structure = Structure
         };
     }
@@ -166,6 +168,7 @@ public static class ReplaceStepUtil {
 }
 
 public record ReplaceStepDto : StepDto {
+    [JsonIgnore]
     public override string StepType { get; } = "replace";
     public required int From { get; init; }
     public required int To { get; init; }
@@ -174,6 +177,7 @@ public record ReplaceStepDto : StepDto {
 }
 
 public record ReplaceAroundStepDto : StepDto {
+    [JsonIgnore]
     public override string StepType { get; } = "replaceAround";
     public required int From { get; init; }
     public required int To { get; init; }

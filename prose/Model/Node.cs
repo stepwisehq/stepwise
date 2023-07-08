@@ -45,7 +45,7 @@ public class Node : IContentLike {
         Func<Node, int, Node?, int, bool> f,
         int startPos = 0)
     {
-        Content.NodesBetween(from, to, f, startPos);
+        Content.NodesBetween(from, to, f, startPos, this);
     }
 
     public void Descendants(Func<Node, int, Node?, int, bool> f) => NodesBetween(0, Content.Size, f);

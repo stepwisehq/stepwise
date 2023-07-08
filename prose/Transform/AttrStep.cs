@@ -1,5 +1,5 @@
 using System.Text.Json.Nodes;
-
+using System.Text.Json.Serialization;
 using StepWise.Prose.Model;
 
 namespace StepWise.Prose.Transform;
@@ -44,6 +44,7 @@ public class AttrStep : Step {
 }
 
 public record AttrStepDto : StepDto {
+    [JsonIgnore]
     public override string StepType => "attr";
     public int Pos { get; init; }
     public required string Attr { get; init; }

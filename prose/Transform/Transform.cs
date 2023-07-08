@@ -132,8 +132,9 @@ public class Transform {
         return this;
     }
 
-    public Transform Split(int pos, int depth = 1, List<Wrapper?>? typesAfter = null) {
-        Structure.Split(this, pos, depth, typesAfter);
+    public Transform Split(int pos, int? depth = null, List<Wrapper?>? typesAfter = null) {
+        depth ??= 1;
+        Structure.Split(this, pos, depth.Value, typesAfter);
         return this;
     }
 

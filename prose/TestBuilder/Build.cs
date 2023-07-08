@@ -197,4 +197,7 @@ public static class TestUtils {
 
     public static void ist<A>(A? a) =>
         a.Should().NotBeNull();
+
+    public static void istThrows(Action f) =>
+        f.Should().Throw<Exception>();
 }

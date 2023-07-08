@@ -16,8 +16,8 @@ file static class MapUtil {
     public static long factor16 = (long)Math.Pow(2, 16);
 
     public static double MakeRecover(int index, int offset) => index + offset * factor16;
-    public static int RecoverIndex(double value) => (int)UInt64BitsToDouble(DoubleToUInt64Bits(value) & lower16);
-    public static int RecoverOffset(double value) => (int)((value - UInt64BitsToDouble(DoubleToUInt64Bits(value) & lower16)) / factor16);
+    public static int RecoverIndex(double value) => (int)((long)value & lower16);
+    public static int RecoverOffset(double value) => (int)((value - ((long)value & lower16)) / factor16);
 }
 
 public class MapResult {
@@ -71,7 +71,7 @@ public class StepMap : IMappable {
             if (start > pos) break;
             int oldSize = Ranges[i + oldIndex], newSize = Ranges[i + newIndex], end = start + oldSize;
             if (pos <= end) {
-                int side = oldSize == 0 ? assoc : pos == start ? -1 : pos == end ? 1: assoc;
+                int side = oldSize == 0 ? assoc : pos == start ? -1 : pos == end ? 1 : assoc;
                 var result = start + diff + (side < 0 ? 0 : newSize);
                 if (simple) return result;
                 double? recover = pos == (assoc < 0 ? start : end) ? null : MapUtil.MakeRecover(i / 3, pos - start);

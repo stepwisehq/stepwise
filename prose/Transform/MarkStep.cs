@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using StepWise.Prose.Model;
 using StepWise.Prose.Transform;
 
@@ -203,6 +204,7 @@ public class RemoveNodeMarkStep : Step {
 
 
 public record AddMarkStepDto : StepDto {
+    [JsonIgnore]
     public override string StepType { get; } = "addMark";
     public required MarkDto Mark { get; init; }
     public required int From { get; init; }
@@ -210,6 +212,7 @@ public record AddMarkStepDto : StepDto {
 }
 
 public record RemoveMarkStepDto : StepDto {
+    [JsonIgnore]
     public override string StepType { get; } = "removeMark";
     public required MarkDto Mark { get; init; }
     public required int From { get; init; }
@@ -217,12 +220,14 @@ public record RemoveMarkStepDto : StepDto {
 }
 
 public record AddNodeMarkStepDto : StepDto {
+    [JsonIgnore]
     public override string StepType { get; } = "addNodeMark";
     public required int Pos { get; init; }
     public required MarkDto Mark { get; init; }
 }
 
 public record RemoveNodeMarkStepDto : StepDto {
+    [JsonIgnore]
     public override string StepType { get; } = "removeNodeMark";
     public required int Pos { get; init; }
     public required MarkDto Mark { get; init; }

@@ -86,7 +86,7 @@ public class ContentMatch {
 
     public List<NodeType>? FindWrapping(NodeType target) {
         for (var i = 0; i < WrapCache.Count; i += 2)
-            if (ReferenceEquals(WrapCache[i].Value, target)) return (List<NodeType>)WrapCache[i + 1].Value;
+            if (ReferenceEquals(WrapCache[i].Value, target)) return WrapCache[i + 1].Value is List<NodeType> list? list : null;
         var computed = ComputeWrapping(target);
         WrapCache.Add(target);
         if (computed is not null) WrapCache.Add(computed);
