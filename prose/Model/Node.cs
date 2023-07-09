@@ -1,11 +1,16 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
+using DotNext.Text.Json;
 
 using OneOf;
 
 using StepWise.Prose.Collections;
+using StepWise.Prose.Text.Json;
 
 namespace StepWise.Prose.Model;
 
+using OptionalAttrs = DotNext.Optional<Dictionary<string, DotNext.Optional<JsonNode>>>;
 public class NodeList : List<Node>, IContentLike {}
 
 public class Node : IContentLike {
@@ -210,24 +215,30 @@ public class Node : IContentLike {
     }
 
     public virtual NodeDto ToJSON() {
+        var attrs = Attrs.Count == 0 ? null : new Dictionary<string, DotNext.Optional<JsonNode>>();
+        if (attrs is not null) foreach (var (name, value) in Attrs) attrs[name] = value;
+
         return new() {
             Type = Type.Name,
-            Attrs = Attrs,
-            Content = Content?.ToJSON(),
+            Attrs = attrs is not null ? attrs : OptionalAttrs.None,
+            Content = Content?.ChildCount > 0 ? Content.ToJSON() : DotNext.Optional<List<NodeDto>>.None,
             Marks = Marks.Select(m => m.ToJSON()).ToList(),
+            Text = DotNext.Optional<string>.None,
         };
     }
 
     public static Node FromJSON(Schema schema, NodeDto json) {
         List<Mark>? marks = null;
-        if (json.Marks is not null)
-            marks = json.Marks.Select(schema.MarkFromJSON).ToList();
-        if (json.Type == "text" && json.Text is not null)
-            return schema.Text(json.Text, marks);
+        if (json.Marks.HasValue)
+            marks = json.Marks.Value.Select(schema.MarkFromJSON).ToList();
+        if (json.Type == "text" && json.Text.HasValue)
+            return schema.Text(json.Text.Value, marks);
 
-        var content = Fragment.FromJSON(schema, json.Content);
-        return schema.NodeType(json.Type).Create(json.Attrs, content, marks);
-
+        var content = Fragment.FromJSON(schema, json.Content.HasValue ? json.Content.Value : null);
+        var attrs = new Attrs();
+        var jsonAttrs = json.Attrs.HasValue ? json.Attrs.Value : null;
+        if (jsonAttrs is not null) foreach (var (name, value) in jsonAttrs) attrs[name] = value.IsNull ? null : value.Value;
+        return schema.NodeType(json.Type).Create(attrs, content, marks);
     }
 }
 
@@ -285,8 +296,21 @@ public record PositionedNode(Node? Node, int Index, int Offset) {}
 
 public record NodeDto {
     public required string Type { get; init; }
-    public required Attrs Attrs { get; init; }
-    public List<NodeDto>? Content { get; init; }
-    public string? Text { get; set; }
-    public List<MarkDto>? Marks { get; init; }
+    // Use of optional dictionary values here is to work around a bug in deserializing null JsonNodes
+    // https://github.com/dotnet/runtime/issues/85172
+    // Wasn't backported to Dotnet 7 so can remove when DotNet 8 is released.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public OptionalAttrs Attrs { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public DotNext.Optional<List<NodeDto>> Content { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public DotNext.Optional<string> Text { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public DotNext.Optional<List<MarkDto>> Marks { get; init; }
+
+    public string ToJson() =>
+        JsonSerializer.Serialize(this, ProseJson.JsonOptions);
+
+    public static NodeDto FromJson(string json) =>
+        JsonSerializer.Deserialize<NodeDto>(json, ProseJson.JsonOptions)!;
 }

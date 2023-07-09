@@ -89,7 +89,7 @@ public class TransformTest {
     }
 
     private static void rem(Node doc, Model.Mark? mark, Node expect) {
-        Util.testTransform(new Transform(doc).RemoveMark(tag(doc, "a"), tag(doc, "b"), mark), expect);
+        Util.testTransform(new Transform(doc).RemoveMark(tag(doc, "a"), tag(doc, "b"), mark!), expect);
     }
 
    [Fact] public void Can_Cut_A_Gap() =>
@@ -325,7 +325,7 @@ public class TransformTest {
        lift(doc(ul(li(p("a")),li(p("b<a>")),"<1>")),
            doc(ul(li(p("a"))),p("b<a>"),"<1>"));
 
-    public static void wrap(Node doc, Node expect, string type, Attrs? attrs = null) {
+    private static void wrap(Node doc, Node expect, string type, Attrs? attrs = null) {
         var range = doc.Resolve(tag(doc, "a")).BlockRange(doc.Resolve(tag(doc,"b","a")));
         Util.testTransform(new Transform(doc).Wrap(range!, Structure.FindWrapping(range!, schema.Nodes[type], attrs)!), expect);
     }
@@ -413,7 +413,7 @@ public class TransformTest {
               "image",new() {["src"] = "bar",["alt"] = "y"});
 
 
-    private static void repl(Node doc, object source, Node expect) {
+    private static void repl(Node doc, object? source, Node expect) {
         var slice = source switch {
             null => Slice.Empty,
             Slice s => s,
@@ -922,7 +922,9 @@ public static class Util {
 
     public static void testStepJSON(Transform tr) {
         var newTR = new Transform(tr.Before);
-        tr.Steps.ForEach(step => newTR.Step(Step.FromJSON(tr.Doc.Type.Schema, step.ToJSON())));
+        // Supporting undefined Json properties in C# requires a lot of extra work
+        // so we round trip to string as well.
+        tr.Steps.ForEach(step => newTR.Step(Step.FromJSON(tr.Doc.Type.Schema, StepDto.FromJson(step.ToJSON().ToJson())!)));
         ist(tr.Doc, newTR.Doc, eq);
     }
 

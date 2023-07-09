@@ -1,6 +1,11 @@
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
+
 using StepWise.Prose.Collections;
 
 namespace StepWise.Prose.Model;
+
+using OptionalAttrs = DotNext.Optional<Dictionary<string, DotNext.Optional<JsonNode>>>;
 
 public class MarkList : List<Mark> {}
 
@@ -60,16 +65,22 @@ public class Mark {
     }
 
     public MarkDto ToJSON() {
+        var attrs = Attrs.Count == 0 ? null : new Dictionary<string, DotNext.Optional<JsonNode>>();
+        if (attrs is not null) foreach (var (name, value) in Attrs) attrs[name] = value;
+
         return new() {
             Type = Type.Name,
-            Attrs = Attrs
+            Attrs = attrs is not null ? attrs : OptionalAttrs.None
         };
     }
 
     public static Mark FromJSON(Schema schema, MarkDto json) {
-        var type = schema.Marks[json.Type];
-        if (type is null) throw new Exception($"There is no mark type {json.Type}");
-        return type.Create(json.Attrs);
+        if (!schema.Marks.TryGetValue(json.Type, out var type)) throw new Exception($"There is no mark type {json.Type}");
+
+        var jsonAttrs = json.Attrs.HasValue ? json.Attrs.Value : new Dictionary<string, DotNext.Optional<JsonNode>>();
+        var attrs = new Attrs();
+        foreach (var (name, value) in jsonAttrs) attrs[name] = value.IsNull ? null : value.Value;
+        return type.Create(attrs);
     }
 
     public static bool SameSet(List<Mark> a, List<Mark> b) {
@@ -103,5 +114,9 @@ public class Mark {
 
 public record MarkDto {
     public required string Type { get; init; }
-    public required Attrs Attrs { get; init; }
+    // Use of optional dictionary values here is to work around a bug in deserializing null JsonNodes
+    // https://github.com/dotnet/runtime/issues/85172
+    // Wasn't backported to Dotnet 7 so can remove when DotNet 8 is released.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public OptionalAttrs Attrs { get; init; }
 }

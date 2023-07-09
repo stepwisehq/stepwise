@@ -11,6 +11,7 @@ using StepWise.Prose.Collections;
 
 namespace StepWise.Prose.Model;
 
+
 public class Attrs : Dictionary<string, JsonNode?> {
     public Attrs() : base() {}
     public Attrs(Attrs source) : base(source) {}

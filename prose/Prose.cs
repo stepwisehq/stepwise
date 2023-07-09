@@ -106,9 +106,6 @@ public class ProseMirror: IDisposable {
     _mapCommit;
 
     public readonly Func<string, string>
-    _mapCommitWithSnapshot;
-
-    public readonly Func<string, string>
     _snapshot;
 
     public readonly Action<string>

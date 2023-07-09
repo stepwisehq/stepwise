@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 using StepWise.Prose.Model;
+using StepWise.Prose.Text.Json;
 
 namespace StepWise.Prose.Transform;
 
@@ -64,16 +65,12 @@ public class StepResult {
 [JsonDerivedType(typeof(RemoveNodeMarkStepDto), typeDiscriminator: "removeNodeMark")]
 [JsonDerivedType(typeof(AttrStepDto), typeDiscriminator: "attr")]
 public abstract record StepDto {
-    public static JsonSerializerOptions JsonOptions { get; } = new() {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-    };
-
     [JsonIgnore]
     public abstract string StepType { get; }
 
     public StepDto() {}
 
-    public string ToJson() => JsonSerializer.Serialize(this, JsonOptions);
+    public string ToJson() => JsonSerializer.Serialize(this, ProseJson.JsonOptions);
 
-    public static StepDto? FromJson(string json) => JsonSerializer.Deserialize<StepDto>(json, JsonOptions);
+    public static StepDto? FromJson(string json) => JsonSerializer.Deserialize<StepDto>(json, ProseJson.JsonOptions);
 }

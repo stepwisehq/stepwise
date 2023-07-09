@@ -1,3 +1,4 @@
+using DotNext.Text.Json;
 
 using System.Text.Json.Serialization;
 using StepWise.Prose.Model;
@@ -57,13 +58,15 @@ public class ReplaceStep : Step {
         return new() {
             From = From,
             To = To,
-            Slice = Slice.Size == 0 ? null : Slice.ToJSON(),
-            Structure = Structure
+            Slice = Slice.Size == 0 ? DotNext.Optional<SliceDto>.None : Slice.ToJSON(),
+            Structure = Structure ? true : DotNext.Optional<bool?>.None
         };
     }
 
     public static ReplaceStep FromJSON(Schema schema, ReplaceStepDto json) {
-        return new(json.From, json.To, Slice.FromJSON(schema, json.Slice), json.Structure ?? false);
+        var sliceJson = json.Slice.HasValue ? json.Slice.Value : null;
+        var structure = json.Structure.HasValue && (bool)json.Structure.Value!;
+        return new(json.From, json.To, Slice.FromJSON(schema, sliceJson), structure);
     }
 }
 
@@ -135,14 +138,16 @@ public class ReplaceAroundStep : Step {
             GapFrom = GapFrom,
             GapTo = GapTo,
             Insert = Insert,
-            Slice = Slice.Size == 0 ? null : Slice.ToJSON(),
-            Structure = Structure
+            Slice = Slice.Size == 0 ? DotNext.Optional<SliceDto>.None : Slice.ToJSON(),
+            Structure = Structure ? true : DotNext.Optional<bool?>.None
         };
     }
 
     public static ReplaceAroundStep FromJSON(Schema schema, ReplaceAroundStepDto json) {
+        var sliceJson = json.Slice.HasValue ? json.Slice.Value : null;
+        var structure = json.Structure.HasValue && (bool)json.Structure.Value!;
         return new(json.From, json.To, json.GapFrom, json.GapTo,
-                   Slice.FromJSON(schema, json.Slice), json.Insert, json.Structure ?? false);
+                   Slice.FromJSON(schema, sliceJson), json.Insert, structure);
     }
 
 }
@@ -172,8 +177,10 @@ public record ReplaceStepDto : StepDto {
     public override string StepType { get; } = "replace";
     public required int From { get; init; }
     public required int To { get; init; }
-    public SliceDto? Slice { get; init; }
-    public bool? Structure { get; init; } = false;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public DotNext.Optional<SliceDto> Slice { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public DotNext.Optional<bool?> Structure { get; init; } = false;
 }
 
 public record ReplaceAroundStepDto : StepDto {
@@ -184,6 +191,8 @@ public record ReplaceAroundStepDto : StepDto {
     public required int GapFrom { get; init; }
     public required int GapTo { get; init; }
     public required int Insert { get; init; }
-    public SliceDto? Slice { get; init; }
-    public bool? Structure { get; init; } = false;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public DotNext.Optional<SliceDto> Slice { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public DotNext.Optional<bool?> Structure { get; init; } = false;
 }

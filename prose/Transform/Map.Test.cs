@@ -1,5 +1,5 @@
 using System.Text.Json;
-
+using System.Diagnostics.CodeAnalysis;
 using FluentAssertions;
 using OneOf;
 using Xunit;
@@ -19,6 +19,7 @@ using MappingCase = OneOf<
     (int from, int to, int bias, bool lossy)
 >;
 
+# pragma warning disable CS8981
 using d = Dictionary<int, int>;
 
 // it("accepts empty content for the empty expr", () => valid("", ""))
@@ -37,7 +38,7 @@ public class MappingTest {
         Out = @out;
     }
 
-    public void testMapping(Mapping mapping, params MappingCase[] cases) {
+    private void testMapping(Mapping mapping, params MappingCase[] cases) {
         var inverted = mapping.Invert();
         for (var i = 0; i < cases.Length; i++) {
             var tCase = cases[i];
@@ -61,7 +62,7 @@ public class MappingTest {
         }
     }
 
-    public void testDel(Mapping mapping, int pos, int side, string flags) {
+    private void testDel(Mapping mapping, int pos, int side, string flags) {
         var r = mapping.MapResult(pos, side);
         var found = "";
         if (r.Deleted) found += "d";
