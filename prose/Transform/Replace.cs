@@ -35,7 +35,7 @@ public static class Replace {
 
         var targetDepths = CoveredDepths(_from, tr.Doc.Resolve(to));
 
-        if (targetDepths[^1] == 0) targetDepths.RemoveAt(targetDepths.Count - 1);
+        if (targetDepths.Count > 0 && targetDepths[^1] == 0) targetDepths.RemoveAt(targetDepths.Count - 1);
 
         var preferredTarget = -(_from.Depth + 1);
         targetDepths.Insert(0, preferredTarget);
@@ -43,9 +43,9 @@ public static class Replace {
         var pos = _from.Pos - 1;
         for (var d = _from.Depth; d > 0; d--, pos--) {
             var spec = _from.Node(d).Type.Spec;
-            if ((spec.Defining ?? false) || (spec.DefiningForContext ?? false) || (spec.Isolating ?? false)) break;
+            if ((spec.Defining ?? false) || (spec.DefiningAsContext ?? false) || (spec.Isolating ?? false)) break;
             if (targetDepths.Contains(d)) preferredTarget = d;
-            else if (_from.Before(d) == pos) targetDepths.Insert(1, d);
+            else if (_from.Before(d) == pos) targetDepths.Insert(1, -d);
         }
 
         var preferredTargetIndex = targetDepths.IndexOf(preferredTarget);

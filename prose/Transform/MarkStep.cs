@@ -183,7 +183,7 @@ public class RemoveNodeMarkStep : Step {
 
     public override Step Invert(Node doc) {
         var node = doc.NodeAt(Pos);
-        if (node is null || Mark.IsInSet(node.Marks)) return this;
+        if (node is null || !Mark.IsInSet(node.Marks)) return this;
         return new AddNodeMarkStep(Pos, Mark);
     }
 

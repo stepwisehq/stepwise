@@ -6,6 +6,7 @@ using Xunit.Abstractions;
 
 using StepWise.Prose.Model;
 using StepWise.Prose.TestBuilder;
+using StepWise.Prose.SchemaBasic;
 
 namespace StepWise.Prose.TestBuilder.Test;
 
@@ -14,7 +15,7 @@ using static StepWise.Prose.TestBuilder.Builder;
 
 // it("accepts empty content for the empty expr", () => valid("", ""))
 
-public class TestBuilderTest {
+public class TestBuilderTest : IDisposable {
     // private Prose _prose;
     // private JsonElement _testData;
 
@@ -69,5 +70,9 @@ public class TestBuilderTest {
         var actual = doc(p(a(new {href = "/foo"}, a(new{href = "/bar"}, "click <p>here"))));
 
         actual.NodeAt(actual.Tag()["p"])!.Marks.Count.Should().Be(2);
+    }
+
+    public void Dispose() {
+        Builder.schema = BasicSchema.Schema;
     }
 }

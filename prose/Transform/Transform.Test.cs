@@ -1,7 +1,10 @@
+using System.Text.Json.Nodes;
+
 using OneOf;
 using Xunit;
 using Xunit.Abstractions;
 
+using StepWise.Prose.Collections;
 using StepWise.Prose.Model;
 using StepWise.Prose.TestBuilder;
 
@@ -605,274 +608,297 @@ public class TransformTest {
            doc(blockquote(blockquote(blockquote(p("hi"))))).Slice(3,6,true),
            doc(p("hi")));
 
-    private static Schema ms = new Schema({
-        Nodes = new(schema.Spec.Nodes).SetValue("doc", )
-    })
+    private static Schema ms = new Schema(new() {
+        Nodes = new(schema.Spec.Nodes) {["doc"] = new() {Content = "block+", Marks = "_"}},
+        Marks = new(schema.Spec.Marks)
+    });
 
-//    [Fact] public void Preserves_Marks_On_Block_Nodes() {
-//      let tr =_New_Transform(ms.node("doc",null,[
-//        [Fact] public void Ms.node("paragraph",null,[ms.text("hey")],[ms.mark("em")]),
-//        [Fact] public void Ms.node("paragraph",null,[ms.text("ok")],[ms.mark("strong")])
-//       ]);
-//      tr.replace(2,7,tr.doc.slice(2,7);
-//      ist(tr.doc,tr.before,eq)
-//     })
+   [Fact] public void Preserves_Marks_On_Block_Nodes() {
+     var tr = new Transform(ms.Node("doc",null,new NodeList {
+       ms.Node("paragraph",null, ms.Text("hey"),new() {ms.Mark("em")}),
+       ms.Node("paragraph",null, ms.Text("ok"),new() {ms.Mark("strong")})
+     }));
+     tr.Replace(2,7,tr.Doc.Slice(2,7));
+     ist(tr.Doc,tr.Before,eq);
+    }
 
-//    [Fact] public void Preserves_Marks_On_Open_Slice_Block_Nodes() {
-//      let tr =_New_Transform(ms.node("doc",null,[ms.node("paragraph",null,[ms.text("a")])]);
-//      tr.replace(3,3,ms.node("doc",null,[
-//        [Fact] public void Ms.node("paragraph",null,[ms.text("b")],[ms.mark("em")])
-//       ]).slice(1,3);
-//      ist(tr.doc.childCount,2)
-//      ist(tr.doc.lastChild!.marks.length,1)
-//     })
+   [Fact] public void Preserves_Marks_On_Open_Slice_Block_Nodes() {
+     var tr = new Transform(ms.Node("doc",null,ms.Node("paragraph",null,ms.Text("a"))));
+     tr.Replace(3,3,ms.Node("doc",null,
+       ms.Node("paragraph",null,ms.Text("b"), new() {ms.Mark("em")})
+     ).Slice(1,3));
+     ist(tr.Doc.ChildCount,2);
+     ist(tr.Doc.LastChild!.Marks.Count,1);
+    }
 
-//     //_A_Schema_That_Enforces_A_Heading_And_A_Body_At_The_Top_Level
-//    let hbSchema =_New_Schema({
-//      [Fact] public void Nodes:_Schema.spec.nodes.append({
-//        [Fact] public void Doc:_Object.assign({},schema.spec.nodes.get("doc"),{content: "heading_Body"}),
-//        [Fact] public void Body: {content: "block+"}
-//       })
-//     })
-//    let hb =_Builders(hbSchema,{
-//      [Fact] public void P: {nodeType: "paragraph"},
-//      [Fact] public void B: {nodeType: "body"},
-//      [Fact] public void H: {nodeType: "heading",level:_1},
-//     })_As_Any
+    //_A_Schema_That_Enforces_A_Heading_And_A_Body_At_The_Top_Level
+   private static Schema hbSchema = new Schema(new() {
+     Nodes = new OrderedDictionary<string, NodeSpec>(schema.Spec.Nodes)
+        .Append("doc", new() { Content = "heading body" })
+        .Append("body", new() { Content = "block+" })
+    });
 
-//    [Fact] public void Can_Unwrap_A_Paragraph_When_Replacing_Into_A_Strict_Schema() {
-//      let tr =_New_Transform(hb.doc(hb.h("Head"),hb.b(hb.p("Content")));
-//      tr.replace(0,tr.doc.content.size,tr.doc.slice(7,16);
-//      ist(tr.doc,hb.doc(hb.h("Content"),hb.b(hb.p())),eq)
-//     })
+    private static dynamic hb = BuildersDynamic(hbSchema, new() {
+        ["p"] = new {nodeType = "paragraph"},
+        ["b"] = new {nodeType = "body"},
+        ["h"] = new {nodeType = "heading",level = 1},
+    });
 
-//    [Fact] public void Can_Unwrap_A_Body_After_A_Placed_Node() {
-//      let tr =_New_Transform(hb.doc(hb.h("Head"),hb.b(hb.p("Content")));
-//      tr.replace(7,7,tr.doc.slice(0,tr.doc.content.size);
-//      ist(tr.doc,hb.doc(hb.h("Head"),hb.b(hb.h("Head"),hb.p("Content"),hb.p("Content"))),eq)
-//     })
+   [Fact] public void Can_Unwrap_A_Paragraph_When_Replacing_Into_A_Strict_Schema() {
+      var tr = new Transform(hb.doc(hb.h("Head"), hb.b(hb.p("Content"))));
+      tr.Replace(0, tr.Doc.Content.Size, tr.Doc.Slice(7, 16));
+      ist(tr.Doc, (Node)hb.doc(hb.h("Content"), hb.b(hb.p())), eq);
+    }
 
-//    [Fact] public void Can_Wrap_A_Paragraph_In_A_Body,even_When_It's_Not_The_First_Node() {
-//      let tr =_New_Transform(hb.doc(hb.h("Head"),hb.b(hb.p("One"),hb.p("Two")));
-//      tr.replace(0,tr.doc.content.size,tr.doc.slice(8,16);
-//      ist(tr.doc,hb.doc(hb.h("One"),hb.b(hb.p("Two"))),eq)
-//     })
+   [Fact] public void Can_Unwrap_A_Body_After_A_Placed_Node() {
+     var tr = new Transform(hb.doc(hb.h("Head"),hb.b(hb.p("Content"))));
+     tr.Replace(7,7,tr.Doc.Slice(0,tr.Doc.Content.Size));
+     ist(tr.Doc,(Node)hb.doc(hb.h("Head"),hb.b(hb.h("Head"),hb.p("Content"),hb.p("Content"))), eq);
+    }
 
-//    [Fact] public void Can_Split_A_Fragment_And_Place_Its_Children_In_Different_Parents() {
-//      let tr =_New_Transform(hb.doc(hb.h("Head"),hb.b(hb.h("One"),hb.p("Two")));
-//      tr.replace(0,tr.doc.content.size,tr.doc.slice(7,17);
-//      ist(tr.doc,hb.doc(hb.h("One"),hb.b(hb.p("Two"))),eq)
-//     })
+   [Fact] public void Can_Wrap_A_Paragraph_In_A_Body_Even_When_Its_Not_The_First_Node() {
+     var tr = new Transform(hb.doc(hb.h("Head"),hb.b(hb.p("One"),hb.p("Two"))));
+     tr.Replace(0,tr.Doc.Content.Size,tr.Doc.Slice(8,16));
+     ist(tr.Doc,(Node)hb.doc(hb.h("One"),hb.b(hb.p("Two"))),eq);
+    }
 
-//    [Fact] public void Will_Insert_Filler_Nodes_Before_A_Node_When_Necessary() {
-//      let tr =_New_Transform(hb.doc(hb.h("Head"),hb.b(hb.p("One")));
-//      tr.replace(0,tr.doc.content.size,tr.doc.slice(6,tr.doc.content.size);
-//      ist(tr.doc,hb.doc(hb.h(),hb.b(hb.p("One"))),eq)
-//     })
+   [Fact] public void Can_Split_A_Fragment_And_Place_Its_Children_In_Different_Parents() {
+     var tr = new Transform(hb.doc(hb.h("Head"),hb.b(hb.h("One"),hb.p("Two"))));
+     tr.Replace(0,tr.Doc.Content.Size,tr.Doc.Slice(7,17));
+     ist(tr.Doc,(Node)hb.doc(hb.h("One"),hb.b(hb.p("Two"))),eq);
+    }
 
-//    [Fact] public void Doesn't_Fail_When_Moving_Text_Would_Solve_An_Unsatisfied_Content_Constraint() {
-//      let s =_New_Schema({
-//        [Fact] public void Nodes:_Schema.spec.nodes.append({
-//          [Fact] public void Title: {content: "text*"},
-//          [Fact] public void Doc: {content: "title?_Block*"}
-//         })
-//       })
-//      let tr =_New_Transform(s.node("doc",null,s.node("title",null,s.text("hi")));
-//      tr.replace(1,1,s.node("bullet_list",null,[
-//        s.Node("list_item",null,s.node("paragraph",null,s.text("one"))),
-//        s.Node("list_item",null,s.node("paragraph",null,s.text("two"));
-//       ]).slice(2,12);
-//      ist(tr.steps.length,0,">")
-//     })
+   [Fact] public void Will_Insert_Filler_Nodes_Before_A_Node_When_Necessary() {
+     var tr = new Transform(hb.doc(hb.h("Head"),hb.b(hb.p("One"))));
+     tr.Replace(0,tr.Doc.Content.Size,tr.Doc.Slice(6,tr.Doc.Content.Size));
+     ist(tr.Doc,(Node)hb.doc(hb.h(),hb.b(hb.p("One"))),eq);
+    }
 
-//    [Fact] public void Doesn't_Fail_When_Pasting_A_Half-open_Slice_With_A_Title_And_A_Code_Block_Into_An_Empty_Title() {
-//      let s =_New_Schema({
-//        [Fact] public void Nodes:_Schema.spec.nodes.append({
-//          [Fact] public void Title: {content: "text*"},
-//          [Fact] public void Doc: {content: "title?_Block*"}
-//         })
-//       })
-//      let tr =_New_Transform(s.node("doc",null,[s.node("title",null,[])]);
-//      tr.replace(1,1,s.node("doc",null,[
-//        s.Node("title",null,s.text("title")),
-//        s.Node("code_block",null,s.text("two")),
-//       ]).slice(1);
-//      ist(tr.steps.length,0,">")
-//     })
+   [Fact] public void Doesnt_Fail_When_Moving_Text_Would_Solve_An_Unsatisfied_Content_Constraint() {
+     var s = new Schema(new() {
+        Nodes = new OrderedDictionary<string, NodeSpec>(schema.Spec.Nodes)
+            .Append("title", new() { Content = "text*"})
+            .Append("doc", new() { Content = "title block*"})
+     });
+     var tr = new Transform(s.Node("doc",null,s.Node("title",null,s.Text("hi"))));
+     tr.Replace(1,1,s.Node("bullet_list",null,new NodeList {
+       s.Node("list_item",null,s.Node("paragraph",null,s.Text("one"))),
+       s.Node("list_item",null,s.Node("paragraph",null,s.Text("two")))
+     }).Slice(2,12));
+     ist(tr.Steps.Count > 0);
+    }
 
-//    [Fact] public void Doesn't_Fail_When_Pasting_A_Half-open_Slice_With_A_Heading_And_A_Code_Block_Into_An_Empty_Title() {
-//      let s =_New_Schema({
-//        [Fact] public void Nodes:_Schema.spec.nodes.append({
-//          [Fact] public void Title: {content: "text*"},
-//          [Fact] public void Doc: {content: "title?_Block*"}
-//         })
-//       })
-//      let tr =_New_Transform(s.node("doc",null,[s.node("title")]);
-//      tr.replace(1,1,s.node("doc",null,[
-//        s.Node("heading",{level:_1},[s.text("heading")]),
-//        s.Node("code_block",null,[s.text("code")]),
-//       ]).slice(1);
-//      ist(tr.steps.length,0,">")
-//     })
+   [Fact] public void Doesnt_Fail_When_Pasting_A_Half_Open_Slice_With_A_Title_And_A_Code_Block_Into_An_Empty_Title() {
+     var s = new Schema(new() {
+       Nodes = new OrderedDictionary<string, NodeSpec>(schema.Spec.Nodes)
+          .Append("title", new() { Content = "text*"})
+          .Append("doc", new() { Content = "title? block*"})
+      });
+     var tr = new Transform(s.Node("doc",null, s.Node("title",null)));
+     tr.Replace(1,1,s.Node("doc",null, new NodeList {
+       s.Node("title",null,s.Text("title")),
+       s.Node("code_block",null,s.Text("two")),
+     }).Slice(1));
+     ist(tr.Steps.Count > 0);
+    }
 
-//    [Fact] public void Can_Handle_Replacing_In_Nodes_With_Fixed_Content() {
-//      let s =_New_Schema({
-//        [Fact] public void Nodes: {
-//          [Fact] public void Doc: {content: "block+"},
-//          [Fact] public void A: {content: "inline*"},
-//          [Fact] public void B: {content: "inline*"},
-//          [Fact] public void Block: {content: "a_B"},
-//          [Fact] public void Text: {group: "inline"}
-//         }
-//       })
+   [Fact] public void Doesnt_Fail_When_Pasting_A_Half_Open_Slice_With_A_Heading_And_A_Code_Block_Into_An_Empty_Title() {
+     var s = new Schema(new() {
+       Nodes = new OrderedDictionary<string, NodeSpec>(schema.Spec.Nodes)
+         .Append("title", new() {Content = "text*"})
+         .Append("doc", new() {Content = "title? block*"})
+     });
+     var tr = new Transform(s.Node("doc",null,s.Node("title")));
+     tr.Replace(1,1,s.Node("doc",null, new NodeList {
+       s.Node("heading", new() {["level"] = 1}, s.Text("heading")),
+       s.Node("code_block",null,s.Text("code")),
+     }).Slice(1));
+     ist(tr.Steps.Count > 0);
+    }
 
-//      let doc =_S.node("doc",null,[
-//        s.Node("block",null,[s.node("a",null,[s.text("aa")]),s.node("b",null,[s.text("bb")])])
-//       ])
-//      let from =_3,to =_Doc.content.size
-//      ist(new_Transform(doc).replace(from,to,doc.slice(from,to)).doc,doc,eq)
-//     })
+   [Fact] public void Can_Handle_Replacing_In_Nodes_With_Fixed_Content() {
+     var s = new Schema(new() {
+       Nodes =  new() {
+         ["doc"] = new() {Content = "block+"},
+         ["a"] = new() {Content = "inline*"},
+         ["b"] = new() {Content = "inline*"},
+         ["block"] = new() {Content = "a b"},
+         ["text"] = new() {Group = "inline"}
+        }
+      });
 
-//    [Fact] public void Keeps_Isolating_Nodes_Together() {
-//      let s =_New_Schema({
-//        [Fact] public void Nodes:_Schema.spec.nodes.append({
-//          [Fact] public void Iso: {
-//            [Fact] public void Group: "block",
-//            [Fact] public void Content: "block+",
-//            [Fact] public void Isolating:_True
-//           }
-//         })
-//       })
-//      let doc =_S.node("doc",null,[s.node("paragraph",null,[s.text("one")])])
-//      let iso =_Fragment.from(s.node("iso",null,[s.node("paragraph",null,s.text("two"))]);
-//      ist(new_Transform(doc).replace(2,3,new_Slice(iso,2,0)).doc,
-//          s.Node("doc",null,[
-//            s.Node("paragraph",null,[s.text("o")]),
-//            s.Node("iso",null,[s.node("paragraph",null,s.text("two"))]),
-//            s.Node("paragraph",null,[s.text("e")])
-//           ]),eq)
-//      ist(new_Transform(doc).replace(2,3,new_Slice(iso,2,2)).doc,
-//          s.Node("doc",null,[s.node("paragraph",null,[s.text("otwoe")])]),eq)
-//     })
+     var doc =s.Node("doc",null,
+       s.Node("block",null,new NodeList {s.Node("a",null,s.Text("aa")),s.Node("b",null,s.Text("bb"))}));
+     int from = 3, to = doc.Content.Size;
+     ist(new Transform(doc).Replace(from,to,doc.Slice(from,to)).Doc,doc,eq);
+    }
 
-//    [Fact] public void Replaces_Inline_Content() =>
-//       repl(doc(p("foo<a>b<b>ar")),p("<a>xx<b>"),doc(p("foo<a>xx<b>ar")));
+   [Fact] public void Keeps_Isolating_Nodes_Together() {
+     var s = new Schema(new() {
+       Nodes = new OrderedDictionary<string, NodeSpec>(schema.Spec.Nodes)
+         .Append("iso", new() {
+           Group = "block",
+           Content = "block+",
+           Isolating = true
+          })
+      });
+     var doc =s.Node("doc",null,s.Node("paragraph",null,s.Text("one")));
+     var iso = Fragment.From(s.Node("iso",null,s.Node("paragraph",null,s.Text("two"))));
+     ist(new Transform(doc).Replace(2,3, new Slice(iso,2,0)).Doc,
+         s.Node("doc",null, new NodeList {
+           s.Node("paragraph",null,s.Text("o")),
+           s.Node("iso",null,s.Node("paragraph",null,s.Text("two"))),
+           s.Node("paragraph",null,s.Text("e"))
+          }),eq);
+     ist(new Transform(doc).Replace(2,3,new Slice(iso,2,2)).Doc,
+         s.Node("doc",null,s.Node("paragraph",null,s.Text("otwoe"))),eq);
+    }
 
-//    [Fact] public void Replaces_An_Empty_Paragraph_With_A_Heading() =>
-//       repl(doc(p("<a>")),doc(h1("<a>text<b>")),doc(h1("text")));
+    private static void replRange(Node doc, object source, Node expect) {
+        var slice = source switch {
+            null => Slice.Empty,
+            Slice s => s,
+            Node n => n.Slice(n.Tag()["a"], n.Tag()["b"], true),
+            _ => throw new ArgumentException("Invalid source")
+        };
+        Util.testTransform(new Transform(doc).ReplaceRange(tag(doc, "a"), tag(doc, "b", "a"), slice), expect);
+    }
 
-//    [Fact] public void Replaces_A_Fully_Selected_Paragraph_With_A_Heading() =>
-//       repl(doc(p("<a>abc<b>")),doc(h1("<a>text<b>")),doc(h1("text")));
+   [Fact] public void Replaces_Inline_Content() =>
+      replRange(doc(p("foo<a>b<b>ar")),p("<a>xx<b>"),doc(p("foo<a>xx<b>ar")));
 
-//    [Fact] public void Recreates_A_List_When_Overwriting_A_Paragraph() =>
-//       repl(doc(p("<a>")),doc(ul(li(p("<a>foobar<b>")))),doc(ul(li(p("foobar")))));
+   [Fact] public void Replaces_An_Empty_Paragraph_With_A_Heading() =>
+      replRange(doc(p("<a>")),doc(h1("<a>text<b>")),doc(h1("text")));
 
-//    [Fact] public void Drops_Context_When_It_Doesn't_Fit() =>
-//       repl(doc(ul(li(p("<a>")),li(p("b")))),doc(h1("<a>h<b>")),doc(ul(li(p("h<a>")),li(p("b")))));
+   [Fact] public void Replaces_A_Fully_Selected_Paragraph_With_A_Heading() =>
+      replRange(doc(p("<a>abc<b>")),doc(h1("<a>text<b>")),doc(h1("text")));
 
-//    [Fact] public void Can_Replace_A_Node_When_Endpoints_Are_In_Different_Children() =>
-//       repl(doc(p("a"),ul(li(p("<a>b")),li(p("c"),blockquote(p("d<b>")))),p("e")),
-//            doc(h1("<a>x<b>")),
-//            doc(p("a"),h1("x"),p("e")));
+   [Fact] public void Recreates_A_List_When_Overwriting_A_Paragraph() =>
+      replRange(doc(p("<a>")),doc(ul(li(p("<a>foobar<b>")))),doc(ul(li(p("foobar")))));
 
-//    [Fact] public void Keeps_Defining_Context_When_Inserting_At_The_Start_Of_A_Textblock() =>
-//       repl(doc(p("<a>foo")),
-//            doc(ul(li(p("<a>one")),li(p("two<b>")))),
-//            doc(ul(li(p("one")),li(p("twofoo")))));
+   [Fact] public void Drops_Context_When_It_Doesnt_Fit() =>
+      replRange(doc(ul(li(p("<a>")),li(p("b")))),doc(h1("<a>h<b>")),doc(ul(li(p("h<a>")),li(p("b")))));
 
-//    [Fact] public void Drops_Defining_Context_When_It_Matches_The_Parent_Structure() =>
-//       repl(doc(blockquote(p("<a>"))),
-//            doc(blockquote(p("<a>one<b>"))),
-//            doc(blockquote(p("one"))));
+   [Fact] public void Can_Replace_A_Node_When_Endpoints_Are_In_Different_Children() =>
+      replRange(doc(p("a"),ul(li(p("<a>b")),li(p("c"),blockquote(p("d<b>")))),p("e")),
+           doc(h1("<a>x<b>")),
+           doc(p("a"),h1("x"),p("e")));
 
-//    [Fact] public void Closes_Open_Nodes_At_The_Start() =>
-//       repl(doc("<a>",p("abc"),"<b>"),
-//            doc(ul(li("<a>")),p("def"),"<b>"),
-//            doc(ul(li(p())),p("def")));
+   [Fact] public void Keeps_Defining_Context_When_Inserting_At_The_Start_Of_A_Textblock() =>
+      replRange(doc(p("<a>foo")),
+           doc(ul(li(p("<a>one")),li(p("two<b>")))),
+           doc(ul(li(p("one")),li(p("twofoo")))));
 
-//    [Fact] public void Can_Insert_An_Inline_Node() =>
-//       repl(doc(p("fo<a>o")),img(),doc(p("fo",img(),"<a>o")));
+   [Fact] public void Drops_Defining_Context_When_It_Matches_The_Parent_Structure() =>
+      replRange(doc(blockquote(p("<a>"))),
+           doc(blockquote(p("<a>one<b>"))),
+           doc(blockquote(p("one"))));
 
-//    [Fact] public void Can_Replace_Content_With_An_Inline_Node() =>
-//       repl(doc(p("<a>fo<b>o")),img(),doc(p("<a>",img(),"o")));
+   [Fact] public void Closes_Open_Nodes_At_The_Start() =>
+      replRange(doc("<a>",p("abc"),"<b>"),
+           doc(ul(li("<a>")),p("def"),"<b>"),
+           doc(ul(li(p())),p("def")));
 
-//    [Fact] public void Can_Replace_A_Block_Node_With_An_Inline_Node() =>
-//       repl(doc("<a>",blockquote(p("a")),"<b>"),img(),doc(p(img)));
+    private static void replRangeWith(Node doc, Node node, Node expect) {
+      Util.testTransform(new Transform(doc).ReplaceRangeWith(tag(doc, "a"), tag(doc, "b", "a"), node), expect);
+    }
 
-//    [Fact] public void Can_Replace_A_Block_Node_With_A_Block_Node() =>
-//       repl(doc("<a>",blockquote(p("a")),"<b>"),hr(),doc(hr()));
+   [Fact] public void Can_Insert_An_Inline_Node() =>
+      replRangeWith(doc(p("fo<a>o")),img(),doc(p("fo",img(),"<a>o")));
 
-//    [Fact] public void Can_Insert_A_Block_Quote_In_The_Middle_Of_Text() =>
-//       repl(doc(p("foo<a>bar")),hr(),doc(p("foo"),hr(),p("bar")));
+   [Fact] public void Can_Replace_Content_With_An_Inline_Node() =>
+      replRangeWith(doc(p("<a>fo<b>o")),img(),doc(p("<a>",img(),"o")));
 
-//    [Fact] public void Can_Replace_Empty_Parents_With_A_Block_Node() =>
-//       repl(doc(blockquote(p("<a>"))),hr(),doc(blockquote(hr())));
+   [Fact] public void Can_Replace_A_Block_Node_With_An_Inline_Node() =>
+      replRangeWith(doc("<a>",blockquote(p("a")),"<b>"),img(),doc(p(img())));
 
-//    [Fact] public void Can_Move_An_Inserted_Block_Forward_Out_Of_Parent_Nodes() =>
-//       repl(doc(h1("foo<a>")),hr(),doc(h1("foo"),hr()));
+   [Fact] public void Can_Replace_A_Block_Node_With_A_Block_Node() =>
+      replRangeWith(doc("<a>",blockquote(p("a")),"<b>"),hr(),doc(hr()));
 
-//    [Fact] public void Can_Move_An_Inserted_Block_Backward_Out_Of_Parent_Nodes() =>
-//       repl(doc(p("a"),blockquote(p("<a>b"))),hr(),doc(p("a"),blockquote(hr,p("b"))));
+   [Fact] public void Can_Insert_A_Block_Quote_In_The_Middle_Of_Text() =>
+      replRangeWith(doc(p("foo<a>bar")),hr(),doc(p("foo"),hr(),p("bar")));
 
-//    [Fact] public void Deletes_The_Given_Range() =>
-//        del(doc(p("fo<a>o"),p("b<b>ar")),doc(p("fo<a><b>ar")));
+   [Fact] public void Can_Replace_Empty_Parents_With_A_Block_Node() =>
+      replRangeWith(doc(blockquote(p("<a>"))),hr(),doc(blockquote(hr())));
 
-//    [Fact] public void Deletes_Empty_Parent_Nodes() =>
-//        del(doc(blockquote(ul(li("<a>",p("foo"),"<b>")),p("x"))),
-//           doc(blockquote("<a><b>",p("x"))));
+   [Fact] public void Can_Move_An_Inserted_Block_Forward_Out_Of_Parent_Nodes() =>
+      replRangeWith(doc(h1("foo<a>")),hr(),doc(h1("foo"),hr()));
 
-//    [Fact] public void Doesn't_Delete_Parent_Nodes_That_Can_Be_Empty() =>
-//        del(doc(p("<a>foo<b>")),doc(p("<a><b>")));
+   [Fact] public void Can_Move_An_Inserted_Block_Backward_Out_Of_Parent_Nodes() =>
+      replRangeWith(doc(p("a"),blockquote(p("<a>b"))),hr(),doc(p("a"),blockquote(hr(),p("b"))));
 
-//    [Fact] public void Is_Okay_With_Deleting_Empty_Ranges() =>
-//        del(doc(p("<a><b>")),doc(p("<a><b>")));
+    private static void delRange(Node doc, Node expect) {
+      Util.testTransform(new Transform(doc).DeleteRange(tag(doc, "a"), tag(doc, "b", "a")), expect);
+    }
 
-//    [Fact] public void Will_Delete_A_Whole_Covered_Node_Even_If_Selection_Ends_Are_In_Different_Nodes() =>
-//        del(doc(ul(li(p("<a>foo")),li(p("bar<b>"))),p("hi")),doc(p("hi")));
+   [Fact] public void Deletes_The_Given_Range() =>
+       delRange(doc(p("fo<a>o"),p("b<b>ar")),doc(p("fo<a><b>ar")));
 
-//    [Fact] public void Leaves_Wrapping_Textblock_When_Deleting_All_Text_In_It() =>
-//        del(doc(p("a"),p("<a>b<b>")),doc(p("a"),p()));
+   [Fact] public void Deletes_Empty_Parent_Nodes() =>
+       delRange(doc(blockquote(ul(li("<a>",p("foo"),"<b>")),p("x"))),
+          doc(blockquote("<a><b>",p("x"))));
 
-//    [Fact] public void Expands_To_Cover_The_Whole_Parent_Node() =>
-//        del(doc(p("a"),blockquote(blockquote(p("<a>foo")),p("bar<b>")),p("b")),
-//           doc(p("a"),p("b")));
+   [Fact] public void Doesnt_Delete_Parent_Nodes_That_Can_Be_Empty() =>
+       delRange(doc(p("<a>foo<b>")),doc(p("<a><b>")));
 
-//    [Fact] public void Expands_To_Cover_The_Whole_Document() =>
-//        del(doc(h1("<a>foo"),p("bar"),blockquote(p("baz<b>"))),
-//           doc(p()));
+   [Fact] public void Is_Okay_With_Deleting_Empty_Ranges() =>
+       delRange(doc(p("<a><b>")),doc(p("<a><b>")));
 
-//    [Fact] public void Doesn't_Expand_Beyond_Same-depth_Textblocks() =>
-//        del(doc(h1("<a>foo"),p("bar"),p("baz<b>")),
-//           doc(h1()));
+   [Fact] public void Will_Delete_A_Whole_Covered_Node_Even_If_Selection_Ends_Are_In_Different_Nodes() =>
+       delRange(doc(ul(li(p("<a>foo")),li(p("bar<b>"))),p("hi")),doc(p("hi")));
 
-//    [Fact] public void Deletes_The_Open_Token_When_Deleting_From_Start_To_Past_End_Of_Block() =>
-//        del(doc(h1("<a>foo"),p("b<b>ar")),
-//           doc(p("ar")));
+   [Fact] public void Leaves_Wrapping_Textblock_When_Deleting_All_Text_In_It() =>
+       delRange(doc(p("a"),p("<a>b<b>")),doc(p("a"),p()));
 
-//    [Fact] public void Doesn't_Delete_The_Open_Token_When_The_Range_End_Is_At_End_Of_Its_Own_Block() =>
-//        del(doc(p("one"),h1("<a>two"),blockquote(p("three<b>")),p("four")),
-//           doc(p("one"),h1(),p("four")));
+   [Fact] public void Expands_To_Cover_The_Whole_Parent_Node() =>
+       delRange(doc(p("a"),blockquote(blockquote(p("<a>foo")),p("bar<b>")),p("b")),
+          doc(p("a"),p("b")));
 
-//     adds_A_Mark() =>
-//       add(doc(p("<a>",img())),schema.mark("em"),doc(p("<a>",em(img()))));
+   [Fact] public void Expands_To_Cover_The_Whole_Document() =>
+       delRange(doc(h1("<a>foo"),p("bar"),blockquote(p("baz<b>"))),
+          doc(p()));
 
-//    [Fact] public void Doesn't_Duplicate_A_Mark() =>
-//       add(doc(p("<a>",em(img()))),schema.mark("em"),doc(p("<a>",em(img()))));
+   [Fact] public void Doesnt_Expand_Beyond_Same_Depth_Textblocks() =>
+       delRange(doc(h1("<a>foo"),p("bar"),p("baz<b>")),
+          doc(h1()));
 
-//    [Fact] public void Replaces_A_Mark() =>
-//       add(doc(p("<a>",a(img()))),schema.mark("link",{href: "x"}),doc(p("<a>",a({href: "x"},img()))));
+   [Fact] public void Deletes_The_Open_Token_When_Deleting_From_Start_To_Past_End_Of_Block() =>
+       delRange(doc(h1("<a>foo"),p("b<b>ar")),
+          doc(p("ar")));
 
-//    [Fact] public void Removes_A_Mark() =>
-//      rm(doc(p("<a>",em(img()))),schema.mark("em"),doc(p("<a>",img())));
+   [Fact] public void Doesnt_Delete_The_Open_Token_When_The_Range_End_Is_At_End_Of_Its_Own_Block() =>
+       delRange(doc(p("one"),h1("<a>two"),blockquote(p("three<b>")),p("four")),
+          doc(p("one"),h1(),p("four")));
 
-//    [Fact] public void Doesn't_Do_Anything_When_There_Is_No_Mark() =>
-//      rm(doc(p("<a>",img())),schema.mark("em"),doc(p("<a>",img())));
+    private static void addNodeMark(Node doc, Model.Mark mark, Node expect) =>
+        Util.testTransform(new Transform(doc).AddNodeMark(tag(doc, "a"), mark), expect);
 
-//    [Fact] public void Can_Remove_A_Mark_From_Multiple_Marks() =>
-//      rm(doc(p("<a>",em(a(img())))),schema.mark("em"),doc(p("<a>",a(img()))));
+   [Fact] public void Adds_A_Mark() =>
+      addNodeMark(doc(p("<a>",img())),schema.Mark("em"),doc(p("<a>",em(img()))));
 
-//    [Fact] public void Sets_An_Attribute() =>
-//      set(doc("<a>",h1("a")),"level",2,doc("<a>",h2("a")));
+   [Fact] public void Doesnt_Duplicate_A_Mark() =>
+      addNodeMark(doc(p("<a>",em(img()))),schema.Mark("em"),doc(p("<a>",em(img()))));
+
+   [Fact] public void Replaces_A_Mark() =>
+      addNodeMark(doc(p("<a>",a(img()))),schema.Mark("link",new() {["href"] = "x"}),doc(p("<a>",a(new {href = "x"},img()))));
+
+    private static void rmNodeMark(Node doc, OneOf<Model.Mark, MarkType> mark, Node expect) =>
+        Util.testTransform(new Transform(doc).RemoveNodeMark(tag(doc, "a"), mark), expect);
+
+   [Fact] public void Removes_A_Mark() =>
+     rmNodeMark(doc(p("<a>",em(img()))),schema.Mark("em"),doc(p("<a>",img())));
+
+   [Fact] public void Doesnt_Do_Anything_When_There_Is_No_Mark() =>
+     rmNodeMark(doc(p("<a>",img())),schema.Mark("em"),doc(p("<a>",img())));
+
+   [Fact] public void Can_Remove_A_Mark_From_Multiple_Marks() =>
+     rmNodeMark(doc(p("<a>",em(a(img())))),schema.Mark("em"),doc(p("<a>",a(img()))));
+
+    private static void set(Node doc, string attr, JsonNode value, Node expect) =>
+        Util.testTransform(new Transform(doc).SetNodeAttribute(tag(doc, "a"), attr, value), expect);
+
+   [Fact] public void Sets_An_Attribute() =>
+     set(doc("<a>",h1("a")),"level",2,doc("<a>",h2("a")));
 }
 
 public static class Util {

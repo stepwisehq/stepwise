@@ -7,9 +7,13 @@ using DotNext;
 using StepWise.Prose.Model;
 using System.Text.RegularExpressions;
 using StepWise.Prose.SchemaBasic;
+using StepWise.Prose.Collections;
+using System.Dynamic;
 
 namespace StepWise.Prose.TestBuilder;
+
 using ChildSpec = OneOf<string, Node, MarkFlat>;
+using ChildSpec2 = OneOf<string, Node, MarkFlat, object>;
 using Tags = Dictionary<string, int>;
 
 
@@ -119,7 +123,7 @@ public static class Builder {
         var pType = schema.NodeType(type);
         var attrs = new Attrs(defaultAttrs);
         foreach (var (name, value) in suppliedAttrs) attrs[name] = value;
-        var (nodes, tag) = Flatten(children, n => n);
+        var (nodes, tag) = Flatten(schema, children, n => n);
         var node = pType.Create(attrs, nodes);
         if (!ReferenceEquals(tag, NoTag)) node.GetUserData().Set(TagSlot, tag);
         return node;
@@ -130,14 +134,14 @@ public static class Builder {
         var attrs = new Attrs(defaultAttrs);
         foreach (var (name, value) in suppliedAttrs) attrs[name] = value;
         var mark = mTypes.Create(attrs);
-        var (nodes, tag) = Flatten(children, n => {
+        var (nodes, tag) = Flatten(schema, children, n => {
             var newMarks = mark.AddToSet(n.Marks);
             return newMarks.Count > n.Marks.Count ? n.Mark(newMarks) : n;
         });
         return new MarkFlat(nodes, tag);
     }
 
-    private static (List<Node>, Tags) Flatten(List<ChildSpec> children, Func<Node, Node> f) {
+    private static (List<Node>, Tags) Flatten(Schema schema, List<ChildSpec> children, Func<Node, Node> f) {
         var result = new List<Node>();
         var pos = 0;
         var tag = NoTag;
@@ -182,6 +186,93 @@ public static class Builder {
         }
         return (result, tag);
     }
+
+
+    public delegate ChildSpec ChildBuilder(params ChildSpec2[] nodes);
+
+    public delegate MarkFlat MarkBuilder(params ChildSpec2[] nodes);
+    public delegate Node NodeBuilder(params ChildSpec2[] nodes);
+
+
+    public static dynamic BuildersDynamic(Schema schema, Dictionary<string, object> spec) {
+        dynamic builders = new ExpandoObject();
+        var (nodes, marks) = Builders(schema, spec);
+
+        foreach (var (name, builder) in nodes) ((IDictionary<string, object>)builders).Add(name, builder);
+        foreach (var (name, builder) in marks) ((IDictionary<string, object>)builders).Add(name, builder);
+
+        return builders;
+    }
+    public static (Dictionary<string, NodeBuilder> nodes, Dictionary<string, MarkBuilder> marks) Builders(Schema schema, Dictionary<string, object> spec) {
+        var marks = new Dictionary<string, MarkBuilder>();
+        var nodes = new Dictionary<string, NodeBuilder>();
+
+        foreach(var (name, _) in schema.Nodes) nodes[name] = MakeBlockBuilder(schema, name, new());
+        foreach(var (name, _) in schema.Marks) marks[name] = MakeMarkBuilder(schema, name, new());
+
+        foreach (var (name, attrsObj) in spec) {
+            var defaultAttrs = CreateAttrs(attrsObj);
+            if (!defaultAttrs.TryGetValue("nodeType", out var jType)) jType = defaultAttrs["markType"];
+            var type = (string)jType!;
+            if (schema.Marks.ContainsKey(type)) marks[name] = MakeMarkBuilder(schema, type, defaultAttrs);
+            else if (schema.Nodes.ContainsKey(type)) nodes[name] = MakeBlockBuilder(schema, type, defaultAttrs);
+            else throw new Exception($"Unknown type {type}");
+        }
+
+        return (nodes, marks);
+    }
+
+    private static MarkBuilder MakeMarkBuilder(Schema schema, string type, Attrs defaultAttrs) {
+        MarkFlat builder(params ChildSpec2[] children) {
+            Attrs suppliedAttrs = new();
+            List<ChildSpec> _children = new();
+
+            foreach (var node in children) {
+                node.Switch(
+                    str => _children.Add(str),
+                    node => _children.Add(node),
+                    flat => _children.Add(flat),
+                    obj => suppliedAttrs = CreateAttrs(obj)
+                );
+            }
+
+            var mTypes = schema.Marks[type!]!;
+            var attrs = new Attrs(defaultAttrs ?? new());
+            foreach (var (name, value) in suppliedAttrs) attrs[name] = value;
+            var mark = mTypes.Create(attrs);
+            var (nodes, tag) = Flatten(schema, _children, n => {
+                var newMarks = mark.AddToSet(n.Marks);
+                return newMarks.Count > n.Marks.Count ? n.Mark(newMarks) : n;
+            });
+            return new MarkFlat(nodes, tag);
+        };
+        return builder;
+    }
+
+    private static NodeBuilder MakeBlockBuilder(Schema schema, string type, Attrs defaultAttrs) {
+        Node builder(params ChildSpec2[] children) {
+            Attrs suppliedAttrs = new();
+            List<ChildSpec> _children = new();
+
+            foreach (var _node in children) {
+                _node.Switch(
+                    str => _children.Add(str),
+                    node => _children.Add(node),
+                    flat => _children.Add(flat),
+                    obj => suppliedAttrs = CreateAttrs(obj)
+                );
+            }
+
+            var pType = schema.NodeType(type);
+            var attrs = new Attrs(defaultAttrs ?? new());
+            foreach (var (name, value) in suppliedAttrs) attrs[name] = value;
+            var (nodes, tag) = Flatten(schema, _children, n => n);
+            var node = pType.Create(attrs, nodes);
+            if (!ReferenceEquals(tag, NoTag)) node.GetUserData().Set(TagSlot, tag);
+            return node;
+        }
+        return builder;
+    }
 }
 
 public static class TestUtils {
@@ -200,4 +291,12 @@ public static class TestUtils {
 
     public static void istThrows(Action f) =>
         f.Should().Throw<Exception>();
+}
+
+public static class OrderedDictionaryExtensions {
+    public static OrderedDictionary<TKey,V> Append<TKey,V>(this OrderedDictionary<TKey,V> dict, TKey key, V value) where TKey : notnull {
+        dict.Remove(key);
+        dict.Add(key, value);
+        return dict;
+    }
 }
