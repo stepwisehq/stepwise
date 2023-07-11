@@ -104,6 +104,7 @@ public class RunbooksController : ControllerBase {
     [HttpPost("/api/orgs/{org:int}/{workspace:int}/[controller]", Name = "RunbookCreate")]
     [ProducesResponseType(typeof(RunbookDto), 201)]
     public async Task<ActionResult<RunbookDto>> PostRunbook(int org, int workspace, [Required]RunbookCreateDto dto) {
+        Console.WriteLine(User.Dump());
         var authResult = await _auth.AuthorizeAsync(User, org, RunbookOperations.Create);
         if (!authResult.Succeeded) return Forbid();
 
