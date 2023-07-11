@@ -32,7 +32,13 @@ public static class BuilderNodeExtensions {
 }
 
 public static class Builder {
-    public static Schema schema { get; set; } = BasicSchema.Schema;
+    private static AsyncLocal<Schema> _schema { get; set; } = new();
+    public static Schema schema {
+        get {
+            if (_schema.Value is null) _schema.Value = BasicSchema.Schema;
+            return _schema.Value!;
+        } set => _schema.Value = value;
+    }
     public static Tags NoTag {get;} = new();
     public static readonly UserDataSlot<Tags> TagSlot = new();
 

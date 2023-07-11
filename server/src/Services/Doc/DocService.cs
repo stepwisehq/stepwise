@@ -198,8 +198,6 @@ public class DocService {
             _db.Add(snapshot);
         }
 
-
-
         var commit = new DocCommit {
             DocId = dto.DocId,
             UserId = userId,

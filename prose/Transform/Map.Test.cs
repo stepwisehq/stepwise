@@ -85,6 +85,9 @@ public class MappingTest {
         return mapping;
     }
 
+    [Fact] public void Can_Map_Through_An_Insertion() =>
+        testMapping(mk((2, 0, 1)), (2, 3));
+
     [Fact] public void Can_Map_Through_A_Single_Insertion() =>
         testMapping(mk((2, 0, 4)), (0, 0), (2, 6), (2, 2, -1), (3, 7));
 

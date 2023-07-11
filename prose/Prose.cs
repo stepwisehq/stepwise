@@ -8,6 +8,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Options;
 
+using StepWise.Prose.Text.Json;
+using StepWise.Prose.Model;
+
 namespace StepWise.Prose;
 
 public record DocMaterial {
@@ -102,6 +105,8 @@ public class ProseMirror: IDisposable {
     public readonly JsonElement
     TestSchema;
 
+    public readonly Dictionary<string, Schema> Schemas = new();
+
     public readonly Func<string, string>
     _mapCommit;
 
@@ -175,6 +180,8 @@ public class ProseMirror: IDisposable {
             _logger.LogInformation("Loading schema {name}", schemaName);
             var schemaText = File.ReadAllText(schemaFile.FullName);
             var schemaElement = JsonSerializer.Deserialize<JsonElement>(schemaText);
+            var schemaSpec = JsonSerializer.Deserialize<SchemaSpec>(schemaElement, ProseJson.JsonOptions)!;
+            Schemas[schemaName] = new Schema(schemaSpec);
             RegisterSchema(new RegisterSchemaRequest {
                 SchemaName = schemaName,
                 Schema = schemaElement}

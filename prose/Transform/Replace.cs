@@ -344,8 +344,6 @@ file class Fitter {
             : new Slice(DropFromFragment(slice.Content, sliceDepth - 1, 1),
                         sliceDepth - 1, openEndCount < 0 ? slice.OpenEnd : sliceDepth - 1);
 
-
-
     }
 
     public int MustMoveInline() {

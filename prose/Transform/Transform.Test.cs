@@ -921,9 +921,14 @@ public static class Util {
     }
 
     public static void testStepJSON(Transform tr) {
-        var newTR = new Transform(tr.Before);
         // Supporting undefined Json properties in C# requires a lot of extra work
-        // so we round trip to string as well.
+        // so we round-trip the doc and steps to string as well.
+
+        var docJSON = tr.Before.ToJSON();
+        var docString = docJSON.ToJson();
+        var doc = Node.FromJSON(tr.Doc.Type.Schema, NodeDto.FromJson(docString)!);
+        var newTR = new Transform(doc);
+
         tr.Steps.ForEach(step => newTR.Step(Step.FromJSON(tr.Doc.Type.Schema, StepDto.FromJson(step.ToJSON().ToJson())!)));
         ist(tr.Doc, newTR.Doc, eq);
     }

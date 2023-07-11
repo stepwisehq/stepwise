@@ -70,7 +70,9 @@ export class HubClient {
         console.log(commit?.ref)
         console.time(commit.ref)
         console.log('Sending commit', commit)
-        this.sendCommit(commit).catch(e => {console.error(e)})
+        // @ts-ignore
+        if (!window.pause)
+            this.sendCommit(commit).catch(e => {console.error(e)})
     }
 
     async sendCommit(commit: Commit) {

@@ -1,5 +1,5 @@
 
-using System.Collections;
+using System.Text.Json.Serialization;
 
 namespace StepWise.Prose.Model;
 
@@ -44,15 +44,15 @@ public class Slice {
         if (content is null) return null;
         return new() {
             Content = content,
-            OpenStart = OpenStart > 0 ? OpenStart : null,
-            OpenEnd = OpenEnd > 0 ? OpenEnd : null,
+            OpenStart = OpenStart,
+            OpenEnd = OpenEnd,
         };
     }
 
     public static Slice FromJSON(Schema schema, SliceDto? json) {
         if (json is null) return Slice.Empty;
-        var openStart = json.OpenStart ?? 0;
-        var openEnd = json.OpenEnd ?? 0;
+        var openStart = json.OpenStart;
+        var openEnd = json.OpenEnd;
         return new(Fragment.FromJSON(schema, json.Content), openStart, openEnd);
     }
 
@@ -203,6 +203,8 @@ public static class ReplaceUtils {
 
 public record SliceDto {
     public required List<NodeDto> Content { get; init; }
-    public int? OpenStart { get; init; }
-    public int? OpenEnd { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int OpenStart { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int OpenEnd { get; init; }
 }

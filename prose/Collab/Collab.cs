@@ -1,5 +1,6 @@
 
 using StepWise.Prose;
+using StepWise.Prose.Collections;
 using StepWise.Prose.Model;
 using StepWise.Prose.Transform;
 
@@ -10,26 +11,50 @@ public record CommitRec(
     int Version,
     string Ref,
     List<Step> Steps
-);
+) : ICommit;
 
 public static class Collab {
 
-    // public static (Node, CommitRec) ApplyCommit(DocMaterial doc, )
+    public static (DocMaterial, CommitRec) ApplyCommit(DocMaterial material, List<CommitRec> commits, CommitRec commit) {
+        var steps = material.Commits.Aggregate((List<Step>) new(), (steps, c) => steps.Concat(c.Steps).ToList());
+        var tr = new Transform.Transform(material.BaseDoc);
+        steps.ForEach(s => tr.Step(s));
+        var (doc, mappedCommit) = ApplyCommit(material.Version, tr.Doc, commits, commit);
+
+        return (
+            material with {
+                Version = mappedCommit.Version,
+                BaseDoc = doc,
+                Commits = new()
+            },
+            mappedCommit
+        );
+    }
 
     public static (Node, CommitRec) ApplyCommit(int version, Node doc, List<CommitRec> commits, CommitRec commit) {
-        var steps = commits.Aggregate((List<Step>) new(), (steps, c) => steps.Concat(c.Steps).ToList());
-        var map = new Mapping(steps.Select(s => s.GetMap()).ToList());
+        var newSteps = commits.Aggregate((List<Step>) new(), (steps, c) => steps.Concat(c.Steps).ToList());
+        var newStepMap = new Mapping(newSteps.Select(s => s.GetMap()).ToList());
 
-        var mappedSteps = commit.Steps.Select(s => s.Map(map)).Where(s => s != null).ToList();
+        var commitSteps = commit.Steps;
+        var mapping = new Mapping(commitSteps.Select(s => s.GetMap()).ToList()).Invert();
+        mapping.AppendMapping(newStepMap);
 
         var tr = new Prose.Transform.Transform(doc);
 
-        foreach (var step in mappedSteps) {
-            var mappedStep = step!.Map(tr.Mapping)!;
-            tr.MaybeStep(mappedStep);
+        for (int i = 0, mapFrom = commitSteps.Count; i < commitSteps.Count; i++) {
+            var step = commitSteps[i];
+            var sliced = mapping.Slice(mapFrom);
+            var mapped = step!.Map(sliced)!;
+            mapFrom--;
+            if (mapped is not null && tr.MaybeStep(mapped).Failed is null) {
+                // @ts-ignore
+                mapping.AppendMapping(new (tr.Mapping.Maps.Slice(tr.Steps.Count - 1)));
+                mapping.SetMirror(mapFrom, mapping.Maps.Count - 1);
+            }
         }
 
-        CommitRec mappedCommit = new(version + 1, commit.Ref, tr.Steps);
+        version++;
+        CommitRec mappedCommit = new(version, commit.Ref, tr.Steps);
         return (tr.Doc, mappedCommit);
     }
 

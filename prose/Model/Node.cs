@@ -1,7 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
-using DotNext.Text.Json;
 
 using OneOf;
 
@@ -308,9 +307,13 @@ public record NodeDto {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public DotNext.Optional<List<MarkDto>> Marks { get; init; }
 
+    public JsonElement ToJsonElement() =>
+        JsonSerializer.SerializeToElement(this, ProseJson.JsonOptions);
     public string ToJson() =>
         JsonSerializer.Serialize(this, ProseJson.JsonOptions);
 
     public static NodeDto FromJson(string json) =>
+        JsonSerializer.Deserialize<NodeDto>(json, ProseJson.JsonOptions)!;
+    public static NodeDto FromJson(JsonElement json) =>
         JsonSerializer.Deserialize<NodeDto>(json, ProseJson.JsonOptions)!;
 }
