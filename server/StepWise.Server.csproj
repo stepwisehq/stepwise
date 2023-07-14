@@ -33,6 +33,7 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
     <PackageReference Include="Swashbuckle.AspNetCore.Annotations" Version="6.5.0" />
     <PackageReference Include="System.CommandLine" Version="2.0.0-beta4.22272.1" />
+    <PackageReference Include="StepWise.ProseMirror" Version="0.1.1" />
     <ProjectReference Include="../prose/prose.csproj" />
   </ItemGroup>
 

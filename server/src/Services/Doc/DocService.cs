@@ -10,7 +10,6 @@ using StepWise.Dto;
 using StepWise.Prose;
 using StepWise.Prose.Model;
 using StepWise.Prose.Collab;
-using System.Text.Json.Nodes;
 using StepWise.Prose.Text.Json;
 
 namespace StepWise.Services;
@@ -248,28 +247,27 @@ public class DocService {
 
         var schema = _prose.Schemas["v0"];
 
-        var mapCommitToCollabCommit = (CommitDto commit) => new Prose.Collab.CommitRec(
+        var mapCommitToCollabCommit = (CommitDto commit) => new Prose.Collab.Commit(
             commit.Version,
             commit.Ref,
             commit.Steps.EnumerateArray()
-                .Select(s => Prose.Transform.StepDto.FromJson(s))
-                .Select(s => Prose.Transform.Step.FromJSON(schema, s!))
+                .Select(s => Prose.Transformation.StepDto.FromJson(s))
+                .Select(s => Prose.Transformation.Step.FromJSON(schema, s!))
                 .ToList()
         );
 
         var mapDocCommitToCollabCommit = (List<DocCommit> commits) => commits.Select(c => {
-            return new Prose.Collab.CommitRec (
+            return new Prose.Collab.Commit (
                 c.Version,
                 c.Ref,
                 c.Steps.EnumerateArray()
-                    .Select(s => Prose.Transform.StepDto.FromJson(s))
-                    .Select(s => Prose.Transform.Step.FromJSON(schema, s!))
+                    .Select(s => Prose.Transformation.StepDto.FromJson(s))
+                    .Select(s => Prose.Transformation.Step.FromJSON(schema, s!))
                     .ToList()
             );
         }).ToList();
 
         var docMaterial = new Prose.Collab.DocMaterial {
-            Schema = "v0",
             Version = dbDoc.Commits.LastOrDefault()?.Version ?? dbDoc.Snapshot.Version,
             BaseDoc = Node.FromJSON(schema, NodeDto.FromJson(dbDoc.Snapshot.DocJson)),
             Commits = mapDocCommitToCollabCommit(dbDoc.Commits).ToList<Prose.Collab.ICommit>()
