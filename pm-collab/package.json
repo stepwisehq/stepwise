@@ -1,7 +1,8 @@
 {
   "name": "@stepwisehq/prosemirror-collab-commit",
   "version": "1.0.0",
-  "description": "",
+  "description": "Commit-based collab plugin for ProseMirror",
+  "private": false,
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
