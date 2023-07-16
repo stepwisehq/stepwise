@@ -208,34 +208,11 @@ export function receiveCommitTransaction(
   }
 ) {
   let collabState = collabKey.getState(state) as CollabState
-  // let { nextVersion, unconfirmed = [], commit: uncommited } = collabState
-  // const nUnconfirmed = unconfirmed.length
 
   const tr = state.tr
   tr.setMeta(collabKey, collabState)
 
   return chainCommitTransaction(state, tr, commit, options)
-
-  // if (nextVersion != commit.version) return tr
-
-  // if (commit.ref == uncommited?.ref) {
-  //   return tr.setMeta(collabKey, new CollabState(nextVersion, unconfirmed.slice(commit.steps.length)))
-  // }
-
-  // unconfirmed = rebaseSteps(unconfirmed, commit.steps, tr)
-
-  // const newCollabState = new CollabState(
-  //   nextVersion,
-  //   unconfirmed,
-  //   uncommited
-  // )
-
-  // if (options?.mapSelectionBackward && state.selection instanceof TextSelection) {
-  //   tr.setSelection(TextSelection.between(tr.doc.resolve(tr.mapping.map(state.selection.anchor, -1)),
-  //                                         tr.doc.resolve(tr.mapping.map(state.selection.head, -1)), -1))
-  //   ;(tr as any).updated &= ~1
-  // }
-  // return tr.setMeta("rebased", nUnconfirmed).setMeta("addToHistory", false).setMeta(collabKey, newCollabState)
 }
 
 export function chainCommitTransaction(

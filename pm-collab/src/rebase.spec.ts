@@ -21,10 +21,6 @@ function typeTr(tr: Transaction, text: string, pos?: number) {
 
 describe('Neutralize Steps', () => {
     it('Neutralizes Steps', () => {
-
-        console.log(JSON.stringify(schemaToJson(schema), null, 4))
-
-
         let s = EditorState.create({schema})
         const tr = s.tr
         typeTr(tr, 'a')
@@ -39,6 +35,6 @@ describe('Neutralize Steps', () => {
 
 describe('randomRef', () => {
     it('Makes random refs', () => {
-        // console.log(randomRef())
+        console.log(randomRef())
     })
 })

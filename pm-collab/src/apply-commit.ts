@@ -1,6 +1,5 @@
 import { Schema, Node, SchemaSpec } from "prosemirror-model"
-import { EditorState } from "prosemirror-state"
-import { Mapping, Step } from "prosemirror-transform"
+import { Mapping, Step, Transform } from "prosemirror-transform"
 import { Commit, CommitJSON, NodeJSON } from "./collab-commit.js"
 
 /**
@@ -15,30 +14,38 @@ import { Commit, CommitJSON, NodeJSON } from "./collab-commit.js"
  */
 export function applyCommitJSON(version: number, schema: Schema, docJSON: NodeJSON, commitsJSON: CommitJSON[], commitJSON: CommitJSON) {
     const doc = Node.fromJSON(schema, docJSON)
-    const state = EditorState.create({schema, doc})
 
     const commits = commitsJSON.map(c => Commit.FromJSON(schema, c))
+    const newSteps = commits.reduce((steps, c) => steps = steps.concat(c.steps), [] as Step[])
+    const newStepMap = new Mapping(newSteps.map(s => s.getMap()))
+
     const commit = Commit.FromJSON(schema, commitJSON)
+    const commitSteps = commit.steps
+    const mapping = new Mapping(commitSteps.map(s => s.getMap())).invert()
+    mapping.appendMapping(newStepMap)
 
-    const steps = commits.reduce((steps, c) => steps = steps.concat(c.steps), [] as Step[])
+    const tr = new Transform(doc)
 
-    const map = new Mapping(steps.map(s => s.getMap()))
-
-    const mappedSteps: Step[] = commit.steps.map(s => s.map(map)).filter(s => !!s) as Step[]
-
-    const tr = state.tr
-
-    for (let step of mappedSteps) {
-      step = step.map(tr.mapping)!
-      /** Remember steps may no longer be valid after mapping and could thus be deterministically dropped! */
-      const result = tr.maybeStep(step)
+    for (let i = 0, mapFrom = commitSteps.length; i < commitSteps.length; i++) {
+      const step = commitSteps[i]
+      const sliced = mapping.slice(mapFrom)
+      const mapped = step!.map(sliced)!
+      mapFrom--
+      if (mapped && !tr.maybeStep(mapped).failed) {
+        mapping.appendMapping(new Mapping(tr.mapping.maps.slice(tr.steps.length - 1)))
+        // Set mirror so positions can be recovered properly. Without this a Replace.To
+        // that landed in a position created by a predecessor would not get mapped back to the correct
+        // position.
+        // @ts-ignore
+        mapping.setMirror(mapFrom, mapping.maps.length - 1)
+      }
     }
 
-    const newState = state.apply(tr)
-    const appliedCommit = new Commit(version + 1, commit.ref, tr.steps)
+    version++
+    const appliedCommit = new Commit(version, commit.ref, tr.steps)
 
     return {
-      docJSON: newState.doc.toJSON() as NodeJSON,
+      docJSON: tr.doc.toJSON() as NodeJSON,
       commitJSON: appliedCommit.toJSON()
     }
 }

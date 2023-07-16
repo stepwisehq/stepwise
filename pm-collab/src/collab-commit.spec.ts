@@ -32,7 +32,6 @@ class DummyServer {
     /** Use a schema that has undergone serialization for the server */
     const myState = JSON.parse(schemaSerialize(schema))
     const useSchema = new Schema(myState)
-    console.log(JSON.stringify(schemaToJson(useSchema), null, 2))
     this.state = EditorState.create({doc, schema: useSchema})
 
     /** Create client node states */
@@ -70,12 +69,6 @@ class DummyServer {
         return
       }
 
-      console.log('Before Doc:')
-      console.log(JSON.stringify(this.state.doc.toJSON(), null, 2))
-
-      console.log('Before Commit:')
-      console.log(JSON.stringify(commit.toJSON(), null, 2))
-
       const schemaSpec = JSON.parse(JSON.stringify(schemaToJson(this.state.schema)))
       const schema = new Schema(schemaSpec)
 
@@ -86,9 +79,6 @@ class DummyServer {
         this.commits.slice(commit.version).map(c => c.toJSON()),
         commit.toJSON())
 
-      console.log('After Commit:')
-      console.log(JSON.stringify(appliedCommitJSON, null, 2))
-
       const appliedCommit = Commit.FromJSON(this.state.schema, appliedCommitJSON)
 
       const tr = this.state.tr
@@ -96,9 +86,6 @@ class DummyServer {
       appliedCommit.steps.forEach(s => tr.step(s))
 
       this.state = this.state.apply(tr)
-
-      console.log('After Doc:')
-      console.log(JSON.stringify(this.state.doc.toJSON(), null, 2))
 
       this.commits.push(appliedCommit)
       this.refs.add(commit.ref)
