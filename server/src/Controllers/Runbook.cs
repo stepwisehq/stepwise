@@ -139,7 +139,7 @@ public class RunbooksController : ControllerBase {
                 Definition = new WorkflowDefinition {
                     StartAt = "Start",
                     States = new() {
-                        ["Start"] = new PromptState() {
+                        ["Start"] = new PromptStep() {
                             End = true,
                             Comment = "First steps.",
                             Prompts = {

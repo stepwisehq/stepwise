@@ -12,7 +12,7 @@ public class WorkflowDefinitionValidator : AbstractValidator<WorkflowDefinition>
     }
 }
 
-public class WorkflowStateValidator : AbstractValidator<AbstractState> {
+public class WorkflowStateValidator : AbstractValidator<AbstractStep> {
     public WorkflowStateValidator() {
         // RuleFor(ws => ws.Next).NotEmpty();
     }

@@ -19,10 +19,10 @@ public class OrchestrationEntityConfiguration {
     private void Configure(EntityTypeBuilder<Execution> builder) {
         builder.ToTable("workflow_executions");
         builder.Property(e => e.Id).UseHiLo();
-        builder.Ignore(e => e.ExecutionStatesByName);
+        builder.Ignore(e => e.ExecutionStepsByName);
     }
 
-    private void Configure(EntityTypeBuilder<ExecutionState> builder) {
+    private void Configure(EntityTypeBuilder<ExecutionStep> builder) {
         builder.ToTable("workflow_execution_states");
         builder.HasKey("Id", "ExecutionId");
         builder.Property(e => e.Id).ValueGeneratedNever();
@@ -68,7 +68,7 @@ public class OrchestrationEntityConfiguration {
 
         ConfigureWorkflow(builder.Entity<Workflow>());
         Configure(builder.Entity<Execution>());
-        Configure(builder.Entity<ExecutionState>());
+        Configure(builder.Entity<ExecutionStep>());
         ConfigureBreakpoint(builder.Entity<BreakPoint>());
         ConfigureExecutionResponse(builder);
     }

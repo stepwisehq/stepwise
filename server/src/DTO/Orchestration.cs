@@ -1,7 +1,12 @@
 using System.ComponentModel.DataAnnotations;
+using System.Runtime.Serialization;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
+
+using ProtoBuf;
+using ProtoBuf.Grpc;
+
 using StepWise.Server.Orchestration;
 
 namespace StepWise.Dto;
@@ -79,8 +84,9 @@ public record WorkflowRef {
     Revision { get; init; }
 }
 
+[ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]
 public record ExecutionDto {
-    [Required] public long
+    [Required] public Guid
     Id { get; init; }
     [Required] public int
     OrgId { get; init; }
@@ -106,12 +112,12 @@ public record ExecutionDto {
             OrgId = execution.OrgId,
             Status = execution.Status,
             Workflow = new WorkflowRef { Id = execution.Workflow.Id, Revision = execution.Workflow.Revision },
-            CurrentState = execution.CurrentState,
+            CurrentState = execution.CurrentStep,
             StartedAt = execution.StartedAt,
             FinishedAt = execution.FinishedAt
         };
 
-        execution.ExecutionStates.ForEach(e => {
+        execution.ExecutionSteps.ForEach(e => {
             dto.States[e.Name] = ExecutionStateDto.FromEntity(e);
         });
 
@@ -136,7 +142,7 @@ public record ExecutionStateDto {
     public DateTime?
     FinishedAt { get; init; }
 
-    public static ExecutionStateDto FromEntity(ExecutionState state) {
+    public static ExecutionStateDto FromEntity(ExecutionStep state) {
         var dto = new ExecutionStateDto {
             Id = state.Id,
             Name = state.Name,
@@ -177,4 +183,10 @@ public record ExecutionPromptDto {
 
         return dto;
     }
+}
+
+
+[ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]
+public record ListExecutionReq {
+    public int OrgId { get; init; }
 }

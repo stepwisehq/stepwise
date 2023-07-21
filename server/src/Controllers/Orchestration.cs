@@ -113,11 +113,11 @@ public class OrchestrationController : ControllerBase {
     }
 
     [AllowAnonymous]
-    [HttpGet("/api/orgs/{org:int}/executions/{id:long}", Name = "ExecutionGet")]
-    public async Task<ActionResult<ExecutionDto>> GetExecution(int org, long id) {
+    [HttpGet("/api/orgs/{org:int}/executions/{id:guid}", Name = "ExecutionGet")]
+    public async Task<ActionResult<ExecutionDto>> GetExecution(int org, Guid id) {
         var execution = await _db.Executions
             .Include(e => e.Workflow)
-            .Include(e => e.ExecutionStates)
+            .Include(e => e.ExecutionSteps)
             .ThenInclude(e => e.Prompts)
             .Where(e => e.Id == id)
             .FirstAsync();
@@ -127,12 +127,12 @@ public class OrchestrationController : ControllerBase {
     }
 
     [AllowAnonymous]
-    [HttpPost("/api/orgs/{org:int}/executions/{executionId:long}/responses", Name = "ExecutionResponseCreate")]
-    public async Task<ActionResult<bool>> PostResponse(int org, long executionId, [Required]ResponseCreateDto dto) {
+    [HttpPost("/api/orgs/{org:int}/executions/{executionId:guid}/responses", Name = "ExecutionResponseCreate")]
+    public async Task<ActionResult<bool>> PostResponse(int org, Guid executionId, [Required]ResponseCreateDto dto) {
         Console.Write(dto.Dump());
         var execution = await _db.Executions
             .Include(e => e.Workflow)
-            .Include(e => e.ExecutionStates)
+            .Include(e => e.ExecutionSteps)
             .ThenInclude(e => e.Prompts)
             .Where(e => e.Id == executionId)
             .FirstAsync();

@@ -16,20 +16,20 @@ public class WorkflowTest
 
     public static string Json = """
         {
-            "StartAt": "Foo1",
-            "States": {
+            "startAt": "Foo1",
+            "states": {
                 "Foo1": {
-                    "Type": "Pass",
-                    "Next": null,
-                    "Prompts": {
+                    "type": "Pass",
+                    "next": null,
+                    "prompts": {
                       "SomeBool" : {
-                        "Type" : "Boolean",
-                        "Default" : true
+                        "type" : "Boolean",
+                        "default" : true
                       },
                       "SomeText" : {
-                        "Type" : "Text",
-                        "Label": "Enter some text pls!",
-                        "Default" : "Hello World!!"
+                        "type" : "Text",
+                        "label": "Enter some text pls!",
+                        "default" : "Hello World!!"
                       }
                     }
                 }
@@ -52,7 +52,7 @@ public class WorkflowTest
         var definition = new WorkflowDefinition() {
             StartAt = "Foo1",
             States = {
-                ["Foo1"] = new PassState {
+                ["Foo1"] = new PassStep {
                     Id = Guid.Parse("13218c53-460b-44fd-8322-a51965cd1f40"),
                     Next = "Foo2",
                     Prompts = {
@@ -61,7 +61,7 @@ public class WorkflowTest
                         ["Approval"] = new ApprovalPrompt {}
                     }
                 },
-                ["Foo2"] = new PromptState {
+                ["Foo2"] = new PromptStep {
                     End = true
                 }
             },

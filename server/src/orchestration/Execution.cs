@@ -11,7 +11,6 @@ public enum ExecutionCommand {
     Fail = 4,
 }
 
-// RUNNING | SUCCEEDED | FAILED | TIMED_OUT | ABORTED
 public enum ExecutionStatus {
     Running = 0,
     Succeeded = 1,
@@ -28,8 +27,8 @@ public class BreakPoint {
 }
 
 public class Execution : IHasInit {
-    public long
-    Id { get; set; }
+    public Guid
+    Id { get; init; } = Guid.NewGuid();
     public int
     OrgId { get; private set; }
     public ExecutionStatus
@@ -37,11 +36,11 @@ public class Execution : IHasInit {
     public Workflow
     Workflow { get; init; } = null!;
     public string
-    CurrentState { get; private set; }
-    public List<ExecutionState>
-    ExecutionStates { get; init; } = new();
-    public Dictionary<string, ExecutionState>
-    ExecutionStatesByName { get; } = new();
+    CurrentStep { get; private set; }
+    public List<ExecutionStep>
+    ExecutionSteps { get; init; } = new();
+    public Dictionary<string, ExecutionStep>
+    ExecutionStepsByName { get; } = new();
     public List<BreakPoint>
     BreakPoints { get; init; } = new();
 
@@ -53,7 +52,7 @@ public class Execution : IHasInit {
 
     // Entity Framework constructor
     private Execution(
-        long id,
+        Guid id,
         int orgId,
         ExecutionStatus status,
         string currentState)
@@ -61,7 +60,7 @@ public class Execution : IHasInit {
         Id = id;
         OrgId = orgId;
         Status = status;
-        CurrentState = currentState;
+        CurrentStep = currentState;
     }
 
     public Execution(int orgId, Workflow workflow) :
@@ -70,14 +69,14 @@ public class Execution : IHasInit {
     public Execution(int orgId, Workflow workflow, List<BreakPoint> breakpoints) {
         OrgId = orgId;
         Workflow = workflow;
-        CurrentState = Workflow.Definition.StartAt;
+        CurrentStep = Workflow.Definition.StartAt;
         BreakPoints = breakpoints;
 
         short stateId = 0;
 
         var executionStates = Workflow.Definition.States.Select(k => {
             stateId++;
-            return new ExecutionState(
+            return new ExecutionStep(
                 id: stateId,
                 name: k.Key,
                 orgId: OrgId,
@@ -86,14 +85,14 @@ public class Execution : IHasInit {
             );
         }).ToList();
 
-        ExecutionStates = executionStates;
+        ExecutionSteps = executionStates;
         Init();
     }
 
     public void Init() {
         Console.WriteLine("We are initing");
-        Console.Write(ExecutionStates.Count);
-        ExecutionStates.ForEach(s => ExecutionStatesByName[s.Name] = s);
+        Console.Write(ExecutionSteps.Count);
+        ExecutionSteps.ForEach(s => ExecutionStepsByName[s.Name] = s);
     }
 
     public void Run() {
@@ -101,11 +100,11 @@ public class Execution : IHasInit {
     }
 
     public bool Tick() {
-        if (!Workflow.Definition.States.TryGetValue(CurrentState, out var state))
-            throw new Exception($"State {CurrentState} not found in state definition!");
+        if (!Workflow.Definition.States.TryGetValue(CurrentStep, out var state))
+            throw new Exception($"State {CurrentStep} not found in state definition!");
 
-        if (!ExecutionStatesByName.TryGetValue(CurrentState, out var ex)) {
-            throw new Exception($"ExecutionState missing for {CurrentState}!");
+        if (!ExecutionStepsByName.TryGetValue(CurrentStep, out var ex)) {
+            throw new Exception($"ExecutionState missing for {CurrentStep}!");
         }
 
         var result = ex.Tick(state);
@@ -121,19 +120,19 @@ public class Execution : IHasInit {
     }
 
     public void Respond(long stateId, short responseId, object value) {
-        var exState = ExecutionStates.Find(e => e.Id == stateId);
-        if (exState is null) throw new Exception($"State with Id {stateId} not found!");
+        var exState = ExecutionSteps.Find(e => e.Id == stateId)
+        ?? throw new Exception($"State with Id {stateId} not found!");
         exState.Respond(responseId, value);
     }
 
     public void Respond(string state, string name, object? value) {
-        if (!ExecutionStatesByName.TryGetValue(state, out var exState)) throw new Exception($"State {state} not found!");
+        if (!ExecutionStepsByName.TryGetValue(state, out var exState)) throw new Exception($"State {state} not found!");
 
         exState.Respond(name, value);
     }
 
     private bool Continue(string next) {
-        CurrentState = next;
+        CurrentStep = next;
         return true;
     }
 
@@ -156,7 +155,7 @@ public class Execution : IHasInit {
     }
 
     public void RemoveBreakpoint(BreakPointRecord bp) {
-        if (!ExecutionStatesByName.TryGetValue(bp.State, out var exState)) throw new Exception($"State {bp.State} not found!");
+        if (!ExecutionStepsByName.TryGetValue(bp.State, out var exState)) throw new Exception($"State {bp.State} not found!");
 
         exState.RemoveBreakpoint(bp);
     }
@@ -179,7 +178,7 @@ public abstract class ExecutionPrompt {
     Name { get; init; }
     public short
     ExecutionStateId { get; init; }
-    public required ExecutionState
+    public required ExecutionStep
     ExecutionState { get; init; }
     public bool
     IsSatisfied { get; protected set; }
@@ -248,7 +247,7 @@ public class ExecutionPromptApproval : ExecutionPrompt<bool?> {
     public override object? GetValue() => Value;
 }
 
-public class ExecutionState {
+public class ExecutionStep {
     public short
     Id { get; private set; }
     public string
@@ -263,7 +262,7 @@ public class ExecutionState {
     Prompts { get; private set; } = new();
     public Execution?
     Execution { get; private set; }
-    private AbstractState?
+    private AbstractStep?
     State { get; set; }
     public DateTime?
     StartedAt { get; set; }
@@ -271,7 +270,7 @@ public class ExecutionState {
     FinishedAt { get; set; }
 
     // Entity Framework constructor
-    private ExecutionState(
+    private ExecutionStep(
         short id,
         string name,
         int orgId,
@@ -283,13 +282,13 @@ public class ExecutionState {
         Status = status;
     }
 
-    public ExecutionState(short id, int orgId, string name, AbstractState state, List<BreakPoint> breakpoints)
+    public ExecutionStep(short id, int orgId, string name, AbstractStep state, List<BreakPoint> breakpoints)
         : this(orgId, name, state, breakpoints)
     {
         Id = id;
     }
 
-    public ExecutionState(int orgId, string name, AbstractState state, List<BreakPoint> breakpoints) {
+    public ExecutionStep(int orgId, string name, AbstractStep state, List<BreakPoint> breakpoints) {
         OrgId = orgId;
         Name = name;
         State = state;
@@ -310,7 +309,7 @@ public class ExecutionState {
         Prompts = responses;
     }
 
-    public (ExecutionCommand, string?) Tick(AbstractState state) {
+    public (ExecutionCommand, string?) Tick(AbstractStep state) {
         if (BreakPoints.Exists(b => b.State == Name && b.Status == Status))
             return (ExecutionCommand.Hold, null);
 
@@ -341,8 +340,8 @@ public class ExecutionState {
     }
 
     public void Respond(string name, object? value, bool replace = false) {
-        ExecutionPrompt? oldResp = Prompts.Find(r => r.Name == name);
-        if (oldResp is null) throw new Exception("Response not found!");
+        var oldResp = Prompts.Find(r => r.Name == name)
+        ?? throw new Exception("Response not found!");
 
         if (oldResp.IsSatisfied && !replace) return;
         oldResp.SetValue(value);

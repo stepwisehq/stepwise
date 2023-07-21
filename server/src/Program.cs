@@ -12,15 +12,17 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
-
 using Microsoft.Extensions.Options;
+
+using ProtoBuf.Grpc.Server;
+
 using Npgsql;
 using Quartz;
-// using Quartz;
 using Serilog;
 
 using StepWise.Startup;
 using StepWise.AspNetCore.Extensions;
+using StepWise.Grpc.Services;
 using StepWise.OpenApi;
 using StepWise.Prose;
 using StepWise.Configuration.Options;
@@ -64,6 +66,7 @@ builder.Services.Configure<StepWiseOptions>(builder.Configuration);
 builder.Services.Configure<MailOptions>(builder.Configuration.GetSection("Mail"));
 builder.Services.Configure<RouteOptions>(options => options.LowercaseUrls = true);
 builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressModelStateInvalidFilter = true);
+builder.Services.AddCodeFirstGrpc();
 
 // Add StepWise services
 builder.Services.AddScoped<PgBlobStorage>();
@@ -308,6 +311,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapGrpcService<WorkflowService>();
 app.MapHub<DocHub>("/hub/doc");
 
 app.UseStaticFiles();

@@ -50,7 +50,7 @@ public class StepWiseDbContext :
     Workflows { get; set; } = null!;
     public DbSet<Execution>
     Executions { get; set; } = null!;
-    public DbSet<ExecutionState>
+    public DbSet<ExecutionStep>
     ExecutionStates { get; set; } = null!;
     public DbSet<ExecutionPrompt>
     ExecutionResponses { get; set; } = null!;

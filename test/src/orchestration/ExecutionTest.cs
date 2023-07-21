@@ -20,13 +20,13 @@ public class ExecutionTest
             Definition = new() {
                 StartAt = "Foo1",
                 States = new() {
-                    ["Foo1"] = new TaskState() {
+                    ["Foo1"] = new TaskStep() {
                         Next = "Foo2"
                     },
-                    ["Foo2"] = new TaskState() {
+                    ["Foo2"] = new TaskStep() {
                         Next = "Foo3"
                     },
-                    ["Foo3"] = new TaskState() {
+                    ["Foo3"] = new TaskStep() {
                         End = true
                     }
                 },
@@ -42,8 +42,8 @@ public class ExecutionTest
 
         execution.Run();
 
-        execution.CurrentState.Should().Be("Foo3");
-        execution.ExecutionStates.ForEach(s => s.Status.Should().Be(ExecutionStateStatus.Succeeded));
+        execution.CurrentStep.Should().Be("Foo3");
+        execution.ExecutionSteps.ForEach(s => s.Status.Should().Be(ExecutionStateStatus.Succeeded));
         execution.Status.Should().Be(ExecutionStatus.Succeeded);
     }
 
@@ -54,13 +54,13 @@ public class ExecutionTest
             Definition = new() {
                 StartAt = "Foo1",
                 States = {
-                    ["Foo1"] = new TaskState() {
+                    ["Foo1"] = new TaskStep() {
                         Next = "Foo2"
                     },
-                    ["Foo2"] = new TaskState() {
+                    ["Foo2"] = new TaskStep() {
                         Next = "Foo3"
                     },
-                    ["Foo3"] = new TaskState() {
+                    ["Foo3"] = new TaskStep() {
                         End = true
                     }
                 },
@@ -76,14 +76,14 @@ public class ExecutionTest
         );
 
         execution.Run();
-        execution.CurrentState.Should().Be("Foo2");
+        execution.CurrentStep.Should().Be("Foo2");
         execution.Run();
-        execution.CurrentState.Should().Be("Foo2");
+        execution.CurrentStep.Should().Be("Foo2");
 
         // Remove breakpoint
         execution.RemoveBreakpoint(new("Foo2", ExecutionStateStatus.Pending));
         execution.Run();
-        execution.CurrentState.Should().Be("Foo3");
+        execution.CurrentStep.Should().Be("Foo3");
     }
 
     [Fact]
@@ -93,17 +93,17 @@ public class ExecutionTest
             Definition = new() {
                 StartAt = "Foo1",
                 States = new() {
-                    ["Foo1"] = new TaskState() {
+                    ["Foo1"] = new TaskStep() {
                         Next = "Foo2",
                         Prompts = new() {
                             ["Stuff"] = new BooleanPrompt() { },
                             ["Stuff2"] = new TextPrompt() { }
                         }
                     },
-                    ["Foo2"] = new TaskState() {
+                    ["Foo2"] = new TaskStep() {
                         Next = "Foo3"
                     },
-                    ["Foo3"] = new TaskState() {
+                    ["Foo3"] = new TaskStep() {
                         End = true
                     }
                 },
@@ -116,17 +116,17 @@ public class ExecutionTest
         );
 
         execution.Run();
-        execution.CurrentState.Should().Be("Foo1");
-        var state = execution.ExecutionStatesByName["Foo1"];
+        execution.CurrentStep.Should().Be("Foo1");
+        var state = execution.ExecutionStepsByName["Foo1"];
         state.Status.Should().Be(ExecutionStateStatus.Running);
         execution.Respond("Foo1", "Stuff", true);
         execution.Run();
-        execution.CurrentState.Should().Be("Foo1");
+        execution.CurrentStep.Should().Be("Foo1");
         execution.Respond("Foo1", "Stuff2", "Hello World!");
         execution.Run();
-        execution.CurrentState.Should().Be("Foo3");
+        execution.CurrentStep.Should().Be("Foo3");
     }
-    
+
     [Fact]
     public void BasicExecutionDtoTest() {
         var workflow = new Workflow() {
@@ -134,17 +134,17 @@ public class ExecutionTest
             Definition = new() {
                 StartAt = "Foo1",
                 States = new() {
-                    ["Foo1"] = new TaskState() {
+                    ["Foo1"] = new TaskStep() {
                         Next = "Foo2",
                         Prompts = new() {
                             ["Stuff"] = new BooleanPrompt() { },
                             ["Stuff2"] = new TextPrompt() { }
                         }
                     },
-                    ["Foo2"] = new TaskState() {
+                    ["Foo2"] = new TaskStep() {
                         Next = "Foo3"
                     },
-                    ["Foo3"] = new TaskState() {
+                    ["Foo3"] = new TaskStep() {
                         End = true
                     }
                 },
@@ -155,11 +155,11 @@ public class ExecutionTest
             orgId: 0,
             workflow: workflow
         );
-        
+
         execution.Respond("Foo1", "Stuff", true);
 
         var dto = ExecutionDto.FromEntity(execution);
-        
+
         Out.WriteLine(dto.Dump());
     }
 }
