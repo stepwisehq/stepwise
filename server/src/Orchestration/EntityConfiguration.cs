@@ -18,7 +18,7 @@ public class OrchestrationEntityConfiguration {
 
     private void Configure(EntityTypeBuilder<Execution> builder) {
         builder.ToTable("workflow_executions");
-        builder.Property(e => e.Id).UseHiLo();
+        // builder.Property(e => e.Id).UseHiLo();
         builder.Ignore(e => e.ExecutionStepsByName);
     }
 
@@ -62,7 +62,7 @@ public class OrchestrationEntityConfiguration {
 
     public void Configure(ModelBuilder builder) {
         builder
-            .HasPostgresEnum<ExecutionStateStatus>()
+            .HasPostgresEnum<ExecutionStepStatus>()
             .HasPostgresEnum<ExecutionStatus>()
             .HasPostgresEnum<PromptType>();
 

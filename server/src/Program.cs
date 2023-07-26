@@ -41,6 +41,7 @@ using StepWise.Dto;
 using FluentValidation;
 using StepWise.FluentValidation;
 using StepWise.Services;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 
 
 #if (DEBUG)
@@ -113,7 +114,7 @@ var dbDataSource = new NpgsqlDataSourceBuilder(connStringBuilder.ToString());
     dbDataSource
     .MapEnum<PromptType>()
     .MapEnum<ExecutionStatus>()
-    .MapEnum<ExecutionStateStatus>();
+    .MapEnum<ExecutionStepStatus>();
 
 
 builder.Services.AddDbContextPool<StepWiseDbContext>(options =>

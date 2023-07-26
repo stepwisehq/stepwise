@@ -132,8 +132,8 @@ public record ExecutionStateDto {
     Name { get; init; }
     [Required] public int
     OrgId { get; init; }
-    [Required] public ExecutionStateStatus
-    Status { get; init; } = ExecutionStateStatus.Pending;
+    [Required] public ExecutionStepStatus
+    Status { get; init; } = ExecutionStepStatus.Pending;
     [Required] public Dictionary<String, ExecutionPromptDto>
     Prompts { get; init; } = new();
 

@@ -43,7 +43,7 @@ public class ExecutionTest
         execution.Run();
 
         execution.CurrentStep.Should().Be("Foo3");
-        execution.ExecutionSteps.ForEach(s => s.Status.Should().Be(ExecutionStateStatus.Succeeded));
+        execution.ExecutionSteps.ForEach(s => s.Status.Should().Be(ExecutionStepStatus.Succeeded));
         execution.Status.Should().Be(ExecutionStatus.Succeeded);
     }
 
@@ -81,7 +81,7 @@ public class ExecutionTest
         execution.CurrentStep.Should().Be("Foo2");
 
         // Remove breakpoint
-        execution.RemoveBreakpoint(new("Foo2", ExecutionStateStatus.Pending));
+        execution.RemoveBreakpoint(new("Foo2", ExecutionStepStatus.Pending));
         execution.Run();
         execution.CurrentStep.Should().Be("Foo3");
     }
@@ -118,7 +118,7 @@ public class ExecutionTest
         execution.Run();
         execution.CurrentStep.Should().Be("Foo1");
         var state = execution.ExecutionStepsByName["Foo1"];
-        state.Status.Should().Be(ExecutionStateStatus.Running);
+        state.Status.Should().Be(ExecutionStepStatus.Running);
         execution.Respond("Foo1", "Stuff", true);
         execution.Run();
         execution.CurrentStep.Should().Be("Foo1");

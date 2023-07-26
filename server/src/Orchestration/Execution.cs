@@ -19,11 +19,11 @@ public enum ExecutionStatus {
     Aborted = 4,
 }
 
-public readonly record struct BreakPointRecord(string State, ExecutionStateStatus Status);
+public readonly record struct BreakPointRecord(string State, ExecutionStepStatus Status);
 
 public class BreakPoint {
     public required string State { get; init; }
-    public ExecutionStateStatus Status { get; init; } = ExecutionStateStatus.Pending;
+    public ExecutionStepStatus Status { get; init; } = ExecutionStepStatus.Pending;
 }
 
 public class Execution : IHasInit {
@@ -55,12 +55,12 @@ public class Execution : IHasInit {
         Guid id,
         int orgId,
         ExecutionStatus status,
-        string currentState)
+        string currentStep)
     {
         Id = id;
         OrgId = orgId;
         Status = status;
-        CurrentStep = currentState;
+        CurrentStep = currentStep;
     }
 
     public Execution(int orgId, Workflow workflow) :
@@ -74,7 +74,7 @@ public class Execution : IHasInit {
 
         short stateId = 0;
 
-        var executionStates = Workflow.Definition.States.Select(k => {
+        var executionSteps = Workflow.Definition.States.Select(k => {
             stateId++;
             return new ExecutionStep(
                 id: stateId,
@@ -85,7 +85,7 @@ public class Execution : IHasInit {
             );
         }).ToList();
 
-        ExecutionSteps = executionStates;
+        ExecutionSteps = executionSteps;
         Init();
     }
 
@@ -162,7 +162,7 @@ public class Execution : IHasInit {
 }
 
 
-public enum ExecutionStateStatus {
+public enum ExecutionStepStatus {
     Pending = 0,
     Running = 1,
     Succeeded = 2,
@@ -179,7 +179,7 @@ public abstract class ExecutionPrompt {
     public short
     ExecutionStateId { get; init; }
     public required ExecutionStep
-    ExecutionState { get; init; }
+    ExecutionStep { get; init; }
     public bool
     IsSatisfied { get; protected set; }
 
@@ -254,8 +254,8 @@ public class ExecutionStep {
     Name { get; private set; }
     public int
     OrgId { get; private set; }
-    public ExecutionStateStatus
-    Status { get; private set; } = ExecutionStateStatus.Pending;
+    public ExecutionStepStatus
+    Status { get; private set; } = ExecutionStepStatus.Pending;
     public List<BreakPoint>
     BreakPoints { get; private set; } = new();
     public List<ExecutionPrompt>
@@ -274,7 +274,7 @@ public class ExecutionStep {
         short id,
         string name,
         int orgId,
-        ExecutionStateStatus status
+        ExecutionStepStatus status
     ) {
         Id = id;
         Name = name;
@@ -298,9 +298,9 @@ public class ExecutionStep {
             var name = k.Key;
             var statePrompt = k.Value;
             ExecutionPrompt prompt = statePrompt switch {
-                BooleanPrompt => new ExecutionPromptBool() { Name = name, ExecutionState = this},
-                TextPrompt => new ExecutionPromptText() { Name = name, ExecutionState = this},
-                ApprovalPrompt => new ExecutionPromptApproval() { Name = name, ExecutionState = this},
+                BooleanPrompt => new ExecutionPromptBool() { Name = name, ExecutionStep = this},
+                TextPrompt => new ExecutionPromptText() { Name = name, ExecutionStep = this},
+                ApprovalPrompt => new ExecutionPromptApproval() { Name = name, ExecutionStep = this},
                 _ => throw new ArgumentException("Unsupported")
             };
             return prompt;
@@ -313,15 +313,15 @@ public class ExecutionStep {
         if (BreakPoints.Exists(b => b.State == Name && b.Status == Status))
             return (ExecutionCommand.Hold, null);
 
-        if (Status == ExecutionStateStatus.Pending) {
-            Status = ExecutionStateStatus.Running;
+        if (Status == ExecutionStepStatus.Pending) {
+            Status = ExecutionStepStatus.Running;
             StartedAt = DateTime.UtcNow;
         }
 
         if (!IsSatisfyingPrompts())
             return (ExecutionCommand.Hold, null);
 
-        Status = ExecutionStateStatus.Succeeded;
+        Status = ExecutionStepStatus.Succeeded;
         FinishedAt = DateTime.UtcNow;
 
         var command = state.IsTerminal ? ExecutionCommand.Succeed : ExecutionCommand.Continue;
