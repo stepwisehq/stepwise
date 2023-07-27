@@ -1,10 +1,12 @@
 using Grpc.Net.Client;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.DependencyInjection;
 using ProtoBuf.Grpc.Client;
 
 using StepWise.Grpc.Services;
 using StepWise.Orchestration.Tasks;
 using StepWise.Runner.Tasks;
+using System.Text.Json;
 
 namespace StepWise.Orchestration.TaskRunner;
 
@@ -42,6 +44,7 @@ public class TaskRunner : BackgroundService
         _app = app;
         _services = new ServiceCollection()
             .AddSingleton(services.GetService<ILoggerFactory>()!)
+            .AddSingleton(new HttpClient())
             .AddSingleton(typeof(ILogger<>), typeof(Logger<>))
             .BuildServiceProvider();
     }
@@ -66,7 +69,17 @@ public class TaskRunner : BackgroundService
 
         await using var scope = _services.CreateAsyncScope();
         var task = _tasks.Create("HttpReq", scope.ServiceProvider);
-        await task.Execute();
+
+
+        var props = new HttpReqProps {
+            Url = "https://google.com"
+        };
+
+        var ctx = new TaskContext {
+            Props = JsonSerializer.SerializeToElement(props)
+        };
+
+        await task.Execute(ctx);
 
         _app.StopApplication();
     }

@@ -1,7 +1,7 @@
 ﻿namespace StepWise.Orchestration.Tasks;
 
 public interface ITask {
-    public Task Execute();
+    public Task Execute(TaskContext ctx);
 }
 
 public interface IPluginHost {

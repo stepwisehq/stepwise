@@ -32,7 +32,7 @@ public class TaskRun {
         _task = task;
     }
 
-    public async Task Execute() {
-        await _task.Execute();
+    public async Task Execute(TaskContext ctx) {
+        await _task.Execute(ctx);
     }
 }
