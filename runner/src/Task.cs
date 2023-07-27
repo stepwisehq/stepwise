@@ -2,28 +2,37 @@
 using System.Text.Json;
 
 using StepWise.Orchestration;
+using StepWise.Orchestration.Tasks;
 using StepWise.Server.Orchestration;
 
-namespace StepWise.Orchestration.Tasks;
 
-
-public interface ITask {
-    public static string Name { get; }
-    public async Task Execute(ExecutionStep step, JsonElement properties) {}
-}
-
-public class HttpRequestTask : ITask {
-    public static string Name { get; } = "HttpRequest";
-}
-
-public class HttpCheckTask : ITask {
-    public static string Name { get; } = "HttpRequest";
-}
+namespace StepWise.Runner.Tasks;
 
 public class TaskRegistry {
-    public Dictionary<string, ITask> Tasks { get; } = new();
+    public Dictionary<string, Type> Tasks { get; } = new();
 
-    public TaskRegistry(List<ITask> tasks) {
-        tasks.ForEach(Task => Tasks.Add(typeof(Task).Name, Task));
+    public void Register<T>(string name) where T : ITask {
+        Tasks[name] = typeof(T);
+    }
+
+    public ITask Create(string name, IServiceProvider services) {
+        if (Tasks.TryGetValue(name, out var type)) {
+            Console.WriteLine($"Creating {type.Name}");
+            return (ITask) ActivatorUtilities.CreateInstance(services, type)!;
+        } else {
+            throw new Exception($"Task {name} not found.");
+        }
+    }
+}
+
+public class TaskRun {
+    private ITask _task { get; }
+
+    public TaskRun(ITask task) {
+        _task = task;
+    }
+
+    public async Task Execute() {
+        await _task.Execute();
     }
 }

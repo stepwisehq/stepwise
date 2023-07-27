@@ -1,36 +1,73 @@
-using System.Runtime.InteropServices;
 using Grpc.Net.Client;
+using Microsoft.Extensions.Options;
 using ProtoBuf.Grpc.Client;
 
 using StepWise.Grpc.Services;
-
+using StepWise.Orchestration.Tasks;
+using StepWise.Runner.Tasks;
 
 namespace StepWise.Orchestration.TaskRunner;
+
+public class PluginHost : IPluginHost {
+    private TaskRegistry _tasks { get; }
+
+    public PluginHost(TaskRegistry tasks) {
+        _tasks = tasks;
+    }
+
+    public void RegisterTask<T>(string name) where T : ITask {
+        Console.WriteLine($"Registering {typeof(T).Name}");
+        _tasks.Register<T>(name);
+    }
+}
 
 public class TaskRunner : BackgroundService
 {
     private readonly ILogger<TaskRunner> _logger;
+    private readonly IServiceProvider _services;
+    private readonly TaskRegistry _tasks;
+    private readonly IHostApplicationLifetime _app;
+    private readonly RunnerOpts _opts;
 
-    public TaskRunner(ILogger<TaskRunner> logger)
+    public TaskRunner(
+        IOptions<RunnerOpts> opts,
+        ILogger<TaskRunner> logger,
+        TaskRegistry tasks,
+        IServiceProvider services,
+        IHostApplicationLifetime app)
     {
+        _opts = opts.Value;
         _logger = logger;
+        _tasks = tasks;
+        _app = app;
+        _services = new ServiceCollection()
+            .AddSingleton(services.GetService<ILoggerFactory>()!)
+            .AddSingleton(typeof(ILogger<>), typeof(Logger<>))
+            .BuildServiceProvider();
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        using var channel = GrpcChannel.ForAddress("http://localhost:5000");
-        var client = channel.CreateGrpcService<IWorkflowService>();
+        _logger.LogInformation($"TaskRunner started for job {_opts.JobKey}");
+        // using var channel = GrpcChannel.ForAddress("http://localhost:5000");
+        // var client = channel.CreateGrpcService<IWorkflowService>();
 
-        var executions = await client.ListExecutions(new() {OrgId = 1});
+        // var executions = await client.ListExecutions(new() {OrgId = 1});
 
-        _logger.LogInformation("GRPC");
+        // _logger.LogInformation("GRPC");
 
-        _logger.LogInformation(executions.Dump());
+        // _logger.LogInformation(executions.Dump());
 
-        while (!stoppingToken.IsCancellationRequested)
-        {
-            _logger.LogInformation("Worker running at: {time}", DateTimeOffset.Now);
-            await Task.Delay(1000, stoppingToken);
-        }
+        // while (!stoppingToken.IsCancellationRequested)
+        // {
+        //     _logger.LogInformation("Worker running at: {time}", DateTimeOffset.Now);
+        //     await Task.Delay(1000, stoppingToken);
+        // }
+
+        await using var scope = _services.CreateAsyncScope();
+        var task = _tasks.Create("HttpReq", scope.ServiceProvider);
+        await task.Execute();
+
+        _app.StopApplication();
     }
 }
