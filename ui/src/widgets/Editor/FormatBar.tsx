@@ -7,7 +7,7 @@ import { StepWiseEditorContext } from "./context"
 import clsx from "clsx"
 
 
-export const Controls = observer(() => {
+export const FormatBar = observer(() => {
     const editor = useContext(StepWiseEditorContext)
 
     return (

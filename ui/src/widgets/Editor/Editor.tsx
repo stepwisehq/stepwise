@@ -20,7 +20,7 @@ import { ReactNodeExt } from '@/editor/nodes/step/Extension'
 import { IDoc } from '@/stores/DocStore'
 import { EditorContent } from '@tiptap/react'
 import { StepWiseEditorContext } from './context'
-import { Controls } from './Controls'
+import { FormatBar } from './FormatBar'
 import clsx from 'clsx'
 import { ImageExt } from '@/editor/nodes/image/Extension'
 import { observer } from 'mobx-react-lite'
@@ -64,7 +64,7 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
     return (
         <StepWiseEditorContext.Provider value={editor}>
             <div className="flex flex-col h-full w-full grow" {...dropProps}>
-            <Controls/>
+            <FormatBar/>
             <div className='w-full h-full sw-editor__scroller'>
                 <div className="sw-editor__header"/>
                 <div className='sw-editor__content-wrapper' ref={wrapperRef} onClick={(e) => {
