@@ -35,8 +35,10 @@ public class Execution : IHasInit {
     Status { get; private set; } = ExecutionStatus.Running;
     public Workflow
     Workflow { get; init; } = null!;
-    public string
+    public ExecutionStep?
     CurrentStep { get; private set; }
+    public Guid
+    CurrentStepId { get; private set; }
     public List<ExecutionStep>
     ExecutionSteps { get; init; } = new();
     public Dictionary<string, ExecutionStep>
@@ -49,18 +51,17 @@ public class Execution : IHasInit {
     public DateTime?
     FinishedAt { get; set; }
 
-
     // Entity Framework constructor
     private Execution(
         Guid id,
         int orgId,
         ExecutionStatus status,
-        string currentStep)
+        Guid currentStepId)
     {
         Id = id;
         OrgId = orgId;
         Status = status;
-        CurrentStep = currentStep;
+        CurrentStepId = currentStepId;
     }
 
     public Execution(int orgId, Workflow workflow) :
@@ -69,23 +70,34 @@ public class Execution : IHasInit {
     public Execution(int orgId, Workflow workflow, List<BreakPoint> breakpoints) {
         OrgId = orgId;
         Workflow = workflow;
-        CurrentStep = Workflow.Definition.StartAt;
         BreakPoints = breakpoints;
 
-        short stateId = 0;
-
         var executionSteps = Workflow.Definition.States.Select(k => {
-            stateId++;
-            return new ExecutionStep(
-                id: stateId,
-                name: k.Key,
-                orgId: OrgId,
-                state: k.Value,
-                breakpoints: BreakPoints.FindAll(bp => bp.State == k.Key)
-            );
+            var breakpoints = BreakPoints.FindAll(bp => bp.State == k.Key);
+
+            ExecutionStep step = k.Value switch {
+                PromptStep prompt => new ExecutionPromptStep(
+                    orgId: OrgId,
+                    name: k.Key,
+                    id: Guid.NewGuid(),
+                    breakpoints: breakpoints,
+                    state: prompt
+                ),
+                TaskStep task => new ExecutionTaskStep(
+                    orgId: OrgId,
+                    name: k.Key,
+                    id: Guid.NewGuid(),
+                    breakpoints: breakpoints,
+                    state: task
+                ),
+                _ => throw new ArgumentException("Unsupported")
+            };
+
+            return step;
         }).ToList();
 
         ExecutionSteps = executionSteps;
+        CurrentStep = ExecutionSteps.Find(s => s.Name == Workflow.Definition.StartAt);
         Init();
     }
 
@@ -100,10 +112,10 @@ public class Execution : IHasInit {
     }
 
     public bool Tick() {
-        if (!Workflow.Definition.States.TryGetValue(CurrentStep, out var state))
+        if (!Workflow.Definition.States.TryGetValue(CurrentStep!.Name, out var state))
             throw new Exception($"State {CurrentStep} not found in state definition!");
 
-        if (!ExecutionStepsByName.TryGetValue(CurrentStep, out var ex)) {
+        if (!ExecutionStepsByName.TryGetValue(CurrentStep!.Name, out var ex)) {
             throw new Exception($"ExecutionState missing for {CurrentStep}!");
         }
 
@@ -119,20 +131,30 @@ public class Execution : IHasInit {
         };
     }
 
-    public void Respond(long stateId, short responseId, object value) {
+    public void Respond(Guid stateId, short responseId, object value) {
         var exState = ExecutionSteps.Find(e => e.Id == stateId)
         ?? throw new Exception($"State with Id {stateId} not found!");
         exState.Respond(responseId, value);
     }
 
-    public void Respond(string state, string name, object? value) {
+    public Execution Respond(string state, string name, object? value) {
+        if (!ExecutionStepsByName.TryGetValue(state, out var exState)) throw new Exception($"State {state} not found!");
+        exState.Respond(name, value);
+        return this;
+    }
+
+    public Execution CompleteTask(string state) {
         if (!ExecutionStepsByName.TryGetValue(state, out var exState)) throw new Exception($"State {state} not found!");
 
-        exState.Respond(name, value);
+        if (exState is ExecutionTaskStep task) {
+            task.Complete();
+        }
+        else throw new Exception($"State {state} is not a task!");
+        return this;
     }
 
     private bool Continue(string next) {
-        CurrentStep = next;
+        CurrentStep = ExecutionSteps.Find(s => s.Name == next);
         return true;
     }
 
@@ -167,6 +189,11 @@ public enum ExecutionStepStatus {
     Running = 1,
     Succeeded = 2,
     Failed = 3,
+}
+
+public static class ExecutionStepStatusExtensions {
+    public static bool IsTerminal(this ExecutionStepStatus status) =>
+        status == ExecutionStepStatus.Succeeded || status == ExecutionStepStatus.Failed;
 }
 
 public abstract class ExecutionPrompt {
@@ -247,46 +274,53 @@ public class ExecutionPromptApproval : ExecutionPrompt<bool?> {
     public override object? GetValue() => Value;
 }
 
-public class ExecutionStep {
-    public short
-    Id { get; private set; }
+
+public abstract class ExecutionStep {
+    public Guid
+    Id { get; protected set; } = Guid.NewGuid();
     public string
-    Name { get; private set; }
+    Name { get; protected set; }
+    public StepType
+    Type { get; private set; }
     public int
-    OrgId { get; private set; }
+    OrgId { get; protected set; }
     public ExecutionStepStatus
-    Status { get; private set; } = ExecutionStepStatus.Pending;
+    Status { get; protected set; } = ExecutionStepStatus.Pending;
     public List<BreakPoint>
-    BreakPoints { get; private set; } = new();
+    BreakPoints { get; protected set; } = new();
     public List<ExecutionPrompt>
     Prompts { get; private set; } = new();
     public Execution?
     Execution { get; private set; }
     private AbstractStep?
     Step { get; set; }
-    public StepType
-    Type { get; private set; }
+    public string?
+    NextStepName { get; private set; }
+    public bool
+    IsTerminal { get; private set; }
     public DateTime?
     StartedAt { get; set; }
     public DateTime?
     FinishedAt { get; set; }
 
     // Entity Framework constructor
-    private ExecutionStep(
-        short id,
+    protected ExecutionStep(
+        Guid id,
         string name,
         int orgId,
         StepType type,
-        ExecutionStepStatus status
-    ) {
+        string? nextStepName,
+        ExecutionStepStatus status)
+    {
         Id = id;
         Name = name;
         OrgId = orgId;
         Type = type;
+        NextStepName = nextStepName;
         Status = status;
     }
 
-    public ExecutionStep(short id, int orgId, string name, AbstractStep state, List<BreakPoint> breakpoints)
+    public ExecutionStep(Guid id, int orgId, string name, AbstractStep state, List<BreakPoint> breakpoints)
         : this(orgId, name, state, breakpoints)
     {
         Id = id;
@@ -297,6 +331,7 @@ public class ExecutionStep {
         Name = name;
         Type = step.Type;
         Step = step;
+        NextStepName = step.Next;
         BreakPoints = breakpoints;
 
         var responses = step.Prompts.Select(k => {
@@ -314,6 +349,12 @@ public class ExecutionStep {
         Prompts = responses;
     }
 
+    public bool IsSatisfyingPrompts() =>
+        Prompts.Count == 0 || Prompts.All(r => r.IsSatisfied);
+
+    public abstract bool IsSatisfyingRequirements();
+    protected abstract (ExecutionCommand, string?) _Tick(AbstractStep state);
+
     public (ExecutionCommand, string?) Tick(AbstractStep state) {
         if (BreakPoints.Exists(b => b.State == Name && b.Status == Status))
             return (ExecutionCommand.Hold, null);
@@ -323,20 +364,8 @@ public class ExecutionStep {
             StartedAt = DateTime.UtcNow;
         }
 
-        if (!IsSatisfyingRequirements)
-            return (ExecutionCommand.Hold, null);
-
-        Status = ExecutionStepStatus.Succeeded;
-        FinishedAt = DateTime.UtcNow;
-
-        var command = state.IsTerminal ? ExecutionCommand.Succeed : ExecutionCommand.Continue;
-
-        return (command, state.Next);
+        return _Tick(state);
     }
-
-    public bool IsSatisfyingRequirements =>
-        (Prompts.Count == 0 || Prompts.All(r => r.IsSatisfied))
-        && (Type != StepType.Task || Status != ExecutionStepStatus.Running);
 
     public void Respond(short responseId, object? value, bool replace = false) {
         var response = Prompts.Find(r => r.Id == responseId);
@@ -356,3 +385,175 @@ public class ExecutionStep {
         BreakPoints.RemoveAll(b => b.State == bp.State && b.Status == bp.Status);
     }
 }
+
+public class ExecutionPromptStep : ExecutionStep {
+    // Entity Framework constructor
+    private ExecutionPromptStep(
+        Guid id,
+        string name,
+        int orgId,
+        StepType type,
+        string? nextStepName,
+        ExecutionStepStatus status
+    ) : base(id, name, orgId, type, nextStepName, status) {}
+
+    public ExecutionPromptStep(Guid id, int orgId, string name, List<BreakPoint> breakpoints, PromptStep state)
+        : base(id, orgId, name, state, breakpoints) {}
+
+
+    public override bool IsSatisfyingRequirements() =>
+        IsSatisfyingPrompts();
+
+    protected override (ExecutionCommand, string?) _Tick(AbstractStep state) {
+        if (IsSatisfyingRequirements()) {
+            Status = ExecutionStepStatus.Succeeded;
+            FinishedAt = DateTime.UtcNow;
+            var command = state.IsTerminal ? ExecutionCommand.Succeed : ExecutionCommand.Continue;
+            return (command, NextStepName);
+        }
+        else return (ExecutionCommand.Hold, null);
+    }
+}
+
+public class ExecutionTaskStep : ExecutionStep {
+    public bool IsComplete { get; private set; }
+    // Entity Framework constructor
+    private ExecutionTaskStep(
+        Guid id,
+        string name,
+        int orgId,
+        StepType type,
+        string? nextStepName,
+        ExecutionStepStatus status
+    ) : base(id, name, orgId, type, nextStepName, status) {}
+
+    public ExecutionTaskStep(Guid id, int orgId, string name, List<BreakPoint> breakpoints, TaskStep state)
+        : base(id, orgId, name, state, breakpoints) {}
+
+    public override bool IsSatisfyingRequirements() =>
+        IsSatisfyingPrompts() && IsComplete;
+
+    protected override (ExecutionCommand, string?) _Tick(AbstractStep state) {
+        if (IsSatisfyingRequirements()) {
+            Status = ExecutionStepStatus.Succeeded;
+            FinishedAt = DateTime.UtcNow;
+            var command = state.IsTerminal ? ExecutionCommand.Succeed : ExecutionCommand.Continue;
+            return (command, NextStepName);
+        }
+        else return (ExecutionCommand.Hold, null);
+    }
+
+    public void Complete() {
+        IsComplete = true;
+    }
+}
+
+// public class ExecutionStep {
+//     public short
+//     Id { get; private set; }
+//     public string
+//     Name { get; private set; }
+//     public int
+//     OrgId { get; private set; }
+//     public ExecutionStepStatus
+//     Status { get; private set; } = ExecutionStepStatus.Pending;
+//     public List<BreakPoint>
+//     BreakPoints { get; private set; } = new();
+//     public List<ExecutionPrompt>
+//     Prompts { get; private set; } = new();
+//     public Execution?
+//     Execution { get; private set; }
+//     private AbstractStep?
+//     Step { get; set; }
+//     public StepType
+//     Type { get; private set; }
+//     public DateTime?
+//     StartedAt { get; set; }
+//     public DateTime?
+//     FinishedAt { get; set; }
+
+//     // Entity Framework constructor
+//     private ExecutionStep(
+//         short id,
+//         string name,
+//         int orgId,
+//         StepType type,
+//         ExecutionStepStatus status
+//     ) {
+//         Id = id;
+//         Name = name;
+//         OrgId = orgId;
+//         Type = type;
+//         Status = status;
+//     }
+
+//     public ExecutionStep(short id, int orgId, string name, AbstractStep state, List<BreakPoint> breakpoints)
+//         : this(orgId, name, state, breakpoints)
+//     {
+//         Id = id;
+//     }
+
+//     public ExecutionStep(int orgId, string name, AbstractStep step, List<BreakPoint> breakpoints) {
+//         OrgId = orgId;
+//         Name = name;
+//         Type = step.Type;
+//         Step = step;
+//         BreakPoints = breakpoints;
+
+//         var responses = step.Prompts.Select(k => {
+//             var name = k.Key;
+//             var statePrompt = k.Value;
+//             ExecutionPrompt prompt = statePrompt switch {
+//                 BooleanPrompt => new ExecutionPromptBool() { Name = name, ExecutionStep = this},
+//                 TextPrompt => new ExecutionPromptText() { Name = name, ExecutionStep = this},
+//                 ApprovalPrompt => new ExecutionPromptApproval() { Name = name, ExecutionStep = this},
+//                 _ => throw new ArgumentException("Unsupported")
+//             };
+//             return prompt;
+//         }).ToList();
+
+//         Prompts = responses;
+//     }
+
+//     public (ExecutionCommand, string?) Tick(AbstractStep state) {
+//         if (BreakPoints.Exists(b => b.State == Name && b.Status == Status))
+//             return (ExecutionCommand.Hold, null);
+
+//         if (Status == ExecutionStepStatus.Pending) {
+//             Status = ExecutionStepStatus.Running;
+//             StartedAt = DateTime.UtcNow;
+//         }
+
+//         if (!IsSatisfyingRequirements())
+//             return (ExecutionCommand.Hold, null);
+
+//         Status = ExecutionStepStatus.Succeeded;
+//         FinishedAt = DateTime.UtcNow;
+
+//         var command = state.IsTerminal ? ExecutionCommand.Succeed : ExecutionCommand.Continue;
+
+//         return (command, state.Next);
+//     }
+
+//     public bool IsSatisfyingRequirements() =>
+//         (Prompts.Count == 0 || Prompts.All(r => r.IsSatisfied))
+//         && (Type != StepType.Task || Status != ExecutionStepStatus.Running);
+
+//     public void Respond(short responseId, object? value, bool replace = false) {
+//         var response = Prompts.Find(r => r.Id == responseId);
+//         if (response is null) throw new Exception("Response not found!");
+//         Respond(response.Name, value);
+//     }
+
+//     public void Respond(string name, object? value, bool replace = false) {
+//         var oldResp = Prompts.Find(r => r.Name == name)
+//         ?? throw new Exception("Response not found!");
+
+//         if (oldResp.IsSatisfied && !replace) return;
+//         oldResp.SetValue(value);
+//     }
+
+//     public void RemoveBreakpoint(BreakPointRecord bp) {
+//         BreakPoints.RemoveAll(b => b.State == bp.State && b.Status == bp.Status);
+//     }
+// }

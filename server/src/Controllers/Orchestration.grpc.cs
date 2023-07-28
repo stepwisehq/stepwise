@@ -24,6 +24,8 @@ public interface IWorkflowService
 
     [OperationContract]
     Task SendTaskSuccess(SendTaskSuccessReq request, CallContext context = default);
+    [OperationContract]
+    Task SendTaskFailure(SendTaskFailureReq request, CallContext context = default);
 }
 
 public class WorkflowService : IWorkflowService {
@@ -54,7 +56,7 @@ public class WorkflowService : IWorkflowService {
         return executions.Select(e => ExecutionDto.FromEntity(e)).ToList();
     }
 
-    public async Task SendTaskSuccess(SendTaskSuccessReq dto, CallContext context = default) {
+    public async Task SendTaskSuccess(SendTaskSuccessReq dto, CallContext context = default) {}
 
-    }
+    public async Task SendTaskFailure(SendTaskFailureReq dto, CallContext context = default) {}
 }

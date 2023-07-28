@@ -95,7 +95,7 @@ public record ExecutionDto {
     [Required] public required WorkflowRef
     Workflow { get; init; }
     public required string
-    CurrentState { get; init; }
+    CurrentStep { get; init; }
     [Required] public Dictionary<string, ExecutionStateDto>
     States { get; init; } = new();
     [Required] public List<BreakPoint>
@@ -112,7 +112,7 @@ public record ExecutionDto {
             OrgId = execution.OrgId,
             Status = execution.Status,
             Workflow = new WorkflowRef { Id = execution.Workflow.Id, Revision = execution.Workflow.Revision },
-            CurrentState = execution.CurrentStep,
+            CurrentStep = execution.CurrentStep!.Name,
             StartedAt = execution.StartedAt,
             FinishedAt = execution.FinishedAt
         };
@@ -126,7 +126,7 @@ public record ExecutionDto {
 }
 
 public record ExecutionStateDto {
-    [Required] public short
+    [Required] public Guid
     Id { get; init; }
     [Required] public required string
     Name { get; init; }
@@ -185,7 +185,6 @@ public record ExecutionPromptDto {
     }
 }
 
-
 [ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]
 public record ListExecutionReq {
     public int OrgId { get; init; }
@@ -194,4 +193,10 @@ public record ListExecutionReq {
 [ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]
 public record SendTaskSuccessReq {
     public Guid TaskId { get; init; }
+}
+
+[ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]
+public record SendTaskFailureReq {
+    public Guid TaskId { get; init; }
+    public string? Error { get; init; }
 }

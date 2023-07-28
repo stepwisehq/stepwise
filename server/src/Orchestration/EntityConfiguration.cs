@@ -26,6 +26,9 @@ public class OrchestrationEntityConfiguration {
         builder.ToTable("workflow_execution_steps");
         builder.HasKey("Id", "ExecutionId");
         builder.Property(e => e.Id).ValueGeneratedNever();
+        builder.HasDiscriminator<StepType>("step_type")
+            .HasValue<ExecutionPromptStep>(StepType.Prompt)
+            .HasValue<ExecutionTaskStep>(StepType.Task);
         builder
             .HasMany(e => e.BreakPoints)
             .WithOne()
