@@ -21,6 +21,9 @@ public interface IWorkflowService
     [OperationContract]
     Task<List<ExecutionDto>> ListExecutions(ListExecutionReq request,
         CallContext context = default);
+
+    [OperationContract]
+    Task SendTaskSuccess(SendTaskSuccessReq request, CallContext context = default);
 }
 
 public class WorkflowService : IWorkflowService {
@@ -49,5 +52,9 @@ public class WorkflowService : IWorkflowService {
         var executions = await _db.Executions.Where(e => e.OrgId == dto.OrgId).ToListAsync();
 
         return executions.Select(e => ExecutionDto.FromEntity(e)).ToList();
+    }
+
+    public async Task SendTaskSuccess(SendTaskSuccessReq dto, CallContext context = default) {
+
     }
 }

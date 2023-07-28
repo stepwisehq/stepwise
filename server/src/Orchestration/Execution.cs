@@ -263,7 +263,9 @@ public class ExecutionStep {
     public Execution?
     Execution { get; private set; }
     private AbstractStep?
-    State { get; set; }
+    Step { get; set; }
+    public StepType
+    Type { get; private set; }
     public DateTime?
     StartedAt { get; set; }
     public DateTime?
@@ -274,11 +276,13 @@ public class ExecutionStep {
         short id,
         string name,
         int orgId,
+        StepType type,
         ExecutionStepStatus status
     ) {
         Id = id;
         Name = name;
         OrgId = orgId;
+        Type = type;
         Status = status;
     }
 
@@ -288,13 +292,14 @@ public class ExecutionStep {
         Id = id;
     }
 
-    public ExecutionStep(int orgId, string name, AbstractStep state, List<BreakPoint> breakpoints) {
+    public ExecutionStep(int orgId, string name, AbstractStep step, List<BreakPoint> breakpoints) {
         OrgId = orgId;
         Name = name;
-        State = state;
+        Type = step.Type;
+        Step = step;
         BreakPoints = breakpoints;
 
-        List<ExecutionPrompt> responses = state.Prompts.Select(k => {
+        var responses = step.Prompts.Select(k => {
             var name = k.Key;
             var statePrompt = k.Value;
             ExecutionPrompt prompt = statePrompt switch {
@@ -318,7 +323,7 @@ public class ExecutionStep {
             StartedAt = DateTime.UtcNow;
         }
 
-        if (!IsSatisfyingPrompts())
+        if (!IsSatisfyingRequirements)
             return (ExecutionCommand.Hold, null);
 
         Status = ExecutionStepStatus.Succeeded;
@@ -329,9 +334,9 @@ public class ExecutionStep {
         return (command, state.Next);
     }
 
-    public bool IsSatisfyingPrompts() {
-        return Prompts.Count == 0 || Prompts.All(r => r.IsSatisfied);
-    }
+    public bool IsSatisfyingRequirements =>
+        (Prompts.Count == 0 || Prompts.All(r => r.IsSatisfied))
+        && (Type != StepType.Task || Status != ExecutionStepStatus.Running);
 
     public void Respond(short responseId, object? value, bool replace = false) {
         var response = Prompts.Find(r => r.Id == responseId);

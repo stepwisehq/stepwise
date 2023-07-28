@@ -12,6 +12,7 @@
       <Private>false</Private>
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
+    <PackageReference Include="OneOf" Version="3.0.255" />
   </ItemGroup>
 
 </Project>

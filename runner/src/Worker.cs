@@ -71,15 +71,19 @@ public class TaskRunner : BackgroundService
         var task = _tasks.Create("HttpReq", scope.ServiceProvider);
 
 
-        var props = new HttpReqProps {
-            Url = "https://google.com"
+        var props = new HttpReqInput {
+            Url = "https://jsonplaceholder.typicode.com/todos/1",
+            CaptureData = true
         };
 
         var ctx = new TaskContext {
+            TaskId = Guid.NewGuid(),
             Props = JsonSerializer.SerializeToElement(props)
         };
 
-        await task.Execute(ctx);
+        var res = await task.Execute(ctx);
+
+        _logger.LogInformation("Result: @{Res}", res);
 
         _app.StopApplication();
     }

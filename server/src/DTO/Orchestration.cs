@@ -190,3 +190,8 @@ public record ExecutionPromptDto {
 public record ListExecutionReq {
     public int OrgId { get; init; }
 }
+
+[ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]
+public record SendTaskSuccessReq {
+    public Guid TaskId { get; init; }
+}

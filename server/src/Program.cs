@@ -114,7 +114,8 @@ var dbDataSource = new NpgsqlDataSourceBuilder(connStringBuilder.ToString());
     dbDataSource
     .MapEnum<PromptType>()
     .MapEnum<ExecutionStatus>()
-    .MapEnum<ExecutionStepStatus>();
+    .MapEnum<ExecutionStepStatus>()
+    .MapEnum<StepType>();
 
 
 builder.Services.AddDbContextPool<StepWiseDbContext>(options =>

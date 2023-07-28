@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 
 namespace StepWise.Orchestration.Tasks;
@@ -13,13 +12,16 @@ public class HttpReqPlugin : IPlugin {
     }
 }
 
-public class HttpReqProps {
+public class HttpReqInput {
     public required string Url { get; init; }
+    public bool CaptureBody { get; init; }
+    public bool CaptureData { get; init; }
     public string? Match { get; init; }
 }
 
-public record TaskContext {
-    public JsonElement Props { get; init; }
+public class HttpReqOutput {
+    public string? ResponseBody { get; init; }
+    public JsonElement? ResponseData { get; init; }
 }
 
 public class HttpReq : ITask {
@@ -30,14 +32,25 @@ public class HttpReq : ITask {
         _logger = logger;
         _client = client;
     }
-    public async Task Execute(TaskContext ctx) {
 
-        var props = ctx.Props.Deserialize<HttpReqProps>()!;
-
+    public async Task<TaskResult> Execute(TaskContext ctx) {
+        _logger.LogInformation("HttpReq [{TaskId}] starting", ctx.TaskId);
+        var props = ctx.Props.Deserialize<HttpReqInput>()!;
         var resp = await _client.GetAsync(props.Url);
-
         _logger.LogInformation("HttpReq finished {Url} {Status}", props.Url, resp.StatusCode);
 
-        await Task.CompletedTask;
+        var body = props.CaptureBody ? await resp.Content.ReadAsStringAsync() : null;
+        JsonElement? data = props.CaptureData ? resp.Content.Headers.ContentType?.MediaType switch {
+            "application/json" => JsonDocument.Parse(await resp.Content.ReadAsStringAsync()).RootElement,
+            _ => null
+        } : null;
+
+        return new() {
+            Success = true,
+            Data = JsonSerializer.SerializeToElement(new HttpReqOutput() {
+                ResponseBody = body,
+                ResponseData = data
+            })
+        };
     }
 }

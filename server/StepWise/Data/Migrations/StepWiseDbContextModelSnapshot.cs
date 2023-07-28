@@ -3,7 +3,6 @@ using System;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using StepWise.Data.Models;
@@ -14,11 +13,9 @@ using StepWise.Server.Orchestration;
 namespace StepWise.Data.Migrations
 {
     [DbContext(typeof(StepWiseDbContext))]
-    [Migration("20230722042145_Initial")]
-    partial class Initial
+    partial class StepWiseDbContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -28,6 +25,7 @@ namespace StepWise.Data.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "execution_status", new[] { "running", "succeeded", "failed", "timed_out", "aborted" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "execution_step_status", new[] { "pending", "running", "succeeded", "failed" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "prompt_type", new[] { "boolean", "text", "doc", "number", "date", "file", "approval" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "step_type", new[] { "task", "prompt", "pass", "success", "fail" });
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "citext");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
@@ -1277,13 +1275,17 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("execution_step_status")
                         .HasColumnName("status");
 
+                    b.Property<StepType>("Type")
+                        .HasColumnType("step_type")
+                        .HasColumnName("type");
+
                     b.HasKey("Id", "ExecutionId")
-                        .HasName("pk_workflow_execution_states");
+                        .HasName("pk_workflow_execution_steps");
 
                     b.HasAlternateKey("ExecutionId", "Id")
-                        .HasName("ak_workflow_execution_states_execution_id_id");
+                        .HasName("ak_workflow_execution_steps_execution_id_id");
 
-                    b.ToTable("workflow_execution_states", (string)null);
+                    b.ToTable("workflow_execution_steps", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Server.Orchestration.Workflow", b =>

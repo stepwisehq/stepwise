@@ -1,4 +1,5 @@
-﻿using Serilog;
+﻿using System.Reflection;
+using Serilog;
 
 using StepWise.Orchestration.TaskRunner;
 using StepWise.Orchestration.Tasks;
@@ -19,19 +20,19 @@ builder.Services.Configure<RunnerOpts>(builder.Configuration);
 builder.Services.AddHostedService<TaskRunner>();
 
 var registry = new TaskRegistry();
-
-registry.Register<HttpReq>("HttpReq");
 builder.Services.AddSingleton(registry);
+var pluginHost = new PluginHost(registry);
 
+// Register plugins from the tasks project
+AppDomain.CurrentDomain.GetAssemblies()
+    .Where(a => a.GetName().Name == "StepWise.Tasks")
+    .SelectMany(a => a.GetTypes())
+    .Where(type => type.IsAssignableTo(typeof(IPlugin)) && !type.IsInterface && !type.IsAbstract)
+    .ToList()
+    .ForEach(type => {
+        var plugin = (IPlugin) Activator.CreateInstance(type)!;
+        plugin.Activate(pluginHost);
+    });
 
 var host = builder.Build();
-
-
-// See https://aka.ms/new-console-template for more information
-Console.WriteLine("Hello, World!");
-
-// AppDomain.CurrentDomain.GetAssemblies().ToList().ForEach(assembly => {
-//     Console.WriteLine(assembly.GetName().Name);
-// });
-
 host.Run();

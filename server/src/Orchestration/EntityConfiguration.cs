@@ -23,7 +23,7 @@ public class OrchestrationEntityConfiguration {
     }
 
     private void Configure(EntityTypeBuilder<ExecutionStep> builder) {
-        builder.ToTable("workflow_execution_states");
+        builder.ToTable("workflow_execution_steps");
         builder.HasKey("Id", "ExecutionId");
         builder.Property(e => e.Id).ValueGeneratedNever();
         builder
@@ -64,7 +64,8 @@ public class OrchestrationEntityConfiguration {
         builder
             .HasPostgresEnum<ExecutionStepStatus>()
             .HasPostgresEnum<ExecutionStatus>()
-            .HasPostgresEnum<PromptType>();
+            .HasPostgresEnum<PromptType>()
+            .HasPostgresEnum<StepType>();
 
         ConfigureWorkflow(builder.Entity<Workflow>());
         Configure(builder.Entity<Execution>());

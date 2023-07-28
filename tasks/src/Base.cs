@@ -1,7 +1,22 @@
-﻿namespace StepWise.Orchestration.Tasks;
+﻿using System.Text.Json;
+using OneOf;
+using StepWise.Orchestration.Tasks;
+
+namespace StepWise.Orchestration.Tasks;
 
 public interface ITask {
-    public Task Execute(TaskContext ctx);
+    public Task<TaskResult> Execute(TaskContext ctx);
+}
+
+public record TaskContext {
+    public required Guid TaskId { get; init; }
+    public JsonElement Props { get; init; }
+}
+
+public record TaskResult {
+    public bool Success { get; init; }
+    public string? Error { get; init; }
+    public JsonElement? Data { get; init; }
 }
 
 public interface IPluginHost {
