@@ -51,7 +51,7 @@ export const AriaButton = forwardRef((props: ButtonProps, ref: ForwardedRef<HTML
     const isTextOnly = (typeof children !== 'function') && React.Children.toArray(children).every(c => !React.isValidElement(c))
 
     return (
-      <div className="bg-white dark:bg-black p-12">
+      
         <Button
           className={({isFocusVisible, isDisabled}) =>
             clsx(
@@ -78,7 +78,7 @@ export const AriaButton = forwardRef((props: ButtonProps, ref: ForwardedRef<HTML
                 : children}
           </SlotProvider>
         </Button>
-      </div>
+
        
     )
 })
