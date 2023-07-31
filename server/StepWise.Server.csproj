@@ -8,6 +8,7 @@
     <UserSecretsId>aspnet-stepwise-9119BFF7-0D47-4FA0-869B-BBCE94AE9971</UserSecretsId>
     <ResolveStaticWebAssetsInputsDependsOn>RemoveIdentityAssets</ResolveStaticWebAssetsInputsDependsOn>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <PublishReadyToRun>true</PublishReadyToRun>
     <SelfContained>false</SelfContained>
   </PropertyGroup>
