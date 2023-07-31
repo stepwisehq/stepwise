@@ -10,7 +10,7 @@ using EFCore.NamingConventions.Internal;
 using StepWise.Data.Models;
 using StepWise.Data.Models.Interceptors;
 using StepWise.Data.Models.Quartz;
-using StepWise.Server.Orchestration;
+using StepWise.Orchestration;
 using StepWise.Data.Extensions;
 
 namespace StepWise.Data.Models;

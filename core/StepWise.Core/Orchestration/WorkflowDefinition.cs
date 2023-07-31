@@ -1,11 +1,10 @@
-using System.ComponentModel.DataAnnotations;
-using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 using StepWise.Data.Models;
 
-namespace StepWise.Server.Orchestration;
+namespace StepWise.Orchestration;
 
 
 public class Workflow {
@@ -29,7 +28,6 @@ public class WorkflowDefinition {
     public Dictionary<string, AbstractStep>
     States { get; init; } = new();
 
-
     public static WorkflowDefinition FromJsonElement(JsonElement element) =>
         JsonSerializer.Deserialize<WorkflowDefinition>(element, JsonSettings.JsonOptions)
         ?? throw new ArgumentException("Unable to deserialize workflow definition!");
@@ -39,14 +37,6 @@ public class WorkflowDefinition {
         JsonSerializer.Deserialize<WorkflowDefinition>(json, JsonSettings.JsonOptions)
         ?? throw new ArgumentException("Unable to deserialize workflow definition!");
 
-}
-
-public enum StepType {
-    Task = 0,
-    Prompt = 1,
-    Pass = 2,
-    Success = 3,
-    Fail = 4,
 }
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
@@ -68,6 +58,7 @@ public class TaskStep : AbstractStep {
     public override StepType Type { get; } = StepType.Task;
     public override string? Next { get; init; }
     public bool End { get; init; } = false;
+    public JsonObject? Props { get; init; }
 
     public override bool IsTerminal => End;
 
@@ -99,35 +90,6 @@ public class PromptStep : AbstractStep {
 
     public override bool IsTerminal => End;
 }
-
-public enum PromptMode {
-    UiOnly = 0,
-    ApiOnly = 1,
-    ApiAndUi = 2,
-}
-
-public enum PromptType {
-    Boolean = 0,
-    Text = 1,
-    Doc = 2,
-    Number = 3,
-    Date = 4,
-    File = 5,
-    Approval = 6,
-}
-
-public interface IPrompt<T> {
-    public PromptType
-    Type { get; }
-    public PromptMode
-    Mode { get; init; }
-    public string?
-    Label { get; init; }
-    public string?
-    Description { get; init; }
-    public T Default { get; init; }
-}
-
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
 [JsonDerivedType(typeof(BooleanPrompt), typeDiscriminator: nameof(PromptType.Boolean))]

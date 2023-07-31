@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace StepWise.Server.Orchestration;
+namespace StepWise.Orchestration;
 
 
 public class WorkflowDefinitionValidator : AbstractValidator<WorkflowDefinition> {

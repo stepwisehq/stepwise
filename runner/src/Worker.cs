@@ -7,6 +7,7 @@ using StepWise.Grpc.Services;
 using StepWise.Orchestration.Tasks;
 using StepWise.Runner.Tasks;
 using System.Text.Json;
+using Json.Schema;
 
 namespace StepWise.Orchestration.TaskRunner;
 
@@ -17,9 +18,9 @@ public class PluginHost : IPluginHost {
         _tasks = tasks;
     }
 
-    public void RegisterTask<T>(string name) where T : ITask {
+    public void RegisterTask<T>(string name, JsonSchema? propSchema) where T : ITask {
         Console.WriteLine($"Registering {typeof(T).Name}");
-        _tasks.Register<T>(name);
+        _tasks.Register<T>(name, propSchema);
     }
 }
 

@@ -1,4 +1,7 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using Json.Schema;
+using Json.Schema.Generation;
 using Microsoft.Extensions.Logging;
 
 namespace StepWise.Orchestration.Tasks;
@@ -8,7 +11,7 @@ public class HttpReqPlugin : IPlugin {
     public PluginDescriptor Descriptor => _descriptor;
 
     public void Activate(IPluginHost host) {
-        host.RegisterTask<HttpReq>("HttpReq");
+        host.RegisterTask<HttpReq>("HttpReq", HttpReqInput.Schema());
     }
 }
 
@@ -17,11 +20,16 @@ public class HttpReqInput {
     public bool CaptureBody { get; init; }
     public bool CaptureData { get; init; }
     public string? Match { get; init; }
+
+    public static JsonSchema Schema() {
+        var builder = new JsonSchemaBuilder();
+        return builder.FromType<HttpReqInput>();
+    }
 }
 
 public class HttpReqOutput {
     public string? ResponseBody { get; init; }
-    public JsonElement? ResponseData { get; init; }
+    public JsonNode? ResponseData { get; init; }
 }
 
 public class HttpReq : ITask {
@@ -40,8 +48,8 @@ public class HttpReq : ITask {
         _logger.LogInformation("HttpReq finished {Url} {Status}", props.Url, resp.StatusCode);
 
         var body = props.CaptureBody ? await resp.Content.ReadAsStringAsync() : null;
-        JsonElement? data = props.CaptureData ? resp.Content.Headers.ContentType?.MediaType switch {
-            "application/json" => JsonDocument.Parse(await resp.Content.ReadAsStringAsync()).RootElement,
+        var data = props.CaptureData ? resp.Content.Headers.ContentType?.MediaType switch {
+            "application/json" => JsonNode.Parse(await resp.Content.ReadAsStringAsync()),
             _ => null
         } : null;
 

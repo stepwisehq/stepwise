@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 
-namespace StepWise.Server.Orchestration;
+namespace StepWise.Orchestration;
 
 public static class JsonSettings {
     public static JsonSerializerOptions JsonOptions = new JsonSerializerOptions {

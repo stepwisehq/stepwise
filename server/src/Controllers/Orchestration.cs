@@ -2,17 +2,19 @@ using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
-using FluentValidation;
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using FluentValidation;
+
 using StepWise.Authorization;
 using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.OpenApi;
 using StepWise.IO;
-using StepWise.Server.Orchestration;
+using StepWise.Orchestration;
 
 namespace StepWise.Controllers;
 
@@ -50,7 +52,7 @@ public class OrchestrationController : ControllerBase {
 
         if (workflow is null) return NotFound($"Workflow {id} not found.");
 
-        return WorkflowDto.FromEntity(workflow);
+        return workflow.ToDto();
     }
 
     [AllowAnonymous]
@@ -67,7 +69,7 @@ public class OrchestrationController : ControllerBase {
         workflow.Definition = WorkflowDefinition.FromJson(dto.Definition);
         await _db.SaveChangesAsync();
 
-        return WorkflowDto.FromEntity(workflow);
+        return workflow.ToDto();
     }
 
     [AllowAnonymous]
@@ -109,7 +111,7 @@ public class OrchestrationController : ControllerBase {
         _db.Add(execution);
         await _db.SaveChangesAsync();
 
-        return ExecutionDto.FromEntity(execution);
+        return execution.ToDto();
     }
 
     [AllowAnonymous]
@@ -122,7 +124,7 @@ public class OrchestrationController : ControllerBase {
             .Where(e => e.Id == id)
             .FirstAsync();
 
-        var dto = ExecutionDto.FromEntity(execution);
+        var dto = execution.ToDto();
         return dto;
     }
 

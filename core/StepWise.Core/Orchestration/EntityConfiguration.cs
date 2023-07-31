@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Npgsql.EntityFrameworkCore;
 
-namespace StepWise.Server.Orchestration;
+
+namespace StepWise.Orchestration;
 
 public class OrchestrationEntityConfiguration {
 
@@ -18,13 +18,17 @@ public class OrchestrationEntityConfiguration {
 
     private void Configure(EntityTypeBuilder<Execution> builder) {
         builder.ToTable("workflow_executions");
+        builder
+            .HasOne(e => e.CurrentStep)
+            .WithOne()
+            .HasForeignKey(nameof(Execution), nameof(Execution.CurrentStepId));
         // builder.Property(e => e.Id).UseHiLo();
         builder.Ignore(e => e.ExecutionStepsByName);
     }
 
     private void Configure(EntityTypeBuilder<ExecutionStep> builder) {
         builder.ToTable("workflow_execution_steps");
-        builder.HasKey("Id", "ExecutionId");
+        // builder.HasKey("Id", "ExecutionId");
         builder.Property(e => e.Id).ValueGeneratedNever();
         builder.HasDiscriminator<StepType>("step_type")
             .HasValue<ExecutionPromptStep>(StepType.Prompt)

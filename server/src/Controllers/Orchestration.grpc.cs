@@ -11,22 +11,9 @@ using StepWise.Authorization;
 using StepWise.Data.Models;
 using StepWise.OpenApi;
 using StepWise.IO;
-using StepWise.Server.Orchestration;
+using StepWise.Orchestration;
 
 namespace StepWise.Grpc.Services;
-
-[ServiceContract]
-public interface IWorkflowService
-{
-    [OperationContract]
-    Task<List<ExecutionDto>> ListExecutions(ListExecutionReq request,
-        CallContext context = default);
-
-    [OperationContract]
-    Task SendTaskSuccess(SendTaskSuccessReq request, CallContext context = default);
-    [OperationContract]
-    Task SendTaskFailure(SendTaskFailureReq request, CallContext context = default);
-}
 
 public class WorkflowService : IWorkflowService {
     private readonly ILogger<WorkflowService> _logger;
@@ -53,7 +40,7 @@ public class WorkflowService : IWorkflowService {
         CallContext context = default) {
         var executions = await _db.Executions.Where(e => e.OrgId == dto.OrgId).ToListAsync();
 
-        return executions.Select(e => ExecutionDto.FromEntity(e)).ToList();
+        return executions.Select(e => e.ToDto()).ToList();
     }
 
     public async Task SendTaskSuccess(SendTaskSuccessReq dto, CallContext context = default) {}

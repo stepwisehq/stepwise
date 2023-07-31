@@ -1,6 +1,8 @@
+using Microsoft.Extensions.DependencyInjection;
+
 using FluentValidation;
 
-namespace StepWise.Server.Orchestration;
+namespace StepWise.Orchestration;
 
 public static class StepWiseOrchestrationServiceExtensions {
     public static IServiceCollection AddStepWiseOrchestration(this IServiceCollection services) {

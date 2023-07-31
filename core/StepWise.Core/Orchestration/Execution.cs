@@ -1,6 +1,6 @@
 using StepWise.Data.Models.Interceptors;
 
-namespace StepWise.Server.Orchestration;
+namespace StepWise.Orchestration;
 
 
 public enum ExecutionCommand {
@@ -10,16 +10,6 @@ public enum ExecutionCommand {
     Succeed = 3,
     Fail = 4,
 }
-
-public enum ExecutionStatus {
-    Running = 0,
-    Succeeded = 1,
-    Failed = 2,
-    TimedOut = 3,
-    Aborted = 4,
-}
-
-public readonly record struct BreakPointRecord(string State, ExecutionStepStatus Status);
 
 public class BreakPoint {
     public required string State { get; init; }
@@ -183,19 +173,6 @@ public class Execution : IHasInit {
     }
 }
 
-
-public enum ExecutionStepStatus {
-    Pending = 0,
-    Running = 1,
-    Succeeded = 2,
-    Failed = 3,
-}
-
-public static class ExecutionStepStatusExtensions {
-    public static bool IsTerminal(this ExecutionStepStatus status) =>
-        status == ExecutionStepStatus.Succeeded || status == ExecutionStepStatus.Failed;
-}
-
 public abstract class ExecutionPrompt {
     public ushort
     Id { get; init; }
@@ -292,6 +269,8 @@ public abstract class ExecutionStep {
     Prompts { get; private set; } = new();
     public Execution?
     Execution { get; private set; }
+    public Guid
+    ExecutionId { get; private set; }
     private AbstractStep?
     Step { get; set; }
     public string?

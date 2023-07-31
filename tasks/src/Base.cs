@@ -1,8 +1,13 @@
 ﻿using System.Text.Json;
-using OneOf;
-using StepWise.Orchestration.Tasks;
+using Json.Schema;
+
 
 namespace StepWise.Orchestration.Tasks;
+
+public interface ITaskPlugin {
+    public ITask Task { get; set; }
+    public string PropSchema { get; set; }
+}
 
 public interface ITask {
     public Task<TaskResult> Execute(TaskContext ctx);
@@ -20,7 +25,7 @@ public record TaskResult {
 }
 
 public interface IPluginHost {
-    public void RegisterTask<T>(string name) where T : ITask;
+    public void RegisterTask<T>(string name, JsonSchema propSchema) where T : ITask;
 }
 
 public interface IPlugin {
