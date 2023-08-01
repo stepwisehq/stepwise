@@ -20,6 +20,8 @@ using Npgsql;
 using Quartz;
 using Serilog;
 
+using StepWise.Extensibility;
+
 using StepWise.Startup;
 using StepWise.AspNetCore.Extensions;
 using StepWise.Grpc.Services;
@@ -70,6 +72,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressModelS
 builder.Services.AddCodeFirstGrpc();
 
 // Add StepWise services
+builder.Services.AddStepWisePlugins();
 builder.Services.AddScoped<PgBlobStorage>();
 builder.Services.AddScoped<DocService>();
 builder.Services.AddScoped<OrganizationService>();
@@ -263,6 +266,9 @@ if (app.Environment.IsDevelopment() || IsDebugBuild) {
 
 using (var serviceScope = app.Services.CreateScope()) {
     var services = serviceScope.ServiceProvider;
+
+    var pluginLoader = services.GetRequiredService<IPluginLoader>();
+    await pluginLoader.LoadPluginsAsync();
 
     var dbContext = services.GetRequiredService<StepWiseDbContext>();
     var config = services.GetRequiredService<IOptions<StepWiseOptions>>().Value;

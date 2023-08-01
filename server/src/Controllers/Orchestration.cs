@@ -15,6 +15,8 @@ using StepWise.Dto;
 using StepWise.OpenApi;
 using StepWise.IO;
 using StepWise.Orchestration;
+using StepWise.Orchestration.Tasks;
+using Json.Schema;
 
 namespace StepWise.Controllers;
 
@@ -26,6 +28,7 @@ public class OrchestrationController : ControllerBase {
     private readonly UserManager<ApplicationUser> _userM;
     private readonly IValidator<WorkflowDefinition> _wfValidator;
     private readonly IAuthorizationService _auth;
+    private readonly TaskRegistry _taskRegistry;
 
     public OrchestrationController (
     StepWiseDbContext db,
@@ -33,6 +36,7 @@ public class OrchestrationController : ControllerBase {
     IAuthorizationService authorizationService,
     ILogger<OrgsController> logger,
     IValidator<WorkflowDefinition> wfValidator,
+    TaskRegistry taskRegistry,
     HttpContextLinkGenerator linkGen) {
         _db = db;
         _userM = userManager;
@@ -40,6 +44,7 @@ public class OrchestrationController : ControllerBase {
         _logger = logger;
         _linkGen = linkGen;
         _wfValidator = wfValidator;
+        _taskRegistry = taskRegistry;
     }
 
     [AllowAnonymous]
@@ -148,4 +153,19 @@ public class OrchestrationController : ControllerBase {
 
         return true;
     }
+
+    [AllowAnonymous]
+    [HttpGet("/api/orgs/{org:int}/tasks", Name = "TaskList")]
+    public async Task<ActionResult<List<TaskDto>>> ListTasks(int org) {
+        var tasks = await _taskRegistry.ListTasksAsync();
+        return tasks.Select(t => new TaskDto() {
+            Name = t.Name,
+            PropSchema = t.PropSchema
+        }).ToList();
+    }
+}
+
+public record TaskDto {
+    public required string Name { get; init; }
+    public JsonSchema? PropSchema { get; init; }
 }

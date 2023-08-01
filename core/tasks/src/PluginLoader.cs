@@ -2,10 +2,12 @@ using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using StepWise.Orchestration.Tasks;
 
+namespace StepWise.Extensibility;
+
 public static class PluginServiceExtensions {
     public static IServiceCollection AddStepWisePlugins(this IServiceCollection services) {
         services.AddSingleton(new TaskRegistry());
-        services.AddSingleton<StepWise.Orchestration.Tasks.IPluginLoader, PluginHost>();
+        services.AddSingleton<IPluginHost, PluginHost>();
         services.AddSingleton<IPluginLoader, PluginLoader>();
         services.AddSingleton<IPluginSource>(
             new AssemblyPluginSource(Assembly.GetExecutingAssembly())
@@ -36,10 +38,10 @@ public interface IPluginLoader {
 }
 
 public class PluginLoader : IPluginLoader {
-    private readonly StepWise.Orchestration.Tasks.IPluginLoader _pluginHost;
+    private readonly IPluginHost _pluginHost;
     private readonly IEnumerable<IPluginSource> _sources;
 
-    public PluginLoader(StepWise.Orchestration.Tasks.IPluginLoader pluginHost, IEnumerable<IPluginSource> sources) {
+    public PluginLoader(IPluginHost pluginHost, IEnumerable<IPluginSource> sources) {
         _pluginHost = pluginHost;
         _sources = sources.ToList();
     }

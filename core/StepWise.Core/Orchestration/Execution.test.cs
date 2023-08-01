@@ -1,9 +1,11 @@
+using Xunit;
 using Xunit.Abstractions;
 using FluentAssertions;
-using StepWise.Dto;
-using StepWise.Server.Orchestration;
 
-namespace test;
+using StepWise.Dto;
+
+
+namespace StepWise.Orchestration.Test;
 
 public class ExecutionTest
 {
@@ -13,6 +15,7 @@ public class ExecutionTest
 
     [Fact]
     public void BasicExecutionTest() {
+        Console.WriteLine("Foo");
         var workflow = new Workflow() {
             OrgId = 0,
             Definition = new() {
@@ -153,8 +156,6 @@ public class ExecutionTest
         );
 
         execution.Respond("Foo1", "Stuff", true);
-
-        var dto = ExecutionDto.FromEntity(execution);
     }
 
     [Fact]

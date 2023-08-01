@@ -1,12 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Xunit;
 using Xunit.Abstractions;
 using FluentAssertions;
-using NuGet.Protocol;
-using StepWise.Server.Orchestration;
 
-namespace test;
+
+namespace StepWise.Orchestration.Test;
 
 public class WorkflowTest
 {

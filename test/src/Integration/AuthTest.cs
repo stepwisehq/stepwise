@@ -1,9 +1,9 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
 using StepWise.Dto;
-using StepWise.Server;
 
-namespace test;
+
+namespace StepWise.Server.Test;
 
 public class AuthControllerIntegrationTests : IClassFixture<CustomWebApplicationFactory<Program>>
 {

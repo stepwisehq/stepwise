@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 using Json.Schema;
 
+
 namespace StepWise.Orchestration.Tasks;
 
 public interface ITaskPlugin {
@@ -25,20 +26,24 @@ public record TaskResult {
     public JsonElement? Data { get; init; }
 }
 
-public interface IPluginLoader {
+public interface IPluginHost {
     public void RegisterTask<T>(string name, JsonSchema propSchema) where T : ITask;
 }
 
 public interface IPlugin {
     public PluginDescriptor Descriptor { get; }
 
-    public void Activate(IPluginLoader host);
+    public void Activate(IPluginHost host);
 }
 
 public record PluginDescriptor (string Name, string Type);
 
 public class TaskRegistry {
     private Dictionary<string, RegisteredTask> Tasks { get; } = new();
+
+    public async Task<List<RegisteredTask>> ListTasksAsync() {
+        return Tasks.Values.ToList();
+    }
 
     public void Register<T>(string name) where T : ITask {
         Tasks[name] = RegisteredTask.Create<T>(name, null);
@@ -72,7 +77,7 @@ public record RegisteredTask {
     }
 }
 
-public class PluginHost : IPluginLoader {
+public class PluginHost : IPluginHost {
     private TaskRegistry _tasks { get; }
 
     public PluginHost(TaskRegistry tasks) {

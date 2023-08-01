@@ -1,6 +1,7 @@
 ﻿using System.Reflection;
 using Serilog;
 
+using StepWise.Extensibility;
 using StepWise.Orchestration.TaskRunner;
 using StepWise.Orchestration.Tasks;
 using StepWise.Runner.Tasks;

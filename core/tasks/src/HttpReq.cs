@@ -10,7 +10,7 @@ public class HttpReqPlugin : IPlugin {
     private static readonly PluginDescriptor _descriptor = new ("HttpReq", "task");
     public PluginDescriptor Descriptor => _descriptor;
 
-    public void Activate(IPluginLoader host) {
+    public void Activate(IPluginHost host) {
         host.RegisterTask<HttpReq>("HttpReq", HttpReqInput.Schema());
     }
 }
