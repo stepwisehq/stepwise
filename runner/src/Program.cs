@@ -17,22 +17,8 @@ builder.Services.AddSerilog(configure => {
         .Enrich.FromLogContext();
 });
 builder.Services.Configure<RunnerOpts>(builder.Configuration);
+builder.Services.AddStepWisePlugins();
 builder.Services.AddHostedService<TaskRunner>();
-
-var registry = new TaskRegistry();
-builder.Services.AddSingleton(registry);
-var pluginHost = new PluginHost(registry);
-
-// Register plugins from the tasks project
-AppDomain.CurrentDomain.GetAssemblies()
-    .Where(a => a.GetName().Name == "StepWise.Tasks")
-    .SelectMany(a => a.GetTypes())
-    .Where(type => type.IsAssignableTo(typeof(IPlugin)) && !type.IsInterface && !type.IsAbstract)
-    .ToList()
-    .ForEach(type => {
-        var plugin = (IPlugin) Activator.CreateInstance(type)!;
-        plugin.Activate(pluginHost);
-    });
 
 var host = builder.Build();
 host.Run();

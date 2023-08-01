@@ -11,18 +11,7 @@ using Json.Schema;
 
 namespace StepWise.Orchestration.TaskRunner;
 
-public class PluginHost : IPluginHost {
-    private TaskRegistry _tasks { get; }
 
-    public PluginHost(TaskRegistry tasks) {
-        _tasks = tasks;
-    }
-
-    public void RegisterTask<T>(string name, JsonSchema? propSchema) where T : ITask {
-        Console.WriteLine($"Registering {typeof(T).Name}");
-        _tasks.Register<T>(name, propSchema);
-    }
-}
 
 public class TaskRunner : BackgroundService
 {
@@ -31,18 +20,21 @@ public class TaskRunner : BackgroundService
     private readonly TaskRegistry _tasks;
     private readonly IHostApplicationLifetime _app;
     private readonly RunnerOpts _opts;
+    private readonly IPluginLoader _pluginLoader;
 
     public TaskRunner(
         IOptions<RunnerOpts> opts,
         ILogger<TaskRunner> logger,
         TaskRegistry tasks,
         IServiceProvider services,
-        IHostApplicationLifetime app)
+        IHostApplicationLifetime app,
+        IPluginLoader pluginLoader)
     {
         _opts = opts.Value;
         _logger = logger;
         _tasks = tasks;
         _app = app;
+        _pluginLoader = pluginLoader;
         _services = new ServiceCollection()
             .AddSingleton(services.GetService<ILoggerFactory>()!)
             .AddSingleton(new HttpClient())
@@ -52,6 +44,8 @@ public class TaskRunner : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        _logger.LogInformation("Loading plugins");
+        await _pluginLoader.LoadPluginsAsync();
         _logger.LogInformation($"TaskRunner started for job {_opts.JobKey}");
         // using var channel = GrpcChannel.ForAddress("http://localhost:5000");
         // var client = channel.CreateGrpcService<IWorkflowService>();
