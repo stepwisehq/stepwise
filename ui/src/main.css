@@ -5,3 +5,32 @@
 html.dark body{
   @apply !bg-black;
 }
+
+.sw-aria-tab.primary[aria-selected="true"] {
+  @apply border-b-[3px] border-indigo-500;
+  @apply transition duration-150 ease-out;
+}
+.sw-aria-tab.primary[aria-selected="true"]:hover{
+  @apply ease-in;
+}
+
+.sw-aria-tab.secondary[aria-selected="true"] {
+  @apply rounded;
+  @apply transition duration-150 ease-out;
+  @apply  bg-gray-200 text-gray-900 border-gray-200;
+  @apply !no-underline;
+}
+
+.sw-aria-tab.secondary[aria-selected="true"]:hover{
+  @apply ease-in;
+  @apply  bg-gray-300 text-gray-900 border-gray-300;
+}
+
+html.dark body{
+  .sw-aria-tab.secondary[aria-selected="true"] {
+    @apply bg-gray-700 text-gray-200 border-gray-700;
+  }
+  .sw-aria-tab.secondary[aria-selected="true"]:hover {
+    @apply bg-gray-800; 
+  }
+}
