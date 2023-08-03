@@ -9,16 +9,6 @@ import clsx from 'clsx'
 
 import { TabsProps, TabProps, TabListProps, TabPanelsProps, TabPanelProps } from './Props'
 
-// export interface TabsProps extends AriaTabsProps {}
-
-// export interface TabProps extends AriaTabProps {}
-// 
-// export interface TabListProps extends AriaTabListProps<TabProps> {}
-// 
-// export interface TabPanelsProps extends AriaTabPanelsProps<TabPanelProps> {}
-// 
-// export interface TabPanelProps extends AriaTabPanelProps {}
-
 export const BaseTabsStyles = {
     size: {
         xs: 'text-xs py-0.2 !px-2 ',
