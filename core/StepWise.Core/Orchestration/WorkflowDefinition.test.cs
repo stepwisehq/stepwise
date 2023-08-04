@@ -30,6 +30,10 @@ public class WorkflowTest
                         "type" : "Text",
                         "label": "Enter some text pls!",
                         "default" : "Hello World!!"
+                      },
+                      "SomeApproval" : {
+                        "type" : "Approval",
+                        "label": "Enter some text pls!"
                       }
                     }
                 }

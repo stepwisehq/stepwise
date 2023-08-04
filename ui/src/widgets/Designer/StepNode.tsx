@@ -1,5 +1,5 @@
 import { WorkflowStepInfo } from '@/components/Workflow/StepInfo';
-import { State } from '@/stores/WorkflowDefinition';
+import { Step } from '@/stores/WorkflowDefinition';
 import { observer } from 'mobx-react-lite'
 import { useCallback } from 'react'
 import { Handle, Position } from 'reactflow'
@@ -11,7 +11,7 @@ export const StepNode = observer( ({ data }: any) => {
         console.log(evt.target.value);
     }, []);
 
-    const step = data.step as State
+    const step = data.step as Step
 
     return (<>
         <Handle type="target" position={Position.Top} />

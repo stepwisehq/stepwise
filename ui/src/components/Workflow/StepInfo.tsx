@@ -1,6 +1,6 @@
 import { observer } from "mobx-react-lite"
 import { AriaButtonProps } from "react-aria"
-import { State, StateStatus } from "@/stores/WorkflowDefinition"
+import { Step, StepStatus } from "@/stores/WorkflowDefinition"
 import { IconCircleDotted, IconProgress, IconProgressCheck, IconUsers } from "@tabler/icons-react"
 import { SplitGroup } from "../SplitGroup/SplitGroup"
 import clsx from "clsx"
@@ -15,7 +15,7 @@ const Styles = {
 }
 
 interface Props extends React.PropsWithChildren<AriaButtonProps> {
-    step: State
+    step: Step
     selected?: boolean
     variant?: 'default' | 'chip'
 }
@@ -38,13 +38,13 @@ export const WorkflowStepInfo = observer(({step, selected = false, ...props}: Pr
                     </div>
                 </div>
                 <div>
-                    {step.status == StateStatus.Running && <div>
+                    {step.status == StepStatus.Running && <div>
                         <IconProgress className="text-green-600"/>
                     </div>}
-                    {step.status == StateStatus.Pending && <div>
+                    {step.status == StepStatus.Pending && <div>
                         <IconCircleDotted/>
                     </div>}
-                    {step.status == StateStatus.Succeeded && <div>
+                    {step.status == StepStatus.Succeeded && <div>
                         <IconProgressCheck className="text-green-600"/>
                     </div>}
                 </div>

@@ -8,8 +8,6 @@ export class ExecutionStore {
     constructor(readonly sw: StepWise) {
         makeAutoObservable(this)
     }
-
-
 }
 
 export class Execution {

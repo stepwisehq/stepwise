@@ -302,7 +302,7 @@ export const ExecutionDto: coreClient.CompositeMapper = {
         serializedName: "id",
         required: true,
         type: {
-          name: "Number"
+          name: "Uuid"
         }
       },
       orgId: {
@@ -326,8 +326,8 @@ export const ExecutionDto: coreClient.CompositeMapper = {
           className: "WorkflowRef"
         }
       },
-      currentState: {
-        serializedName: "currentState",
+      currentStep: {
+        serializedName: "currentStep",
         nullable: true,
         type: {
           name: "String"
@@ -349,7 +349,7 @@ export const ExecutionDto: coreClient.CompositeMapper = {
           element: {
             type: {
               name: "Composite",
-              className: "BreakPoint"
+              className: "IBreakPoint"
             }
           }
         }
@@ -404,7 +404,7 @@ export const ExecutionStateDto: coreClient.CompositeMapper = {
         serializedName: "id",
         required: true,
         type: {
-          name: "Number"
+          name: "Uuid"
         }
       },
       name: {
@@ -500,10 +500,10 @@ export const ExecutionPromptDto: coreClient.CompositeMapper = {
   }
 };
 
-export const BreakPoint: coreClient.CompositeMapper = {
+export const IBreakPoint: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
-    className: "BreakPoint",
+    className: "IBreakPoint",
     modelProperties: {
       state: {
         serializedName: "state",
@@ -552,6 +552,32 @@ export const ResponseCreateDto: coreClient.CompositeMapper = {
         required: true,
         type: {
           name: "any"
+        }
+      }
+    }
+  }
+};
+
+export const TaskDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "TaskDto",
+    modelProperties: {
+      name: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "name",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      propSchema: {
+        serializedName: "propSchema",
+        nullable: true,
+        type: {
+          name: "String"
         }
       }
     }

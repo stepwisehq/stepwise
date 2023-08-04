@@ -184,17 +184,6 @@ export const body2: OperationParameter = {
   mapper: WorkflowCreateDtoMapper
 };
 
-export const id1: OperationURLParameter = {
-  parameterPath: "id",
-  mapper: {
-    serializedName: "id",
-    required: true,
-    type: {
-      name: "Number"
-    }
-  }
-};
-
 export const body3: OperationParameter = {
   parameterPath: "body",
   mapper: ResponseCreateDtoMapper
@@ -204,6 +193,17 @@ export const executionId: OperationURLParameter = {
   parameterPath: "executionId",
   mapper: {
     serializedName: "executionId",
+    required: true,
+    type: {
+      name: "Uuid"
+    }
+  }
+};
+
+export const id1: OperationURLParameter = {
+  parameterPath: "id",
+  mapper: {
+    serializedName: "id",
     required: true,
     type: {
       name: "Number"

@@ -44,6 +44,7 @@ using FluentValidation;
 using StepWise.FluentValidation;
 using StepWise.Services;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
+using Json.Schema;
 
 
 #if (DEBUG)
@@ -248,6 +249,7 @@ builder.Services.AddCors(options =>
 builder.Services.AddSwaggerGen(o => {
     o.SwaggerDoc("v1", new OpenApiInfo { Title = "StepWise API", Version = "v1"});
     o.OperationFilter<BinaryPayloadFilter>();
+    o.MapType<JsonSchema>(() => new OpenApiSchema { Type = "object" });
     o.EnableAnnotations();
 });
 

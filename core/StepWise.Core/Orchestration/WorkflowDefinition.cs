@@ -58,7 +58,7 @@ public class TaskStep : AbstractStep {
     public override StepType Type { get; } = StepType.Task;
     public override string? Next { get; init; }
     public bool End { get; init; } = false;
-    public JsonObject? Props { get; init; }
+    public JsonObject? Parameters { get; init; }
 
     public override bool IsTerminal => End;
 
@@ -70,6 +70,8 @@ public class PassStep : AbstractStep {
     public override StepType Type { get; } = StepType.Pass;
     public override string? Next { get; init; }
     public bool End { get; init; } = false;
+
+    public JsonElement? Result { get; init; }
 
     public override bool IsTerminal => End;
 }

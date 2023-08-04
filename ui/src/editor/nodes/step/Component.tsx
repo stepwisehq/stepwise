@@ -3,13 +3,13 @@ import { NodeViewWrapper, NodeViewProps } from '@tiptap/react'
 import { observer } from 'mobx-react-lite'
 import clsx from 'clsx'
 import { RootContext, WorkspaceContext } from '@/contexts'
-import { State, Workflow } from '@/stores/WorkflowDefinition'
+import { Step, Workflow } from '@/stores/WorkflowDefinition'
 import { WorkflowStepInfo } from '@/components/Workflow/StepInfo'
 import { computed } from 'mobx'
 import { useButton, usePress } from 'react-aria'
 
 
-function renderStep(workflow: Workflow, step: State) {
+function renderStep(workflow: Workflow, step: Step) {
     return (<>
         {step ? <WorkflowStepInfo step={step} variant='chip' /> : renderPlaceholder()}
     </>

@@ -23,7 +23,7 @@ public class HttpReqInput {
 
     public static JsonSchema Schema() {
         var builder = new JsonSchemaBuilder();
-        return builder.FromType<HttpReqInput>();
+        return builder.FromType<HttpReqInput>(new() {PropertyNamingMethod = PropertyNamingMethods.CamelCase});
     }
 }
 

@@ -5,7 +5,7 @@ import { RootContext, WorkspaceContext } from '@/contexts';
 import { RootStore } from '@/stores/Root';
 import { StepWise } from '@/client';
 import { WorkspaceMode } from '@/stores/WorkspaceCtx';
-import { StateType, Workflow } from '@/stores/WorkflowDefinition';
+import { StepType, Workflow } from '@/stores/WorkflowDefinition';
 
 
 const rootStore = new RootStore(new StepWise('localhost'))
@@ -55,13 +55,13 @@ const wf = Workflow.FromDefinition('Foo', 0, {id: "abcd", revision: 0}, {
     StartAt: 'Step1',
     States: {
         "Start": {
-            Type: StateType.Prompt,
+            Type: StepType.Prompt,
             Next: "Step2",
             Comment: "First step",
             End: false
         },
         "Step2": {
-            Type: StateType.Prompt,
+            Type: StepType.Prompt,
             Comment: "Final step",
             End: true
         }

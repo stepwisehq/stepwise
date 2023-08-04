@@ -38,6 +38,8 @@ import {
   ResponseCreateDto,
   ExecutionResponseCreateOptionalParams,
   ExecutionResponseCreateResponse,
+  TaskListOptionalParams,
+  TaskListResponse,
   OrgGetByIdOptionalParams,
   OrgGetByIdResponse,
   RunbookListByOrgOptionalParams,
@@ -326,7 +328,7 @@ export class StepWise extends coreClient.ServiceClient {
    */
   executionGet(
     org: number,
-    id: number,
+    id: string,
     options?: ExecutionGetOptionalParams
   ): Promise<ExecutionGetResponse> {
     return this.sendOperationRequest(
@@ -343,7 +345,7 @@ export class StepWise extends coreClient.ServiceClient {
    */
   executionResponseCreate(
     org: number,
-    executionId: number,
+    executionId: string,
     body: ResponseCreateDto,
     options?: ExecutionResponseCreateOptionalParams
   ): Promise<ExecutionResponseCreateResponse> {
@@ -351,6 +353,17 @@ export class StepWise extends coreClient.ServiceClient {
       { org, executionId, body, options },
       executionResponseCreateOperationSpec
     );
+  }
+
+  /**
+   * @param org
+   * @param options The options parameters.
+   */
+  taskList(
+    org: number,
+    options?: TaskListOptionalParams
+  ): Promise<TaskListResponse> {
+    return this.sendOperationRequest({ org, options }, taskListOperationSpec);
   }
 
   /**
@@ -738,7 +751,7 @@ const executionGetOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.ExecutionDto
     }
   },
-  urlParameters: [Parameters.$host, Parameters.org, Parameters.id1],
+  urlParameters: [Parameters.$host, Parameters.id, Parameters.org],
   headerParameters: [Parameters.accept],
   serializer
 };
@@ -754,6 +767,23 @@ const executionResponseCreateOperationSpec: coreClient.OperationSpec = {
   urlParameters: [Parameters.$host, Parameters.org, Parameters.executionId],
   headerParameters: [Parameters.contentType, Parameters.accept],
   mediaType: "json",
+  serializer
+};
+const taskListOperationSpec: coreClient.OperationSpec = {
+  path: "/api/orgs/{org}/tasks",
+  httpMethod: "GET",
+  responses: {
+    200: {
+      bodyMapper: {
+        type: {
+          name: "Sequence",
+          element: { type: { name: "Composite", className: "TaskDto" } }
+        }
+      }
+    }
+  },
+  urlParameters: [Parameters.$host, Parameters.org],
+  headerParameters: [Parameters.accept],
   serializer
 };
 const orgGetByIdOperationSpec: coreClient.OperationSpec = {

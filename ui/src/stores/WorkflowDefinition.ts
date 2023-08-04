@@ -1,67 +1,75 @@
-import { ExecutionDto, WorkflowDto, WorkflowRef } from "@/client"
-import { makeAutoObservable } from "mobx"
+import type { JSONSchema7 } from 'json-schema'
+import { merge } from 'lodash-es'
+import { action, computed, makeAutoObservable, makeObservable, observable, override } from "mobx"
 import { v4 as uuidv4 } from "uuid"
 
+import { ExecutionDto, WorkflowDto, WorkflowRef } from "@/client"
+
 export interface IWorkflowDefinition {
-    StartAt: string,
-    States: { [key: string]: IState }
+    startAt: string,
+    states: { [key: string]: IStep }
 }
 
-export enum StateType {
+export enum StepType {
     Prompt = "Prompt",
     Pass = "Pass",
     Task = "Task"
 }
 
-export enum StateStatus {
+export enum StepStatus {
     Pending = "Pending",
     Running = "Running",
     Succeeded = "Succeeded"
 }
 
-export interface IState {
-    Type: StateType,
-    Id?: string,
-    Comment?: string,
-    Status?: StateStatus,
-    Next?: string,
-    End: boolean
-    Prompts?: { [key: string]: IPrompt }
+export interface IStep {
+    type: StepType,
+    id?: string,
+    comment?: string,
+    status?: StepStatus,
+    next?: string,
+    end: boolean
+    prompts?: { [key: string]: IPrompt }
 }
 
-export class Task implements IState {
-    Type = StateType.Task
-    Id = uuidv4()
-    Status?: StateStatus
-    End = false
-    Prompts = {}
+export interface ITaskStep extends IStep {
+    task: string
+    parameters: any
 }
+
+// export class Task implements IStep {
+//     type = StepType.Task
+//     id = uuidv4()
+//     status?: StepStatus
+//     end = false
+//     prompts = {}
+// }
 
 export class Workflow {
     name!: string
     orgId!: number
-    startAt!: State
-    states: Map<string, State> = new Map<string, State>()
-    statesById = new Map<string, State>()
+    startAt!: Step
+    steps: Map<string, Step> = new Map<string, Step>()
+    statesById = new Map<string, Step>()
     ref?: {
         id: string
         revision: number
     }
-    executionId?: number
+    executionId?: string
 
     startedAt?: Date
     finishedAt?: Date
 
-    selectedState?: State
+    selectedState?: Step
 
     constructor() {
         makeAutoObservable(this)
     }
 
     get stateList() {
-        const list = Array.from(this.states.values())
+        const list = Array.from(this.steps.values())
         let curState = list.find(s => !s.previous)
-        const orderedStates: State[] = [curState!]
+        const orderedStates: Step[] = [curState!]
         while (curState = curState?.next) {
             orderedStates.push(curState)
         }
@@ -79,23 +87,23 @@ export class Workflow {
         wf.orgId = orgId
         wf.ref = ref
 
-        for (const [k, v] of Object.entries(spec.States)) {
-            const state = new State(k, v, wf)
-            wf.states.set(k, state)
+        for (const [k, v] of Object.entries(spec.states)) {
+            const state = Step.FromSpec(k, v, wf)
+            wf.steps.set(k, state)
             wf.statesById.set(state.id, state)
         }
 
-        for (const [k, v] of Object.entries(spec.States)) {
-            const state = wf.states.get(k)
+        for (const [k, v] of Object.entries(spec.states)) {
+            const state = wf.steps.get(k)
             if (!state) throw new Error(`State ${k} not found.`)
-            if (!v.Next) continue
-            const next = wf.states.get(v.Next)
-            if (!next) throw new Error(`Unable to find next state ${v.Next}`)
+            if (!v.next) continue
+            const next = wf.steps.get(v.next)
+            if (!next) throw new Error(`Unable to find next state ${v.next}`)
             state.next = next
             next.previous = state
         }
 
-        wf.startAt = wf.states.get(spec.StartAt)!
+        wf.startAt = wf.steps.get(spec.startAt)!
 
         return wf
     }
@@ -110,20 +118,22 @@ export class Workflow {
         }
     }
 
-    addState(name?: string) {
-        name = name || `Step ${this.states.size + 1}`
-        const end = Array.from(this.states.values()).find(s => s.end)
+    addStep(name?: string, type: StepType = StepType.Task) {
+        name = name || `Step ${this.steps.size + 1}`
+        const end = Array.from(this.steps.values()).find(s => s.end)
         if (!end) throw new Error("Unable to locate end state.")
-        const state = new State(name, {
-                End: true,
-                Comment: "Do some stuff.",
-                Prompts: {Approve: {Type: PromptType.Approval}}
+        const step = Step.FromSpec(name, {
+                type,
+                task: "HttpReq",
+                end: true,
+                comment: "Do some stuff.",
+                prompts: {Approve: {type: PromptType.Approval}}
             },
             this
         )
-        this.states.set(name, state)
-        this.statesById.set(state.id, state)
-        end.addNext(state)
+        this.steps.set(name, step)
+        this.statesById.set(step.id, step)
+        end.addNext(step)
     }
 
     updateFromExecutionDto(dto: ExecutionDto) {
@@ -131,53 +141,51 @@ export class Workflow {
         this.startedAt = dto.startedAt
         this.finishedAt = dto.finishedAt
         for (const [k, v] of Object.entries(dto.states!)) {
-            console.log(k, v)
-            const state = this.states.get(k)
-            console.log(state)
+            const state = this.steps.get(k)
             if (!state) continue
-            state.status = v.status as StateStatus
+            state.status = v.status as StepStatus
             state.startedAt = v.startedAt
             state.finishedAt = v.finishedAt
         }
-        this.selectedState = this.stateList.find(s => s.status === StateStatus.Running)
+        this.selectedState = this.stateList.find(s => s.status === StepStatus.Running)
     }
 
     toDefinition() {
         const def: IWorkflowDefinition = {
-            StartAt: this.startAt.name,
-            States: {}
+            startAt: this.startAt.name,
+            states: {}
         }
 
-        this.states.forEach(s => {
-            def.States[s.name] = s.toDefinition()
+        this.steps.forEach(s => {
+            def.states[s.name] = s.toDefinition()
         })
 
         return def
     }
 
-    insertAfter(state: State, next: State) {
+    insertAfter(state: Step, next: Step) {
         state.addNext(next)
         if (!state.previous) this.startAt = state
     }
 
-    updateState(state: State, spec: Partial<State>) {
+    updateState(state: Step, spec: Partial<Step>) {
         const key = state.name
         Object.assign(state, spec)
         if (key !== state.name) {
-            this.states.delete(key)
-            this.states.set(state.name, state)
+            this.steps.delete(key)
+            this.steps.set(state.name, state)
         }
     }
 }
 
-export class State {
-    type: StateType = StateType.Prompt
+export abstract class Step {
+    type: StepType = StepType.Prompt
     id: string = uuidv4()
-    status?: StateStatus
+    status?: StepStatus
     name!: string
     comment?: string
-    previous?: State
-    next?: State
+    previous?: Step
+    next?: Step
     prompts: Map<string, Prompt> = new Map<string, Prompt>()
 
     startedAt?: Date
@@ -189,30 +197,51 @@ export class State {
         return ! !!this.next
     }
 
-    constructor(name: string, spec?: Partial<IState>, workflow?: Workflow) {
-        makeAutoObservable(this)
+    constructor(name: string, spec?: Partial<IStep>, workflow?: Workflow) {
+        makeObservable(this, {
+            type: observable,
+            id: observable,
+            status: observable,
+            name: observable,
+            comment: observable,
+            previous: observable,
+            next: observable,
+            prompts: observable,
+            startedAt: observable,
+            finishedAt: observable,
+            end: computed,
+            updateFromSpec: action,
+            addNextId: action,
+            unlink: action,
+            addNext: action,
+        })
         this.workflow = workflow
         this.name = name
-        if (spec) this.updateFromSpec(spec)
     }
 
-    updateFromSpec(spec: Partial<IState>) {
-        spec.Type && (this.type = spec.Type)
-        spec.Status && (this.status = spec.Status)
-        spec.Comment && (this.comment = spec.Comment)
+    updateFromSpec(spec: Partial<IStep>) {
+        spec.type && (this.type = spec.type)
+        spec.status && (this.status = spec.status)
+        spec.comment && (this.comment = spec.comment)
         // spec.End !== undefined && (this.end = spec.End)
-        spec.Id && (this.id = spec.Id) || (this.id = uuidv4())
+        spec.id && (this.id = spec.id) || (this.id = uuidv4())
 
-        if (!spec.Prompts) return
-        for (const [k, v] of Object.entries(spec.Prompts)) {
+        if (!spec.prompts) return
+        for (const [k, v] of Object.entries(spec.prompts)) {
             const prompt = Prompt.FromDefinitionSpec(k, v)
             this.prompts.set(k, prompt)
         }
     }
 
-    static FromDefinitionSpec(name: string, spec: IState, workflow?: Workflow) {
-        const state = new State(name, spec, workflow)
-        return state
+    static FromSpec(name: string, spec: IStep | ITaskStep, workflow?: Workflow) {
+        switch (spec.type) {
+            case StepType.Prompt:
+                return new PromptStep(name, spec, workflow)
+            case StepType.Task:
+                return new TaskStep(name, spec, workflow)
+            default:
+                throw new Error(`Unknown step type ${spec.type}`)
+        }
     }
 
     toDefinition() {
@@ -222,15 +251,15 @@ export class State {
             prompts[k] = v.toDefinition()
         }
 
-        const def: IState = {
-            Type: this.type,
-            Id: this.id,
-            Comment: this.comment,
-            End: this.end,
-            Prompts: prompts
+        const def: IStep = {
+            type: this.type,
+            id: this.id,
+            comment: this.comment,
+            end: this.end,
+            prompts: prompts
         }
 
-        if (this.next) def.Next = this.next.name
+        if (this.next) def.next = this.next.name
         return def
     }
 
@@ -249,7 +278,7 @@ export class State {
         this.next = this.previous = undefined
     }
 
-    addNext(next: State) {
+    addNext(next: Step) {
         if (this === next) return
 
         next.unlink()
@@ -261,6 +290,40 @@ export class State {
     }
 }
 
+export class PromptStep extends Step {
+    constructor(name: string, spec?: Partial<IStep>, workflow?: Workflow) {
+        super(name, spec, workflow)
+    }
+}
+
+export class TaskStep extends Step {
+    task: string = "HttpReq"
+    parameters: any
+
+    constructor(name: string, spec?: Partial<IStep>, workflow?: Workflow) {
+        super(name, spec, workflow)
+        makeObservable(this, {
+            task: observable,
+            parameters: observable,
+            updateFromSpec: override,
+        })
+        if (spec) this.updateFromSpec(spec)
+    }
+
+    updateFromSpec(spec: Partial<ITaskStep>) {
+        super.updateFromSpec(spec)
+        super.updateFromSpec(spec)
+        this.parameters = spec.parameters
+    }
+
+    toDefinition() {
+        const def = super.toDefinition() as ITaskStep
+        def.task = this.task
+        def.parameters = this.parameters
+        return def
+    }
+}
+
 export enum PromptType {
     Confirm = "Confirm",
     Bool = "Bool",
@@ -269,8 +332,8 @@ export enum PromptType {
 }
 
 export interface IPrompt {
-    Type: PromptType,
-    Comment?: string
+    type: PromptType,
+    comment?: string
 }
 
 export class Prompt {
@@ -285,8 +348,8 @@ export class Prompt {
     }
 
     updateFromSpec(spec: Partial<IPrompt>) {
-        spec.Type && (this.type = spec.Type)
-        spec.Comment && (this.comment = spec.Comment)
+        spec.type && (this.type = spec.type)
+        spec.comment && (this.comment = spec.comment)
     }
 
     static FromDefinitionSpec(name: string, spec: IPrompt) {
@@ -297,8 +360,8 @@ export class Prompt {
 
     toDefinition(): IPrompt {
         return {
-            Type: this.type,
-            Comment: this.comment
+            type: this.type,
+            comment: this.comment
         }
     }
 }

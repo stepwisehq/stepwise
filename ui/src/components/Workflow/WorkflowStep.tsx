@@ -2,7 +2,7 @@ import { observer } from "mobx-react-lite"
 import { Button } from "@/components/Button"
 import { AriaButtonProps, DragPreview, TextDropItem, mergeProps, useButton, useDrag, useDrop, useFocusRing } from "react-aria"
 import clsx from "clsx"
-import { State, StateStatus } from "@/stores/WorkflowDefinition"
+import { Step, StepStatus } from "@/stores/WorkflowDefinition"
 import { useRef } from "react"
 import { IconCircleDotted, IconDragDrop, IconProgress, IconProgressCheck, IconUsers } from "@tabler/icons-react"
 import { WorkflowStepInfo } from "./StepInfo"
@@ -14,10 +14,10 @@ const Styles = {
 }
 
 interface Props extends React.PropsWithChildren<AriaButtonProps> {
-    step: State
+    step: Step
     selected?: boolean
     edit?: boolean
-    onInsertAfter: (step: State, nextId: string) => void
+    onInsertAfter: (step: Step, nextId: string) => void
 }
 
 export const WorkflowStepEntry = observer(({step, selected = false, edit = false, ...props}: Props) => {

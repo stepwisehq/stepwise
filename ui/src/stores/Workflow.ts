@@ -69,7 +69,7 @@ export class WorkflowStore {
         this.add(workflow)
     }
 
-    async response(executionId: number, state: string, prompt: string, value: any) {
+    async response(executionId: string, state: string, prompt: string, value: any) {
         await this.sw.executionResponseCreate(1, executionId, {
             state,
             prompt,

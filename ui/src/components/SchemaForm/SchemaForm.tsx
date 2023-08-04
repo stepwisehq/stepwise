@@ -12,7 +12,7 @@ import { JSONPath } from 'jsonpath-plus'
 
 const templates: Partial<TemplatesType> = {
   BaseInputTemplate: (props: BaseInputTemplateProps) => {
-    console.log('Base input', props)
+    // console.log('Base input', props)
     const _onChange = (value: string) => props.onChange(value === '' ? props.options.emptyValue : value)
     return (
       <TextField

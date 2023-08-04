@@ -50,14 +50,14 @@ export interface WorkflowCreateDto {
 }
 
 export interface ExecutionDto {
-  id: number;
+  id: string;
   orgId: number;
   status: ExecutionStatus;
   workflow: WorkflowRef;
-  currentState?: string;
+  currentStep?: string;
   /** Dictionary of <ExecutionStateDto> */
   states: { [propertyName: string]: ExecutionStateDto };
-  breakPoints: BreakPoint[];
+  breakPoints: IBreakPoint[];
   startedAt?: Date;
   finishedAt?: Date;
 }
@@ -68,10 +68,10 @@ export interface WorkflowRef {
 }
 
 export interface ExecutionStateDto {
-  id: number;
+  id: string;
   name: string;
   orgId: number;
-  status: ExecutionStateStatus;
+  status: ExecutionStepStatus;
   /** Dictionary of <ExecutionPromptDto> */
   prompts: { [propertyName: string]: ExecutionPromptDto };
   startedAt?: Date;
@@ -87,9 +87,9 @@ export interface ExecutionPromptDto {
   value?: any;
 }
 
-export interface BreakPoint {
+export interface IBreakPoint {
   state?: string;
-  status?: ExecutionStateStatus;
+  status?: ExecutionStepStatus;
 }
 
 export interface ResponseCreateDto {
@@ -97,6 +97,11 @@ export interface ResponseCreateDto {
   prompt: string;
   /** Anything */
   value: any;
+}
+
+export interface TaskDto {
+  name: string;
+  propSchema?: string;
 }
 
 export interface OrgDto {
@@ -168,8 +173,8 @@ export enum KnownExecutionStatus {
  */
 export type ExecutionStatus = string;
 
-/** Known values of {@link ExecutionStateStatus} that the service accepts. */
-export enum KnownExecutionStateStatus {
+/** Known values of {@link ExecutionStepStatus} that the service accepts. */
+export enum KnownExecutionStepStatus {
   /** Pending */
   Pending = "Pending",
   /** Running */
@@ -181,8 +186,8 @@ export enum KnownExecutionStateStatus {
 }
 
 /**
- * Defines values for ExecutionStateStatus. \
- * {@link KnownExecutionStateStatus} can be used interchangeably with ExecutionStateStatus,
+ * Defines values for ExecutionStepStatus. \
+ * {@link KnownExecutionStepStatus} can be used interchangeably with ExecutionStepStatus,
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
  * **Pending** \
@@ -190,7 +195,7 @@ export enum KnownExecutionStateStatus {
  * **Succeeded** \
  * **Failed**
  */
-export type ExecutionStateStatus = string;
+export type ExecutionStepStatus = string;
 
 /** Known values of {@link PromptType} that the service accepts. */
 export enum KnownPromptType {
@@ -362,6 +367,12 @@ export type ExecutionResponseCreateResponse = {
   /** The parsed response body. */
   body: boolean;
 };
+
+/** Optional parameters. */
+export interface TaskListOptionalParams extends coreClient.OperationOptions {}
+
+/** Contains response data for the taskList operation. */
+export type TaskListResponse = TaskDto[];
 
 /** Optional parameters. */
 export interface OrgGetByIdOptionalParams extends coreClient.OperationOptions {}

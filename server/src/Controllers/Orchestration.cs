@@ -160,12 +160,12 @@ public class OrchestrationController : ControllerBase {
         var tasks = await _taskRegistry.ListTasksAsync();
         return tasks.Select(t => new TaskDto() {
             Name = t.Name,
-            PropSchema = t.PropSchema
+            PropSchema = JsonSerializer.Serialize(t.PropSchema)
         }).ToList();
     }
 }
 
 public record TaskDto {
-    public required string Name { get; init; }
-    public JsonSchema? PropSchema { get; init; }
+    [Required]public required string Name { get; init; }
+    public string? PropSchema { get; init; }
 }

@@ -23,7 +23,7 @@ export const WorkflowStepList = observer(() => {
     return (
         <div className="flex flex-col">
             <div className="mb-1.5">
-                <Button variant="link" onPress={() => {workflow.addState(); workflows.save(workflow)}}>
+                <Button variant="link" onPress={() => {workflow.addStep(); workflows.save(workflow)}}>
                     <span className="underline">Create</span>
                 </Button>
             </div>
