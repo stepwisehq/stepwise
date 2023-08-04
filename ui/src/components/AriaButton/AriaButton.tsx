@@ -10,29 +10,29 @@ import { Text } from '../Text/Text'
 export const BaseButtonStyles = {
     outline: 'outline-none focus:outline-none',
     border: {
-        loud: 'border border-gray-800 dark:border-gray-600 rounded',
-        quiet: 'border border-transparent rounded',
+        loud: '',
+        quiet: '',
     },
     size: {
-        xs: 'text-xs py-0.2',
-        sm: 'text-xs py-0.5',
-        md: 'text-xs h-8',
-        lg: 'text-base px-3 py-1',
+        xs: 'text-xs py-0.2 px-0.5 focus:ring-2 rounded',
+        sm: 'text-sm py-0.5 px-1 focus:ring-2 rounded',
+        md: 'text-base py-1 px-2 focus:ring-2 rounded',
+        lg: 'text-lg py-2 px-3 focus:ring-2 rounded',
     },
-    main: 'inline-flex max-w-fit items-center text-gray-900 font-medium text-center dark:text-gray-400',
-    hover: 'hover:text-white hover:bg-gray-900 dark:hover:text-white dark:hover:bg-gray-600',
-    focus: 'focus:ring-gray-300 dark:focus:ring-gray-800 focus:ring-4',
+    main: 'inline-flex max-w-fit items-center font-medium text-center transition duration-75 ease-out hover:ease-in',
+    hover: '',
+    focus: '',
     variant: {
-        primary: 'border-blue-800 bg-blue-800 text-white font-semibold',
-        secondary: '',
+        primary: 'bg-indigo-600 border-indigo-600 hover:bg-indigo-900 text-white focus:ring-indigo-300',
+        secondary: 'bg-gray-200 text-gray-900 border-gray-200 dark:bg-gray-700 dark:hover:bg-gray-800 dark:text-gray-200 dark:border-gray-700 focus:ring-gray-300',
         icon: 'border-transparent',
-        link: 'border-none !p-0 hover:underline hover:!text-black hover:!bg-white'
+        link: 'border-none dark:text-white hover:underline '
     },
     disabled: {
-        primary: 'border-gray-300 bg-gray-300 text-gray-400',
-        secondary: '',
-        icon: '',
-        link: '',
+        primary: 'cursor-not-allowed bg-indigo-800 border-indigo-800 text-indigo-300 hover:bg-indigo-800',
+        secondary: 'cursor-not-allowed bg-gray-100 text-gray-500 border-gray-100 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-800 ',
+        icon: 'cursor-not-allowed',
+        link: 'cursor-not-allowed text-gray-400 dark:text-gray-400 dark:hover:text-gray-400 hover:no-underline',
     }
 }
 
@@ -51,31 +51,34 @@ export const AriaButton = forwardRef((props: ButtonProps, ref: ForwardedRef<HTML
     const isTextOnly = (typeof children !== 'function') && React.Children.toArray(children).every(c => !React.isValidElement(c))
 
     return (
+      
         <Button
-            className={({isFocusVisible, isDisabled}) =>
-                clsx(
-                    "sw-Button",
-                    ...[BaseButtonStyles.outline, BaseButtonStyles.main],
-                    BaseButtonStyles.size[size],
-                    BaseButtonStyles.variant[variant],
-                    isFocusVisible && BaseButtonStyles.focus,
-                    isQuiet ? BaseButtonStyles.border.quiet : BaseButtonStyles.border.loud,
-                    isDisabled && BaseButtonStyles.disabled[variant],
-                    !isDisabled && BaseButtonStyles.hover
-                )}
-            {...otherProps}
-            ref={ref}
+          className={({isFocusVisible, isDisabled}) =>
+            clsx(
+              "sw-Button",
+              ...[BaseButtonStyles.outline, BaseButtonStyles.main],
+              BaseButtonStyles.size[size],
+              BaseButtonStyles.variant[variant],
+              isFocusVisible && BaseButtonStyles.focus,
+              isQuiet ? BaseButtonStyles.border.quiet : BaseButtonStyles.border.loud,
+              isDisabled && BaseButtonStyles.disabled[variant],
+              !isDisabled && BaseButtonStyles.hover
+            )}
+          {...otherProps}
+          ref={ref}
         >
-            <SlotProvider
-                slots={{
-                    text: { className: "last:mr-3 first:ml-3" },
-                    icon: { className: "h-5 w-5 m-1" }
-                }}
-            >
-                {typeof children === 'string' || isTextOnly
-                    ? <Text>{children}</Text>
-                    : children}
-            </SlotProvider>
+          <SlotProvider
+            slots={{
+              text: { className: "last:mr-3 first:ml-3" },
+              icon: { className: "h-5 w-5 m-1" }
+            }}
+          >
+            {typeof children === 'string' || isTextOnly
+                ? <Text>{children}</Text>
+                : children}
+          </SlotProvider>
         </Button>
+
+       
     )
 })
