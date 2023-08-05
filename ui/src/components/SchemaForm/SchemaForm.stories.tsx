@@ -33,6 +33,17 @@ export const BasicForm = {
           type: "string",
           title: "Password"
         },
+        remember: {
+          title: "Remember Me",
+          type: "boolean"
+        },
+        parameters: {
+          title: "Parameters",
+          type: "object",
+          properties: {
+            "param1": { type: "string" },
+          }
+        }
       }
       };
 

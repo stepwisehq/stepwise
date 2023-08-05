@@ -11,19 +11,23 @@ public class HttpReqPlugin : IPlugin {
     public PluginDescriptor Descriptor => _descriptor;
 
     public void Activate(IPluginHost host) {
-        host.RegisterTask<HttpReq>("HttpReq", HttpReqInput.Schema());
+        host.RegisterTask<HttpReq>("HttpReq", HttpReqParams.Schema());
     }
 }
 
-public class HttpReqInput {
+public class HttpReqParams {
+    [Title("Target URL")]
     public required string Url { get; init; }
+    [Title("Capture Body")]
     public bool CaptureBody { get; init; }
+    [Title("Capture Data")]
     public bool CaptureData { get; init; }
+    [Title("Match Regex")]
     public string? Match { get; init; }
 
     public static JsonSchema Schema() {
         var builder = new JsonSchemaBuilder();
-        return builder.FromType<HttpReqInput>(new() {PropertyNamingMethod = PropertyNamingMethods.CamelCase});
+        return builder.FromType<HttpReqParams>(new() {PropertyNamingMethod = PropertyNamingMethods.CamelCase});
     }
 }
 
@@ -43,7 +47,7 @@ public class HttpReq : ITask {
 
     public async Task<TaskResult> Execute(TaskContext ctx) {
         _logger.LogInformation("HttpReq [{TaskId}] starting", ctx.TaskId);
-        var props = ctx.Props.Deserialize<HttpReqInput>()!;
+        var props = ctx.Props.Deserialize<HttpReqParams>()!;
         var resp = await _client.GetAsync(props.Url);
         _logger.LogInformation("HttpReq finished {Url} {Status}", props.Url, resp.StatusCode);
 

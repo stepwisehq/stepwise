@@ -1,9 +1,10 @@
 import type { JSONSchema7 } from 'json-schema'
-import { merge } from 'lodash-es'
+import { cloneDeep, merge } from 'lodash-es'
 import { action, computed, makeAutoObservable, makeObservable, observable, override } from "mobx"
 import { v4 as uuidv4 } from "uuid"
 
 import { ExecutionDto, WorkflowDto, WorkflowRef } from "@/client"
+import { createViewModel, deepObserve } from 'mobx-utils'
 
 export interface IWorkflowDefinition {
     startAt: string,
@@ -50,7 +51,7 @@ export class Workflow {
     orgId!: number
     startAt!: Step
     steps: Map<string, Step> = new Map<string, Step>()
-    statesById = new Map<string, Step>()
+    stepsById = new Map<string, Step>()
     ref?: {
         id: string
         revision: number
@@ -90,7 +91,7 @@ export class Workflow {
         for (const [k, v] of Object.entries(spec.states)) {
             const state = Step.FromSpec(k, v, wf)
             wf.steps.set(k, state)
-            wf.statesById.set(state.id, state)
+            wf.stepsById.set(state.id, state)
         }
 
         for (const [k, v] of Object.entries(spec.states)) {
@@ -132,7 +133,7 @@ export class Workflow {
             this
         )
         this.steps.set(name, step)
-        this.statesById.set(step.id, step)
+        this.stepsById.set(step.id, step)
         end.addNext(step)
     }
 
@@ -168,12 +169,13 @@ export class Workflow {
         if (!state.previous) this.startAt = state
     }
 
-    updateState(state: Step, spec: Partial<Step>) {
-        const key = state.name
-        Object.assign(state, spec)
-        if (key !== state.name) {
+    updateStep(step: Step, newStep: Step) {
+        const key = step.name
+        step.name = newStep.name
+        step.updateFromSpec(newStep.toDefinition())
+        if (key !== newStep.name) {
             this.steps.delete(key)
-            this.steps.set(state.name, state)
+            this.steps.set(step.name, step)
         }
     }
 }
@@ -228,8 +230,7 @@ export abstract class Step {
 
         if (!spec.prompts) return
         for (const [k, v] of Object.entries(spec.prompts)) {
-            const prompt = Prompt.FromDefinitionSpec(k, v)
-            this.prompts.set(k, prompt)
+            this.addPrompt(k, v)
         }
     }
 
@@ -265,7 +266,7 @@ export abstract class Step {
 
     addNextId(id: string) {
         if (!this.workflow) throw new Error("addNextId requires State to be attached to workflow")
-        const next = this.workflow.statesById.get(id)
+        const next = this.workflow.stepsById.get(id)
         if (!next) return
         this.addNext(next)
     }
@@ -288,6 +289,11 @@ export abstract class Step {
         this.next = next
         next.previous = this
     }
+
+    addPrompt(name: string, spec: IPrompt) {
+        const prompt = Prompt.FromDefinitionSpec(name, spec)
+        this.prompts.set(name, prompt)
+    }
 }
 
 export class PromptStep extends Step {
@@ -298,28 +304,35 @@ export class PromptStep extends Step {
 
 export class TaskStep extends Step {
     task: string = "HttpReq"
-    parameters: any
+    parameters: any = {}
 
-    constructor(name: string, spec?: Partial<IStep>, workflow?: Workflow) {
+    isDirty = false
+    cleanSpec?: Partial<ITaskStep>
+
+    constructor(name: string, spec?: Partial<ITaskStep>, workflow?: Workflow) {
         super(name, spec, workflow)
         makeObservable(this, {
             task: observable,
             parameters: observable,
+            isDirty: observable,
             updateFromSpec: override,
         })
         if (spec) this.updateFromSpec(spec)
+        this.cleanSpec = spec
     }
 
     updateFromSpec(spec: Partial<ITaskStep>) {
         super.updateFromSpec(spec)
-        super.updateFromSpec(spec)
-        this.parameters = spec.parameters
+        if (spec.parameters)
+            merge(this.parameters = spec.parameters)
+        else
+            Object.keys(this.parameters).forEach(key => delete this.parameters[key])
     }
 
     toDefinition() {
         const def = super.toDefinition() as ITaskStep
         def.task = this.task
-        def.parameters = this.parameters
+        def.parameters = cloneDeep(this.parameters)
         return def
     }
 }

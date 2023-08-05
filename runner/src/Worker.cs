@@ -66,7 +66,7 @@ public class TaskRunner : BackgroundService
         var task = _tasks.Create("HttpReq", scope.ServiceProvider);
 
 
-        var props = new HttpReqInput {
+        var props = new HttpReqParams {
             Url = "https://jsonplaceholder.typicode.com/todos/1",
             CaptureData = true
         };

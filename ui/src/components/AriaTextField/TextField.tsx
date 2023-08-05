@@ -47,7 +47,7 @@ function InputInternals(props: AriaTextFieldProps) {
     } = props
 
     const inputContext = React.useContext(InputContext)
-    console.log("Input context", inputContext)
+    // console.log("Input context", inputContext)
 
     return (<>
         <Label>{label}</Label>

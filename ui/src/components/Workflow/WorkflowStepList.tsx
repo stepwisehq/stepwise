@@ -36,7 +36,7 @@ export const WorkflowStepList = observer(() => {
                             edit={edit}
                             onPress={() => {workflow.selectedState = s}}
                             onInsertAfter={(state, next) => {
-                                workflow.insertAfter(state, workflow.statesById.get(next)!)
+                                workflow.insertAfter(state, workflow.stepsById.get(next)!)
                                 workflows.save(workflow)}
                             }/>
                     </div>

@@ -31,7 +31,7 @@ export const Component =  observer((props: NodeViewProps) => {
     const workflow = workflows.workflowsByRef.get(workflows.refToKey(runbook.workflowRef))
 
     const stepId = props.node.attrs['step-id']
-    const step = workflow?.statesById.get(stepId)
+    const step = workflow?.stepsById.get(stepId)
 
     const selected = computed( () => workflow?.selectedState === step).get()
 

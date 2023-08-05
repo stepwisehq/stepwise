@@ -3,12 +3,17 @@ import {
   BaseInputTemplateProps,
   FieldTemplateProps,
   SubmitButtonProps,
-  getSubmitButtonOptions} from '@rjsf/utils'
+  getSubmitButtonOptions,
+  IconButtonProps} from '@rjsf/utils'
 import { FormProps, ThemeProps, withTheme } from '@rjsf/core'
 import { Button } from '../Button'
 import { AriaTextField as TextField } from '../AriaTextField/TextField'
 import { ErrorDto } from '@/client'
 import { JSONPath } from 'jsonpath-plus'
+import { AriaButton } from '../AriaButton/AriaButton'
+import { Checkbox } from '../Checkbox/Checkbox'
+
+import "./SchemaForm.css"
 
 const templates: Partial<TemplatesType> = {
   BaseInputTemplate: (props: BaseInputTemplateProps) => {
@@ -29,6 +34,7 @@ const templates: Partial<TemplatesType> = {
     )
   },
   FieldTemplate: (props: FieldTemplateProps) => {
+    // console.log("Field", props)
     return (
       <>
       {props.children}
@@ -38,48 +44,76 @@ const templates: Partial<TemplatesType> = {
   // @ts-ignore
   ButtonTemplates: {
     SubmitButton: (props: SubmitButtonProps) => {
-      const { uiSchema } = props
-      const { norender, submitText } = getSubmitButtonOptions(uiSchema);
-      if (norender) {
-        return null;
-      }
-      return (
-        <Button type="submit">{submitText || 'Submit'}</Button>
-      )
-    }
-  }
+        const { uiSchema } = props
+        const { norender, submitText } = getSubmitButtonOptions(uiSchema);
+        if (norender) {
+            return null;
+        }
+        return (
+            <Button type="submit">{submitText || 'Submit'}</Button>
+        )
+    },
+    AddButton: (props: IconButtonProps) => {
+        return (
+            <AriaButton onPress={(e) => {
+                const event = e as any
+                event.preventDefault = () => {}
+                props.onClick!(e as any)
+                }}
+            >
+                Add
+            </AriaButton>
+        )
+    },
+    RemoveButton: (props: IconButtonProps) => {
+        return (
+            <AriaButton onPress={(e) => {
+                const event = e as any
+                event.preventDefault = () => {}
+                props.onClick!(e as any)
+            }}>
+                Remove
+            </AriaButton>
+        )
+    },
+  },
 }
 
 const theme: ThemeProps = {
-  templates: templates,
-
+    templates: templates,
+    widgets: {
+        CheckboxWidget: (props) => {
+            console.log("Checkbox", props)
+            return <Checkbox isSelected={props.value} onChange={props.onChange} >{props.label}</Checkbox>
+        },
+    }
 }
 
 export interface SchemaFormProps extends FormProps {
-  swError?: ErrorDto
+    swError?: ErrorDto
 }
 
 export const ThemedForm = withTheme(theme)
 
 export const SchemaForm = ({extraErrors, ...props}: SchemaFormProps) => {
-  extraErrors = props.swError ? swErrorToExtraErrors(props.swError) : extraErrors
+    extraErrors = props.swError ? swErrorToExtraErrors(props.swError) : extraErrors
 
-  return <ThemedForm {...props} extraErrors={extraErrors} />
+    return <ThemedForm {...props} extraErrors={extraErrors} className="sw-schemaform" />
 }
 
 export function swErrorToExtraErrors(error: ErrorDto) {
-  const errors = {
-    "__errors": [error.message]
-  } as any
-  for (const err of error.errors ?? []) {
-    const path = JSONPath.toPathArray(err.property)
-    let pointer = errors
-    for (const part of path) {
-      pointer[part] ??= {}
-      pointer = pointer[part]
+    const errors = {
+        "__errors": [error.message]
+    } as any
+    for (const err of error.errors ?? []) {
+        const path = JSONPath.toPathArray(err.property)
+        let pointer = errors
+        for (const part of path) {
+            pointer[part] ??= {}
+            pointer = pointer[part]
+        }
+        pointer["__errors"] ??= []
+        pointer["__errors"].push(err.message)
     }
-    pointer["__errors"] ??= []
-    pointer["__errors"].push(err.message)
-  }
-  return errors
+    return errors
 }
