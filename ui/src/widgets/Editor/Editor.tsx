@@ -44,7 +44,7 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
     const editor = useStepWiseEditor(doc, {
         editorProps: {
             attributes: {
-                class: 'prose prose-doc max-w-none'
+                class: 'prose prose-doc max-w-none dark:prose-invert'
             }
         },
         extensions: [
@@ -73,7 +73,8 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
                     editor?.setCursorAtCoords(e.clientX, e.clientY)
                 }}>
                     <EditorContent editor={editor?.tipTap || null} className={clsx(
-                        'sw-editor'
+                        'sw-editor',
+                        'dark:text-zinc-100'
                     )}/>
                 </div>
             </div>
