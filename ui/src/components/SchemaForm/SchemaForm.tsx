@@ -27,7 +27,7 @@ const templates: Partial<TemplatesType> = {
         id={props.id}
         name={props.id}
         type={props.type}
-        value={props.value}
+        value={props.value ?? ''}
         defaultValue={props.value}
         onChange={_onChange}
         errorMessage={props.rawErrors?.join(', ')}
@@ -84,21 +84,35 @@ const theme: ThemeProps = {
     templates: templates,
     widgets: {
         CheckboxWidget: (props) => {
+            const { label, value, onChange } = props
             console.log("Checkbox", props)
-            return <Checkbox isSelected={props.value} onChange={props.onChange} >{props.label}</Checkbox>
+
+            const _onChange = (e: boolean) => {
+                console.log("Checkbox changed", e)
+                onChange(e)
+            }
+
+            return (
+                <Checkbox isSelected={!!value} onChange={_onChange}>
+                    {label}
+                </Checkbox>
+            )
         },
         SelectWidget: (props) => {
-            const { options } = props
+            const { label, options, onChange } = props
             const { enumOptions, enumDisabled, emptyValue: optEmptyVal } = options
             console.log("select props", props)
-            console.log("Checkbox", props)
             return (
-                <Select>
+                <Select
+                    label={label}
+                    selectedKey={props.value}
+                    onSelectionChange={onChange}
+                >
                     {Array.isArray(enumOptions) &&
                     enumOptions.map(({ value, label }, i: number) => {
                     const disabled: boolean = Array.isArray(enumDisabled) && enumDisabled.indexOf(value) !== -1;
                     return (
-                        <Item key={i}>
+                        <Item id={i}>
                         {label}
                         </Item>
                     );

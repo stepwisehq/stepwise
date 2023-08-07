@@ -17,47 +17,51 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const BasicForm = {
-  render: () => {
+    render: () => {
     const schema: RJSFSchema = {
-      type: 'object',
-      required: [
-        "username",
-        "password"
-      ],
-      properties: {
+        type: 'object',
+        required: [
+            "username",
+            "password"
+        ],
+    properties: {
         username: {
-          type: "string",
-          title: "Username"
+            type: "string",
+            title: "Username"
         },
         password: {
-          type: "string",
-          title: "Password"
+            type: "string",
+            title: "Password"
         },
         remember: {
-          title: "Remember Me",
-          type: "boolean"
+            title: "Remember Me",
+            type: "boolean"
         },
         parameters: {
-          title: "Parameters",
-          type: "object",
-          properties: {
-            "param1": { type: "string" },
-          }
+            title: "Parameters",
+            type: "object",
+            properties: {
+                "param1": { type: "string" },
+            }
+        },
+        color: {
+            title: "Color",
+            type: "string",
+            enum: [ "Red", "Green", "Blue" ]
         }
-      }
-      };
+    }};
 
     const uiSchema: UiSchema = {
-      password: {
-        "ui:widget": "password"
-      },
-      "ui:submitButtonOptions": {
-        submitText: "Login"
-      }
+        password: {
+            "ui:widget": "password"
+        },
+        "ui:submitButtonOptions": {
+            submitText: "Login"
+        }
     }
 
     return (
-      <SchemaForm schema={schema} uiSchema={uiSchema} validator={validator} />
+        <SchemaForm schema={schema} uiSchema={uiSchema} validator={validator} />
     )
   }
 }

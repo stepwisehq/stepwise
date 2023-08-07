@@ -5,21 +5,18 @@ import {diff} from 'deep-diff'
 
 import { RootContext } from "@/contexts"
 import { observer } from "mobx-react-lite"
-import { memo, useContext, useEffect, useState } from "react"
+import { useContext, useEffect, useState } from "react"
 import { TextField } from "../Input/TextField"
 import { WorkspaceContext } from "@/contexts"
 import validator from '@rjsf/validator-ajv8'
 import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { RJSFSchema, UiSchema } from "@rjsf/utils"
-import { Step, TaskStep, StepStatus, StepType, Workflow, PromptStep } from "@/stores/WorkflowDefinition"
-import { createViewModel } from "mobx-utils"
+import { Step, TaskStep, StepStatus, StepType, Workflow, PromptStep, PromptType } from "@/stores/WorkflowDefinition"
 import { Button } from "../Button"
 import { SplitGroup } from "../SplitGroup/SplitGroup"
-import { ActionButton } from "../ActionButton"
-import { Text } from "../Text/Text"
 import { AriaButton } from "../AriaButton/AriaButton"
-import { action, runInAction, toJS } from 'mobx'
+import { runInAction, toJS } from 'mobx'
 import { Item, Select } from '../Select/Select'
 
 
@@ -51,6 +48,7 @@ const PromptSchema: RJSFSchema = {
                 title: "Approval",
                 type: "object",
                 properties: {
+                    type: { type: "string", const: PromptType.Approval },
                     name: { type: "string" },
                 },
             },
@@ -58,8 +56,9 @@ const PromptSchema: RJSFSchema = {
                 title: "Boolean",
                 type: "object",
                 properties: {
+                    type: { type: "string", const: PromptType.Boolean },
                     name: { type: "string" },
-                    default: { type: "boolean" },
+                    default: { type: "boolean", title: "Default" },
                 }
             }
         ]
@@ -69,9 +68,13 @@ const PromptSchema: RJSFSchema = {
 const uiSchema: UiSchema = {
     "ui:submitButtonOptions": {
         norender: true
+    },
+    prompts: {
+        items: {
+            type: { "ui:widget": "hidden" }
+        }
     }
 }
-
 
 export const WorkflowStepSettings = observer(() => {
     const rootStore = useContext(RootContext)!
@@ -110,11 +113,13 @@ const StepSettings = observer(({step}: StepSettingProps) => {
     const workflow = step.workflow!
 
     const [isDirty, setIsDirty] = useState(false)
-    const [originalStep] = useState(step.toDefinition())
+    const [originalStep, setOriginalStep] = useState(step.toDefinition())
     const [vm, setVm] = useState(Step.FromSpec(step.name, originalStep, workflow))
 
     useEffect(() => {
+        setOriginalStep(step.toDefinition())
         setVm(Step.FromSpec(step.name, step.toDefinition(), workflow))
+        setIsDirty(false)
     }, [step])
 
     const reset = () => {
@@ -146,7 +151,6 @@ const StepSettings = observer(({step}: StepSettingProps) => {
 
             <ConcreteStepSettings
                 step={vm}
-                key={vm as any}
                 onSubmit={(newStep) => {
                     workflow.replaceStep(step, newStep)
                     workflows.save(workflow)
@@ -248,6 +252,8 @@ interface TaskStepSettingsProps extends Omit<ConcreteStepSettingsProps, 'step'> 
 export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
     const {step, onSubmit, isDirty, setIsDirty, reset} = props
 
+    console.log("Task settings for", step)
+
     const rootStore = useContext(RootContext)!
     const {runbooks, workflows, tasks} = rootStore
 
@@ -269,8 +275,10 @@ export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
         name: step.name,
         comment: step.comment,
         parameters: cloneDeep(toJS(step.parameters)),
-        prompts: [...step.prompts.values()]
+        prompts: [...step.prompts.values()].map(p => toJS(p))
     }
+
+    console.log("Form data", formData)
 
     return <>
         <SchemaForm
@@ -311,37 +319,15 @@ function updateTaskStep(step: Step, data: any) {
             step.parameters = data.parameters
 
         for (const [key, prompt] of step.prompts.entries()) {
-            if (data.prompts.some((p: any) => p.name == key))
+            if (!data.prompts.some((p: any) => p.name == key))
                 step.prompts.delete(key)
         }
 
         for (const dataPrompt of data.prompts) {
-            const prompt = step.prompts.get(dataPrompt.name)
-            if (prompt) prompt.updateFromSpec(dataPrompt)
-            else step.addPrompt(dataPrompt.name, dataPrompt)
+            console.log("Updating prompts", step, dataPrompt)
+            dataPrompt.type ??= PromptType.Approval
+            dataPrompt.name ??= `Prompt-${step.prompts.size}`
+            step.addPrompt(dataPrompt.name, dataPrompt)
         }
     })
 }
-
-
-interface StepParametersProps extends React.PropsWithoutRef<{}> {
-    step: TaskStep
-}
-
-export const StepParameters = observer(({step}: StepParametersProps) => {
-    const rootStore = useContext(RootContext)!
-    const {runbooks, workflows, tasks} = rootStore
-
-    return <>
-        {step.task && tasks.tasks.length > 0 && <>
-                <div className="text-lg font-semibold">Parameters</div>
-                <SchemaForm
-                    schema={tasks.tasks[0].inputSchema!}
-                    formData={step.parameters}
-                    uiSchema={{"ui:submitButtonOptions": {norender: true}}}
-                    onChange={(e, id) => Object.assign(step.parameters, e.formData)}
-                    validator={validator}
-                />
-            </>}
-    </>
-})

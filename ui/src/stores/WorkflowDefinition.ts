@@ -352,7 +352,7 @@ export class TaskStep extends Step {
 
 export enum PromptType {
     Confirm = "Confirm",
-    Bool = "Bool",
+    Boolean = "Boolean",
     Text = "Text",
     Approval = "Approval"
 }
@@ -367,8 +367,12 @@ export class Prompt {
     name!: string
     comment?: string
 
+
     constructor(name: string, spec?: Partial<IPrompt>) {
-        makeAutoObservable(this)
+        makeObservable(this, {
+            name: observable,
+            comment: observable,
+        })
         this.name = name
         if (spec) this.updateFromSpec(spec)
     }
@@ -379,9 +383,14 @@ export class Prompt {
     }
 
     static FromDefinitionSpec(name: string, spec: IPrompt) {
-        const prompt = new Prompt(name)
-        prompt.updateFromSpec(spec)
-        return prompt
+        switch (spec.type) {
+            case PromptType.Boolean:
+                return new BoolPrompt(name, spec)
+            case PromptType.Approval:
+                return new Prompt(name, spec)
+            default:
+                throw new Error(`Unknown prompt type ${spec.type}`)
+        }
     }
 
     toDefinition(): IPrompt {
@@ -389,5 +398,32 @@ export class Prompt {
             type: this.type,
             comment: this.comment
         }
+    }
+}
+
+export interface IBoolPrompt extends IPrompt {
+    default: boolean
+}
+
+export class BoolPrompt extends Prompt {
+    default!: boolean
+
+    constructor(name: string, spec: Partial<IBoolPrompt>) {
+        super(name, spec)
+        makeObservable(this, {
+            default: observable,
+        })
+        if (spec) this.updateFromSpec(spec)
+    }
+
+    updateFromSpec(spec: Partial<IBoolPrompt>): void {
+        super.updateFromSpec(spec)
+        this.default = !!spec.default
+    }
+
+    toDefinition(): IBoolPrompt {
+        const def = super.toDefinition() as IBoolPrompt
+        def.default = this.default
+        return def
     }
 }
