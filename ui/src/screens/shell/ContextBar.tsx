@@ -20,9 +20,9 @@ export const ContextBar = observer(() => {
     const shouldShowWriteControls = workspaceCtx.mode == WorkspaceMode.Write && workspaceCtx.activeRunbook
 
     return (
-        <div className="flex items-center justify-between px-4 h-12 border-black border-y grow-0 shrink-0" >
+        <div className="flex items-center justify-between px-4 h-12 border-b border-gray-300 grow-0 shrink-0 bg-gray-50 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white" >
             <SplitGroup>
-                <div className="flex items-center gap-20">
+                <div className="flex items-center gap-20 h-full">
                     <ActionButton>
                         <IconFolder className="h-5 w-5 m-1"/>
                         <Text className='mr-3 only:ml-3'>Search box eventually but what width?</Text>
@@ -30,9 +30,18 @@ export const ContextBar = observer(() => {
                     {shouldShowViewTabs ?
                         <Tabs>
                             <TabList aria-label="Runbook View" disabledKeys={['output']} onSelectionChange={(e) => workspaceCtx.setRunbookView(e == 'runbook' ? RunbookView.Runbook : RunbookView.Workflow)}>
-                                <Tab id="runbook"><Icon icon={IconBook}/>Runbook</Tab>
-                                <Tab id="workflow"><Icon icon={IconListCheck}/>Workflow</Tab>
-                                <Tab id="output"><Icon icon={IconListDetails}/>Output</Tab>
+                                <Tab id="runbook">
+                                    <Icon icon={IconBook}/>
+                                    <div>Runbook</div>
+                                </Tab>
+                                <Tab id="workflow">
+                                    <Icon icon={IconListCheck}/>
+                                    <div>Workflow</div>
+                                </Tab>
+                                <Tab id="output">
+                                    <Icon icon={IconListDetails}/>
+                                    <div>Output</div>
+                                </Tab>
                             </TabList>
                         </Tabs> :
                     <></>}
