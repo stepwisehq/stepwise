@@ -12,7 +12,7 @@ import validator from '@rjsf/validator-ajv8'
 import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { RJSFSchema, UiSchema } from "@rjsf/utils"
-import { Step, TaskStep, StepStatus, StepType } from "@/stores/WorkflowDefinition"
+import { Step, TaskStep, StepStatus, StepType, Workflow, PromptStep } from "@/stores/WorkflowDefinition"
 import { createViewModel } from "mobx-utils"
 import { Button } from "../Button"
 import { SplitGroup } from "../SplitGroup/SplitGroup"
@@ -20,6 +20,7 @@ import { ActionButton } from "../ActionButton"
 import { Text } from "../Text/Text"
 import { AriaButton } from "../AriaButton/AriaButton"
 import { action, runInAction, toJS } from 'mobx'
+import { Item, Select } from '../Select/Select'
 
 
 const schema: RJSFSchema = {
@@ -72,7 +73,7 @@ const uiSchema: UiSchema = {
 }
 
 
-export const StepSettings = observer(() => {
+export const WorkflowStepSettings = observer(() => {
     const rootStore = useContext(RootContext)!
     const {runbooks, workflows, tasks} = rootStore
 
@@ -88,25 +89,74 @@ export const StepSettings = observer(() => {
     const runbook = workspaceCtx.activeRunbook
     if (!runbook) return <></>
     const workflow = workflows.workflowsByRef.get(workflows.refToKey(runbook.workflowRef))
-    const step = workflow?.selectedState
+    const step = workflow?.selectedStep
     if (!step) return <></>
 
 
+    return <StepSettings step={step} key={step as any} />
+})
+
+
+interface StepSettingProps extends React.PropsWithoutRef<{}> {
+    step: Step
+}
+
+
+const StepSettings = observer(({step}: StepSettingProps) => {
+    const rootStore = useContext(RootContext)!
+    const workspaceCtx = useContext(WorkspaceContext)!
+    const readOnly = [WorkspaceMode.Execute, WorkspaceMode.Read].includes(workspaceCtx.mode)
+    const {runbooks, workflows, tasks} = rootStore
+    const workflow = step.workflow!
+
+    const [isDirty, setIsDirty] = useState(false)
+    const [originalStep] = useState(step.toDefinition())
+    const [vm, setVm] = useState(Step.FromSpec(step.name, originalStep, workflow))
+
+    useEffect(() => {
+        setVm(Step.FromSpec(step.name, step.toDefinition(), workflow))
+    }, [step])
+
+    const reset = () => {
+        setVm(Step.FromSpec(step.name, originalStep, workflow))
+        setIsDirty(false)
+    }
+
     return (
         <div>
-            <div className="t text-2xl font-semibold">{step.name}</div>
+            <div className="t text-2xl font-semibold">{vm.name}</div>
             <TextField
                 label="Type"
-                value={step.type}
+                value={vm.type}
                 isDisabled={true}
             />
 
-            <StepSetting step={step} key={step.name} onSubmit={(newStep) => {
-                workflow.updateStep(step, newStep)
-                workflows.save(workflow)
-            }}/>
+            <Select
+                selectedKey={vm.type}
+                onSelectionChange={(e) => {
+                    const newStep = workflow.updateStepType(vm, e as StepType)
+                    setVm(Step.FromSpec(newStep.name, newStep.toDefinition(), workflow))
+                    setIsDirty(true)
+                }}
+            >
+                <Item id={StepType.Task}>{StepType.Task}</Item>
+                <Item id={StepType.Prompt}>{StepType.Prompt}</Item>
+                <Item id={StepType.Pass}>{StepType.Pass}</Item>
+            </Select>
 
-            <div className="text-lg font-semibold">Prompts</div>
+            <ConcreteStepSettings
+                step={vm}
+                key={vm as any}
+                onSubmit={(newStep) => {
+                    workflow.replaceStep(step, newStep)
+                    workflows.save(workflow)
+                }}
+                isDirty={isDirty}
+                setIsDirty={setIsDirty}
+                reset={reset}
+            />
+
+            {/* <div className="text-lg font-semibold">Prompts</div>
             {Array.from(step.prompts.entries()).map( ([key, prompt]) => (
                 <div className="rounded border border-black p-2">
                     <TextField
@@ -125,60 +175,78 @@ export const StepSettings = observer(() => {
                         <Text>Reply</Text>
                     </AriaButton>}
                 </div>
-            ))}
+            ))} */}
         </div>
     )
 })
 
-interface StepSettingProps extends React.PropsWithoutRef<{}> {
+interface ConcreteStepSettingsProps extends React.PropsWithoutRef<{}> {
     step: Step
     onSubmit: (data: Step) => void
+    isDirty: boolean
+    setIsDirty: (isDirty: boolean) => void
+    reset: () => void
 }
 
-export const StepSetting = observer(({step, onSubmit}: StepSettingProps) => {
-    if (step.type == StepType.Prompt) return <PromptStepSetting step={step} onSubmit={onSubmit} />
-    else if (step.type == StepType.Task) return <TaskStepSettings step={step as TaskStep} onSubmit={onSubmit} />
+export const ConcreteStepSettings = observer((props: ConcreteStepSettingsProps) => {
+    const {step} = props
+    console.log("Concrete step", step)
+    if (step instanceof PromptStep) return <PromptStepSetting {...props} />
+    else if (step instanceof TaskStep) return <TaskStepSettings {...props} step={step} />
     else throw new Error("Unknown step type")
 })
 
-export const PromptStepSetting = observer(({step, onSubmit}: StepSettingProps) => {
-    const [vm] = useState(createViewModel(step))
+export const PromptStepSetting = observer(({step, onSubmit, reset, isDirty, setIsDirty}: ConcreteStepSettingsProps) => {
 
-    const formData = { name: vm.name, comment: vm.comment }
-    console.log(formData)
+    const stepSchema = merge(cloneDeep(schema),
+        {
+            properties: {
+                prompts: cloneDeep(PromptSchema)
+            }
+        }
+    )
+
+    const formData = {
+        name: step.name,
+        comment: step.comment,
+        prompts: [...step.prompts.values()]
+    }
 
     return <>
         <SchemaForm
-            schema={schema}
+            schema={stepSchema}
             uiSchema={uiSchema}
             formData={formData}
             validator={validator}
             onChange={(e, id) => {
-                console.log("change", e.formData)
-                Object.assign(vm, e.formData)
+                console.log(id)
+                console.time("Update")
+                const diffs = diff(formData, e.formData)
+                updateTaskStep(step, e.formData)
+                if (diffs) setIsDirty(true)
+                console.timeEnd("Update")
             }}
             onSubmit={({formData}) => {
-                onSubmit(vm)
-            }}>
+                onSubmit(step)
+                setIsDirty(false)
+            }}
+        >
+            <SplitGroup>
+                <div>{isDirty && <AriaButton type="submit">Save</AriaButton>}</div>
+                <div>{isDirty && <AriaButton onPress={() => reset()}>Reset</AriaButton>}</div>
+            </SplitGroup>
         </SchemaForm>
-        {step.type == "Task" &&
-        <StepParameters step={step as TaskStep} />}
-        <SplitGroup>
-            <div>{vm.isDirty && <Button type="submit">Save</Button>}</div>
-            <div>{vm.isDirty && <Button onPress={() => vm.reset()}>Reset</Button>}</div>
-        </SplitGroup>
+
     </>
 })
 
-interface TaskStepSettingsProps extends React.PropsWithoutRef<{}> {
+
+interface TaskStepSettingsProps extends Omit<ConcreteStepSettingsProps, 'step'> {
     step: TaskStep
-    onSubmit: (data: Step) => void
 }
 
-export const TaskStepSettings = observer(({step, onSubmit}: TaskStepSettingsProps) => {
-    const [isDirty, setIsDirty] = useState(false)
-    const [originalStep] = useState(step.toDefinition())
-    const [vm, setVm] = useState(new TaskStep(step.name, originalStep))
+export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
+    const {step, onSubmit, isDirty, setIsDirty, reset} = props
 
     const rootStore = useContext(RootContext)!
     const {runbooks, workflows, tasks} = rootStore
@@ -198,10 +266,10 @@ export const TaskStepSettings = observer(({step, onSubmit}: TaskStepSettingsProp
     console.log("Step schema", stepSchema)
 
     const formData = {
-        name: vm.name,
-        comment: vm.comment,
-        parameters: cloneDeep(toJS(vm.parameters)),
-        prompts: [...vm.prompts.values()]
+        name: step.name,
+        comment: step.comment,
+        parameters: cloneDeep(toJS(step.parameters)),
+        prompts: [...step.prompts.values()]
     }
 
     return <>
@@ -216,32 +284,31 @@ export const TaskStepSettings = observer(({step, onSubmit}: TaskStepSettingsProp
                 console.log(id)
                 console.time("Update")
                 const diffs = diff(formData, e.formData)
-                updateTaskStep(vm, e.formData)
+                updateTaskStep(step, e.formData)
                 if (diffs) setIsDirty(true)
                 console.timeEnd("Update")
             }}
             onSubmit={({formData}) => {
-                onSubmit(vm)
+                onSubmit(step)
                 setIsDirty(false)
             }}
         >
             <SplitGroup>
                 <div>{isDirty && <Button type="submit">Save</Button>}</div>
-                <div>{isDirty && <Button onPress={() => {
-                    setVm(new TaskStep(step.name, originalStep))
-                    setIsDirty(false)
-                }}>Reset</Button>}</div>
+                <div>{isDirty && <Button onPress={() => reset()}>Reset</Button>}</div>
             </SplitGroup>
         </SchemaForm>
     </>
 })
 
-function updateTaskStep(step: TaskStep, data: any) {
+function updateTaskStep(step: Step, data: any) {
     console.log("Update task")
     runInAction(() => {
         step.name = data.name
         step.comment = data.comment
-        merge(step.parameters, data.parameters)
+
+        if (step instanceof TaskStep)
+            step.parameters = data.parameters
 
         for (const [key, prompt] of step.prompts.entries()) {
             if (data.prompts.some((p: any) => p.name == key))

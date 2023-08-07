@@ -4,7 +4,7 @@ import { useContext } from "react"
 import { Button } from "@/components/Button"
 import { RunbookList } from "@/components/widgets/RunbookList/RunbookList"
 import { Item, TabList, Tabs } from "@/components/Tabs"
-import { StepSettings } from "@/components/Workflow/StepSettings"
+import { WorkflowStepSettings } from "@/components/Workflow/StepSettings"
 import { WorkflowStepList } from "@/components/Workflow/WorkflowStepList"
 import { OrgContext, RootContext, WorkspaceContext } from "@/contexts"
 import { Editor } from "@/widgets/Editor"
@@ -70,7 +70,7 @@ export const MainContent = observer(() => {
                         <Tooltip placement="bottom">Expand</Tooltip>
                     </TooltipTrigger>
                 </div>
-                <StepSettings/>
+                <WorkflowStepSettings/>
             </Panel>
         </div>
     )

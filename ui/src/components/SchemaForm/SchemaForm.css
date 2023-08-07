@@ -1,3 +1,7 @@
+.sw-schemaform fieldset > legend {
+    @apply text-lg font-medium;
+}
+
 .sw-schemaform #root > fieldset > legend {
     @apply text-xl font-semibold;
 }

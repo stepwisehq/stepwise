@@ -23,18 +23,18 @@ export const WorkflowStepList = observer(() => {
     return (
         <div className="flex flex-col">
             <div className="mb-1.5">
-                <Button variant="link" onPress={() => {workflow.addStep(); workflows.save(workflow)}}>
+                <Button variant="link" onPress={() => {workflow.createStep(); workflows.save(workflow)}}>
                     <span className="underline">Create</span>
                 </Button>
             </div>
             <div className="flex flex-col gap-y-2">
-                {workflow.stateList.map(s =>
+                {workflow.stepList.map(s =>
                     <div key={s.id} className="w-full flex-grow">
                         <WorkflowStepEntry
-                            selected={workflow.selectedState === s}
+                            selected={workflow.selectedStep === s}
                             step={s}
                             edit={edit}
-                            onPress={() => {workflow.selectedState = s}}
+                            onPress={() => {workflow.selectedStep = s}}
                             onInsertAfter={(state, next) => {
                                 workflow.insertAfter(state, workflow.stepsById.get(next)!)
                                 workflows.save(workflow)}

@@ -22,8 +22,8 @@ public class HttpReqParams {
     public bool CaptureBody { get; init; }
     [Title("Capture Data")]
     public bool CaptureData { get; init; }
-    [Title("Match Regex")]
-    public string? Match { get; init; }
+    [Title("Match Regexes")]
+    public List<string> Match { get; init; } = new();
 
     public static JsonSchema Schema() {
         var builder = new JsonSchemaBuilder();

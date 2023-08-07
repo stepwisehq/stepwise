@@ -38,14 +38,6 @@ export interface ITaskStep extends IStep {
     parameters: any
 }
 
-// export class Task implements IStep {
-//     type = StepType.Task
-//     id = uuidv4()
-//     status?: StepStatus
-//     end = false
-//     prompts = {}
-// }
-
 export class Workflow {
     name!: string
     orgId!: number
@@ -61,24 +53,25 @@ export class Workflow {
     startedAt?: Date
     finishedAt?: Date
 
-    selectedState?: Step
+    selectedStep?: Step
 
     constructor() {
         makeAutoObservable(this)
     }
 
-    get stateList() {
+    get stepList() {
         const list = Array.from(this.steps.values())
-        let curState = list.find(s => !s.previous)
-        const orderedStates: Step[] = [curState!]
+        let curState: Step | undefined = this.startAt
+        const orderedSteps: Step[] = [curState!]
         while (curState = curState?.next) {
-            orderedStates.push(curState)
+            orderedSteps.push(curState)
         }
-        return orderedStates
+        return orderedSteps
     }
 
     static FromWorkflowDto(dto: WorkflowDto) {
         var spec = JSON.parse(dto.definition) as IWorkflowDefinition
+        console.log("Spec", spec)
         return Workflow.FromDefinition(dto.name, dto.orgId, {id: dto.id, revision: dto.revision} ,spec)
     }
 
@@ -106,6 +99,8 @@ export class Workflow {
 
         wf.startAt = wf.steps.get(spec.startAt)!
 
+        console.log("Wf", wf)
+
         return wf
     }
 
@@ -119,7 +114,7 @@ export class Workflow {
         }
     }
 
-    addStep(name?: string, type: StepType = StepType.Task) {
+    createStep(name?: string, type: StepType = StepType.Task) {
         name = name || `Step ${this.steps.size + 1}`
         const end = Array.from(this.steps.values()).find(s => s.end)
         if (!end) throw new Error("Unable to locate end state.")
@@ -148,7 +143,7 @@ export class Workflow {
             state.startedAt = v.startedAt
             state.finishedAt = v.finishedAt
         }
-        this.selectedState = this.stateList.find(s => s.status === StepStatus.Running)
+        this.selectedStep = this.stepList.find(s => s.status === StepStatus.Running)
     }
 
     toDefinition() {
@@ -169,6 +164,14 @@ export class Workflow {
         if (!state.previous) this.startAt = state
     }
 
+    replaceStep(step: Step, newStep: Step) {
+        step.replace(newStep)
+        if (!newStep.previous) this.startAt = newStep
+        this.steps.set(newStep.name, newStep)
+        this.stepsById.set(newStep.id, newStep)
+        if (this.selectedStep === step) this.selectedStep = newStep
+    }
+
     updateStep(step: Step, newStep: Step) {
         const key = step.name
         step.name = newStep.name
@@ -177,6 +180,13 @@ export class Workflow {
             this.steps.delete(key)
             this.steps.set(step.name, step)
         }
+    }
+
+    updateStepType(step: Step, type: StepType) {
+        const spec = step.toDefinition()
+        spec.type = type
+        const newStep = Step.FromSpec(step.name, spec, this)
+        return newStep
     }
 }
 
@@ -193,7 +203,7 @@ export abstract class Step {
     startedAt?: Date
     finishedAt?: Date
 
-    private workflow?: Workflow
+    workflow?: Workflow
 
     get end() {
         return ! !!this.next
@@ -235,6 +245,7 @@ export abstract class Step {
     }
 
     static FromSpec(name: string, spec: IStep | ITaskStep, workflow?: Workflow) {
+        console.log("FromSpec", spec)
         switch (spec.type) {
             case StepType.Prompt:
                 return new PromptStep(name, spec, workflow)
@@ -271,6 +282,12 @@ export abstract class Step {
         this.addNext(next)
     }
 
+    /** Replace this step in the graph */
+    replace(step: Step) {
+        this.addNext(step)
+        this.unlink()
+    }
+
     /** Remove state from graph and close the hole */
     unlink() {
         this.next && (this.next.previous = this.previous)
@@ -299,6 +316,7 @@ export abstract class Step {
 export class PromptStep extends Step {
     constructor(name: string, spec?: Partial<IStep>, workflow?: Workflow) {
         super(name, spec, workflow)
+        if (spec) this.updateFromSpec(spec)
     }
 }
 
@@ -306,19 +324,14 @@ export class TaskStep extends Step {
     task: string = "HttpReq"
     parameters: any = {}
 
-    isDirty = false
-    cleanSpec?: Partial<ITaskStep>
-
     constructor(name: string, spec?: Partial<ITaskStep>, workflow?: Workflow) {
         super(name, spec, workflow)
         makeObservable(this, {
             task: observable,
             parameters: observable,
-            isDirty: observable,
             updateFromSpec: override,
         })
         if (spec) this.updateFromSpec(spec)
-        this.cleanSpec = spec
     }
 
     updateFromSpec(spec: Partial<ITaskStep>) {

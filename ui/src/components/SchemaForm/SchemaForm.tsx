@@ -14,6 +14,7 @@ import { AriaButton } from '../AriaButton/AriaButton'
 import { Checkbox } from '../Checkbox/Checkbox'
 
 import "./SchemaForm.css"
+import { Item, Select } from '../Select/Select'
 
 const templates: Partial<TemplatesType> = {
   BaseInputTemplate: (props: BaseInputTemplateProps) => {
@@ -85,6 +86,25 @@ const theme: ThemeProps = {
         CheckboxWidget: (props) => {
             console.log("Checkbox", props)
             return <Checkbox isSelected={props.value} onChange={props.onChange} >{props.label}</Checkbox>
+        },
+        SelectWidget: (props) => {
+            const { options } = props
+            const { enumOptions, enumDisabled, emptyValue: optEmptyVal } = options
+            console.log("select props", props)
+            console.log("Checkbox", props)
+            return (
+                <Select>
+                    {Array.isArray(enumOptions) &&
+                    enumOptions.map(({ value, label }, i: number) => {
+                    const disabled: boolean = Array.isArray(enumDisabled) && enumDisabled.indexOf(value) !== -1;
+                    return (
+                        <Item key={i}>
+                        {label}
+                        </Item>
+                    );
+                    })}
+                </Select>
+            )
         },
     }
 }

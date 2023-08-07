@@ -33,11 +33,11 @@ export const Component =  observer((props: NodeViewProps) => {
     const stepId = props.node.attrs['step-id']
     const step = workflow?.stepsById.get(stepId)
 
-    const selected = computed( () => workflow?.selectedState === step).get()
+    const selected = computed( () => workflow?.selectedStep === step).get()
 
     useEffect(() => {
         if (props.selected) {
-            workflow && (workflow.selectedState = step)
+            workflow && (workflow.selectedStep = step)
         }
     }, [props.selected])
 

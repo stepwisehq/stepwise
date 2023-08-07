@@ -1,0 +1,35 @@
+.my-item {
+    margin: 2px;
+    padding: 4px 8px 4px 22px;
+    border-radius: 6px;
+    outline: none;
+    cursor: default;
+    color: var(--text-color);
+    font-size: 1.072rem;
+    position: relative;
+
+    &.selected {
+        font-weight: 600;
+
+        &::before {
+            content: '✓';
+            content: '✓' / '';
+            alt: ' ';
+            position: absolute;
+            top: 4px;
+            left: 4px;
+        }
+    }
+
+    &.focused {
+        background: #e70073;
+        color: white;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .my-item.focused {
+        background: Highlight;
+        color: HighlightText;
+    }
+  }
