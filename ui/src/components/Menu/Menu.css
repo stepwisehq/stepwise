@@ -2,10 +2,12 @@
     @apply outline-none;
     min-width: 100px;
 
+
+
     .react-aria-Item {
         @apply p-1 outline-none text-sm;
         border-radius: 6px;
-        cursor: default;
+        cursor: pointer;
         position: relative;
 
         display: grid;
@@ -14,8 +16,14 @@
         align-items: center;
         grid-template-columns: 20px 5px auto 20px auto;
 
+        @apply pr-6;
+       
         &[data-focused] {
-            @apply bg-stone-50;
+          @apply bg-pink-100;
+        }
+        &[data-focused][data-danger] {
+          @apply bg-red-500;
+          @apply text-white;
         }
 
         &[aria-disabled] {
