@@ -24,7 +24,7 @@ import { Dialog, DialogTrigger, Heading, Separator, TooltipTrigger } from "react
 export const Header = observer(() => {
     const orgCtx = useContext(OrgContext)!
         return (
-                <div style={{height: '40px'}} className="flex-shrink-0 px-6">
+                <div className="h-14 bg-gray-50 flex-shrink-0 px-6 border-b border-gray-300 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white">
                         <SplitGroup>
                             <span className='text-2xl font-bold underline'>{orgCtx.org?.name ?? ""}</span>
                             <div className="flex gap-4 items-center shrink">

@@ -11,43 +11,42 @@ import { TabsProps, TabProps, TabListProps, TabPanelsProps, TabPanelProps } from
 
 export const BaseTabsStyles = {
     size: {
-        xs: 'text-xs py-0.2 !px-2 ',
-        sm: 'text-sm py-0.5 !px-3 ',
-        md: 'text-base py-1 !px-3 ',
-        lg: 'text-lg py-2 !px-4 ',
+        xs: 'text-xs py-0.2 !px-3',
+        sm: 'text-sm py-0.5 !px-3',
+        md: 'text-base py-1 !px-4',
+        lg: 'text-lg py-2 !px-4',
     },
     variant: {
         primary: {
-            tabs: 'primary sw-aria-tabs',
-            tabList: 'primary sw-aria-tab-list flex justify-start  mb-4 dark:text-gray-100',
-            tab: 'primary sw-aria-tab px-5 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-900 !no-underline',
+            tabs: 'primary sw-aria-tabs h-full',
+            tabList: 'primary sw-aria-tab-list h-full flex justify-start dark:text-gray-100',
+            tab: 'primary sw-aria-tab  py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-900 !no-underline flex items-center space-x-2',
             tabPanels: 'primary sw-aria-tab-panels bg-yellow-500 p-12',
             tabPanel: 'primary sw-aria-tab-panel bg-purple-100 !p-4',
         },
         secondary: {
             tabs: 'secondary sw-aria-tabs',
-            tabList: 'secondary sw-aria-tab-list flex justify-start  mb-4 ',
-            tab: 'secondary sw-aria-tab px-5 py-3 cursor-pointer dark:text-gray-200 no-underline hover:no-underline rounded',
+            tabList: 'secondary sw-aria-tab-list flex justify-start ',
+            tab: 'secondary sw-aria-tab  py-3 cursor-pointer dark:text-gray-200 no-underline hover:no-underline rounded flex items-center space-x-4',
             tabPanels: 'secondary sw-aria-tab-panels bg-yellow-500 p-12',
             tabPanel: 'secondary sw-aria-tab-panel bg-purple-100 !p-4',
         },
     }
 }
+
+
 export const Tabs = (props: TabsProps) => {
     const {
         variant = 'primary',
-  
         children,
         ...otherProps
     } = props
-
     return <AriaTabs 
     //className={`${BaseTabsStyles.variant[variant].tabs}`} 
     className={() => 
         clsx(
             "sw-aria-tabs",
             BaseTabsStyles.variant[variant].tabs,
-     
         )
     } 
     {...props} 
@@ -57,10 +56,10 @@ export const Tabs = (props: TabsProps) => {
 export const TabList = (props: TabListProps) => {
     const {
         variant = 'primary',
-     
         children,
         ...otherProps
     } = props
+
     return <AriaTabList 
         //className={`${BaseTabsStyles.variant[variant].tabList}`} 
     className={() => 

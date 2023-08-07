@@ -29,7 +29,7 @@ export const MainContent = observer(() => {
 
     return (
         <div style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
-            <div className="px-1" style={{width: '250px', flexShrink: 0}}>
+            <div className="px-1 bg-gray-50 dark:bg-zinc-900 border-r border-gray-300 dark:border-zinc-700 " style={{width: '250px', flexShrink: 0}}>
                 <Tabs>
                 <div className="flex justify-between w-full mb-1.5 items-center">
                     <TabList>
@@ -49,7 +49,6 @@ export const MainContent = observer(() => {
                 </Tabs>
             </div>
             <div
-                className='border-black border-l border-r'
                 style={{width: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', flexGrow: 1}}
             >
                 {/* <div style={{flexGrow: 1, minHeight: 0, overflow: 'hidden', width: '700px'}}> */}
@@ -57,13 +56,26 @@ export const MainContent = observer(() => {
                     {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
                 {/* </div> */}
             </div>
-            <Panel id="main-panel-right" className="px-4 grow-0 shrink-0" initX={400}>
-                <div className="flex items-center justify-between">
-                    <AriaTabs>
-                    <AriaTabList aria-label="Right Bar" onSelectionChange={() => {}}>
-                        <Tab id="options">Options</Tab>
-                        <Tab id="activity">Activity</Tab>
-                    </AriaTabList>
+            <Panel 
+                id="main-panel-right" 
+                className="
+                    px-4
+                    grow-0 
+                    shrink-0 
+                    dark:bg-zinc-900 
+                    border-l 
+                    border-gray-300 
+                    bg-gray-50
+                    dark:bg-zinc-900 
+                    dark:border-zinc-700
+                    dark:bg-zinc-900 " 
+                initX={400}>
+                <div className="flex items-center justify-between py-2">
+                    <AriaTabs variant="secondary">
+                        <AriaTabList aria-label="Right Bar" onSelectionChange={() => {}}>
+                            <Tab id="options">Options</Tab>
+                            <Tab id="activity">Activity</Tab>
+                        </AriaTabList>
                     </AriaTabs>
                     <TooltipTrigger>
                         <AriaToggleButton isQuiet><Icon icon={IconLayoutSidebarRightExpand}/></AriaToggleButton>
