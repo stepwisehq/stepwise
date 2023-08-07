@@ -97,7 +97,7 @@ const RunbookItemMenu = observer(({runbook}: RunbookItemMenuProps) => {
                     <Icon icon={IconCursorText}/>
                     <Text slot="label">Rename</Text>
                 </MenuItem>
-                <MenuItem id="delete">
+                <MenuItem id="delete" data-danger="true">
                     <Icon icon={IconTrash}/>
                     <Text slot="label">Delete</Text>
                 </MenuItem>
