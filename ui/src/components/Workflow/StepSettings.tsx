@@ -137,10 +137,11 @@ const StepSettings = observer(({step}: StepSettingProps) => {
             />
 
             <Select
+                label="Step Type"
                 selectedKey={vm.type}
                 onSelectionChange={(e) => {
-                    const newStep = workflow.updateStepType(vm, e as StepType)
-                    setVm(Step.FromSpec(newStep.name, newStep.toDefinition(), workflow))
+                    const newStep = step.toType(e as StepType)
+                    setVm(newStep)
                     setIsDirty(true)
                 }}
             >

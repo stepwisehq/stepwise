@@ -118,6 +118,7 @@ export class Workflow {
         name = name || `Step ${this.steps.size + 1}`
         const end = Array.from(this.steps.values()).find(s => s.end)
         if (!end) throw new Error("Unable to locate end state.")
+        console.log("Adding after", end)
         const step = Step.FromSpec(name, {
                 type,
                 task: "HttpReq",
@@ -130,6 +131,15 @@ export class Workflow {
         this.steps.set(name, step)
         this.stepsById.set(step.id, step)
         end.addNext(step)
+        this.validate()
+    }
+
+    removeStep(step: Step) {
+        if (step === this.startAt) throw new Error("Cannot remove start state.")
+        step.unlink()
+        this.steps.delete(step.name)
+        this.stepsById.delete(step.id)
+        this.validate()
     }
 
     updateFromExecutionDto(dto: ExecutionDto) {
@@ -162,14 +172,17 @@ export class Workflow {
     insertAfter(state: Step, next: Step) {
         state.addNext(next)
         if (!state.previous) this.startAt = state
+        this.validate()
     }
 
     replaceStep(step: Step, newStep: Step) {
         step.replace(newStep)
         if (!newStep.previous) this.startAt = newStep
+        this.removeStep(step)
         this.steps.set(newStep.name, newStep)
         this.stepsById.set(newStep.id, newStep)
         if (this.selectedStep === step) this.selectedStep = newStep
+        this.validate()
     }
 
     updateStep(step: Step, newStep: Step) {
@@ -180,13 +193,23 @@ export class Workflow {
             this.steps.delete(key)
             this.steps.set(step.name, step)
         }
+        this.validate()
     }
 
     updateStepType(step: Step, type: StepType) {
         const spec = step.toDefinition()
         spec.type = type
         const newStep = Step.FromSpec(step.name, spec, this)
+        this.validate()
         return newStep
+    }
+
+    private validate() {
+        const endSteps = [...this.steps.values()].filter(s => s.end)
+        if (endSteps.length > 1) {
+            console.error("Multiple end states", endSteps)
+            throw new Error(`Only one end state allowed: [${endSteps}]`)
+        }
     }
 }
 
@@ -254,6 +277,12 @@ export abstract class Step {
             default:
                 throw new Error(`Unknown step type ${spec.type}`)
         }
+    }
+
+    toType(type: StepType): Step {
+        const spec = this.toDefinition()
+        spec.type = type
+        return Step.FromSpec(this.name, spec, this.workflow)
     }
 
     toDefinition() {
