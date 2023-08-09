@@ -1,0 +1,39 @@
+.sw-scroller {
+    overflow-y: auto;
+    overflow-x: auto;
+
+    &::-webkit-scrollbar {
+        min-height: 18px;
+        min-width: 18px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background-color: black;
+        border: 5px solid transparent;
+        border-radius: 9px;
+        background-clip: content-box;
+    }
+
+    &::-webkit-scrollbar-corner {
+        display: none;
+    }
+}
+
+.sw-scroller--slim {
+    overflow-y: auto;
+    overflow-x: auto;
+
+    &::-webkit-scrollbar {
+        min-height: 18px;
+        width: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background-color: black;
+        border-radius: 9px;
+    }
+
+    &::-webkit-scrollbar-corner {
+        display: none;
+    }
+}

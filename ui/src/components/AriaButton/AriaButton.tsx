@@ -14,14 +14,14 @@ export const BaseButtonStyles = {
         quiet: '',
     },
     size: {
-        xs: 'text-xs py-0.2 px-0.5 focus:ring-2 rounded',
-        sm: 'text-sm py-0.5 px-1 focus:ring-2 rounded',
-        md: 'text-base py-1 px-2 focus:ring-2 rounded',
-        lg: 'text-lg py-2 px-3 focus:ring-2 rounded',
+        xs: 'text-xs py-0.2 px-0.5 rounded',
+        sm: 'text-sm py-0.5 px-1 rounded',
+        md: 'text-base py-1 px-2 rounded',
+        lg: 'text-lg py-2 px-3 rounded',
     },
     main: 'inline-flex max-w-fit items-center font-medium text-center transition duration-75 ease-out hover:ease-in',
     hover: '',
-    focus: '',
+    focus: 'focus:ring-2',
     variant: {
         primary: 'bg-indigo-600 border-indigo-600 hover:bg-indigo-900 text-white focus:ring-indigo-300',
         secondary: 'bg-gray-200 text-gray-900 border-gray-200 dark:bg-gray-700 dark:hover:bg-gray-800 dark:text-gray-200 dark:border-gray-700 focus:ring-gray-300',
@@ -51,7 +51,7 @@ export const AriaButton = forwardRef((props: ButtonProps, ref: ForwardedRef<HTML
     const isTextOnly = (typeof children !== 'function') && React.Children.toArray(children).every(c => !React.isValidElement(c))
 
     return (
-      
+
         <Button
           className={({isFocusVisible, isDisabled}) =>
             clsx(
@@ -79,6 +79,6 @@ export const AriaButton = forwardRef((props: ButtonProps, ref: ForwardedRef<HTML
           </SlotProvider>
         </Button>
 
-       
+
     )
 })

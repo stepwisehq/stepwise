@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import './main.css'
+import '@/components/styles/global.css'
 
 import { StepWise } from './client/index.js'
 import { RootStore } from './stores/Root.js'

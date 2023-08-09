@@ -11,7 +11,7 @@ import { Editor } from "@/widgets/Editor"
 import { IconLayoutSidebarRightExpand, IconPlus } from "@tabler/icons-react"
 import { Designer } from "@/widgets/Designer"
 import { RunbookView } from "@/stores/WorkspaceCtx"
-import { Tabs as AriaTabs, Tab, TabList as AriaTabList } from "@/components/AriaTabs/Tabs"
+import { Tabs as AriaTabs, Tab, TabList as AriaTabList, TabPanels, TabPanel } from "@/components/AriaTabs/Tabs"
 import { Icon } from "@/components/Icon"
 import { AriaToggleButton } from "@/components/AriaToggleButton"
 import { Tooltip, TooltipTrigger } from "@/components/Tooltip/Tooltip"
@@ -29,24 +29,27 @@ export const MainContent = observer(() => {
 
     return (
         <div style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
-            <div className="px-1 bg-gray-50 dark:bg-zinc-900 border-r border-gray-300 dark:border-zinc-700 " style={{width: '250px', flexShrink: 0}}>
-                <Tabs>
-                <div className="flex justify-between w-full mb-1.5 items-center">
-                    <TabList>
-                        {tabsToInclude(!!workspaceCtx.activeRunbook)}
-                    </TabList>
-                    <TooltipTrigger>
-                        <Button variant="link" onClick={() => {
-                            console.log("Creating runbook for org", orgCtx.orgId)
-                            workspaceCtx.createRunbook(orgCtx.orgId!)
-                        }}>
-                        <IconPlus/>
-                        </Button>
-                        <Tooltip placement="bottom">Create Runbook</Tooltip>
-                    </TooltipTrigger>
-
-                </div>
-                </Tabs>
+            <div className="bg-gray-50 dark:bg-zinc-900 border-r border-gray-300 dark:border-zinc-700 " style={{width: '250px', flexShrink: 0}}>
+                <AriaTabs>
+                    <div className="flex justify-between w-full items-center">
+                        <AriaTabList>
+                            {tabsToInclude(!!workspaceCtx.activeRunbook)}
+                        </AriaTabList>
+                        <TooltipTrigger>
+                            <Button variant="link" onClick={() => {
+                                console.log("Creating runbook for org", orgCtx.orgId)
+                                workspaceCtx.createRunbook(orgCtx.orgId!)
+                            }}>
+                            <IconPlus/>
+                            </Button>
+                            <Tooltip placement="bottom">Create Runbook</Tooltip>
+                        </TooltipTrigger>
+                    </div>
+                    <TabPanels>
+                        <TabPanel id="RbL"><RunbookList/></TabPanel>
+                        <TabPanel id="WfS"><WorkflowStepList/></TabPanel>
+                    </TabPanels>
+                </AriaTabs>
             </div>
             <div
                 style={{width: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', flexGrow: 1}}
@@ -56,33 +59,42 @@ export const MainContent = observer(() => {
                     {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
                 {/* </div> */}
             </div>
-            <Panel 
-                id="main-panel-right" 
+            <Panel
+                id="main-panel-right"
                 className="
-                    px-4
-                    grow-0 
-                    shrink-0 
-                    dark:bg-zinc-900 
-                    border-l 
-                    border-gray-300 
+                    grow-0
+                    shrink-0
+                    dark:bg-zinc-900
+                    border-l
+                    border-gray-300
                     bg-gray-50
-                    dark:bg-zinc-900 
+                    dark:bg-zinc-900
                     dark:border-zinc-700
-                    dark:bg-zinc-900 " 
-                initX={400}>
-                <div className="flex items-center justify-between py-2">
-                    <AriaTabs variant="secondary">
-                        <AriaTabList aria-label="Right Bar" onSelectionChange={() => {}}>
+                    dark:bg-zinc-900 "
+                initX={400}
+            >
+                <AriaTabs variant="secondary">
+                    <div className="flex items-center justify-between py-2">
+                        <AriaTabList
+                            aria-label="Right Bar"
+                            onSelectionChange={() => {}}
+                            disabledKeys={["activity"]}
+                        >
                             <Tab id="options">Options</Tab>
                             <Tab id="activity">Activity</Tab>
                         </AriaTabList>
-                    </AriaTabs>
-                    <TooltipTrigger>
-                        <AriaToggleButton isQuiet><Icon icon={IconLayoutSidebarRightExpand}/></AriaToggleButton>
-                        <Tooltip placement="bottom">Expand</Tooltip>
-                    </TooltipTrigger>
-                </div>
-                <WorkflowStepSettings/>
+
+                        <TooltipTrigger>
+                            <AriaToggleButton isQuiet><Icon icon={IconLayoutSidebarRightExpand}/></AriaToggleButton>
+                            <Tooltip placement="bottom">Expand</Tooltip>
+                        </TooltipTrigger>
+                    </div>
+                    <TabPanels>
+                        <TabPanel id="options">
+                            <WorkflowStepSettings/>
+                        </TabPanel>
+                    </TabPanels>
+                </AriaTabs>
             </Panel>
         </div>
     )
@@ -91,15 +103,15 @@ MainContent.displayName = 'MainContent'
 
 function tabsToInclude(runbookSelected: boolean) {
     const tabs = [
-        <Item key="RbL" title="Runbooks">
-            <RunbookList/>
-        </Item>
+        <Tab id="RbL">
+            Runbooks
+        </Tab>
     ]
 
     runbookSelected && tabs.push(
-        <Item key="WfS" title="Steps">
-            <WorkflowStepList/>
-        </Item>
+        <Tab id="WfS">
+            Steps
+        </Tab>
     )
 
     return tabs

@@ -52,6 +52,7 @@ export const RunbookList = observer(() => {
     const selectedKeys = workspaceCtx.activeRunbook ? [workspaceCtx.activeRunbook.id] : []
 
     return (
+        <div className="sw-scroller h-full">
         <GridList aria-label="Favorite pokemon" selectedKeys={selectedKeys} selectionMode="single" items={listItems} onSelectionChange={(id) => {
             if (id == 'all' || id.size == 0) return
             console.log(id)
@@ -66,6 +67,7 @@ export const RunbookList = observer(() => {
                 </Item>
             )}
         </GridList>
+        </div>
     )
 }) as React.FunctionComponent
 RunbookList.displayName = 'RunbookList'

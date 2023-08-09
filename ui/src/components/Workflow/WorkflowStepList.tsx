@@ -21,13 +21,13 @@ export const WorkflowStepList = observer(() => {
     const edit = workspaceCtx.mode === WorkspaceMode.Write
 
     return (
-        <div className="flex flex-col">
-            <div className="mb-1.5">
+        <div className="flex flex-col h-full">
+            <div className="mb-1.5 pl-4">
                 <Button variant="link" onPress={() => {workflow.createStep(); workflows.save(workflow)}}>
                     <span className="underline">Create</span>
                 </Button>
             </div>
-            <div className="flex flex-col gap-y-2">
+            <div className="flex flex-col gap-y-2 sw-scroller--slim p-2">
                 {workflow.stepList.map(s =>
                     <div key={s.id} className="w-full flex-grow">
                         <WorkflowStepEntry

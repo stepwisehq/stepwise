@@ -128,7 +128,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
     }
 
     return (
-        <div>
+        <div className='h-full sw-scroller--slim p-2'>
             <div className="t text-2xl font-semibold">{vm.name}</div>
             <TextField
                 label="Type"
