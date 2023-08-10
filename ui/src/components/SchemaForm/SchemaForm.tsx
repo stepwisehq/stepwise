@@ -6,7 +6,7 @@ import {
   getSubmitButtonOptions,
   IconButtonProps} from '@rjsf/utils'
 import { FormProps, ThemeProps, withTheme } from '@rjsf/core'
-import { Button } from '../Button'
+
 import { AriaTextField as TextField } from '../AriaTextField/TextField'
 import { ErrorDto } from '@/client'
 import { JSONPath } from 'jsonpath-plus'
@@ -51,7 +51,8 @@ const templates: Partial<TemplatesType> = {
             return null;
         }
         return (
-            <Button type="submit">{submitText || 'Submit'}</Button>
+            //<Button type="submit">{submitText || 'Submit'}</Button>
+            <AriaButton type="submit" variant="primary" size="lg">{submitText || 'Submit'}</AriaButton>
         )
     },
     AddButton: (props: IconButtonProps) => {

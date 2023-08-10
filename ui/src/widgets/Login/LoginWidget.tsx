@@ -74,6 +74,7 @@ export const LoginWidget = observer(({onLogin}: LoginWidgetProps) => {
 
   return (
     <SchemaForm
+      className="w-full"
       onSubmit={_onSubmit}
       onChange={(e) => {console.log('Change', e)}}
       schema={schema}
