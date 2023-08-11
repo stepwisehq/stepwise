@@ -21,6 +21,7 @@ import { Dialog } from "@/components/Dialog/Dialog"
 import { AlertDialog } from "@/components/AlertDialog/AlertDialog"
 import { DndTreeGridList } from "@/components/TreeGridList/TreeGridList"
 import { WorkspaceCtx } from "@/stores/WorkspaceCtx"
+import { DragItem } from "react-aria"
 
 
 interface RunbookListItem {
@@ -51,28 +52,26 @@ export const RunbookList = observer(() => {
     })
 
     const listItems = runbooks.runbookRoots.slice().map(runbookToItem)
-
-    console.log('List items', listItems)
-
     const selectedKeys = workspaceCtx.activeRunbook ? [workspaceCtx.activeRunbook.id] : []
-
-    console.log("Runbooks", runbooks)
 
     const { dragAndDropHooks: dnd } = useDragAndDrop({
         getItems: (keys) => {
-            return [...keys].map(k => ({
-                "sw/runbook": JSON.stringify(runbooks.runbooksById.get(Number(k))!.toSpec()),
-                [`sw/runbook/id/${k}`]: k as string,
-                "text/plain": k as string
-            }))
+            return [...keys].map(k => {
+                const runbook = runbooks.runbooksById.get(Number(k))
+                return {
+                    [Runbook.MimeType]: JSON.stringify(runbook!.toSpec()),
+                    [`${Runbook.MimeType}/id/${k}`]: k as string,
+                    "text/plain": runbook!.name as string
+                }
+            })
         },
-        acceptedDragTypes: ['sw/runbook'],
+        acceptedDragTypes: [Runbook.MimeType],
         onItemDrop: async (e) => {
             console.log("Drop", e)
             const targetRunbook = runbooks.runbooksById.get(Number(e.target.key))!
 
             const items = (await Promise.all(e.items.map(async (item) => {
-                const runbook = item.kind == 'text' ? JSON.parse(await item.getText("sw/runbook")) : null
+                const runbook = item.kind == 'text' ? JSON.parse(await item.getText(Runbook.MimeType)) : null
                 return runbook
             }))).filter(r => r) as Runbook[]
             const sourceRunbook = runbooks.runbooksById.get(items[0].id)!
@@ -82,7 +81,7 @@ export const RunbookList = observer(() => {
         onInsert: async (e) => {
             const targetRunbook = runbooks.runbooksById.get(Number(e.target.key))!
             const items = (await Promise.all(e.items.map(async (item) => {
-                const runbook = item.kind == 'text' ? JSON.parse(await item.getText("sw/runbook")) : null
+                const runbook = item.kind == 'text' ? JSON.parse(await item.getText(Runbook.MimeType)) : null
                 return runbook
             }))).filter(r => r) as Runbook[]
 
@@ -113,7 +112,7 @@ export const RunbookList = observer(() => {
             if (target.type !== 'item') return 'cancel'
 
             const typeSet = types as Set<string>
-            const keyType = [...typeSet.values()].find(t => t.startsWith('sw/runbook/id/'))
+            const keyType = [...typeSet.values()].find(t => t.startsWith(`${Runbook.MimeType}/id/`))
             if (!keyType) return 'cancel'
             const key = Number(keyType.split('/').at(-1))
 
@@ -129,15 +128,7 @@ export const RunbookList = observer(() => {
 
             return 'move'
         },
-        shouldAcceptItemDrop(target, types) {
-            return true
-        },
-        renderDragPreview: (items) => (
-            <div className="rounded bg-blue-500 text-white p-2">
-                {items[0]['text/plain']}
-                <span className="bg-white ml-4 text-black min-w-[20px]">{items.length}</span>
-            </div>
-        )
+        renderDragPreview: (items) => <DragPreview items={items} />
     })
 
 
@@ -301,3 +292,13 @@ const RunbookEditModal = observer(({isOpen, runbook, close}: RunbookActionProps)
         </Modal>
     )
 })
+
+export const DragPreview = ({items}: {items: DragItem[]}) =>
+    <div className="flex items-center rounded bg-purple-500 text-white p-2 max-w-[150px] overflow-hidden">
+        <span className="truncate">
+            {items[0]['text/plain']}
+        </span>
+        <span className="rounded bg-white ml-4 text-black min-w-[20px] text-center">
+            {items.length}
+        </span>
+    </div>

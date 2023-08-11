@@ -167,6 +167,8 @@ export class Runbook {
     parent?: Runbook | number
     private _children: Runbook[] = []
 
+    static MimeType = 'sw/runbook'
+
     get children() {
         return this._children.slice().sort((a, b) => a.rankKey.localeCompare(b.rankKey))
     }

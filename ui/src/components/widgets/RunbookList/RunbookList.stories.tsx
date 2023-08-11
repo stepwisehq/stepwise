@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { useArgs } from '@storybook/client-api'
 
-import {RunbookList} from './RunbookList'
+import {RunbookList, DragPreview} from './RunbookList'
 
 import { IconDots, IconEdit } from '@tabler/icons-react'
 import { DialogTrigger } from 'react-aria-components'
@@ -53,4 +53,8 @@ type Story = StoryObj<typeof meta>
 
 export const Default = {
     render: () => (<RunbookList/>)
+}
+
+export const DragPreviewItem = {
+    render: () => (<DragPreview items={[{"text/plain": "Hello World!"}]}/>)
 }
