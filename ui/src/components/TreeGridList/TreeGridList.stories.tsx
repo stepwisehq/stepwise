@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
-import { DndGridList, TreeListProps, DndTreeGridList, Item } from './TreeGridList'
+import { DndGridList, TreeListProps, DndTreeGridList } from './TreeGridList'
 import { AriaButton } from '../AriaButton/AriaButton'
 import { Icon } from '../Icon'
 import { IconDots, IconDragDrop, IconInfoCircle } from '@tabler/icons-react'
@@ -20,14 +20,42 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>
 
-
-const GridItem = memo(Item)
-
-
 export const Tree = {
     render: () => {
+        const { dragAndDropHooks: dnd } = useDragAndDrop({
+            getItems: (keys) => {
+                return [...keys].map(k => ({
+                    "custom": k as string,
+                    "text/plain": k as string
+                }))
+            },
+            acceptedDragTypes: ['custom'],
+            onItemDrop: (e) => {},
+            onInsert: (e) => {},
+            onReorder(e) {
+                if (e.target.dropPosition === 'before') {
+                //   list.moveBefore(e.target.key, e.keys);
+                } else if (e.target.dropPosition === 'after') {
+                //   list.moveAfter(e.target.key, e.keys);
+                }
+            },
+            getDropOperation: (target, types, allowedOps) => {
+                console.log(target, types, allowedOps)
+                return 'move'
+            },
+            shouldAcceptItemDrop(target, types) {
+                return true
+            },
+            renderDragPreview: (items) => (
+                <div className="rounded bg-blue-500 text-white p-2">
+                    {items[0]['text/plain']}
+                    <span className="bg-white ml-4 text-black min-w-[20px]">{items.length}</span>
+                </div>
+            )
+        })
+
         return(<>
-            <DndTreeGridList aria-label="Favorite pokemon" selectionMode="single"
+            <DndTreeGridList aria-label="Favorite pokemon" selectionMode="single" dragAndDropHooks={dnd}
                 initialList={[
                     {name: "Pokemon Show", id: "Pokemon Show", children: [
                         {name: "Ash", id: "Ash", children: [

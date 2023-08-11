@@ -131,6 +131,11 @@ export interface RunbookUpdateDto {
   name?: string;
 }
 
+export interface RunbookMoveDto {
+  targetId: number;
+  operation: RunbookMoveOp;
+}
+
 export interface WorkspaceDto {
   id: number;
   name: string;
@@ -231,6 +236,27 @@ export enum KnownPromptType {
  * **Approval**
  */
 export type PromptType = string;
+
+/** Known values of {@link RunbookMoveOp} that the service accepts. */
+export enum KnownRunbookMoveOp {
+  /** InsertInto */
+  InsertInto = "InsertInto",
+  /** InsertBefore */
+  InsertBefore = "InsertBefore",
+  /** InsertAfter */
+  InsertAfter = "InsertAfter"
+}
+
+/**
+ * Defines values for RunbookMoveOp. \
+ * {@link KnownRunbookMoveOp} can be used interchangeably with RunbookMoveOp,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **InsertInto** \
+ * **InsertBefore** \
+ * **InsertAfter**
+ */
+export type RunbookMoveOp = string;
 
 /** Optional parameters. */
 export interface AuthLoginOptionalParams extends coreClient.OperationOptions {}
@@ -419,6 +445,13 @@ export type RunbookUpdateResponse = RunbookDto;
 /** Optional parameters. */
 export interface RunbookDeleteOptionalParams
   extends coreClient.OperationOptions {}
+
+/** Optional parameters. */
+export interface RunbookMoveOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the runbookMove operation. */
+export type RunbookMoveResponse = RunbookDto;
 
 /** Optional parameters. */
 export interface WorkspaceListOptionalParams

@@ -180,6 +180,53 @@ public class RunbooksController : ControllerBase {
         return Ok();
     }
 
+    [AllowAnonymous]
+    [SwaggerOperation(Summary = "Delete Runbook")]
+    [HttpGet("{id}/path", Name = "RunbookPath")]
+    public async Task<object> GetRunbookPath(int id) {
+        return await _context.Ancestors(_context.Runbooks, id);
+    }
+
+    [SwaggerOperation(Summary = "Move Runbook")]
+    [HttpPost("{id}/move", Name = "RunbookMove")]
+    public async Task<ActionResult<RunbookDto>> MoveRunbook(int id, [Required]RunbookMoveDto dto) {
+        var dbRunbook = await _context.Runbooks.FindAsync(id);
+        if (dbRunbook is null) return NotFound();
+
+        var authResult = await _auth.AuthorizeAsync(User, dbRunbook, RunbookOperations.Delete);
+        if (!authResult.Succeeded) return Forbid();
+
+        var dbTarget = await _context.Runbooks.Where(r =>
+            r.Id == dto.TargetId && r.WorkspaceId == dbRunbook.WorkspaceId && r.OrgId == dbRunbook.OrgId
+        ).FirstOrDefaultAsync();
+        if (dbTarget is null) return NotFound();
+
+        await using var tx = await _context.Database.BeginTransactionAsync();
+
+        switch (dto.Operation) {
+            case RunbookMoveOp.InsertInto:
+                dbRunbook.ParentId = dbTarget.Id;
+                dbRunbook.RankContainerId = dbTarget.ItemContainerId;
+                dbRunbook.Rank = await _context.NextRankAsync(_context.Runbooks, dbRunbook.RankContainerId);
+                break;
+            case RunbookMoveOp.InsertAfter:
+                dbRunbook.ParentId = dbTarget.ParentId;
+                dbRunbook.RankContainerId = dbTarget.RankContainerId;
+                dbRunbook.Rank = await _context.RankAfterAsync(_context.Runbooks, dbTarget.RankContainerId, dbTarget);
+                break;
+            case RunbookMoveOp.InsertBefore:
+                dbRunbook.ParentId = dbTarget.ParentId;
+                dbRunbook.RankContainerId = dbTarget.RankContainerId;
+                dbRunbook.Rank = await _context.RankBeforeAsync(_context.Runbooks, dbTarget.RankContainerId, dbTarget);
+                break;
+        }
+
+        await _context.SaveChangesAsync();
+        await tx.CommitAsync();
+
+        return RunbookDto.FromEntity(dbRunbook);
+    }
+
     private bool RunbookExists(int id) {
         return _context.Runbooks.Any(e => e.Id == id);
     }

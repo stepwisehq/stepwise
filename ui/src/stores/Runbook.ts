@@ -1,4 +1,4 @@
-import { makeAutoObservable } from "mobx"
+import { makeAutoObservable, runInAction } from "mobx"
 
 import { StepWise } from "../client/stepWise.js"
 import { DocStore, IDoc } from "./DocStore.js"
@@ -6,6 +6,11 @@ import { WorkflowRef } from "@/client/index.js"
 import { WorkflowLoadedEvt, WorkflowStore } from "./Workflow.js"
 import { Workflow } from "./WorkflowDefinition.js"
 
+export enum RunbookMoveOp {
+    InsertInto = "InsertInto",
+    InsertAfter = "InsertAfter",
+    InsertBefore = "InsertBefore",
+}
 
 export class RunbookStore {
     runbooks: Runbook[] = []
@@ -55,14 +60,10 @@ export class RunbookStore {
             // Find children
             this.runbooks.filter(r => r.parent && r.parent === runbook.id).forEach(r => {
                 runbook.addChild(r)
-                r.parent = runbook
             })
         })
 
-        this.runbooks.sort((a, b) => {
-            console.log("Rank", a.rank, b.rank)
-            return a.rank.localeCompare(b.rank)
-        })
+        this.sort()
 
         return newRunbooks
     }
@@ -102,11 +103,41 @@ export class RunbookStore {
         return this.runbooksById.get(runbookDto.id)!
     }
 
+    async moveRunbook(runbook: Runbook, target: Runbook, operation: RunbookMoveOp) {
+        const dto = {
+            targetId: target.id,
+            operation
+        }
+        const updated = await this.sw.runbookMove(runbook.id, dto)
+
+        runInAction(() => {
+            runbook.update({rank: updated.rank})
+            switch (operation) {
+                case RunbookMoveOp.InsertInto:
+                    target.addChild(runbook)
+                    break
+                case RunbookMoveOp.InsertBefore:
+                case RunbookMoveOp.InsertAfter:
+                    if (runbook.parent instanceof Runbook) runbook.parent.removeChild(runbook)
+                    if (target.parent instanceof Runbook) target.parent.addChild(runbook)
+                    break
+            }
+            this.sort()
+        })
+    }
+
     handleWorkflowLoaded({detail: workflow}: WorkflowLoadedEvt) {
         const runbook = this.runbooks.find(r => r.workflowRef.id === workflow.ref!.id)
         if (!runbook) return
         runbook.workflow = workflow
         console.log("Workflow loaded")
+    }
+
+    private sort() {
+        this.runbooks.sort((a, b) => {
+            console.log("Rank", a.rankKey, b.rankKey)
+            return a.rankKey.localeCompare(b.rankKey)
+        })
     }
 }
 
@@ -134,7 +165,11 @@ export class Runbook {
     rank!: string
 
     parent?: Runbook | number
-    children: Runbook[] = []
+    private _children: Runbook[] = []
+
+    get children() {
+        return this._children.slice().sort((a, b) => a.rankKey.localeCompare(b.rankKey))
+    }
 
     constructor(readonly store: RunbookStore, spec: IRunbook) {
         makeAutoObservable(this)
@@ -142,9 +177,23 @@ export class Runbook {
         this.fromSpec(spec)
     }
 
+    get rankKey() {
+        console.log("Rank", this)
+        const parentPart = this.parent instanceof Runbook ? `${this.parent.id}` : ""
+        return `${parentPart}${this.rank}`
+    }
+
     addChild(child: Runbook) {
-        if (this.children.includes(child)) return
-        this.children.push(child)
+        if (child.parent instanceof Runbook) child.parent.removeChild(child)
+        if (!this._children.includes(child)) this._children.push(child)
+        child.parent = this
+    }
+
+    removeChild(child: Runbook) {
+        const childIndex = this._children.indexOf(child)
+        if (childIndex >= 0)
+            this._children.splice(childIndex, 1)
+        child.parent = undefined
     }
 
     fromSpec(spec: IRunbook) {
@@ -156,7 +205,7 @@ export class Runbook {
         this.docId = spec.docId
         this.doc = {id: this.docId, version: 0, orgId: this.orgId}
         this.workflowRef = { id: spec.workflow.id, revision: spec.workflow.revision }
-        this.rank = spec.rank ? `${spec.parentId}-${spec.rank}` : ''
+        this.rank = spec.rank!
     }
 
     toSpec(): IRunbook {
@@ -174,6 +223,7 @@ export class Runbook {
 
     update(data: Partial<Runbook>) {
         data.name && (this.name = data.name!)
+        data.rank && (this.rank = data.rank!)
     }
 }
 

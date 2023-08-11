@@ -83,7 +83,7 @@ export const Tab = (props: TabProps) => {
         ...otherProps
     } = props
     return <AriaTab
-    className={({isFocusVisible}) =>
+        className={({isFocusVisible}) =>
         clsx(
             "sw-aria-tabs",
             BaseTabsStyles.outline,

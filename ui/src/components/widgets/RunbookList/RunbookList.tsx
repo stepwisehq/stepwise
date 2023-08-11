@@ -12,8 +12,8 @@ import { AriaButton } from "@/components/AriaButton/AriaButton"
 import { Popover } from "@/components/Popover/Popover"
 import { Menu, MenuItem, MenuTrigger } from "@/components/Menu/Menu"
 import { Icon } from "@/components/Icon"
-import { Runbook } from "@/stores/Runbook"
-import { DialogTrigger, Heading, Separator } from "react-aria-components"
+import { Runbook, RunbookMoveOp } from "@/stores/Runbook"
+import { DialogTrigger, Heading, Separator, useDragAndDrop } from "react-aria-components"
 import { Modal } from "@/components/Modal"
 import { RJSFSchema, UiSchema } from "@rjsf/utils"
 import validator from '@rjsf/validator-ajv8'
@@ -48,7 +48,10 @@ export const RunbookList = observer(() => {
         runbooks.load(orgCtx.orgId)
     }, [orgCtx.orgId])
 
-    console.log(runbooks.runbooks)
+    useEffect(() => {
+        console.log("RunbookList mounting")
+        return () => {console.log("RunbookList unmounting")}
+    })
 
     const runbookToItem = (runbook: Runbook): RunbookListItem => ({
         id: runbook.id,
@@ -63,29 +66,87 @@ export const RunbookList = observer(() => {
 
     const selectedKeys = workspaceCtx.activeRunbook ? [workspaceCtx.activeRunbook.id] : []
 
+    console.log("Runbooks", runbooks)
+
+    const { dragAndDropHooks: dnd } = useDragAndDrop({
+        getItems: (keys) => {
+            return [...keys].map(k => ({
+                "sw/runbook": JSON.stringify(runbooks.runbooksById.get(Number(k))!.toSpec()),
+                "text/plain": k as string
+            }))
+        },
+        acceptedDragTypes: ['sw/runbook'],
+        onItemDrop: async (e) => {
+            console.log("Drop", e)
+            const targetRunbook = runbooks.runbooksById.get(Number(e.target.key))!
+            const items = (await Promise.all(e.items.map(async (item) => {
+                const runbook = item.kind == 'text' ? JSON.parse(await item.getText("sw/runbook")) : null
+                return runbook
+            }))).filter(r => r) as Runbook[]
+
+            const sourceRunbook = runbooks.runbooksById.get(items[0].id)!
+
+            runbooks.moveRunbook(sourceRunbook, targetRunbook, RunbookMoveOp.InsertInto)
+        },
+        onInsert: async (e) => {
+            const targetRunbook = runbooks.runbooksById.get(Number(e.target.key))!
+            const items = (await Promise.all(e.items.map(async (item) => {
+                const runbook = item.kind == 'text' ? JSON.parse(await item.getText("sw/runbook")) : null
+                return runbook
+            }))).filter(r => r) as Runbook[]
+
+            const sourceRunbook = runbooks.runbooksById.get(items[0].id)!
+
+            if (e.target.dropPosition === 'before') {
+                runbooks.moveRunbook(sourceRunbook, targetRunbook, RunbookMoveOp.InsertBefore)
+            } else if (e.target.dropPosition === 'after') {
+                runbooks.moveRunbook(sourceRunbook, targetRunbook, RunbookMoveOp.InsertAfter)
+            }
+        },
+        onReorder(e) {
+            console.log("Reorder", e)
+            const sourceKey = [...e.keys.values()][0]
+            const targetKey = e.target.key
+            const sourceRunbook = runbooks.runbooksById.get(sourceKey)!
+            const targetRunbook = runbooks.runbooksById.get(targetKey)!
+
+            if (e.target.dropPosition === 'before') {
+                runbooks.moveRunbook(sourceRunbook, targetRunbook, RunbookMoveOp.InsertBefore)
+            } else if (e.target.dropPosition === 'after') {
+                runbooks.moveRunbook(sourceRunbook, targetRunbook, RunbookMoveOp.InsertAfter)
+            }
+        },
+        getDropOperation: (target, types, allowedOps) => {
+            // console.log(target, types, allowedOps)
+            return 'move'
+        },
+        shouldAcceptItemDrop(target, types) {
+            return true
+        },
+        renderDragPreview: (items) => (
+            <div className="rounded bg-blue-500 text-white p-2">
+                {items[0]['text/plain']}
+                <span className="bg-white ml-4 text-black min-w-[20px]">{items.length}</span>
+            </div>
+        )
+    })
+
+
     return (
         <div className="sw-scroller h-full">
-        {/* <GridList aria-label="Runbooks" selectedKeys={selectedKeys} selectionMode="single" items={listItems} onSelectionChange={(id) => {
-            if (id == 'all' || id.size == 0) return
-            console.log(id)
-            const key = id.entries().next().value[0]
-            const runbook = runbooks.runbooks.find(r => r.id == key)
-            if (runbook) navigate(`/${runbook.orgId}/${runbook.workspaceId}/${runbook.id}`)
-        }}>
-            {(item) => (
-                <Item className="react-aria-Item !cursor-pointer" textValue="Foo" id={item.id}>
-                    {item.name}
-                    <RunbookItemMenu runbook={item.runbook}/>
-                </Item>
-            )}
-        </GridList> */}
-        <DndTreeGridList aria-label="Runbooks" selectedKeys={selectedKeys} selectionMode="single" initialList={listItems}
+        <DndTreeGridList
+            aria-label="Runbooks"
+            selectedKeys={selectedKeys}
+            selectionMode="single"
+            initialList={listItems}
+            dragAndDropHooks={dnd}
             onSelectionChange={(id) => {
                 if (id == 'all' || id.size == 0) return
                 console.log(id)
                 const key = id.entries().next().value[0]
                 const runbook = runbooks.runbooks.find(r => r.id == key)
-                if (runbook) navigate(`/${runbook.orgId}/${runbook.workspaceId}/${runbook.id}`)
+                workspaceCtx.setActiveRunbook(runbook!)
+                // if (runbook) navigate(`/${runbook.orgId}/${runbook.workspaceId}/${runbook.id}`)
         }}>
             {(item, props) => (<>
                 <AriaButton slot="drag">

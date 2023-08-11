@@ -16,6 +16,7 @@ using Microsoft.Extensions.Options;
 
 using ProtoBuf.Grpc.Server;
 
+using LinqToDB.EntityFrameworkCore;
 using Npgsql;
 using Quartz;
 using Serilog;
@@ -124,6 +125,7 @@ var dbDataSource = new NpgsqlDataSourceBuilder(connStringBuilder.ToString());
 
 builder.Services.AddDbContextPool<StepWiseDbContext>(options =>
     options
+    .LogTo(Console.WriteLine)
     .AddInterceptors(new SelectForUpdateCommandInterceptor())
     .UseNpgsql(dbDataSource.Build(), options =>
         options
@@ -131,6 +133,9 @@ builder.Services.AddDbContextPool<StepWiseDbContext>(options =>
             .MigrationsHistoryTable("__ef_migrations_history"))
     // .UseModel(StepWiseDbContextModel.Instance)
     .UseSnakeCaseNamingConvention());
+
+LinqToDB.Data.DataConnection.TurnTraceSwitchOn();
+LinqToDB.Data.DataConnection.WriteTraceLine = (message, displayName, level) => { Console.WriteLine($"{message} {displayName}"); };
 
 // Configure Data Protection to use EF Core storage
 builder.Services.AddDataProtection()

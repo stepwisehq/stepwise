@@ -17,6 +17,19 @@ public record RunbookUpdateDto {
     Name { get; init; }
 }
 
+public enum RunbookMoveOp {
+    InsertInto,
+    InsertBefore,
+    InsertAfter
+}
+
+public record RunbookMoveDto {
+    [Required]public required int
+    TargetId { get; init; }
+    [Required]public required RunbookMoveOp
+    Operation { get; init; }
+}
+
 public record RunbookDto {
     [Required]public required int
     Id { get; init; }

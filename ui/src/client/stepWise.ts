@@ -55,6 +55,9 @@ import {
   RunbookUpdateOptionalParams,
   RunbookUpdateResponse,
   RunbookDeleteOptionalParams,
+  RunbookMoveDto,
+  RunbookMoveOptionalParams,
+  RunbookMoveResponse,
   WorkspaceListOptionalParams,
   WorkspaceListResponse,
   WorkspaceCreateDto,
@@ -473,6 +476,23 @@ export class StepWise extends coreClient.ServiceClient {
   }
 
   /**
+   * Move Runbook
+   * @param id
+   * @param body
+   * @param options The options parameters.
+   */
+  runbookMove(
+    id: number,
+    body: RunbookMoveDto,
+    options?: RunbookMoveOptionalParams
+  ): Promise<RunbookMoveResponse> {
+    return this.sendOperationRequest(
+      { id, body, options },
+      runbookMoveOperationSpec
+    );
+  }
+
+  /**
    * List Workspaces by Org
    * @param org
    * @param options The options parameters.
@@ -879,6 +899,20 @@ const runbookDeleteOperationSpec: coreClient.OperationSpec = {
   urlParameters: [Parameters.$host, Parameters.id1],
   serializer
 };
+const runbookMoveOperationSpec: coreClient.OperationSpec = {
+  path: "/api/runbooks/{id}/move",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: Mappers.RunbookDto
+    }
+  },
+  requestBody: Parameters.body6,
+  urlParameters: [Parameters.$host, Parameters.id1],
+  headerParameters: [Parameters.contentType, Parameters.accept],
+  mediaType: "json",
+  serializer
+};
 const workspaceListOperationSpec: coreClient.OperationSpec = {
   path: "/api/orgs/{org}/workspaces",
   httpMethod: "GET",
@@ -904,7 +938,7 @@ const workspaceCreateOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.WorkspaceDto
     }
   },
-  requestBody: Parameters.body6,
+  requestBody: Parameters.body7,
   urlParameters: [Parameters.$host, Parameters.org],
   headerParameters: [Parameters.contentType, Parameters.accept],
   mediaType: "json",
@@ -926,7 +960,7 @@ const workspaceUpdateOperationSpec: coreClient.OperationSpec = {
   path: "/api/workspaces/{id}",
   httpMethod: "PUT",
   responses: { 200: {} },
-  requestBody: Parameters.body7,
+  requestBody: Parameters.body8,
   urlParameters: [Parameters.$host, Parameters.id1],
   headerParameters: [Parameters.contentType],
   mediaType: "json",
