@@ -194,6 +194,26 @@ export class Runbook {
         return `${parentPart}${this.rank}`
     }
 
+    get prevousSibling(): Runbook | null {
+        const parent = this.parent
+
+        if (parent instanceof Runbook) {
+            const myIndex = parent.children.indexOf(this)
+            return myIndex > -1 ? parent.children[myIndex - 1] : null
+        }
+        return null
+    }
+
+    get nextSibling(): Runbook | null {
+        const parent = this.parent
+
+        if (parent instanceof Runbook) {
+            const myIndex = parent.children.indexOf(this)
+            return myIndex > -1 ? parent.children[myIndex + 1] : null
+        }
+        return null
+    }
+
     addChild(child: Runbook) {
         if (child.parent instanceof Runbook) child.parent.removeChild(child)
         if (!this._children.includes(child)) this._children.push(child)

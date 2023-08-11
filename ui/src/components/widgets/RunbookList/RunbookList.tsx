@@ -1,27 +1,23 @@
 import { observer } from "mobx-react-lite"
-import { Children, Key, useContext, useEffect, useState } from "react"
-import clsx from "clsx"
+import { Key, useContext, useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { IconCursorText, IconDots, IconDragDrop, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react"
+import { IconCursorText, IconDots, IconDragDrop, IconPencil, IconTrash } from "@tabler/icons-react"
 
 
-import { Button } from "@/components/Button"
 import { OrgContext, RootContext, WorkspaceContext } from "../../../contexts.js"
 import { AriaButton } from "@/components/AriaButton/AriaButton"
 import { Popover } from "@/components/Popover/Popover"
 import { Menu, MenuItem, MenuTrigger } from "@/components/Menu/Menu"
 import { Icon } from "@/components/Icon"
 import { Runbook, RunbookMoveOp } from "@/stores/Runbook"
-import { DialogTrigger, Heading, Separator, useDragAndDrop } from "react-aria-components"
+import { Heading, Separator, useDragAndDrop } from "react-aria-components"
 import { Modal } from "@/components/Modal"
 import { RJSFSchema, UiSchema } from "@rjsf/utils"
 import validator from '@rjsf/validator-ajv8'
 import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
 import { createViewModel } from "mobx-utils"
-import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
 import { Text } from "@/components/Text/Text"
 import { Dialog } from "@/components/Dialog/Dialog"
-import { Content } from "@/components/Content/Content"
 import { AlertDialog } from "@/components/AlertDialog/AlertDialog"
 import { DndTreeGridList } from "@/components/TreeGridList/TreeGridList"
 import { WorkspaceCtx } from "@/stores/WorkspaceCtx"
@@ -74,11 +70,11 @@ export const RunbookList = observer(() => {
         onItemDrop: async (e) => {
             console.log("Drop", e)
             const targetRunbook = runbooks.runbooksById.get(Number(e.target.key))!
+
             const items = (await Promise.all(e.items.map(async (item) => {
                 const runbook = item.kind == 'text' ? JSON.parse(await item.getText("sw/runbook")) : null
                 return runbook
             }))).filter(r => r) as Runbook[]
-
             const sourceRunbook = runbooks.runbooksById.get(items[0].id)!
 
             runbooks.moveRunbook(sourceRunbook, targetRunbook, RunbookMoveOp.InsertInto)
@@ -102,8 +98,8 @@ export const RunbookList = observer(() => {
             console.log("Reorder", e)
             const sourceKey = [...e.keys.values()][0]
             const targetKey = e.target.key
-            const sourceRunbook = runbooks.runbooksById.get(sourceKey)!
-            const targetRunbook = runbooks.runbooksById.get(targetKey)!
+            const sourceRunbook = runbooks.runbooksById.get(Number(sourceKey))!
+            const targetRunbook = runbooks.runbooksById.get(Number(targetKey))!
 
             if (e.target.dropPosition === 'before') {
                 runbooks.moveRunbook(sourceRunbook, targetRunbook, RunbookMoveOp.InsertBefore)
@@ -126,7 +122,10 @@ export const RunbookList = observer(() => {
             const sourceRunbook = runbooks.runbooksById.get(key)!
             const targetRunbook = runbooks.runbooksById.get(Number(target.key))!
 
+            if (target.dropPosition == 'before' && targetRunbook.prevousSibling == sourceRunbook) return 'cancel'
+            if (target.dropPosition == 'after' && targetRunbook.nextSibling == sourceRunbook) return 'cancel'
             if (targetRunbook.ancestors.includes(sourceRunbook)) return 'cancel'
+            if (sourceRunbook.parent == targetRunbook) return 'cancel'
 
             return 'move'
         },
