@@ -2,6 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+body {
+  @apply overflow-hidden;
+}
+
 html.dark body{
   @apply !bg-black;
 }
@@ -31,6 +35,6 @@ html.dark body{
     @apply bg-gray-700 text-gray-200 border-gray-700;
   }
   .sw-aria-tab.secondary[aria-selected="true"]:hover {
-    @apply bg-gray-800; 
+    @apply bg-gray-800;
   }
 }

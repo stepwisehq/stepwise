@@ -6,7 +6,6 @@ import { IconCursorText, IconDots, IconDragDrop, IconPencil, IconPlus, IconTrash
 
 
 import { Button } from "@/components/Button"
-import { GridList, Item } from '../../GridList/GridList'
 import { OrgContext, RootContext, WorkspaceContext } from "../../../contexts.js"
 import { AriaButton } from "@/components/AriaButton/AriaButton"
 import { Popover } from "@/components/Popover/Popover"
