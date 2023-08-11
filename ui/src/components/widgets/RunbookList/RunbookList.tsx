@@ -48,11 +48,6 @@ export const RunbookList = observer(() => {
         runbooks.load(orgCtx.orgId)
     }, [orgCtx.orgId])
 
-    useEffect(() => {
-        console.log("RunbookList mounting")
-        return () => {console.log("RunbookList unmounting")}
-    })
-
     const runbookToItem = (runbook: Runbook): RunbookListItem => ({
         id: runbook.id,
         name: runbook.name,
@@ -72,6 +67,7 @@ export const RunbookList = observer(() => {
         getItems: (keys) => {
             return [...keys].map(k => ({
                 "sw/runbook": JSON.stringify(runbooks.runbooksById.get(Number(k))!.toSpec()),
+                [`sw/runbook/id/${k}`]: k as string,
                 "text/plain": k as string
             }))
         },
@@ -116,8 +112,23 @@ export const RunbookList = observer(() => {
                 runbooks.moveRunbook(sourceRunbook, targetRunbook, RunbookMoveOp.InsertAfter)
             }
         },
-        getDropOperation: (target, types, allowedOps) => {
-            // console.log(target, types, allowedOps)
+        getDropOperation: (target, {types}: any, allowedOps) => {
+            console.log(target, types, allowedOps)
+
+            if (target.type !== 'item') return 'cancel'
+
+            const typeSet = types as Set<string>
+            const keyType = [...typeSet.values()].find(t => t.startsWith('sw/runbook/id/'))
+            if (!keyType) return 'cancel'
+            const key = Number(keyType.split('/').at(-1))
+
+            if (target.key == key) return 'cancel'
+
+            const sourceRunbook = runbooks.runbooksById.get(key)!
+            const targetRunbook = runbooks.runbooksById.get(Number(target.key))!
+
+            if (targetRunbook.ancestors.includes(sourceRunbook)) return 'cancel'
+
             return 'move'
         },
         shouldAcceptItemDrop(target, types) {
@@ -146,7 +157,7 @@ export const RunbookList = observer(() => {
                 const key = id.entries().next().value[0]
                 const runbook = runbooks.runbooks.find(r => r.id == key)
                 workspaceCtx.setActiveRunbook(runbook!)
-                // if (runbook) navigate(`/${runbook.orgId}/${runbook.workspaceId}/${runbook.id}`)
+                if (runbook) navigate(`/${runbook.orgId}/${runbook.workspaceId}/${runbook.id}`)
         }}>
             {(item, props) => (<>
                 <AriaButton slot="drag">

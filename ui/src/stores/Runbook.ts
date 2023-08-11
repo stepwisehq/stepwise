@@ -171,6 +171,17 @@ export class Runbook {
         return this._children.slice().sort((a, b) => a.rankKey.localeCompare(b.rankKey))
     }
 
+    get ancestors() {
+        const ancestors: Runbook[] = []
+        let parent: Runbook | number | undefined = this
+        while (parent = parent.parent) {
+            if (parent instanceof Runbook) ancestors.push(parent)
+            else break
+        }
+        console.log('Ancestors', ancestors)
+        return ancestors
+    }
+
     constructor(readonly store: RunbookStore, spec: IRunbook) {
         makeAutoObservable(this)
 

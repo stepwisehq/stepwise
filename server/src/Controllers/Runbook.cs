@@ -184,7 +184,7 @@ public class RunbooksController : ControllerBase {
     [SwaggerOperation(Summary = "Delete Runbook")]
     [HttpGet("{id}/path", Name = "RunbookPath")]
     public async Task<object> GetRunbookPath(int id) {
-        return await _context.Ancestors(_context.Runbooks, id);
+        return await _context.Runbooks.Ancestors(id);
     }
 
     [SwaggerOperation(Summary = "Move Runbook")]
@@ -202,6 +202,14 @@ public class RunbooksController : ControllerBase {
         if (dbTarget is null) return NotFound();
 
         await using var tx = await _context.Database.BeginTransactionAsync();
+
+        var ancestors = await _context.Runbooks.Ancestors(dbTarget.Id);
+
+        Console.WriteLine(ancestors.Dump());
+
+        if (ancestors.Any(a => a.Id == dbRunbook.Id)) {
+            return BadRequest("Cannot move to a child.");
+        }
 
         switch (dto.Operation) {
             case RunbookMoveOp.InsertInto:

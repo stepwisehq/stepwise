@@ -9,8 +9,8 @@ namespace StepWise.Data.Models;
 
 [Index(nameof(Rank))]
 [Index(nameof(OrgId))]
-public class Runbook : IRankable, IParentable<Runbook, int, int?>, ITemporal {
-    [Required]public int
+public class Runbook : IRankable, IParentable<int, int?>, ITemporal {
+    public int
     Id { get; init; }
 
     public Runbook?

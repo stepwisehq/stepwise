@@ -125,7 +125,6 @@ var dbDataSource = new NpgsqlDataSourceBuilder(connStringBuilder.ToString());
 
 builder.Services.AddDbContextPool<StepWiseDbContext>(options =>
     options
-    .LogTo(Console.WriteLine)
     .AddInterceptors(new SelectForUpdateCommandInterceptor())
     .UseNpgsql(dbDataSource.Build(), options =>
         options
