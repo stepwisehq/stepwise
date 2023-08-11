@@ -11,7 +11,7 @@ import { Editor } from "@/widgets/Editor"
 import { IconLayoutSidebarRightExpand, IconPlus } from "@tabler/icons-react"
 import { Designer } from "@/widgets/Designer"
 import { RunbookView } from "@/stores/WorkspaceCtx"
-import { Tabs as AriaTabs, Tab, TabList as AriaTabList, TabPanels, TabPanel } from "@/components/AriaTabs/Tabs"
+import { Tabs as AriaTabs, Tab, TabList as AriaTabList, TabPanel } from "@/components/AriaTabs/Tabs"
 import { Icon } from "@/components/Icon"
 import { AriaToggleButton } from "@/components/AriaToggleButton"
 import { Tooltip, TooltipTrigger } from "@/components/Tooltip/Tooltip"
@@ -45,10 +45,8 @@ export const MainContent = observer(() => {
                             <Tooltip placement="bottom">Create Runbook</Tooltip>
                         </TooltipTrigger>
                     </div>
-                    <TabPanels>
-                        <TabPanel id="RbL"><RunbookList/></TabPanel>
-                        <TabPanel id="WfS"><WorkflowStepList/></TabPanel>
-                    </TabPanels>
+                    <TabPanel id="RbL"><RunbookList/></TabPanel>
+                    <TabPanel id="WfS"><WorkflowStepList/></TabPanel>
                 </AriaTabs>
             </div>
             <div
@@ -73,13 +71,9 @@ export const MainContent = observer(() => {
                     dark:bg-zinc-900 "
                 initX={400}
             >
-                <AriaTabs variant="secondary">
+                <AriaTabs variant="secondary" onSelectionChange={() => {}}>
                     <div className="flex items-center justify-between py-2">
-                        <AriaTabList
-                            aria-label="Right Bar"
-                            onSelectionChange={() => {}}
-                            disabledKeys={["activity"]}
-                        >
+                        <AriaTabList aria-label="Right Bar">
                             <Tab id="options">Options</Tab>
                             <Tab id="activity">Activity</Tab>
                         </AriaTabList>
@@ -89,11 +83,9 @@ export const MainContent = observer(() => {
                             <Tooltip placement="bottom">Expand</Tooltip>
                         </TooltipTrigger>
                     </div>
-                    <TabPanels>
-                        <TabPanel id="options">
-                            <WorkflowStepSettings/>
-                        </TabPanel>
-                    </TabPanels>
+                    <TabPanel id="options">
+                        <WorkflowStepSettings/>
+                    </TabPanel>
                 </AriaTabs>
             </Panel>
         </div>

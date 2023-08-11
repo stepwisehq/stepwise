@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
-import { Tab, Tabs, TabList, TabPanels, TabPanel } from './Tabs';
+import { Tab, Tabs, TabList, TabPanel } from './Tabs';
 import { Icon } from '../Icon';
 import { IconBook } from '@tabler/icons-react';
 
@@ -36,12 +36,9 @@ export const Default: Story = {
         <Tab variant={args.variant} size={args.size} id="MaR">Monarchy and Republic</Tab>
         <Tab variant={args.variant} size={args.size} id="Emp">Empire</Tab>
       </TabList>
-
-      <TabPanels>
-        <TabPanel variant={args.variant}  id="FoR">Arma virumque cano, Troiae qui primus ab oris.</TabPanel>
-        <TabPanel variant={args.variant}  id="MaR">Senatus Populusque Romanus.</TabPanel>
-        <TabPanel variant={args.variant}  id="Emp">Alea jacta est.</TabPanel>
-      </TabPanels>
+      <TabPanel variant={args.variant}  id="FoR">Arma virumque cano, Troiae qui primus ab oris.</TabPanel>
+      <TabPanel variant={args.variant}  id="MaR">Senatus Populusque Romanus.</TabPanel>
+      <TabPanel variant={args.variant}  id="Emp">Alea jacta est.</TabPanel>
   </Tabs>
   ),
 }
@@ -58,11 +55,9 @@ export const JustTabs = {
                 <Tab id="MaR">Monarchy and Republic</Tab>
                 <Tab id="Emp">Empire</Tab>
             </TabList>
-            <TabPanels>
-                <TabPanel id="FoR">Arma virumque cano, Troiae qui primus ab oris.</TabPanel>
-                <TabPanel id="MaR">Senatus Populusque Romanus.</TabPanel>
-                <TabPanel id="Emp">Alea jacta est.</TabPanel>
-            </TabPanels>
+            <TabPanel id="FoR">Arma virumque cano, Troiae qui primus ab oris.</TabPanel>
+            <TabPanel id="MaR">Senatus Populusque Romanus.</TabPanel>
+            <TabPanel id="Emp">Alea jacta est.</TabPanel>
       </Tabs>
     ),
 }

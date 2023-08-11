@@ -2,12 +2,11 @@ import {
     Tabs as AriaTabs,
     TabList as AriaTabList,
     Tab as AriaTab,
-    TabPanel as AriaTabPanel,
-    TabPanels as AriaTabPanels,
+    TabPanel as AriaTabPanel
 } from 'react-aria-components'
 import clsx from 'clsx'
 
-import { TabsProps, TabProps, TabListProps, TabPanelsProps, TabPanelProps } from './Props'
+import { TabsProps, TabProps, TabListProps, TabPanelProps } from './Props'
 
 export const BaseTabsStyles = {
     outline: 'outline-none focus:outline-none',
@@ -96,10 +95,6 @@ export const Tab = (props: TabProps) => {
     }
     {...props}
     />
-}
-
-export const TabPanels = (props: TabPanelsProps) => {
-    return <AriaTabPanels  {...props} />
 }
 
 export const TabPanel = (props: TabPanelProps) => {
