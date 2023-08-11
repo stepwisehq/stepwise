@@ -112,8 +112,6 @@
             color: var(--text-color-disabled);
         }
 
-
-
         .sw-Button:not([slot]) {
             margin-left: auto;
             flex-shrink: 0;
