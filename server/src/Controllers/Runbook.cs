@@ -12,6 +12,7 @@ using StepWise.Dto;
 using StepWise.Orchestration;
 using StepWise.Services;
 
+
 namespace StepWise.Controllers;
 
 [Route("api/[controller]")]
@@ -103,7 +104,7 @@ public class RunbooksController : ControllerBase {
     [SwaggerOperation(Summary = "Create Runbook in Org and Workspace")]
     [HttpPost("/api/orgs/{org:int}/{workspace:int}/[controller]", Name = "RunbookCreate")]
     [ProducesResponseType(typeof(RunbookDto), 201)]
-    public async Task<ActionResult<RunbookDto>> PostRunbook(int org, int workspace, [Required]RunbookCreateDto dto) {
+    public async Task<ActionResult<RunbookDto>> CreateRunbook(int org, int workspace, [Required]RunbookCreateDto dto) {
         Console.WriteLine(User.Dump());
         var authResult = await _auth.AuthorizeAsync(User, org, RunbookOperations.Create);
         if (!authResult.Succeeded) return Forbid();
@@ -113,25 +114,31 @@ public class RunbooksController : ControllerBase {
 
         var dbWorkspace = await _context.Workspaces.Where(w => w.OrgId == org && w.Id == workspace).FirstOrDefaultAsync();
         dbWorkspace ??= await _context.Workspaces.Where(w => w.OrgId == org && w.IsDefault).FirstOrDefaultAsync();
-
         if (dbWorkspace is null) return NotFound("Workspace not found.");
+
+        var parent = await _context.Runbooks.Where(r =>
+            r.WorkspaceId == dbWorkspace.Id && r.OrgId == org && r.Id == dto.ParentId
+        ).FirstOrDefaultAsync();
+        var rankContainerId = parent?.RankContainerId ?? dbWorkspace.RunbookContainerId;
 
         var userId = Guid.Parse(_userManager.GetUserId(User)!);
 
         await using var tx = await _context.Database.BeginTransactionAsync();
 
-        var rank = await _context.NextRankAsync(_context.Runbooks, dbWorkspace.RunbookContainerId);
+        var rank = await _context.NextRankAsync(_context.Runbooks, rankContainerId);
 
         var doc = await _docs.CreateDoc(org, userId, dbWorkspace.Id);
 
         var runbook = new Runbook {
             Id = 0,
+            ParentId = dto.ParentId,
             UserId = userId,
             OrgId = org,
             Workspace = dbWorkspace,
             Name = dto.Name,
             Rank = rank,
-            RankContainerId = dbWorkspace.RunbookContainerId,
+            RankContainerId = parent?.RankContainerId ?? dbWorkspace.RunbookContainerId,
+            ItemContainer = new ItemContainer(),
             Doc = doc,
             Workflow = new Workflow {
                 OrgId = org,

@@ -642,6 +642,13 @@ export const RunbookDto: coreClient.CompositeMapper = {
           name: "Number"
         }
       },
+      parentId: {
+        serializedName: "parentId",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
       name: {
         constraints: {
           MinLength: 1
@@ -707,6 +714,13 @@ export const RunbookCreateDto: coreClient.CompositeMapper = {
         required: true,
         type: {
           name: "String"
+        }
+      },
+      parentId: {
+        serializedName: "parentId",
+        nullable: true,
+        type: {
+          name: "Number"
         }
       }
     }

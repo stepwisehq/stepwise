@@ -618,6 +618,7 @@ namespace StepWise.Data.Migrations
                 {
                     id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    parent_id = table.Column<int>(type: "integer", nullable: true),
                     name = table.Column<string>(type: "text", nullable: false),
                     user_id = table.Column<Guid>(type: "uuid", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
@@ -651,6 +652,11 @@ namespace StepWise.Data.Migrations
                         principalTable: "orgs",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_runbooks_runbooks_parent_id",
+                        column: x => x.parent_id,
+                        principalTable: "runbooks",
+                        principalColumn: "id");
                     table.ForeignKey(
                         name: "fk_runbooks_users_user_id",
                         column: x => x.user_id,
@@ -932,6 +938,11 @@ namespace StepWise.Data.Migrations
                 name: "ix_runbooks_org_id",
                 table: "runbooks",
                 column: "org_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_runbooks_parent_id",
+                table: "runbooks",
+                column: "parent_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_runbooks_rank",

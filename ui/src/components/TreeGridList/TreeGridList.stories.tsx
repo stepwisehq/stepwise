@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
-import { DndGridList, DndListProps, DndTreeGridList, Item } from './TreeGridList'
+import { DndGridList, TreeListProps, DndTreeGridList, Item } from './TreeGridList'
 import { AriaButton } from '../AriaButton/AriaButton'
 import { Icon } from '../Icon'
-import { IconDots, IconInfoCircle } from '@tabler/icons-react'
+import { IconDots, IconDragDrop, IconInfoCircle } from '@tabler/icons-react'
 import { Popover } from '../Popover/Popover'
 import { Menu, MenuItem, MenuTrigger } from '../Menu/Menu'
 import { memo } from 'react'
@@ -39,7 +39,12 @@ export const Tree = {
                         ]},
                     ]}
                 ]}
-            />
+            >
+                {(item, {}) => (<>
+                    <AriaButton slot="drag">
+                    <IconDragDrop size={20}/></AriaButton>{item.name}
+                </>)}
+            </DndTreeGridList>
             </>
         )
     }

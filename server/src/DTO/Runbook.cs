@@ -8,6 +8,8 @@ namespace StepWise.Dto;
 public record RunbookCreateDto {
     [Required]public required string
     Name { get; init; }
+    public int?
+    ParentId { get; init; }
 }
 
 public record RunbookUpdateDto {
@@ -18,6 +20,8 @@ public record RunbookUpdateDto {
 public record RunbookDto {
     [Required]public required int
     Id { get; init; }
+    [Required]public required int?
+    ParentId { get; init; }
     [Required]public required string
     Name { get; init; }
     [Required]public required int
@@ -34,6 +38,7 @@ public record RunbookDto {
     public static RunbookDto FromEntity(Runbook runbook) {
         return new RunbookDto {
             Id = runbook.Id,
+            ParentId = runbook.ParentId,
             OrgId = runbook.OrgId,
             WorkspaceId = runbook.WorkspaceId,
             Rank = runbook.Rank,

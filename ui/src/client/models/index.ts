@@ -113,6 +113,7 @@ export interface OrgDto {
 
 export interface RunbookDto {
   id: number;
+  parentId: number;
   name: string;
   orgId: number;
   workspaceId: number;
@@ -123,6 +124,7 @@ export interface RunbookDto {
 
 export interface RunbookCreateDto {
   name: string;
+  parentId?: number;
 }
 
 export interface RunbookUpdateDto {

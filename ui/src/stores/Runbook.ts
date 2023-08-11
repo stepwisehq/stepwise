@@ -19,9 +19,14 @@ export class RunbookStore {
         this.workflows.onDidChangeMode(this.handleWorkflowLoaded.bind(this))
     }
 
-    async create(org: number, workspace: number, name: string = "Untitled Runbook") {
+    get runbookRoots() {
+        return this.runbooks.filter(r => !r.parent)
+    }
+
+    async create(org: number, workspace: number, name: string = "Untitled Runbook", parent?: Runbook) {
         const runbook = await this.sw.runbookCreate(org, workspace, {
-            name
+            name,
+            parentId: parent?.id
         })
         return this.add(runbook)
     }
@@ -30,15 +35,34 @@ export class RunbookStore {
         const newRunbooks: Runbook[] = []
 
         runbooks.forEach(r => {
+
+            console.log("Adding", r.name)
+
             if (this.runbooksById.has(r.id)) return
 
             const runbook = new Runbook(this, r)
             this.runbooksById.set(r.id, runbook)
             this.runbooks.push(runbook)
             newRunbooks.push(runbook)
+
+            // Find parent
+            if (r.parentId && this.runbooksById.has(r.parentId)) {
+                const parent = this.runbooksById.get(r.parentId)!
+                parent.addChild(runbook)
+                runbook.parent = parent
+            }
+
+            // Find children
+            this.runbooks.filter(r => r.parent && r.parent === runbook.id).forEach(r => {
+                runbook.addChild(r)
+                r.parent = runbook
+            })
         })
 
-        this.runbooks.sort((a, b) => a.rank.localeCompare(b.rank))
+        this.runbooks.sort((a, b) => {
+            console.log("Rank", a.rank, b.rank)
+            return a.rank.localeCompare(b.rank)
+        })
 
         return newRunbooks
     }
@@ -89,6 +113,7 @@ export class RunbookStore {
 
 export interface IRunbook {
     id: number
+    parentId?: number
     orgId: number
     workspaceId: number
     name?: string
@@ -108,26 +133,36 @@ export class Runbook {
     workflow?: Workflow
     rank!: string
 
+    parent?: Runbook | number
+    children: Runbook[] = []
+
     constructor(readonly store: RunbookStore, spec: IRunbook) {
         makeAutoObservable(this)
 
         this.fromSpec(spec)
     }
 
+    addChild(child: Runbook) {
+        if (this.children.includes(child)) return
+        this.children.push(child)
+    }
+
     fromSpec(spec: IRunbook) {
         this.id = spec.id
+        this.parent = spec.parentId
         this.orgId = spec.orgId
         this.workspaceId = spec.workspaceId
         this.name = spec.name!
         this.docId = spec.docId
         this.doc = {id: this.docId, version: 0, orgId: this.orgId}
         this.workflowRef = { id: spec.workflow.id, revision: spec.workflow.revision }
-        this.rank = spec.rank ?? ''
+        this.rank = spec.rank ? `${spec.parentId}-${spec.rank}` : ''
     }
 
     toSpec(): IRunbook {
         return {
             id: this.id,
+            parentId: this.parent instanceof Runbook ? this.parent.id : this.parent,
             orgId: this.orgId,
             workspaceId: this.workspaceId,
             name: this.name,

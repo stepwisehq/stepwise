@@ -1,4 +1,4 @@
-.react-aria-GridList {
+.sw-TreeGridList {
     --highlight-background: slateblue;
     --highlight-foreground: white;
     --border-color: blue;
@@ -7,12 +7,17 @@
 
     display: grid;
     grid-template-columns: repeat(1, minmax(0, 1fr));
-
-
     flex-direction: column;
 
     overflow-x: hidden;
     overflow-y: hidden;
+
+    /* Fix misaligned elements on right side of items */
+    & .sw-TreeGridList {
+        @apply p-0;
+        overflow-x: visible;
+        overflow-y: visible;
+    }
 
     background: var(--background-color);
     outline: none;
@@ -56,7 +61,6 @@
 
         .sw-gridlist__ItemControls {
             @apply pl-2;
-            @apply pr-2;
             @apply grow;
             @apply min-h-[2.5rem];
             display: flex;
@@ -112,6 +116,7 @@
 
         .sw-Button:not([slot]) {
             margin-left: auto;
+            flex-shrink: 0;
         }
 
         &[data-drop-target] {
@@ -133,47 +138,48 @@
             border-start-end-radius: 0;
         }
     }
+
+    .react-aria-DropIndicator {
+        &[data-drop-target] {
+            @apply outline outline-purple-500;
+            @apply h-0 ml-4;
+        }
+    }
 }
 
-    @media (forced-colors: active) {
-        .react-aria-GridList {
-            forced-color-adjust: none;
+@media (forced-colors: active) {
+    .sw-TreeGridList {
+        forced-color-adjust: none;
 
-            --highlight-background: Highlight;
-            --highlight-foreground: HighlightText;
-            --border-color: ButtonBorder;
-            --background-color: ButtonFace;
-            --text-color: ButtonText;
-            --text-color-disabled: GrayText;
-        }
+        --highlight-background: Highlight;
+        --highlight-foreground: HighlightText;
+        --border-color: ButtonBorder;
+        --background-color: ButtonFace;
+        --text-color: ButtonText;
+        --text-color-disabled: GrayText;
+    }
 
-        .react-aria-Checkbox {
-            forced-color-adjust: none;
+    .react-aria-Checkbox {
+        forced-color-adjust: none;
 
-            --deselected-color: ButtonBorder;
-            --deselected-color-pressed: ButtonBorder;
-            --selected-color: ButtonFace;
-            --selected-color-pressed: ButtonFace;
-            --checkmark-color: ButtonText;
-            --spectrum-alias-background-color-default: Canvas;
-            --focus-ring-color: Highlight;
+        --deselected-color: ButtonBorder;
+        --deselected-color-pressed: ButtonBorder;
+        --selected-color: ButtonFace;
+        --selected-color-pressed: ButtonFace;
+        --checkmark-color: ButtonText;
+        --spectrum-alias-background-color-default: Canvas;
+        --focus-ring-color: Highlight;
 
-            &[data-disabled] {
-                opacity: 1;
-                --deselected-color: GrayText;
-                --selected-color: GrayText;
-            }
-        }
-
-        .react-aria-Button {
-            forced-color-adjust: none;
-            --focus-ring-color: Highlight;
+        &[data-disabled] {
+            opacity: 1;
+            --deselected-color: GrayText;
+            --selected-color: GrayText;
         }
     }
 
-.react-aria-DropIndicator {
-        &[data-drop-target] {
-            @apply outline outline-purple-500;
-            @apply h-0 ml-6;
-        }
+    .react-aria-Button {
+        forced-color-adjust: none;
+        --focus-ring-color: Highlight;
+    }
+
 }

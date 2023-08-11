@@ -1,8 +1,6 @@
-import {GridList as AriaGridlist, GridListProps as AriaGridListProps, Item as AriaItem, Selection, useDragAndDrop} from 'react-aria-components'
+import {GridList as AriaGridlist, GridListProps as AriaGridListProps, Item as AriaItem, GridListRenderProps, ItemRenderProps, Selection, useDragAndDrop} from 'react-aria-components'
 import './TreeGridList.css'
-import { AriaButton } from '../AriaButton/AriaButton'
-import { IconDots, IconDragDrop } from '@tabler/icons-react'
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react'
 import { observer, useLocalObservable } from 'mobx-react-lite'
 
 export interface GridListProps<T> extends AriaGridListProps<T> {}
@@ -12,17 +10,17 @@ export const GridList = <T extends object,>(props: GridListProps<T>) => (<AriaGr
 export const Item = AriaItem
 
 
-
-export  interface ListItem {
+export  interface ListItem<T> {
     name: string
-    id: string
-    children?: ListItem[]
+    id: string | number
+    children?: ListItem<T>[]
 }
 
-export interface DndListProps extends GridListProps<any> {
-    initialList: Array<ListItem>
+export interface TreeListProps<T extends ListItem<T>> extends Omit<GridListProps<T>, "children"> {
+    initialList: Array<ListItem<T>>
     nested?: boolean
     isExpanded?: boolean
+    children: (item: T, renderProps: ItemRenderProps) => ReactNode
 }
 
 interface TreeCtx {
@@ -31,16 +29,27 @@ interface TreeCtx {
 
 const TreeContext = createContext<TreeCtx | null>(null)
 
-export const DndTreeGridList = observer((props: DndListProps) => {
-    const treeCtx = useLocalObservable(() => ({selectedKeys: new Set(props.selectedKeys)}))
+export const DndTreeGridList = observer((props: TreeListProps<any>) => {
+    const treeCtx = useLocalObservable(() => ({selectedKeys: new Set(props.selectedKeys)})) as TreeCtx
+
+    useEffect(() => {
+        treeCtx.selectedKeys = new Set(props.selectedKeys)
+    }, [props.selectedKeys])
+
+    const onSelectionChange = useCallback((keys: Selection) => {
+        console.log("Keys", keys)
+        if (!props.selectedKeys)
+            treeCtx.selectedKeys = keys
+        props.onSelectionChange?.(keys)
+    }, [props.onSelectionChange])
 
     return <TreeContext.Provider value={treeCtx}>
-        <DndGridList {...props} selectedKeys={treeCtx.selectedKeys} />
+        <DndGridList {...props} selectedKeys={treeCtx.selectedKeys} onSelectionChange={onSelectionChange} />
     </TreeContext.Provider>
 })
 
-export const DndGridList = observer((props: DndListProps) => {
-    const { isExpanded = false, nested = false } = props
+export const DndGridList = observer((props: TreeListProps<any>) => {
+    const { isExpanded = false, nested = false, children } = props
     const [expanded, setExpanded] = useState(isExpanded)
 
     const treeCtx = useContext(TreeContext)!
@@ -82,29 +91,27 @@ export const DndGridList = observer((props: DndListProps) => {
 
     return <GridList
         {...props}
+        className="sw-TreeGridList"
         dragAndDropHooks={dnd}
         items={props.initialList}
         selectedKeys={treeCtx.selectedKeys}
-        onSelectionChange={props.onSelectionChange || ((keys) => {treeCtx.selectedKeys = keys})}
     >
         {(item) =>
             <Item>
-                { ({isSelected, isPressed}) => <>
-                <div className='sw-gridlist__ItemControls flex' data-selected={isSelected} data-pressed={isPressed}>
-                    <AriaButton slot="drag">
-                    <IconDragDrop size={20}/></AriaButton>{item.name}
-                </div>
-                {item.children && <div className="pl-6">
-                    <DndGridList
-                        {...props}
-                        initialList={item.children}
-                        aria-label={item.name}
-                        onSelectionChange={(s) => {
-                            treeCtx.selectedKeys = s
-                        }}
-                        nested
-                    />
-                </div>}
+                { (itemProps) => <>
+                    <div className='sw-gridlist__ItemControls flex' data-selected={itemProps.isSelected} data-pressed={itemProps.isPressed}>
+                        {children(item, itemProps)}
+                    </div>
+                    {item.children?.length > 0 && <div className="pl-6">
+                        <DndGridList
+                            {...props}
+                            initialList={item.children}
+                            aria-label={item.name}
+                            nested
+                        >
+                            {children}
+                        </DndGridList>
+                    </div>}
                 </>}
             </Item>}
         </GridList>

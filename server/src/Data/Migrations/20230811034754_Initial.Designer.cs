@@ -3,6 +3,7 @@ using System;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using StepWise.Data.Models;
@@ -13,9 +14,11 @@ using StepWise.Orchestration;
 namespace StepWise.Data.Migrations
 {
     [DbContext(typeof(StepWiseDbContext))]
-    partial class StepWiseDbContextModelSnapshot : ModelSnapshot
+    [Migration("20230811034754_Initial")]
+    partial class Initial
     {
-        protected override void BuildModel(ModelBuilder modelBuilder)
+        /// <inheritdoc />
+        protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -1032,6 +1035,10 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("org_id");
 
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("integer")
+                        .HasColumnName("parent_id");
+
                     b.Property<string>("Rank")
                         .HasColumnType("text")
                         .HasColumnName("rank");
@@ -1071,6 +1078,9 @@ namespace StepWise.Data.Migrations
 
                     b.HasIndex("OrgId")
                         .HasDatabaseName("ix_runbooks_org_id");
+
+                    b.HasIndex("ParentId")
+                        .HasDatabaseName("ix_runbooks_parent_id");
 
                     b.HasIndex("Rank")
                         .HasDatabaseName("ix_runbooks_rank");
@@ -1602,6 +1612,11 @@ namespace StepWise.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_runbooks_orgs_org_id");
 
+                    b.HasOne("StepWise.Data.Models.Runbook", "Parent")
+                        .WithMany()
+                        .HasForeignKey("ParentId")
+                        .HasConstraintName("fk_runbooks_runbooks_parent_id");
+
                     b.HasOne("StepWise.Data.Models.ApplicationUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -1628,6 +1643,8 @@ namespace StepWise.Data.Migrations
                     b.Navigation("ItemContainer");
 
                     b.Navigation("Org");
+
+                    b.Navigation("Parent");
 
                     b.Navigation("User");
 

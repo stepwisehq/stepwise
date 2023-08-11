@@ -1,8 +1,8 @@
 import { observer } from "mobx-react-lite"
-import { Key, useContext, useEffect, useState } from "react"
+import { Children, Key, useContext, useEffect, useState } from "react"
 import clsx from "clsx"
 import { useNavigate } from "react-router-dom"
-import { IconCursorText, IconDots, IconPlus, IconTrash } from "@tabler/icons-react"
+import { IconCursorText, IconDots, IconDragDrop, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react"
 
 
 import { Button } from "@/components/Button"
@@ -24,7 +24,16 @@ import { Text } from "@/components/Text/Text"
 import { Dialog } from "@/components/Dialog/Dialog"
 import { Content } from "@/components/Content/Content"
 import { AlertDialog } from "@/components/AlertDialog/AlertDialog"
+import { DndTreeGridList } from "@/components/TreeGridList/TreeGridList"
+import { WorkspaceCtx } from "@/stores/WorkspaceCtx"
 
+
+interface RunbookListItem {
+    id: number
+    name: string
+    runbook: Runbook
+    children: RunbookListItem[]
+}
 
 export const RunbookList = observer(() => {
     const orgCtx = useContext(OrgContext)!
@@ -41,11 +50,14 @@ export const RunbookList = observer(() => {
 
     console.log(runbooks.runbooks)
 
-    const listItems = runbooks.runbooks.slice().map(r => ({
-        id: r.id,
-        name: r.name,
-        runbook: r
-    }))
+    const runbookToItem = (runbook: Runbook): RunbookListItem => ({
+        id: runbook.id,
+        name: runbook.name,
+        runbook: runbook,
+        children: runbook.children.map(runbookToItem)
+    })
+
+    const listItems = runbooks.runbookRoots.slice().map(runbookToItem)
 
     console.log('List items', listItems)
 
@@ -53,7 +65,7 @@ export const RunbookList = observer(() => {
 
     return (
         <div className="sw-scroller h-full">
-        <GridList aria-label="Favorite pokemon" selectedKeys={selectedKeys} selectionMode="single" items={listItems} onSelectionChange={(id) => {
+        {/* <GridList aria-label="Runbooks" selectedKeys={selectedKeys} selectionMode="single" items={listItems} onSelectionChange={(id) => {
             if (id == 'all' || id.size == 0) return
             console.log(id)
             const key = id.entries().next().value[0]
@@ -66,7 +78,23 @@ export const RunbookList = observer(() => {
                     <RunbookItemMenu runbook={item.runbook}/>
                 </Item>
             )}
-        </GridList>
+        </GridList> */}
+        <DndTreeGridList aria-label="Runbooks" selectedKeys={selectedKeys} selectionMode="single" initialList={listItems}
+            onSelectionChange={(id) => {
+                if (id == 'all' || id.size == 0) return
+                console.log(id)
+                const key = id.entries().next().value[0]
+                const runbook = runbooks.runbooks.find(r => r.id == key)
+                if (runbook) navigate(`/${runbook.orgId}/${runbook.workspaceId}/${runbook.id}`)
+        }}>
+            {(item, props) => (<>
+                <AriaButton slot="drag">
+                    <IconDragDrop size={20}/>
+                </AriaButton>
+                <span className="truncate">{item.name}</span>
+                <RunbookItemMenu runbook={item.runbook} workspace={workspaceCtx}/>
+            </>)}
+        </DndTreeGridList>
         </div>
     )
 }) as React.FunctionComponent
@@ -75,9 +103,10 @@ RunbookList.displayName = 'RunbookList'
 
 interface RunbookItemMenuProps {
     runbook: Runbook
+    workspace: WorkspaceCtx
 }
 
-const RunbookItemMenu = observer(({runbook}: RunbookItemMenuProps) => {
+const RunbookItemMenu = observer(({runbook, workspace}: RunbookItemMenuProps) => {
     const [isEditOpen, setIsEditOpen] = useState(false)
     const [isDeleteOpen, setIsDeleteOpen] = useState(false)
 
@@ -87,6 +116,10 @@ const RunbookItemMenu = observer(({runbook}: RunbookItemMenuProps) => {
         }
         if (id == 'delete') {
             setIsDeleteOpen(true)
+        }
+
+        if (id == 'create') {
+            workspace.createRunbook(runbook.orgId, runbook)
         }
     }
 
@@ -98,6 +131,10 @@ const RunbookItemMenu = observer(({runbook}: RunbookItemMenuProps) => {
                 <MenuItem id="rename">
                     <Icon icon={IconCursorText}/>
                     <Text slot="label">Rename</Text>
+                </MenuItem>
+                <MenuItem id="create">
+                    <Icon icon={IconPencil}/>
+                    <Text slot="label">Create Child</Text>
                 </MenuItem>
                 <MenuItem id="delete" data-danger="true">
                     <Icon icon={IconTrash}/>
@@ -159,7 +196,6 @@ const RunbookDeleteModal = observer(({isOpen, runbook, close}: RunbookActionProp
         </AlertDialog>
     )
 })
-
 
 
 const RunbookEditModal = observer(({isOpen, runbook, close}: RunbookActionProps) => {
