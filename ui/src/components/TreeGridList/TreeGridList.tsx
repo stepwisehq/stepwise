@@ -1,15 +1,19 @@
-import {GridList as AriaGridlist, GridListProps as AriaGridListProps, Item as AriaItem, GridListRenderProps, ItemRenderProps, Selection, useDragAndDrop} from 'react-aria-components'
-import './TreeGridList.css'
 import { createContext, memo, ReactNode, useCallback, useContext, useEffect, useState } from 'react'
-import { observer, useLocalObservable } from 'mobx-react-lite'
 import { runInAction } from 'mobx'
+import { observer, useLocalObservable } from 'mobx-react-lite'
+import {
+    GridList,
+    GridListProps as AriaGridListProps,
+    Item as AriaItem,
+    ItemRenderProps,
+    Selection
+} from 'react-aria-components'
+
+import './TreeGridList.css'
+
 
 export interface GridListProps<T> extends AriaGridListProps<T> {}
-
-export const GridList = <T extends object,>(props: GridListProps<T>) => (<AriaGridlist {...props} />)
-
 const Item = memo(AriaItem)
-
 
 export  interface ListItem<T> {
     name: string
@@ -17,7 +21,7 @@ export  interface ListItem<T> {
     children?: ListItem<T>[]
 }
 
-export interface TreeListProps<T extends ListItem<T>> extends Omit<GridListProps<T>, "children"> {
+export interface TreeGridListProps<T extends ListItem<T>> extends Omit<GridListProps<T>, "children"> {
     initialList: Array<ListItem<T>>
     nested?: boolean
     isExpanded?: boolean
@@ -30,7 +34,7 @@ interface TreeCtx {
 
 const TreeContext = createContext<TreeCtx | null>(null)
 
-export const DndTreeGridList = observer((props: TreeListProps<any>) => {
+export const TreeGridList = observer((props: TreeGridListProps<any>) => {
     const treeCtx = useLocalObservable(() => ({selectedKeys: new Set(props.selectedKeys)})) as TreeCtx
 
     useEffect(() => {
@@ -48,7 +52,7 @@ export const DndTreeGridList = observer((props: TreeListProps<any>) => {
     </TreeContext.Provider>
 })
 
-export const DndGridList = observer((props: TreeListProps<any>) => {
+const DndGridList = observer((props: TreeGridListProps<any>) => {
     const { isExpanded = false, nested = false, children } = props
     const [expanded, setExpanded] = useState(isExpanded)
 
@@ -68,13 +72,13 @@ export const DndGridList = observer((props: TreeListProps<any>) => {
 })
 
 interface ItemInnerProps {
-    props: TreeListProps<any>
+    props: TreeGridListProps<any>
     item: any
     children: (item: any, renderProps: ItemRenderProps) => ReactNode
     renderProps: ItemRenderProps
 }
 
-export const ItemInner = memo(({item, props, renderProps, children}: ItemInnerProps) => {
+const ItemInner = memo(({item, props, renderProps, children}: ItemInnerProps) => {
     return <>
         <div className='sw-gridlist__ItemControls flex' data-selected={renderProps.isSelected} data-pressed={renderProps.isPressed}>
             {children(item, renderProps)}

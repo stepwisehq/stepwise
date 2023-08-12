@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
-import { DndGridList, TreeListProps, DndTreeGridList } from './TreeGridList'
+import { TreeGridListProps, TreeGridList } from './TreeGridList'
 import { AriaButton } from '../AriaButton/AriaButton'
 import { Icon } from '../Icon'
 import { IconDots, IconDragDrop, IconInfoCircle } from '@tabler/icons-react'
@@ -13,9 +13,9 @@ import { useDragAndDrop } from 'react-aria-components'
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
   title: 'Components/Collections/TreeGridList',
-  component: DndGridList,
+  component: TreeGridList,
   tags: ['autodocs'],
-} satisfies Meta<typeof DndGridList>
+} satisfies Meta<typeof TreeGridList>
 
 export default meta;
 type Story = StoryObj<typeof meta>
@@ -55,7 +55,7 @@ export const Tree = {
         })
 
         return(<>
-            <DndTreeGridList aria-label="Favorite pokemon" selectionMode="single" dragAndDropHooks={dnd}
+            <TreeGridList aria-label="Favorite pokemon" selectionMode="single" dragAndDropHooks={dnd}
                 initialList={[
                     {name: "Pokemon Show", id: "Pokemon Show", children: [
                         {name: "Ash", id: "Ash", children: [
@@ -72,7 +72,7 @@ export const Tree = {
                     <AriaButton slot="drag">
                     <IconDragDrop size={20}/></AriaButton>{item.name}
                 </>)}
-            </DndTreeGridList>
+            </TreeGridList>
             </>
         )
     }

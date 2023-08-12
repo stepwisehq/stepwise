@@ -207,12 +207,12 @@ public class RunbooksController : ControllerBase {
 
         Console.WriteLine(ancestors.Dump());
 
-        if (ancestors.Any(a => a.Id == dbRunbook.Id)) {
+        if (ancestors.Any(a => a.Id == dbRunbook.Id))
             return BadRequest("Cannot move to a child.");
-        }
 
         switch (dto.Operation) {
             case RunbookMoveOp.InsertInto:
+                if (ancestors.Count > 2) BadRequest("Cannot move more than three levels deep.");
                 dbRunbook.ParentId = dbTarget.Id;
                 dbRunbook.RankContainerId = dbTarget.ItemContainerId;
                 dbRunbook.Rank = await _context.NextRankAsync(_context.Runbooks, dbRunbook.RankContainerId);

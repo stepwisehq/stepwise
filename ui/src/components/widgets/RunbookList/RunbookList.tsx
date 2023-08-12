@@ -8,7 +8,7 @@ import { AriaButton } from "@/components/AriaButton/AriaButton"
 import { Runbook, RunbookMoveOp } from "@/stores/Runbook"
 import { useDragAndDrop } from "react-aria-components"
 
-import { DndTreeGridList } from "@/components/TreeGridList/TreeGridList"
+import { TreeGridList } from "@/components/TreeGridList/TreeGridList"
 import { DragItem } from "react-aria"
 import { RunbookItemMenu } from "./RunbookItemMenu.js"
 
@@ -56,7 +56,6 @@ export const RunbookList = observer(() => {
         },
         acceptedDragTypes: [Runbook.MimeType],
         onItemDrop: async (e) => {
-            console.log("Drop", e)
             const targetRunbook = runbooks.runbooksById.get(Number(e.target.key))!
 
             const items = (await Promise.all(e.items.map(async (item) => {
@@ -83,7 +82,6 @@ export const RunbookList = observer(() => {
             }
         },
         onReorder(e) {
-            console.log("Reorder", e)
             const sourceKey = [...e.keys.values()][0]
             const targetKey = e.target.key
             const sourceRunbook = runbooks.runbooksById.get(Number(sourceKey))!
@@ -96,8 +94,6 @@ export const RunbookList = observer(() => {
             }
         },
         getDropOperation: (target, {types}: any, allowedOps) => {
-            console.log(target, types, allowedOps)
-
             if (target.type !== 'item') return 'cancel'
 
             const typeSet = types as Set<string>
@@ -110,10 +106,14 @@ export const RunbookList = observer(() => {
             const sourceRunbook = runbooks.runbooksById.get(key)!
             const targetRunbook = runbooks.runbooksById.get(Number(target.key))!
 
-            if (target.dropPosition == 'before' && targetRunbook.prevousSibling == sourceRunbook) return 'cancel'
-            if (target.dropPosition == 'after' && targetRunbook.nextSibling == sourceRunbook) return 'cancel'
+            const { dropPosition } = target
+
+            if (dropPosition == 'on' && targetRunbook.ancestors.length > 1) return 'cancel'
+            else if (targetRunbook.ancestors.length > 2) return 'cancel'
             if (targetRunbook.ancestors.includes(sourceRunbook)) return 'cancel'
-            if (sourceRunbook.parent == targetRunbook) return 'cancel'
+            if (dropPosition == 'before' && targetRunbook.prevousSibling == sourceRunbook) return 'cancel'
+            if (dropPosition == 'after' && targetRunbook.nextSibling == sourceRunbook) return 'cancel'
+            if (dropPosition == 'on' && sourceRunbook.parent == targetRunbook) return 'cancel'
 
             return 'move'
         },
@@ -123,7 +123,7 @@ export const RunbookList = observer(() => {
 
     return (
         <div className="sw-scroller h-full">
-        <DndTreeGridList
+        <TreeGridList
             aria-label="Runbooks"
             selectedKeys={selectedKeys}
             selectionMode="single"
@@ -131,7 +131,6 @@ export const RunbookList = observer(() => {
             dragAndDropHooks={dnd}
             onSelectionChange={(id) => {
                 if (id == 'all' || id.size == 0) return
-                console.log(id)
                 const key = id.entries().next().value[0]
                 const runbook = runbooks.runbooks.find(r => r.id == key)
                 workspaceCtx.setActiveRunbook(runbook!)
@@ -139,12 +138,12 @@ export const RunbookList = observer(() => {
         }}>
             {(item, props) => (<>
                 <AriaButton slot="drag">
-                    <IconDragDrop size={20}/>
+                    <IconDragDrop size={15}/>
                 </AriaButton>
                 <span className="truncate">{item.name}</span>
                 <RunbookItemMenu runbook={item.runbook} workspace={workspaceCtx}/>
             </>)}
-        </DndTreeGridList>
+        </TreeGridList>
         </div>
     )
 }) as React.FunctionComponent

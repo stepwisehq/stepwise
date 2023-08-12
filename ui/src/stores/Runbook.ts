@@ -40,9 +40,6 @@ export class RunbookStore {
         const newRunbooks: Runbook[] = []
 
         runbooks.forEach(r => {
-
-            console.log("Adding", r.name)
-
             if (this.runbooksById.has(r.id)) return
 
             const runbook = new Runbook(this, r)
@@ -79,7 +76,6 @@ export class RunbookStore {
 
     async load(org: number) {
         const runbooks = await this.sw.runbookListByOrg(org)
-        console.log('Loaded runbooks', runbooks)
         this.add(...runbooks)
     }
 
@@ -130,12 +126,10 @@ export class RunbookStore {
         const runbook = this.runbooks.find(r => r.workflowRef.id === workflow.ref!.id)
         if (!runbook) return
         runbook.workflow = workflow
-        console.log("Workflow loaded")
     }
 
     private sort() {
         this.runbooks.sort((a, b) => {
-            console.log("Rank", a.rankKey, b.rankKey)
             return a.rankKey.localeCompare(b.rankKey)
         })
     }
@@ -180,7 +174,6 @@ export class Runbook {
             if (parent instanceof Runbook) ancestors.push(parent)
             else break
         }
-        console.log('Ancestors', ancestors)
         return ancestors
     }
 
@@ -191,7 +184,6 @@ export class Runbook {
     }
 
     get rankKey() {
-        console.log("Rank", this)
         const parentPart = this.parent instanceof Runbook ? `${this.parent.id}` : ""
         return `${parentPart}${this.rank}`
     }
