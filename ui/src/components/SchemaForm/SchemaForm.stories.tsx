@@ -11,9 +11,9 @@ const meta = {
   title: 'Components/SchemaForm',
   component: SchemaForm,
   tags: ['autodocs'],
-} satisfies Meta<typeof SchemaForm>;
+} satisfies Meta<typeof SchemaForm>
 
-export default meta;
+export default meta
 type Story = StoryObj<typeof meta>;
 
 export const BasicForm = {
@@ -49,7 +49,7 @@ export const BasicForm = {
             type: "string",
             enum: [ "Red", "Green", "Blue" ]
         }
-    }};
+    }}
 
     const uiSchema: UiSchema = {
         password: {

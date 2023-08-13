@@ -1,15 +1,15 @@
-import { WorkflowStepInfo } from '@/components/Workflow/StepInfo';
-import { Step } from '@/stores/WorkflowDefinition';
+import { WorkflowStepInfo } from '@/components/Workflow/StepInfo'
+import { Step } from '@/stores/WorkflowDefinition'
 import { observer } from 'mobx-react-lite'
 import { useCallback } from 'react'
 import { Handle, Position } from 'reactflow'
 
-const handleStyle = { left: 10 };
+const handleStyle = { left: 10 }
 
 export const StepNode = observer( ({ data }: any) => {
     const onChange = useCallback((evt: any) => {
-        console.log(evt.target.value);
-    }, []);
+        console.log(evt.target.value)
+    }, [])
 
     const step = data.step as Step
 

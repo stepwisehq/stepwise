@@ -17,7 +17,7 @@ const meta = {
   tags: ['autodocs'],
 } satisfies Meta<typeof TreeGridList>
 
-export default meta;
+export default meta
 type Story = StoryObj<typeof meta>
 
 export const Tree = {

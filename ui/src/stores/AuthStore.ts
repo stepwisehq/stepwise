@@ -134,7 +134,7 @@ function parseAuthCookieOrg(): AuthCookie | undefined {
     const swCookie = document.cookie
             .split("; ")
             .find((row) => row.startsWith("AUTH_CLIENT="))
-                ?.split("=")[1];
+                ?.split("=")[1]
 
         if (!swCookie) return
 

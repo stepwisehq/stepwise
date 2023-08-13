@@ -4,9 +4,9 @@ import { Popover } from "@/components/Popover/Popover"
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
 import { UserPreference, useThemeCtx } from "@/stores/Theme"
 import { useUtilityBar, UtilityActionItem, UtilityWidgetItem } from "@/stores/UtilityBar"
-import { IconBell, IconDots, IconSelector } from "@tabler/icons-react"
+import { IconBell, IconDots } from "@tabler/icons-react"
 import { observer } from "mobx-react-lite"
-import { DialogTrigger } from "react-aria-components"
+import { Dialog, DialogTrigger } from "react-aria-components"
 
 
 export const UtilityBar = observer(() => {
@@ -55,11 +55,12 @@ const UtilityBarAction = observer( ({item}: {item: UtilityActionItem}) => <>
 const UtilityBarWidget = observer( ({item}: {item: UtilityWidgetItem}) => <>
     <DialogTrigger>
     <AriaButton variant="link" size="xs" >
-        {/* <IconBell size='16px' className='stroke-gray-800 dark:stroke-zinc-100' strokeWidth='0.1em'/> */}
         <Icon icon={item.icon || IconDots} size='16px' className='stroke-gray-800 dark:stroke-zinc-100' strokeWidth='0.1em' />
     </AriaButton>
     <Popover>
-        {item.widget}
+        <Dialog>
+            {item.widget}
+        </Dialog>
     </Popover>
     </DialogTrigger>
 </>)

@@ -1,6 +1,6 @@
-import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconBold, IconCode, IconH1, IconH2, IconH3, IconItalic, IconStrikethrough } from "@tabler/icons-react";
-import { createControl } from "./createControl";
-import { computed } from "mobx";
+import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconBold, IconCode, IconH1, IconH2, IconH3, IconItalic, IconStrikethrough } from "@tabler/icons-react"
+import { createControl } from "./createControl"
+import { computed } from "mobx"
 
 
 export const Bold = createControl({

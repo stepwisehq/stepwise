@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { Designer } from '.'
 import { useLayoutEffect, useState } from 'react'
-import { RootContext, WorkspaceContext } from '@/contexts';
-import { RootStore } from '@/stores/Root';
-import { StepWise } from '@/client';
-import { WorkspaceMode } from '@/stores/WorkspaceCtx';
-import { StepType, Workflow } from '@/stores/WorkflowDefinition';
+import { RootContext, WorkspaceContext } from '@/contexts'
+import { RootStore } from '@/stores/Root'
+import { StepWise } from '@/client'
+import { WorkspaceMode } from '@/stores/WorkspaceCtx'
+import { StepType, Workflow } from '@/stores/WorkflowDefinition'
 
 
 const rootStore = new RootStore(new StepWise('localhost'))
@@ -46,9 +46,9 @@ const meta = {
         }
     }
   }
-} satisfies Meta<typeof Designer>;
+} satisfies Meta<typeof Designer>
 
-export default meta;
+export default meta
 type Story = StoryObj<typeof meta>;
 
 const wf = Workflow.FromDefinition('Foo', 0, {id: "abcd", revision: 0}, {

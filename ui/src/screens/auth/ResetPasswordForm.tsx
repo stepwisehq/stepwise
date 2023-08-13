@@ -22,7 +22,7 @@ const schema: RJSFSchema = {
             title: "Password"
         },
     }
-};
+}
 
 const uiSchema: UiSchema = {
     password: {

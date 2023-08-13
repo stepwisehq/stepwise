@@ -1,7 +1,7 @@
-import { useSlotProps } from "@react-spectrum/utils";
-import { TablerIconsProps } from "@tabler/icons-react";
-import clsx from "clsx";
-import React from "react";
+import { useSlotProps } from "@react-spectrum/utils"
+import { TablerIconsProps } from "@tabler/icons-react"
+import clsx from "clsx"
+import React from "react"
 
 
 interface IconProps extends TablerIconsProps {

@@ -21,7 +21,7 @@ interface Props extends React.PropsWithChildren<AriaButtonProps> {
 }
 
 export const WorkflowStepEntry = observer(({step, selected = false, edit = false, ...props}: Props) => {
-    const preview = useRef(null);
+    const preview = useRef(null)
     let ref = useRef<HTMLDivElement>(null)
     let { dropProps, isDropTarget } = useDrop({
         ref,
@@ -48,9 +48,9 @@ export const WorkflowStepEntry = observer(({step, selected = false, edit = false
                 type: 'WorkflowStep',
                 id: step.id,
             })
-          }];
+          }]
         },
-    });
+    })
 
     const dragRef = useRef<HTMLDivElement>(null)
     const { buttonProps: buttonDragProps } = useButton({...dragButtonProps, elementType: 'div'}, dragRef)

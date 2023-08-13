@@ -1,11 +1,11 @@
-import React, { ButtonHTMLAttributes, useRef } from 'react';
-import { useEffect } from 'react';
-import {useButton, AriaButtonProps, useFocusRing, useDrag, mergeProps} from 'react-aria';
+import React, { ButtonHTMLAttributes, useRef } from 'react'
+import { useEffect } from 'react'
+import {useButton, AriaButtonProps, useFocusRing, useDrag, mergeProps} from 'react-aria'
 
 import clsx from 'clsx'
-import { ButtonProps } from './Props';
-import { SlotProvider } from '@react-spectrum/utils';
-import { Text } from '../Text/Text';
+import { ButtonProps } from './Props'
+import { SlotProvider } from '@react-spectrum/utils'
+import { Text } from '../Text/Text'
 
 export const BaseButtonStyles = {
     outline: 'outline-none focus:outline-none',
@@ -80,5 +80,5 @@ export const Button = (props: ButtonProps) => {
                     : children}
             </SlotProvider>
         </button>
-    );
-};
+    )
+}

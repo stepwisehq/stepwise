@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { LoginWidget } from '.'
 import { useState } from 'react'
-import { RootContext } from '@/contexts';
-import { RootStore } from '@/stores/Root';
-import { StepWise } from '@/client';
+import { RootContext } from '@/contexts'
+import { RootStore } from '@/stores/Root'
+import { StepWise } from '@/client'
 
 
 const rootStore = new RootStore(new StepWise('localhost'))
@@ -20,9 +20,9 @@ const meta = {
       </RootContext.Provider>
     )
   ]
-} satisfies Meta<typeof LoginWidget>;
+} satisfies Meta<typeof LoginWidget>
 
-export default meta;
+export default meta
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {

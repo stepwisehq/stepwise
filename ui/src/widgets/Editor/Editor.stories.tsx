@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { Editor } from '.'
 import { useLayoutEffect, useState } from 'react'
-import { RootContext, WorkspaceContext } from '@/contexts';
-import { RootStore } from '@/stores/Root';
-import { StepWise } from '@/client';
-import { WorkspaceMode } from '@/stores/WorkspaceCtx';
+import { RootContext, WorkspaceContext } from '@/contexts'
+import { RootStore } from '@/stores/Root'
+import { StepWise } from '@/client'
+import { WorkspaceMode } from '@/stores/WorkspaceCtx'
 
 
 const rootStore = new RootStore(new StepWise('localhost'))
@@ -38,9 +38,9 @@ const meta = {
         return <div className="h-screen w-screen overflow-hidden"><Story/></div>
     }
   ]
-} satisfies Meta<typeof Editor>;
+} satisfies Meta<typeof Editor>
 
-export default meta;
+export default meta
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {

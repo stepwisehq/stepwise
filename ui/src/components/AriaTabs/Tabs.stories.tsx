@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
-import { Tab, Tabs, TabList, TabPanel } from './Tabs';
-import { Icon } from '../Icon';
-import { IconBook } from '@tabler/icons-react';
+import { Tab, Tabs, TabList, TabPanel } from './Tabs'
+import { Icon } from '../Icon'
+import { IconBook } from '@tabler/icons-react'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
@@ -19,9 +19,9 @@ const meta = {
       control: { type: 'radio' },
     },
   },
-} satisfies Meta<typeof Tabs>;
+} satisfies Meta<typeof Tabs>
 
-export default meta;
+export default meta
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {

@@ -28,7 +28,7 @@ export const RadioGroup = ({
             {description && <Text slot="description">{description}</Text>}
             {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
         </AriaRadioGroup>
-    );
+    )
 }
 
 export const Radio = ({children, ...props}: AriaRadioProps) => {

@@ -2,7 +2,7 @@ import {
   OperationParameter,
   OperationURLParameter,
   OperationQueryParameter
-} from "@azure/core-client";
+} from "@azure/core-client"
 import {
   AuthLoginDto as AuthLoginDtoMapper,
   AuthRegisterDto as AuthRegisterDtoMapper,
@@ -12,7 +12,7 @@ import {
   RunbookUpdateDto as RunbookUpdateDtoMapper,
   RunbookMoveDto as RunbookMoveDtoMapper,
   WorkspaceCreateDto as WorkspaceCreateDtoMapper
-} from "../models/mappers";
+} from "../models/mappers"
 
 export const contentType: OperationParameter = {
   parameterPath: ["options", "contentType"],
@@ -24,12 +24,12 @@ export const contentType: OperationParameter = {
       name: "String"
     }
   }
-};
+}
 
 export const body: OperationParameter = {
   parameterPath: "body",
   mapper: AuthLoginDtoMapper
-};
+}
 
 export const accept: OperationParameter = {
   parameterPath: "accept",
@@ -41,7 +41,7 @@ export const accept: OperationParameter = {
       name: "String"
     }
   }
-};
+}
 
 export const $host: OperationURLParameter = {
   parameterPath: "$host",
@@ -53,12 +53,12 @@ export const $host: OperationURLParameter = {
     }
   },
   skipEncoding: true
-};
+}
 
 export const body1: OperationParameter = {
   parameterPath: "body",
   mapper: AuthRegisterDtoMapper
-};
+}
 
 export const userId: OperationQueryParameter = {
   parameterPath: "userId",
@@ -69,7 +69,7 @@ export const userId: OperationQueryParameter = {
       name: "String"
     }
   }
-};
+}
 
 export const code: OperationQueryParameter = {
   parameterPath: "code",
@@ -80,7 +80,7 @@ export const code: OperationQueryParameter = {
       name: "String"
     }
   }
-};
+}
 
 export const email: OperationQueryParameter = {
   parameterPath: "email",
@@ -91,7 +91,7 @@ export const email: OperationQueryParameter = {
       name: "String"
     }
   }
-};
+}
 
 export const password: OperationQueryParameter = {
   parameterPath: "password",
@@ -102,7 +102,7 @@ export const password: OperationQueryParameter = {
       name: "String"
     }
   }
-};
+}
 
 export const id: OperationURLParameter = {
   parameterPath: "id",
@@ -113,7 +113,7 @@ export const id: OperationURLParameter = {
       name: "Uuid"
     }
   }
-};
+}
 
 export const org: OperationURLParameter = {
   parameterPath: "org",
@@ -124,7 +124,7 @@ export const org: OperationURLParameter = {
       name: "Number"
     }
   }
-};
+}
 
 export const data: OperationParameter = {
   parameterPath: ["options", "data"],
@@ -134,7 +134,7 @@ export const data: OperationParameter = {
       name: "Stream"
     }
   }
-};
+}
 
 export const accept1: OperationParameter = {
   parameterPath: "accept",
@@ -146,7 +146,7 @@ export const accept1: OperationParameter = {
       name: "String"
     }
   }
-};
+}
 
 export const contentType1: OperationParameter = {
   parameterPath: "contentType",
@@ -157,7 +157,7 @@ export const contentType1: OperationParameter = {
       name: "String"
     }
   }
-};
+}
 
 export const contentLength: OperationParameter = {
   parameterPath: "contentLength",
@@ -168,7 +168,7 @@ export const contentLength: OperationParameter = {
       name: "Number"
     }
   }
-};
+}
 
 export const xSwFilename: OperationParameter = {
   parameterPath: ["options", "xSwFilename"],
@@ -178,17 +178,17 @@ export const xSwFilename: OperationParameter = {
       name: "String"
     }
   }
-};
+}
 
 export const body2: OperationParameter = {
   parameterPath: "body",
   mapper: WorkflowCreateDtoMapper
-};
+}
 
 export const body3: OperationParameter = {
   parameterPath: "body",
   mapper: ResponseCreateDtoMapper
-};
+}
 
 export const executionId: OperationURLParameter = {
   parameterPath: "executionId",
@@ -199,7 +199,7 @@ export const executionId: OperationURLParameter = {
       name: "Uuid"
     }
   }
-};
+}
 
 export const id1: OperationURLParameter = {
   parameterPath: "id",
@@ -210,7 +210,7 @@ export const id1: OperationURLParameter = {
       name: "Number"
     }
   }
-};
+}
 
 export const workspace: OperationURLParameter = {
   parameterPath: "workspace",
@@ -221,29 +221,29 @@ export const workspace: OperationURLParameter = {
       name: "Number"
     }
   }
-};
+}
 
 export const body4: OperationParameter = {
   parameterPath: "body",
   mapper: RunbookCreateDtoMapper
-};
+}
 
 export const body5: OperationParameter = {
   parameterPath: "body",
   mapper: RunbookUpdateDtoMapper
-};
+}
 
 export const body6: OperationParameter = {
   parameterPath: "body",
   mapper: RunbookMoveDtoMapper
-};
+}
 
 export const body7: OperationParameter = {
   parameterPath: "body",
   mapper: WorkspaceCreateDtoMapper
-};
+}
 
 export const body8: OperationParameter = {
   parameterPath: ["options", "body"],
   mapper: WorkspaceCreateDtoMapper
-};
+}

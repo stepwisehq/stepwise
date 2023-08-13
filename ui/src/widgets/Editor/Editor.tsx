@@ -34,8 +34,8 @@ import { WorkspaceContext } from '@/contexts'
  }
 
 export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
-    const ref = React.useRef(null);
-    const wrapperRef = React.useRef(null);
+    const ref = React.useRef(null)
+    const wrapperRef = React.useRef(null)
     const {dropProps} = useDrop({ref})
 
     const workspaceCtx = useContext(WorkspaceContext)!

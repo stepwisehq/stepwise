@@ -10,9 +10,9 @@ const meta = {
     argTypes: {
         backgroundColor: { control: 'color' },
     },
-} satisfies Meta<typeof Button>;
+} satisfies Meta<typeof Button>
 
-export default meta;
+export default meta
 type Story = StoryObj<typeof meta>;
 
 export const Sizes = {
@@ -32,24 +32,24 @@ export const Primary: Story = {
         primary: true,
         children: 'Button'
     },
-};
+}
 
 export const Secondary: Story = {
     args: {
         children: 'Button'
     },
-};
+}
 
 export const Small: Story = {
     args: {
         size: 'sm',
         children: 'Button'
     },
-};
+}
 
 export const ExtraSmall: Story = {
     args: {
         size: 'xs',
         children: 'Button'
     },
-};
+}

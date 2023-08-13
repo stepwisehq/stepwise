@@ -60,12 +60,12 @@ export const Tabs = forwardRef(<T extends object>(props: TabsProps<T>, ref: DOMR
 
   let tabPanelProps = {
     'aria-labelledby': undefined as string | undefined
-  };
+  }
 
   // When the tabs are collapsed, the tabPanel should be labelled by the Picker button element.
-  let collapsibleTabListId = useId();
+  let collapsibleTabListId = useId()
   if (collapsed && orientation !== 'vertical') {
-    tabPanelProps['aria-labelledby'] = collapsibleTabListId;
+    tabPanelProps['aria-labelledby'] = collapsibleTabListId
   }
 
   return (
@@ -98,10 +98,10 @@ export const Tabs = forwardRef(<T extends object>(props: TabsProps<T>, ref: DOMR
 
 export function TabList<T>(props: SpectrumTabListProps<T>) {
   const tabContext = useContext(TabContext)
-  const {refs, tabState, tabProps, tabPanelProps} = tabContext;
+  const {refs, tabState, tabProps, tabPanelProps} = tabContext
   const {isQuiet, density, isEmphasized, orientation} = tabProps
   const {selectedTab, collapsed, setTabListState} = tabState
-  const {tablistRef, wrapperRef} = refs;
+  const {tablistRef, wrapperRef} = refs
 
   // Pass original Tab props but override children to create the collection.
   const state = useTabListState<any>({...tabProps, children: props.children})
@@ -109,15 +109,15 @@ export function TabList<T>(props: SpectrumTabListProps<T>) {
 
   useEffect(() => {
     // Passing back to root as useTabPanel needs the TabListState
-    setTabListState(state);
+    setTabListState(state)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.disabledKeys, state.selectedItem, state.selectedKey, props.children])
 
   if (collapsed && orientation !== 'vertical') {
-    tabListProps['aria-hidden'] = true;
+    tabListProps['aria-hidden'] = true
   }
 
-  let tabListclassName = clsx('spectrum-TabsPanel-tabs');
+  let tabListclassName = clsx('spectrum-TabsPanel-tabs')
 
   const tabContent = (
     <div
@@ -130,7 +130,7 @@ export function TabList<T>(props: SpectrumTabListProps<T>) {
   )
 
   if (orientation === 'vertical') {
-    return tabContent;
+    return tabContent
   } else {
     return (
       <div
@@ -140,7 +140,7 @@ export function TabList<T>(props: SpectrumTabListProps<T>) {
         )}>
         {tabContent}
       </div>
-    );
+    )
   }
 }
 
@@ -155,22 +155,22 @@ interface TabLineStyleObj {
 }
 
 function Tab({ item, state, orientation }: any) {
-  let { key, rendered } = item;
-  let ref = React.useRef(null);
-  let { tabProps, isSelected, isDisabled } = useTab({ key }, state, ref);
+  let { key, rendered } = item
+  let ref = React.useRef(null)
+  let { tabProps, isSelected, isDisabled } = useTab({ key }, state, ref)
   return (
     <div {...tabProps} ref={ref}>
       {rendered}
     </div>
-  );
+  )
 }
 
 function TabPanel({ state, ...props }: any) {
-  let ref = React.useRef(null);
-  let { tabPanelProps } = useTabPanel(props, state, ref);
+  let ref = React.useRef(null)
+  let { tabPanelProps } = useTabPanel(props, state, ref)
   return (
     <div {...tabPanelProps} ref={ref}>
       {state?.selectedItem?.props.children}
     </div>
-  );
+  )
 }

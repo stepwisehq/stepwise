@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react'
 import ReactFlow, {
   MiniMap,
   Controls,
@@ -6,14 +6,14 @@ import ReactFlow, {
   useNodesState,
   useEdgesState,
   addEdge,
-} from 'reactflow';
+} from 'reactflow'
 
-import 'reactflow/dist/style.css';
-import { StepNode } from './StepNode';
-import { Workflow } from '@/stores/WorkflowDefinition';
-import { observer } from 'mobx-react-lite';
-import { WorkflowToNodes } from './util';
-import { computed } from 'mobx';
+import 'reactflow/dist/style.css'
+import { StepNode } from './StepNode'
+import { Workflow } from '@/stores/WorkflowDefinition'
+import { observer } from 'mobx-react-lite'
+import { WorkflowToNodes } from './util'
+import { computed } from 'mobx'
 
 export interface DesignerProps {
     workflow: Workflow
@@ -22,11 +22,11 @@ export interface DesignerProps {
 export const Designer = observer(({workflow}: DesignerProps) => {
   const [wfNodes, wfEdges] = useMemo(() => computed(() => WorkflowToNodes(workflow)), [workflow]).get()
 
-  const [nodes, setNodes, onNodesChange] = useNodesState(wfNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(wfEdges);
+  const [nodes, setNodes, onNodesChange] = useNodesState(wfNodes)
+  const [edges, setEdges, onEdgesChange] = useEdgesState(wfEdges)
 
-  const nodeTypes = useMemo(() => ({ step: StepNode }), []);
-  const onConnect = useCallback((params: any) => setEdges((eds) => addEdge(params, eds)), [setEdges]);
+  const nodeTypes = useMemo(() => ({ step: StepNode }), [])
+  const onConnect = useCallback((params: any) => setEdges((eds) => addEdge(params, eds)), [setEdges])
 
   useEffect(() => {
     setNodes(wfNodes)
@@ -47,5 +47,5 @@ export const Designer = observer(({workflow}: DesignerProps) => {
       <Controls />
       <Background />
     </ReactFlow>
-  );
+  )
 })

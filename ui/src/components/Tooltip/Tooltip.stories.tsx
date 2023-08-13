@@ -14,7 +14,7 @@ const meta = {
   tags: ['autodocs'],
 } satisfies Meta<typeof Tooltip>
 
-export default meta;
+export default meta
 type Story = StoryObj<typeof meta>
 
 

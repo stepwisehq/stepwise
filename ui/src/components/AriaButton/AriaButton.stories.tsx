@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
 import { AriaButton } from './AriaButton'
-import { Icon } from '../Icon';
-import { Text } from '../Text/Text';
-import { IconBold } from '@tabler/icons-react';
-import { ButtonProps } from './Props';
+import { Icon } from '../Icon'
+import { Text } from '../Text/Text'
+import { IconBold } from '@tabler/icons-react'
+import { ButtonProps } from './Props'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
@@ -16,9 +16,9 @@ const meta = {
             include: ['size', 'variant', 'isQuiet', 'isDisabled', 'type']
         }
     }
-} satisfies Meta<typeof AriaButton>;
+} satisfies Meta<typeof AriaButton>
 
-export default meta;
+export default meta
 type Story = StoryObj<typeof meta>;
 
 export const Sizes: Story = {
@@ -30,7 +30,7 @@ export const Sizes: Story = {
             <AriaButton {...args} size='lg'>Large</AriaButton>
         </div>
     ),
-};
+}
 
 
 const AligmentSheet = (args: ButtonProps) => (
@@ -74,7 +74,7 @@ export const Alignment: Story = {
             <AligmentSheet {...args} variant="primary" isDisabled />
         </div>
     ),
-};
+}
 
 export const Advanced: Story = {
     parameters: { controls: { expanded: true, exclude: ['children'], include: /./}},
@@ -95,7 +95,7 @@ export const Primary: Story = {
             <Text>Hello world</Text>
         </>
     },
-};
+}
 
 export const Secondary: Story = {
     args: {
@@ -104,7 +104,7 @@ export const Secondary: Story = {
             <Text>Hello world</Text>
         </>
     },
-};
+}
 
 export const TextOnly: Story = {
     render: () => (

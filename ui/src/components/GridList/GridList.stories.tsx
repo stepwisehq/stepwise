@@ -16,7 +16,7 @@ const meta = {
   tags: ['autodocs'],
 } satisfies Meta<typeof GridList>
 
-export default meta;
+export default meta
 type Story = StoryObj<typeof meta>
 
 

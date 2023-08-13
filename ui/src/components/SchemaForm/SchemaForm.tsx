@@ -46,9 +46,9 @@ const templates: Partial<TemplatesType> = {
   ButtonTemplates: {
     SubmitButton: (props: SubmitButtonProps) => {
         const { uiSchema } = props
-        const { norender, submitText } = getSubmitButtonOptions(uiSchema);
+        const { norender, submitText } = getSubmitButtonOptions(uiSchema)
         if (norender) {
-            return null;
+            return null
         }
         return (
             //<Button type="submit">{submitText || 'Submit'}</Button>
@@ -111,12 +111,12 @@ const theme: ThemeProps = {
                 >
                     {Array.isArray(enumOptions) &&
                     enumOptions.map(({ value, label }, i: number) => {
-                    const disabled: boolean = Array.isArray(enumDisabled) && enumDisabled.indexOf(value) !== -1;
+                    const disabled: boolean = Array.isArray(enumDisabled) && enumDisabled.indexOf(value) !== -1
                     return (
                         <Item id={i}>
                         {label}
                         </Item>
-                    );
+                    )
                     })}
                 </Select>
             )

@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react'
 
 import { ActionButton } from '@/components/ActionButton'
 import { Icon } from '@/components/Icon'
-import { IconBold } from '@tabler/icons-react';
-import { Text } from '../Text/Text';
+import { IconBold } from '@tabler/icons-react'
+import { Text } from '../Text/Text'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
@@ -13,9 +13,9 @@ const meta = {
     argTypes: {
         backgroundColor: { control: 'color' },
     },
-} satisfies Meta<typeof ActionButton>;
+} satisfies Meta<typeof ActionButton>
 
-export default meta;
+export default meta
 type Story = StoryObj<typeof meta>;
 
 export const Sizes: Story = {
@@ -27,7 +27,7 @@ export const Sizes: Story = {
             <ActionButton {...args} size='lg'>Large</ActionButton>
         </div>
     ),
-};
+}
 
 export const Alignment: Story = {
     render: ({...args}) => (
@@ -64,7 +64,7 @@ export const Alignment: Story = {
         </div>
         </div>
     ),
-};
+}
 
 // More on writing stories with args: https://storybook.js.org/docs/7.0/react/writing-stories/args
 export const Primary: Story = {
@@ -76,7 +76,7 @@ export const Primary: Story = {
             <Text>Hello world</Text>
         </>
     },
-};
+}
 
 export const Secondary: Story = {
     args: {
@@ -86,7 +86,7 @@ export const Secondary: Story = {
             <Text>Hello world</Text>
         </>
     },
-};
+}
 
 export const TextOnly: Story = {
     render: () => (

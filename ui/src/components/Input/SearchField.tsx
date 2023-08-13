@@ -2,15 +2,15 @@ import { IconSearch } from "@tabler/icons-react"
 import { TextField, TextFieldBase, TextFieldProps } from "./TextField"
 
 import { AriaSearchFieldProps, useSearchField } from 'react-aria'
-import { useRef } from "react";
-import { useSearchFieldState } from "react-stately";
+import { useRef } from "react"
+import { useSearchFieldState } from "react-stately"
 
 export interface SearchFieldProps extends AriaSearchFieldProps, TextFieldProps {}
 
 export const SearchField = (props: SearchFieldProps) => {
     const inputRef = useRef(null)
 
-    let state = useSearchFieldState(props);
+    let state = useSearchFieldState(props)
     const { labelProps, inputProps } = useSearchField(props, state, inputRef)
 
     const {

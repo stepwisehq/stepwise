@@ -1,13 +1,13 @@
-import { createRoot } from 'react-dom/client';
+import { createRoot } from 'react-dom/client'
 import './main.css'
 import '@/components/styles/global.css'
 
 import { StepWise } from './client/index.js'
 import { RootStore } from './stores/Root.js'
 import { RootContext, WorkspaceContext, OrgContext } from './contexts.js'
-import { OrgCtx } from './stores/OrgCtx';
+import { OrgCtx } from './stores/OrgCtx'
 
-import { Wrapper } from './screens/Wrapper';
+import { Wrapper } from './screens/Wrapper'
 
 
 import {
@@ -15,14 +15,14 @@ import {
   RouterProvider,
 } from "react-router-dom"
 
-import { RoutePath } from './routes';
-import { LoginScreen } from './screens/Login';
-import { RegistrationScreen } from './screens/auth/Registration';
-import { ConfirmEmailScreen } from './screens/auth/ConfirmEmail';
-import { ForgotPasswordScreen } from './screens/auth/ForgotPassword';
-import { ResetPasswordScreen } from './screens/auth/ResetPassword';
-import { IconSun } from '@tabler/icons-react';
-import { ThemePicker } from './components/widgets/utility/ThemePicker';
+import { RoutePath } from './routes'
+import { LoginScreen } from './screens/Login'
+import { RegistrationScreen } from './screens/auth/Registration'
+import { ConfirmEmailScreen } from './screens/auth/ConfirmEmail'
+import { ForgotPasswordScreen } from './screens/auth/ForgotPassword'
+import { ResetPasswordScreen } from './screens/auth/ResetPassword'
+import { IconSun } from '@tabler/icons-react'
+import { ThemePicker } from './components/widgets/utility/ThemePicker'
 
 const router = createBrowserRouter([
   {
@@ -47,7 +47,7 @@ const router = createBrowserRouter([
     path: RoutePath.EditRunbook,
     element: <Wrapper routePath={RoutePath.EditRunbook}/>
   },
-]);
+])
 
 router.subscribe((state) => console.log('Router', state))
 

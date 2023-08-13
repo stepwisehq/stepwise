@@ -1,8 +1,8 @@
 import {Item, ItemProps, Menu as AriaMenu, MenuProps, MenuTrigger as AriaMenuTrigger, MenuTriggerProps} from 'react-aria-components'
-import { AriaButton } from '../AriaButton/AriaButton';
+import { AriaButton } from '../AriaButton/AriaButton'
 
 import './Menu.css'
-import { Popover } from '../Popover/Popover';
+import { Popover } from '../Popover/Popover'
 
 
 export const MenuTrigger = AriaMenuTrigger
@@ -33,7 +33,7 @@ export function MenuItem(props: ItemProps) {
     <Item
       {...props}
     />
-  );
+  )
 }
 
 

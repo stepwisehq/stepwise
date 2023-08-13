@@ -75,7 +75,7 @@ const schema: RJSFSchema = {
             title: "Name"
         },
     }
-  };
+  }
 
   const uiSchema: UiSchema = {
     name: {

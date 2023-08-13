@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
 import { Button } from '@/components/Button'
-import { Tabs, Item, TabList } from '.';
+import { Tabs, Item, TabList } from '.'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
@@ -11,9 +11,9 @@ const meta = {
   argTypes: {
     backgroundColor: { control: 'color' },
   },
-} satisfies Meta<typeof Button>;
+} satisfies Meta<typeof Button>
 
-export default meta;
+export default meta
 type Story = StoryObj<typeof meta>;
 
 export const Sizes = {
@@ -55,4 +55,4 @@ export const PickerLayout = {
   </Tabs>
   </div>
   ),
-};
+}

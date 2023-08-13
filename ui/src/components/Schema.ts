@@ -1,4 +1,4 @@
-import { NodeSpec } from "prosemirror-model";
+import { NodeSpec } from "prosemirror-model"
 
 
 const stepNodeSpec: NodeSpec = {

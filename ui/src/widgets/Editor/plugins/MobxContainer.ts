@@ -1,6 +1,6 @@
-import { MarkType, Node, NodeType } from "prosemirror-model";
-import { ICacheContainer } from "./ProseCache";
-import { action, observable } from "mobx";
+import { MarkType, Node, NodeType } from "prosemirror-model"
+import { ICacheContainer } from "./ProseCache"
+import { action, observable } from "mobx"
 
 
 export class MobxContainer implements ICacheContainer {

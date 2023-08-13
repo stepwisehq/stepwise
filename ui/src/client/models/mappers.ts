@@ -1,4 +1,4 @@
-import * as coreClient from "@azure/core-client";
+import * as coreClient from "@azure/core-client"
 
 export const AuthLoginDto: coreClient.CompositeMapper = {
   type: {
@@ -33,7 +33,7 @@ export const AuthLoginDto: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const UserDto: coreClient.CompositeMapper = {
   type: {
@@ -59,7 +59,7 @@ export const UserDto: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const ErrorDto: coreClient.CompositeMapper = {
   type: {
@@ -101,7 +101,7 @@ export const ErrorDto: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const ValidationErrorDto: coreClient.CompositeMapper = {
   type: {
@@ -140,7 +140,7 @@ export const ValidationErrorDto: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const AuthRegisterDto: coreClient.CompositeMapper = {
   type: {
@@ -169,7 +169,7 @@ export const AuthRegisterDto: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const FileInfoDto: coreClient.CompositeMapper = {
   type: {
@@ -212,7 +212,7 @@ export const FileInfoDto: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const WorkflowDto: coreClient.CompositeMapper = {
   type: {
@@ -262,7 +262,7 @@ export const WorkflowDto: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const WorkflowCreateDto: coreClient.CompositeMapper = {
   type: {
@@ -291,7 +291,7 @@ export const WorkflowCreateDto: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const ExecutionDto: coreClient.CompositeMapper = {
   type: {
@@ -370,7 +370,7 @@ export const ExecutionDto: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const WorkflowRef: coreClient.CompositeMapper = {
   type: {
@@ -393,7 +393,7 @@ export const WorkflowRef: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const ExecutionStateDto: coreClient.CompositeMapper = {
   type: {
@@ -457,7 +457,7 @@ export const ExecutionStateDto: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const ExecutionPromptDto: coreClient.CompositeMapper = {
   type: {
@@ -498,7 +498,7 @@ export const ExecutionPromptDto: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const IBreakPoint: coreClient.CompositeMapper = {
   type: {
@@ -520,7 +520,7 @@ export const IBreakPoint: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const ResponseCreateDto: coreClient.CompositeMapper = {
   type: {
@@ -556,7 +556,7 @@ export const ResponseCreateDto: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const TaskDto: coreClient.CompositeMapper = {
   type: {
@@ -582,7 +582,7 @@ export const TaskDto: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const OrgDto: coreClient.CompositeMapper = {
   type: {
@@ -628,7 +628,7 @@ export const OrgDto: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const RunbookDto: coreClient.CompositeMapper = {
   type: {
@@ -699,7 +699,7 @@ export const RunbookDto: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const RunbookCreateDto: coreClient.CompositeMapper = {
   type: {
@@ -725,7 +725,7 @@ export const RunbookCreateDto: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const RunbookUpdateDto: coreClient.CompositeMapper = {
   type: {
@@ -741,7 +741,7 @@ export const RunbookUpdateDto: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const RunbookMoveDto: coreClient.CompositeMapper = {
   type: {
@@ -764,7 +764,7 @@ export const RunbookMoveDto: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const WorkspaceDto: coreClient.CompositeMapper = {
   type: {
@@ -797,7 +797,7 @@ export const WorkspaceDto: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const WorkspaceCreateDto: coreClient.CompositeMapper = {
   type: {
@@ -816,7 +816,7 @@ export const WorkspaceCreateDto: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
 
 export const FileCreateDto: coreClient.CompositeMapper = {
   type: {
@@ -859,4 +859,4 @@ export const FileCreateDto: coreClient.CompositeMapper = {
       }
     }
   }
-};
+}
