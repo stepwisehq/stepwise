@@ -57,13 +57,13 @@ export const Button = (props: ButtonProps) => {
         <button
             className={
                 clsx(
-                        ...[BaseButtonStyles.outline, BaseButtonStyles.main],
-                        BaseButtonStyles.size[size],
-                        BaseButtonStyles.variant[variant],
-                        isFocusVisible && BaseButtonStyles.focus,
+                    ...[BaseButtonStyles.outline, BaseButtonStyles.main],
+                    BaseButtonStyles.size[size],
+                    BaseButtonStyles.variant[variant],
+                    isFocusVisible && BaseButtonStyles.focus,
                         isQuiet ? BaseButtonStyles.border.quiet : BaseButtonStyles.border.loud,
                         !isDisabled && BaseButtonStyles.hover
-                        )}
+                )}
             style={{ backgroundColor }}
             {...props}
             {...mergeProps(buttonProps, focusProps)}

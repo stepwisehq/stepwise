@@ -120,13 +120,13 @@ export class Workflow {
         if (!end) throw new Error("Unable to locate end state.")
         console.log("Adding after", end)
         const step = Step.FromSpec(name, {
-                type,
-                task: "HttpReq",
-                end: true,
-                comment: "Do some stuff.",
-                prompts: {Approve: {type: PromptType.Approval}}
-            },
-            this
+            type,
+            task: "HttpReq",
+            end: true,
+            comment: "Do some stuff.",
+            prompts: {Approve: {type: PromptType.Approval}}
+        },
+        this
         )
         this.steps.set(name, step)
         this.stepsById.set(step.id, step)
@@ -270,12 +270,12 @@ export abstract class Step {
     static FromSpec(name: string, spec: IStep | ITaskStep, workflow?: Workflow) {
         console.log("FromSpec", spec)
         switch (spec.type) {
-            case StepType.Prompt:
-                return new PromptStep(name, spec, workflow)
-            case StepType.Task:
-                return new TaskStep(name, spec, workflow)
-            default:
-                throw new Error(`Unknown step type ${spec.type}`)
+        case StepType.Prompt:
+            return new PromptStep(name, spec, workflow)
+        case StepType.Task:
+            return new TaskStep(name, spec, workflow)
+        default:
+            throw new Error(`Unknown step type ${spec.type}`)
         }
     }
 
@@ -413,12 +413,12 @@ export class Prompt {
 
     static FromDefinitionSpec(name: string, spec: IPrompt) {
         switch (spec.type) {
-            case PromptType.Boolean:
-                return new BoolPrompt(name, spec)
-            case PromptType.Approval:
-                return new Prompt(name, spec)
-            default:
-                throw new Error(`Unknown prompt type ${spec.type}`)
+        case PromptType.Boolean:
+            return new BoolPrompt(name, spec)
+        case PromptType.Approval:
+            return new Prompt(name, spec)
+        default:
+            throw new Error(`Unknown prompt type ${spec.type}`)
         }
     }
 

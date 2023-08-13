@@ -5,9 +5,9 @@ import { Text } from '../Text/Text'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
-  title: 'Components/Input/Switch',
-  component: Switch,
-  tags: ['autodocs'],
+    title: 'Components/Input/Switch',
+    component: Switch,
+    tags: ['autodocs'],
 } satisfies Meta<typeof Switch>
 
 export default meta

@@ -5,19 +5,19 @@ import { Tabs, Item, TabList } from '.'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
-  title: 'Components/Tabs',
-  component: Button,
-  tags: ['autodocs'],
-  argTypes: {
-    backgroundColor: { control: 'color' },
-  },
+    title: 'Components/Tabs',
+    component: Button,
+    tags: ['autodocs'],
+    argTypes: {
+        backgroundColor: { control: 'color' },
+    },
 } satisfies Meta<typeof Button>
 
 export default meta
 type Story = StoryObj<typeof meta>;
 
 export const Sizes = {
-  render: () => (
+    render: () => (
     <Tabs aria-label="History of Ancient Rome">
       <TabList>
         <Item key="FoR" title="Founding of Rome">
@@ -29,11 +29,11 @@ export const Sizes = {
         <Item key="Emp" title="Empire">Alea jacta est.</Item>
       </TabList>
   </Tabs>
-  ),
+    ),
 }
 
 export const PickerLayout = {
-  render: () => (
+    render: () => (
     <div style={{maxWidth: '600px'}}>
   <Tabs aria-label="History of Ancient Rome">
     <div className='flex'>
@@ -54,5 +54,5 @@ export const PickerLayout = {
     </div>
   </Tabs>
   </div>
-  ),
+    ),
 }

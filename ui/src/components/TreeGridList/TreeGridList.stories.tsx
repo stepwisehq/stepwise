@@ -12,9 +12,9 @@ import { useDragAndDrop } from 'react-aria-components'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
-  title: 'Components/Collections/TreeGridList',
-  component: TreeGridList,
-  tags: ['autodocs'],
+    title: 'Components/Collections/TreeGridList',
+    component: TreeGridList,
+    tags: ['autodocs'],
 } satisfies Meta<typeof TreeGridList>
 
 export default meta
@@ -73,7 +73,7 @@ export const Tree = {
                     <IconDragDrop size={20}/></AriaButton>{item.name}
                 </>)}
             </TreeGridList>
-            </>
+        </>
         )
     }
 }

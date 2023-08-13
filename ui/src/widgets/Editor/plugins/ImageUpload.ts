@@ -22,7 +22,7 @@ export const imageUpload = (config: ImageUploadConfig) => new Plugin<DecorationS
                 set = set.add(tr.doc, [deco])
             } else if (action && action.remove) {
                 set = set.remove(set.find(undefined, undefined,
-                                        spec => spec.id == action.remove.id))
+                    spec => spec.id == action.remove.id))
             }
             return set
         }
@@ -36,32 +36,32 @@ export const imageUpload = (config: ImageUploadConfig) => new Plugin<DecorationS
             const sw = new StepWise("http://localhost:5000", {allowInsecureConnection: true})
 
             for (let i = 0; i < items?.length; i++) {
-              if (items[i].kind === 'file') {
-                console.log(items[i])
-                const file = items[i].getAsFile()
-                if (!file) return
+                if (items[i].kind === 'file') {
+                    console.log(items[i])
+                    const file = items[i].getAsFile()
+                    if (!file) return
 
-                config.upload(file).then(info => {
-                    const tr = view.state.tr
-                    if (tr.selection.empty) tr.deleteSelection()
-                    tr.replaceWith(tr.selection.head, tr.selection.head, view.state.schema.nodes.image.create({id: info.id}))
-                    view.dispatch(tr)
-                })
+                    config.upload(file).then(info => {
+                        const tr = view.state.tr
+                        if (tr.selection.empty) tr.deleteSelection()
+                        tr.replaceWith(tr.selection.head, tr.selection.head, view.state.schema.nodes.image.create({id: info.id}))
+                        view.dispatch(tr)
+                    })
 
-                return true
+                    return true
 
-                // file?.arrayBuffer().then( buffer => {
-                //   sw.fileCreateInOrg(1, file.type, buffer.byteLength, {data: buffer}).then(res => {
-                //     const tr = view.state.tr
-                //     if (tr.selection.empty) tr.deleteSelection()
-                //     tr.replaceWith(tr.selection.head, tr.selection.head, view.state.schema.nodes.image.create({src: res.url}))
-                //     view.dispatch(tr)
-                //     console.log(res)
+                    // file?.arrayBuffer().then( buffer => {
+                    //   sw.fileCreateInOrg(1, file.type, buffer.byteLength, {data: buffer}).then(res => {
+                    //     const tr = view.state.tr
+                    //     if (tr.selection.empty) tr.deleteSelection()
+                    //     tr.replaceWith(tr.selection.head, tr.selection.head, view.state.schema.nodes.image.create({src: res.url}))
+                    //     view.dispatch(tr)
+                    //     console.log(res)
 
-                //   })
+                    //   })
 
                 // })
-              }
+                }
             }
         }
     },

@@ -4,35 +4,35 @@ import { ReactNodeViewRenderer } from '@tiptap/react'
 import { Component } from './Component'
 
 export const ReactNodeExt = Node.create({
-  name: 'workflowStep',
+    name: 'workflowStep',
 
-  group: 'block',
+    group: 'block',
 
-  atom: true,
+    atom: true,
 
-  draggable: true,
+    draggable: true,
 
-  addAttributes() {
-    return {
-      "step-id": {
-        default: 0,
-      },
-    }
-  },
+    addAttributes() {
+        return {
+            "step-id": {
+                default: 0,
+            },
+        }
+    },
 
-  parseHTML() {
-    return [
-      {
-        tag: 'stepwise-step',
-      },
-    ]
-  },
+    parseHTML() {
+        return [
+            {
+                tag: 'stepwise-step',
+            },
+        ]
+    },
 
-  renderHTML({ HTMLAttributes }) {
-    return ['stepwise-step', mergeAttributes(HTMLAttributes)]
-  },
+    renderHTML({ HTMLAttributes }) {
+        return ['stepwise-step', mergeAttributes(HTMLAttributes)]
+    },
 
-  addNodeView() {
-    return ReactNodeViewRenderer(Component, {className: 'my-4'})
-  },
+    addNodeView() {
+        return ReactNodeViewRenderer(Component, {className: 'my-4'})
+    },
 })

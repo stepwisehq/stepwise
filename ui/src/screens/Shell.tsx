@@ -32,6 +32,6 @@ const _Shell: React.FunctionComponent = () => {
             <MainContent/>
             <UtilityBar/>
         </div>
-      )
+    )
 }
 export const Shell = observer(_Shell)

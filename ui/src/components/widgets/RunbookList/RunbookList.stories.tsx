@@ -25,18 +25,18 @@ rootStore.runbooks.add(
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
-  title: 'Widgets/RunbookList',
-  component: RunbookList,
-  tags: ['autodocs'],
-  decorators: [
-    (Story) => (
+    title: 'Widgets/RunbookList',
+    component: RunbookList,
+    tags: ['autodocs'],
+    decorators: [
+        (Story) => (
         <MemoryRouter>
             <Routes>
                 <Route path="/*" element={<Story/>}/>
             </Routes>
         </MemoryRouter>
-    ),
-    (Story) => (
+        ),
+        (Story) => (
       <RootContext.Provider value={rootStore}>
       <WorkspaceContext.Provider value={rootStore.workspaceCtx}>
         <OrgContext.Provider value={orgCtx}>
@@ -44,8 +44,8 @@ const meta = {
         </OrgContext.Provider>
       </WorkspaceContext.Provider>
       </RootContext.Provider>
-    ),
-  ]
+        ),
+    ]
 } satisfies Meta<typeof RunbookList>
 
 export default meta

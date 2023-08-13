@@ -10,9 +10,9 @@ import { DialogTrigger } from 'react-aria-components'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
-  title: 'Components/Content/Panel',
-  component: Panel,
-  tags: ['autodocs'],
+    title: 'Components/Content/Panel',
+    component: Panel,
+    tags: ['autodocs'],
 } satisfies Meta<typeof Panel>
 
 export default meta

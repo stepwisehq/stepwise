@@ -41,11 +41,11 @@ export function Select<T extends object>(
 }
 
 export function Item(props: ItemProps) {
-  return (
+    return (
     <AriaItem
-      {...props}
-      className={({ isFocused, isSelected }) =>
-        `my-item ${isFocused ? 'focused' : ''} ${isSelected ? 'selected' : ''}`}
+        {...props}
+        className={({ isFocused, isSelected }) =>
+            `my-item ${isFocused ? 'focused' : ''} ${isSelected ? 'selected' : ''}`}
     />
-  )
+    )
 }

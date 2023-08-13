@@ -14,9 +14,9 @@ import { SplitGroup } from '../SplitGroup/SplitGroup'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
-  title: 'Components/Dialog',
-  component: Dialog,
-  tags: ['autodocs'],
+    title: 'Components/Dialog',
+    component: Dialog,
+    tags: ['autodocs'],
 } satisfies Meta<typeof Dialog>
 
 export default meta

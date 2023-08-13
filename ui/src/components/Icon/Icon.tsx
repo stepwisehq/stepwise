@@ -24,7 +24,7 @@ export const Icon = (props: IconProps) => {
         focusable: 'false',
         role: 'img',
         className: clsx(
-          children.props.className,
-          props.className)
+            children.props.className,
+            props.className)
     }) : <ChildIcon {...props} />
 }

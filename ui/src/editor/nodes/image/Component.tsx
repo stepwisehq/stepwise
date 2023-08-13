@@ -96,18 +96,18 @@ const DragHandle = (props: DragHandleProps) => {
 
             let direction = 1
             switch (position) {
-                case DragHandlePosition.TopLeft:
-                    if (e.deltaY < 0 || e.deltaX < 0) direction = -1
-                    break
-                case DragHandlePosition.BottomLeft:
-                    if (e.deltaY > 0 || e.deltaX < 0) direction = -1
-                    break
-                case DragHandlePosition.TopRight:
-                    if (e.deltaY < 0 || e.deltaX > 0) direction = -1
-                    break
-                case DragHandlePosition.BottomRight:
-                    if (e.deltaY > 0 || e.deltaX > 0) direction = -1
-                    break
+            case DragHandlePosition.TopLeft:
+                if (e.deltaY < 0 || e.deltaX < 0) direction = -1
+                break
+            case DragHandlePosition.BottomLeft:
+                if (e.deltaY > 0 || e.deltaX < 0) direction = -1
+                break
+            case DragHandlePosition.TopRight:
+                if (e.deltaY < 0 || e.deltaX > 0) direction = -1
+                break
+            case DragHandlePosition.BottomRight:
+                if (e.deltaY > 0 || e.deltaX > 0) direction = -1
+                break
             }
 
             let delta = Math.sqrt(e.deltaX * e.deltaX + e.deltaY * e.deltaY) * direction

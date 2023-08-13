@@ -71,8 +71,8 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<EditorOptions> = 
         // setEditor(swEditor)
 
         const hubclient = new HubClient(doc.id, {
-                getState() { return instance.state as EditorState},
-                dispatch(tr) { instance.view.dispatch(tr) }},
+            getState() { return instance.state as EditorState},
+            dispatch(tr) { instance.view.dispatch(tr) }},
                 workspaceCtx.mode == WorkspaceMode.Read ? DocMode.Read : DocMode.Write)
 
         const cacheState = cacheKey.getState(instance.state)

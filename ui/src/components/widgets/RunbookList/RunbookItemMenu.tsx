@@ -75,9 +75,9 @@ const schema: RJSFSchema = {
             title: "Name"
         },
     }
-  }
+}
 
-  const uiSchema: UiSchema = {
+const uiSchema: UiSchema = {
     name: {
         "ui:autofocus": true,
     },

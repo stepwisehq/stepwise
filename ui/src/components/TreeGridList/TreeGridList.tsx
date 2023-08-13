@@ -93,5 +93,5 @@ const ItemInner = memo(({item, props, renderProps, children}: ItemInnerProps) =>
                 {children}
             </DndGridList>
         </div>}
-</>
+    </>
 })

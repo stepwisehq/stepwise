@@ -8,9 +8,9 @@ import { Step, StepType, Workflow } from '@/stores/WorkflowDefinition'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
-  title: 'Workflow/StepListItem',
-  component: TextField,
-  tags: ['autodocs'],
+    title: 'Workflow/StepListItem',
+    component: TextField,
+    tags: ['autodocs'],
 } satisfies Meta<typeof TextField>
 
 export default meta
@@ -18,13 +18,13 @@ type Story = StoryObj<typeof meta>;
 
 export const Default = {
     render: () => {
-    const [value, setValue] = useState('')
+        const [value, setValue] = useState('')
 
-    return (
+        return (
         <WorkflowStepEntry
-          step={Step.FromSpec("Step One", {Type: StepType.Prompt, End: true, Comment: "The first step"})}
-          onInsertAfter={(step, next) => {}}>
+            step={Step.FromSpec("Step One", {Type: StepType.Prompt, End: true, Comment: "The first step"})}
+            onInsertAfter={(step, next) => {}}>
 
         </WorkflowStepEntry>
-    )},
+        )},
 }

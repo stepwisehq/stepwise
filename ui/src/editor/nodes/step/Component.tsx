@@ -13,7 +13,7 @@ function renderStep(workflow: Workflow, step: Step) {
     return (<>
         {step ? <WorkflowStepInfo step={step} variant='chip' /> : renderPlaceholder()}
     </>
-)}
+    )}
 
 function renderPlaceholder() {return(
     <div className="h-20">

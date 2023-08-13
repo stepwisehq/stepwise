@@ -110,14 +110,14 @@ export class RunbookStore {
         runInAction(() => {
             runbook.update({rank: updated.rank})
             switch (operation) {
-                case RunbookMoveOp.InsertInto:
-                    target.addChild(runbook)
-                    break
-                case RunbookMoveOp.InsertBefore:
-                case RunbookMoveOp.InsertAfter:
-                    if (runbook.parent instanceof Runbook) runbook.parent.removeChild(runbook)
-                    if (target.parent instanceof Runbook) target.parent.addChild(runbook)
-                    break
+            case RunbookMoveOp.InsertInto:
+                target.addChild(runbook)
+                break
+            case RunbookMoveOp.InsertBefore:
+            case RunbookMoveOp.InsertAfter:
+                if (runbook.parent instanceof Runbook) runbook.parent.removeChild(runbook)
+                if (target.parent instanceof Runbook) target.parent.addChild(runbook)
+                break
             }
             this.sort()
         })

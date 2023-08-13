@@ -43,10 +43,10 @@ export const AriaToggleButton = forwardRef((props: ButtonProps, ref: ForwardedRe
         {...otherProps}
     >
         <SlotProvider
-                slots={{
-                    text: { className: "last:mr-3 first:ml-3" },
-                    icon: { className: "h-5 w-5 m-1" }
-                }}
+            slots={{
+                text: { className: "last:mr-3 first:ml-3" },
+                icon: { className: "h-5 w-5 m-1" }
+            }}
         >
             {typeof children === 'string' || isTextOnly
                 ? <Text>{children}</Text>

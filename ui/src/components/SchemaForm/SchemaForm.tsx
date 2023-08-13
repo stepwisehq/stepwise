@@ -1,10 +1,10 @@
 import {
-  TemplatesType,
-  BaseInputTemplateProps,
-  FieldTemplateProps,
-  SubmitButtonProps,
-  getSubmitButtonOptions,
-  IconButtonProps} from '@rjsf/utils'
+    TemplatesType,
+    BaseInputTemplateProps,
+    FieldTemplateProps,
+    SubmitButtonProps,
+    getSubmitButtonOptions,
+    IconButtonProps} from '@rjsf/utils'
 import { FormProps, ThemeProps, withTheme } from '@rjsf/core'
 
 import { AriaTextField as TextField } from '../AriaTextField/TextField'
@@ -17,58 +17,58 @@ import "./SchemaForm.css"
 import { Item, Select } from '../Select/Select'
 
 const templates: Partial<TemplatesType> = {
-  BaseInputTemplate: (props: BaseInputTemplateProps) => {
+    BaseInputTemplate: (props: BaseInputTemplateProps) => {
     // console.log('Base input', props)
-    const _onChange = (value: string) => props.onChange(value === '' ? props.options.emptyValue : value)
-    return (
-      <TextField
-        autoFocus={props.autofocus}
-        label={props.label}
-        id={props.id}
-        name={props.id}
-        type={props.type}
-        value={props.value ?? ''}
-        defaultValue={props.value}
-        onChange={_onChange}
-        errorMessage={props.rawErrors?.join(', ')}
-        />
-    )
-  },
-  FieldTemplate: (props: FieldTemplateProps) => {
-    // console.log("Field", props)
-    return (
-      <>
-      {props.children}
-      </>
-    )
-  },
-  // @ts-ignore
-  ButtonTemplates: {
-    SubmitButton: (props: SubmitButtonProps) => {
-        const { uiSchema } = props
-        const { norender, submitText } = getSubmitButtonOptions(uiSchema)
-        if (norender) {
-            return null
-        }
+        const _onChange = (value: string) => props.onChange(value === '' ? props.options.emptyValue : value)
         return (
-            //<Button type="submit">{submitText || 'Submit'}</Button>
-            <AriaButton type="submit" variant="primary" size="lg">{submitText || 'Submit'}</AriaButton>
+      <TextField
+          autoFocus={props.autofocus}
+          label={props.label}
+          id={props.id}
+          name={props.id}
+          type={props.type}
+          value={props.value ?? ''}
+          defaultValue={props.value}
+          onChange={_onChange}
+          errorMessage={props.rawErrors?.join(', ')}
+      />
         )
     },
-    AddButton: (props: IconButtonProps) => {
+    FieldTemplate: (props: FieldTemplateProps) => {
+    // console.log("Field", props)
         return (
+            <>
+                {props.children}
+            </>
+        )
+    },
+    // @ts-ignore
+    ButtonTemplates: {
+        SubmitButton: (props: SubmitButtonProps) => {
+            const { uiSchema } = props
+            const { norender, submitText } = getSubmitButtonOptions(uiSchema)
+            if (norender) {
+                return null
+            }
+            return (
+            //<Button type="submit">{submitText || 'Submit'}</Button>
+            <AriaButton type="submit" variant="primary" size="lg">{submitText || 'Submit'}</AriaButton>
+            )
+        },
+        AddButton: (props: IconButtonProps) => {
+            return (
             <AriaButton onPress={(e) => {
                 const event = e as any
                 event.preventDefault = () => {}
                 props.onClick!(e as any)
-                }}
+            }}
             >
                 Add
             </AriaButton>
-        )
-    },
-    RemoveButton: (props: IconButtonProps) => {
-        return (
+            )
+        },
+        RemoveButton: (props: IconButtonProps) => {
+            return (
             <AriaButton onPress={(e) => {
                 const event = e as any
                 event.preventDefault = () => {}
@@ -76,9 +76,9 @@ const templates: Partial<TemplatesType> = {
             }}>
                 Remove
             </AriaButton>
-        )
+            )
+        },
     },
-  },
 }
 
 const theme: ThemeProps = {
@@ -111,12 +111,12 @@ const theme: ThemeProps = {
                 >
                     {Array.isArray(enumOptions) &&
                     enumOptions.map(({ value, label }, i: number) => {
-                    const disabled: boolean = Array.isArray(enumDisabled) && enumDisabled.indexOf(value) !== -1
-                    return (
+                        const disabled: boolean = Array.isArray(enumDisabled) && enumDisabled.indexOf(value) !== -1
+                        return (
                         <Item id={i}>
                         {label}
                         </Item>
-                    )
+                        )
                     })}
                 </Select>
             )

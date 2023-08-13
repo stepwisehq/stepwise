@@ -6,30 +6,30 @@ import { IconBook } from '@tabler/icons-react'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
-  title: 'Components/AriaTabs',
-  component: Tabs,
-  tags: ['autodocs'],
-  argTypes: {
-    variant: {
-      options: ['primary', 'secondary'],
-      control: { type: 'radio' },
+    title: 'Components/AriaTabs',
+    component: Tabs,
+    tags: ['autodocs'],
+    argTypes: {
+        variant: {
+            options: ['primary', 'secondary'],
+            control: { type: 'radio' },
+        },
+        size: {
+            options: ['xs', 'sm','md','lg'],
+            control: { type: 'radio' },
+        },
     },
-    size: {
-      options: ['xs', 'sm','md','lg'],
-      control: { type: 'radio' },
-    },
-  },
 } satisfies Meta<typeof Tabs>
 
 export default meta
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  args: {
-    variant: 'primary',
-    size: 'md'
-  },
-  render: (args) => (
+    args: {
+        variant: 'primary',
+        size: 'md'
+    },
+    render: (args) => (
     <Tabs aria-label="History of Ancient Rome" variant={args.variant}>
       <TabList variant={args.variant}>
         <Tab variant={args.variant} size={args.size} id="FoR">Founding of Rome {args.variant}</Tab>
@@ -40,7 +40,7 @@ export const Default: Story = {
       <TabPanel variant={args.variant}  id="MaR">Senatus Populusque Romanus.</TabPanel>
       <TabPanel variant={args.variant}  id="Emp">Alea jacta est.</TabPanel>
   </Tabs>
-  ),
+    ),
 }
 
 

@@ -268,7 +268,7 @@ export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
                 parameters: task.inputSchema,
                 prompts: cloneDeep(PromptSchema)
             }
-    })
+        })
 
     console.log("Step schema", stepSchema)
 

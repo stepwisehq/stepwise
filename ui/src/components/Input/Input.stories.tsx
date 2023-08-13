@@ -6,58 +6,58 @@ import { SearchField } from './SearchField'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
-  title: 'Components/Input/TextField',
-  component: TextField,
-  tags: ['autodocs'],
+    title: 'Components/Input/TextField',
+    component: TextField,
+    tags: ['autodocs'],
 } satisfies Meta<typeof TextField>
 
 export default meta
 type Story = StoryObj<typeof meta>;
 
 export const Default = {
-  render: () => {
-    const [value, setValue] = useState('')
+    render: () => {
+        const [value, setValue] = useState('')
 
-    return (
-    <>
+        return (
+            <>
     <div style={{width: '300px'}}>
         <TextField label='Input' placeholder='Placeholder' onChange={setValue}/>
     </div>
     <div>
       Value is: [{value}]
     </div>
-    </>
-  )},
+            </>
+        )},
 }
 
 export const Password: Story = {
-  args: {
-    label: 'Password',
-    placeholder: 'Password',
-    type: 'password'
-  }
+    args: {
+        label: 'Password',
+        placeholder: 'Password',
+        type: 'password'
+    }
 }
 
 export const Disabled: Story = {
-  args: {
-    label: 'Input',
-    placeholder: 'Search',
-    defaultValue: 'Disabled text',
-    isDisabled: true,
-  }
+    args: {
+        label: 'Input',
+        placeholder: 'Search',
+        defaultValue: 'Disabled text',
+        isDisabled: true,
+    }
 }
 
 export const ReadOnly: Story = {
-  args: {
-    label: 'Input',
-    placeholder: 'Search',
-    defaultValue: 'Read-only text',
-    isReadOnly: true,
-  }
+    args: {
+        label: 'Input',
+        placeholder: 'Search',
+        defaultValue: 'Read-only text',
+        isReadOnly: true,
+    }
 }
 
 export const Search: Story = {
-  render: () => (
+    render: () => (
     <SearchField/>
-  )
+    )
 }

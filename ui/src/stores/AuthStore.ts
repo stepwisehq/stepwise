@@ -132,17 +132,17 @@ interface AuthCookie {
 
 function parseAuthCookieOrg(): AuthCookie | undefined {
     const swCookie = document.cookie
-            .split("; ")
-            .find((row) => row.startsWith("AUTH_CLIENT="))
-                ?.split("=")[1]
+        .split("; ")
+        .find((row) => row.startsWith("AUTH_CLIENT="))
+        ?.split("=")[1]
 
-        if (!swCookie) return
+    if (!swCookie) return
 
-        const swAuth = JSON.parse(atob(swCookie!)) as AuthCookie
+    const swAuth = JSON.parse(atob(swCookie!)) as AuthCookie
 
-        console.log('Auth cookie', swAuth)
+    console.log('Auth cookie', swAuth)
 
-        return swAuth
+    return swAuth
 }
 
 

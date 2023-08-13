@@ -7,63 +7,63 @@ import { Text } from '../Text/Text'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
-  title: 'Components/ToggleButton',
-  component: ToggleButton,
-  tags: ['autodocs'],
+    title: 'Components/ToggleButton',
+    component: ToggleButton,
+    tags: ['autodocs'],
 } satisfies Meta<typeof ToggleButton>
 
 export default meta
 type Story = StoryObj<typeof meta>;
 
 export const Sizes = {
-  render: () => (
+    render: () => (
     <div className="flex gap-x-2 items-center">
       <ToggleButton size='xs'>XSmall</ToggleButton>
       <ToggleButton size='sm'>Small</ToggleButton>
       <ToggleButton size='md'>Medium</ToggleButton>
       <ToggleButton size='lg'>Large</ToggleButton>
     </div>
-  ),
+    ),
 }
 
 export const Default: Story = {
-  args: {
-    isSelected: false,
-    isQuiet: false
-  },
-  render: (args) => (
+    args: {
+        isSelected: false,
+        isQuiet: false
+    },
+    render: (args) => (
     <ToggleButton {...args}>
           <IconBold className="h-5 w-5 m-1" />
     </ToggleButton>
-  )
+    )
 }
 
 // More on writing stories with args: https://storybook.js.org/docs/7.0/react/writing-stories/args
 export const Primary: Story = {
-  args: {
-    primary: true,
-    label: 'Button',
-  },
+    args: {
+        primary: true,
+        label: 'Button',
+    },
 }
 
 export const Secondary: Story = {
-  args: {
-    label: 'Button',
-  },
+    args: {
+        label: 'Button',
+    },
 }
 
 export const Small: Story = {
-  args: {
-    size: 'sm',
-    label: 'Button',
-  },
+    args: {
+        size: 'sm',
+        label: 'Button',
+    },
 }
 
 export const ExtraSmall: Story = {
-  args: {
-    size: 'xs',
-    label: 'Button',
-  },
+    args: {
+        size: 'xs',
+        label: 'Button',
+    },
 }
 
 export const Label: Story = {
@@ -85,7 +85,7 @@ export const Icon: Story = {
 
 export const IconPlusLabel: Story = {
     args: {
-      isSelected: false,
+        isSelected: false,
     },
     render: (args) => {
         const [_, updateArgs] = useArgs()

@@ -135,7 +135,7 @@ export const RunbookList = observer(() => {
                 const runbook = runbooks.runbooks.find(r => r.id == key)
                 workspaceCtx.setActiveRunbook(runbook!)
                 if (runbook) navigate(`/${runbook.orgId}/${runbook.workspaceId}/${runbook.id}`)
-        }}>
+            }}>
             {(item, props) => (<>
                 <AriaButton slot="drag">
                     <IconDragDrop size={15}/>

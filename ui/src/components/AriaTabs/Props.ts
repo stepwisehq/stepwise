@@ -1,8 +1,8 @@
 import type {
-  TabsProps as AriaTabsProps,
-  TabListProps as AriaTabListProps,
-  TabProps as AriaTabProps,
-  TabPanelProps as AriaTabPanelProps,
+    TabsProps as AriaTabsProps,
+    TabListProps as AriaTabListProps,
+    TabProps as AriaTabProps,
+    TabPanelProps as AriaTabPanelProps,
 } from 'react-aria-components'
 
 

@@ -26,9 +26,9 @@ import { ImageExt } from '@/editor/nodes/image/Extension'
 import { observer } from 'mobx-react-lite'
 import { WorkspaceContext } from '@/contexts'
 
- export type Id = string;
+export type Id = string;
 
- export interface EditorProps {
+export interface EditorProps {
     doc?: IDoc
     layout?: 'doc' | 'blog'
  }
@@ -48,14 +48,14 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
             }
         },
         extensions: [
-          ReactNodeExt,
-          StarterKit,
-          Underline,
-          ImageExt,
-          Superscript,
-          SubScript,
-          Highlight,
-          TextAlign.configure({ types: ['heading', 'paragraph'] }),
+            ReactNodeExt,
+            StarterKit,
+            Underline,
+            ImageExt,
+            Superscript,
+            SubScript,
+            Highlight,
+            TextAlign.configure({ types: ['heading', 'paragraph'] }),
         ],
 
         content: doc?.content

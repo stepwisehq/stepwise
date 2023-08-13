@@ -41,7 +41,7 @@ export const FileUploader = observer(({uploader}: FileUploaderProps) => {
                     uploader.upload(createMockUpload(await item.getFile()!))
                 }
             }
-      }})
+        }})
 
     return (
         <div ref={ref} className="flex w-96 h-96 bg-green-500" {...dropProps}>

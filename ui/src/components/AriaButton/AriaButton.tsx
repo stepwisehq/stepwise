@@ -52,25 +52,25 @@ export const AriaButton = forwardRef((props: ButtonProps, ref: ForwardedRef<HTML
 
     return (
         <Button
-          className={({isFocusVisible, isDisabled}) =>
-            clsx(
-              "sw-Button",
-              ...[BaseButtonStyles.outline, BaseButtonStyles.main],
-              BaseButtonStyles.size[size],
-              BaseButtonStyles.variant[variant],
-              isFocusVisible && BaseButtonStyles.focus,
+            className={({isFocusVisible, isDisabled}) =>
+                clsx(
+                    "sw-Button",
+                    ...[BaseButtonStyles.outline, BaseButtonStyles.main],
+                    BaseButtonStyles.size[size],
+                    BaseButtonStyles.variant[variant],
+                    isFocusVisible && BaseButtonStyles.focus,
               isQuiet ? BaseButtonStyles.border.quiet : BaseButtonStyles.border.loud,
               isDisabled && BaseButtonStyles.disabled[variant],
               !isDisabled && BaseButtonStyles.hover
-            )}
-          {...otherProps}
-          ref={ref}
+                )}
+            {...otherProps}
+            ref={ref}
         >
           <SlotProvider
-            slots={{
-              text: { className: "last:mr-3 first:ml-3" },
-              icon: { className: "h-5 w-5 m-1" }
-            }}
+              slots={{
+                  text: { className: "last:mr-3 first:ml-3" },
+                  icon: { className: "h-5 w-5 m-1" }
+              }}
           >
             {typeof children === 'string' || isTextOnly
                 ? <Text>{children}</Text>

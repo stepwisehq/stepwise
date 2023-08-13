@@ -119,7 +119,7 @@ export function cache(config: CacheConfig): Plugin<CacheState> {
         state: {
             init: () => new CacheState(config.container),
             apply(tr, cache, oldState, newState) {
-                    cache.updateFromState(newState)
+                cache.updateFromState(newState)
 
                 return cache
             }

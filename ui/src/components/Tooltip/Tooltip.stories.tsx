@@ -9,9 +9,9 @@ import { IconEdit } from '@tabler/icons-react'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
-  title: 'Components/Tooltip',
-  component: Tooltip,
-  tags: ['autodocs'],
+    title: 'Components/Tooltip',
+    component: Tooltip,
+    tags: ['autodocs'],
 } satisfies Meta<typeof Tooltip>
 
 export default meta

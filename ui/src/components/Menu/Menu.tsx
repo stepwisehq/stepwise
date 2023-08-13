@@ -14,7 +14,7 @@ interface MyMenuButtonProps<T>
 }
 
 export const MenuButton = <T extends object>(
-  { label, children, ...props }: MyMenuButtonProps<T>
+    { label, children, ...props }: MyMenuButtonProps<T>
 ) => {
     return (
     <AriaMenuTrigger {...props}>
@@ -29,11 +29,11 @@ export const MenuButton = <T extends object>(
 }
 
 export function MenuItem(props: ItemProps) {
-  return (
+    return (
     <Item
-      {...props}
+        {...props}
     />
-  )
+    )
 }
 
 

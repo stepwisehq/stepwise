@@ -12,7 +12,7 @@ export class RunbookR {
     }
 
     async start() {
-      return this.signalR.start()
+        return this.signalR.start()
     }
     
     async invoke(methodName: string, ...args: any[]) {

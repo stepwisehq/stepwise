@@ -11,8 +11,8 @@ import { Wrapper } from './screens/Wrapper'
 
 
 import {
-  createBrowserRouter,
-  RouterProvider,
+    createBrowserRouter,
+    RouterProvider,
 } from "react-router-dom"
 
 import { RoutePath } from './routes'
@@ -25,28 +25,28 @@ import { IconSun } from '@tabler/icons-react'
 import { ThemePicker } from './components/widgets/utility/ThemePicker'
 
 const router = createBrowserRouter([
-  {
-    path: RoutePath.AuthLogin,
-    element: (<LoginScreen/>)
-  },
-  {
-    path: RoutePath.AuthRegistration,
-    element: (<RegistrationScreen/>)
-  },
-  {
-    path: RoutePath.AuthConfirmEmail,
-    element: (<ConfirmEmailScreen/>)
-  },
-  { path: RoutePath.AuthForgotPassword, element: (<ForgotPasswordScreen/>)},
-  { path: RoutePath.AuthResetPassword, element: (<ResetPasswordScreen/>)},
-  {
-    path: "/",
-    element: (<Wrapper/>)
-  },
-  {
-    path: RoutePath.EditRunbook,
-    element: <Wrapper routePath={RoutePath.EditRunbook}/>
-  },
+    {
+        path: RoutePath.AuthLogin,
+        element: (<LoginScreen/>)
+    },
+    {
+        path: RoutePath.AuthRegistration,
+        element: (<RegistrationScreen/>)
+    },
+    {
+        path: RoutePath.AuthConfirmEmail,
+        element: (<ConfirmEmailScreen/>)
+    },
+    { path: RoutePath.AuthForgotPassword, element: (<ForgotPasswordScreen/>)},
+    { path: RoutePath.AuthResetPassword, element: (<ResetPasswordScreen/>)},
+    {
+        path: "/",
+        element: (<Wrapper/>)
+    },
+    {
+        path: RoutePath.EditRunbook,
+        element: <Wrapper routePath={RoutePath.EditRunbook}/>
+    },
 ])
 
 router.subscribe((state) => console.log('Router', state))
@@ -56,35 +56,35 @@ const rootStore = new RootStore(client)
 const orgCtx = new OrgCtx(rootStore.auth, rootStore.orgs)
 
 rootStore.auth.onDidLogout(({detail: evt}) => {
-  router.navigate({
-    pathname: RoutePath.AuthLogin,
-    search: new URLSearchParams({returnUrl: evt.returnUrl ?? "/"}).toString()
-  })
+    router.navigate({
+        pathname: RoutePath.AuthLogin,
+        search: new URLSearchParams({returnUrl: evt.returnUrl ?? "/"}).toString()
+    })
 })
 rootStore.init()
 rootStore.utilityBar.addItems([{
-  type: 'action',
-  id: 'Foo',
-  visible: true,
-  label: 'Foo',
-  group: 'left',
-  action: () => alert('foo')
+    type: 'action',
+    id: 'Foo',
+    visible: true,
+    label: 'Foo',
+    group: 'left',
+    action: () => alert('foo')
 },
 {
-  type: 'widget',
-  id: 'Hello',
-  visible: true,
-  label: 'Foo',
-  group: 'left',
-  icon: IconSun,
-  widget: <ThemePicker/>
+    type: 'widget',
+    id: 'Hello',
+    visible: true,
+    label: 'Foo',
+    group: 'left',
+    icon: IconSun,
+    widget: <ThemePicker/>
 }])
 
 const container = document.getElementById('root')
 const root = createRoot(container!)
 
 root.render(
-  // <React.StrictMode>
+    // <React.StrictMode>
     <RootContext.Provider value={rootStore}>
     <OrgContext.Provider value={orgCtx}>
     <WorkspaceContext.Provider value={rootStore.workspaceCtx}>
@@ -93,7 +93,7 @@ root.render(
     </WorkspaceContext.Provider>
     </OrgContext.Provider>
     </RootContext.Provider>
-  // </React.StrictMode>
+    // </React.StrictMode>
 )
 
 

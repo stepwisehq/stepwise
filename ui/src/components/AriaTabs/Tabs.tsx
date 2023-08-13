@@ -44,14 +44,14 @@ export const Tabs = (props: TabsProps) => {
     } = props
     return <AriaTabs
     //className={`${BaseTabsStyles.variant[variant].tabs}`}
-    className={() =>
-        clsx(
-            "sw-aria-tabs",
-            "flex flex-col h-full",
-            BaseTabsStyles.variant[variant].tabs,
-        )
-    }
-    {...props}
+        className={() =>
+            clsx(
+                "sw-aria-tabs",
+                "flex flex-col h-full",
+                BaseTabsStyles.variant[variant].tabs,
+            )
+        }
+        {...props}
     />
 }
 
@@ -64,14 +64,14 @@ export const TabList = (props: TabListProps) => {
 
     return <AriaTabList
         //className={`${BaseTabsStyles.variant[variant].tabList}`}
-    className={() =>
-        clsx(
-            "sw-aria-tabs",
-            BaseTabsStyles.variant[variant].tabList,
+        className={() =>
+            clsx(
+                "sw-aria-tabs",
+                BaseTabsStyles.variant[variant].tabList,
 
-        )
-    }
-    {...props}
+            )
+        }
+        {...props}
     />
 }
 
@@ -84,16 +84,16 @@ export const Tab = (props: TabProps) => {
     } = props
     return <AriaTab
         className={({isFocusVisible}) =>
-        clsx(
-            "sw-aria-tabs",
-            BaseTabsStyles.outline,
-            isFocusVisible && BaseTabsStyles.focus,
-            BaseTabsStyles.variant[variant].tab,
-            BaseTabsStyles.size[size],
+            clsx(
+                "sw-aria-tabs",
+                BaseTabsStyles.outline,
+                isFocusVisible && BaseTabsStyles.focus,
+                BaseTabsStyles.variant[variant].tab,
+                BaseTabsStyles.size[size],
 
-        )
-    }
-    {...props}
+            )
+        }
+        {...props}
     />
 }
 

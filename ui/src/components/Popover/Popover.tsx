@@ -7,8 +7,8 @@ export interface PopoverProps extends Omit<AriaPopoverProps, 'children'> {
 }
 
 export function Popover({children, ...props}: PopoverProps) {
-  props.offset ||= 0
-  return (
+    props.offset ||= 0
+    return (
     <AriaPopover {...props}>
       {/* <OverlayArrow>
         <svg width={12} height={12}><path d="M0 0,L6 6,L12 0" /></svg>
@@ -18,5 +18,5 @@ export function Popover({children, ...props}: PopoverProps) {
         {children}
       </Dialog> */}
     </AriaPopover>
-  )
+    )
 }

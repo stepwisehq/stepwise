@@ -42,13 +42,13 @@ export const WorkflowStepEntry = observer(({step, selected = false, edit = false
         hasDragButton: true,
         preview,
         getItems() {
-          return [{
-            'text/html': `<stepwise-step step-id="${step.id}"/>`,
-            'stepwise/item': JSON.stringify({
-                type: 'WorkflowStep',
-                id: step.id,
-            })
-          }]
+            return [{
+                'text/html': `<stepwise-step step-id="${step.id}"/>`,
+                'stepwise/item': JSON.stringify({
+                    type: 'WorkflowStep',
+                    id: step.id,
+                })
+            }]
         },
     })
 
