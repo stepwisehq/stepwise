@@ -2,18 +2,16 @@ import { observer } from "mobx-react-lite"
 import { useContext, useEffect } from "react"
 import clsx from "clsx"
 import { useNavigate } from "react-router-dom"
-import { IconPlus } from "@tabler/icons-react"
-
 
 import { Button } from "@/components/Button"
-import { OrgContext, RootContext, WorkspaceContext } from "../contexts.js"
+import { OrgContext, WorkspaceContext } from "../contexts.js"
+import { useRunbookCtx } from "@/stores/Runbook.js"
 
 
 export const RunbookList = observer(() => {
     const orgCtx = useContext(OrgContext)!
     const workspaceCtx = useContext(WorkspaceContext)!
-    const rootStore = useContext(RootContext)!
-    const runbooks = rootStore.runbooks
+    const runbooks = useRunbookCtx()
 
     const navigate = useNavigate()
 

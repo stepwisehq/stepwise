@@ -8,8 +8,11 @@
     <ResolveStaticWebAssetsInputsDependsOn>RemoveIdentityAssets</ResolveStaticWebAssetsInputsDependsOn>
     <InvariantGlobalization>true</InvariantGlobalization>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
-    <!-- <PublishReadyToRun>true</PublishReadyToRun> -->
     <SelfContained>false</SelfContained>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <PublishReadyToRun>true</PublishReadyToRun>
   </PropertyGroup>
 
   <ItemGroup>
@@ -44,7 +47,6 @@
   </ItemGroup>
 
   <!-- Do not include design-time assemblies in release builds. -->
-
   <ItemGroup Condition="'$(Configuration)' != 'Release'">
     <PackageReference Include="KubernetesClient" Version="11.0.44" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="7.0.5" />
@@ -52,7 +54,6 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-<!--      <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="7.0.5" />-->
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="7.0.5" />
     <PackageReference Include="BenchmarkDotNet" Version="0.13.5" />
     <PackageReference Include="FluentAssertions" Version="6.11.0" />
@@ -68,7 +69,7 @@
 
   <!-- Remove test files for release build. -->
   <ItemGroup Condition="'$(Configuration)' == 'Release'">
-    <Compile Remove="**/*.Test.cs" />
+    <Compile Remove="**/*.test.cs" />
     <Compile Remove="Test/*" />
   </ItemGroup>
 

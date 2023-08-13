@@ -5,6 +5,7 @@ import { DocStore, IDoc } from "./DocStore.js"
 import { WorkflowRef } from "@/client/index.js"
 import { WorkflowLoadedEvt, WorkflowStore } from "./Workflow.js"
 import { Workflow } from "./WorkflowDefinition.js"
+import { createUseStore } from "./util.js"
 
 export enum RunbookMoveOp {
     InsertInto = "InsertInto",
@@ -134,7 +135,7 @@ export class RunbookStore {
         })
     }
 }
-
+export const [RunbookCtx, useRunbookCtx] = createUseStore(RunbookStore)
 
 export interface IRunbook {
     id: number

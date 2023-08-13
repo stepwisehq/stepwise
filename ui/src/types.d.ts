@@ -6,3 +6,6 @@
 
 //     export const IconBold: any
 // }
+
+
+declare type Newable<T> = { new (...args: any[]): T; }

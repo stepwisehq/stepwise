@@ -140,7 +140,7 @@ export const RunbookList = observer(() => {
                 <AriaButton slot="drag">
                     <IconDragDrop size={15}/>
                 </AriaButton>
-                <span className="truncate">{item.name}</span>
+                <span className="truncate" title={item.name}>{item.name}</span>
                 <RunbookItemMenu runbook={item.runbook} workspace={workspaceCtx}/>
             </>)}
         </TreeGridList>

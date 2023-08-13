@@ -21,6 +21,8 @@ import { RegistrationScreen } from './screens/auth/Registration';
 import { ConfirmEmailScreen } from './screens/auth/ConfirmEmail';
 import { ForgotPasswordScreen } from './screens/auth/ForgotPassword';
 import { ResetPasswordScreen } from './screens/auth/ResetPassword';
+import { IconSun } from '@tabler/icons-react';
+import { ThemePicker } from './components/widgets/utility/ThemePicker';
 
 const router = createBrowserRouter([
   {
@@ -60,6 +62,23 @@ rootStore.auth.onDidLogout(({detail: evt}) => {
   })
 })
 rootStore.init()
+rootStore.utilityBar.addItems([{
+  type: 'action',
+  id: 'Foo',
+  visible: true,
+  label: 'Foo',
+  group: 'left',
+  action: () => alert('foo')
+},
+{
+  type: 'widget',
+  id: 'Hello',
+  visible: true,
+  label: 'Foo',
+  group: 'left',
+  icon: IconSun,
+  widget: <ThemePicker/>
+}])
 
 const container = document.getElementById('root')
 const root = createRoot(container!)

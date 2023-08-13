@@ -1,5 +1,6 @@
-import { StepWise } from "@/client";
-import { makeAutoObservable } from "mobx";
+import { makeAutoObservable } from "mobx"
+import { StepWise } from "@/client"
+import { createUseStore } from "./util"
 
 
 export class OrgStore {
@@ -31,6 +32,7 @@ export class OrgStore {
         return new Org(org)
     }
 }
+export const [orgCtx, useOrgCtx] = createUseStore(OrgStore)
 
 export interface IOrg {
     id: number

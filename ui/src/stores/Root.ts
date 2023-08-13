@@ -4,12 +4,19 @@ import { DocStore } from "./DocStore.js"
 import { OrgStore } from "./OrgStore.js"
 import { RunbookStore } from "./Runbook.js"
 import { TaskStore } from "./Tasks.js"
+import { ThemeStore } from "./Theme.js"
 import { UploadStore } from "./Upload.js"
+import { UtilityBar } from "./UtilityBar.js"
 import { WorkflowStore } from "./Workflow.js"
 import { WorkspaceCtx } from "./WorkspaceCtx.js"
 
 
+type TypeMap<T extends Newable<T>> = Map<T, InstanceType<T>>
+
 export class RootStore {
+    typeMap: TypeMap<any> = new Map()
+
+    theme: ThemeStore
     docs: DocStore
     runbooks: RunbookStore
     workflows: WorkflowStore
@@ -18,19 +25,32 @@ export class RootStore {
     workspaceCtx: WorkspaceCtx
     auth: AuthStore
     orgs: OrgStore
+    utilityBar: UtilityBar
 
     constructor(readonly sw: StepWise) {
-        this.docs = new DocStore(this.sw)
-        this.auth = new AuthStore(this.sw)
-        this.workflows = new WorkflowStore(this.sw)
-        this.tasks = new TaskStore(this.sw)
-        this.runbooks = new RunbookStore(this.sw, this.workflows, this.docs)
-        this.uploads = new UploadStore(this.sw)
-        this.workspaceCtx = new WorkspaceCtx(this.runbooks, this.workflows)
-        this.orgs = new OrgStore(this.sw)
+        this.theme = this.register(new ThemeStore)
+        this.docs = this.register(new DocStore(this.sw))
+        this.auth = this.register(new AuthStore(this.sw))
+        this.workflows = this.register(new WorkflowStore(this.sw))
+        this.tasks = this.register(new TaskStore(this.sw))
+        this.runbooks = this.register(new RunbookStore(this.sw, this.workflows, this.docs))
+        this.uploads = this.register(new UploadStore(this.sw))
+        this.workspaceCtx = this.register(new WorkspaceCtx(this.runbooks, this.workflows))
+        this.orgs = this.register(new OrgStore(this.sw))
+        this.utilityBar = this.register(new UtilityBar)
     }
 
     init() {
         this.auth.init()
+    }
+
+    getStoreOf<T>(type: Newable<T>): T | null {
+        const store = this.typeMap.get(type)
+        return store as T
+    }
+
+    private register<T extends object>(store: T) {
+        this.typeMap.set(store.constructor, store)
+        return store
     }
 }
