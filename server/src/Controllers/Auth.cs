@@ -20,7 +20,7 @@ using Quartz;
 namespace StepWise.Controllers;
 
 [AllowAnonymous]
-[Route("api/[controller]")]
+[Route("api/v{apiVersion:apiVersion}/[controller]")]
 [ApiController]
 public class AuthController : ControllerBase {
     private readonly StepWiseDbContext _db;

@@ -20,6 +20,7 @@ using LinqToDB.EntityFrameworkCore;
 using Npgsql;
 using Quartz;
 using Serilog;
+using Swashbuckle.AspNetCore.SwaggerGen;
 
 using StepWise.Extensibility;
 
@@ -46,6 +47,7 @@ using StepWise.FluentValidation;
 using StepWise.Services;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Json.Schema;
+using Asp.Versioning;
 
 
 #if (DEBUG)
@@ -102,7 +104,9 @@ builder.Services.AddControllers(options => {
     var enumConverter = new JsonStringEnumConverter();
     options.JsonSerializerOptions.Converters.Add(enumConverter);
 });
-
+builder.Services.AddApiVersioning(opts => {
+    opts.DefaultApiVersion = new ApiVersion(1);
+}).AddMvc().AddApiExplorer();
 builder.Services.AddSignalR();
 
 
@@ -249,9 +253,11 @@ builder.Services.AddCors(options =>
                       });
 });
 
-
+builder.Services.AddTransient<IConfigureOptions<SwaggerGenOptions>, ConfigureSwaggerOptions>();
 builder.Services.AddSwaggerGen(o => {
     o.SwaggerDoc("v1", new OpenApiInfo { Title = "StepWise API", Version = "v1"});
+    o.DocumentFilter<GlobalParameterDocumentFilter>();
+    o.OperationFilter<SwaggerDefaultValues>();
     o.OperationFilter<BinaryPayloadFilter>();
     o.MapType<JsonSchema>(() => new OpenApiSchema { Type = "object" });
     o.EnableAnnotations();
@@ -267,7 +273,19 @@ if (app.Environment.IsDevelopment() || IsDebugBuild) {
     // app.UseHttpLogging();
 
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(
+    options =>
+    {
+        var descriptions = app.DescribeApiVersions();
+
+        // build a swagger endpoint for each discovered API version
+        foreach ( var description in descriptions )
+        {
+            var url = $"/swagger/{description.GroupName}/swagger.json";
+            var name = description.GroupName.ToUpperInvariant();
+            options.SwaggerEndpoint( url, name );
+        }
+    } );
 }
 
 using (var serviceScope = app.Services.CreateScope()) {

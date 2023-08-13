@@ -15,7 +15,7 @@ using StepWise.Services;
 
 namespace StepWise.Controllers;
 
-[Route("api/[controller]")]
+[Route("api/v{apiVersion:apiVersion}/[controller]")]
 [ApiController]
 public class RunbooksController : ControllerBase {
     private readonly StepWiseDbContext _context;
@@ -35,7 +35,7 @@ public class RunbooksController : ControllerBase {
     }
 
     [SwaggerOperation(Summary = "List Runbooks by Org")]
-    [HttpGet("/api/orgs/{org:int}/runbooks", Name = "RunbookListByOrg")]
+    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{org:int}/runbooks", Name = "RunbookListByOrg")]
     public async Task<ActionResult<IEnumerable<RunbookDto>>> GetRunbookByOrg(int org) {
         Console.WriteLine("Checking auth");
         Console.WriteLine(User.Dump());
@@ -46,7 +46,7 @@ public class RunbooksController : ControllerBase {
     }
 
     [SwaggerOperation(Summary = "List Runbooks by Org and Workspace")]
-    [HttpGet("/api/orgs/{org:int}/{workspace:int}/runbooks", Name = "RunbookListByOrgAndWorkspace")]
+    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{org:int}/{workspace:int}/runbooks", Name = "RunbookListByOrgAndWorkspace")]
     public async Task<ActionResult<IEnumerable<RunbookDto>>> GetRunbookByOrgAndWorkspace(int org, int workspace) {
         var authResult = await _auth.AuthorizeAsync(User, org, RunbookOperations.List);
         if (!authResult.Succeeded) return Forbid();
@@ -102,7 +102,7 @@ public class RunbooksController : ControllerBase {
 
     [Tags("Runbooks", "Orgs")]
     [SwaggerOperation(Summary = "Create Runbook in Org and Workspace")]
-    [HttpPost("/api/orgs/{org:int}/{workspace:int}/[controller]", Name = "RunbookCreate")]
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/{workspace:int}/[controller]", Name = "RunbookCreate")]
     [ProducesResponseType(typeof(RunbookDto), 201)]
     public async Task<ActionResult<RunbookDto>> CreateRunbook(int org, int workspace, [Required]RunbookCreateDto dto) {
         Console.WriteLine(User.Dump());

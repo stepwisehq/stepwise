@@ -48,7 +48,7 @@ public class OrchestrationController : ControllerBase {
     }
 
     [AllowAnonymous]
-    [HttpPost("/api/orgs/{org:int}/workflows/{id:Guid}", Name = "WorkflowGet")]
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/workflows/{id:Guid}", Name = "WorkflowGet")]
     public async Task<ActionResult<WorkflowDto>> GetStateMachine(int org, Guid id) {
         var workflow = await _db.Workflows
             .Where(w => w.Id == id)
@@ -61,7 +61,7 @@ public class OrchestrationController : ControllerBase {
     }
 
     [AllowAnonymous]
-    [HttpPut("/api/orgs/{org:int}/workflows/{id:Guid}", Name = "WorkflowUpdate")]
+    [HttpPut("/api/v{apiVersion:apiVersion}/orgs/{org:int}/workflows/{id:Guid}", Name = "WorkflowUpdate")]
     public async Task<ActionResult<WorkflowDto>> PutStateMachine(int org, Guid id, [Required]WorkflowCreateDto dto) {
         var workflow = await _db.Workflows
             .Where(w => w.Id == id)
@@ -78,7 +78,7 @@ public class OrchestrationController : ControllerBase {
     }
 
     [AllowAnonymous]
-    [HttpPost("/api/orgs/{org:int}/workflows", Name = "WorkflowCreate")]
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/workflows", Name = "WorkflowCreate")]
     public async Task<ActionResult<bool>> PostStateMachine(int org, [Required]WorkflowCreateDto dto) {
 
         Console.WriteLine(dto.Dump());
@@ -99,7 +99,7 @@ public class OrchestrationController : ControllerBase {
     }
 
     [AllowAnonymous]
-    [HttpPost("/api/orgs/{org:int}/workflows/{id:Guid}/executions", Name = "ExecutionCreate")]
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/workflows/{id:Guid}/executions", Name = "ExecutionCreate")]
     public async Task<ActionResult<ExecutionDto>> PostExecution(int org, Guid id) {
         var workflow = await _db.Workflows
             .Where(w => w.Id == id)
@@ -120,7 +120,7 @@ public class OrchestrationController : ControllerBase {
     }
 
     [AllowAnonymous]
-    [HttpGet("/api/orgs/{org:int}/executions/{id:guid}", Name = "ExecutionGet")]
+    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{org:int}/executions/{id:guid}", Name = "ExecutionGet")]
     public async Task<ActionResult<ExecutionDto>> GetExecution(int org, Guid id) {
         var execution = await _db.Executions
             .Include(e => e.Workflow)
@@ -134,7 +134,7 @@ public class OrchestrationController : ControllerBase {
     }
 
     [AllowAnonymous]
-    [HttpPost("/api/orgs/{org:int}/executions/{executionId:guid}/responses", Name = "ExecutionResponseCreate")]
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/executions/{executionId:guid}/responses", Name = "ExecutionResponseCreate")]
     public async Task<ActionResult<bool>> PostResponse(int org, Guid executionId, [Required]ResponseCreateDto dto) {
         Console.Write(dto.Dump());
         var execution = await _db.Executions
@@ -155,7 +155,7 @@ public class OrchestrationController : ControllerBase {
     }
 
     [AllowAnonymous]
-    [HttpGet("/api/orgs/{org:int}/tasks", Name = "TaskList")]
+    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{org:int}/tasks", Name = "TaskList")]
     public async Task<ActionResult<List<TaskDto>>> ListTasks(int org) {
         var tasks = await _taskRegistry.ListTasksAsync();
         return tasks.Select(t => new TaskDto() {

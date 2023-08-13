@@ -1,5 +1,5 @@
-import * as coreClient from "@azure/core-client"
-import * as coreRestPipeline from "@azure/core-rest-pipeline"
+import * as coreClient from "@azure/core-client";
+import * as coreRestPipeline from "@azure/core-rest-pipeline";
 
 export interface AuthLoginDto {
   userName: string;
@@ -447,6 +447,10 @@ export interface RunbookDeleteOptionalParams
   extends coreClient.OperationOptions {}
 
 /** Optional parameters. */
+export interface RunbookPathOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Optional parameters. */
 export interface RunbookMoveOptionalParams
   extends coreClient.OperationOptions {}
 
@@ -483,6 +487,8 @@ export interface WorkspaceUpdateOptionalParams
 /** Optional parameters. */
 export interface StepWiseOptionalParams
   extends coreClient.ServiceClientOptions {
+  /** The API version */
+  apiVersion?: string;
   /** Overrides client endpoint. */
   endpoint?: string;
 }

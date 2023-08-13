@@ -13,7 +13,7 @@ using StepWise.Services.Storage;
 
 namespace StepWise.Controllers;
 
-[Route("api/[controller]")]
+[Route("api/v{apiVersion:apiVersion}/[controller]")]
 [ApiController]
 public class DocsController : ControllerBase {
     private readonly ILogger<OrgsController> _logger;
@@ -42,7 +42,7 @@ public class DocsController : ControllerBase {
         _linkGen = linkGen;
     }
 
-    [HttpPost("/api/orgs/{org:int}/docs/{id:Guid}/publication", Name="DocPublish")]
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/docs/{id:Guid}/publication", Name="DocPublish")]
     public async Task<ActionResult<bool>> Publish(
         [FromRoute][Required]Guid id,
         [FromRoute][Required]int org)
@@ -56,7 +56,7 @@ public class DocsController : ControllerBase {
     }
 
     [FileUpload]
-    [HttpPost("/api/orgs/{org:int}/docs/{id:Guid}/attachments", Name="DocAttachmentCreate")]
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/docs/{id:Guid}/attachments", Name="DocAttachmentCreate")]
     public async Task<ActionResult<FileInfoDto>> CreateAttachment(
         [FromRoute][Required]Guid id,
         [FromHeader]FileCreateDto dto)

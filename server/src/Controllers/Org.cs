@@ -5,7 +5,7 @@ using StepWise.Dto;
 
 namespace StepWise.Controllers;
 
-[Route("api/[controller]")]
+[Route("api/v{apiVersion:apiVersion}/[controller]")]
 [ApiController]
 public class OrgsController : ControllerBase {
     private readonly StepWiseDbContext _db;
