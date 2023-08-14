@@ -18,6 +18,10 @@ const meta = {
             options: ['xs', 'sm','md','lg'],
             control: { type: 'radio' },
         },
+        orientation: {
+            options: ['horizontal', 'vertical'],
+            control: { type: 'radio' },
+        },
     },
 } satisfies Meta<typeof Tabs>
 
@@ -27,10 +31,11 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
     args: {
         variant: 'primary',
-        size: 'md'
+        size: 'md',
+        orientation: 'horizontal'
     },
     render: (args) => (
-    <Tabs aria-label="History of Ancient Rome" variant={args.variant}>
+    <Tabs aria-label="History of Ancient Rome" orientation={args.orientation} variant={args.variant}>
       <TabList variant={args.variant}>
         <Tab variant={args.variant} size={args.size} id="FoR">Founding of Rome {args.variant}</Tab>
         <Tab variant={args.variant} size={args.size} id="MaR">Monarchy and Republic</Tab>
