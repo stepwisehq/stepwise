@@ -78,7 +78,7 @@ export const MainContent = observer(() => {
                         {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
                     </div>
             </div>
-            {<Panel
+            <Panel
                 id="main-panel-right"
                 className="
                     grow-0
@@ -108,7 +108,7 @@ export const MainContent = observer(() => {
                         <WorkflowStepSettings/>
                     </TabPanel>
                 </AriaTabs>
-                    </Panel>}
+                    </Panel>
         </div>
     )
 })
