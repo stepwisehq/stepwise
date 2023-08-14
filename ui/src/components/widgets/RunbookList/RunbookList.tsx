@@ -122,28 +122,28 @@ export const RunbookList = observer(() => {
 
 
     return (
-        <div className="sw-scroller h-[calc(100%-60px)]">
-        <TreeGridList
-            aria-label="Runbooks"
-            selectedKeys={selectedKeys}
-            selectionMode="single"
-            initialList={listItems}
-            dragAndDropHooks={dnd}
-            onSelectionChange={(id) => {
-                if (id == 'all' || id.size == 0) return
-                const key = id.entries().next().value[0]
-                const runbook = runbooks.runbooks.find(r => r.id == key)
-                workspaceCtx.setActiveRunbook(runbook!)
-                if (runbook) navigate(`/${runbook.orgId}/${runbook.workspaceId}/${runbook.id}`)
-            }}>
-            {(item, props) => (<>
-                <AriaButton slot="drag">
-                    <IconDragDrop size={15}/>
-                </AriaButton>
-                <span className="truncate" title={item.name}>{item.name}</span>
-                <RunbookItemMenu runbook={item.runbook} workspace={workspaceCtx}/>
-            </>)}
-        </TreeGridList>
+        <div className="sw-scroller h-full">
+            <TreeGridList
+                aria-label="Runbooks"
+                selectedKeys={selectedKeys}
+                selectionMode="single"
+                initialList={listItems}
+                dragAndDropHooks={dnd}
+                onSelectionChange={(id) => {
+                    if (id == 'all' || id.size == 0) return
+                    const key = id.entries().next().value[0]
+                    const runbook = runbooks.runbooks.find(r => r.id == key)
+                    workspaceCtx.setActiveRunbook(runbook!)
+                    if (runbook) navigate(`/${runbook.orgId}/${runbook.workspaceId}/${runbook.id}`)
+                }}>
+                {(item, props) => (<>
+                    <AriaButton slot="drag">
+                        <IconDragDrop size={15}/>
+                    </AriaButton>
+                    <span className="truncate" title={item.name}>{item.name}</span>
+                    <RunbookItemMenu runbook={item.runbook} workspace={workspaceCtx}/>
+                </>)}
+            </TreeGridList>
         </div>
     )
 }) as React.FunctionComponent
