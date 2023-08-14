@@ -23,10 +23,7 @@ export const ContextBar = observer(() => {
         <div className="flex items-center justify-between px-4 h-12 border-b border-gray-300 grow-0 shrink-0 bg-gray-50 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white" >
             <SplitGroup>
                 <div className="flex items-center gap-20 h-full">
-                    <ActionButton>
-                        <IconFolder className="h-5 w-5 m-1"/>
-                        <Text className='mr-3 only:ml-3'>Search box eventually but what width?</Text>
-                    </ActionButton>
+                
                     {shouldShowViewTabs ?
                         <Tabs>
                             <TabList aria-label="Runbook View" disabledKeys={['output']} onSelectionChange={(e) => workspaceCtx.setRunbookView(e == 'runbook' ? RunbookView.Runbook : RunbookView.Workflow)}>
