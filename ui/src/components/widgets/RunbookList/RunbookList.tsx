@@ -122,7 +122,7 @@ export const RunbookList = observer(() => {
 
 
     return (
-        <div className="sw-scroller h-full">
+        <div className="sw-scroller h-[calc(100%-60px)]">
         <TreeGridList
             aria-label="Runbooks"
             selectedKeys={selectedKeys}
