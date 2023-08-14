@@ -19,18 +19,18 @@ export const BaseTabsStyles = {
     },
     variant: {
         primary: {
-            tabs: 'primary sw-aria-tabs h-full',
-            tabList: 'primary sw-aria-tab-list h-full flex justify-start dark:text-gray-100',
-            tab: 'primary sw-aria-tab  py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-900 !no-underline flex items-center space-x-2',
-            tabPanels: 'primary sw-aria-tab-panels bg-yellow-500',
-            tabPanel: 'primary sw-aria-tab-panel h-full overflow-hidden',
+            tabs: 'sw-primary sw-aria-tabs',
+            tabList: 'sw-primary sw-aria-tab-list flex',
+            tab: 'sw-primary sw-aria-tab',
+            tabPanels: 'sw-primary sw-aria-tab-panels bg-yellow-500',
+            tabPanel: 'sw-primary sw-aria-tab-panel h-full overflow-hidden w-full',
         },
         secondary: {
-            tabs: 'secondary sw-aria-tabs',
-            tabList: 'secondary sw-aria-tab-list flex justify-start ',
-            tab: 'secondary sw-aria-tab  py-3 cursor-pointer dark:text-gray-200 no-underline hover:no-underline rounded flex items-center space-x-4',
-            tabPanels: 'secondary sw-aria-tab-panels bg-yellow-500',
-            tabPanel: 'secondary sw-aria-tab-panel h-full overflow-hidden',
+            tabs: 'sw-secondary sw-aria-tabs',
+            tabList: 'sw-secondary sw-aria-tab-list flex justify-start ',
+            tab: 'sw-secondary sw-aria-tab  py-3 cursor-pointer dark:text-gray-200 no-underline hover:no-underline rounded flex items-center space-x-4',
+            tabPanels: 'sw-secondary sw-aria-tab-panels bg-yellow-500',
+            tabPanel: 'sw-secondary sw-aria-tab-panel h-full overflow-hidden',
         },
     }
 }
