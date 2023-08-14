@@ -19,14 +19,17 @@ import { IconLogin, IconLogout, IconSearch, IconUser } from "@tabler/icons-react
 import { observer } from "mobx-react-lite"
 import { Key, useContext, useEffect, useState } from "react"
 import { Dialog, DialogTrigger, Heading, Separator, TooltipTrigger } from "react-aria-components"
-
+import {LogoIcon} from "@/components/Logo/LogoIcon"
 
 export const Header = observer(() => {
     const orgCtx = useContext(OrgContext)!
     return (
                 <div className="h-14 bg-gray-50 flex-shrink-0 px-4 border-b border-gray-300 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white">
                         <SplitGroup>
-                            <span className='text-2xl font-extrabold'>{orgCtx.org?.name ?? ""}</span>
+                            <span className='text-2xl font-extrabold space-x-2'>
+                                <LogoIcon/>
+                                <span>{orgCtx.org?.name ?? ""}</span>
+                            </span>
                             <div className="flex gap-4 items-center shrink">
                                 <ToggleButton isQuiet isSelected isDisabled>Runbooks</ToggleButton>
                                 <ToggleButton isQuiet isDisabled>Activity</ToggleButton>
