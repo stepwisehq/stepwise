@@ -25,7 +25,7 @@ export function Panel({children, ...props}: PanelProps) {
     const [isMoving, setMoving] = useState(false)
     const {moveProps} = useMove({
         onMove(e) {
-            xRef.current -= e.deltaX
+            xRef.current += e.deltaX
             setX(xRef.current)
         },
         onMoveStart() {
@@ -56,7 +56,7 @@ const PlacementStyles = {
     bottom: "bottom-0 left-0 right-0 h-1 w-full"
 }
 
-const ResizeHandle = ({moveProps, axis = "left", isMoving = false}: ResizeHandleProps) => (
+const ResizeHandle = ({moveProps, axis = "right", isMoving = false}: ResizeHandleProps) => (
     <div {...moveProps} className={clsx(
         PlacementStyles[axis],
         isMoving && "bg-blue-400 cursor-col-resize",
