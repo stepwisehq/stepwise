@@ -11,7 +11,7 @@ export const BaseButtonStyles = {
     outline: 'outline-none focus:outline-none',
     border: {
         loud: '',
-        quiet: '',
+        quiet: 'border-none',
     },
     size: {
         xs: 'text-xs py-0.2 px-0.5 rounded',
@@ -25,13 +25,13 @@ export const BaseButtonStyles = {
     variant: {
         primary: 'bg-indigo-600 border-indigo-600 hover:bg-indigo-900 text-white focus:ring-indigo-300',
         secondary: 'bg-gray-200 text-gray-900 border-gray-200 dark:bg-gray-700 dark:hover:bg-gray-800 dark:text-gray-200 dark:border-gray-700 focus:ring-gray-300',
-        icon: 'border-transparent',
-        link: 'border-none dark:text-white hover:underline '
+        icon: 'border-transparent p-0',
+        link: 'border-none dark:text-white hover:underline'
     },
     disabled: {
         primary: 'cursor-not-allowed bg-indigo-800 border-indigo-800 text-indigo-300 hover:bg-indigo-800',
         secondary: 'cursor-not-allowed bg-gray-100 text-gray-500 border-gray-100 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-800 ',
-        icon: 'cursor-not-allowed',
+        icon: 'cursor-not-allowed p-0',
         link: 'cursor-not-allowed text-gray-400 dark:text-gray-400 dark:hover:text-gray-400 hover:no-underline',
     }
 }

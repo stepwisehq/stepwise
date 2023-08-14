@@ -27,6 +27,8 @@ export const RunbookItemMenu = observer(({runbook, workspace}: RunbookItemMenuPr
     const [isEditOpen, setIsEditOpen] = useState(false)
     const [isDeleteOpen, setIsDeleteOpen] = useState(false)
 
+    const canCreateChild = (runbook.ancestors.length < 2)
+
     const handleSelect = (id: Key) => {
         if (id == 'rename') {
             setIsEditOpen(true)
@@ -49,10 +51,10 @@ export const RunbookItemMenu = observer(({runbook, workspace}: RunbookItemMenuPr
                     <Icon icon={IconCursorText}/>
                     <Text slot="label">Rename</Text>
                 </MenuItem>
-                <MenuItem id="create">
+                {canCreateChild && <MenuItem id="create">
                     <Icon icon={IconPencil}/>
                     <Text slot="label">Create Child</Text>
-                </MenuItem>
+                </MenuItem>}
                 <MenuItem id="delete" data-danger="true">
                     <Icon icon={IconTrash}/>
                     <Text slot="label">Delete</Text>

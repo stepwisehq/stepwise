@@ -2,7 +2,7 @@ import type { ButtonProps as AriaButtonProps } from 'react-aria-components'
 
 
 export interface ButtonProps extends AriaButtonProps {
-    variant?: 'primary' | 'secondary' | 'link'
+    variant?: 'primary' | 'secondary' | 'link' | 'icon'
 
     /** Quiet style lacking borders and visual fluff. */
     isQuiet?: boolean

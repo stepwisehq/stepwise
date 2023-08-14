@@ -1,6 +1,6 @@
 import { AriaButton } from "@/components/AriaButton/AriaButton"
 import { AriaTextField } from "@/components/AriaTextField/TextField"
-import { Button } from "@/components/Button"
+import { Avatar } from "@/components/Avatar/Avatar"
 import { Icon } from "@/components/Icon"
 import { SearchField } from "@/components/Input/SearchField"
 import { TextField } from "@/components/Input/TextField"
@@ -18,8 +18,9 @@ import { LoginWidget } from "@/widgets/Login"
 import { IconLogin, IconLogout, IconSearch, IconUser } from "@tabler/icons-react"
 import { observer } from "mobx-react-lite"
 import { Key, useContext, useEffect, useState } from "react"
-import { Dialog, DialogTrigger, Heading, Separator, TooltipTrigger } from "react-aria-components"
+import { Button, Dialog, DialogTrigger, Heading, Separator, TooltipTrigger } from "react-aria-components"
 import {LogoIcon} from "@/components/Logo/LogoIcon"
+
 
 export const Header = observer(() => {
     const orgCtx = useContext(OrgContext)!
@@ -67,7 +68,7 @@ const UserMenu = observer(() => {
     }, [])
 
     return (<MenuTrigger>
-        <AriaButton isQuiet>Login</AriaButton>
+        <AriaButton variant="icon" ><Avatar/></AriaButton>
         <Popover>
             <Menu onAction={handleSelect}>
                 <MenuItem id="login" >
