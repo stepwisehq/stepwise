@@ -25,8 +25,8 @@ export const ContextBar = observer(() => {
                 <div className="flex items-center gap-20 h-full">
                 
                     {shouldShowViewTabs ?
-                        <Tabs>
-                            <TabList aria-label="Runbook View" disabledKeys={['output']} onSelectionChange={(e) => workspaceCtx.setRunbookView(e == 'runbook' ? RunbookView.Runbook : RunbookView.Workflow)}>
+                        <Tabs onSelectionChange={(e: any) => workspaceCtx.setRunbookView(e == 'runbook' ? RunbookView.Runbook : RunbookView.Workflow)}>
+                            <TabList aria-label="Runbook View" disabledKeys={['output']} >
                                 <Tab id="runbook">
                                     <Icon icon={IconBook}/>
                                     <div>Runbook</div>
