@@ -30,10 +30,10 @@ export const MainContent = observer(() => {
     return (
         <div  style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
 
-            <Panel
-                id="main-panel-right"
-                className="bg-gray-50 dark:bg-zinc-900 border-r border-gray-300 dark:border-zinc-700 "
-                initX={600}
+            <div
+     
+                className="bg-gray-50 w-[400px] flex-none dark:bg-zinc-900 border-r border-gray-300 dark:border-zinc-700 "
+               
             >
                 <AriaTabs variant="secondary" orientation="vertical">
                     <div className="p-2 border-r border-gray-300 bg-gray-50">
@@ -67,7 +67,7 @@ export const MainContent = observer(() => {
                     </TabPanel>
 
                 </AriaTabs>
-            </Panel>
+            </div>
             <div
                 className="h-full"
                 style={{width: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', flexGrow: 1}}
@@ -78,7 +78,7 @@ export const MainContent = observer(() => {
                         {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
                     </div>
             </div>
-            {/*<Panel
+            {<Panel
                 id="main-panel-right"
                 className="
                     grow-0
@@ -90,7 +90,7 @@ export const MainContent = observer(() => {
                     dark:bg-zinc-900
                     dark:border-zinc-700
                     dark:bg-zinc-900 "
-                initX={200}
+                initX={500}
             >
                 <AriaTabs variant="secondary" onSelectionChange={() => {}}>
                     <div className="flex items-center justify-between py-2">
@@ -108,7 +108,7 @@ export const MainContent = observer(() => {
                         <WorkflowStepSettings/>
                     </TabPanel>
                 </AriaTabs>
-                    </Panel> */}
+                    </Panel>}
         </div>
     )
 })
