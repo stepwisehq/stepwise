@@ -31,9 +31,9 @@ export const MainContent = observer(() => {
         <div  style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
 
             <div
-     
+
                 className="bg-gray-50 w-[400px] flex-none dark:bg-zinc-900 border-r border-gray-300 dark:border-zinc-700 "
-               
+
             >
                 <AriaTabs variant="secondary" orientation="vertical">
                     <div className="p-2 border-r border-gray-300 bg-gray-50">
@@ -90,7 +90,8 @@ export const MainContent = observer(() => {
                     dark:bg-zinc-900
                     dark:border-zinc-700
                     dark:bg-zinc-900 "
-                initX={500}
+                initX={200}
+                axis="left"
             >
                 <AriaTabs variant="secondary" onSelectionChange={() => {}}>
                     <div className="flex items-center justify-between py-2">

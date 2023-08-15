@@ -16,13 +16,13 @@ export const Component =  observer((props: NodeViewProps) => {
         <NodeViewWrapper
             draggable={true}
             className={clsx(
-                'text-white rounded bg-slate-600 w-fit overflow-hidden',
+                'text-white rounded bg-slate-600 w-fit overflow-hidden relative w-[80%]',
                 props.selected && 'ring-4 ring-blue-300'
             )}
             data-drag-handle
         >
-            <AriaButton onPress={() => setKey(key + 1)}>Refresh</AriaButton>
-            <iframe key={key} ref={ref} className="w-[560px] h-[315px]" src={src} sandbox="allow-scripts allow-same-origin"/>
+            <AriaButton className="absolute top-0 left-0" onPress={() => setKey(key + 1)}>Refresh</AriaButton>
+            <iframe key={key} ref={ref} className="w-full aspect-video" src={src} sandbox="allow-scripts allow-same-origin"/>
         </NodeViewWrapper>
     )
 })

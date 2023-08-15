@@ -18,9 +18,10 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Default = {
-    render: () => (
-        <Panel id="foo">
+export const Default: Story = {
+    args: { id:"foo", axis: "left"},
+    render: (args) => (
+        <Panel {...args}>
             <div className="h-full w-full bg-slate-500">
                 Foo
             </div>
