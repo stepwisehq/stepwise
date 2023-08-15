@@ -16,13 +16,15 @@ import Superscript from '@tiptap/extension-superscript'
 import SubScript from '@tiptap/extension-subscript'
 import { useStepWiseEditor } from './hooks.js'
 import { useDrop } from 'react-aria'
-import { ReactNodeExt } from '@/editor/nodes/step/Extension'
+import { WorkflowStepExt } from '@/editor/nodes/step/Extension'
+import { ImageExt } from '@/editor/nodes/image/Extension'
+import { EmbedExt } from '@/editor/nodes/embed/Extension'
 import { IDoc } from '@/stores/DocStore'
 import { EditorContent } from '@tiptap/react'
 import { StepWiseEditorContext } from './context'
 import { FormatBar } from './FormatBar'
 import clsx from 'clsx'
-import { ImageExt } from '@/editor/nodes/image/Extension'
+
 import { observer } from 'mobx-react-lite'
 import { WorkspaceContext } from '@/contexts'
 
@@ -48,10 +50,11 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
             }
         },
         extensions: [
-            ReactNodeExt,
+            WorkflowStepExt,
+            ImageExt,
+            EmbedExt,
             StarterKit,
             Underline,
-            ImageExt,
             Superscript,
             SubScript,
             Highlight,
@@ -67,16 +70,10 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
             <FormatBar/>
             <div className='w-full h-full sw-editor__scroller'>
                 <div className="sw-editor__header"/>
-                <div className='sw-editor__content-wrapper' ref={wrapperRef} onClick={(e) => {
-                    console.log(e)
-                    if (e.target !== wrapperRef.current) return
-                    editor?.setCursorAtCoords(e.clientX, e.clientY)
-                }}>
-                    <EditorContent editor={editor?.tipTap || null} className={clsx(
-                        'sw-editor',
-                        'dark:text-zinc-100'
-                    )}/>
-                </div>
+                <EditorContent editor={editor?.tipTap || null} className={clsx(
+                    'sw-editor',
+                    'dark:text-zinc-100'
+                )}/>
             </div>
             </div>
         </StepWiseEditorContext.Provider>
