@@ -1,5 +1,5 @@
 import clsx from "clsx"
-import { useRef, useState } from "react"
+import { memo, useMemo, useRef, useState } from "react"
 import { MoveResult, Orientation, PositionProps, useDrag, useMove } from "react-aria"
 import { DOMAttributes } from '@react-types/shared'
 import { Axis } from "../types"
@@ -16,7 +16,14 @@ export interface PanelProps extends React.PropsWithChildren<{}> {
     offset?: 'inside' | 'outside'
 }
 
-export function Panel({children, ...props}: PanelProps) {
+interface userPrefs {
+    xSize?: number
+    ySize?: number
+}
+
+export function Panel({id, children, ...props}: PanelProps) {
+    const userPrefsKey = `sw/ui/panel/prefs${id}`
+    const userPrefs = useMemo(() => JSON.parse(localStorage.getItem(userPrefsKey) ?? "{}"), []) as userPrefs
     const {
         initX = 50,
         initY = 50,
@@ -24,14 +31,16 @@ export function Panel({children, ...props}: PanelProps) {
         offset = 'inside'
     } = props
 
-    const xRef = useRef(initX)
-    const [x, setX] = useState(initX)
+    const xRef = useRef(userPrefs.xSize ?? initX)
+    const [x, setX] = useState(userPrefs.xSize ?? initX)
 
     const [isMoving, setMoving] = useState(false)
     const {moveProps} = useMove({
         onMove(e) {
             if (axis == "left") xRef.current -= e.deltaX
             if (axis == "right") xRef.current += e.deltaX
+            userPrefs.xSize = xRef.current
+            localStorage.setItem(userPrefsKey, JSON.stringify(userPrefs))
             setX(xRef.current)
         },
         onMoveStart() {
