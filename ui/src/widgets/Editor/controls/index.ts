@@ -1,6 +1,6 @@
-import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconBold, IconCode, IconH1, IconH2, IconH3, IconItalic, IconStrikethrough } from "@tabler/icons-react"
+import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconAppWindow, IconBold, IconCode, IconH1, IconH2, IconH3, IconItalic, IconStrikethrough } from "@tabler/icons-react"
 import { createControl } from "./createControl"
-import { computed } from "mobx"
+import { computed, toJS } from "mobx"
 
 
 export const Bold = createControl({
@@ -83,4 +83,27 @@ export const AlignTextRight = createControl({
     icon: IconAlignRight,
     isActive: (editor) => false,
     onChange: (editor) => { editor?.tipTap.chain().focus().setTextAlign("right").run() }
+})
+
+
+export const Embed = createControl({
+    label: "Embed",
+    icon: IconAppWindow,
+    isDisabled: (editor) => {
+        return computed(() => {
+            console.log("Facts", toJS(editor?.proseCache.obj.activeNodes))
+
+            if (editor?.proseCache.obj.activeNodes.has(editor.tipTap.schema.nodes['text']))
+                return false
+
+            return false
+        }).get()
+    },
+    isActive: (editor) => false,
+    onChange: (editor) => {
+        const selection = editor?.tipTap.state.selection
+
+        const text = selection?.content().content.textBetween(0, selection.content().content.size)
+        editor?.tipTap.commands.setEmbed({src: text!})
+    }
 })

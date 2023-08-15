@@ -3,7 +3,7 @@ import { ReactNodeViewRenderer } from '@tiptap/react'
 
 import { Component } from './Component'
 
-export const ReactNodeExt = Node.create({
+export const WorkflowStepExt = Node.create({
     name: 'workflowStep',
 
     group: 'block',

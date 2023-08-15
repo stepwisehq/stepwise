@@ -2,6 +2,7 @@
 // Based on code from https://github.com/ueberdosis/tiptap
 
 
+import { EmbedExt } from '@/editor/nodes/embed/Extension'
 import {
     mergeAttributes,
     Node,
@@ -21,6 +22,9 @@ declare module '@tiptap/core' {
              * Add an image
              */
             setImage: (options: { src?: string, alt?: string, title?: string, id?: string }) => ReturnType,
+        }
+        embed: {
+            setEmbed: (options: {src: string}) => ReturnType
         }
     }
 }
