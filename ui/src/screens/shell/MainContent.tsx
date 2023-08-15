@@ -1,7 +1,7 @@
 import { observer } from "mobx-react-lite"
 import { useContext } from "react"
 
-import { Button } from "@/components/Button"
+import { Button } from "@/components/Button/index.js"
 import { RunbookList } from "@/components/widgets/RunbookList/RunbookList"
 import { Item, TabList, Tabs } from "@/components/Tabs"
 import { WorkflowStepSettings } from "@/components/Workflow/StepSettings"
@@ -47,7 +47,7 @@ export const MainContent = observer(() => {
                             <div className=" p-2 px-3 flex flex-row justify-between items-center">
                                 <div className="tracking-widest font-medium">RUNBOOKS</div>
                                 <TooltipTrigger>
-                                    <Button variant="link" onClick={() => {
+                                    <Button variant="link" onPress={() => {
                                         console.log("Creating runbook for org", orgCtx.orgId)
                                         workspaceCtx.createRunbook(orgCtx.orgId!)
                                     }}>

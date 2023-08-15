@@ -5,7 +5,7 @@ import clsx from 'clsx'
 import { ButtonProps } from './Props'
 import { Text } from '../Text/Text'
 import { SlotProvider } from '@react-spectrum/utils'
-import { BaseButtonStyles } from '../Button'
+import { BaseButtonStyles } from '../LegacyButton'
 
 const Styles = {
     ...BaseButtonStyles

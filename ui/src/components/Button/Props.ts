@@ -1,31 +1,16 @@
-import React, { ButtonHTMLAttributes, HtmlHTMLAttributes } from 'react'
-import { AriaButtonProps } from 'react-aria'
+import type { ButtonProps as AriaButtonProps } from 'react-aria-components'
 
 
-export interface ButtonProps extends React.PropsWithChildren<AriaButtonProps> {
-  /**
-   * Is this the principal call to action on the page?
-   */
-  primary?: boolean
+export interface ButtonProps extends AriaButtonProps {
+    variant?: 'primary' | 'secondary' | 'link' | 'icon'
 
-  variant?: 'primary' | 'secondary' | 'icon' | 'link'
+    /** Quiet style lacking borders and visual fluff. */
+    isQuiet?: boolean
 
-  isQuiet?: boolean
+    /**
+     * How large should the button be?
+     */
+    size?: 'xs' | 'sm' | 'md' | 'lg'
 
-  /**
-   * What background color to use
-   */
-  backgroundColor?: string
-  /**
-   * How large should the button be?
-   */
-  size?: 'xs' | 'sm' | 'md' | 'lg'
-  /**
-   * Button contents
-   */
-  label?: string
-  /**
-   * Optional click handler
-   */
-  onClick?: () => void
+    // children: ReactElement | ReactFragment
 }

@@ -1,24 +1,13 @@
-import { Button } from "@/components/Button"
-import { TextField } from "@/components/Input/TextField"
-import { AuthStore, User } from "@/stores/AuthStore"
 import { observer } from "mobx-react-lite"
-import { ChangeEvent, memo, useCallback, useContext } from 'react'
+import { useCallback } from 'react'
 
 
 import {
     RJSFSchema,
-    UiSchema,
-    RegistryFieldsType,
-    FieldProps,
-    TemplatesType,
-    BaseInputTemplateProps,
-    FieldTemplateProps,
-    SubmitButtonProps,
-    getSubmitButtonOptions} from '@rjsf/utils'
-import Form, { IChangeEvent } from '@rjsf/core'
+    UiSchema } from '@rjsf/utils'
+import { IChangeEvent } from '@rjsf/core'
 import validator from '@rjsf/validator-ajv8'
 import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
-import { RootContext } from "@/contexts"
 import { useAuthStore } from "@/hooks/useStores"
 
 const schema: RJSFSchema = {
@@ -49,7 +38,7 @@ const uiSchema: UiSchema = {
 }
 
 export interface LoginWidgetProps {
-  onLogin: () => void
+    onLogin: () => void
 }
 
 export const LoginWidget = observer(({onLogin}: LoginWidgetProps) => {

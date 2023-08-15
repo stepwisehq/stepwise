@@ -1,5 +1,5 @@
 import { AlertDialog } from "@/components/AlertDialog/AlertDialog"
-import { AriaButton } from "@/components/AriaButton/AriaButton"
+import { Button } from "@/components/Button"
 import { Dialog } from "@/components/Dialog/Dialog"
 import { Icon } from "@/components/Icon"
 import { Menu, MenuItem, MenuTrigger } from "@/components/Menu/Menu"
@@ -44,7 +44,7 @@ export const RunbookItemMenu = observer(({runbook, workspace}: RunbookItemMenuPr
 
     return (
     <MenuTrigger>
-        <AriaButton isQuiet><Icon icon={IconDots}/></AriaButton>
+        <Button isQuiet><Icon icon={IconDots}/></Button>
         <Popover>
             <Menu autoFocus={true} onAction={handleSelect}>
                 <MenuItem id="rename">
@@ -141,8 +141,8 @@ export const RunbookEditModal = observer(({isOpen, runbook, close}: RunbookActio
                     validator={validator}
                 >
                     <div className="mt-8 flex flex-row-reverse gap-x-4">
-                        <div><AriaButton onPress={close}>Cancel</AriaButton></div>
-                        <div><AriaButton variant="primary" isDisabled={!vm.isDirty} type="submit">Save</AriaButton></div>
+                        <div><Button onPress={close}>Cancel</Button></div>
+                        <div><Button variant="primary" isDisabled={!vm.isDirty} type="submit">Save</Button></div>
                     </div>
                 </SchemaForm>
             </Dialog>

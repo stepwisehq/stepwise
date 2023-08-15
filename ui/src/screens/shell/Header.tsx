@@ -1,25 +1,21 @@
-import { AriaButton } from "@/components/AriaButton/AriaButton"
+import { Button } from "@/components/Button"
 import { AriaTextField } from "@/components/AriaTextField/TextField"
 import { Avatar } from "@/components/Avatar/Avatar"
 import { Icon } from "@/components/Icon"
-import { SearchField } from "@/components/Input/SearchField"
-import { TextField } from "@/components/Input/TextField"
-import { Link } from "@/components/Link"
 import { Menu, MenuItem, MenuTrigger } from "@/components/Menu/Menu"
 import { Modal } from "@/components/Modal"
 import { Popover } from "@/components/Popover/Popover"
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
 import { Text } from "@/components/Text/Text"
-import { ToggleButton } from "@/components/ToggleButton"
-import { Tooltip } from "@/components/Tooltip/Tooltip"
-import { AuthContext, OrgContext } from "@/contexts"
+import { OrgContext } from "@/contexts"
 import { useAuthStore } from "@/hooks/useStores"
 import { LoginWidget } from "@/widgets/Login"
-import { IconLogin, IconLogout, IconSearch, IconUser } from "@tabler/icons-react"
+import { IconLogin, IconLogout, IconSearch } from "@tabler/icons-react"
 import { observer } from "mobx-react-lite"
 import { Key, useContext, useEffect, useState } from "react"
-import { Button, Dialog, DialogTrigger, Heading, Separator, TooltipTrigger } from "react-aria-components"
+import { Dialog, Heading, Separator } from "react-aria-components"
 import {LogoIcon} from "@/components/Logo/LogoIcon"
+import { AriaToggleButton } from "@/components/AriaToggleButton"
 
 
 export const Header = observer(() => {
@@ -32,11 +28,11 @@ export const Header = observer(() => {
                                 <span>{orgCtx.org?.name ?? ""}</span>
                             </span>
                             <div className="flex gap-4 items-center shrink">
-                                <ToggleButton isQuiet isSelected isDisabled>Runbooks</ToggleButton>
-                                <ToggleButton isQuiet isDisabled>Activity</ToggleButton>
-                                <ToggleButton isQuiet isDisabled>Vault</ToggleButton>
-                                <ToggleButton isQuiet isDisabled>Integrations</ToggleButton>
-                                <ToggleButton isQuiet isDisabled>Settings</ToggleButton>
+                                <AriaToggleButton isQuiet isSelected isDisabled>Runbooks</AriaToggleButton>
+                                <AriaToggleButton isQuiet isDisabled>Activity</AriaToggleButton>
+                                <AriaToggleButton isQuiet isDisabled>Vault</AriaToggleButton>
+                                <AriaToggleButton isQuiet isDisabled>Integrations</AriaToggleButton>
+                                <AriaToggleButton isQuiet isDisabled>Settings</AriaToggleButton>
                                 <AriaTextField aria-label="Search" icon={IconSearch} placeholder="Search"/>
                                 <UserMenu/>
                                         {/* <Dialog>
@@ -68,7 +64,7 @@ const UserMenu = observer(() => {
     }, [])
 
     return (<MenuTrigger>
-        <AriaButton variant="icon" ><Avatar/></AriaButton>
+        <Button variant="icon" ><Avatar/></Button>
         <Popover>
             <Menu onAction={handleSelect}>
                 <MenuItem id="login" >

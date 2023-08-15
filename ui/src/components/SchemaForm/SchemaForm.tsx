@@ -10,7 +10,7 @@ import { FormProps, ThemeProps, withTheme } from '@rjsf/core'
 import { AriaTextField as TextField } from '../AriaTextField/TextField'
 import { ErrorDto } from '@/client'
 import { JSONPath } from 'jsonpath-plus'
-import { AriaButton } from '../AriaButton/AriaButton'
+import { Button } from '../Button/Button'
 import { Checkbox } from '../Checkbox/Checkbox'
 
 import "./SchemaForm.css"
@@ -52,30 +52,30 @@ const templates: Partial<TemplatesType> = {
             }
             return (
             //<Button type="submit">{submitText || 'Submit'}</Button>
-            <AriaButton type="submit" variant="primary" size="lg">{submitText || 'Submit'}</AriaButton>
+            <Button type="submit" variant="primary" size="lg">{submitText || 'Submit'}</Button>
             )
         },
         AddButton: (props: IconButtonProps) => {
             return (
-            <AriaButton onPress={(e) => {
+            <Button onPress={(e) => {
                 const event = e as any
                 event.preventDefault = () => {}
                 props.onClick!(e as any)
             }}
             >
                 Add
-            </AriaButton>
+            </Button>
             )
         },
         RemoveButton: (props: IconButtonProps) => {
             return (
-            <AriaButton onPress={(e) => {
+            <Button onPress={(e) => {
                 const event = e as any
                 event.preventDefault = () => {}
                 props.onClick!(e as any)
             }}>
                 Remove
-            </AriaButton>
+            </Button>
             )
         },
     },

@@ -1,5 +1,5 @@
 import { ActionButton } from "@/components/ActionButton"
-import { AriaButton } from "@/components/AriaButton/AriaButton"
+import { Button } from "@/components/Button"
 import { Tab, TabList, Tabs } from "@/components/AriaTabs/Tabs"
 import { Icon } from "@/components/Icon"
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
@@ -23,10 +23,13 @@ export const ContextBar = observer(() => {
         <div className="flex items-center justify-between px-4 h-12 border-b border-gray-300 grow-0 shrink-0 bg-gray-50 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white" >
             <SplitGroup>
                 <div className="flex items-center gap-20 h-full">
-                
+
                     {shouldShowViewTabs ?
-                        <Tabs onSelectionChange={(e: any) => workspaceCtx.setRunbookView(e == 'runbook' ? RunbookView.Runbook : RunbookView.Workflow)}>
-                            <TabList aria-label="Runbook View" disabledKeys={['output']} >
+                        <Tabs
+                            disabledKeys={['output']}
+                            onSelectionChange={(e: any) => workspaceCtx.setRunbookView(e == 'runbook' ? RunbookView.Runbook : RunbookView.Workflow)}
+                        >
+                            <TabList aria-label="Runbook View" >
                                 <Tab id="runbook">
                                     <Icon icon={IconBook}/>
                                     <div>Runbook</div>
@@ -58,12 +61,12 @@ function writeControls(workspace: WorkspaceCtx) {return (
         <ActionButton isQuiet>
             <IconSettings className="h-5 w-5 m-1" />
         </ActionButton>
-        <AriaButton isQuiet onPress={() => workspace.setMode(WorkspaceMode.Read)}>
+        <Button isQuiet onPress={() => workspace.setMode(WorkspaceMode.Read)}>
             <Text className='mr-3 only:ml-3'>Close</Text>
-        </AriaButton>
-        <AriaButton variant="primary" onPress={() => workspace.publishActiveRunbook()}>
+        </Button>
+        <Button variant="primary" onPress={() => workspace.publishActiveRunbook()}>
             <Text className='mr-3 only:ml-3'>Publish</Text>
-        </AriaButton>
+        </Button>
     </div>
 )}
 
@@ -82,9 +85,9 @@ function readControls(workspace: WorkspaceCtx) {
             <Text>Share</Text>
             <Icon icon={IconExternalLink}/>
         </ActionButton>
-        <AriaButton variant="primary" onPress={() => workflow && workspace.executeWorkflow(workflow)}>
+        <Button variant="primary" onPress={() => workflow && workspace.executeWorkflow(workflow)}>
             <Icon icon={IconPlayerPlay}/>
             <Text>Run</Text>
-        </AriaButton>
+        </Button>
     </div>
     )}

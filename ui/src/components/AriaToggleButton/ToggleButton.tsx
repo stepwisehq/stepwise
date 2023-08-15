@@ -7,7 +7,7 @@ import { Text } from '../Text/Text'
 import { useToggleState } from 'react-stately'
 import './ToggleButton.css'
 import { SlotProvider } from '@react-spectrum/utils'
-import { BaseButtonStyles } from '../Button'
+import { BaseButtonStyles } from '../LegacyButton'
 import { ToggleButton } from 'react-aria-components'
 
 const Styles = {

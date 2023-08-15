@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 
 import { Button } from '@/components/Button'
 import { Dialog, DialogTrigger } from 'react-aria-components'
-import { AriaButton } from '../AriaButton/AriaButton'
+import { AriaButton } from '../Button/Button'
 import { Modal } from './Modal'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
@@ -21,7 +21,7 @@ type Story = StoryObj<typeof meta>
 export const Deafult = {
     render: () => (
         <DialogTrigger>
-        <AriaButton>Sign up…</AriaButton>
+        <Button>Sign up…</Button>
         <Modal isDismissable>
             <Dialog>
             {({close}) =>
@@ -31,10 +31,10 @@ export const Deafult = {
                         <input id="first-name" />
                         <label htmlFor="last-name">Last Name:</label>
                         <input id="last-name" />
-                        <AriaButton
+                        <Button
                             onPress={close}>
                             Submit
-                        </AriaButton>
+                        </Button>
                     </form>
                 </div>}
             </Dialog>
@@ -46,7 +46,7 @@ export const Deafult = {
 export const IsOpen = {
     render: () => (
         <DialogTrigger isOpen>
-        <AriaButton>Sign up…</AriaButton>
+        <Button>Sign up…</Button>
         <Modal isDismissable>
             <Dialog>
             {({close}) =>
@@ -56,10 +56,10 @@ export const IsOpen = {
                         <input id="first-name" />
                         <label htmlFor="last-name">Last Name:</label>
                         <input id="last-name" />
-                        <AriaButton
+                        <Button
                             onPress={close}>
                             Submit
-                        </AriaButton>
+                        </Button>
                     </form>
                 </div>}
             </Dialog>

@@ -1,6 +1,6 @@
 import { OverlayTriggerProps } from '@react-types/overlays'
 import { Heading, Separator } from 'react-aria-components'
-import { AriaButton } from '../AriaButton/AriaButton'
+import { Button } from '../Button/Button'
 import { Modal } from '../Modal'
 import { chain } from 'react-aria'
 
@@ -41,8 +41,8 @@ export const AlertDialog = (props: AlertDialogProps) => {
                     <Separator slot="separator"/>
                         <Content>{children}</Content>
                     <div className="mt-8 flex flex-row-reverse gap-x-4">
-                        <AriaButton onPress={() => chain(close(), onSecondaryAction?.())}>{secondaryActionLabel}</AriaButton>
-                        <AriaButton variant="primary" onPress={() => chain(close(), onPrimaryAction?.())}>{primaryActionLabel}</AriaButton>
+                        <Button onPress={() => chain(close(), onSecondaryAction?.())}>{secondaryActionLabel}</Button>
+                        <Button variant="primary" onPress={() => chain(close(), onPrimaryAction?.())}>{primaryActionLabel}</Button>
                     </div>
                 </>}
             </Dialog>

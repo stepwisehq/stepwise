@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { useArgs } from '@storybook/client-api'
 
 import { Tooltip, TooltipTrigger } from './Tooltip'
-import { AriaButton } from '../AriaButton/AriaButton'
+import { AriaButton } from '../Button/Button'
 import { Icon } from '../Icon'
 import { IconEdit } from '@tabler/icons-react'
 

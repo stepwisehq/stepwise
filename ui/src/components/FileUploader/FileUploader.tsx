@@ -3,7 +3,7 @@ import { useRef } from "react"
 import { useDrop } from "react-aria"
 import { Icon } from "../Icon"
 import { IconFileCheck, IconFileUpload, IconFileX, IconX } from "@tabler/icons-react"
-import { AriaButton } from "../AriaButton/AriaButton"
+import { AriaButton } from "../Button/Button"
 import { IUpload, UploadStatus, UploadStore, createMockUpload } from "@/stores/Upload"
 
 const UploadEntry = observer(({upload}: {upload: IUpload<any>}) => {

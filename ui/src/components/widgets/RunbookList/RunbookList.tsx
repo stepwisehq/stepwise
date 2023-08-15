@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom"
 import { IconDragDrop } from "@tabler/icons-react"
 
 import { OrgContext, RootContext, WorkspaceContext } from "../../../contexts.js"
-import { AriaButton } from "@/components/AriaButton/AriaButton"
+import { Button } from "@/components/Button"
 import { Runbook, RunbookMoveOp } from "@/stores/Runbook"
 import { useDragAndDrop } from "react-aria-components"
 
@@ -139,9 +139,9 @@ export const RunbookList = observer(() => {
                     if (runbook) navigate(`/${runbook.orgId}/${runbook.workspaceId}/${runbook.id}`)
                 }}>
                 {(item, props) => (<>
-                    <AriaButton slot="drag">
+                    <Button slot="drag">
                         <IconDragDrop size={15}/>
-                    </AriaButton>
+                    </Button>
                     <span className="truncate" title={item.name}>{item.name}</span>
                     <RunbookItemMenu runbook={item.runbook} workspace={workspaceCtx}/>
                 </>)}

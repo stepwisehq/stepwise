@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
 import { GridList, Item } from './GridList'
-import { AriaButton } from '../AriaButton/AriaButton'
+import { AriaButton } from '../Button/Button'
 import { Icon } from '../Icon'
 import { IconDots, IconInfoCircle } from '@tabler/icons-react'
 import { Popover } from '../Popover/Popover'

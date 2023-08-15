@@ -1,4 +1,4 @@
-import { AriaButton } from "@/components/AriaButton/AriaButton"
+import { Button } from "@/components/Button"
 import { Icon } from "@/components/Icon"
 import { Popover } from "@/components/Popover/Popover"
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
@@ -23,9 +23,9 @@ export const UtilityBar = observer(() => {
                         <BarGroup group="left"/>
                     </div>
                     <div className="flex items-center">
-                        <AriaButton variant="link" size="xs" onPress={() => theme.setUserPreference(UserPreference.dark)} >
+                        <Button variant="link" size="xs" onPress={() => theme.setUserPreference(UserPreference.dark)} >
                             <IconBell size='16px' className='stroke-gray-800 dark:stroke-zinc-100' strokeWidth='0.1em'/>
-                        </AriaButton>
+                        </Button>
                     </div>
                 </SplitGroup>
             </div>
@@ -47,16 +47,16 @@ const BarGroup = observer(({group}: {group: string}) => {
 })
 
 const UtilityBarAction = observer( ({item}: {item: UtilityActionItem}) => <>
-    <AriaButton variant="link" size="xs" onPress={item.action} >
+    <Button variant="link" size="xs" onPress={item.action} >
         <IconBell size='16px' className='stroke-gray-800 dark:stroke-zinc-100' strokeWidth='0.1em'/>
-    </AriaButton>
+    </Button>
 </>)
 
 const UtilityBarWidget = observer( ({item}: {item: UtilityWidgetItem}) => <>
     <DialogTrigger>
-    <AriaButton variant="link" size="xs" >
+    <Button variant="link" size="xs" >
         <Icon icon={item.icon || IconDots} size='16px' className='stroke-gray-800 dark:stroke-zinc-100' strokeWidth='0.1em' />
-    </AriaButton>
+    </Button>
     <Popover>
         <Dialog>
             {item.widget}

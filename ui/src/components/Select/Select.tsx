@@ -6,7 +6,7 @@ import {
     SelectProps as AriaSelectProps,
     Item as AriaItem } from 'react-aria-components'
 import {ListBox, Text} from 'react-aria-components'
-import { AriaButton } from '../AriaButton/AriaButton'
+import { Button } from '../Button/Button'
 import { Popover } from '../Popover/Popover'
 
 import "./Select.css"
@@ -25,10 +25,10 @@ export function Select<T extends object>(
     return (
         <AriaSelect {...props}>
             <Label className="block text-gray-700 text-sm font-bold mb-2">{label}</Label>
-            <AriaButton>
+            <Button>
                 <SelectValue />
                 <span aria-hidden="true">▼</span>
-            </AriaButton>
+            </Button>
             {description && <Text slot="description">{description}</Text>}
             {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
             <Popover>

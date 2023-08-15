@@ -1,5 +1,5 @@
 
-import {merge, cloneDeep, isEqual} from 'lodash-es'
+import {merge, cloneDeep } from 'lodash-es'
 
 import {diff} from 'deep-diff'
 
@@ -12,10 +12,9 @@ import validator from '@rjsf/validator-ajv8'
 import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { RJSFSchema, UiSchema } from "@rjsf/utils"
-import { Step, TaskStep, StepStatus, StepType, Workflow, PromptStep, PromptType } from "@/stores/WorkflowDefinition"
-import { Button } from "../Button"
+import { Step, TaskStep, StepType, PromptStep, PromptType } from "@/stores/WorkflowDefinition"
 import { SplitGroup } from "../SplitGroup/SplitGroup"
-import { AriaButton } from "../AriaButton/AriaButton"
+import { Button } from "../Button/Button"
 import { runInAction, toJS } from 'mobx'
 import { Item, Select } from '../Select/Select'
 
@@ -176,9 +175,9 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                         isDisabled={readOnly}
                     />
                     {workspaceCtx.mode == WorkspaceMode.Execute && step.status == StepStatus.Running &&
-                    <AriaButton variant="primary" onPress={() => workflows.response(workflow.executionId!, step.name, key, true)}>
+                    <Button variant="primary" onPress={() => workflows.response(workflow.executionId!, step.name, key, true)}>
                         <Text>Reply</Text>
-                    </AriaButton>}
+                    </Button>}
                 </div>
             ))} */}
         </div>
@@ -237,8 +236,8 @@ export const PromptStepSetting = observer(({step, onSubmit, reset, isDirty, setI
             }}
         >
             <SplitGroup>
-                <div>{isDirty && <AriaButton type="submit">Save</AriaButton>}</div>
-                <div>{isDirty && <AriaButton onPress={() => reset()}>Reset</AriaButton>}</div>
+                <div>{isDirty && <Button type="submit">Save</Button>}</div>
+                <div>{isDirty && <Button onPress={() => reset()}>Reset</Button>}</div>
             </SplitGroup>
         </SchemaForm>
 

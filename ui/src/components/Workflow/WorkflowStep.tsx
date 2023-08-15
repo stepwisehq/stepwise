@@ -1,10 +1,9 @@
 import { observer } from "mobx-react-lite"
-import { Button } from "@/components/Button"
 import { AriaButtonProps, DragPreview, TextDropItem, mergeProps, useButton, useDrag, useDrop, useFocusRing } from "react-aria"
 import clsx from "clsx"
-import { Step, StepStatus } from "@/stores/WorkflowDefinition"
+import { Step } from "@/stores/WorkflowDefinition"
 import { useRef } from "react"
-import { IconCircleDotted, IconDragDrop, IconProgress, IconProgressCheck, IconUsers } from "@tabler/icons-react"
+import { IconDragDrop, IconUsers } from "@tabler/icons-react"
 import { WorkflowStepInfo } from "./StepInfo"
 
 const Styles = {
