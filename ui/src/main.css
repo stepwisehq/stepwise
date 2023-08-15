@@ -11,7 +11,7 @@ html.dark body{
 }
 
 .sw-aria-tab.primary[aria-selected="true"] {
-  @apply border-b-[3px] border-indigo-500;
+  
   @apply transition duration-150 ease-out;
 }
 .sw-aria-tab.primary[aria-selected="true"]:hover{
@@ -19,7 +19,7 @@ html.dark body{
 }
 
 .sw-aria-tab.secondary[aria-selected="true"] {
-  @apply rounded;
+ 
   @apply transition duration-150 ease-out;
   @apply  bg-gray-200 text-gray-900 border-gray-200;
   @apply !no-underline;
@@ -41,15 +41,18 @@ html.dark body{
 
 
 .sw-aria-tabs.sw-aria-tab.sw-primary[aria-selected="true"] {
-  @apply border-b-[3px] border-indigo-500;
   @apply transition duration-150 ease-out;
+  @apply relative;
+  &:after{
+    @apply absolute bottom-[-2px] left-0 w-full h-1 bg-indigo-500 rounded-lg;
+    content: "";
+  }
 }
 .sw-aria-tabs.sw-aria-tab.sw-primary[aria-selected="true"]:hover{
   @apply ease-in;
 }
 
 .sw-aria-tab.secondary[aria-selected="true"] {
-  @apply rounded;
   @apply transition duration-150 ease-out;
   @apply  bg-gray-200 text-gray-900 border-gray-200;
   @apply !no-underline;
@@ -78,9 +81,7 @@ html.dark body{
   }
 }
 .sw-aria-tabs.sw-secondary{
-  .sw-aria-tab{
-    @apply cursor-pointer rounded-lg;
-  }
+
   .sw-aria-tab[aria-selected="true"], .sw-aria-tab[aria-selected="true"]:hover {
     @apply bg-gray-200 text-gray-900 border-gray-200;
   }

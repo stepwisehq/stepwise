@@ -142,7 +142,7 @@ export const RunbookList = observer(() => {
                     <Button slot="drag">
                         <IconDragDrop size={15}/>
                     </Button>
-                    <span className="truncate" title={item.name}>{item.name}</span>
+                    <span className="truncate text-sm" title={item.name}>{item.name}</span>
                     <RunbookItemMenu runbook={item.runbook} workspace={workspaceCtx}/>
                 </>)}
             </TreeGridList>
@@ -153,7 +153,7 @@ RunbookList.displayName = 'RunbookList'
 
 export const DragPreview = ({items}: {items: DragItem[]}) =>
     <div className="flex items-center rounded bg-purple-500 text-white p-2 max-w-[150px] overflow-hidden">
-        <span className="truncate">
+        <span className="truncate text-sm">
             {items[0]['text/plain']}
         </span>
         <span className="rounded bg-white ml-4 text-black min-w-[20px] text-center">
