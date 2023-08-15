@@ -168,6 +168,19 @@ export class Runbook {
         return this._children.slice().sort((a, b) => a.rankKey.localeCompare(b.rankKey))
     }
 
+    get depth() {
+        return this.ancestors.length
+    }
+
+    get treeDepth() {
+        let maxDepth = this.depth
+        this.children.forEach(c => {
+            const cDepth = c.treeDepth
+            if (cDepth > maxDepth) maxDepth = cDepth
+        })
+        return maxDepth
+    }
+
     get ancestors() {
         const ancestors: Runbook[] = []
         let parent: Runbook | number | undefined = this

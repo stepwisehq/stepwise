@@ -108,8 +108,10 @@ export const RunbookList = observer(() => {
 
             const { dropPosition } = target
 
-            if (dropPosition == 'on' && targetRunbook.ancestors.length > 1) return 'cancel'
-            else if (targetRunbook.ancestors.length > 2) return 'cancel'
+            const totalDepth = sourceRunbook.treeDepth + targetRunbook.depth
+
+            if (dropPosition == 'on' && totalDepth > 1) return 'cancel'
+            else if (totalDepth > 2) return 'cancel'
             if (targetRunbook.ancestors.includes(sourceRunbook)) return 'cancel'
             if (dropPosition == 'before' && targetRunbook.prevousSibling == sourceRunbook) return 'cancel'
             if (dropPosition == 'after' && targetRunbook.nextSibling == sourceRunbook) return 'cancel'
