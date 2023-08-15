@@ -25,7 +25,7 @@ export const Header = observer(() => {
                         <SplitGroup>
                             <span className='text-2xl font-extrabold space-x-2'>
                                 <LogoIcon/>
-                                <span>{orgCtx.org?.name ?? ""}</span>
+                                <span className="font-bold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-purple-700 to-pink-600">{orgCtx.org?.name ?? ""}</span>
                             </span>
                             <div className="flex gap-4 items-center shrink">
                                 <AriaToggleButton isQuiet isSelected isDisabled>Runbooks</AriaToggleButton>

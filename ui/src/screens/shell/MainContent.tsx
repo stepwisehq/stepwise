@@ -31,13 +31,13 @@ export const MainContent = observer(() => {
         <div  style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
 
             <div
-
-                className="bg-gray-50 w-[400px] flex-none dark:bg-zinc-900 border-r border-gray-300 dark:border-zinc-700 "
-
+     
+                className="bg-gray-50 w-[20%] min-w-[320px] flex-none dark:bg-zinc-900 border-r border-gray-300 dark:border-zinc-700"
+               
             >
                 <AriaTabs variant="secondary" orientation="vertical">
-                    <div className="p-2 border-r border-gray-300 bg-gray-50">
-                        <AriaTabList>
+                    <div className="border-r border-gray-300 bg-gray-50">
+                        <AriaTabList variant="secondary">
                             {tabsToInclude(!!workspaceCtx.activeRunbook)}
                         </AriaTabList>
 
@@ -90,14 +90,14 @@ export const MainContent = observer(() => {
                     dark:bg-zinc-900
                     dark:border-zinc-700
                     dark:bg-zinc-900 "
-                initX={200}
-                axis="left"
+                    initX={400}
+                    axis="left"
             >
                 <AriaTabs variant="secondary" onSelectionChange={() => {}}>
                     <div className="flex items-center justify-between py-2">
-                        <AriaTabList aria-label="Right Bar">
-                            <Tab id="options">Options</Tab>
-                            <Tab id="activity">Activity</Tab>
+                        <AriaTabList variant="secondary" aria-label="Right Bar">
+                            <Tab variant="secondary" id="options">Options</Tab>
+                            <Tab variant="secondary" id="activity">Activity</Tab>
                         </AriaTabList>
 
                         <TooltipTrigger>
@@ -117,7 +117,7 @@ MainContent.displayName = 'MainContent'
 
 function tabsToInclude(runbookSelected: boolean) {
     const tabs = [
-        <Tab id="RbL">
+        <Tab id="RbL" variant="secondary">
             <div className="flex justify-center flex-col text-center h-10 w-6">
                 <IconBook2 className="h-7 w-7 mx-auto"/>
 
@@ -126,7 +126,7 @@ function tabsToInclude(runbookSelected: boolean) {
     ]
 
     runbookSelected && tabs.push(
-        <Tab id="WfS">
+        <Tab id="WfS" variant="secondary">
             <div className="flex justify-center flex-col text-center h-10 w-6">
                 <IconListDetails className="h-7 w-7 mx-auto"/>
 
