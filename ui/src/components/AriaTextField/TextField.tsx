@@ -6,7 +6,7 @@ import { Input, InputContext, Label, Text, TextField, TextFieldProps } from "rea
 import './TextField.css'
 import { Icon } from "../Icon"
 import { TablerIconsProps } from "@tabler/icons-react"
-import { SWInput } from "./Input"
+import { SwInput } from "./Input"
 
 const Styles = {
     focusRing: 'ring-gray-300 dark:ring-gray-800 ring-4 shadow-outline',
@@ -55,7 +55,7 @@ function InputInternals(props: AriaTextFieldProps) {
         <div className={clsx(
             "textfield__input-wrapper relative flex items-center",
         )}>
-            <SWInput withIcon={!!icon} />
+            <SwInput withIcon={!!icon} />
             {icon && <Icon className="absolute left-1 text-gray-500" icon={icon}/>}
         </div>
         {description && <Text slot="description">{description}</Text>}

@@ -1,0 +1,109 @@
+import { useContext } from 'react'
+
+import DOMPurify from 'dompurify'
+import parse from 'html-react-parser'
+import type {ComboBoxProps } from 'react-aria-components'
+import {Text, Item as AriaItem, ComboBox as AriaComboBox, ListBox, Label } from 'react-aria-components'
+import { useAsyncList } from 'react-stately'
+import { IconChevronDown } from '@tabler/icons-react'
+
+import { useRunbookCtx } from '@/stores/Runbook'
+import { OrgContext } from '@/contexts'
+import { Popover } from '../../Popover/Popover'
+import { Button } from '../..'
+import { SwInput } from '../../AriaTextField/Input'
+
+import '@/components/Select/Select.css'
+
+type RunbookSearchProps = ComboBoxProps<SearchResult>
+
+interface SwComboBoxProps<T extends object>
+    extends Omit<ComboBoxProps<T>, 'children'> {
+    label?: string;
+    description?: string | null;
+    errorMessage?: string | null;
+    children: React.ReactNode | ((item: T) => React.ReactNode);
+}
+
+interface SearchResult {
+    id: number
+    name: string,
+    preview: string
+}
+
+export function RunbookSearch(props: RunbookSearchProps) {
+    const orgCtx = useContext(OrgContext)
+    const runbooks = useRunbookCtx()
+
+    const list = useAsyncList<SearchResult>({
+        async load({filterText}) {
+            const results = await runbooks.search(orgCtx!.orgId!, filterText || "")
+            const items = results.map(r => ({
+                id: r.runbookId,
+                name: r.name,
+                preview: r.text
+            }))
+            return {items}
+        }
+    })
+
+    return (
+        <RunbookSearchComboBox {...props} items={list.items} inputValue={list.filterText} onInputChange={list.setFilterText} />
+    )
+}
+
+export function RunbookSearchComboBox(props: ComboBoxProps<SearchResult>) {
+    return (
+        <SwComboBox {...props}>
+            {item => <SearchItem item={item}/>}
+        </SwComboBox>
+    )
+}
+
+export function SwComboBox<T extends object>(props: SwComboBoxProps<T>) {
+    const { label, description, errorMessage, children, ...otherProps } = props
+
+    return (
+    <AriaComboBox
+        {...otherProps}
+        // @ts-ignore
+        allowsEmptyCollection={true}
+        onSelectionChange={(e) => alert(e)}
+    >
+      <Label>{label}</Label>
+      <div className="flex items-center relative">
+        <SwInput/>
+        <Button className="absolute right-1"><IconChevronDown/></Button>
+      </div>
+      {description && <Text slot="description">{description}</Text>}
+      {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
+      <Popover>
+            <ListBox className="w-80">
+                {[...props.items!].length == 0 ? <PlaceHolder/> : children }
+            </ListBox>
+      </Popover>
+    </AriaComboBox>
+    )
+}
+
+const PlaceHolder = () => {
+    return <AriaItem id="0">No results</AriaItem>
+}
+
+export function SearchItem({item, ...props}: {item: SearchResult}) {
+    return (
+    <AriaItem
+        className={({ isFocused, isSelected }) => `my-item ${isFocused ? 'focused' : ''} ${isSelected ? 'selected' : ''}`}
+        key={item.id}
+        {...props}
+    >
+        <div className='text-lg'>
+            {item.name}
+        </div>
+        <div className="text-sm">
+            {parse(DOMPurify.sanitize(item.preview, {ALLOWED_TAGS: ['b']}))}
+        </div>
+    </AriaItem>
+
+    )
+}

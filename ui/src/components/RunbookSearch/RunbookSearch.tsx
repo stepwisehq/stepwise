@@ -1,17 +1,19 @@
+import { useContext } from 'react'
+
 import DOMPurify from 'dompurify'
 import parse from 'html-react-parser'
 import type {ComboBoxProps } from 'react-aria-components'
 import {Text, Item as AriaItem, ComboBox as AriaComboBox, ListBox, Label } from 'react-aria-components'
-import { Popover } from '../Popover/Popover'
-import { Button } from '..'
-import '../Select/Select.css'
-import { SWInput } from '../AriaTextField/Input'
-import { IconChevronDown } from '@tabler/icons-react'
 import { useAsyncList } from 'react-stately'
-import { useRunbookCtx } from '@/stores/Runbook'
-import { useContext } from 'react'
-import { OrgContext } from '@/contexts'
+import { IconChevronDown } from '@tabler/icons-react'
 
+import { useRunbookCtx } from '@/stores/Runbook'
+import { OrgContext } from '@/contexts'
+import { Popover } from '../../Popover/Popover'
+import { Button } from '../..'
+import { SwInput } from '../../AriaTextField/Input'
+
+import '../Select/Select.css'
 
 type RunbookSearchProps = ComboBoxProps<SearchResult>
 
@@ -70,7 +72,7 @@ export function SwComboBox<T extends object>(props: SwComboBoxProps<T>) {
     >
       <Label>{label}</Label>
       <div className="flex items-center relative">
-        <SWInput/>
+        <SwInput/>
         <Button className="absolute right-1"><IconChevronDown/></Button>
       </div>
       {description && <Text slot="description">{description}</Text>}

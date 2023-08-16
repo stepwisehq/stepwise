@@ -13,7 +13,7 @@ export interface SWInputProps extends InputProps {
     withIcon?: boolean
 }
 
-export const SWInput= ({className, withIcon, ...props}: SWInputProps) => (
+export const SwInput= ({className, withIcon, ...props}: SWInputProps) => (
     <Input
         className={({isFocusVisible}) => clsx(
             isFocusVisible ? Styles.focusRing : Styles.focus,
