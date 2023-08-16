@@ -29,6 +29,8 @@ public class StepWiseDbContext :
     Workspaces { get; set; } = null!;
     public DbSet<Runbook>
     Runbooks { get; set; } = null!;
+    public DbSet<RunbookFts>
+    RunbookFts { get; set; } = null!;
     public DbSet<Doc>
     Docs { get; set; } = null!;
     public DbSet<DocSnapshot>
@@ -87,6 +89,7 @@ public class StepWiseDbContext :
 
     protected override void OnModelCreating(ModelBuilder builder) {
         builder.HasPostgresExtension("citext");
+        builder.HasPostgresExtension("btree_gin");
         base.OnModelCreating(builder);
         MigrateTablenamesToPostgres(builder);
         // SeedUsers(builder);
@@ -96,6 +99,16 @@ public class StepWiseDbContext :
             .HasOne(s => s.Doc)
             .WithMany(d => d.Snapshots)
             .HasForeignKey(s => s.DocId);
+
+        builder.Entity<RunbookFts>()
+            .HasGeneratedTsVectorColumn(
+                p => p.SearchVector!,
+                "english",  // Text search config
+                p => new { p.Name, p.DocString })  // Included properties
+            .HasIndex(p => new {p.SearchVector, p.OrgId})
+            .HasMethod("GIN");
+
+        builder.Entity<RunbookFts>().HasOne(r => r.Runbook).WithOne().HasForeignKey<RunbookFts>(r => r.RunbookId);
 
         new OrchestrationEntityConfiguration().Configure(builder);
     }

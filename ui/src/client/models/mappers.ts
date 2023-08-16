@@ -766,6 +766,42 @@ export const RunbookMoveDto: coreClient.CompositeMapper = {
   }
 };
 
+export const RunbookFtsDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "RunbookFtsDto",
+    modelProperties: {
+      runbookId: {
+        serializedName: "runbookId",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
+      text: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "text",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      name: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "name",
+        required: true,
+        type: {
+          name: "String"
+        }
+      }
+    }
+  }
+};
+
 export const WorkspaceDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",

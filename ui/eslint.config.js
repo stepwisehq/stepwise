@@ -14,7 +14,8 @@ export default [
         },
         rules: {
             ["ts/semi"]: ["error", "never"],
-            ["ts/indent"]: ["error", 4, { ignoredNodes: ["ConditionalExpression", "JSXElement"] }]
+            ["ts/indent"]: ["error", 4, { ignoredNodes: ["ConditionalExpression", "JSXElement"] }],
+            ["ts/no-unused-vars"]: ["error"]
         }
     }
 ];

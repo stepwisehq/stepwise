@@ -2,7 +2,7 @@ import {PopoverProps as AriaPopoverProps, Popover as AriaPopover, OverlayArrow, 
 
 import './Popover.css'
 
-export interface PopoverProps extends Omit<AriaPopoverProps, 'children'> {
+export interface PopoverProps extends Omit<AriaPopoverProps, 'children'>, React.RefAttributes<HTMLElement> {
     children?: React.ReactNode
 }
 

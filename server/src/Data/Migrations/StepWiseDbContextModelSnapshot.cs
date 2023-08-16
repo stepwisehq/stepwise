@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using NpgsqlTypes;
 using StepWise.Data.Models;
 using StepWise.Orchestration;
 
@@ -26,6 +27,7 @@ namespace StepWise.Data.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "execution_step_status", new[] { "pending", "running", "succeeded", "failed" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "prompt_type", new[] { "boolean", "text", "doc", "number", "date", "file", "approval" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "step_type", new[] { "task", "prompt", "pass", "success", "fail" });
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "btree_gin");
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "citext");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
@@ -1019,7 +1021,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("doc_id");
 
-                    b.Property<Guid?>("ItemContainerId")
+                    b.Property<Guid>("ItemContainerId")
                         .HasColumnType("uuid")
                         .HasColumnName("item_container_id");
 
@@ -1092,6 +1094,54 @@ namespace StepWise.Data.Migrations
                         .HasDatabaseName("ix_runbooks_workflow_id_workflow_revision");
 
                     b.ToTable("runbooks", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.RunbookFts", b =>
+                {
+                    b.Property<int>("RunbookId")
+                        .HasColumnType("integer")
+                        .HasColumnName("runbook_id");
+
+                    b.Property<string>("DocString")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("doc_string");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.Property<NpgsqlTsVector>("SearchVector")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("tsvector")
+                        .HasColumnName("search_vector")
+                        .HasAnnotation("Npgsql:TsVectorConfig", "english")
+                        .HasAnnotation("Npgsql:TsVectorProperties", new[] { "Name", "DocString" });
+
+                    b.Property<int>("WorkspaceId")
+                        .HasColumnType("integer")
+                        .HasColumnName("workspace_id");
+
+                    b.HasKey("RunbookId")
+                        .HasName("pk_runbook_fts");
+
+                    b.HasIndex("OrgId")
+                        .HasDatabaseName("ix_runbook_fts_org_id");
+
+                    b.HasIndex("WorkspaceId")
+                        .HasDatabaseName("ix_runbook_fts_workspace_id");
+
+                    b.HasIndex("SearchVector", "OrgId")
+                        .HasDatabaseName("ix_runbook_fts_search_vector_org_id");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("SearchVector", "OrgId"), "GIN");
+
+                    b.ToTable("runbook_fts", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.Workspace", b =>
@@ -1600,6 +1650,8 @@ namespace StepWise.Data.Migrations
                     b.HasOne("StepWise.Data.Models.ItemContainer", "ItemContainer")
                         .WithMany()
                         .HasForeignKey("ItemContainerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
                         .HasConstraintName("fk_runbooks_item_containers_item_container_id");
 
                     b.HasOne("StepWise.Data.Models.Organization", "Org")
@@ -1646,6 +1698,36 @@ namespace StepWise.Data.Migrations
                     b.Navigation("User");
 
                     b.Navigation("Workflow");
+
+                    b.Navigation("Workspace");
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.RunbookFts", b =>
+                {
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
+                        .WithMany()
+                        .HasForeignKey("OrgId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_runbook_fts_orgs_org_id");
+
+                    b.HasOne("StepWise.Data.Models.Runbook", "Runbook")
+                        .WithOne()
+                        .HasForeignKey("StepWise.Data.Models.RunbookFts", "RunbookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_runbook_fts_runbooks_runbook_id");
+
+                    b.HasOne("StepWise.Data.Models.Workspace", "Workspace")
+                        .WithMany()
+                        .HasForeignKey("WorkspaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_runbook_fts_workspaces_workspace_id");
+
+                    b.Navigation("Org");
+
+                    b.Navigation("Runbook");
 
                     b.Navigation("Workspace");
                 });

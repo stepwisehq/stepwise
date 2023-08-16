@@ -11,6 +11,7 @@ using StepWise.Prose;
 using StepWise.Prose.Model;
 using StepWise.Prose.Collab;
 using StepWise.Prose.Text.Json;
+using StepWise.Prose.Transformation;
 
 namespace StepWise.Services;
 
@@ -62,7 +63,7 @@ public class DocService {
 
     public async Task Publish(Guid docId) {
         await using var transaction = await _db.Database.BeginTransactionAsync();
-        var dbDoc = await GetDoc(docId);
+        var dbDoc = await GetLatestDoc(docId);
 
         if (dbDoc.Commits.Count == 0) dbDoc.Snapshot.IsPublished = true;
 
@@ -93,7 +94,50 @@ public class DocService {
         await transaction.CommitAsync();
     }
 
-    public async Task<Doc> GetDoc(Guid docId, bool published = false) {
+    public async Task Publish2(Guid docId) {
+        var watch = Stopwatch.StartNew();
+        await using var transaction = await _db.Database.BeginTransactionAsync();
+        var dbDoc = await GetLatestDoc(docId);
+
+        Console.WriteLine(dbDoc.Dump());
+
+        if (dbDoc.Commits.Count == 0) dbDoc.Snapshot.IsPublished = true;
+
+        if (dbDoc.Commits.Count > 0 ) {
+            var schema = _prose.Schemas["v0"];
+            var doc = Node.FromJSON(schema, NodeDto.FromJson(dbDoc.Snapshot.DocJson));
+
+            var steps = dbDoc.Commits.SelectMany(c =>
+                c.Steps.EnumerateArray()
+                    .Select(s => Prose.Transformation.StepDto.FromJson(s))
+                    .Select(s => Prose.Transformation.Step.FromJSON(schema, s!))
+                    .ToList());
+
+            var tr = new Transform(doc);
+            foreach (var step in steps) {
+                tr.MaybeStep(step);
+            }
+
+            var snapshot = new DocSnapshot {
+                Version = dbDoc.Version,
+                DocId = dbDoc.Id,
+                IsPublished = true,
+                DocJson = tr.Doc.ToJSON().ToJsonElement()
+            };
+            dbDoc.Snapshots.Add(snapshot);
+        }
+
+        await _db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        // watch.Stop();
+        Console.WriteLine($"Publish timexs {watch.Elapsed.TotalMicroseconds}us");
+    }
+
+    public async Task<Schema> GetSchemaAsync(string schemaName) {
+        return _prose.Schemas[schemaName];
+    }
+
+    public async Task<Doc> GetPublishedDoc(Guid docId) {
         var doc = await _db.Docs.FindAsync(docId) ?? throw new Exception("Document not found.");
         await _db.Docs.LockContent(doc);
 
@@ -101,23 +145,40 @@ public class DocService {
 
         var snap = await _db.Entry(doc).Collection(d => d.Snapshots)
             .Query()
-            .Where(s => s.IsPublished == published)
+            .Where(s => s.IsPublished == true)
             .OrderByDescending(s => s.Version)
             .FirstOrDefaultAsync() ?? throw new Exception("Snapshot not found for document.");
 
-        if (!published) {
-            await _db.Entry(doc).Collection(d => d.Commits)
-                .Query()
-                .Where(c => c.Version > snap.Version)
-                .OrderBy(c => c.Version)
-                .ToListAsync();
-        }
+        return doc;
+    }
+
+    public async Task<Doc> GetLatestDoc(Guid docId) {
+        var doc = await _db.Docs.FindAsync(docId) ?? throw new Exception("Document not found.");
+        await _db.Docs.LockContent(doc);
+
+        if (doc is null) throw new Exception("Document not found.");
+
+        var snap = await _db.Entry(doc).Collection(d => d.Snapshots)
+            .Query()
+            .OrderByDescending(s => s.Version)
+            .FirstOrDefaultAsync() ?? throw new Exception("Snapshot not found for document.");
+
+
+        await _db.Entry(doc).Collection(d => d.Commits)
+            .Query()
+            .Where(c => c.Version > snap.Version)
+            .OrderBy(c => c.Version)
+            .ToListAsync();
 
         return doc;
     }
 
     public async Task<Prose.DocMaterial> GetDocMaterial(Guid docId, bool published = false) {
-        var doc = await GetDoc(docId, published);
+        var doc = published switch {
+            true => await GetPublishedDoc(docId),
+            false => await GetLatestDoc(docId)
+        };
+
         return new Prose.DocMaterial {
             Schema = "v0",
             Version = doc.Snapshot.Version,
@@ -140,7 +201,7 @@ public class DocService {
 
         Console.WriteLine($"Existing commit check {watch.Elapsed.TotalMicroseconds}us");
 
-        var dbDoc = await GetDoc(dto.DocId);
+        var dbDoc = await GetLatestDoc(dto.DocId);
 
         Console.WriteLine($"Fetched doc material {watch.Elapsed.TotalMicroseconds}us");
 
@@ -231,7 +292,7 @@ public class DocService {
 
         Console.WriteLine($"Existing commit check {watch.Elapsed.TotalMicroseconds}us");
 
-        var dbDoc = await GetDoc(dto.DocId);
+        var dbDoc = await GetLatestDoc(dto.DocId);
 
         Console.WriteLine($"Fetched doc material {watch.Elapsed.TotalMicroseconds}us");
 

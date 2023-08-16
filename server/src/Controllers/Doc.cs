@@ -50,7 +50,7 @@ public class DocsController : ControllerBase {
         var authRes = await _auth.AuthorizeAsync(User, org, DocOperations.Update);
         if (!authRes.Succeeded) return Forbid();
 
-        await _docs.Publish(id);
+        await _docs.Publish2(id);
 
         return true;
     }

@@ -75,6 +75,10 @@ export class RunbookStore {
         this.selectedRunbook = runbook
     }
 
+    async search(org: number, query: string) {
+        return await this.sw.runbookSearch(org, query)
+    }
+
     async load(org: number) {
         const runbooks = await this.sw.runbookListByOrg(org)
         this.add(...runbooks)
@@ -91,7 +95,7 @@ export class RunbookStore {
     }
 
     async publish(runbook: Runbook) {
-        await this.docs.publish(runbook.doc)
+        await this.sw.runbookPublish(runbook.orgId, runbook.id)
     }
 
     async loadById(id: number) {
@@ -172,10 +176,10 @@ export class Runbook {
         return this.ancestors.length
     }
 
-    get treeDepth() {
-        let maxDepth = this.depth
+    get subTreeDepth() {
+        let maxDepth = 0
         this.children.forEach(c => {
-            const cDepth = c.treeDepth
+            const cDepth = c.subTreeDepth + 1
             if (cDepth > maxDepth) maxDepth = cDepth
         })
         return maxDepth

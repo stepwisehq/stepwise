@@ -16,6 +16,7 @@ import { Key, useContext, useEffect, useState } from "react"
 import { Dialog, Heading, Separator } from "react-aria-components"
 import {LogoIcon} from "@/components/Logo/LogoIcon"
 import { AriaToggleButton } from "@/components/AriaToggleButton"
+import { RunbookSearch } from "@/components/ComboBox/ComboBox2"
 
 
 export const Header = observer(() => {
@@ -33,7 +34,8 @@ export const Header = observer(() => {
                                 <AriaToggleButton isQuiet isDisabled>Vault</AriaToggleButton>
                                 <AriaToggleButton isQuiet isDisabled>Integrations</AriaToggleButton>
                                 <AriaToggleButton isQuiet isDisabled>Settings</AriaToggleButton>
-                                <AriaTextField aria-label="Search" icon={IconSearch} placeholder="Search"/>
+                                {/* <AriaTextField aria-label="Search" icon={IconSearch} placeholder="Search"/> */}
+                                <RunbookSearch/>
                                 <UserMenu/>
                                         {/* <Dialog>
                                         {({close}) =>

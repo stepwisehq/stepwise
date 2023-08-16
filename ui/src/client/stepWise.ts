@@ -59,6 +59,10 @@ import {
   RunbookMoveDto,
   RunbookMoveOptionalParams,
   RunbookMoveResponse,
+  RunbookPublishOptionalParams,
+  RunbookPublishResponse,
+  RunbookSearchOptionalParams,
+  RunbookSearchResponse,
   WorkspaceListOptionalParams,
   WorkspaceListResponse,
   WorkspaceCreateDto,
@@ -503,6 +507,40 @@ export class StepWise extends coreClient.ServiceClient {
     return this.sendOperationRequest(
       { id, body, options },
       runbookMoveOperationSpec
+    );
+  }
+
+  /**
+   * Publish Runbook
+   * @param org
+   * @param id
+   * @param options The options parameters.
+   */
+  runbookPublish(
+    org: number,
+    id: number,
+    options?: RunbookPublishOptionalParams
+  ): Promise<RunbookPublishResponse> {
+    return this.sendOperationRequest(
+      { org, id, options },
+      runbookPublishOperationSpec
+    );
+  }
+
+  /**
+   * Search Runbooks
+   * @param org
+   * @param search
+   * @param options The options parameters.
+   */
+  runbookSearch(
+    org: number,
+    search: string,
+    options?: RunbookSearchOptionalParams
+  ): Promise<RunbookSearchResponse> {
+    return this.sendOperationRequest(
+      { org, search, options },
+      runbookSearchOperationSpec
     );
   }
 
@@ -977,6 +1015,41 @@ const runbookMoveOperationSpec: coreClient.OperationSpec = {
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id1],
   headerParameters: [Parameters.contentType, Parameters.accept],
   mediaType: "json",
+  serializer
+};
+const runbookPublishOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{org}/runbooks/{id}/publish",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: { type: { name: "Boolean" } }
+    }
+  },
+  urlParameters: [
+    Parameters.$host,
+    Parameters.apiVersion,
+    Parameters.org,
+    Parameters.id1
+  ],
+  headerParameters: [Parameters.accept],
+  serializer
+};
+const runbookSearchOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{org}/runbooks/search",
+  httpMethod: "GET",
+  responses: {
+    200: {
+      bodyMapper: {
+        type: {
+          name: "Sequence",
+          element: { type: { name: "Composite", className: "RunbookFtsDto" } }
+        }
+      }
+    }
+  },
+  queryParameters: [Parameters.search],
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.org],
+  headerParameters: [Parameters.accept],
   serializer
 };
 const workspaceListOperationSpec: coreClient.OperationSpec = {

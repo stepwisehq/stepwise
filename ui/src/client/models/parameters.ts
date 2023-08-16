@@ -250,6 +250,17 @@ export const body6: OperationParameter = {
   mapper: RunbookMoveDtoMapper
 };
 
+export const search: OperationQueryParameter = {
+  parameterPath: "search",
+  mapper: {
+    serializedName: "search",
+    required: true,
+    type: {
+      name: "String"
+    }
+  }
+};
+
 export const body7: OperationParameter = {
   parameterPath: "body",
   mapper: WorkspaceCreateDtoMapper

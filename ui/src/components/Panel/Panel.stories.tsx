@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { useArgs } from '@storybook/client-api'
 
 import { Panel } from './Panel'
-import { AriaButton } from '../Button/Button'
+import { Button } from '../Button/Button'
 import { Icon } from '../Icon'
 import { IconDots, IconEdit } from '@tabler/icons-react'
 import { DialogTrigger } from 'react-aria-components'

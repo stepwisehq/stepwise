@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
+using NpgsqlTypes;
 using StepWise.Data.Extensions;
 using StepWise.Data.Models.Intefaces;
 using StepWise.Orchestration;
@@ -55,4 +56,28 @@ public class Runbook : IRankable, IParentable<int, int?>, ITemporal {
     CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime
     UpdatedAt { get; set; } = DateTime.UtcNow;
+}
+
+public class RunbookFts {
+    [Key]public int
+    RunbookId { get; init; }
+    public Runbook?
+    Runbook { get; init; }
+
+    public required string
+    Name { get; set;}
+
+    public Organization?
+    Org { get; init; }
+    public required int OrgId { get; set; }
+
+    public Workspace?
+    Workspace { get; set; }
+    public int WorkspaceId { get; set; }
+
+    public required string
+    DocString { get; init; }
+
+    public NpgsqlTsVector?
+    SearchVector { get; init; }
 }

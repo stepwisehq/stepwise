@@ -11,7 +11,7 @@ using StepWise.Data.Extensions;
 using StepWise.Dto;
 using StepWise.Orchestration;
 using StepWise.Services;
-
+using StepWise.Prose.Model;
 
 namespace StepWise.Controllers;
 
@@ -235,7 +235,63 @@ public class RunbooksController : ControllerBase {
         return RunbookDto.FromEntity(dbRunbook);
     }
 
+    [SwaggerOperation(Summary = "Publish Runbook")]
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/runbooks/{id}/publish", Name = "RunbookPublish")]
+    public async Task<ActionResult<bool>> PublishRunbook(int org, int id) {
+        var dbRunbook = await _context.Runbooks.FindAsync(id);
+        if (dbRunbook is null) return NotFound();
+
+        var authResult = await _auth.AuthorizeAsync(User, dbRunbook, RunbookOperations.Update);
+        if (!authResult.Succeeded) return Forbid();
+
+        // await using var tx = await _context.Database.BeginTransactionAsync();
+
+        await _docs.Publish(dbRunbook.DocId);
+        var doc = await _docs.GetPublishedDoc(dbRunbook.DocId);
+
+        var schema = await _docs.GetSchemaAsync("v0");
+        var node = NodeDto.FromJson(doc.Snapshot.DocJson);
+        var docNode = Node.FromJSON(schema, node);
+
+        var text = docNode.TextBetween(0, docNode.NodeSize - 2, "\n");
+
+        var fts = new RunbookFts {
+            Name = dbRunbook.Name,
+            OrgId = dbRunbook.OrgId,
+            RunbookId = dbRunbook.Id,
+            DocString = text,
+            WorkspaceId = dbRunbook.WorkspaceId,
+        };
+        Console.WriteLine(fts.Dump());
+
+        await _context.RunbookFts.Upsert(fts).RunAsync();
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
+
+    [SwaggerOperation(Summary = "Search Runbooks")]
+    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{org:int}/runbooks/search", Name = "RunbookSearch")]
+    public async Task<ActionResult<List<RunbookFtsDto>>> SearchRunbook(int org, [Required, FromQuery]string search) {
+        var authResult = await _auth.AuthorizeAsync(User, org, RunbookOperations.List);
+
+        if (string.IsNullOrEmpty(search)) return new List<RunbookFtsDto>();
+
+        var results = await (
+            from r in _context.RunbookFts
+            let QUERY = EF.Functions.ToTsQuery( ((string)(object)EF.Functions.WebSearchToTsQuery("english", search)) + ":*")
+            where r.OrgId == org && r.SearchVector.Matches(QUERY)
+            select new RunbookFtsDto {
+                Name = r.Name,
+                RunbookId = r.RunbookId,
+                Text = QUERY.GetResultHeadline(r.DocString),
+            }).Take(10).ToListAsync();
+
+        return results;
+    }
+
     private bool RunbookExists(int id) {
         return _context.Runbooks.Any(e => e.Id == id);
     }
+
 }

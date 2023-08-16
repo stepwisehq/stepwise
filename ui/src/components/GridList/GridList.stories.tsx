@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
 import { GridList, Item } from './GridList'
-import { AriaButton } from '../Button/Button'
+import { Button } from '../Button/Button'
 import { Icon } from '../Icon'
 import { IconDots, IconInfoCircle } from '@tabler/icons-react'
 import { Popover } from '../Popover/Popover'
@@ -27,16 +27,16 @@ export const Default = {
         <GridList aria-label="Favorite pokemon" selectionMode="none" onAction={alert}>
             <GridItem textValue="Charizard" id="charizard">
                 Charizard
-                <AriaButton isQuiet><Icon icon={IconInfoCircle}/></AriaButton>
+                <Button isQuiet><Icon icon={IconInfoCircle}/></Button>
             </GridItem>
             <Item textValue="Charizard" id="squirtle">
                 Squirtel
-                <AriaButton isQuiet><Icon icon={IconInfoCircle}/></AriaButton>
+                <Button isQuiet><Icon icon={IconInfoCircle}/></Button>
             </Item>
             <Item textValue="Charizard" id="pikachu">
                 Pikachu
                 <MenuTrigger>
-                    <AriaButton isQuiet><Icon icon={IconDots}/></AriaButton>
+                    <Button isQuiet><Icon icon={IconDots}/></Button>
                     <Popover>
                         <Menu>
                             <MenuItem id="cut">Cut</MenuItem>

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { useArgs } from '@storybook/client-api'
 
 import { AlertDialog } from './AlertDialog'
-import { AriaButton } from '../Button/Button'
+import { Button } from '../Button/Button'
 import { Icon } from '../Icon'
 import { IconCursorText, IconEdit, IconTrash } from '@tabler/icons-react'
 import { IconDots } from '@tabler/icons-react'
@@ -29,10 +29,10 @@ export const Default: Story = {
     },
     render: (args) => (
         <DialogTrigger>
-            <AriaButton>
+            <Button>
                 <Icon icon={IconTrash}/>
                 <Text>Delete</Text>
-            </AriaButton>
+            </Button>
             <AlertDialog {...args}>
                 Are you sure you would like to delete this item?
             </AlertDialog>

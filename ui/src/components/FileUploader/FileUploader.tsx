@@ -3,7 +3,7 @@ import { useRef } from "react"
 import { useDrop } from "react-aria"
 import { Icon } from "../Icon"
 import { IconFileCheck, IconFileUpload, IconFileX, IconX } from "@tabler/icons-react"
-import { AriaButton } from "../Button/Button"
+import { Button } from "../Button/Button"
 import { IUpload, UploadStatus, UploadStore, createMockUpload } from "@/stores/Upload"
 
 const UploadEntry = observer(({upload}: {upload: IUpload<any>}) => {
@@ -15,7 +15,7 @@ const UploadEntry = observer(({upload}: {upload: IUpload<any>}) => {
 
     return (
     <div className="flex flex-col items-center w-28 text-sm relative pt-2">
-        <div className="absolute top-0 right-0"><AriaButton isQuiet onPress={upload.abort.bind(upload)}><Icon icon={IconX}/></AriaButton></div>
+        <div className="absolute top-0 right-0"><Button isQuiet onPress={upload.abort.bind(upload)}><Icon icon={IconX}/></Button></div>
         <Icon icon={icon} size={64} stroke={1}/>
         <div>{Math.floor(upload.progress * 100)}%</div>
         <div className="break-words w-full text-center">{name}</div>

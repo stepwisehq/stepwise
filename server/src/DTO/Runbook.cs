@@ -61,3 +61,20 @@ public record RunbookDto {
         };
     }
 }
+
+public record RunbookFtsDto {
+    [Required]public required string
+    Name { get; init; }
+    [Required]public required int
+    RunbookId { get; init; }
+    [Required]public required string
+    Text { get; init; }
+
+    public static RunbookFtsDto FromEntity(RunbookFts fts) {
+        return new RunbookFtsDto {
+            Name = fts.Name,
+            RunbookId = fts.RunbookId,
+            Text = fts.DocString
+        };
+    }
+}

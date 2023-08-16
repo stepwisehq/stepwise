@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { useArgs } from '@storybook/client-api'
 
 import { Menu, MenuButton, MenuItem, MenuTrigger } from './Menu'
-import { AriaButton } from '../Button/Button'
+import { Button } from '../Button/Button'
 import { Icon } from '../Icon'
 import { IconCursorText, IconEdit, IconTrash } from '@tabler/icons-react'
 import { IconDots } from '@tabler/icons-react'
@@ -28,7 +28,7 @@ export const Default: Story = {
 
         return (
         <MenuTrigger {...args} onOpenChange={(isOpen) => updateArgs({isOpen})}>
-            <AriaButton isQuiet><Icon icon={IconDots}/></AriaButton>
+            <Button isQuiet><Icon icon={IconDots}/></Button>
             <Popover>
                 <Menu>
                     <MenuItem id="cut">
@@ -50,7 +50,7 @@ export const Default: Story = {
 export const IsOpen: Story = {
     render() {return (
         <MenuTrigger isOpen>
-            <AriaButton isQuiet><Icon icon={IconDots}/></AriaButton>
+            <Button isQuiet><Icon icon={IconDots}/></Button>
             <Popover>
             <Menu>
                 <MenuItem id="copy" textValue='Copy'>

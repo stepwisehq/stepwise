@@ -136,6 +136,12 @@ export interface RunbookMoveDto {
   operation: RunbookMoveOp;
 }
 
+export interface RunbookFtsDto {
+  runbookId: number;
+  text: string;
+  name: string;
+}
+
 export interface WorkspaceDto {
   id: number;
   name: string;
@@ -456,6 +462,23 @@ export interface RunbookMoveOptionalParams
 
 /** Contains response data for the runbookMove operation. */
 export type RunbookMoveResponse = RunbookDto;
+
+/** Optional parameters. */
+export interface RunbookPublishOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the runbookPublish operation. */
+export type RunbookPublishResponse = {
+  /** The parsed response body. */
+  body: boolean;
+};
+
+/** Optional parameters. */
+export interface RunbookSearchOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the runbookSearch operation. */
+export type RunbookSearchResponse = RunbookFtsDto[];
 
 /** Optional parameters. */
 export interface WorkspaceListOptionalParams

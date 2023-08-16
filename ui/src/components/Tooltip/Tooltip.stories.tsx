@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { useArgs } from '@storybook/client-api'
 
 import { Tooltip, TooltipTrigger } from './Tooltip'
-import { AriaButton } from '../Button/Button'
+import { Button } from '../Button/Button'
 import { Icon } from '../Icon'
 import { IconEdit } from '@tabler/icons-react'
 
@@ -21,7 +21,7 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {
     render(args) {return (
         <TooltipTrigger>
-            <AriaButton><Icon icon={IconEdit}/></AriaButton>
+            <Button><Icon icon={IconEdit}/></Button>
             <Tooltip {...args}>
                 Edit
             </Tooltip>
@@ -32,7 +32,7 @@ export const Default: Story = {
 export const Open: Story = {
     render(args) {return (
         <TooltipTrigger isOpen>
-            <AriaButton><Icon icon={IconEdit}/></AriaButton>
+            <Button><Icon icon={IconEdit}/></Button>
             <Tooltip {...args}>
                 Edit
             </Tooltip>
