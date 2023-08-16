@@ -73,7 +73,6 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
                 <EditorContent editor={editor?.tipTap || null} className={clsx(
                     'sw-editor',
                     'dark:text-zinc-100',
-                    'pt-24 pb-48'
                 )}/>
             </div>
             </div>

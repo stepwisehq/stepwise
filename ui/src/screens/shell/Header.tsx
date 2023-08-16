@@ -1,5 +1,4 @@
 import { Button } from "@/components/Button"
-import { AriaTextField } from "@/components/AriaTextField/TextField"
 import { Avatar } from "@/components/Avatar/Avatar"
 import { Icon } from "@/components/Icon"
 import { Menu, MenuItem, MenuTrigger } from "@/components/Menu/Menu"
@@ -10,13 +9,13 @@ import { Text } from "@/components/Text/Text"
 import { OrgContext } from "@/contexts"
 import { useAuthStore } from "@/hooks/useStores"
 import { LoginWidget } from "@/widgets/Login"
-import { IconLogin, IconLogout, IconSearch } from "@tabler/icons-react"
+import { IconLogin, IconLogout } from "@tabler/icons-react"
 import { observer } from "mobx-react-lite"
 import { Key, useContext, useEffect, useState } from "react"
 import { Dialog, Heading, Separator } from "react-aria-components"
 import {LogoIcon} from "@/components/Logo/LogoIcon"
 import { AriaToggleButton } from "@/components/AriaToggleButton"
-import { RunbookSearch } from "@/components/ComboBox/ComboBox2"
+import { RunbookSearch } from "@/components/widgets/RunbookSearch"
 
 
 export const Header = observer(() => {

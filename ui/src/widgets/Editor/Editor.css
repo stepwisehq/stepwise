@@ -1,7 +1,8 @@
 .ProseMirror {
     outline-style: none;
     min-height: 110vh;
-    padding-top: 1rem;
+    @apply pt-12 pb-24;
+
     /* Center the content via calculated padding so entire space is same element
     Ensures clicks anywhere in the space will focus the editor */
     padding-left: max(2.5rem, calc( ((100% - 40rem) / 2) + .5rem ));
@@ -42,12 +43,4 @@
     &::-webkit-scrollbar-corner {
         display: none;
     }
-}
-
-.sw-editor__content-wrapper {
-    cursor: text;
-    padding-top: 5rem;
-    padding-left: 2.5rem;
-    padding-right: 1rem;
-    padding-bottom: 5rem;
 }
