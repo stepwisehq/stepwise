@@ -28,9 +28,16 @@ export const BaseTabsStyles = {
         secondary: {
             tabs: 'sw-secondary sw-aria-tabs',
             tabList: 'sw-secondary sw-aria-tab-list flex justify-start ',
-            tab: 'sw-secondary sw-aria-tab  py-3 cursor-pointer dark:text-gray-200 no-underline hover:no-underline flex items-center space-x-4',
+            tab: 'sw-secondary sw-aria-tab  py-3 cursor-pointer dark:text-gray-200 no-underline hover:no-underline flex items-center space-x-4 rounded',
             tabPanels: 'sw-secondary sw-aria-tab-panels bg-yellow-500',
             tabPanel: 'sw-secondary sw-aria-tab-panel h-full overflow-hidden',
+        },
+        compact: {
+            tabs: 'sw-compact sw-aria-tabs',
+            tabList: 'sw-compact sw-aria-tab-list flex justify-start ',
+            tab: 'sw-compact sw-aria-tab  cursor-pointer dark:text-gray-200 no-underline hover:no-underline transition duration-150 ease-out hover:ease-in',
+            tabPanels: 'sw-compact sw-aria-tab-panels bg-yellow-500',
+            tabPanel: 'sw-compact sw-aria-tab-panel h-full overflow-hidden',
         },
     }
 }

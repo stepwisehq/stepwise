@@ -90,6 +90,21 @@ html.dark body{
   }
 }
 
+.sw-aria-tabs.sw-compact{
+
+  .sw-aria-tab[aria-selected="true"], .sw-aria-tab[aria-selected="true"]:hover {
+    @apply bg-gray-200 text-gray-900 ;
+    @apply relative;
+    &:after{
+      @apply absolute left-0 top-0 bottom-0 w-1 bg-pink-500;
+      content: "";
+    }
+  }
+  .sw-aria-tab:hover{
+    @apply bg-pink-200 dark:bg-gray-900;
+  }
+}
+
 
 
 .sw-aria-tab.secondary[aria-selected="true"]:hover{
