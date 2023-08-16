@@ -35,9 +35,9 @@ export const MainContent = observer(() => {
                 className="bg-gray-50 w-[20%] min-w-[320px] flex-none dark:bg-zinc-900 border-r border-gray-300 dark:border-zinc-700"
                
             >
-                <AriaTabs variant="secondary" orientation="vertical">
+                <AriaTabs variant="compact" orientation="vertical">
                     <div className="border-r border-gray-300 bg-gray-50">
-                        <AriaTabList variant="secondary">
+                        <AriaTabList variant="compact">
                             {tabsToInclude(!!workspaceCtx.activeRunbook)}
                         </AriaTabList>
 
@@ -117,7 +117,7 @@ MainContent.displayName = 'MainContent'
 
 function tabsToInclude(runbookSelected: boolean) {
     const tabs = [
-        <Tab id="RbL" variant="secondary">
+        <Tab id="RbL" variant="compact">
             <div className="flex justify-center flex-col text-center h-10 w-6">
                 <IconBook2 className="h-7 w-7 mx-auto"/>
 
@@ -126,7 +126,7 @@ function tabsToInclude(runbookSelected: boolean) {
     ]
 
     runbookSelected && tabs.push(
-        <Tab id="WfS" variant="secondary">
+        <Tab id="WfS" variant="compact">
             <div className="flex justify-center flex-col text-center h-10 w-6">
                 <IconListDetails className="h-7 w-7 mx-auto"/>
 
