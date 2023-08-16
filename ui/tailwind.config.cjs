@@ -10,7 +10,7 @@ module.exports = {
         /** Documentation optimized typography */
         doc: {
           css: {
-            color: theme('colors.slate[900]'),
+            color: theme('colors.slate[600]'),
             '--tw-prose-bullets': theme('colors.slate[900]'),
             '--tw-prose-counters': theme('colors.slate[900]'),
             lineHeight: 1.25,
