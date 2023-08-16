@@ -11,7 +11,7 @@ const meta = {
     tags: ['autodocs'],
     argTypes: {
         variant: {
-            options: ['primary', 'secondary'],
+            options: ['primary', 'secondary', 'compact'],
             control: { type: 'radio' },
         },
         size: {
