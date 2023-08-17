@@ -147,7 +147,7 @@ export const RunbookList = observer(() => {
                         <IconDragDrop size={15}/>
                     </Button>
                     <span className="truncate text-sm" title={item.name}>{item.name}</span>
-                    {displayMenu && <RunbookItemMenu isOpen={menuOpen} onOpenChange={setMenuOpen} runbook={item.runbook} workspace={workspaceCtx}/>}
+                    <RunbookItemMenu isHidden={!displayMenu} isOpen={menuOpen} onOpenChange={setMenuOpen} runbook={item.runbook} workspace={workspaceCtx}/>
                     </>)}}
             </TreeGridList>
         </div>

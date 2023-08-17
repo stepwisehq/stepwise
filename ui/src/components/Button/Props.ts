@@ -13,4 +13,6 @@ export interface ButtonProps extends AriaButtonProps {
     size?: 'xs' | 'sm' | 'md' | 'lg'
 
     // children: ReactElement | ReactFragment
+
+    isHidden?: boolean
 }

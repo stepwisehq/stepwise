@@ -43,6 +43,7 @@ export const Button = forwardRef((props: ButtonProps, ref: ForwardedRef<HTMLButt
     const {
         size = 'md',
         isQuiet = false,
+        isHidden = false,
         variant = 'secondary',
         children,
         ...otherProps
@@ -61,7 +62,8 @@ export const Button = forwardRef((props: ButtonProps, ref: ForwardedRef<HTMLButt
                     isFocusVisible && BaseButtonStyles.focus,
               isQuiet ? BaseButtonStyles.border.quiet : BaseButtonStyles.border.loud,
               isDisabled && BaseButtonStyles.disabled[variant],
-              !isDisabled && BaseButtonStyles.hover
+              !isDisabled && BaseButtonStyles.hover,
+              isHidden && "hidden"
                 )}
             {...otherProps}
             ref={ref}

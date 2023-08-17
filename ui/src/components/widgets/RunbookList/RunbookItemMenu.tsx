@@ -13,6 +13,7 @@ import { WorkspaceCtx } from "@/stores/WorkspaceCtx"
 import { RJSFSchema, UiSchema } from "@rjsf/utils"
 import validator from '@rjsf/validator-ajv8'
 import { IconCursorText, IconDots, IconPencil, IconTrash } from "@tabler/icons-react"
+import clsx from "clsx"
 import { observer } from "mobx-react-lite"
 import { createViewModel } from "mobx-utils"
 import { Key, useContext, useState } from "react"
@@ -22,9 +23,10 @@ import { MenuTriggerProps } from "react-stately"
 export interface RunbookItemMenuProps extends MenuTriggerProps {
     runbook: Runbook
     workspace: WorkspaceCtx
+    isHidden?: boolean
 }
 
-export const RunbookItemMenu = observer(({runbook, workspace, ...otherProps}: RunbookItemMenuProps) => {
+export const RunbookItemMenu = observer(({runbook, workspace, isHidden = false, ...otherProps}: RunbookItemMenuProps) => {
     const [isEditOpen, setIsEditOpen] = useState(false)
     const [isDeleteOpen, setIsDeleteOpen] = useState(false)
 
@@ -45,7 +47,7 @@ export const RunbookItemMenu = observer(({runbook, workspace, ...otherProps}: Ru
 
     return (
     <MenuTrigger {...otherProps}>
-        <Button isQuiet><Icon icon={IconDots}/></Button>
+        <Button isQuiet isHidden={isHidden}><Icon icon={IconDots}/></Button>
         <Popover>
             <Menu autoFocus={true} onAction={handleSelect}>
                 <MenuItem id="rename">
