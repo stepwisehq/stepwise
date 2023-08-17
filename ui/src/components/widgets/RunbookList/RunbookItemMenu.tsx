@@ -17,13 +17,14 @@ import { observer } from "mobx-react-lite"
 import { createViewModel } from "mobx-utils"
 import { Key, useContext, useState } from "react"
 import { Heading, Separator } from "react-aria-components"
+import { MenuTriggerProps } from "react-stately"
 
-export interface RunbookItemMenuProps {
+export interface RunbookItemMenuProps extends MenuTriggerProps {
     runbook: Runbook
     workspace: WorkspaceCtx
 }
 
-export const RunbookItemMenu = observer(({runbook, workspace}: RunbookItemMenuProps) => {
+export const RunbookItemMenu = observer(({runbook, workspace, ...otherProps}: RunbookItemMenuProps) => {
     const [isEditOpen, setIsEditOpen] = useState(false)
     const [isDeleteOpen, setIsDeleteOpen] = useState(false)
 
@@ -43,7 +44,7 @@ export const RunbookItemMenu = observer(({runbook, workspace}: RunbookItemMenuPr
     }
 
     return (
-    <MenuTrigger>
+    <MenuTrigger {...otherProps}>
         <Button isQuiet><Icon icon={IconDots}/></Button>
         <Popover>
             <Menu autoFocus={true} onAction={handleSelect}>

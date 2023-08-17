@@ -79,6 +79,7 @@ builder.Services.AddCodeFirstGrpc();
 builder.Services.AddStepWisePlugins();
 builder.Services.AddScoped<PgBlobStorage>();
 builder.Services.AddScoped<DocService>();
+builder.Services.AddScoped<RunbookService>();
 builder.Services.AddScoped<OrganizationService>();
 builder.Services.AddTransient<IMailService, MailKitMailService>();
 builder.Services.AddScoped<FileSystem>();

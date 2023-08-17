@@ -19,16 +19,19 @@ namespace StepWise.Controllers;
 [ApiController]
 public class RunbooksController : ControllerBase {
     private readonly StepWiseDbContext _context;
+    private readonly RunbookService _runbooks;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IAuthorizationService _auth;
     private readonly DocService _docs;
 
     public RunbooksController(
         StepWiseDbContext context,
+        RunbookService runbooks,
         UserManager<ApplicationUser> userManager,
         IAuthorizationService authorizationService,
         DocService docs) {
         _context = context;
+        _runbooks = runbooks;
         _userManager = userManager;
         _auth = authorizationService;
         _docs = docs;
@@ -78,7 +81,7 @@ public class RunbooksController : ControllerBase {
 
     [SwaggerOperation(Summary = "Update Runbook")]
     [HttpPut("{id}", Name = "RunbookUpdate")]
-    public async Task<ActionResult<RunbookDto>> PutRunbook(int id, [Required]RunbookUpdateDto dto) {
+    public async Task<ActionResult<RunbookDto>> UpdateRunbook(int id, [Required]RunbookUpdateDto dto) {
         var dbRunbook = await _context.Runbooks.FindAsync(id);
         if (dbRunbook == null) return NotFound();
 
@@ -87,8 +90,10 @@ public class RunbooksController : ControllerBase {
 
         if (dto.Name is not null) dbRunbook.Name = dto.Name;
 
+
         try {
             await _context.SaveChangesAsync();
+            await _runbooks.IndexRunbook(dbRunbook);
         }
         catch (DbUpdateConcurrencyException) {
             if (!RunbookExists(id))
@@ -244,28 +249,8 @@ public class RunbooksController : ControllerBase {
         var authResult = await _auth.AuthorizeAsync(User, dbRunbook, RunbookOperations.Update);
         if (!authResult.Succeeded) return Forbid();
 
-        // await using var tx = await _context.Database.BeginTransactionAsync();
-
         await _docs.Publish(dbRunbook.DocId);
-        var doc = await _docs.GetPublishedDoc(dbRunbook.DocId);
-
-        var schema = await _docs.GetSchemaAsync("v0");
-        var node = NodeDto.FromJson(doc.Snapshot.DocJson);
-        var docNode = Node.FromJSON(schema, node);
-
-        var text = docNode.TextBetween(0, docNode.NodeSize - 2, "\n");
-
-        var fts = new RunbookFts {
-            Name = dbRunbook.Name,
-            OrgId = dbRunbook.OrgId,
-            RunbookId = dbRunbook.Id,
-            DocString = text,
-            WorkspaceId = dbRunbook.WorkspaceId,
-        };
-        Console.WriteLine(fts.Dump());
-
-        await _context.RunbookFts.Upsert(fts).RunAsync();
-        await _context.SaveChangesAsync();
+        await _runbooks.IndexRunbook(dbRunbook);
 
         return true;
     }

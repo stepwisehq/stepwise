@@ -10,6 +10,7 @@ import {
 } from 'react-aria-components'
 
 import './TreeGridList.css'
+import { useHover } from 'react-aria'
 
 
 export interface GridListProps<T> extends AriaGridListProps<T> {}
@@ -79,9 +80,12 @@ interface ItemInnerProps {
 }
 
 const ItemInner = memo(({item, props, renderProps, children}: ItemInnerProps) => {
+
+    const {isHovered, hoverProps} = useHover({})
+
     return <>
-        <div className='sw-gridlist__ItemControls flex' data-selected={renderProps.isSelected} data-pressed={renderProps.isPressed}>
-            {children(item, renderProps)}
+        <div {...hoverProps} className='sw-gridlist__ItemControls flex' data-selected={renderProps.isSelected} data-pressed={renderProps.isPressed}>
+            {children(item, {...renderProps, isHovered})}
         </div>
         {item.children?.length > 0 && <div className="pl-6">
             <DndGridList

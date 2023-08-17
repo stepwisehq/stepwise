@@ -1,5 +1,5 @@
 import { observer } from "mobx-react-lite"
-import { useContext, useEffect } from "react"
+import { useContext, useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { IconDragDrop } from "@tabler/icons-react"
 
@@ -138,13 +138,17 @@ export const RunbookList = observer(() => {
                     workspaceCtx.setActiveRunbook(runbook!)
                     if (runbook) navigate(`/${runbook.orgId}/${runbook.workspaceId}/${runbook.id}`)
                 }}>
-                {(item, props) => (<>
+                {(item, props) => {
+                    const [menuOpen, setMenuOpen] = useState(false)
+
+                    const displayMenu = props.isHovered || menuOpen
+                    return (<>
                     <Button slot="drag">
                         <IconDragDrop size={15}/>
                     </Button>
                     <span className="truncate text-sm" title={item.name}>{item.name}</span>
-                    <RunbookItemMenu runbook={item.runbook} workspace={workspaceCtx}/>
-                </>)}
+                    {displayMenu && <RunbookItemMenu isOpen={menuOpen} onOpenChange={setMenuOpen} runbook={item.runbook} workspace={workspaceCtx}/>}
+                    </>)}}
             </TreeGridList>
         </div>
     )
