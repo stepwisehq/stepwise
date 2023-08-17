@@ -20,7 +20,7 @@ export const LoginScreen = () => {
 
     return (
 
-        <div className="flex items-center px-3 w-screen h-screen justify-around radial-top-right  bg-gradient-to-r from-indigo-500 via-purple-400 to-pink-400 dark:from-indigo-900 dark:via-purple-900 dark:to-pink-900">
+        <div className="flex items-center px-3 w-screen h-screen justify-around radial-top-right  bg-gradient-to-r from-indigo-500/60 via-purple-400/60 to-pink-400/60 dark:from-indigo-900 dark:via-purple-900 dark:to-pink-900">
         <div className="max-w-6xl mx-auto grid grid-cols-12 gap-12 bg-white dark:bg-zinc-900 rounded-xl p-12 shadow-xl">
             <div className="col-span-6 p-8 flex items-center">
                 <div>

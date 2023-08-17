@@ -20,7 +20,7 @@
 }
 
 .sw-editor__header {
-    @apply h-8 bg-slate-100;
+    @apply h-8 bg-slate-100 dark:bg-zinc-800;
     min-width: 44rem;
 }
 
