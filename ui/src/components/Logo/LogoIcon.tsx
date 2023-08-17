@@ -23,7 +23,7 @@ export const LogoIcon = (props: LogoIconProps) => {
     <svg 
       className={
         clsx( 
-          'rounded-lg inline-block',
+          'rounded-full inline-block',
           BaseLogoIconStyles.size[size] 
         )
       }
