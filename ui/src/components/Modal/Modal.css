@@ -22,9 +22,8 @@
 .react-aria-Modal {
     @apply outline-none p-8 bg-white;
     box-shadow: 0 8px 20px rgba(0 0 0 / 0.1);
-    border-radius: 6px;
-
-
+    @apply rounded-2xl;
+    @apply w-[320px];
     &[data-entering] {
         animation: zoom 50ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
@@ -52,10 +51,8 @@
 
 .react-aria-Dialog {
     outline: none;
-
     .react-aria-Heading {
-        line-height: 1em;
-        margin-top: 0;
+        @apply my-4 text-4xl font-medium text-indigo-800 dark:text-indigo-500 leading-6;
     }
 
     .react-aria-Button {
