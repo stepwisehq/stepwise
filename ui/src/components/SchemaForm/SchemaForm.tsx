@@ -52,7 +52,7 @@ const templates: Partial<TemplatesType> = {
             }
             return (
             //<Button type="submit">{submitText || 'Submit'}</Button>
-            <Button type="submit" variant="primary" size="lg">{submitText || 'Submit'}</Button>
+            <Button type="submit" variant="primary" size="lg" slot="rjsf">{submitText || 'Submit'}</Button>
             )
         },
         AddButton: (props: IconButtonProps) => {
