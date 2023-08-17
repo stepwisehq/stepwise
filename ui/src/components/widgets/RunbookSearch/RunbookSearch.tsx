@@ -8,12 +8,13 @@ import { useAsyncList } from 'react-stately'
 import { IconChevronDown } from '@tabler/icons-react'
 
 import { useRunbookCtx } from '@/stores/Runbook'
-import { OrgContext } from '@/contexts'
+import { OrgContext, useWorkspaceCtx } from '@/contexts'
 import { Popover } from '../../Popover/Popover'
 import { Button } from '../..'
 import { SwInput } from '../../AriaTextField/Input'
 
 import '@/components/Select/Select.css'
+import { useNavigate } from 'react-router-dom'
 
 type RunbookSearchProps = ComboBoxProps<SearchResult>
 
@@ -33,7 +34,10 @@ interface SearchResult {
 
 export function RunbookSearch(props: RunbookSearchProps) {
     const orgCtx = useContext(OrgContext)
+    const workspaceCtx = useWorkspaceCtx()
     const runbooks = useRunbookCtx()
+
+    const navigate = useNavigate()
 
     const list = useAsyncList<SearchResult>({
         async load({filterText}) {
@@ -48,7 +52,16 @@ export function RunbookSearch(props: RunbookSearchProps) {
     })
 
     return (
-        <RunbookSearchComboBox {...props} items={list.items} inputValue={list.filterText} onInputChange={list.setFilterText} />
+        <RunbookSearchComboBox
+            key={workspaceCtx.activeRunbook?.id}
+            {...props} items={list.items}
+            inputValue={list.filterText}
+            onInputChange={list.setFilterText}
+            onSelectionChange={item => {
+                workspaceCtx.loadActiveRunbook(Number(item))
+                navigate(`/${orgCtx?.orgId}/2/${item}`)
+            }}
+        />
     )
 }
 
@@ -68,7 +81,6 @@ export function SwComboBox<T extends object>(props: SwComboBoxProps<T>) {
         {...otherProps}
         // @ts-ignore
         allowsEmptyCollection={true}
-        onSelectionChange={(e) => alert(e)}
     >
       <Label>{label}</Label>
       <div className="flex items-center relative">

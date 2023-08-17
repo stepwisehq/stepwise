@@ -11,9 +11,6 @@ import { MainContent } from './shell/MainContent.js'
 
 
 const _Shell: React.FunctionComponent = () => {
-    const orgCtx = useContext(OrgContext)!
-    console.log(orgCtx)
-
     useEffect(() => {
         // console.log('Shell mount')
         // const client = new StepWise('http://localhost:5001', {allowInsecureConnection: true})
