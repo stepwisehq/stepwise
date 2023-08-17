@@ -36,7 +36,7 @@ export const MainContent = observer(() => {
                
             >
                 <AriaTabs variant="compact" orientation="vertical">
-                    <div className="border-r border-gray-300 bg-gray-50">
+                    <div className="dark:bg-zinc-800 border-r border-gray-300 dark:border-gray-700 bg-gray-50">
                         <AriaTabList variant="compact">
                             {tabsToInclude(!!workspaceCtx.activeRunbook)}
                         </AriaTabList>
@@ -45,7 +45,7 @@ export const MainContent = observer(() => {
                     <TabPanel id="RbL">
                         <div className="flex flex-col h-full">
                             <div className=" p-2 px-3 flex flex-row justify-between items-center">
-                                <div className="tracking-widest font-medium">RUNBOOKS</div>
+                                <div className="tracking-widest font-medium dark:text-zinc-200">RUNBOOKS</div>
                                 <TooltipTrigger>
                                     <Button variant="link" onPress={() => {
                                         console.log("Creating runbook for org", orgCtx.orgId)

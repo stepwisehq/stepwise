@@ -47,6 +47,7 @@
         cursor: pointer;
         position: relative;
         transform: translateZ(0);
+        @apply dark:text-zinc-300;
 
         @apply transition duration-100 ease-out hover:ease-in;
 
@@ -70,7 +71,7 @@
             transform: translateZ(0);
             
             &:hover {
-                @apply bg-zinc-200;
+                @apply bg-zinc-200 dark:bg-zinc-700;
             }
 
             &[data-pressed=true] {
@@ -78,7 +79,7 @@
             }
 
             &[data-selected=true] {
-                @apply bg-blue-100;
+                @apply bg-blue-100 dark:bg-zinc-600 dark:text-white;
                 @apply before:block before:absolute before:z-50 before:top-[8px] before:bottom-[8px] before:left-[5px] before:w-1 before:bg-pink-500;
                 @apply before:rounded-full;
             }
