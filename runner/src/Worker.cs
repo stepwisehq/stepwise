@@ -5,6 +5,7 @@ using ProtoBuf.Grpc.Client;
 
 using StepWise.Grpc.Services;
 using StepWise.Orchestration.Tasks;
+using StepWise.Extensibility;
 using StepWise.Runner.Tasks;
 using System.Text.Json;
 using Json.Schema;
