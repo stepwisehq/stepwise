@@ -6,7 +6,7 @@ export interface QRCodeProps {
 }
 
 
-export const QRCode = ({value}: QRCodeProps) => {
+export const SwQRCode = ({value}: QRCodeProps) => {
     const ref = useRef<HTMLDivElement>(null)
 
     const [dataUrl, setDataUrl] = useState<string>()

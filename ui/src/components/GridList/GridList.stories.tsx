@@ -4,8 +4,8 @@ import { GridList, Item } from './GridList'
 import { SwButton } from '../Button/Button'
 import { Icon } from '../Icon'
 import { IconDots, IconInfoCircle } from '@tabler/icons-react'
-import { Popover } from '../Popover/Popover'
-import { Menu, MenuItem, MenuTrigger } from '../Menu/Menu'
+import { SwPopover } from '../Popover/Popover'
+import { SwMenu, MenuItem, SwMenuTrigger } from '../Menu/Menu'
 import { memo } from 'react'
 
 
@@ -35,16 +35,16 @@ export const Default = {
             </Item>
             <Item textValue="Charizard" id="pikachu">
                 Pikachu
-                <MenuTrigger>
+                <SwMenuTrigger>
                     <SwButton isQuiet><Icon icon={IconDots}/></SwButton>
-                    <Popover>
-                        <Menu>
+                    <SwPopover>
+                        <SwMenu>
                             <MenuItem id="cut">Cut</MenuItem>
                             <MenuItem id="copy">Copy</MenuItem>
                             <MenuItem id="pate">Paste</MenuItem>
-                        </Menu>
-                    </Popover>
-                </MenuTrigger>
+                        </SwMenu>
+                    </SwPopover>
+                </SwMenuTrigger>
             </Item>
         </GridList>
     )

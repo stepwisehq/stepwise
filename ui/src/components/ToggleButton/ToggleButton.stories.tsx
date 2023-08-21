@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { useArgs } from '@storybook/client-api'
 
-import { AriaToggleButton as ToggleButton } from './ToggleButton'
+import { SwToggleButton as ToggleButton } from './ToggleButton'
 import { IconBold } from '@tabler/icons-react'
-import { Text } from '../Text/Text'
+import { SwText } from '../Text/Text'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
@@ -66,7 +66,7 @@ export const IconPlusLabel: Story = {
         const [_, updateArgs] = useArgs()
         return (<ToggleButton isSelected={args.isSelected} onChange={(state) => updateArgs({isSelected: !!state})}>
             <IconBold size={20} className="m-1" />
-            <Text className='mr-3 only:ml-3'>Hello world</Text>
+            <SwText className='mr-3 only:ml-3'>Hello world</SwText>
         </ToggleButton>)
     }
 }

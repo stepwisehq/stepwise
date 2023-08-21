@@ -9,9 +9,9 @@ import { IconChevronDown } from '@tabler/icons-react'
 
 import { useRunbookCtx } from '@/stores/Runbook'
 import { OrgContext, useWorkspaceCtx } from '@/contexts'
-import { Popover } from '../../Popover/Popover'
+import { SwPopover } from '../../Popover/Popover'
 import { SwButton } from '../..'
-import { SwInput } from '../../AriaTextField/Input'
+import { SwInput } from '../../TextField/Input'
 
 import '@/components/Select/Select.css'
 import { useNavigate } from 'react-router-dom'
@@ -89,11 +89,11 @@ export function SwComboBox<T extends object>(props: SwComboBoxProps<T>) {
       </div>
       {description && <Text slot="description">{description}</Text>}
       {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
-      <Popover>
+      <SwPopover>
             <ListBox className="w-80">
                 {[...props.items!].length == 0 ? <PlaceHolder/> : children }
             </ListBox>
-      </Popover>
+      </SwPopover>
     </AriaComboBox>
     )
 }

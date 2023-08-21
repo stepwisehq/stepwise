@@ -1,58 +1,68 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
-import { SwButton } from '@/components/Button'
-import { Tabs, Item, TabList } from '.'
+import { SwTab, SwTabs, SwTabList, SwTabPanel } from './Tabs'
+import { Icon } from '../Icon'
+import { IconBook } from '@tabler/icons-react'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
-    title: 'Components/Tabs',
-    component: SwButton,
+    title: 'Components/AriaTabs',
+    component: SwTabs,
     tags: ['autodocs'],
     argTypes: {
-        backgroundColor: { control: 'color' },
+        variant: {
+            options: ['primary', 'secondary', 'compact'],
+            control: { type: 'radio' },
+        },
+        size: {
+            options: ['xs', 'sm','md','lg'],
+            control: { type: 'radio' },
+        },
+        orientation: {
+            options: ['horizontal', 'vertical'],
+            control: { type: 'radio' },
+        },
     },
-} satisfies Meta<typeof SwButton>
+} satisfies Meta<typeof SwTabs>
 
 export default meta
 type Story = StoryObj<typeof meta>;
 
-export const Sizes = {
-    render: () => (
-    <Tabs aria-label="History of Ancient Rome">
-      <TabList>
-        <Item key="FoR" title="Founding of Rome">
-          Arma virumque cano, Troiae qui primus ab oris.
-        </Item>
-        <Item key="MaR" title="Monarchy and Republic">
-          Senatus Populusque Romanus.
-        </Item>
-        <Item key="Emp" title="Empire">Alea jacta est.</Item>
-      </TabList>
-  </Tabs>
+export const Default: Story = {
+    args: {
+        variant: 'primary',
+        size: 'md',
+        orientation: 'horizontal'
+    },
+    render: (args) => (
+    <SwTabs aria-label="History of Ancient Rome" orientation={args.orientation} variant={args.variant}>
+      <SwTabList variant={args.variant}>
+        <SwTab variant={args.variant} size={args.size} id="FoR">Founding of Rome {args.variant}</SwTab>
+        <SwTab variant={args.variant} size={args.size} id="MaR">Monarchy and Republic</SwTab>
+        <SwTab variant={args.variant} size={args.size} id="Emp">Empire</SwTab>
+      </SwTabList>
+      <SwTabPanel variant={args.variant}  id="FoR">Arma virumque cano, Troiae qui primus ab oris.</SwTabPanel>
+      <SwTabPanel variant={args.variant}  id="MaR">Senatus Populusque Romanus.</SwTabPanel>
+      <SwTabPanel variant={args.variant}  id="Emp">Alea jacta est.</SwTabPanel>
+  </SwTabs>
     ),
 }
 
-export const PickerLayout = {
+
+
+
+export const JustTabs = {
     render: () => (
-    <div style={{maxWidth: '600px'}}>
-  <Tabs aria-label="History of Ancient Rome">
-    <div className='flex'>
-      <div className='flex-grow'>
-        <TabList>
-          <Item key="FoR" title="Founding of Rome">
-            Arma virumque cano, Troiae qui primus ab oris.
-          </Item>
-          <Item key="MaR" title="Monarchy and Republic">
-            Senatus Populusque Romanus.
-          </Item>
-          <Item key="Emp" title="Empire">Alea jacta est.</Item>
-        </TabList>
-      </div>
-      <div className='flex flex-grow flex-row-reverse items-center'>
-        <SwButton>Action</SwButton>
-      </div>
-    </div>
-  </Tabs>
-  </div>
+        <SwTabs aria-label="History of Ancient Rome">
+            <SwTabList>
+                <SwTab id="FoR"><Icon icon={IconBook} />Founding of Rome</SwTab>
+                {/* <Tab id="FoR">Founding of Rome</Tab> */}
+                <SwTab id="MaR">Monarchy and Republic</SwTab>
+                <SwTab id="Emp">Empire</SwTab>
+            </SwTabList>
+            <SwTabPanel id="FoR">Arma virumque cano, Troiae qui primus ab oris.</SwTabPanel>
+            <SwTabPanel id="MaR">Senatus Populusque Romanus.</SwTabPanel>
+            <SwTabPanel id="Emp">Alea jacta est.</SwTabPanel>
+      </SwTabs>
     ),
 }

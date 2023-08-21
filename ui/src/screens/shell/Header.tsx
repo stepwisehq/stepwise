@@ -1,11 +1,11 @@
 import { SwButton } from "@/components/Button"
-import { Avatar } from "@/components/Avatar/Avatar"
+import { SwAvatar } from "@/components/Avatar/Avatar"
 import { Icon } from "@/components/Icon"
-import { Menu, MenuItem, MenuTrigger } from "@/components/Menu/Menu"
+import { SwMenu, MenuItem, SwMenuTrigger } from "@/components/Menu/Menu"
 import { Modal } from "@/components/Modal"
-import { Popover } from "@/components/Popover/Popover"
+import { SwPopover } from "@/components/Popover/Popover"
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
-import { Text } from "@/components/Text/Text"
+import { SwText } from "@/components/Text/Text"
 import { OrgContext } from "@/contexts"
 import { useAuthStore } from "@/hooks/useStores"
 import { LoginWidget } from "@/widgets/Login"
@@ -14,7 +14,7 @@ import { observer } from "mobx-react-lite"
 import { Key, useContext, useEffect, useState } from "react"
 import { Dialog, Heading, Separator } from "react-aria-components"
 import {LogoIcon} from "@/components/Logo/LogoIcon"
-import { AriaToggleButton } from "@/components/AriaToggleButton"
+import { SwToggleButton } from "@/components/ToggleButton"
 import { RunbookSearch } from "@/components/widgets/RunbookSearch"
 
 
@@ -28,11 +28,11 @@ export const Header = observer(() => {
                                 <span className="font-bold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-purple-700 to-pink-600">{orgCtx.org?.name ?? ""}</span>
                             </span>
                             <div className="flex gap-4 items-center shrink">
-                                <AriaToggleButton isQuiet isSelected isDisabled>Runbooks</AriaToggleButton>
-                                <AriaToggleButton isQuiet isDisabled>Activity</AriaToggleButton>
-                                <AriaToggleButton isQuiet isDisabled>Vault</AriaToggleButton>
-                                <AriaToggleButton isQuiet isDisabled>Integrations</AriaToggleButton>
-                                <AriaToggleButton isQuiet isDisabled>Settings</AriaToggleButton>
+                                <SwToggleButton isQuiet isSelected isDisabled>Runbooks</SwToggleButton>
+                                <SwToggleButton isQuiet isDisabled>Activity</SwToggleButton>
+                                <SwToggleButton isQuiet isDisabled>Vault</SwToggleButton>
+                                <SwToggleButton isQuiet isDisabled>Integrations</SwToggleButton>
+                                <SwToggleButton isQuiet isDisabled>Settings</SwToggleButton>
                                 {/* <AriaTextField aria-label="Search" icon={IconSearch} placeholder="Search"/> */}
                                 <RunbookSearch/>
                                 <UserMenu/>
@@ -64,22 +64,22 @@ const UserMenu = observer(() => {
         return () => {console.log('User menu unmount')}
     }, [])
 
-    return (<MenuTrigger>
-        <SwButton variant="icon" ><Avatar/></SwButton>
-        <Popover>
-            <Menu onAction={handleSelect}>
+    return (<SwMenuTrigger>
+        <SwButton variant="icon" ><SwAvatar/></SwButton>
+        <SwPopover>
+            <SwMenu onAction={handleSelect}>
                 <MenuItem id="login" >
                     <Icon icon={IconLogin}/>
-                    <Text slot="label">Login</Text>
+                    <SwText slot="label">Login</SwText>
                 </MenuItem>
                 <MenuItem id="logout" >
                     <Icon icon={IconLogout}/>
-                    <Text slot="label">Logout</Text>
+                    <SwText slot="label">Logout</SwText>
                 </MenuItem>
-            </Menu>
-        </Popover>
+            </SwMenu>
+        </SwPopover>
         {isLoginOpen && <LoginModal isOpen={isLoginOpen} close={() => setIsLoginOpen(false)}/>}
-    </MenuTrigger>)
+    </SwMenuTrigger>)
 })
 
 

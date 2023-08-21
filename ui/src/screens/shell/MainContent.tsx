@@ -3,7 +3,6 @@ import { useContext } from "react"
 
 import { SwButton } from "@/components/Button/index.js"
 import { RunbookList } from "@/components/widgets/RunbookList/RunbookList"
-import { Item, TabList, Tabs } from "@/components/Tabs"
 import { WorkflowStepSettings } from "@/components/Workflow/StepSettings"
 import { WorkflowStepList } from "@/components/Workflow/WorkflowStepList"
 import { OrgContext, RootContext, WorkspaceContext } from "@/contexts"
@@ -11,11 +10,11 @@ import { Editor } from "@/widgets/Editor"
 import { IconLayoutSidebarRightExpand, IconPlus, IconBook2, IconListDetails  } from "@tabler/icons-react"
 import { Designer } from "@/widgets/Designer"
 import { RunbookView } from "@/stores/WorkspaceCtx"
-import { Tabs as AriaTabs, Tab, TabList as AriaTabList, TabPanel } from "@/components/AriaTabs/Tabs"
+import { SwTabs as AriaTabs, SwTab, SwTabList as AriaTabList, SwTabPanel } from "@/components/Tabs/Tabs.js"
 import { Icon } from "@/components/Icon"
-import { AriaToggleButton } from "@/components/AriaToggleButton"
-import { Tooltip, TooltipTrigger } from "@/components/Tooltip/Tooltip"
-import { Panel } from "@/components/Panel/Panel"
+import { SwToggleButton } from "@/components/ToggleButton/index.js"
+import { SwTooltip, SwTooltipTrigger } from "@/components/Tooltip/Tooltip"
+import { SwPanel } from "@/components/Panel/Panel"
 import { ContextBar } from '../shell/ContextBar.js'
 
 export const MainContent = observer(() => {
@@ -42,11 +41,11 @@ export const MainContent = observer(() => {
                         </AriaTabList>
 
                     </div>
-                    <TabPanel id="RbL">
+                    <SwTabPanel id="RbL">
                         <div className="flex flex-col h-full">
                             <div className=" p-2 px-3 flex flex-row justify-between items-center">
                                 <div className="tracking-widest font-medium dark:text-zinc-200">RUNBOOKS</div>
-                                <TooltipTrigger>
+                                <SwTooltipTrigger>
                                     <SwButton variant="link" onPress={() => {
                                         console.log("Creating runbook for org", orgCtx.orgId)
                                         workspaceCtx.createRunbook(orgCtx.orgId!)
@@ -56,15 +55,15 @@ export const MainContent = observer(() => {
                                         </div>
 
                                     </SwButton>
-                                    <Tooltip placement="bottom">Create Runbook</Tooltip>
-                                </TooltipTrigger>
+                                    <SwTooltip placement="bottom">Create Runbook</SwTooltip>
+                                </SwTooltipTrigger>
                             </div>
                             <RunbookList/>
                         </div>
-                    </TabPanel>
-                    <TabPanel id="WfS">
+                    </SwTabPanel>
+                    <SwTabPanel id="WfS">
                         <WorkflowStepList/>
-                    </TabPanel>
+                    </SwTabPanel>
 
                 </AriaTabs>
             </div>
@@ -78,7 +77,7 @@ export const MainContent = observer(() => {
                         {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
                     </div>
             </div>
-            <Panel
+            <SwPanel
                 id="main-panel-right"
                 className="
                     grow-0
@@ -90,26 +89,26 @@ export const MainContent = observer(() => {
                     dark:bg-zinc-900
                     dark:border-zinc-700
                     dark:bg-zinc-900 "
-                    initX={400}
-                    axis="left"
+                initX={400}
+                axis="left"
             >
                 <AriaTabs variant="secondary" onSelectionChange={() => {}}>
                     <div className="flex items-center justify-between py-2">
                         <AriaTabList variant="secondary" aria-label="Right Bar">
-                            <Tab variant="secondary" id="options">Options</Tab>
-                            <Tab variant="secondary" id="activity">Activity</Tab>
+                            <SwTab variant="secondary" id="options">Options</SwTab>
+                            <SwTab variant="secondary" id="activity">Activity</SwTab>
                         </AriaTabList>
 
-                        <TooltipTrigger>
-                            <AriaToggleButton isQuiet><Icon icon={IconLayoutSidebarRightExpand}/></AriaToggleButton>
-                            <Tooltip placement="bottom">Expand</Tooltip>
-                        </TooltipTrigger>
+                        <SwTooltipTrigger>
+                            <SwToggleButton isQuiet><Icon icon={IconLayoutSidebarRightExpand}/></SwToggleButton>
+                            <SwTooltip placement="bottom">Expand</SwTooltip>
+                        </SwTooltipTrigger>
                     </div>
-                    <TabPanel id="options">
+                    <SwTabPanel id="options">
                         <WorkflowStepSettings/>
-                    </TabPanel>
+                    </SwTabPanel>
                 </AriaTabs>
-                    </Panel>
+                    </SwPanel>
         </div>
     )
 })
@@ -117,21 +116,21 @@ MainContent.displayName = 'MainContent'
 
 function tabsToInclude(runbookSelected: boolean) {
     const tabs = [
-        <Tab id="RbL" variant="compact">
+        <SwTab id="RbL" variant="compact">
             <div className="flex justify-center flex-col text-center h-10 w-6">
                 <IconBook2 className="h-7 w-7 mx-auto"/>
 
             </div>
-        </Tab>
+        </SwTab>
     ]
 
     runbookSelected && tabs.push(
-        <Tab id="WfS" variant="compact">
+        <SwTab id="WfS" variant="compact">
             <div className="flex justify-center flex-col text-center h-10 w-6">
                 <IconListDetails className="h-7 w-7 mx-auto"/>
 
             </div>
-        </Tab>
+        </SwTab>
     )
 
     return tabs

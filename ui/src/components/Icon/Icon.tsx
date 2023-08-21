@@ -9,7 +9,7 @@ interface IconProps extends TablerIconsProps {
     icon?: (props: TablerIconsProps) => React.ReactElement
 }
 
-export const Icon = (props: IconProps) => {
+export const SwIcon = (props: IconProps) => {
     const { children, icon } = props
     props = useSlotProps(props, 'icon')
     // @ts-ignore

@@ -1,19 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
-import { ActionButton } from '@/components/ActionButton'
+import { SwActionButton } from '@/components/ActionButton'
 import { Icon } from '@/components/Icon'
 import { IconBold } from '@tabler/icons-react'
-import { Text } from '../Text/Text'
+import { SwText } from '../Text/Text'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
     title: 'Components/ActionButton',
-    component: ActionButton,
+    component: SwActionButton,
     tags: ['autodocs'],
     argTypes: {
         backgroundColor: { control: 'color' },
     },
-} satisfies Meta<typeof ActionButton>
+} satisfies Meta<typeof SwActionButton>
 
 export default meta
 type Story = StoryObj<typeof meta>;
@@ -21,10 +21,10 @@ type Story = StoryObj<typeof meta>;
 export const Sizes: Story = {
     render: ({...args}) => (
         <div>
-            <ActionButton {...args} size='xs'>XSmall</ActionButton>
-            <ActionButton {...args} size='sm'>Small</ActionButton>
-            <ActionButton {...args} size='md'>Medium</ActionButton>
-            <ActionButton {...args} size='lg'>Large</ActionButton>
+            <SwActionButton {...args} size='xs'>XSmall</SwActionButton>
+            <SwActionButton {...args} size='sm'>Small</SwActionButton>
+            <SwActionButton {...args} size='md'>Medium</SwActionButton>
+            <SwActionButton {...args} size='lg'>Large</SwActionButton>
         </div>
     ),
 }
@@ -33,33 +33,33 @@ export const Alignment: Story = {
     render: ({...args}) => (
         <div className="flex gap-2">
             <div className="flex flex-col gap-1">
-                <ActionButton {...args} >Label</ActionButton>
-                <ActionButton {...args} >
+                <SwActionButton {...args} >Label</SwActionButton>
+                <SwActionButton {...args} >
                     <Icon icon={IconBold} />
-                    <Text>Icon + Label</Text>
-                </ActionButton>
-                <ActionButton {...args} >
-                    <Text>Label + Icon</Text>
+                    <SwText>Icon + Label</SwText>
+                </SwActionButton>
+                <SwActionButton {...args} >
+                    <SwText>Label + Icon</SwText>
                     <Icon icon={IconBold} />
-                </ActionButton>
-                <ActionButton {...args} >
+                </SwActionButton>
+                <SwActionButton {...args} >
                     <Icon icon={IconBold} />
-                </ActionButton>
+                </SwActionButton>
             </div>
         <div>
             <div className="flex gap-1">
-                <ActionButton {...args} >Label</ActionButton>
-                <ActionButton {...args} >
+                <SwActionButton {...args} >Label</SwActionButton>
+                <SwActionButton {...args} >
                     <Icon icon={IconBold} />
-                    <Text>Icon + Label</Text>
-                </ActionButton>
-                <ActionButton {...args} >
-                    <Text>Label + Icon</Text>
+                    <SwText>Icon + Label</SwText>
+                </SwActionButton>
+                <SwActionButton {...args} >
+                    <SwText>Label + Icon</SwText>
                     <Icon icon={IconBold} />
-                </ActionButton>
-                <ActionButton {...args} >
+                </SwActionButton>
+                <SwActionButton {...args} >
                     <Icon icon={IconBold} />
-                </ActionButton>
+                </SwActionButton>
             </div>
         </div>
         </div>
@@ -73,7 +73,7 @@ export const Primary: Story = {
         label: 'Button',
         children: <>
             <Icon icon={IconBold} />
-            <Text>Hello world</Text>
+            <SwText>Hello world</SwText>
         </>
     },
 }
@@ -83,24 +83,24 @@ export const Secondary: Story = {
         label: 'Button',
         children: <>
             <Icon icon={IconBold} />
-            <Text>Hello world</Text>
+            <SwText>Hello world</SwText>
         </>
     },
 }
 
 export const TextOnly: Story = {
     render: () => (
-        <ActionButton>
+        <SwActionButton>
                 Hello World
-        </ActionButton>
+        </SwActionButton>
     )
 }
 
 export const IconOnly: Story = {
     render: () => (
-        <ActionButton>
+        <SwActionButton>
             <Icon icon={IconBold} />
-        </ActionButton>
+        </SwActionButton>
     )
 }
 
@@ -110,10 +110,10 @@ export const IconPlusLabel: Story = {
     },
     render: ({...args}) => {
         return (
-            <ActionButton {...args}>
+            <SwActionButton {...args}>
                 <Icon icon={IconBold} />
-                <Text>Hello world</Text>
-            </ActionButton>)
+                <SwText>Hello world</SwText>
+            </SwActionButton>)
     }
 }
 
@@ -123,9 +123,9 @@ export const IconAfterLabel: Story = {
     },
     render: ({...args}) => {
         return (
-            <ActionButton {...args}>
-                <Text>Hello world</Text>
+            <SwActionButton {...args}>
+                <SwText>Hello world</SwText>
                 <Icon icon={IconBold} />
-            </ActionButton>)
+            </SwActionButton>)
     }
 }

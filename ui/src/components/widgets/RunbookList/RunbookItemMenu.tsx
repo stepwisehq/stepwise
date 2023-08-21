@@ -1,12 +1,12 @@
-import { AlertDialog } from "@/components/AlertDialog/AlertDialog"
+import { SwAlertDialog } from "@/components/AlertDialog/AlertDialog"
 import { SwButton } from "@/components/Button"
 import { Dialog } from "@/components/Dialog/Dialog"
 import { Icon } from "@/components/Icon"
-import { Menu, MenuItem, MenuTrigger } from "@/components/Menu/Menu"
+import { SwMenu, MenuItem, SwMenuTrigger } from "@/components/Menu/Menu"
 import { Modal } from "@/components/Modal"
-import { Popover } from "@/components/Popover/Popover"
+import { SwPopover } from "@/components/Popover/Popover"
 import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
-import { Text } from "@/components/Text/Text"
+import { SwText } from "@/components/Text/Text"
 import { RootContext } from "@/contexts"
 import { Runbook } from "@/stores/Runbook"
 import { WorkspaceCtx } from "@/stores/WorkspaceCtx"
@@ -46,27 +46,27 @@ export const RunbookItemMenu = observer(({runbook, workspace, isHidden = false, 
     }
 
     return (
-    <MenuTrigger {...otherProps}>
+    <SwMenuTrigger {...otherProps}>
         <SwButton isQuiet isHidden={isHidden}><Icon icon={IconDots}/></SwButton>
-        <Popover>
-            <Menu autoFocus={true} onAction={handleSelect}>
+        <SwPopover>
+            <SwMenu autoFocus={true} onAction={handleSelect}>
                 <MenuItem id="rename">
                     <Icon icon={IconCursorText}/>
-                    <Text slot="label">Rename</Text>
+                    <SwText slot="label">Rename</SwText>
                 </MenuItem>
                 {canCreateChild && <MenuItem id="create">
                     <Icon icon={IconPencil}/>
-                    <Text slot="label">Create Child</Text>
+                    <SwText slot="label">Create Child</SwText>
                 </MenuItem>}
                 <MenuItem id="delete" data-danger="true">
                     <Icon icon={IconTrash}/>
-                    <Text slot="label">Delete</Text>
+                    <SwText slot="label">Delete</SwText>
                 </MenuItem>
-            </Menu>
-        </Popover>
+            </SwMenu>
+        </SwPopover>
         {isEditOpen && <RunbookEditModal isOpen={isEditOpen} runbook={runbook} close={() => setIsEditOpen(false)}/>}
         {isDeleteOpen && <RunbookDeleteModal isOpen={isDeleteOpen} runbook={runbook} close={() => setIsDeleteOpen(false)}/>}
-    </MenuTrigger>)
+    </SwMenuTrigger>)
 })
 
 const schema: RJSFSchema = {
@@ -105,7 +105,7 @@ const RunbookDeleteModal = observer(({isOpen, runbook, close}: RunbookActionProp
     }
 
     return (
-        <AlertDialog
+        <SwAlertDialog
             title="Delete runbook"
             isOpen={isOpen}
             primaryActionLabel="Delete"
@@ -114,7 +114,7 @@ const RunbookDeleteModal = observer(({isOpen, runbook, close}: RunbookActionProp
             onSecondaryAction={close}>
             Are you sure you would like to delete this runbook? Deleting the runbook will also
             delete all of its associated [stuff].
-        </AlertDialog>
+        </SwAlertDialog>
     )
 })
 

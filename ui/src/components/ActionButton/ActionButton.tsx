@@ -2,8 +2,8 @@ import React, { useRef } from 'react'
 import {useButton, useFocusRing, mergeProps} from 'react-aria'
 
 import clsx from 'clsx'
-import { ButtonProps } from './Props'
-import { Text } from '../Text/Text'
+import { SwButtonProps } from './Props'
+import { SwText } from '../Text/Text'
 import { SlotProvider } from '@react-spectrum/utils'
 import { BaseButtonStyles } from '../LegacyButton'
 
@@ -14,7 +14,7 @@ const Styles = {
 /**
  * Primary UI component for user interaction
  */
-export const ActionButton = (props: ButtonProps) => {
+export const SwActionButton = (props: SwButtonProps) => {
 
     const {
         primary = false,
@@ -58,7 +58,7 @@ export const ActionButton = (props: ButtonProps) => {
             }}
         >
             {typeof children === 'string' || isTextOnly
-                ? <Text>{children}</Text>
+                ? <SwText>{children}</SwText>
                 : children}
         </SlotProvider>
     </button>)

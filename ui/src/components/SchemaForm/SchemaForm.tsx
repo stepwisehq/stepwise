@@ -7,11 +7,11 @@ import {
     IconButtonProps} from '@rjsf/utils'
 import { FormProps, ThemeProps, withTheme } from '@rjsf/core'
 
-import { AriaTextField as TextField } from '../AriaTextField/TextField'
+import { SwTextField as TextField } from '../TextField/TextField'
 import { ErrorDto } from '@/client'
 import { JSONPath } from 'jsonpath-plus'
 import { SwButton } from '../Button/Button'
-import { Checkbox } from '../Checkbox/Checkbox'
+import { SwCheckbox } from '../Checkbox/Checkbox'
 
 import "./SchemaForm.css"
 import { Item, Select } from '../Select/Select'
@@ -95,9 +95,9 @@ const theme: ThemeProps = {
             }
 
             return (
-                <Checkbox isSelected={!!value} onChange={_onChange}>
+                <SwCheckbox isSelected={!!value} onChange={_onChange}>
                     {label}
-                </Checkbox>
+                </SwCheckbox>
             )
         },
         SelectWidget: (props) => {

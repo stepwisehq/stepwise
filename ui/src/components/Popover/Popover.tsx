@@ -1,4 +1,4 @@
-import {PopoverProps as AriaPopoverProps, Popover as AriaPopover, OverlayArrow, Dialog} from 'react-aria-components'
+import { PopoverProps as AriaPopoverProps, Popover as AriaPopover } from 'react-aria-components'
 
 import './Popover.css'
 
@@ -6,7 +6,7 @@ export interface PopoverProps extends Omit<AriaPopoverProps, 'children'>, React.
     children?: React.ReactNode
 }
 
-export function Popover({children, ...props}: PopoverProps) {
+export function SwPopover({children, ...props}: PopoverProps) {
     props.offset ||= 0
     return (
     <AriaPopover {...props}>

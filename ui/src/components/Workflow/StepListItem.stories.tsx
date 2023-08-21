@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react'
-import { TextField } from '../Input/TextField'
+import { LegacyTextField } from '../Input/TextField'
 import { useState } from 'react'
 import { WorkflowStepEntry } from './WorkflowStep'
 import { Step, StepType } from '@/stores/WorkflowDefinition'
@@ -8,9 +8,9 @@ import { Step, StepType } from '@/stores/WorkflowDefinition'
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
     title: 'Workflow/StepListItem',
-    component: TextField,
+    component: LegacyTextField,
     tags: ['autodocs'],
-} satisfies Meta<typeof TextField>
+} satisfies Meta<typeof LegacyTextField>
 
 export default meta
 type Story = StoryObj<typeof meta>;

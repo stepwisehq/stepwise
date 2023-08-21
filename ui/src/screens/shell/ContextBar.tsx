@@ -1,9 +1,9 @@
-import { ActionButton } from "@/components/ActionButton"
+import { SwActionButton } from "@/components/ActionButton"
 import { SwButton } from "@/components/Button"
-import { Tab, TabList, Tabs } from "@/components/AriaTabs/Tabs"
+import { SwTab, SwTabList, SwTabs } from "@/components/Tabs/Tabs"
 import { Icon } from "@/components/Icon"
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
-import { Text } from "@/components/Text/Text"
+import { SwText } from "@/components/Text/Text"
 import { OrgContext, WorkspaceContext } from "@/contexts"
 import { RunbookView, WorkspaceCtx, WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { IconBook, IconEdit, IconExternalLink, IconFolder, IconListCheck, IconListDetails, IconPlayerPlay, IconSettings } from "@tabler/icons-react"
@@ -25,25 +25,25 @@ export const ContextBar = observer(() => {
                 <div className="flex items-center gap-20 h-full">
 
                     {shouldShowViewTabs ?
-                        <Tabs
+                        <SwTabs
                             disabledKeys={['output']}
                             onSelectionChange={(e: any) => workspaceCtx.setRunbookView(e == 'runbook' ? RunbookView.Runbook : RunbookView.Workflow)}
                         >
-                            <TabList aria-label="Runbook View" >
-                                <Tab id="runbook">
+                            <SwTabList aria-label="Runbook View" >
+                                <SwTab id="runbook">
                                     <Icon icon={IconBook}/>
                                     <div>Runbook</div>
-                                </Tab>
-                                <Tab id="workflow">
+                                </SwTab>
+                                <SwTab id="workflow">
                                     <Icon icon={IconListCheck}/>
                                     <div>Workflow</div>
-                                </Tab>
-                                <Tab id="output">
+                                </SwTab>
+                                <SwTab id="output">
                                     <Icon icon={IconListDetails}/>
                                     <div>Output</div>
-                                </Tab>
-                            </TabList>
-                        </Tabs> :
+                                </SwTab>
+                            </SwTabList>
+                        </SwTabs> :
                     <></>}
                 </div>
                 <div>
@@ -58,14 +58,14 @@ ContextBar.displayName = 'ContextBar'
 
 function writeControls(workspace: WorkspaceCtx) {return (
     <div className="flex gap-2">
-        <ActionButton isQuiet>
+        <SwActionButton isQuiet>
             <IconSettings className="h-5 w-5 m-1" />
-        </ActionButton>
+        </SwActionButton>
         <SwButton isQuiet onPress={() => workspace.setMode(WorkspaceMode.Read)}>
-            <Text className='mr-3 only:ml-3'>Close</Text>
+            <SwText className='mr-3 only:ml-3'>Close</SwText>
         </SwButton>
         <SwButton variant="primary" onPress={() => workspace.publishActiveRunbook()}>
-            <Text className='mr-3 only:ml-3'>Publish</Text>
+            <SwText className='mr-3 only:ml-3'>Publish</SwText>
         </SwButton>
     </div>
 )}
@@ -75,19 +75,19 @@ function readControls(workspace: WorkspaceCtx) {
 
     return (
     <div className="flex gap-2">
-        <ActionButton isQuiet onPress={() => workspace.setMode(WorkspaceMode.Write)}>
+        <SwActionButton isQuiet onPress={() => workspace.setMode(WorkspaceMode.Write)}>
             <Icon icon={IconEdit}/>
-        </ActionButton>
-        <ActionButton isQuiet>
+        </SwActionButton>
+        <SwActionButton isQuiet>
             <Icon icon={IconSettings}/>
-        </ActionButton>
-        <ActionButton isQuiet>
-            <Text>Share</Text>
+        </SwActionButton>
+        <SwActionButton isQuiet>
+            <SwText>Share</SwText>
             <Icon icon={IconExternalLink}/>
-        </ActionButton>
+        </SwActionButton>
         <SwButton variant="primary" onPress={() => workflow && workspace.executeWorkflow(workflow)}>
             <Icon icon={IconPlayerPlay}/>
-            <Text>Run</Text>
+            <SwText>Run</SwText>
         </SwButton>
     </div>
     )}

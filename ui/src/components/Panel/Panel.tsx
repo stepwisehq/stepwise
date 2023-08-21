@@ -21,7 +21,7 @@ interface userPrefs {
     ySize?: number
 }
 
-export function Panel({id, children, ...props}: PanelProps) {
+export function SwPanel({id, children, ...props}: PanelProps) {
     const userPrefsKey = `sw/ui/panel/prefs${id}`
     const userPrefs = useMemo(() => JSON.parse(localStorage.getItem(userPrefsKey) ?? "{}"), []) as userPrefs
     const {

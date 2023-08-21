@@ -12,7 +12,7 @@ export interface TooltipProps extends Omit<AriaTooltipProps, 'children'> {
     children?: React.ReactNode
 }
 
-export const Tooltip = ({children, ...props}: TooltipProps) => {
+export const SwTooltip = ({children, ...props}: TooltipProps) => {
     return (
         <AriaTooltip {...props}>
             <OverlayArrow>
@@ -24,7 +24,7 @@ export const Tooltip = ({children, ...props}: TooltipProps) => {
 }
 
 
-export const TooltipTrigger = ({children, ...props}: TooltipTriggerComponentProps) => {
+export const SwTooltipTrigger = ({children, ...props}: TooltipTriggerComponentProps) => {
     props.delay ||= 400
     props.closeDelay ||= 100
 

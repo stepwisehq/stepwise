@@ -8,7 +8,7 @@ import './AlertDialog.css'
 import { Content } from '../Content/Content'
 import { Dialog, DialogProps } from '../Dialog/Dialog'
 
-export interface AlertDialogProps extends DialogProps, OverlayTriggerProps {
+export interface SwAlertDialogProps extends DialogProps, OverlayTriggerProps {
     title?: string
     primaryActionLabel?: string
     secondaryActionLabel?: string
@@ -19,7 +19,7 @@ export interface AlertDialogProps extends DialogProps, OverlayTriggerProps {
     children?: React.ReactNode
 }
 
-export const AlertDialog = (props: AlertDialogProps) => {
+export const SwAlertDialog = (props: SwAlertDialogProps) => {
 
     const {
         title = 'Alert',

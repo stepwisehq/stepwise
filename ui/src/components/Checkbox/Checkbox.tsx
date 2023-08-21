@@ -7,7 +7,7 @@ interface CheckBoxProps extends AriaCheckBoxProps {
 
 }
 
-export const Checkbox = ({children, ...props}: CheckBoxProps) => {
+export const SwCheckbox = ({children, ...props}: CheckBoxProps) => {
     return (
         <AriaCheckbox {...props}>
             {({isIndeterminate}) => <>

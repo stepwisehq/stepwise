@@ -43,7 +43,7 @@ export const BaseTabsStyles = {
 }
 
 
-export const Tabs = (props: TabsProps) => {
+export const SwTabs = (props: TabsProps) => {
     const {
         variant = 'primary',
         children,
@@ -62,7 +62,7 @@ export const Tabs = (props: TabsProps) => {
     />
 }
 
-export const TabList = (props: TabListProps) => {
+export const SwTabList = (props: TabListProps) => {
     const {
         variant = 'primary',
         children,
@@ -82,7 +82,7 @@ export const TabList = (props: TabListProps) => {
     />
 }
 
-export const Tab = (props: TabProps) => {
+export const SwTab = (props: TabProps) => {
     const {
         variant = 'primary',
         size = 'md',
@@ -104,7 +104,7 @@ export const Tab = (props: TabProps) => {
     />
 }
 
-export const TabPanel = (props: TabPanelProps) => {
+export const SwTabPanel = (props: TabPanelProps) => {
     const {
         variant = 'primary',
         className,

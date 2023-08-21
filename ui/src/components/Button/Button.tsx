@@ -5,7 +5,7 @@ import { Button as AriaButton } from 'react-aria-components'
 import clsx from 'clsx'
 import { SwButtonProps } from './Props'
 import { SlotProvider } from '@react-spectrum/utils'
-import { Text } from '../Text/Text'
+import { SwText } from '../Text/Text'
 
 export const BaseButtonStyles = {
     outline: 'outline-none focus:outline-none',
@@ -75,7 +75,7 @@ export const SwButton = forwardRef((props: SwButtonProps, ref: ForwardedRef<HTML
               }}
           >
             {typeof children === 'string' || isTextOnly
-                ? <Text>{children}</Text>
+                ? <SwText>{children}</SwText>
                 : children}
           </SlotProvider>
         </AriaButton>

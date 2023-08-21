@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { Switch } from './Switch'
-import { Text } from '../Text/Text'
+import { SwText } from '../Text/Text'
 
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
@@ -22,6 +22,6 @@ export const Default: Story = {
 export const Disabled: Story = {
     args: {
         isDisabled: true,
-        children: <Text>Disabled Switch</Text>
+        children: <SwText>Disabled Switch</SwText>
     }
 }

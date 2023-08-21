@@ -21,7 +21,7 @@ const Styles = {
 }
 
 
-export const TextField = (props: TextFieldProps) => {
+export const LegacyTextField = (props: TextFieldProps) => {
     const {label, tight, icon} = props
     let inputRef = useRef(null)
     let { labelProps, inputProps } = useTextField(props, inputRef)
@@ -42,14 +42,14 @@ export const TextField = (props: TextFieldProps) => {
 
 
 export interface TextFieldBaseProps extends AriaTextFieldProps {
-  icon?: ReactElement,
-  inputRef:  RefObject<HTMLInputElement | HTMLTextAreaElement>,
-  label?: ReactNode,
-  labelProps?: LabelHTMLAttributes<HTMLLabelElement>,
-  inputProps: InputHTMLAttributes<HTMLInputElement> | TextareaHTMLAttributes<HTMLTextAreaElement>,
-  multiline?: boolean
-  tight?: boolean
-  wrapperChildren?: ReactElement,
+    icon?: ReactElement,
+    inputRef:  RefObject<HTMLInputElement | HTMLTextAreaElement>,
+    label?: ReactNode,
+    labelProps?: LabelHTMLAttributes<HTMLLabelElement>,
+    inputProps: InputHTMLAttributes<HTMLInputElement> | TextareaHTMLAttributes<HTMLTextAreaElement>,
+    multiline?: boolean
+    tight?: boolean
+    wrapperChildren?: ReactElement,
 }
 
 export const TextFieldBase = (props: TextFieldBaseProps) => {

@@ -1,6 +1,6 @@
 import { SwButton } from "@/components/Button"
 import { Icon } from "@/components/Icon"
-import { Popover } from "@/components/Popover/Popover"
+import { SwPopover } from "@/components/Popover/Popover"
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
 import { UserPreference, useThemeCtx } from "@/stores/Theme"
 import { useUtilityBar, UtilityActionItem, UtilityWidgetItem } from "@/stores/UtilityBar"
@@ -57,10 +57,10 @@ const UtilityBarWidget = observer( ({item}: {item: UtilityWidgetItem}) => <>
     <SwButton variant="link" size="xs" >
         <Icon icon={item.icon || IconDots} size='16px' className='stroke-gray-800 dark:stroke-zinc-100' strokeWidth='0.1em' />
     </SwButton>
-    <Popover>
+    <SwPopover>
         <Dialog>
             {item.widget}
         </Dialog>
-    </Popover>
+    </SwPopover>
     </DialogTrigger>
 </>)

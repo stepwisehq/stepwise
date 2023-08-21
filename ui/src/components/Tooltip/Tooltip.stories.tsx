@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { useArgs } from '@storybook/client-api'
 
-import { Tooltip, TooltipTrigger } from './Tooltip'
+import { SwTooltip, SwTooltipTrigger } from './Tooltip'
 import { SwButton } from '../Button/Button'
 import { Icon } from '../Icon'
 import { IconEdit } from '@tabler/icons-react'
@@ -10,9 +10,9 @@ import { IconEdit } from '@tabler/icons-react'
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
     title: 'Components/Tooltip',
-    component: Tooltip,
+    component: SwTooltip,
     tags: ['autodocs'],
-} satisfies Meta<typeof Tooltip>
+} satisfies Meta<typeof SwTooltip>
 
 export default meta
 type Story = StoryObj<typeof meta>
@@ -20,22 +20,22 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
     render(args) {return (
-        <TooltipTrigger>
+        <SwTooltipTrigger>
             <SwButton><Icon icon={IconEdit}/></SwButton>
-            <Tooltip {...args}>
+            <SwTooltip {...args}>
                 Edit
-            </Tooltip>
-        </TooltipTrigger>
+            </SwTooltip>
+        </SwTooltipTrigger>
     )}
 }
 
 export const Open: Story = {
     render(args) {return (
-        <TooltipTrigger isOpen>
+        <SwTooltipTrigger isOpen>
             <SwButton><Icon icon={IconEdit}/></SwButton>
-            <Tooltip {...args}>
+            <SwTooltip {...args}>
                 Edit
-            </Tooltip>
-        </TooltipTrigger>
+            </SwTooltip>
+        </SwTooltipTrigger>
     )}
 }

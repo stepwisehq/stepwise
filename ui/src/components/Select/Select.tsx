@@ -7,7 +7,7 @@ import {
     Item as AriaItem } from 'react-aria-components'
 import {ListBox, Text} from 'react-aria-components'
 import { SwButton } from '../Button/Button'
-import { Popover } from '../Popover/Popover'
+import { SwPopover } from '../Popover/Popover'
 
 import "./Select.css"
 
@@ -31,11 +31,11 @@ export function Select<T extends object>(
             </SwButton>
             {description && <Text slot="description">{description}</Text>}
             {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
-            <Popover>
+            <SwPopover>
                 <ListBox>
                     {children as any}
                 </ListBox>
-            </Popover>
+            </SwPopover>
         </AriaSelect>
     )
 }

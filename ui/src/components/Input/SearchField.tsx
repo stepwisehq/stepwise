@@ -1,5 +1,5 @@
 import { IconSearch } from "@tabler/icons-react"
-import { TextField, TextFieldBase, TextFieldProps } from "./TextField"
+import { LegacyTextField, TextFieldBase, TextFieldProps } from "./TextField"
 
 import { AriaSearchFieldProps, useSearchField } from 'react-aria'
 import { useRef } from "react"

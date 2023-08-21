@@ -15,7 +15,7 @@ const Styles = {
     transition: 'transition ease-in-out duration-150'
 }
 
-export interface AriaTextFieldProps extends TextFieldProps {
+export interface SwTextFieldProps extends TextFieldProps {
     label?: string
     description?: string
     errorMessage?: string
@@ -23,7 +23,7 @@ export interface AriaTextFieldProps extends TextFieldProps {
     icon?: (props: TablerIconsProps) => React.ReactElement
 }
 
-export const AriaTextField = (props: AriaTextFieldProps) => {
+export const SwTextField = (props: SwTextFieldProps) => {
     const {
         label,
         description,
@@ -38,7 +38,7 @@ export const AriaTextField = (props: AriaTextFieldProps) => {
     )
 }
 
-function InputInternals(props: AriaTextFieldProps) {
+function InputInternals(props: SwTextFieldProps) {
     const {
         label,
         description,

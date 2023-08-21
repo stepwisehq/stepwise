@@ -6,7 +6,7 @@ import {diff} from 'deep-diff'
 import { RootContext } from "@/contexts"
 import { observer } from "mobx-react-lite"
 import { useContext, useEffect, useState } from "react"
-import { TextField } from "../Input/TextField"
+import { LegacyTextField } from "../Input/TextField"
 import { WorkspaceContext } from "@/contexts"
 import validator from '@rjsf/validator-ajv8'
 import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
@@ -129,7 +129,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
     return (
         <div className='h-full sw-scroller--slim p-2'>
             <div className="t text-2xl font-semibold">{vm.name}</div>
-            <TextField
+            <LegacyTextField
                 label="Type"
                 value={vm.type}
                 isDisabled={true}

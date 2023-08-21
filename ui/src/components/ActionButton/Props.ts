@@ -2,30 +2,30 @@ import React, { ButtonHTMLAttributes, HtmlHTMLAttributes, ReactElement } from 'r
 import { AriaButtonProps } from 'react-aria'
 
 
-export interface ButtonProps extends React.PropsWithChildren<AriaButtonProps> {
-  /**
+export interface SwButtonProps extends React.PropsWithChildren<AriaButtonProps> {
+    /**
    * Is this the principal call to action on the page?
    */
-  primary?: boolean
+    primary?: boolean
 
-  isQuiet?: boolean
+    isQuiet?: boolean
 
-  variant?: 'primary' | 'secondary' | 'icon' | 'link'
+    variant?: 'primary' | 'secondary' | 'icon' | 'link'
 
-  /**
+    /**
    * What background color to use
    */
-  backgroundColor?: string
-  /**
+    backgroundColor?: string
+    /**
    * How large should the button be?
    */
-  size?: 'xs' | 'sm' | 'md' | 'lg'
-  /**
+    size?: 'xs' | 'sm' | 'md' | 'lg'
+    /**
    * Button contents
    */
-  label?: string
-  /**
+    label?: string
+    /**
    * Optional click handler
    */
-  onClick?: () => void
+    onClick?: () => void
 }

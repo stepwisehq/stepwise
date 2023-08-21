@@ -5,17 +5,17 @@ import { SwButton } from '../Button/Button'
 import { Icon } from '../Icon'
 import { IconCursorText, IconEdit, IconTrash } from '@tabler/icons-react'
 import { IconDots } from '@tabler/icons-react'
-import { Popover } from '../Popover/Popover'
+import { SwPopover } from '../Popover/Popover'
 import { Keyboard, Text } from 'react-aria-components'
-import { QRCode } from './QRCode'
+import { SwQRCode } from './QRCode'
 
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
     title: 'Components/QRCode',
-    component: QRCode,
+    component: SwQRCode,
     tags: ['autodocs'],
-} satisfies Meta<typeof QRCode>
+} satisfies Meta<typeof SwQRCode>
 
 export default meta
 type Story = StoryObj<typeof meta>

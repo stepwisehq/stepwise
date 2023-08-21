@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 
 import { SwButton } from '@/components/Button'
 import { Dialog, DialogTrigger } from 'react-aria-components'
-import { Modal } from './Modal'
+import { SwModal } from './Modal'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
@@ -21,7 +21,7 @@ export const Deafult = {
     render: () => (
         <DialogTrigger>
         <SwButton>Sign up…</SwButton>
-        <Modal isDismissable>
+        <SwModal isDismissable>
             <Dialog>
             {({close}) =>
                 <div>
@@ -37,7 +37,7 @@ export const Deafult = {
                     </form>
                 </div>}
             </Dialog>
-        </Modal>
+        </SwModal>
     </DialogTrigger>
     ),
 }
@@ -46,7 +46,7 @@ export const IsOpen = {
     render: () => (
         <DialogTrigger isOpen>
         <SwButton>Sign up…</SwButton>
-        <Modal isDismissable>
+        <SwModal isDismissable>
             <Dialog>
             {({close}) =>
                 <div>
@@ -62,7 +62,7 @@ export const IsOpen = {
                     </form>
                 </div>}
             </Dialog>
-        </Modal>
+        </SwModal>
     </DialogTrigger>
     ),
 }

@@ -2,8 +2,8 @@ import React, { ForwardedRef, forwardRef, useRef } from 'react'
 import {useFocusRing, mergeProps, useToggleButton} from 'react-aria'
 
 import clsx from 'clsx'
-import { ButtonProps } from './Props'
-import { Text } from '../Text/Text'
+import { ToggleButtonProps } from './Props'
+import { SwText } from '../Text/Text'
 import { useToggleState } from 'react-stately'
 import './ToggleButton.css'
 import { SlotProvider } from '@react-spectrum/utils'
@@ -17,7 +17,7 @@ const Styles = {
 /**
  * Primary UI component for user interaction
  */
-export const AriaToggleButton = forwardRef((props: ButtonProps, ref: ForwardedRef<HTMLButtonElement>) => {
+export const SwToggleButton = forwardRef((props: ToggleButtonProps, ref: ForwardedRef<HTMLButtonElement>) => {
     const {
         primary = false,
         isQuiet = false,
@@ -49,7 +49,7 @@ export const AriaToggleButton = forwardRef((props: ButtonProps, ref: ForwardedRe
             }}
         >
             {typeof children === 'string' || isTextOnly
-                ? <Text>{children}</Text>
+                ? <SwText>{children}</SwText>
                 : children}
         </SlotProvider>
     </ToggleButton>)

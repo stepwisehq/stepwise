@@ -14,7 +14,7 @@ interface RadioGroupProps extends Omit<AriaRadioGroupProps, 'children'> {
     children?: React.ReactNode
 }
 
-export const RadioGroup = ({
+export const SwRadioGroup = ({
     label,
     description,
     errorMessage,
@@ -31,7 +31,7 @@ export const RadioGroup = ({
     )
 }
 
-export const Radio = ({children, ...props}: AriaRadioProps) => {
+export const SwRadio = ({children, ...props}: AriaRadioProps) => {
     return <AriaRadio
 
         {...props}>{children}</AriaRadio>

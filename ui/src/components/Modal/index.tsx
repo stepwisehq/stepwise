@@ -1,1 +1,1 @@
-export { Modal } from './Modal'
+export { SwModal as Modal } from './Modal'

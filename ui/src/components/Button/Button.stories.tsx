@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 
 import { SwButton } from './Button'
 import { Icon } from '../Icon'
-import { Text } from '../Text/Text'
+import { SwText } from '../Text/Text'
 import { IconBold } from '@tabler/icons-react'
 import { SwButtonProps } from './Props'
 
@@ -39,10 +39,10 @@ const AligmentSheet = (args: SwButtonProps) => (
             <SwButton {...args} >Label</SwButton>
             <SwButton {...args} >
                 <Icon icon={IconBold} />
-                <Text>Icon + Label</Text>
+                <SwText>Icon + Label</SwText>
             </SwButton>
             <SwButton {...args} >
-                <Text>Label + Icon</Text>
+                <SwText>Label + Icon</SwText>
                 <Icon icon={IconBold} />
             </SwButton>
             <SwButton {...args} >
@@ -53,10 +53,10 @@ const AligmentSheet = (args: SwButtonProps) => (
             <SwButton {...args} >Label</SwButton>
             <SwButton {...args} >
                 <Icon icon={IconBold} />
-                <Text>Icon + Label</Text>
+                <SwText>Icon + Label</SwText>
             </SwButton>
             <SwButton {...args} >
-                <Text>Label + Icon</Text>
+                <SwText>Label + Icon</SwText>
                 <Icon icon={IconBold} />
             </SwButton>
             <SwButton {...args} >
@@ -81,7 +81,7 @@ export const Advanced: Story = {
     args: {
         children: <>
             <Icon icon={IconBold} />
-            <Text>Hello world</Text>
+            <SwText>Hello world</SwText>
         </>
     }
 }
@@ -92,7 +92,7 @@ export const Primary: Story = {
         variant: 'primary',
         children: <>
             <Icon icon={IconBold} />
-            <Text>Hello world</Text>
+            <SwText>Hello world</SwText>
         </>
     },
 }
@@ -101,7 +101,7 @@ export const Secondary: Story = {
     args: {
         children: <>
             <Icon icon={IconBold} />
-            <Text>Hello world</Text>
+            <SwText>Hello world</SwText>
         </>
     },
 }
@@ -130,7 +130,7 @@ export const IconPlusLabel: Story = {
         return (
             <SwButton {...args}>
                 <Icon icon={IconBold} />
-                <Text>Hello world</Text>
+                <SwText>Hello world</SwText>
             </SwButton>)
     }
 }
@@ -142,7 +142,7 @@ export const IconAfterLabel: Story = {
     render: ({...args}) => {
         return (
             <SwButton {...args}>
-                <Text>Hello world</Text>
+                <SwText>Hello world</SwText>
                 <Icon icon={IconBold} />
             </SwButton>)
     }

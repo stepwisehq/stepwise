@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react'
-import { TextField } from './TextField'
+import { LegacyTextField } from './TextField'
 import { useState } from 'react'
 import { SearchField } from './SearchField'
 
@@ -7,12 +7,12 @@ import { SearchField } from './SearchField'
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
     title: 'Components/Input/TextField',
-    component: TextField,
+    component: LegacyTextField,
     tags: ['autodocs'],
-} satisfies Meta<typeof TextField>
+} satisfies Meta<typeof LegacyTextField>
 
 export default meta
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<typeof meta>
 
 export const Default = {
     render: () => {
@@ -21,7 +21,7 @@ export const Default = {
         return (
             <>
     <div style={{width: '300px'}}>
-        <TextField label='Input' placeholder='Placeholder' onChange={setValue}/>
+        <LegacyTextField label='Input' placeholder='Placeholder' onChange={setValue}/>
     </div>
     <div>
       Value is: [{value}]
