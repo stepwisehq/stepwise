@@ -1,7 +1,7 @@
 import { observer } from "mobx-react-lite"
 import { useContext } from "react"
 
-import { Button } from "@/components/Button/index.js"
+import { SwButton } from "@/components/Button/index.js"
 import { RunbookList } from "@/components/widgets/RunbookList/RunbookList"
 import { Item, TabList, Tabs } from "@/components/Tabs"
 import { WorkflowStepSettings } from "@/components/Workflow/StepSettings"
@@ -31,9 +31,9 @@ export const MainContent = observer(() => {
         <div  style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
 
             <div
-     
+
                 className="bg-gray-50 w-[20%] min-w-[320px] flex-none dark:bg-zinc-900 border-r border-gray-300 dark:border-zinc-700"
-               
+
             >
                 <AriaTabs variant="compact" orientation="vertical">
                     <div className="dark:bg-zinc-800 border-r border-gray-300 dark:border-gray-700 bg-gray-50">
@@ -47,7 +47,7 @@ export const MainContent = observer(() => {
                             <div className=" p-2 px-3 flex flex-row justify-between items-center">
                                 <div className="tracking-widest font-medium dark:text-zinc-200">RUNBOOKS</div>
                                 <TooltipTrigger>
-                                    <Button variant="link" onPress={() => {
+                                    <SwButton variant="link" onPress={() => {
                                         console.log("Creating runbook for org", orgCtx.orgId)
                                         workspaceCtx.createRunbook(orgCtx.orgId!)
                                     }}>
@@ -55,7 +55,7 @@ export const MainContent = observer(() => {
                                             <IconPlus/>
                                         </div>
 
-                                    </Button>
+                                    </SwButton>
                                     <Tooltip placement="bottom">Create Runbook</Tooltip>
                                 </TooltipTrigger>
                             </div>

@@ -2,6 +2,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using NpgsqlTypes;
 using StepWise.Orchestration;
 
 #nullable disable
@@ -19,6 +20,7 @@ namespace StepWise.Data.Migrations
                 .Annotation("Npgsql:Enum:execution_step_status", "pending,running,succeeded,failed")
                 .Annotation("Npgsql:Enum:prompt_type", "boolean,text,doc,number,date,file,approval")
                 .Annotation("Npgsql:Enum:step_type", "task,prompt,pass,success,fail")
+                .Annotation("Npgsql:PostgresExtension:btree_gin", ",,")
                 .Annotation("Npgsql:PostgresExtension:citext", ",,");
 
             migrationBuilder.CreateTable(
@@ -47,6 +49,18 @@ namespace StepWise.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("pk_data_protection_keys", x => x.id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "fts_rewrites",
+                columns: table => new
+                {
+                    target = table.Column<NpgsqlTsQuery>(type: "tsquery", nullable: false),
+                    substitute = table.Column<NpgsqlTsQuery>(type: "tsquery", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_fts_rewrites", x => x.target);
                 });
 
             migrationBuilder.CreateTable(
@@ -265,6 +279,19 @@ namespace StepWise.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("pk_qrtz_triggers", x => new { x.sched_name, x.trigger_name, x.trigger_group });
+                });
+
+            migrationBuilder.CreateTable(
+                name: "stepwise_system",
+                columns: table => new
+                {
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    is_initialized = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_stepwise_system", x => x.id);
                 });
 
             migrationBuilder.CreateTable(
@@ -625,7 +652,7 @@ namespace StepWise.Data.Migrations
                     workspace_id = table.Column<int>(type: "integer", nullable: false),
                     rank = table.Column<string>(type: "text", nullable: true),
                     rank_container_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    item_container_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    item_container_id = table.Column<Guid>(type: "uuid", nullable: false),
                     doc_id = table.Column<Guid>(type: "uuid", nullable: false),
                     workflow_id = table.Column<Guid>(type: "uuid", nullable: false),
                     workflow_revision = table.Column<int>(type: "integer", nullable: false),
@@ -645,7 +672,8 @@ namespace StepWise.Data.Migrations
                         name: "fk_runbooks_item_containers_item_container_id",
                         column: x => x.item_container_id,
                         principalTable: "item_containers",
-                        principalColumn: "id");
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "fk_runbooks_orgs_org_id",
                         column: x => x.org_id,
@@ -671,6 +699,42 @@ namespace StepWise.Data.Migrations
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "fk_runbooks_workspaces_workspace_id",
+                        column: x => x.workspace_id,
+                        principalTable: "workspaces",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "runbook_fts",
+                columns: table => new
+                {
+                    runbook_id = table.Column<int>(type: "integer", nullable: false),
+                    name = table.Column<string>(type: "text", nullable: false),
+                    org_id = table.Column<int>(type: "integer", nullable: false),
+                    workspace_id = table.Column<int>(type: "integer", nullable: false),
+                    doc_string = table.Column<string>(type: "text", nullable: false),
+                    search_vector = table.Column<NpgsqlTsVector>(type: "tsvector", nullable: true)
+                        .Annotation("Npgsql:TsVectorConfig", "english")
+                        .Annotation("Npgsql:TsVectorProperties", new[] { "name", "doc_string" })
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_runbook_fts", x => x.runbook_id);
+                    table.ForeignKey(
+                        name: "fk_runbook_fts_orgs_org_id",
+                        column: x => x.org_id,
+                        principalTable: "orgs",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_runbook_fts_runbooks_runbook_id",
+                        column: x => x.runbook_id,
+                        principalTable: "runbooks",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_runbook_fts_workspaces_workspace_id",
                         column: x => x.workspace_id,
                         principalTable: "workspaces",
                         principalColumn: "id",
@@ -763,6 +827,11 @@ namespace StepWise.Data.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
+
+            migrationBuilder.InsertData(
+                table: "stepwise_system",
+                columns: new[] { "id", "is_initialized" },
+                values: new object[] { 1, false });
 
             migrationBuilder.CreateIndex(
                 name: "ix_asp_net_role_claims_role_id",
@@ -863,6 +932,12 @@ namespace StepWise.Data.Migrations
                 column: "org_id");
 
             migrationBuilder.CreateIndex(
+                name: "ix_fts_rewrites_target",
+                table: "fts_rewrites",
+                column: "target")
+                .Annotation("Npgsql:IndexMethod", "GIST");
+
+            migrationBuilder.CreateIndex(
                 name: "ix_orgs_email_domain",
                 table: "orgs",
                 column: "email_domain",
@@ -923,6 +998,22 @@ namespace StepWise.Data.Migrations
                 name: "ix_qrtz_triggers_trigger_state",
                 table: "qrtz_triggers",
                 column: "trigger_state");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_runbook_fts_org_id",
+                table: "runbook_fts",
+                column: "org_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_runbook_fts_search_vector_org_id",
+                table: "runbook_fts",
+                columns: new[] { "search_vector", "org_id" })
+                .Annotation("Npgsql:IndexMethod", "GIN");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_runbook_fts_workspace_id",
+                table: "runbook_fts",
+                column: "workspace_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_runbooks_doc_id",
@@ -1075,6 +1166,9 @@ namespace StepWise.Data.Migrations
                 name: "doc_snapshots");
 
             migrationBuilder.DropTable(
+                name: "fts_rewrites");
+
+            migrationBuilder.DropTable(
                 name: "large_objects");
 
             migrationBuilder.DropTable(
@@ -1111,7 +1205,10 @@ namespace StepWise.Data.Migrations
                 name: "qrtz_triggers");
 
             migrationBuilder.DropTable(
-                name: "runbooks");
+                name: "runbook_fts");
+
+            migrationBuilder.DropTable(
+                name: "stepwise_system");
 
             migrationBuilder.DropTable(
                 name: "workflow_breakpoints");
@@ -1124,6 +1221,9 @@ namespace StepWise.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "files");
+
+            migrationBuilder.DropTable(
+                name: "runbooks");
 
             migrationBuilder.DropTable(
                 name: "docs");

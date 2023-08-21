@@ -1,4 +1,4 @@
-import { Button } from "@/components/Button"
+import { SwButton } from "@/components/Button"
 import { observer } from "mobx-react-lite"
 import { useContext, useEffect } from "react"
 import { RootContext, WorkspaceContext } from "../../contexts.js"
@@ -23,9 +23,9 @@ export const WorkflowStepList = observer(() => {
     return (
         <div className="flex flex-col h-full">
             <div className="mb-1.5 pl-4">
-                <Button variant="link" onPress={() => {workflow.createStep(); workflows.save(workflow)}}>
+                <SwButton variant="link" onPress={() => {workflow.createStep(); workflows.save(workflow)}}>
                     <span className="underline">Create</span>
-                </Button>
+                </SwButton>
             </div>
             <div className="flex flex-col gap-y-2 sw-scroller--slim p-2">
                 {workflow.stepList.map(s =>

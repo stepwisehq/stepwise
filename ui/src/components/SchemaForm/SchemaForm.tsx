@@ -10,7 +10,7 @@ import { FormProps, ThemeProps, withTheme } from '@rjsf/core'
 import { AriaTextField as TextField } from '../AriaTextField/TextField'
 import { ErrorDto } from '@/client'
 import { JSONPath } from 'jsonpath-plus'
-import { Button } from '../Button/Button'
+import { SwButton } from '../Button/Button'
 import { Checkbox } from '../Checkbox/Checkbox'
 
 import "./SchemaForm.css"
@@ -22,6 +22,7 @@ const templates: Partial<TemplatesType> = {
         const _onChange = (value: string) => props.onChange(value === '' ? props.options.emptyValue : value)
         return (
       <TextField
+          slot="rjsf"
           autoFocus={props.autofocus}
           label={props.label}
           id={props.id}
@@ -52,30 +53,30 @@ const templates: Partial<TemplatesType> = {
             }
             return (
             //<Button type="submit">{submitText || 'Submit'}</Button>
-            <Button type="submit" variant="primary" size="lg" slot="rjsf">{submitText || 'Submit'}</Button>
+            <SwButton type="submit" variant="primary" size="lg" slot="rjsf">{submitText || 'Submit'}</SwButton>
             )
         },
         AddButton: (props: IconButtonProps) => {
             return (
-            <Button onPress={(e) => {
+            <SwButton slot="rjsf" onPress={(e) => {
                 const event = e as any
                 event.preventDefault = () => {}
                 props.onClick!(e as any)
             }}
             >
                 Add
-            </Button>
+            </SwButton>
             )
         },
         RemoveButton: (props: IconButtonProps) => {
             return (
-            <Button onPress={(e) => {
+            <SwButton slot="rjsf" onPress={(e) => {
                 const event = e as any
                 event.preventDefault = () => {}
                 props.onClick!(e as any)
             }}>
                 Remove
-            </Button>
+            </SwButton>
             )
         },
     },

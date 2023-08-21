@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { NodeViewWrapper, NodeViewProps } from '@tiptap/react'
 import { observer } from 'mobx-react-lite'
 import clsx from 'clsx'
-import { Button } from '@/components/Button'
+import { SwButton } from '@/components/Button'
 
 
 export const Component =  observer((props: NodeViewProps) => {
@@ -21,7 +21,7 @@ export const Component =  observer((props: NodeViewProps) => {
             )}
             data-drag-handle
         >
-            <Button className="absolute top-0 left-0" onPress={() => setKey(key + 1)}>Refresh</Button>
+            <SwButton className="absolute top-0 left-0" onPress={() => setKey(key + 1)}>Refresh</SwButton>
             <iframe key={key} ref={ref} className="w-full aspect-video" src={src} sandbox="allow-scripts allow-same-origin"/>
         </NodeViewWrapper>
     )

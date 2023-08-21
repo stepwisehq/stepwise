@@ -1,17 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
-import { Button } from '@/components/Button'
+import { SwButton } from '@/components/Button'
 import { Tabs, Item, TabList } from '.'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
     title: 'Components/Tabs',
-    component: Button,
+    component: SwButton,
     tags: ['autodocs'],
     argTypes: {
         backgroundColor: { control: 'color' },
     },
-} satisfies Meta<typeof Button>
+} satisfies Meta<typeof SwButton>
 
 export default meta
 type Story = StoryObj<typeof meta>;
@@ -49,7 +49,7 @@ export const PickerLayout = {
         </TabList>
       </div>
       <div className='flex flex-grow flex-row-reverse items-center'>
-        <Button>Action</Button>
+        <SwButton>Action</SwButton>
       </div>
     </div>
   </Tabs>

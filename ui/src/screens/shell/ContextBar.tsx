@@ -1,5 +1,5 @@
 import { ActionButton } from "@/components/ActionButton"
-import { Button } from "@/components/Button"
+import { SwButton } from "@/components/Button"
 import { Tab, TabList, Tabs } from "@/components/AriaTabs/Tabs"
 import { Icon } from "@/components/Icon"
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
@@ -61,12 +61,12 @@ function writeControls(workspace: WorkspaceCtx) {return (
         <ActionButton isQuiet>
             <IconSettings className="h-5 w-5 m-1" />
         </ActionButton>
-        <Button isQuiet onPress={() => workspace.setMode(WorkspaceMode.Read)}>
+        <SwButton isQuiet onPress={() => workspace.setMode(WorkspaceMode.Read)}>
             <Text className='mr-3 only:ml-3'>Close</Text>
-        </Button>
-        <Button variant="primary" onPress={() => workspace.publishActiveRunbook()}>
+        </SwButton>
+        <SwButton variant="primary" onPress={() => workspace.publishActiveRunbook()}>
             <Text className='mr-3 only:ml-3'>Publish</Text>
-        </Button>
+        </SwButton>
     </div>
 )}
 
@@ -85,9 +85,9 @@ function readControls(workspace: WorkspaceCtx) {
             <Text>Share</Text>
             <Icon icon={IconExternalLink}/>
         </ActionButton>
-        <Button variant="primary" onPress={() => workflow && workspace.executeWorkflow(workflow)}>
+        <SwButton variant="primary" onPress={() => workflow && workspace.executeWorkflow(workflow)}>
             <Icon icon={IconPlayerPlay}/>
             <Text>Run</Text>
-        </Button>
+        </SwButton>
     </div>
     )}

@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom"
 import { IconDragDrop } from "@tabler/icons-react"
 
 import { OrgContext, RootContext, WorkspaceContext } from "../../../contexts.js"
-import { Button } from "@/components/Button"
+import { SwButton } from "@/components/Button"
 import { Runbook, RunbookMoveOp } from "@/stores/Runbook"
 import { useDragAndDrop } from "react-aria-components"
 
@@ -143,9 +143,9 @@ export const RunbookList = observer(() => {
 
                     const displayMenu = props.isHovered || menuOpen
                     return (<>
-                    <Button slot="drag">
+                    <SwButton slot="drag">
                         <IconDragDrop size={15}/>
-                    </Button>
+                    </SwButton>
                     <span className="truncate text-sm" title={item.name}>{item.name}</span>
                     <RunbookItemMenu isHidden={!displayMenu} isOpen={menuOpen} onOpenChange={setMenuOpen} runbook={item.runbook} workspace={workspaceCtx}/>
                     </>)}}

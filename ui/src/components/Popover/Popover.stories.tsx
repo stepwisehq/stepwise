@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { useArgs } from '@storybook/client-api'
 
 import { Popover } from './Popover'
-import { Button } from '../Button/Button'
+import { SwButton } from '../Button/Button'
 import { Icon } from '../Icon'
 import { IconDots, IconEdit } from '@tabler/icons-react'
 import { DialogTrigger } from 'react-aria-components'
@@ -21,7 +21,7 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {
     render() {return(
         <DialogTrigger>
-            <Button isQuiet><Icon icon={IconDots}/></Button>
+            <SwButton isQuiet><Icon icon={IconDots}/></SwButton>
             <Popover>
                 Hello
             </Popover>
@@ -32,7 +32,7 @@ export const Default: Story = {
 export const IsOpen: Story = {
     render() {return(
         <DialogTrigger isOpen>
-            <Button><Icon icon={IconDots}/></Button>
+            <SwButton><Icon icon={IconDots}/></SwButton>
             <Popover>
                 Hello
             </Popover>

@@ -1,5 +1,5 @@
 import {Item, ItemProps, Menu as AriaMenu, MenuProps, MenuTrigger as AriaMenuTrigger, MenuTriggerProps} from 'react-aria-components'
-import { Button } from '../Button/Button'
+import { SwButton } from '../Button/Button'
 
 import './Menu.css'
 import { Popover } from '../Popover/Popover'
@@ -18,7 +18,7 @@ export const MenuButton = <T extends object>(
 ) => {
     return (
     <AriaMenuTrigger {...props}>
-      <Button>{label}</Button>
+      <SwButton>{label}</SwButton>
       <Popover>
         <AriaMenu {...props}>
             {children}

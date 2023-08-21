@@ -3,7 +3,7 @@ import React, { ForwardedRef, forwardRef } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 
 import clsx from 'clsx'
-import { ButtonProps } from './Props'
+import { SwButtonProps } from './Props'
 import { SlotProvider } from '@react-spectrum/utils'
 import { Text } from '../Text/Text'
 
@@ -39,7 +39,7 @@ export const BaseButtonStyles = {
 /**
  * Primary UI component for user interaction
  */
-export const Button = forwardRef((props: ButtonProps, ref: ForwardedRef<HTMLButtonElement>) => {
+export const SwButton = forwardRef((props: SwButtonProps, ref: ForwardedRef<HTMLButtonElement>) => {
     const {
         size = 'md',
         isQuiet = false,

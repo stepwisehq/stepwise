@@ -1,67 +1,67 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
-import { Button } from './Button'
+import { SwButton } from './Button'
 import { Icon } from '../Icon'
 import { Text } from '../Text/Text'
 import { IconBold } from '@tabler/icons-react'
-import { ButtonProps } from './Props'
+import { SwButtonProps } from './Props'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
     title: 'Components/Button',
-    component: Button,
+    component: SwButton,
     tags: ['autodocs'],
     parameters: {
         controls: {
             include: ['size', 'variant', 'isQuiet', 'isDisabled', 'type']
         }
     }
-} satisfies Meta<typeof Button>
+} satisfies Meta<typeof SwButton>
 
 export default meta
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<typeof meta>
 
 export const Sizes: Story = {
     render: ({...args}) => (
         <div>
-            <Button {...args} size='xs'>XSmall</Button>
-            <Button {...args} size='sm'>Small</Button>
-            <Button {...args} size='md'>Medium</Button>
-            <Button {...args} size='lg'>Large</Button>
+            <SwButton {...args} size='xs'>XSmall</SwButton>
+            <SwButton {...args} size='sm'>Small</SwButton>
+            <SwButton {...args} size='md'>Medium</SwButton>
+            <SwButton {...args} size='lg'>Large</SwButton>
         </div>
     ),
 }
 
 
-const AligmentSheet = (args: ButtonProps) => (
+const AligmentSheet = (args: SwButtonProps) => (
     <div className="flex gap-2">
         <div className="flex flex-col gap-1">
-            <Button {...args} >Label</Button>
-            <Button {...args} >
+            <SwButton {...args} >Label</SwButton>
+            <SwButton {...args} >
                 <Icon icon={IconBold} />
                 <Text>Icon + Label</Text>
-            </Button>
-            <Button {...args} >
+            </SwButton>
+            <SwButton {...args} >
                 <Text>Label + Icon</Text>
                 <Icon icon={IconBold} />
-            </Button>
-            <Button {...args} >
+            </SwButton>
+            <SwButton {...args} >
                 <Icon icon={IconBold} />
-            </Button>
+            </SwButton>
         </div>
         <div className="flex gap-1">
-            <Button {...args} >Label</Button>
-            <Button {...args} >
+            <SwButton {...args} >Label</SwButton>
+            <SwButton {...args} >
                 <Icon icon={IconBold} />
                 <Text>Icon + Label</Text>
-            </Button>
-            <Button {...args} >
+            </SwButton>
+            <SwButton {...args} >
                 <Text>Label + Icon</Text>
                 <Icon icon={IconBold} />
-            </Button>
-            <Button {...args} >
+            </SwButton>
+            <SwButton {...args} >
                 <Icon icon={IconBold} />
-            </Button>
+            </SwButton>
         </div>
     </div>
 )
@@ -108,17 +108,17 @@ export const Secondary: Story = {
 
 export const TextOnly: Story = {
     render: () => (
-        <Button>
+        <SwButton>
                 Hello World
-        </Button>
+        </SwButton>
     )
 }
 
 export const IconOnly: Story = {
     render: () => (
-        <Button>
+        <SwButton>
             <Icon icon={IconBold} />
-        </Button>
+        </SwButton>
     )
 }
 
@@ -128,10 +128,10 @@ export const IconPlusLabel: Story = {
     },
     render: ({...args}) => {
         return (
-            <Button {...args}>
+            <SwButton {...args}>
                 <Icon icon={IconBold} />
                 <Text>Hello world</Text>
-            </Button>)
+            </SwButton>)
     }
 }
 
@@ -141,9 +141,9 @@ export const IconAfterLabel: Story = {
     },
     render: ({...args}) => {
         return (
-            <Button {...args}>
+            <SwButton {...args}>
                 <Text>Hello world</Text>
                 <Icon icon={IconBold} />
-            </Button>)
+            </SwButton>)
     }
 }

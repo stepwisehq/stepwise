@@ -1,4 +1,4 @@
-import { Button } from "@/components/Button"
+import { SwButton } from "@/components/Button"
 import { Avatar } from "@/components/Avatar/Avatar"
 import { Icon } from "@/components/Icon"
 import { Menu, MenuItem, MenuTrigger } from "@/components/Menu/Menu"
@@ -65,7 +65,7 @@ const UserMenu = observer(() => {
     }, [])
 
     return (<MenuTrigger>
-        <Button variant="icon" ><Avatar/></Button>
+        <SwButton variant="icon" ><Avatar/></SwButton>
         <Popover>
             <Menu onAction={handleSelect}>
                 <MenuItem id="login" >

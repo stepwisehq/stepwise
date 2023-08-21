@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
 import { TreeGridListProps, TreeGridList } from './TreeGridList'
-import { Button } from '../Button/Button'
+import { SwButton } from '../Button/Button'
 import { Icon } from '../Icon'
 import { IconDots, IconDragDrop, IconInfoCircle } from '@tabler/icons-react'
 import { Popover } from '../Popover/Popover'
@@ -69,8 +69,8 @@ export const Tree = {
                 ]}
             >
                 {(item, {}) => (<>
-                    <Button slot="drag">
-                    <IconDragDrop size={20}/></Button>{item.name}
+                    <SwButton slot="drag">
+                    <IconDragDrop size={20}/></SwButton>{item.name}
                 </>)}
             </TreeGridList>
         </>

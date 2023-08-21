@@ -10,7 +10,7 @@ import { IconChevronDown } from '@tabler/icons-react'
 import { useRunbookCtx } from '@/stores/Runbook'
 import { OrgContext, useWorkspaceCtx } from '@/contexts'
 import { Popover } from '../../Popover/Popover'
-import { Button } from '../..'
+import { SwButton } from '../..'
 import { SwInput } from '../../AriaTextField/Input'
 
 import '@/components/Select/Select.css'
@@ -85,7 +85,7 @@ export function SwComboBox<T extends object>(props: SwComboBoxProps<T>) {
       <Label>{label}</Label>
       <div className="flex items-center relative">
         <SwInput/>
-        <Button className="absolute right-1"><IconChevronDown/></Button>
+        <SwButton className="absolute right-1"><IconChevronDown/></SwButton>
       </div>
       {description && <Text slot="description">{description}</Text>}
       {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}

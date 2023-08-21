@@ -1,18 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
-import { Button } from '@/components/Button'
+import { SwButton } from '@/components/Button'
 import { Dialog, DialogTrigger } from 'react-aria-components'
 import { Modal } from './Modal'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
     title: 'Components/Modal',
-    component: Button,
+    component: SwButton,
     tags: ['autodocs'],
     argTypes: {
         // backgroundColor: { control: 'color' },
     },
-} satisfies Meta<typeof Button>
+} satisfies Meta<typeof SwButton>
 
 export default meta
 type Story = StoryObj<typeof meta>
@@ -20,7 +20,7 @@ type Story = StoryObj<typeof meta>
 export const Deafult = {
     render: () => (
         <DialogTrigger>
-        <Button>Sign up…</Button>
+        <SwButton>Sign up…</SwButton>
         <Modal isDismissable>
             <Dialog>
             {({close}) =>
@@ -30,10 +30,10 @@ export const Deafult = {
                         <input id="first-name" />
                         <label htmlFor="last-name">Last Name:</label>
                         <input id="last-name" />
-                        <Button
+                        <SwButton
                             onPress={close}>
                             Submit
-                        </Button>
+                        </SwButton>
                     </form>
                 </div>}
             </Dialog>
@@ -45,7 +45,7 @@ export const Deafult = {
 export const IsOpen = {
     render: () => (
         <DialogTrigger isOpen>
-        <Button>Sign up…</Button>
+        <SwButton>Sign up…</SwButton>
         <Modal isDismissable>
             <Dialog>
             {({close}) =>
@@ -55,10 +55,10 @@ export const IsOpen = {
                         <input id="first-name" />
                         <label htmlFor="last-name">Last Name:</label>
                         <input id="last-name" />
-                        <Button
+                        <SwButton
                             onPress={close}>
                             Submit
-                        </Button>
+                        </SwButton>
                     </form>
                 </div>}
             </Dialog>

@@ -1,15 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
-import { Button } from '@/components/Button'
+import { SwButton } from '@/components/Button'
 import { SplitGroup } from './SplitGroup'
 
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
     title: 'Components/SplitGroup',
-    component: Button,
+    component: SwButton,
     tags: ['autodocs'],
-} satisfies Meta<typeof Button>
+} satisfies Meta<typeof SwButton>
 
 export default meta
 type Story = StoryObj<typeof meta>
@@ -18,8 +18,8 @@ export const Default = {
     render: () => (
     <div style={{width: '300px'}}>
       <SplitGroup>
-        <Button>Left</Button>
-        <Button>Right</Button>
+        <SwButton>Left</SwButton>
+        <SwButton>Right</SwButton>
       </SplitGroup>
     </div>
     ),

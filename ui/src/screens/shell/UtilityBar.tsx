@@ -1,4 +1,4 @@
-import { Button } from "@/components/Button"
+import { SwButton } from "@/components/Button"
 import { Icon } from "@/components/Icon"
 import { Popover } from "@/components/Popover/Popover"
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
@@ -23,9 +23,9 @@ export const UtilityBar = observer(() => {
                         <BarGroup group="left"/>
                     </div>
                     <div className="flex items-center">
-                        <Button variant="link" size="xs" onPress={() => theme.setUserPreference(UserPreference.dark)} >
+                        <SwButton variant="link" size="xs" onPress={() => theme.setUserPreference(UserPreference.dark)} >
                             <IconBell size='16px' className='stroke-gray-800 dark:stroke-zinc-100' strokeWidth='0.1em'/>
-                        </Button>
+                        </SwButton>
                     </div>
                 </SplitGroup>
             </div>
@@ -47,16 +47,16 @@ const BarGroup = observer(({group}: {group: string}) => {
 })
 
 const UtilityBarAction = observer( ({item}: {item: UtilityActionItem}) => <>
-    <Button variant="link" size="xs" onPress={item.action} >
+    <SwButton variant="link" size="xs" onPress={item.action} >
         <IconBell size='16px' className='stroke-gray-800 dark:stroke-zinc-100' strokeWidth='0.1em'/>
-    </Button>
+    </SwButton>
 </>)
 
 const UtilityBarWidget = observer( ({item}: {item: UtilityWidgetItem}) => <>
     <DialogTrigger>
-    <Button variant="link" size="xs" >
+    <SwButton variant="link" size="xs" >
         <Icon icon={item.icon || IconDots} size='16px' className='stroke-gray-800 dark:stroke-zinc-100' strokeWidth='0.1em' />
-    </Button>
+    </SwButton>
     <Popover>
         <Dialog>
             {item.widget}

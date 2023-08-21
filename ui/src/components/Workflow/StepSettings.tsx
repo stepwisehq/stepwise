@@ -14,7 +14,7 @@ import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { RJSFSchema, UiSchema } from "@rjsf/utils"
 import { Step, TaskStep, StepType, PromptStep, PromptType } from "@/stores/WorkflowDefinition"
 import { SplitGroup } from "../SplitGroup/SplitGroup"
-import { Button } from "../Button/Button"
+import { SwButton } from "../Button/Button"
 import { runInAction, toJS } from 'mobx'
 import { Item, Select } from '../Select/Select'
 
@@ -236,8 +236,8 @@ export const PromptStepSetting = observer(({step, onSubmit, reset, isDirty, setI
             }}
         >
             <SplitGroup>
-                <div>{isDirty && <Button type="submit">Save</Button>}</div>
-                <div>{isDirty && <Button onPress={() => reset()}>Reset</Button>}</div>
+                <div>{isDirty && <SwButton type="submit">Save</SwButton>}</div>
+                <div>{isDirty && <SwButton onPress={() => reset()}>Reset</SwButton>}</div>
             </SplitGroup>
         </SchemaForm>
 
@@ -302,8 +302,8 @@ export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
             }}
         >
             <SplitGroup>
-                <div>{isDirty && <Button type="submit">Save</Button>}</div>
-                <div>{isDirty && <Button onPress={() => reset()}>Reset</Button>}</div>
+                <div>{isDirty && <SwButton type="submit">Save</SwButton>}</div>
+                <div>{isDirty && <SwButton onPress={() => reset()}>Reset</SwButton>}</div>
             </SplitGroup>
         </SchemaForm>
     </>

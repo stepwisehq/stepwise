@@ -259,18 +259,11 @@ public class RunbooksController : ControllerBase {
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{org:int}/runbooks/search", Name = "RunbookSearch")]
     public async Task<ActionResult<List<RunbookFtsDto>>> SearchRunbook(int org, [Required, FromQuery]string search) {
         var authResult = await _auth.AuthorizeAsync(User, org, RunbookOperations.List);
+        if (!authResult.Succeeded) return Forbid();
 
         if (string.IsNullOrEmpty(search)) return new List<RunbookFtsDto>();
 
-        var results = await (
-            from r in _context.RunbookFts
-            let QUERY = EF.Functions.ToTsQuery( ((string)(object)EF.Functions.WebSearchToTsQuery("english", search)) + ":*")
-            where r.OrgId == org && r.SearchVector.Matches(QUERY)
-            select new RunbookFtsDto {
-                Name = r.Name,
-                RunbookId = r.RunbookId,
-                Text = QUERY.GetResultHeadline(r.DocString),
-            }).Take(10).ToListAsync();
+        var results = await _runbooks.Search(org, search);
 
         return results;
     }

@@ -12,6 +12,7 @@ using StepWise.Data.Models.Interceptors;
 using StepWise.Data.Models.Quartz;
 using StepWise.Orchestration;
 using StepWise.Data.Extensions;
+using NpgsqlTypes;
 
 namespace StepWise.Data.Models;
 
@@ -22,6 +23,9 @@ public class StepWiseDbContext :
         IRankableDbContext<ItemContainer>
     {
     private static readonly InitInterceptor _initInterceptor = new ();
+
+    public DbSet<StepWiseSystem>
+    SWSystem { get; set; } = null!;
 
     public DbSet<Organization>
     Orgs { get; set; } = null!;
@@ -39,6 +43,9 @@ public class StepWiseDbContext :
     DocCommits { get; set; } = null!;
     public DbSet<DocAttachment>
     DocAttachments { get; set; } = null!;
+
+    public DbSet<FtsRewrite>
+    FtsRewrites { get; set; } = null!;
 
     public DbSet<Blob>
     Files { get; set; } = null!;
@@ -108,7 +115,31 @@ public class StepWiseDbContext :
             .HasIndex(p => new {p.SearchVector, p.OrgId})
             .HasMethod("GIN");
 
+        builder.Entity<FtsRewrite>()
+            .Property(r => r.Target)
+            .HasColumnType("tsquery")
+            .HasConversion(
+                v => NpgsqlTsQuery.Parse(v),
+                v => v.ToString());
+
+        builder.Entity<FtsRewrite>()
+            .Property(r => r.Substitute)
+            .HasColumnType("tsquery")
+            .HasConversion(
+                v => NpgsqlTsQuery.Parse(v),
+                v => v.ToString());
+
+        builder.Entity<FtsRewrite>()
+            .HasIndex(r => r.Target)
+            .HasMethod("GIST");
+
         builder.Entity<RunbookFts>().HasOne(r => r.Runbook).WithOne().HasForeignKey<RunbookFts>(r => r.RunbookId);
+
+
+        builder.Entity<StepWiseSystem>().HasData(new StepWiseSystem {
+            Id = 1,
+            IsInitialized = false
+        });
 
         new OrchestrationEntityConfiguration().Configure(builder);
     }

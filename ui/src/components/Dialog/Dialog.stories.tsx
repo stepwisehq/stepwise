@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { useArgs } from '@storybook/client-api'
 
 import { Dialog } from './Dialog'
-import { Button } from '../Button/Button'
+import { SwButton } from '../Button/Button'
 import { Icon } from '../Icon'
 import { IconCursorText, IconEdit, IconTrash } from '@tabler/icons-react'
 import { IconDots } from '@tabler/icons-react'
@@ -29,8 +29,8 @@ export const Default: Story = {
             <Separator slot="separator"/>
             <Content>Foo</Content>
             <SplitGroup>
-                <Button>Cancel</Button>
-                <Button>Delete</Button>
+                <SwButton>Cancel</SwButton>
+                <SwButton>Delete</SwButton>
             </SplitGroup>
         </Dialog>
     )

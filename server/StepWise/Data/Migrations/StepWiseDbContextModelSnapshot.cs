@@ -3,7 +3,6 @@ using System;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using NpgsqlTypes;
@@ -15,11 +14,9 @@ using StepWise.Orchestration;
 namespace StepWise.Data.Migrations
 {
     [DbContext(typeof(StepWiseDbContext))]
-    [Migration("20230815171851_Bump1")]
-    partial class Bump1
+    partial class StepWiseDbContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -479,6 +476,28 @@ namespace StepWise.Data.Migrations
                         .HasDatabaseName("ix_doc_snapshots_doc_id_is_published_version");
 
                     b.ToTable("doc_snapshots", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.FtsRewrite", b =>
+                {
+                    b.Property<NpgsqlTsQuery>("Target")
+                        .HasColumnType("tsquery")
+                        .HasColumnName("target");
+
+                    b.Property<NpgsqlTsQuery>("Substitute")
+                        .IsRequired()
+                        .HasColumnType("tsquery")
+                        .HasColumnName("substitute");
+
+                    b.HasKey("Target")
+                        .HasName("pk_fts_rewrites");
+
+                    b.HasIndex("Target")
+                        .HasDatabaseName("ix_fts_rewrites_target");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Target"), "GIST");
+
+                    b.ToTable("fts_rewrites", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.ItemContainer", b =>
@@ -1145,6 +1164,32 @@ namespace StepWise.Data.Migrations
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("SearchVector", "OrgId"), "GIN");
 
                     b.ToTable("runbook_fts", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.StepWiseSystem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsInitialized")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_initialized");
+
+                    b.HasKey("Id")
+                        .HasName("pk_stepwise_system");
+
+                    b.ToTable("stepwise_system", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            IsInitialized = false
+                        });
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.Workspace", b =>
