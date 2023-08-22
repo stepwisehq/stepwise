@@ -12,11 +12,13 @@ import validator from '@rjsf/validator-ajv8'
 import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { RJSFSchema, UiSchema } from "@rjsf/utils"
-import { Step, TaskStep, StepType, PromptStep, PromptType } from "@/stores/WorkflowDefinition"
+import { Step, TaskStep, StepType, PromptStep, PromptType, StepStatus } from "@/stores/WorkflowDefinition"
 import { SplitGroup } from "../SplitGroup/SplitGroup"
 import { SwButton } from "../Button/Button"
 import { runInAction, toJS } from 'mobx'
 import { Item, Select } from '../Select/Select'
+import { SwTextField } from '../TextField/TextField'
+import { SwText } from '../Text/Text'
 
 
 const schema: RJSFSchema = {
@@ -160,26 +162,26 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                 reset={reset}
             />
 
-            {/* <div className="text-lg font-semibold">Prompts</div>
+            <div className="text-lg font-semibold">Prompts</div>
             {Array.from(step.prompts.entries()).map( ([key, prompt]) => (
                 <div className="rounded border border-black p-2">
-                    <TextField
+                    <SwTextField
                         label="Type"
                         value={prompt.type}
                         isDisabled={true}
                     />
-                    <TextField
+                    <SwTextField
                         label="Name"
                         value={prompt.name}
                         onChange={e => prompt.name = e}
                         isDisabled={readOnly}
                     />
                     {workspaceCtx.mode == WorkspaceMode.Execute && step.status == StepStatus.Running &&
-                    <Button variant="primary" onPress={() => workflows.response(workflow.executionId!, step.name, key, true)}>
-                        <Text>Reply</Text>
-                    </Button>}
+                    <SwButton variant="primary" onPress={() => workflows.response(workflow.executionId!, step.name, key, true)}>
+                        <SwText>Reply</SwText>
+                    </SwButton>}
                 </div>
-            ))} */}
+            ))}
         </div>
     )
 })

@@ -85,9 +85,7 @@ public class Execution : IHasInit {
 
             return step;
         }).ToList();
-
         ExecutionSteps = executionSteps;
-        CurrentStep = ExecutionSteps.Find(s => s.Name == Workflow.Definition.StartAt);
         Init();
     }
 
@@ -95,6 +93,7 @@ public class Execution : IHasInit {
         Console.WriteLine("We are initing");
         Console.Write(ExecutionSteps.Count);
         ExecutionSteps.ForEach(s => ExecutionStepsByName[s.Name] = s);
+        CurrentStep = ExecutionSteps.Find(s => s.Name == Workflow.Definition.StartAt);
     }
 
     public void Run() {

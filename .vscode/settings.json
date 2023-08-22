@@ -6,5 +6,6 @@
     "eslint.experimental.useFlatConfig": true,
     "eslint.workingDirectories": [
         {"mode": "auto"}
-    ]
+    ],
+    "csharp.debug.justMyCode": false
 }

@@ -81,7 +81,7 @@ public record ExecutionDto {
     Status { get; init; } = ExecutionStatus.Running;
     [Required] public required WorkflowRef
     Workflow { get; init; }
-    public required string
+    public string?
     CurrentStep { get; init; }
     [Required] public Dictionary<string, ExecutionStateDto>
     States { get; init; } = new();

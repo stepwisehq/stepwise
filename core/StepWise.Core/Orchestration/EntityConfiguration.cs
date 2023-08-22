@@ -18,11 +18,8 @@ public class OrchestrationEntityConfiguration {
 
     private void Configure(EntityTypeBuilder<Execution> builder) {
         builder.ToTable("workflow_executions");
-        builder
-            .HasOne(e => e.CurrentStep)
-            .WithOne()
-            .HasForeignKey(nameof(Execution), nameof(Execution.CurrentStepId));
-        // builder.Property(e => e.Id).UseHiLo();
+        builder.Property(e => e.Id).ValueGeneratedNever();
+        builder.Ignore(e => e.CurrentStep);
         builder.Ignore(e => e.ExecutionStepsByName);
     }
 

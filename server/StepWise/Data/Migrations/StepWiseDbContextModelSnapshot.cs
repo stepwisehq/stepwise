@@ -1260,7 +1260,6 @@ namespace StepWise.Data.Migrations
             modelBuilder.Entity("StepWise.Orchestration.Execution", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -1294,10 +1293,6 @@ namespace StepWise.Data.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_executions");
-
-                    b.HasIndex("CurrentStepId")
-                        .IsUnique()
-                        .HasDatabaseName("ix_workflow_executions_current_step_id");
 
                     b.HasIndex("WorkflowId", "WorkflowRevision")
                         .HasDatabaseName("ix_workflow_executions_workflow_id_workflow_revision");
@@ -1819,21 +1814,12 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Orchestration.Execution", b =>
                 {
-                    b.HasOne("StepWise.Orchestration.ExecutionStep", "CurrentStep")
-                        .WithOne()
-                        .HasForeignKey("StepWise.Orchestration.Execution", "CurrentStepId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_workflow_executions_execution_states_current_step_id1");
-
                     b.HasOne("StepWise.Orchestration.Workflow", "Workflow")
                         .WithMany()
                         .HasForeignKey("WorkflowId", "WorkflowRevision")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_executions_workflows_workflow_id");
-
-                    b.Navigation("CurrentStep");
 
                     b.Navigation("Workflow");
                 });
