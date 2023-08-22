@@ -1,5 +1,6 @@
 
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using NpgsqlTypes;
 using StepWise.Data.Models;
 using StepWise.Dto;
@@ -52,24 +53,31 @@ public class RunbookService {
     public async Task<List<RunbookFtsDto>> Search(int org, string search) {
         if (string.IsNullOrEmpty(search)) return new List<RunbookFtsDto>();
 
-        var tsquery = (await _db.Database.SqlQuery<NpgsqlTsQuery>($@"
-            SELECT (ts_rewrite(
-                websearch_to_tsquery('english', {search} ),
-                replace('SELECT target,substitute from fts_rewrites WHERE QUERY::tsquery @> target', 'QUERY', websearch_to_tsquery('english', {search} )::text)
-            )::text || ':*')::tsquery;
-        ").ToListAsync()).First();
+        try {
+            var tsquery = (await _db.Database.SqlQuery<NpgsqlTsQuery>($@"
+                SELECT (ts_rewrite(
+                    websearch_to_tsquery('english', {search} ),
+                    replace('SELECT target,substitute from fts_rewrites WHERE QUERY::tsquery @> target', 'QUERY', websearch_to_tsquery('english', {search} )::text)
+                )::text || ':*')::tsquery;
+            ").ToListAsync()).First();
 
-        Console.WriteLine(tsquery);
+            Console.WriteLine(tsquery);
 
-        var results = await (
-            from r in _db.RunbookFts
-            where r.OrgId == org && r.SearchVector.Matches(tsquery)
-            select new RunbookFtsDto {
-                Name = r.Name,
-                RunbookId = r.RunbookId,
-                Text = tsquery.GetResultHeadline(r.DocString),
-            }).Take(10).ToListAsync();
+            var results = await (
+                from r in _db.RunbookFts
+                where r.OrgId == org && r.SearchVector.Matches(tsquery)
+                select new RunbookFtsDto {
+                    Name = r.Name,
+                    RunbookId = r.RunbookId,
+                    Text = tsquery.GetResultHeadline(r.DocString),
+                }).Take(10).ToListAsync();
 
-        return results;
+            return results;
+        } catch (PostgresException e) {
+            // Syntax error
+            if (e.SqlState == "42601")
+            return new List<RunbookFtsDto>();
+            else throw;
+        }
     }
 }
