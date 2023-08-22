@@ -21,6 +21,10 @@
     <PackageReference Include="EFCore.NamingConventions" Version="7.0.2" />
     <PackageReference Include="FlexLabs.EntityFrameworkCore.Upsert" Version="7.0.0" />
     <PackageReference Include="FluentValidation" Version="11.6.0" />
+    <PackageReference Include="GitVersion.MsBuild" Version="5.12.0">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
     <PackageReference Include="LexoRank" Version="1.0.10" />
     <PackageReference Include="linq2db.EntityFrameworkCore" Version="7.5.0" />
     <PackageReference Include="MailKit" Version="4.0.0" />
