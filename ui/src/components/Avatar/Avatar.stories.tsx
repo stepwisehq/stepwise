@@ -6,14 +6,11 @@ import { SwAvatar } from './Avatar'
 const meta = {
     title: 'Components/Avatar',
     component: SwAvatar,
-    tags: ['autodocs'],
-    argTypes: {
-        backgroundColor: { control: 'color' },
-    },
+    tags: ['autodocs']
 } satisfies Meta<typeof SwAvatar>
 
 export default meta
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<typeof meta>
 
 export const Default = {
     render: () => <SwAvatar/>

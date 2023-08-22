@@ -49,21 +49,21 @@ const meta = {
 } satisfies Meta<typeof Designer>
 
 export default meta
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<typeof meta>
 
 const wf = Workflow.FromDefinition('Foo', 0, {id: "abcd", revision: 0}, {
-    StartAt: 'Step1',
-    States: {
+    startAt: 'Step1',
+    states: {
         "Start": {
-            Type: StepType.Prompt,
-            Next: "Step2",
-            Comment: "First step",
-            End: false
+            type: StepType.Prompt,
+            next: "Step2",
+            comment: "First step",
+            end: false
         },
         "Step2": {
-            Type: StepType.Prompt,
-            Comment: "Final step",
-            End: true
+            type: StepType.Prompt,
+            comment: "Final step",
+            end: true
         }
     }
 })
