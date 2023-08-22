@@ -5,7 +5,7 @@ import parse from 'html-react-parser'
 import type {ComboBoxProps } from 'react-aria-components'
 import {Text, Item as AriaItem, ComboBox as AriaComboBox, ListBox, Label } from 'react-aria-components'
 import { useAsyncList } from 'react-stately'
-import { IconChevronDown } from '@tabler/icons-react'
+import { IconChevronDown, IconSearch } from '@tabler/icons-react'
 
 import { useRunbookCtx } from '@/stores/Runbook'
 import { OrgContext, useWorkspaceCtx } from '@/contexts'
@@ -85,7 +85,7 @@ export function SwComboBox<T extends object>(props: SwComboBoxProps<T>) {
       <Label>{label}</Label>
       <div className="flex items-center relative">
         <SwInput/>
-        <SwButton className="absolute right-1"><IconChevronDown/></SwButton>
+        <SwButton className="absolute right-1"><IconSearch size={20}/></SwButton>
       </div>
       {description && <Text slot="description">{description}</Text>}
       {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
