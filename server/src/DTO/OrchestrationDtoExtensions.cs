@@ -20,7 +20,7 @@ public static class EntityDtoExtensions {
             OrgId = execution.OrgId,
             Status = execution.Status,
             Workflow = new WorkflowRef { Id = execution.Workflow.Id, Revision = execution.Workflow.Revision },
-            CurrentStep = execution.CurrentStep!.Name,
+            CurrentStep = execution.CurrentStep?.Name,
             StartedAt = execution.StartedAt,
             FinishedAt = execution.FinishedAt
         };
