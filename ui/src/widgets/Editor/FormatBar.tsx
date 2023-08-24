@@ -1,5 +1,5 @@
 import { observer } from "mobx-react-lite"
-import { AlignTextCenter, AlignTextLeft, AlignTextRight, Bold, Code, Embed, H1, H2, H3, Italic, BlockQuote, Strike, Alert, Table, AddRowAfter, AddColumnAfter, DeleteRow, DeleteColumn, MergeCells } from "./controls"
+import { AlignTextCenter, AlignTextLeft, AlignTextRight, Bold, Code, Embed, H1, H2, H3, Italic, BlockQuote, Strike, Alert, Table, AddRowAfter, AddColumnAfter, DeleteRow, DeleteColumn, MergeCells, HeaderRow, HeaderColumn, SplitCell } from "./controls"
 import { useContext } from "react"
 import { WorkspaceContext } from "@/contexts"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
@@ -42,7 +42,10 @@ export const FormatBar = observer(() => {
                 <AddColumnAfter/>
                 <DeleteRow/>
                 <DeleteColumn/>
+                <HeaderRow/>
+                <HeaderColumn/>
                 <MergeCells/>
+                <SplitCell/>
             </div>
         </div>
     )

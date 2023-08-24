@@ -1,4 +1,4 @@
-import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconAppWindow, IconBlockquote, IconBold, IconCode, IconColumnInsertRight, IconH1, IconH2, IconH3, IconItalic, IconMessage2Exclamation, IconQuote, IconRowInsertBottom, IconSquare, IconStrikethrough, IconTable, IconTableColumn, IconTableRow } from "@tabler/icons-react"
+import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconAppWindow, IconBlockquote, IconBold, IconCode, IconColumnInsertRight, IconColumnRemove, IconH1, IconH2, IconH3, IconItalic, IconLayoutGrid, IconMessage2Exclamation, IconQuote, IconRowInsertBottom, IconRowRemove, IconSquare, IconStrikethrough, IconTable, IconTableColumn, IconTableRow } from "@tabler/icons-react"
 import { createControl } from "./createControl"
 import { computed, toJS } from "mobx"
 
@@ -146,16 +146,30 @@ export const AddColumnAfter = createControl({
 
 export const DeleteRow = createControl({
     label: "Delete row",
-    icon: IconTableRow,
+    icon: IconRowRemove,
     isActive: (editor) => false,
     onChange: (editor) => { editor?.tipTap.chain().focus().deleteRow().run() }
 })
 
 export const DeleteColumn = createControl({
     label: "Delete column",
-    icon: IconTableColumn,
+    icon: IconColumnRemove,
     isActive: (editor) => false,
     onChange: (editor) => { editor?.tipTap.chain().focus().deleteColumn().run() }
+})
+
+export const HeaderRow = createControl({
+    label: "Toggle header row",
+    icon: IconTableRow,
+    isActive: (editor) => false,
+    onChange: (editor) => { editor?.tipTap.chain().focus().toggleHeaderRow().run() }
+})
+
+export const HeaderColumn = createControl({
+    label: "Toggle header column",
+    icon: IconTableColumn,
+    isActive: (editor) => false,
+    onChange: (editor) => { editor?.tipTap.chain().focus().toggleHeaderColumn().run() }
 })
 
 export const MergeCells = createControl({
@@ -163,4 +177,11 @@ export const MergeCells = createControl({
     icon: IconSquare,
     isActive: (editor) => false,
     onChange: (editor) => { editor?.tipTap.chain().focus().mergeCells().run() }
+})
+
+export const SplitCell = createControl({
+    label: "Split cell",
+    icon: IconLayoutGrid,
+    isActive: (editor) => false,
+    onChange: (editor) => { editor?.tipTap.chain().focus().splitCell().run() }
 })

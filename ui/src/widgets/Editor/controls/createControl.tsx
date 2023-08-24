@@ -15,8 +15,7 @@ export const createControl = ({ label, isActive, onChange, icon, isDisabled }: C
     // const _label = labels[label] as string;
     return (
     <ControlBase
-        // aria-label={_label}
-        // title={_label}
+        label={label}
         isActive={isActive}
         isDisabled={isDisabled}
         onChange={onChange}

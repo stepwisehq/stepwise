@@ -4,6 +4,7 @@ import { BoldButton } from "./BoldButton"
 import { observer } from "mobx-react-lite"
 import { Icon, IconBold } from "@tabler/icons-react"
 import { StepWiseEditor } from "@/stores/StepWiseEditor"
+import { SwTooltip, SwTooltipTrigger } from "@/components/Tooltip/Tooltip"
 
 
 export interface ControlBaseProps {
@@ -11,18 +12,24 @@ export interface ControlBaseProps {
     isActive(editor?: StepWiseEditor): boolean
     isDisabled?: (editor?: StepWiseEditor) => boolean
     icon: Icon
+    label: string
 }
 
-export const ControlBase = observer(({icon, isActive, isDisabled, onChange}: ControlBaseProps) => {
+export const ControlBase = observer(({icon, label, isActive, isDisabled, onChange}: ControlBaseProps) => {
     const editor = useContext(StepWiseEditorContext)
 
     const active = isActive(editor || undefined)
 
     return (
-    <BoldButton
-        onChange={() => onChange(editor || undefined)}
-        isActive={active}
-        icon={icon}
-        isDisabled={isDisabled?.(editor || undefined) || false}
-    />)
+        <SwTooltipTrigger>
+            <BoldButton
+                onChange={() => onChange(editor || undefined)}
+                isActive={active}
+                icon={icon}
+                isDisabled={isDisabled?.(editor || undefined) || false}
+            />
+            <SwTooltip>
+                {label}
+            </SwTooltip>
+        </SwTooltipTrigger>)
 })
