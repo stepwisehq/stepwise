@@ -14,7 +14,7 @@ import { RunbookItemMenu } from "./RunbookItemMenu.js"
 
 
 interface RunbookListItem {
-    id: number
+    id: string
     name: string
     runbook: Runbook
     children: RunbookListItem[]
@@ -46,7 +46,7 @@ export const RunbookList = observer(() => {
     const { dragAndDropHooks: dnd } = useDragAndDrop({
         getItems: (keys) => {
             return [...keys].map(k => {
-                const runbook = runbooks.runbooksById.get(Number(k))
+                const runbook = runbooks.runbooksById.get(k.toString())
                 return {
                     [Runbook.MimeType]: JSON.stringify(runbook!.toSpec()),
                     [`${Runbook.MimeType}/id/${k}`]: k as string,
@@ -56,7 +56,7 @@ export const RunbookList = observer(() => {
         },
         acceptedDragTypes: [Runbook.MimeType],
         onItemDrop: async (e) => {
-            const targetRunbook = runbooks.runbooksById.get(Number(e.target.key))!
+            const targetRunbook = runbooks.runbooksById.get(e.target.key.toString())!
 
             const items = (await Promise.all(e.items.map(async (item) => {
                 const runbook = item.kind == 'text' ? JSON.parse(await item.getText(Runbook.MimeType)) : null
@@ -67,7 +67,7 @@ export const RunbookList = observer(() => {
             runbooks.moveRunbook(sourceRunbook, targetRunbook, RunbookMoveOp.InsertInto)
         },
         onInsert: async (e) => {
-            const targetRunbook = runbooks.runbooksById.get(Number(e.target.key))!
+            const targetRunbook = runbooks.runbooksById.get(e.target.key.toString())!
             const items = (await Promise.all(e.items.map(async (item) => {
                 const runbook = item.kind == 'text' ? JSON.parse(await item.getText(Runbook.MimeType)) : null
                 return runbook
@@ -84,8 +84,8 @@ export const RunbookList = observer(() => {
         onReorder(e) {
             const sourceKey = [...e.keys.values()][0]
             const targetKey = e.target.key
-            const sourceRunbook = runbooks.runbooksById.get(Number(sourceKey))!
-            const targetRunbook = runbooks.runbooksById.get(Number(targetKey))!
+            const sourceRunbook = runbooks.runbooksById.get(sourceKey.toString())!
+            const targetRunbook = runbooks.runbooksById.get(targetKey.toString())!
 
             if (e.target.dropPosition === 'before') {
                 runbooks.moveRunbook(sourceRunbook, targetRunbook, RunbookMoveOp.InsertBefore)
@@ -99,12 +99,12 @@ export const RunbookList = observer(() => {
             const typeSet = types as Set<string>
             const keyType = [...typeSet.values()].find(t => t.startsWith(`${Runbook.MimeType}/id/`))
             if (!keyType) return 'cancel'
-            const key = Number(keyType.split('/').at(-1))
+            const key = keyType.split('/').at(-1)
 
             if (target.key == key) return 'cancel'
 
-            const sourceRunbook = runbooks.runbooksById.get(key)!
-            const targetRunbook = runbooks.runbooksById.get(Number(target.key))!
+            const sourceRunbook = runbooks.runbooksById.get(key!)!
+            const targetRunbook = runbooks.runbooksById.get(target.key.toString())!
 
             const { dropPosition } = target
 

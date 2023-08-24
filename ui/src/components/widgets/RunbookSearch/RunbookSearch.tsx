@@ -27,7 +27,7 @@ interface SwComboBoxProps<T extends object>
 }
 
 interface SearchResult {
-    id: number
+    id: string
     name: string,
     preview: string
 }
@@ -58,7 +58,7 @@ export function RunbookSearch(props: RunbookSearchProps) {
             inputValue={list.filterText}
             onInputChange={list.setFilterText}
             onSelectionChange={item => {
-                workspaceCtx.loadActiveRunbook(Number(item))
+                workspaceCtx.loadActiveRunbook(item as string)
                 navigate(`/${orgCtx?.orgId}/2/${item}`)
             }}
         />

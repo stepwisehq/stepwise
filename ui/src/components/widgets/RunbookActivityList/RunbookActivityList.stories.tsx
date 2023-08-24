@@ -23,8 +23,8 @@ orgCtx.orgId = 1
 rootStore.workspaceCtx.setMode(WorkspaceMode.Write)
 
 rootStore.runbooks.add(
-    {orgId: 1, workspaceId: 1, id: 1, name: 'Foo', docId: "1", workflow: {id: 'foo', revision: 1}},
-    {orgId: 1, workspaceId: 1, id: 2, name: 'Bar', docId: "2", workflow: {id: 'bar', revision: 1}},
+    {orgId: 1, workspaceId: 1, id: '1', name: 'Foo', docId: "1", workflow: {id: 'foo', revision: 1}},
+    {orgId: 1, workspaceId: 1, id: '2', name: 'Bar', docId: "2", workflow: {id: 'bar', revision: 1}},
 )
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
@@ -58,18 +58,18 @@ type Story = StoryObj<typeof meta>
 export const Default = {
     render: () => (<div style={{height: 300, overflow: 'hidden'}}>
         <RunbookActivityList executions={[
-            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 1, createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Running}),
-            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 1, createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Succeeded}),
-            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 1, createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Failed}),
-            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 1, createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Running}),
-            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 1, createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Succeeded}),
-            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 1, createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Failed}),
-            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 1, createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Running}),
-            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 1, createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Succeeded}),
-            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 1, createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Failed}),
-            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 1, createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Running}),
-            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 1, createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Succeeded}),
-            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 1, createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Failed}),
+            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Running}),
+            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Succeeded}),
+            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Failed}),
+            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Running}),
+            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Succeeded}),
+            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Failed}),
+            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Running}),
+            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Succeeded}),
+            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Failed}),
+            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Running}),
+            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Succeeded}),
+            new RunbookExecution({id: v4(), docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Failed}),
         ]}/>
     </div>)
 }
