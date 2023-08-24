@@ -1,13 +1,12 @@
 import { ModeChangedEvt, WorkspaceCtx, WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { Editor, EditorOptions } from "@tiptap/react"
-import { action, computed, makeAutoObservable, makeObservable, observable } from "mobx"
+import { action, computed, makeObservable, observable } from "mobx"
 
 
 export class SWTipTapEditor extends Editor {
-
-    private _isEditable!: boolean
+    private _isEditable: boolean = true
     get isEditable() {
-        return this._isEditable
+        return this._isEditable ?? super.isEditable
     }
 
     constructor(options?: Partial<EditorOptions>) {
@@ -20,7 +19,7 @@ export class SWTipTapEditor extends Editor {
         })
     }
 
-    setEditable(editable: boolean) {
+    override setEditable(editable: boolean) {
         this._isEditable = editable
         super.setEditable(editable)
     }

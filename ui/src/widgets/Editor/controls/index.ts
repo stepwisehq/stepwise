@@ -1,4 +1,4 @@
-import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconAppWindow, IconBlockquote, IconBold, IconCode, IconH1, IconH2, IconH3, IconItalic, IconMessage2Exclamation, IconQuote, IconStrikethrough } from "@tabler/icons-react"
+import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconAppWindow, IconBlockquote, IconBold, IconCode, IconColumnInsertRight, IconH1, IconH2, IconH3, IconItalic, IconMessage2Exclamation, IconQuote, IconRowInsertBottom, IconSquare, IconStrikethrough, IconTable, IconTableColumn, IconTableRow } from "@tabler/icons-react"
 import { createControl } from "./createControl"
 import { computed, toJS } from "mobx"
 
@@ -120,4 +120,47 @@ export const Embed = createControl({
         const text = selection?.content().content.textBetween(0, selection.content().content.size)
         editor?.tipTap.commands.setEmbed({src: text!})
     }
+})
+
+
+export const Table = createControl({
+    label: "Table",
+    icon: IconTable,
+    isActive: (editor) => false,
+    onChange: (editor) => { editor?.tipTap.chain().focus().insertTable({rows: 3, cols: 3, withHeaderRow: true}).run() }
+})
+
+export const AddRowAfter = createControl({
+    label: "Insert row after",
+    icon: IconRowInsertBottom,
+    isActive: (editor) => false,
+    onChange: (editor) => { editor?.tipTap.chain().focus().addRowAfter().run() }
+})
+
+export const AddColumnAfter = createControl({
+    label: "Insert column after",
+    icon: IconColumnInsertRight,
+    isActive: (editor) => false,
+    onChange: (editor) => { editor?.tipTap.chain().focus().addColumnAfter().run() }
+})
+
+export const DeleteRow = createControl({
+    label: "Delete row",
+    icon: IconTableRow,
+    isActive: (editor) => false,
+    onChange: (editor) => { editor?.tipTap.chain().focus().deleteRow().run() }
+})
+
+export const DeleteColumn = createControl({
+    label: "Delete column",
+    icon: IconTableColumn,
+    isActive: (editor) => false,
+    onChange: (editor) => { editor?.tipTap.chain().focus().deleteColumn().run() }
+})
+
+export const MergeCells = createControl({
+    label: "Merge cells",
+    icon: IconSquare,
+    isActive: (editor) => false,
+    onChange: (editor) => { editor?.tipTap.chain().focus().mergeCells().run() }
 })

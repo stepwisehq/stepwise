@@ -14,6 +14,10 @@ import Underline from '@tiptap/extension-underline'
 import TextAlign from '@tiptap/extension-text-align'
 import Superscript from '@tiptap/extension-superscript'
 import SubScript from '@tiptap/extension-subscript'
+import Table from '@tiptap/extension-table'
+import TableRow from '@tiptap/extension-table-row'
+import TableCell from '@tiptap/extension-table-cell'
+import TableHeader from '@tiptap/extension-table-header'
 import { useStepWiseEditor } from './hooks.js'
 import { useDrop } from 'react-aria'
 import { WorkflowStepExt } from '@/editor/nodes/step/Extension'
@@ -50,6 +54,7 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
                 class: 'prose prose-doc max-w-none dark:prose-invert'
             }
         },
+        editable: true,
         extensions: [
             WorkflowStepExt,
             ImageExt,
@@ -60,6 +65,12 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
             SubScript,
             Highlight,
             Alert,
+            Table.configure({
+                resizable: true,
+            }),
+            TableRow,
+            TableHeader,
+            TableCell,
             TextAlign.configure({ types: ['heading', 'paragraph'] }),
         ],
 

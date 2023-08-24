@@ -1,5 +1,5 @@
 import { observer } from "mobx-react-lite"
-import { AlignTextCenter, AlignTextLeft, AlignTextRight, Bold, Code, Embed, H1, H2, H3, Italic, BlockQuote, Strike, Alert } from "./controls"
+import { AlignTextCenter, AlignTextLeft, AlignTextRight, Bold, Code, Embed, H1, H2, H3, Italic, BlockQuote, Strike, Alert, Table, AddRowAfter, AddColumnAfter, DeleteRow, DeleteColumn, MergeCells } from "./controls"
 import { useContext } from "react"
 import { WorkspaceContext } from "@/contexts"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
@@ -35,6 +35,14 @@ export const FormatBar = observer(() => {
             </div>
             <div className="flex gap-x-0.5">
                 <Embed/>
+            </div>
+            <div className="flex gap-x-0.5">
+                <Table/>
+                <AddRowAfter/>
+                <AddColumnAfter/>
+                <DeleteRow/>
+                <DeleteColumn/>
+                <MergeCells/>
             </div>
         </div>
     )
