@@ -18,7 +18,7 @@ namespace StepWise.Controllers;
 [Route("api/v{apiVersion:apiVersion}/[controller]")]
 [ApiController]
 public class RunbooksController : ControllerBase {
-    private readonly StepWiseDbContext _context;
+    private readonly StepWiseDbContext _db;
     private readonly RunbookService _runbooks;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IAuthorizationService _auth;
@@ -30,7 +30,7 @@ public class RunbooksController : ControllerBase {
         UserManager<ApplicationUser> userManager,
         IAuthorizationService authorizationService,
         DocService docs) {
-        _context = context;
+        _db = context;
         _runbooks = runbooks;
         _userManager = userManager;
         _auth = authorizationService;
@@ -45,7 +45,7 @@ public class RunbooksController : ControllerBase {
         var authResult = await _auth.AuthorizeAsync(User, org, RunbookOperations.List);
         if (!authResult.Succeeded) return Forbid();
 
-        return (await _context.Runbooks.Where(r => r.OrgId == org).OrderByRank().ToListAsync()).Select(r => RunbookDto.FromEntity(r)).ToList();
+        return (await _db.Runbooks.Where(r => r.OrgId == org).OrderByRank().ToListAsync()).Select(r => RunbookDto.FromEntity(r)).ToList();
     }
 
     [SwaggerOperation(Summary = "List Runbooks by Org and Workspace")]
@@ -54,7 +54,7 @@ public class RunbooksController : ControllerBase {
         var authResult = await _auth.AuthorizeAsync(User, org, RunbookOperations.List);
         if (!authResult.Succeeded) return Forbid();
 
-        return (await _context.Runbooks
+        return (await _db.Runbooks
             .Where(
                 r => r.OrgId == org
                 && r.WorkspaceId == workspace)
@@ -66,7 +66,7 @@ public class RunbooksController : ControllerBase {
     [SwaggerOperation(Summary = "Get Runbook by Id")]
     [HttpGet("{id}", Name = "RunbookGet")]
     public async Task<ActionResult<RunbookDto>> GetRunbook(int id) {
-        var runbook = await _context.Runbooks.FindAsync(id);
+        var runbook = await _db.Runbooks.FindAsync(id);
         if (runbook == null) return NotFound();
 
         Console.WriteLine("Heyooo");
@@ -82,7 +82,7 @@ public class RunbooksController : ControllerBase {
     [SwaggerOperation(Summary = "Update Runbook")]
     [HttpPut("{id}", Name = "RunbookUpdate")]
     public async Task<ActionResult<RunbookDto>> UpdateRunbook(int id, [Required]RunbookUpdateDto dto) {
-        var dbRunbook = await _context.Runbooks.FindAsync(id);
+        var dbRunbook = await _db.Runbooks.FindAsync(id);
         if (dbRunbook == null) return NotFound();
 
         var authResult = await _auth.AuthorizeAsync(User, dbRunbook, RunbookOperations.Update);
@@ -92,7 +92,7 @@ public class RunbooksController : ControllerBase {
 
 
         try {
-            await _context.SaveChangesAsync();
+            await _db.SaveChangesAsync();
             await _runbooks.IndexRunbook(dbRunbook);
         }
         catch (DbUpdateConcurrencyException) {
@@ -114,23 +114,23 @@ public class RunbooksController : ControllerBase {
         var authResult = await _auth.AuthorizeAsync(User, org, RunbookOperations.Create);
         if (!authResult.Succeeded) return Forbid();
 
-        var dbOrg = await _context.Orgs.FindAsync(org);
+        var dbOrg = await _db.Orgs.FindAsync(org);
         if (dbOrg is null) return  NotFound("Org not found.");
 
-        var dbWorkspace = await _context.Workspaces.Where(w => w.OrgId == org && w.Id == workspace).FirstOrDefaultAsync();
-        dbWorkspace ??= await _context.Workspaces.Where(w => w.OrgId == org && w.IsDefault).FirstOrDefaultAsync();
+        var dbWorkspace = await _db.Workspaces.Where(w => w.OrgId == org && w.Id == workspace).FirstOrDefaultAsync();
+        dbWorkspace ??= await _db.Workspaces.Where(w => w.OrgId == org && w.IsDefault).FirstOrDefaultAsync();
         if (dbWorkspace is null) return NotFound("Workspace not found.");
 
-        var parent = await _context.Runbooks.Where(r =>
+        var parent = await _db.Runbooks.Where(r =>
             r.WorkspaceId == dbWorkspace.Id && r.OrgId == org && r.Id == dto.ParentId
         ).FirstOrDefaultAsync();
         var rankContainerId = parent?.RankContainerId ?? dbWorkspace.RunbookContainerId;
 
         var userId = Guid.Parse(_userManager.GetUserId(User)!);
 
-        await using var tx = await _context.Database.BeginTransactionAsync();
+        await using var tx = await _db.Database.BeginTransactionAsync();
 
-        var rank = await _context.NextRankAsync(_context.Runbooks, rankContainerId);
+        var rank = await _db.NextRankAsync(_db.Runbooks, rankContainerId);
 
         var doc = await _docs.CreateDoc(org, userId, dbWorkspace.Id);
 
@@ -163,8 +163,8 @@ public class RunbooksController : ControllerBase {
             }
         };
 
-        _context.Runbooks.Add(runbook);
-        await _context.SaveChangesAsync();
+        _db.Runbooks.Add(runbook);
+        await _db.SaveChangesAsync();
         await tx.CommitAsync();
 
         return CreatedAtAction("GetRunbook", new { id = runbook.Id}, RunbookDto.FromEntity(runbook));
@@ -173,14 +173,14 @@ public class RunbooksController : ControllerBase {
     [SwaggerOperation(Summary = "Delete Runbook")]
     [HttpDelete("{id}", Name = "RunbookDelete")]
     public async Task<IActionResult> DeleteRunbook(int id) {
-        var dbRunbook = await _context.Runbooks.FindAsync(id);
+        var dbRunbook = await _db.Runbooks.FindAsync(id);
         if (dbRunbook == null) return NotFound();
 
         var authResult = await _auth.AuthorizeAsync(User, dbRunbook, RunbookOperations.Delete);
         if (!authResult.Succeeded) return Forbid();
 
-        _context.Runbooks.Remove(dbRunbook);
-        await _context.SaveChangesAsync();
+        _db.Runbooks.Remove(dbRunbook);
+        await _db.SaveChangesAsync();
 
         return Ok();
     }
@@ -189,26 +189,26 @@ public class RunbooksController : ControllerBase {
     [SwaggerOperation(Summary = "Delete Runbook")]
     [HttpGet("{id}/path", Name = "RunbookPath")]
     public async Task<object> GetRunbookPath(int id) {
-        return await _context.Runbooks.Ancestors(id);
+        return await _db.Runbooks.Ancestors(id);
     }
 
     [SwaggerOperation(Summary = "Move Runbook")]
     [HttpPost("{id}/move", Name = "RunbookMove")]
     public async Task<ActionResult<RunbookDto>> MoveRunbook(int id, [Required]RunbookMoveDto dto) {
-        var dbRunbook = await _context.Runbooks.FindAsync(id);
+        var dbRunbook = await _db.Runbooks.FindAsync(id);
         if (dbRunbook is null) return NotFound();
 
         var authResult = await _auth.AuthorizeAsync(User, dbRunbook, RunbookOperations.Delete);
         if (!authResult.Succeeded) return Forbid();
 
-        var dbTarget = await _context.Runbooks.Where(r =>
+        var dbTarget = await _db.Runbooks.Where(r =>
             r.Id == dto.TargetId && r.WorkspaceId == dbRunbook.WorkspaceId && r.OrgId == dbRunbook.OrgId
         ).FirstOrDefaultAsync();
         if (dbTarget is null) return NotFound();
 
-        await using var tx = await _context.Database.BeginTransactionAsync();
+        await using var tx = await _db.Database.BeginTransactionAsync();
 
-        var ancestors = await _context.Runbooks.Ancestors(dbTarget.Id);
+        var ancestors = await _db.Runbooks.Ancestors(dbTarget.Id);
 
         Console.WriteLine(ancestors.Dump());
 
@@ -220,36 +220,74 @@ public class RunbooksController : ControllerBase {
                 if (ancestors.Count > 2) BadRequest("Cannot move more than three levels deep.");
                 dbRunbook.ParentId = dbTarget.Id;
                 dbRunbook.RankContainerId = dbTarget.ItemContainerId;
-                dbRunbook.Rank = await _context.NextRankAsync(_context.Runbooks, dbRunbook.RankContainerId);
+                dbRunbook.Rank = await _db.NextRankAsync(_db.Runbooks, dbRunbook.RankContainerId);
                 break;
             case RunbookMoveOp.InsertAfter:
                 dbRunbook.ParentId = dbTarget.ParentId;
                 dbRunbook.RankContainerId = dbTarget.RankContainerId;
-                dbRunbook.Rank = await _context.RankAfterAsync(_context.Runbooks, dbTarget.RankContainerId, dbTarget);
+                dbRunbook.Rank = await _db.RankAfterAsync(_db.Runbooks, dbTarget.RankContainerId, dbTarget);
                 break;
             case RunbookMoveOp.InsertBefore:
                 dbRunbook.ParentId = dbTarget.ParentId;
                 dbRunbook.RankContainerId = dbTarget.RankContainerId;
-                dbRunbook.Rank = await _context.RankBeforeAsync(_context.Runbooks, dbTarget.RankContainerId, dbTarget);
+                dbRunbook.Rank = await _db.RankBeforeAsync(_db.Runbooks, dbTarget.RankContainerId, dbTarget);
                 break;
         }
 
-        await _context.SaveChangesAsync();
+        await _db.SaveChangesAsync();
         await tx.CommitAsync();
 
         return RunbookDto.FromEntity(dbRunbook);
     }
 
-    [SwaggerOperation(Summary = "Publish Runbook")]
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/runbooks/{id}/publish", Name = "RunbookPublish")]
-    public async Task<ActionResult<bool>> PublishRunbook(int org, int id) {
-        var dbRunbook = await _context.Runbooks.FindAsync(id);
+    [SwaggerOperation(Summary = "Execute Runbook")]
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/runbooks/{id}/execute", Name = "RunbookExecute")]
+    public async Task<ActionResult<RunbookExecutionDto>> ExecuteRunbook(int org, int id) {
+        var dbRunbook = await _db.Runbooks.FindAsync(id);
         if (dbRunbook is null) return NotFound();
 
         var authResult = await _auth.AuthorizeAsync(User, dbRunbook, RunbookOperations.Update);
         if (!authResult.Succeeded) return Forbid();
 
-        await _docs.Publish(dbRunbook.DocId);
+        var runbookEx = await _runbooks.Execute(dbRunbook);
+        return RunbookExecutionDto.FromEntity(runbookEx);
+    }
+
+
+    [SwaggerOperation(Summary = "Get Runbook Execution")]
+    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{org:int}/runbooks/{id}/executions/{executionId}", Name = "RunbookExecutionGet")]
+    public async Task<ActionResult<RunbookExecutionDto>> GetRunbookExecution(int org, int runbookId, Guid executionId) {
+        var dbRunbookEx = await _db.RunbookExecutions.FindAsync(executionId);
+        if (dbRunbookEx is null) return NotFound();
+
+        var authResult = await _auth.AuthorizeAsync(User, dbRunbookEx, RunbookOperations.Read);
+        if (!authResult.Succeeded) return Forbid();
+
+        return RunbookExecutionDto.FromEntity(dbRunbookEx);
+    }
+
+    [SwaggerOperation(Summary = "List Runbook Executions")]
+    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{org:int}/runbooks/{id}/executions", Name = "RunbookExecutionList")]
+    public async Task<ActionResult<List<RunbookExecutionDto>>> ListRunbookExecutions(int org, int id) {
+        var executions = await _db.RunbookExecutions
+            .Where(re => re.RunbookId == id)
+            .Include(re => re.Execution)
+            .OrderByDescending(re => re.CreatedAt)
+            .ToListAsync();
+
+        return executions.Select(e => RunbookExecutionDto.FromEntity(e)).ToList();
+    }
+
+    [SwaggerOperation(Summary = "Publish Runbook")]
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/runbooks/{id}/publish", Name = "RunbookPublish")]
+    public async Task<ActionResult<bool>> PublishRunbook(int org, int id) {
+        var dbRunbook = await _db.Runbooks.FindAsync(id);
+        if (dbRunbook is null) return NotFound();
+
+        var authResult = await _auth.AuthorizeAsync(User, dbRunbook, RunbookOperations.Update);
+        if (!authResult.Succeeded) return Forbid();
+
+        await _docs.Publish2(dbRunbook.DocId);
         await _runbooks.IndexRunbook(dbRunbook);
 
         return true;
@@ -269,7 +307,7 @@ public class RunbooksController : ControllerBase {
     }
 
     private bool RunbookExists(int id) {
-        return _context.Runbooks.Any(e => e.Id == id);
+        return _db.Runbooks.Any(e => e.Id == id);
     }
 
 }

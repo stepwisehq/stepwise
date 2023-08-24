@@ -69,6 +69,12 @@ export class WorkflowStore {
         this.add(workflow)
     }
 
+    /** Update workflow with data from execution. */
+    async refresh(wf: Workflow, executionId: string) {
+        const executionDto = await this.sw.executionGet(wf.orgId, executionId)
+        wf.updateFromExecutionDto(executionDto)
+    }
+
     async response(executionId: string, state: string, prompt: string, value: any) {
         await this.sw.executionResponseCreate(1, executionId, {
             state,

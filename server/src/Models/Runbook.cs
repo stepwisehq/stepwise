@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using NpgsqlTypes;
@@ -51,6 +52,30 @@ public class Runbook : IRankable, IParentable<int, int?>, ITemporal {
     Workflow { get; init; }
     public Guid WorkflowId { get; init; }
     public int WorkflowRevision { get; init; }
+
+    public DateTime
+    CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime
+    UpdatedAt { get; set; } = DateTime.UtcNow;
+}
+
+public class RunbookExecution : ITemporal {
+    public Guid
+    Id { get; init; }
+
+    public int RunbookId { get; init; }
+    public Runbook?
+    Runbook { get; init; }
+
+    [ForeignKey($"{nameof(DocId)}, {nameof(DocVersion)}")]
+    public required DocSnapshot
+    DocSnapshot { get; init; }
+    public Guid DocId { get; init; }
+    public int DocVersion { get; init; }
+
+    public Guid ExecutionId { get; init; }
+    public required Execution
+    Execution { get; init; }
 
     public DateTime
     CreatedAt { get; set; } = DateTime.UtcNow;

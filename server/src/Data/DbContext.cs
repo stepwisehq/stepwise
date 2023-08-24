@@ -33,6 +33,8 @@ public class StepWiseDbContext :
     Workspaces { get; set; } = null!;
     public DbSet<Runbook>
     Runbooks { get; set; } = null!;
+    public DbSet<RunbookExecution>
+    RunbookExecutions { get; set; } = null!;
     public DbSet<RunbookFts>
     RunbookFts { get; set; } = null!;
     public DbSet<Doc>

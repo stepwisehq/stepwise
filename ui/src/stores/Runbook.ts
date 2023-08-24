@@ -2,7 +2,7 @@ import { makeAutoObservable, runInAction } from "mobx"
 
 import { StepWise } from "../client/stepWise.js"
 import { DocStore, IDoc } from "./DocStore.js"
-import { WorkflowRef } from "@/client/index.js"
+import { ExecutionStatus, WorkflowRef } from "@/client/index.js"
 import { WorkflowLoadedEvt, WorkflowStore } from "./Workflow.js"
 import { Workflow } from "./WorkflowDefinition.js"
 import { createUseStore } from "./util.js"
@@ -84,6 +84,11 @@ export class RunbookStore {
         this.add(...runbooks)
     }
 
+    async loadRunbookExecutions(runbook: Runbook) {
+        const executions = await this.sw.runbookExecutionList(runbook.orgId, runbook.id)
+        runbook.executions = executions.map(e => new RunbookExecution(e))
+    }
+
     async save(runbook: Runbook) {
         const dto = runbook.toSpec()
         await this.sw.runbookUpdate(dto.id, dto)
@@ -96,6 +101,12 @@ export class RunbookStore {
 
     async publish(runbook: Runbook) {
         await this.sw.runbookPublish(runbook.orgId, runbook.id)
+    }
+
+    async execute(runbook: Runbook) {
+        const ex = await this.sw.runbookExecute(runbook.orgId, runbook.id)
+        await this.workflows.refresh(runbook.workflow!, ex.executionId)
+        return ex
     }
 
     async loadById(id: number) {
@@ -162,6 +173,7 @@ export class Runbook {
     workflowRef!: WorkflowRef
     workflow?: Workflow
     rank!: string
+    executions: RunbookExecution[] = []
 
     parent?: Runbook | number
     private _children: Runbook[] = []
@@ -270,6 +282,40 @@ export class Runbook {
     }
 }
 
+export interface IRunbookExecution {
+    id: string
+    runbookId: number
+    executionStatus: ExecutionStatus
+    docId: string
+    docVersion: number
+    executionId: string
+    createdAt: Date
+    updatedAt: Date
+}
+
+export class RunbookExecution {
+    id!: string
+    runbookId!: number
+    executionStatus!: ExecutionStatus
+    docId!: string
+    docVersion!: number
+    executionId!: string
+    createdAt!: Date
+    updatedAt!: Date
+
+    constructor(spec: IRunbookExecution) {
+        makeAutoObservable(this)
+        this.fromSpec(spec)
+    }
+
+    fromSpec(spec: IRunbookExecution) {
+        Object.assign(this, spec)
+    }
+
+    toSpec(): IRunbookExecution {
+        return Object.assign({}, this)
+    }
+}
 
 export interface IStep {
     label: string
@@ -293,6 +339,5 @@ export class Step {
 
     fromSpec(spec: IStep) {
         Object.assign(this, spec)
-
     }
 }

@@ -766,11 +766,86 @@ export const RunbookMoveDto: coreClient.CompositeMapper = {
   }
 };
 
+export const RunbookExecutionDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "RunbookExecutionDto",
+    modelProperties: {
+      id: {
+        serializedName: "id",
+        required: true,
+        type: {
+          name: "Uuid"
+        }
+      },
+      runbookId: {
+        serializedName: "runbookId",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
+      docId: {
+        serializedName: "docId",
+        required: true,
+        type: {
+          name: "Uuid"
+        }
+      },
+      docVersion: {
+        serializedName: "docVersion",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
+      executionId: {
+        serializedName: "executionId",
+        required: true,
+        type: {
+          name: "Uuid"
+        }
+      },
+      executionStatus: {
+        serializedName: "executionStatus",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      createdAt: {
+        serializedName: "createdAt",
+        required: true,
+        type: {
+          name: "DateTime"
+        }
+      },
+      updatedAt: {
+        serializedName: "updatedAt",
+        required: true,
+        type: {
+          name: "DateTime"
+        }
+      }
+    }
+  }
+};
+
 export const RunbookFtsDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
     className: "RunbookFtsDto",
     modelProperties: {
+      name: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "name",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
       runbookId: {
         serializedName: "runbookId",
         required: true,
@@ -783,16 +858,6 @@ export const RunbookFtsDto: coreClient.CompositeMapper = {
           MinLength: 1
         },
         serializedName: "text",
-        required: true,
-        type: {
-          name: "String"
-        }
-      },
-      name: {
-        constraints: {
-          MinLength: 1
-        },
-        serializedName: "name",
         required: true,
         type: {
           name: "String"

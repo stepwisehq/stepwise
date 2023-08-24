@@ -1,5 +1,5 @@
 import { observer } from "mobx-react-lite"
-import { useContext } from "react"
+import { useContext, useEffect } from "react"
 
 import { SwButton } from "@/components/Button/index.js"
 import { RunbookList } from "@/components/widgets/RunbookList/RunbookList"
@@ -16,6 +16,7 @@ import { SwToggleButton } from "@/components/ToggleButton/index.js"
 import { SwTooltip, SwTooltipTrigger } from "@/components/Tooltip/Tooltip"
 import { SwPanel } from "@/components/Panel/Panel"
 import { ContextBar } from '../shell/ContextBar.js'
+import { RunbookActivityList } from "@/components/widgets/RunbookActivityList/RunbookActivityList.js"
 
 export const MainContent = observer(() => {
     const orgCtx = useContext(OrgContext)!
@@ -92,11 +93,11 @@ export const MainContent = observer(() => {
                 initX={400}
                 axis="left"
             >
-                <AriaTabs variant="secondary" onSelectionChange={() => {}}>
+                <AriaTabs onSelectionChange={() => {}}>
                     <div className="flex items-center justify-between py-2">
-                        <AriaTabList variant="secondary" aria-label="Right Bar">
-                            <SwTab variant="secondary" id="options">Options</SwTab>
-                            <SwTab variant="secondary" id="activity">Activity</SwTab>
+                        <AriaTabList aria-label="Right Bar">
+                            <SwTab id="options">Options</SwTab>
+                            <SwTab id="activity">Activity</SwTab>
                         </AriaTabList>
 
                         <SwTooltipTrigger>
@@ -107,8 +108,11 @@ export const MainContent = observer(() => {
                     <SwTabPanel id="options">
                         <WorkflowStepSettings/>
                     </SwTabPanel>
+                    <SwTabPanel id="activity">
+                        <ActivityTab/>
+                    </SwTabPanel>
                 </AriaTabs>
-                    </SwPanel>
+            </SwPanel>
         </div>
     )
 })
@@ -135,3 +139,19 @@ function tabsToInclude(runbookSelected: boolean) {
 
     return tabs
 }
+
+
+const ActivityTab = observer(() => {
+    const workspaceCtx = useContext(WorkspaceContext)!
+    const rootStore = useContext(RootContext)!
+    const runbooks = rootStore.runbooks
+
+    const runbook = workspaceCtx.activeRunbook
+    const workflow = runbook?.workflow
+
+    useEffect(() => {
+        runbooks.loadRunbookExecutions(runbook!)
+    }, [runbook])
+
+    return <div className="h-full sw-scroller--slim"><RunbookActivityList executions={runbook?.executions || []}/></div>
+})

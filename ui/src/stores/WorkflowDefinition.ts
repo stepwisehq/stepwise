@@ -17,6 +17,14 @@ export enum StepType {
     Task = "Task"
 }
 
+export enum ExecutionStatus {
+    Running = "Running",
+    Succeeded = "Succeeded",
+    Failed = "Failed",
+    TimedOut = "TimedOut",
+    Aborted = "Aborted"
+}
+
 export enum StepStatus {
     Pending = "Pending",
     Running = "Running",
@@ -41,6 +49,7 @@ export interface ITaskStep extends IStep {
 export class Workflow {
     name!: string
     orgId!: number
+    status?: ExecutionStatus
     startAt!: Step
     steps: Map<string, Step> = new Map<string, Step>()
     stepsById = new Map<string, Step>()
@@ -144,6 +153,7 @@ export class Workflow {
 
     updateFromExecutionDto(dto: ExecutionDto) {
         this.executionId = dto.id
+        this.status = dto.status as ExecutionStatus
         this.startedAt = dto.startedAt
         this.finishedAt = dto.finishedAt
         for (const [k, v] of Object.entries(dto.states!)) {

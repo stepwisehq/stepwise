@@ -105,31 +105,11 @@ public class DocService {
 
         if (dbDoc.Commits.Count > 0 ) {
             var schema = _prose.Schemas["v0"];
-            var doc = Node.FromJSON(schema, NodeDto.FromJson(dbDoc.Snapshot.DocJson));
-
-            var steps = dbDoc.Commits.SelectMany(c =>
-                c.Steps.EnumerateArray()
-                    .Select(s => Prose.Transformation.StepDto.FromJson(s))
-                    .Select(s => Prose.Transformation.Step.FromJSON(schema, s!))
-                    .ToList());
-
-            var tr = new Transform(doc);
-            foreach (var step in steps) {
-                tr.MaybeStep(step);
-            }
-
-            var snapshot = new DocSnapshot {
-                Version = dbDoc.Version,
-                DocId = dbDoc.Id,
-                IsPublished = true,
-                DocJson = tr.Doc.ToJSON().ToJsonElement()
-            };
-            dbDoc.Snapshots.Add(snapshot);
+            dbDoc.MakeSnapshot(schema, true);
         }
 
         await _db.SaveChangesAsync();
         await transaction.CommitAsync();
-        // watch.Stop();
         Console.WriteLine($"Publish timexs {watch.Elapsed.TotalMicroseconds}us");
     }
 
@@ -163,7 +143,6 @@ public class DocService {
             .OrderByDescending(s => s.Version)
             .FirstOrDefaultAsync() ?? throw new Exception("Snapshot not found for document.");
 
-
         await _db.Entry(doc).Collection(d => d.Commits)
             .Query()
             .Where(c => c.Version > snap.Version)
@@ -188,97 +167,6 @@ public class DocService {
     }
 
     public async Task<Prose.ICommit> Commit(CommitDto dto, Guid userId) {
-        await using var transaction = await _db.Database.BeginTransactionAsync();
-
-        var watch = Stopwatch.StartNew();
-
-        // This may be a re-submission so we just return the existing commit
-        var maybeCommit = await _db.DocCommits
-            .AsNoTracking()
-            .Where(c => c.Ref == dto.Ref)
-            .SingleOrDefaultAsync();
-        if (maybeCommit is not null) return maybeCommit;
-
-        Console.WriteLine($"Existing commit check {watch.Elapsed.TotalMicroseconds}us");
-
-        var dbDoc = await GetLatestDoc(dto.DocId);
-
-        Console.WriteLine($"Fetched doc material {watch.Elapsed.TotalMicroseconds}us");
-
-        // Commits since the commit base version we need to map through
-        var mapCommits = await (
-            from c in _db.DocCommits
-            where c.DocId == dto.DocId && c.Version > dto.Version
-            orderby c.Version ascending
-            select c
-        ).AsNoTrackingWithIdentityResolution().ToListAsync();
-
-        Console.WriteLine($"DB load timex {watch.Elapsed.TotalMicroseconds}us");
-
-        var mapCommitToProseCommit = (CommitDto commit) => new Prose.Commit {
-            Version = commit.Version,
-            Ref = commit.Ref,
-            Steps = commit.Steps
-        };
-
-        var mapDocCommitToProseCommit = (List<DocCommit> commits) => commits.Select(c => {
-            return new StepWise.Prose.Commit {
-                Version = c.Version,
-                Ref = c.Ref,
-                Steps = c.Steps
-            };
-        }).ToList();
-
-        var docMaterial = new Prose.DocMaterial {
-            Schema = "v0",
-            Version = dbDoc.Snapshot.Version,
-            BaseDoc = dbDoc.Snapshot.DocJson,
-            Commits = dbDoc.Commits.ToList<Prose.ICommit>()
-        };
-
-        var shouldSnapshot = dbDoc.Commits.Count > OUTSTANDING_COMMIT_THRESHOLD;
-        var mapCommitReq = new MapCommitRequest {
-            Version = docMaterial.Commits.LastOrDefault()?.Version ?? docMaterial.Version,
-            DocMaterial = docMaterial,
-            Commits = mapDocCommitToProseCommit(mapCommits),
-            Commit = mapCommitToProseCommit(dto),
-            ReturnNewDoc = shouldSnapshot
-        };
-        var (mappedCommit, newDoc) = _prose.MapCommit(mapCommitReq);
-
-        Console.WriteLine($"Map commit timexs {watch.Elapsed.TotalMicroseconds}us");
-
-        if (newDoc is not null) {
-            var snapshot = new DocSnapshot {
-                Version = newDoc.Version,
-                DocId = dbDoc.Id,
-                IsPublished = false,
-                DocJson = newDoc.BaseDoc
-            };
-            _db.Add(snapshot);
-        }
-
-        var commit = new DocCommit {
-            DocId = dto.DocId,
-            UserId = userId,
-            Version = mappedCommit.Version,
-            Ref = mappedCommit.Ref,
-            Steps = mappedCommit.Steps,
-        };
-        dbDoc.Commits.Add(commit);
-
-        await _db.SaveChangesAsync();
-        Console.WriteLine($"DB save timexs {watch.Elapsed.TotalMicroseconds}us");
-        await transaction.CommitAsync();
-        Console.WriteLine($"DB commit timexs {watch.Elapsed.TotalMicroseconds}us");
-
-        watch.Stop();
-        Console.WriteLine($"Elapsed timexs {watch.Elapsed.TotalMicroseconds}us");
-
-        return mappedCommit;
-    }
-
-    public async Task<Prose.ICommit> Commit2(CommitDto dto, Guid userId) {
         await using var transaction = await _db.Database.BeginTransactionAsync();
 
         var watch = Stopwatch.StartNew();
@@ -335,13 +223,6 @@ public class DocService {
         };
 
         var shouldSnapshot = dbDoc.Commits.Count > OUTSTANDING_COMMIT_THRESHOLD;
-        // var mapCommitReq = new MapCommitRequest {
-        //     Version = docMaterial.Commits.LastOrDefault()?.Version ?? docMaterial.Version,
-        //     DocMaterial = docMaterial,
-        //     Commits = mapDocCommitToProseCommit(mapCommits),
-        //     Commit = mapCommitToProseCommit(dto),
-        //     ReturnNewDoc = shouldSnapshot
-        // };
 
         var (newDoc, mappedCommit) = Collab.ApplyCommit(
             docMaterial,

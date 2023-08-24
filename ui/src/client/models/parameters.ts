@@ -250,6 +250,27 @@ export const body6: OperationParameter = {
   mapper: RunbookMoveDtoMapper
 };
 
+export const runbookId: OperationQueryParameter = {
+  parameterPath: ["options", "runbookId"],
+  mapper: {
+    serializedName: "runbookId",
+    type: {
+      name: "Number"
+    }
+  }
+};
+
+export const id2: OperationURLParameter = {
+  parameterPath: "id",
+  mapper: {
+    serializedName: "id",
+    required: true,
+    type: {
+      name: "String"
+    }
+  }
+};
+
 export const search: OperationQueryParameter = {
   parameterPath: "search",
   mapper: {

@@ -100,7 +100,7 @@ public class OrchestrationController : ControllerBase {
 
     [AllowAnonymous]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/workflows/{id:Guid}/executions", Name = "ExecutionCreate")]
-    public async Task<ActionResult<ExecutionDto>> PostExecution(int org, Guid id) {
+    public async Task<ActionResult<ExecutionDto>> CreateExecution(int org, Guid id) {
         var workflow = await _db.Workflows
             .Where(w => w.Id == id)
             .OrderByDescending(w => w.Revision)

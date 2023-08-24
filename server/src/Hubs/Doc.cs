@@ -101,7 +101,7 @@ public class DocHub : Hub<IDocClient>
 
         var userId = Guid.Parse(_userManager.GetUserId(Context.User!)!);
 
-        var mappedCommit = await _docs.Commit2(dto, userId);
+        var mappedCommit = await _docs.Commit(dto, userId);
 
         await Clients.Group($"write:{dto.DocId}").Commit(new List<ICommit> {mappedCommit});
     }

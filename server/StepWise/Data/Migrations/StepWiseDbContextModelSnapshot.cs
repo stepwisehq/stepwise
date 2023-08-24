@@ -1118,6 +1118,52 @@ namespace StepWise.Data.Migrations
                     b.ToTable("runbooks", (string)null);
                 });
 
+            modelBuilder.Entity("StepWise.Data.Models.RunbookExecution", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("DocId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("doc_id");
+
+                    b.Property<int>("DocVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("doc_version");
+
+                    b.Property<Guid>("ExecutionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("execution_id");
+
+                    b.Property<int>("RunbookId")
+                        .HasColumnType("integer")
+                        .HasColumnName("runbook_id");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_runbook_executions");
+
+                    b.HasIndex("ExecutionId")
+                        .HasDatabaseName("ix_runbook_executions_execution_id");
+
+                    b.HasIndex("RunbookId")
+                        .HasDatabaseName("ix_runbook_executions_runbook_id");
+
+                    b.HasIndex("DocId", "DocVersion")
+                        .HasDatabaseName("ix_runbook_executions_doc_id_doc_version");
+
+                    b.ToTable("runbook_executions", (string)null);
+                });
+
             modelBuilder.Entity("StepWise.Data.Models.RunbookFts", b =>
                 {
                     b.Property<int>("RunbookId")
@@ -1743,6 +1789,36 @@ namespace StepWise.Data.Migrations
                     b.Navigation("Workflow");
 
                     b.Navigation("Workspace");
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.RunbookExecution", b =>
+                {
+                    b.HasOne("StepWise.Orchestration.Execution", "Execution")
+                        .WithMany()
+                        .HasForeignKey("ExecutionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_runbook_executions_executions_execution_id");
+
+                    b.HasOne("StepWise.Data.Models.Runbook", "Runbook")
+                        .WithMany()
+                        .HasForeignKey("RunbookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_runbook_executions_runbooks_runbook_id");
+
+                    b.HasOne("StepWise.Data.Models.DocSnapshot", "DocSnapshot")
+                        .WithMany()
+                        .HasForeignKey("DocId", "DocVersion")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_runbook_executions_doc_snapshots_doc_id_doc_version");
+
+                    b.Navigation("DocSnapshot");
+
+                    b.Navigation("Execution");
+
+                    b.Navigation("Runbook");
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.RunbookFts", b =>

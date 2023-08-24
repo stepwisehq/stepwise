@@ -10,11 +10,34 @@ namespace StepWise.Services;
 
 public class RunbookService {
     private readonly DocService _docs;
+    private readonly OrchestrationService _orch;
     private readonly StepWiseDbContext _db;
 
-    public RunbookService(DocService docs, StepWiseDbContext db) {
+    public RunbookService(DocService docs, StepWiseDbContext db, OrchestrationService orch) {
         _docs = docs;
+        _orch = orch;
         _db = db;
+    }
+
+    public async Task<RunbookExecution> Execute(Runbook runbook) {
+        var doc = await _docs.GetPublishedDoc(runbook.DocId);
+
+        await using var tx = _db.Database.BeginTransaction();
+
+        var execution = await _orch.CreateExecution(runbook.OrgId, runbook.WorkflowId);
+
+        var runbookEx = new RunbookExecution {
+            Runbook = runbook,
+            DocSnapshot = doc.Snapshot,
+            Execution = execution,
+        };
+
+        _db.RunbookExecutions.Add(runbookEx);
+
+        await _db.SaveChangesAsync();
+        await tx.CommitAsync();
+
+        return runbookEx;
     }
 
     public async Task IndexRunbook(Runbook runbook) {

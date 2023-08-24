@@ -27,13 +27,14 @@ import clsx from 'clsx'
 
 import { observer } from 'mobx-react-lite'
 import { WorkspaceContext } from '@/contexts'
+import { Alert } from '@/editor/nodes/alert/Extension'
 
-export type Id = string;
+export type Id = string
 
 export interface EditorProps {
     doc?: IDoc
     layout?: 'doc' | 'blog'
- }
+}
 
 export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
     const ref = React.useRef(null)
@@ -58,6 +59,7 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
             Superscript,
             SubScript,
             Highlight,
+            Alert,
             TextAlign.configure({ types: ['heading', 'paragraph'] }),
         ],
 

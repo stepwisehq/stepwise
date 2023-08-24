@@ -59,6 +59,12 @@ import {
   RunbookMoveDto,
   RunbookMoveOptionalParams,
   RunbookMoveResponse,
+  RunbookExecuteOptionalParams,
+  RunbookExecuteResponse,
+  RunbookExecutionGetOptionalParams,
+  RunbookExecutionGetResponse,
+  RunbookExecutionListOptionalParams,
+  RunbookExecutionListResponse,
   RunbookPublishOptionalParams,
   RunbookPublishResponse,
   RunbookSearchOptionalParams,
@@ -507,6 +513,59 @@ export class StepWise extends coreClient.ServiceClient {
     return this.sendOperationRequest(
       { id, body, options },
       runbookMoveOperationSpec
+    );
+  }
+
+  /**
+   * Execute Runbook
+   * @param org
+   * @param id
+   * @param options The options parameters.
+   */
+  runbookExecute(
+    org: number,
+    id: number,
+    options?: RunbookExecuteOptionalParams
+  ): Promise<RunbookExecuteResponse> {
+    return this.sendOperationRequest(
+      { org, id, options },
+      runbookExecuteOperationSpec
+    );
+  }
+
+  /**
+   * Get Runbook Execution
+   * @param org
+   * @param executionId
+   * @param id
+   * @param options The options parameters.
+   */
+  runbookExecutionGet(
+    org: number,
+    executionId: string,
+    id: string,
+    options?: RunbookExecutionGetOptionalParams
+  ): Promise<RunbookExecutionGetResponse> {
+    return this.sendOperationRequest(
+      { org, executionId, id, options },
+      runbookExecutionGetOperationSpec
+    );
+  }
+
+  /**
+   * List Runbook Executions
+   * @param org
+   * @param id
+   * @param options The options parameters.
+   */
+  runbookExecutionList(
+    org: number,
+    id: number,
+    options?: RunbookExecutionListOptionalParams
+  ): Promise<RunbookExecutionListResponse> {
+    return this.sendOperationRequest(
+      { org, id, options },
+      runbookExecutionListOperationSpec
     );
   }
 
@@ -1015,6 +1074,66 @@ const runbookMoveOperationSpec: coreClient.OperationSpec = {
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id1],
   headerParameters: [Parameters.contentType, Parameters.accept],
   mediaType: "json",
+  serializer
+};
+const runbookExecuteOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{org}/runbooks/{id}/execute",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: Mappers.RunbookExecutionDto
+    }
+  },
+  urlParameters: [
+    Parameters.$host,
+    Parameters.apiVersion,
+    Parameters.org,
+    Parameters.id1
+  ],
+  headerParameters: [Parameters.accept],
+  serializer
+};
+const runbookExecutionGetOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{org}/runbooks/{id}/executions/{executionId}",
+  httpMethod: "GET",
+  responses: {
+    200: {
+      bodyMapper: Mappers.RunbookExecutionDto
+    }
+  },
+  queryParameters: [Parameters.runbookId],
+  urlParameters: [
+    Parameters.$host,
+    Parameters.apiVersion,
+    Parameters.org,
+    Parameters.executionId,
+    Parameters.id2
+  ],
+  headerParameters: [Parameters.accept],
+  serializer
+};
+const runbookExecutionListOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{org}/runbooks/{id}/executions",
+  httpMethod: "GET",
+  responses: {
+    200: {
+      bodyMapper: {
+        type: {
+          name: "Sequence",
+          element: {
+            type: { name: "Composite", className: "RunbookExecutionDto" }
+          }
+        }
+      }
+    }
+  },
+  urlParameters: [
+    Parameters.$host,
+    Parameters.apiVersion,
+    Parameters.org,
+    Parameters.id1
+  ],
+  headerParameters: [Parameters.accept],
   serializer
 };
 const runbookPublishOperationSpec: coreClient.OperationSpec = {

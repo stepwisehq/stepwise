@@ -83,6 +83,11 @@ export class WorkspaceCtx {
         await this.workflows.load(runbook.orgId, runbook.workflowRef.id)
     }
 
+    async executeRunbook(runbook: Runbook) {
+        await this.runbooks.execute(runbook)
+        this.setMode(WorkspaceMode.Execute)
+    }
+
     async executeWorkflow(workflow: Workflow) {
         await this.workflows.execute(workflow)
         this.setMode(WorkspaceMode.Execute)

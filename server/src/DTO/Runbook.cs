@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 
 using StepWise.Data.Models;
-
+using StepWise.Orchestration;
 
 namespace StepWise.Dto;
 
@@ -58,6 +58,41 @@ public record RunbookDto {
             Name = runbook.Name,
             DocId = runbook.DocId,
             Workflow = new() { Id = runbook.WorkflowId, Revision = runbook.WorkflowRevision }
+        };
+    }
+}
+
+public record RunbookExecutionDto {
+    [Required]public Guid
+    Id { get; init; }
+    [Required]public int
+    RunbookId { get; init; }
+
+    [Required]public Guid
+    DocId { get; init; }
+    [Required]public int
+    DocVersion { get; init; }
+
+    [Required]public required Guid
+    ExecutionId { get; init; }
+    [Required]public required ExecutionStatus
+    ExecutionStatus { get; init; }
+
+    [Required]public DateTime
+    CreatedAt { get; set; } = DateTime.UtcNow;
+    [Required]public DateTime
+    UpdatedAt { get; set; } = DateTime.UtcNow;
+
+    public static RunbookExecutionDto FromEntity(RunbookExecution ex) {
+        return new RunbookExecutionDto {
+            Id = ex.Id,
+            RunbookId = ex.RunbookId,
+            DocId = ex.DocId,
+            DocVersion = ex.DocVersion,
+            ExecutionId = ex.ExecutionId,
+            ExecutionStatus = ex.Execution.Status,
+            CreatedAt = ex.CreatedAt,
+            UpdatedAt = ex.UpdatedAt
         };
     }
 }

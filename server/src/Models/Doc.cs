@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 
 using StepWise.Prose;
 using StepWise.Data.Interceptors;
+using StepWise.Prose.Model;
+using StepWise.Prose.Transformation;
 
 namespace StepWise.Data.Models;
 
@@ -40,6 +42,30 @@ public class Doc {
     [NotMapped]
     public DocSnapshot
     Snapshot => Snapshots.Last();
+
+    public DocSnapshot MakeSnapshot(Schema schema, bool publish) {
+        var doc = Node.FromJSON(schema, NodeDto.FromJson(Snapshot.DocJson));
+
+        var steps = Commits.SelectMany(c =>
+            c.Steps.EnumerateArray()
+                .Select(s => StepDto.FromJson(s))
+                .Select(s => Step.FromJSON(schema, s!))
+                .ToList());
+
+        var tr = new Transform(doc);
+        foreach (var step in steps) {
+            tr.MaybeStep(step);
+        }
+
+        var snapshot = new DocSnapshot {
+            Version = Version,
+            DocId = Id,
+            IsPublished = publish,
+            DocJson = tr.Doc.ToJSON().ToJsonElement()
+        };
+        Snapshots.Add(snapshot);
+        return snapshot;
+    }
 }
 
 [Index(nameof(DocId), nameof(IsPublished), nameof(Version))]

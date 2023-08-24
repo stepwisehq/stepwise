@@ -136,10 +136,21 @@ export interface RunbookMoveDto {
   operation: RunbookMoveOp;
 }
 
+export interface RunbookExecutionDto {
+  id: string;
+  runbookId: number;
+  docId: string;
+  docVersion: number;
+  executionId: string;
+  executionStatus: ExecutionStatus;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export interface RunbookFtsDto {
+  name: string;
   runbookId: number;
   text: string;
-  name: string;
 }
 
 export interface WorkspaceDto {
@@ -462,6 +473,29 @@ export interface RunbookMoveOptionalParams
 
 /** Contains response data for the runbookMove operation. */
 export type RunbookMoveResponse = RunbookDto;
+
+/** Optional parameters. */
+export interface RunbookExecuteOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the runbookExecute operation. */
+export type RunbookExecuteResponse = RunbookExecutionDto;
+
+/** Optional parameters. */
+export interface RunbookExecutionGetOptionalParams
+  extends coreClient.OperationOptions {
+  runbookId?: number;
+}
+
+/** Contains response data for the runbookExecutionGet operation. */
+export type RunbookExecutionGetResponse = RunbookExecutionDto;
+
+/** Optional parameters. */
+export interface RunbookExecutionListOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the runbookExecutionList operation. */
+export type RunbookExecutionListResponse = RunbookExecutionDto[];
 
 /** Optional parameters. */
 export interface RunbookPublishOptionalParams

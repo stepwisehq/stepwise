@@ -1,29 +1,21 @@
 import { DependencyList, useContext, useEffect, useMemo, useState } from 'react'
 
-import { Editor, EditorOptions } from '@tiptap/react'
+import { EditorOptions } from '@tiptap/react'
 import { DocMode, HubClient } from '../../hub-client/HubClient'
 import { EditorState, Plugin, PluginKey } from 'prosemirror-state'
 
 import { schemaToJson } from '@stepwisehq/prosemirror-collab-commit/apply-commit'
 import { collab } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
 import { IDoc } from '@/stores/DocStore'
-import { cache, cacheKey } from './plugins/ProseCache'
+import { cache } from './plugins/ProseCache'
 import { MobxContainer } from './plugins/MobxContainer'
 import { imageUpload } from './plugins/ImageUpload'
-import { autorun } from 'mobx'
 import { StepWiseEditor } from '@/stores/StepWiseEditor'
 import { StepWise } from '@/client'
-import { blobToBase64 } from '@/util/encoding'
 import { WorkspaceEditor } from './StepWiseEditor'
 import { WorkspaceContext } from '@/contexts'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
 
-
-function useForceUpdate() {
-    const [, setValue] = useState(0)
-
-    return () => setValue(value => value + 1)
-}
 
 export const useStepWiseEditor = (doc?: IDoc, options: Partial<EditorOptions> = {}, deps: DependencyList = []) => {
     // const [editor, setEditor] = useState<StepWiseEditor | null>(null)
@@ -68,19 +60,10 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<EditorOptions> = 
 
         const swEditor = new StepWiseEditor(doc, instance)
 
-        // setEditor(swEditor)
-
         const hubclient = new HubClient(doc.id, {
             getState() { return instance.state as EditorState},
             dispatch(tr) { instance.view.dispatch(tr) }},
                 workspaceCtx.mode == WorkspaceMode.Read ? DocMode.Read : DocMode.Write)
-
-        const cacheState = cacheKey.getState(instance.state)
-
-        // const disposeLogger = autorun(() => {
-        //         console.log('Active marks')
-        //         cacheState?.obj.activeMarks.forEach((v, k) => console.log(k.name))
-        // })
 
         instance.on('update', ()=> hubclient.update())
 
