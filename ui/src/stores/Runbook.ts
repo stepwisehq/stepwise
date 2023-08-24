@@ -16,7 +16,7 @@ export enum RunbookMoveOp {
 export class RunbookStore {
     runbooks: Runbook[] = []
 
-    runbooksById: Map<number, Runbook> = new Map
+    runbooksById: Map<string, Runbook> = new Map
 
     selectedRunbook?: Runbook
 
@@ -109,7 +109,7 @@ export class RunbookStore {
         return ex
     }
 
-    async loadById(id: number) {
+    async loadById(id: string) {
         const runbookDto = await this.sw.runbookGet(id)
         this.add(runbookDto)
         return this.runbooksById.get(runbookDto.id)!
@@ -153,8 +153,8 @@ export class RunbookStore {
 export const [RunbookCtx, useRunbookCtx] = createUseStore(RunbookStore)
 
 export interface IRunbook {
-    id: number
-    parentId?: number
+    id: string
+    parentId?: string
     orgId: number
     workspaceId: number
     name?: string
@@ -164,7 +164,7 @@ export interface IRunbook {
 }
 
 export class Runbook {
-    id!: number
+    id!: string
     orgId!: number
     workspaceId!: number
     name!: string
@@ -175,7 +175,7 @@ export class Runbook {
     rank!: string
     executions: RunbookExecution[] = []
 
-    parent?: Runbook | number
+    parent?: Runbook | string
     private _children: Runbook[] = []
 
     static MimeType = 'sw/runbook'
@@ -199,7 +199,7 @@ export class Runbook {
 
     get ancestors() {
         const ancestors: Runbook[] = []
-        let parent: Runbook | number | undefined = this
+        let parent: Runbook | string | undefined = this
         while (parent = parent.parent) {
             if (parent instanceof Runbook) ancestors.push(parent)
             else break
@@ -284,7 +284,7 @@ export class Runbook {
 
 export interface IRunbookExecution {
     id: string
-    runbookId: number
+    runbookId: string
     executionStatus: ExecutionStatus
     docId: string
     docVersion: number
@@ -295,7 +295,7 @@ export interface IRunbookExecution {
 
 export class RunbookExecution {
     id!: string
-    runbookId!: number
+    runbookId!: string
     executionStatus!: ExecutionStatus
     docId!: string
     docVersion!: number

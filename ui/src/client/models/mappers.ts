@@ -639,14 +639,14 @@ export const RunbookDto: coreClient.CompositeMapper = {
         serializedName: "id",
         required: true,
         type: {
-          name: "Number"
+          name: "Uuid"
         }
       },
       parentId: {
         serializedName: "parentId",
         required: true,
         type: {
-          name: "Number"
+          name: "Uuid"
         }
       },
       name: {
@@ -720,7 +720,7 @@ export const RunbookCreateDto: coreClient.CompositeMapper = {
         serializedName: "parentId",
         nullable: true,
         type: {
-          name: "Number"
+          name: "Uuid"
         }
       }
     }
@@ -752,7 +752,7 @@ export const RunbookMoveDto: coreClient.CompositeMapper = {
         serializedName: "targetId",
         required: true,
         type: {
-          name: "Number"
+          name: "Uuid"
         }
       },
       operation: {
@@ -782,7 +782,7 @@ export const RunbookExecutionDto: coreClient.CompositeMapper = {
         serializedName: "runbookId",
         required: true,
         type: {
-          name: "Number"
+          name: "Uuid"
         }
       },
       docId: {
@@ -850,7 +850,7 @@ export const RunbookFtsDto: coreClient.CompositeMapper = {
         serializedName: "runbookId",
         required: true,
         type: {
-          name: "Number"
+          name: "Uuid"
         }
       },
       text: {

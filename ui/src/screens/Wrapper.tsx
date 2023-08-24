@@ -33,7 +33,7 @@ export const Wrapper = ({children, routePath}: Props) => {
 
     useMemo(() => {
         if (params.org) orgCtx.orgId = Number(params.org)
-        if (params.runbook) workspaceCtx.loadActiveRunbook(Number(params.runbook))
+        if (params.runbook) workspaceCtx.loadActiveRunbook(params.runbook)
     }, [params, location])
 
     return <><Shell/></>

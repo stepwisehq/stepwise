@@ -8,7 +8,7 @@ namespace StepWise.Dto;
 public record RunbookCreateDto {
     [Required]public required string
     Name { get; init; }
-    public int?
+    public Guid?
     ParentId { get; init; }
 }
 
@@ -24,16 +24,16 @@ public enum RunbookMoveOp {
 }
 
 public record RunbookMoveDto {
-    [Required]public required int
+    [Required]public required Guid
     TargetId { get; init; }
     [Required]public required RunbookMoveOp
     Operation { get; init; }
 }
 
 public record RunbookDto {
-    [Required]public required int
+    [Required]public required Guid
     Id { get; init; }
-    [Required]public required int?
+    [Required]public required Guid?
     ParentId { get; init; }
     [Required]public required string
     Name { get; init; }
@@ -65,7 +65,7 @@ public record RunbookDto {
 public record RunbookExecutionDto {
     [Required]public Guid
     Id { get; init; }
-    [Required]public int
+    [Required]public Guid
     RunbookId { get; init; }
 
     [Required]public Guid
@@ -100,7 +100,7 @@ public record RunbookExecutionDto {
 public record RunbookFtsDto {
     [Required]public required string
     Name { get; init; }
-    [Required]public required int
+    [Required]public required Guid
     RunbookId { get; init; }
     [Required]public required string
     Text { get; init; }

@@ -112,8 +112,8 @@ export interface OrgDto {
 }
 
 export interface RunbookDto {
-  id: number;
-  parentId: number;
+  id: string;
+  parentId: string;
   name: string;
   orgId: number;
   workspaceId: number;
@@ -124,7 +124,7 @@ export interface RunbookDto {
 
 export interface RunbookCreateDto {
   name: string;
-  parentId?: number;
+  parentId?: string;
 }
 
 export interface RunbookUpdateDto {
@@ -132,13 +132,13 @@ export interface RunbookUpdateDto {
 }
 
 export interface RunbookMoveDto {
-  targetId: number;
+  targetId: string;
   operation: RunbookMoveOp;
 }
 
 export interface RunbookExecutionDto {
   id: string;
-  runbookId: number;
+  runbookId: string;
   docId: string;
   docVersion: number;
   executionId: string;
@@ -149,7 +149,7 @@ export interface RunbookExecutionDto {
 
 export interface RunbookFtsDto {
   name: string;
-  runbookId: number;
+  runbookId: string;
   text: string;
 }
 
@@ -484,7 +484,7 @@ export type RunbookExecuteResponse = RunbookExecutionDto;
 /** Optional parameters. */
 export interface RunbookExecutionGetOptionalParams
   extends coreClient.OperationOptions {
-  runbookId?: number;
+  runbookId?: string;
 }
 
 /** Contains response data for the runbookExecutionGet operation. */

@@ -255,7 +255,7 @@ export const runbookId: OperationQueryParameter = {
   mapper: {
     serializedName: "runbookId",
     type: {
-      name: "Number"
+      name: "Uuid"
     }
   }
 };

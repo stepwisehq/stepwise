@@ -11,13 +11,13 @@ namespace StepWise.Data.Models;
 
 [Index(nameof(Rank))]
 [Index(nameof(OrgId))]
-public class Runbook : IRankable, IParentable<int, int?>, ITemporal {
-    public int
-    Id { get; init; }
+public class Runbook : IRankable, IParentable<Guid, Guid?>, ITemporal {
+    public Guid
+    Id { get; init; } = Guid.NewGuid();
 
     public Runbook?
     Parent { get; set; }
-    public int? ParentId { get; set; }
+    public Guid? ParentId { get; set; }
 
     [Required]public required string
     Name { get; set;}
@@ -63,7 +63,7 @@ public class RunbookExecution : ITemporal {
     public Guid
     Id { get; init; }
 
-    public int RunbookId { get; init; }
+    public Guid RunbookId { get; init; }
     public Runbook?
     Runbook { get; init; }
 
@@ -84,7 +84,7 @@ public class RunbookExecution : ITemporal {
 }
 
 public class RunbookFts {
-    [Key]public int
+    [Key]public Guid
     RunbookId { get; init; }
     public Runbook?
     Runbook { get; init; }

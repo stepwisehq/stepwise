@@ -65,7 +65,7 @@ public class RunbooksController : ControllerBase {
 
     [SwaggerOperation(Summary = "Get Runbook by Id")]
     [HttpGet("{id}", Name = "RunbookGet")]
-    public async Task<ActionResult<RunbookDto>> GetRunbook(int id) {
+    public async Task<ActionResult<RunbookDto>> GetRunbook(Guid id) {
         var runbook = await _db.Runbooks.FindAsync(id);
         if (runbook == null) return NotFound();
 
@@ -80,8 +80,8 @@ public class RunbooksController : ControllerBase {
     }
 
     [SwaggerOperation(Summary = "Update Runbook")]
-    [HttpPut("{id}", Name = "RunbookUpdate")]
-    public async Task<ActionResult<RunbookDto>> UpdateRunbook(int id, [Required]RunbookUpdateDto dto) {
+    [HttpPut("{id:Guid}", Name = "RunbookUpdate")]
+    public async Task<ActionResult<RunbookDto>> UpdateRunbook(Guid id, [Required]RunbookUpdateDto dto) {
         var dbRunbook = await _db.Runbooks.FindAsync(id);
         if (dbRunbook == null) return NotFound();
 
@@ -135,7 +135,6 @@ public class RunbooksController : ControllerBase {
         var doc = await _docs.CreateDoc(org, userId, dbWorkspace.Id);
 
         var runbook = new Runbook {
-            Id = 0,
             ParentId = dto.ParentId,
             UserId = userId,
             OrgId = org,
@@ -171,8 +170,8 @@ public class RunbooksController : ControllerBase {
     }
 
     [SwaggerOperation(Summary = "Delete Runbook")]
-    [HttpDelete("{id}", Name = "RunbookDelete")]
-    public async Task<IActionResult> DeleteRunbook(int id) {
+    [HttpDelete("{id:Guid}", Name = "RunbookDelete")]
+    public async Task<IActionResult> DeleteRunbook(Guid id) {
         var dbRunbook = await _db.Runbooks.FindAsync(id);
         if (dbRunbook == null) return NotFound();
 
@@ -187,14 +186,14 @@ public class RunbooksController : ControllerBase {
 
     [AllowAnonymous]
     [SwaggerOperation(Summary = "Delete Runbook")]
-    [HttpGet("{id}/path", Name = "RunbookPath")]
-    public async Task<object> GetRunbookPath(int id) {
+    [HttpGet("{id:Guid}/path", Name = "RunbookPath")]
+    public async Task<object> GetRunbookPath(Guid id) {
         return await _db.Runbooks.Ancestors(id);
     }
 
     [SwaggerOperation(Summary = "Move Runbook")]
-    [HttpPost("{id}/move", Name = "RunbookMove")]
-    public async Task<ActionResult<RunbookDto>> MoveRunbook(int id, [Required]RunbookMoveDto dto) {
+    [HttpPost("{id:Guid}/move", Name = "RunbookMove")]
+    public async Task<ActionResult<RunbookDto>> MoveRunbook(Guid id, [Required]RunbookMoveDto dto) {
         var dbRunbook = await _db.Runbooks.FindAsync(id);
         if (dbRunbook is null) return NotFound();
 
@@ -241,8 +240,8 @@ public class RunbooksController : ControllerBase {
     }
 
     [SwaggerOperation(Summary = "Execute Runbook")]
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/runbooks/{id}/execute", Name = "RunbookExecute")]
-    public async Task<ActionResult<RunbookExecutionDto>> ExecuteRunbook(int org, int id) {
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/runbooks/{id:Guid}/execute", Name = "RunbookExecute")]
+    public async Task<ActionResult<RunbookExecutionDto>> ExecuteRunbook(int org, Guid id) {
         var dbRunbook = await _db.Runbooks.FindAsync(id);
         if (dbRunbook is null) return NotFound();
 
@@ -256,7 +255,7 @@ public class RunbooksController : ControllerBase {
 
     [SwaggerOperation(Summary = "Get Runbook Execution")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{org:int}/runbooks/{id}/executions/{executionId}", Name = "RunbookExecutionGet")]
-    public async Task<ActionResult<RunbookExecutionDto>> GetRunbookExecution(int org, int runbookId, Guid executionId) {
+    public async Task<ActionResult<RunbookExecutionDto>> GetRunbookExecution(int org, Guid runbookId, Guid executionId) {
         var dbRunbookEx = await _db.RunbookExecutions.FindAsync(executionId);
         if (dbRunbookEx is null) return NotFound();
 
@@ -268,7 +267,7 @@ public class RunbooksController : ControllerBase {
 
     [SwaggerOperation(Summary = "List Runbook Executions")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{org:int}/runbooks/{id}/executions", Name = "RunbookExecutionList")]
-    public async Task<ActionResult<List<RunbookExecutionDto>>> ListRunbookExecutions(int org, int id) {
+    public async Task<ActionResult<List<RunbookExecutionDto>>> ListRunbookExecutions(int org, Guid id) {
         var executions = await _db.RunbookExecutions
             .Where(re => re.RunbookId == id)
             .Include(re => re.Execution)
@@ -280,7 +279,7 @@ public class RunbooksController : ControllerBase {
 
     [SwaggerOperation(Summary = "Publish Runbook")]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/runbooks/{id}/publish", Name = "RunbookPublish")]
-    public async Task<ActionResult<bool>> PublishRunbook(int org, int id) {
+    public async Task<ActionResult<bool>> PublishRunbook(int org, Guid id) {
         var dbRunbook = await _db.Runbooks.FindAsync(id);
         if (dbRunbook is null) return NotFound();
 
@@ -306,7 +305,7 @@ public class RunbooksController : ControllerBase {
         return results;
     }
 
-    private bool RunbookExists(int id) {
+    private bool RunbookExists(Guid id) {
         return _db.Runbooks.Any(e => e.Id == id);
     }
 

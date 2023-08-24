@@ -452,7 +452,7 @@ export class StepWise extends coreClient.ServiceClient {
    * @param options The options parameters.
    */
   runbookGet(
-    id: number,
+    id: string,
     options?: RunbookGetOptionalParams
   ): Promise<RunbookGetResponse> {
     return this.sendOperationRequest({ id, options }, runbookGetOperationSpec);
@@ -465,7 +465,7 @@ export class StepWise extends coreClient.ServiceClient {
    * @param options The options parameters.
    */
   runbookUpdate(
-    id: number,
+    id: string,
     body: RunbookUpdateDto,
     options?: RunbookUpdateOptionalParams
   ): Promise<RunbookUpdateResponse> {
@@ -481,7 +481,7 @@ export class StepWise extends coreClient.ServiceClient {
    * @param options The options parameters.
    */
   runbookDelete(
-    id: number,
+    id: string,
     options?: RunbookDeleteOptionalParams
   ): Promise<void> {
     return this.sendOperationRequest(
@@ -495,7 +495,7 @@ export class StepWise extends coreClient.ServiceClient {
    * @param id
    * @param options The options parameters.
    */
-  runbookPath(id: number, options?: RunbookPathOptionalParams): Promise<void> {
+  runbookPath(id: string, options?: RunbookPathOptionalParams): Promise<void> {
     return this.sendOperationRequest({ id, options }, runbookPathOperationSpec);
   }
 
@@ -506,7 +506,7 @@ export class StepWise extends coreClient.ServiceClient {
    * @param options The options parameters.
    */
   runbookMove(
-    id: number,
+    id: string,
     body: RunbookMoveDto,
     options?: RunbookMoveOptionalParams
   ): Promise<RunbookMoveResponse> {
@@ -524,7 +524,7 @@ export class StepWise extends coreClient.ServiceClient {
    */
   runbookExecute(
     org: number,
-    id: number,
+    id: string,
     options?: RunbookExecuteOptionalParams
   ): Promise<RunbookExecuteResponse> {
     return this.sendOperationRequest(
@@ -560,7 +560,7 @@ export class StepWise extends coreClient.ServiceClient {
    */
   runbookExecutionList(
     org: number,
-    id: number,
+    id: string,
     options?: RunbookExecutionListOptionalParams
   ): Promise<RunbookExecutionListResponse> {
     return this.sendOperationRequest(
@@ -577,7 +577,7 @@ export class StepWise extends coreClient.ServiceClient {
    */
   runbookPublish(
     org: number,
-    id: number,
+    id: string,
     options?: RunbookPublishOptionalParams
   ): Promise<RunbookPublishResponse> {
     return this.sendOperationRequest(
@@ -1030,7 +1030,7 @@ const runbookGetOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.RunbookDto
     }
   },
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id1],
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id],
   headerParameters: [Parameters.accept],
   serializer
 };
@@ -1043,7 +1043,7 @@ const runbookUpdateOperationSpec: coreClient.OperationSpec = {
     }
   },
   requestBody: Parameters.body5,
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id1],
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id],
   headerParameters: [Parameters.contentType, Parameters.accept],
   mediaType: "json",
   serializer
@@ -1052,14 +1052,14 @@ const runbookDeleteOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/runbooks/{id}",
   httpMethod: "DELETE",
   responses: { 200: {} },
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id1],
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id],
   serializer
 };
 const runbookPathOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/runbooks/{id}/path",
   httpMethod: "GET",
   responses: { 200: {} },
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id1],
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id],
   serializer
 };
 const runbookMoveOperationSpec: coreClient.OperationSpec = {
@@ -1071,7 +1071,7 @@ const runbookMoveOperationSpec: coreClient.OperationSpec = {
     }
   },
   requestBody: Parameters.body6,
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id1],
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id],
   headerParameters: [Parameters.contentType, Parameters.accept],
   mediaType: "json",
   serializer
@@ -1087,8 +1087,8 @@ const runbookExecuteOperationSpec: coreClient.OperationSpec = {
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
-    Parameters.org,
-    Parameters.id1
+    Parameters.id,
+    Parameters.org
   ],
   headerParameters: [Parameters.accept],
   serializer
@@ -1130,8 +1130,8 @@ const runbookExecutionListOperationSpec: coreClient.OperationSpec = {
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
-    Parameters.org,
-    Parameters.id1
+    Parameters.id,
+    Parameters.org
   ],
   headerParameters: [Parameters.accept],
   serializer
@@ -1147,8 +1147,8 @@ const runbookPublishOperationSpec: coreClient.OperationSpec = {
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
-    Parameters.org,
-    Parameters.id1
+    Parameters.id,
+    Parameters.org
   ],
   headerParameters: [Parameters.accept],
   serializer

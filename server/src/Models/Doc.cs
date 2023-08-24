@@ -46,6 +46,10 @@ public class Doc {
     public DocSnapshot MakeSnapshot(Schema schema, bool publish) {
         var doc = Node.FromJSON(schema, NodeDto.FromJson(Snapshot.DocJson));
 
+        HashSet<Guid> editorIds = new();
+
+        Commits.ForEach(c => editorIds.Add(c.UserId));
+
         var steps = Commits.SelectMany(c =>
             c.Steps.EnumerateArray()
                 .Select(s => StepDto.FromJson(s))
@@ -61,7 +65,8 @@ public class Doc {
             Version = Version,
             DocId = Id,
             IsPublished = publish,
-            DocJson = tr.Doc.ToJSON().ToJsonElement()
+            DocJson = tr.Doc.ToJSON().ToJsonElement(),
+            EditorIds = editorIds.ToList()
         };
         Snapshots.Add(snapshot);
         return snapshot;
@@ -80,6 +85,8 @@ public class DocSnapshot {
     IsPublished { get; set; }
     public required JsonElement
     DocJson { get; init; }
+    public List<Guid>
+    EditorIds { get; init; } = new();
 }
 
 [Index(nameof(Ref), IsUnique = true)]
