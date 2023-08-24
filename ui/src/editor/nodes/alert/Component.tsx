@@ -31,14 +31,14 @@ export const Component =  observer((props: NodeViewProps) => {
             <div className="px-5">
                 <span
                     contentEditable="false"
-                    className={`${color} font-semibold mb-1 flex items-center gap-2`}
+                    className={`${color} mb-1 flex items-center gap-1.5`}
                 >
                     {type == 'note' &&
-                        <IconInfoCircle size={20}/>}
+                        <IconInfoCircle size={16}/>}
                     {type == 'important' &&
-                        <IconInfoCircle size={20}/>}
+                        <IconInfoCircle size={16}/>}
                     {type == 'warning' &&
-                        <IconInfoTriangle size={20}/>}
+                        <IconInfoTriangle size={16}/>}
                     {type == 'note' ? "Note" : type == "important" ? "Important" : "Warning"}
                 </span>
                 <NodeViewContent/>

@@ -1,4 +1,4 @@
-import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconAppWindow, IconBlockquote, IconBold, IconCode, IconH1, IconH2, IconH3, IconItalic, IconQuote, IconStrikethrough } from "@tabler/icons-react"
+import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconAppWindow, IconBlockquote, IconBold, IconCode, IconH1, IconH2, IconH3, IconItalic, IconMessage2Exclamation, IconQuote, IconStrikethrough } from "@tabler/icons-react"
 import { createControl } from "./createControl"
 import { computed, toJS } from "mobx"
 
@@ -36,6 +36,13 @@ export const BlockQuote = createControl({
     icon: IconBlockquote,
     isActive: (editor) => editor?.proseCache.obj.containingNodeTypes.has(editor.tipTap.schema.nodes['blockquote']) || false,
     onChange: (editor) => { editor?.tipTap.chain().focus().toggleBlockquote().run() }
+})
+
+export const Alert = createControl({
+    label: "Alert",
+    icon: IconMessage2Exclamation,
+    isActive: (editor) => editor?.proseCache.obj.containingNodeTypes.has(editor.tipTap.schema.nodes['alert']) || false,
+    onChange: (editor) => { editor?.tipTap.chain().focus().toggleAlert().run() }
 })
 
 export const H1 = createControl({
