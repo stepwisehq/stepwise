@@ -56,10 +56,9 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
         },
         editable: true,
         extensions: [
-            WorkflowStepExt,
+            StarterKit,
             ImageExt,
             EmbedExt,
-            StarterKit,
             Underline,
             Superscript,
             SubScript,
@@ -72,6 +71,7 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
             TableHeader,
             TableCell,
             TextAlign.configure({ types: ['heading', 'paragraph'] }),
+            WorkflowStepExt,
         ],
 
         content: doc?.content

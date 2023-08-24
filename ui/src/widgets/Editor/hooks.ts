@@ -30,6 +30,7 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<EditorOptions> = 
 
         // @ts-ignore
         const instance = new WorkspaceEditor(workspaceCtx, options)
+        console.log('Schema')
         console.log(schemaToJson(instance.schema))
         instance.registerPlugin(collab())
         instance.registerPlugin(cache({container: new MobxContainer}))

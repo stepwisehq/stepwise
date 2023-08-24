@@ -108,6 +108,7 @@ builder.Services.AddControllers(options => {
 });
 builder.Services.AddApiVersioning(opts => {
     opts.DefaultApiVersion = new ApiVersion(1);
+    opts.AssumeDefaultVersionWhenUnspecified = true;
 }).AddMvc().AddApiExplorer();
 builder.Services.AddSignalR();
 

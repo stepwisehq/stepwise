@@ -14,21 +14,6 @@
                 }
             ]
         },
-        "workflowStep": {
-            "group": "block",
-            "atom": true,
-            "draggable": true,
-            "attrs": {
-                "step-id": {
-                    "default": 0
-                }
-            },
-            "parseDOM": [
-                {
-                    "tag": "stepwise-step"
-                }
-            ]
-        },
         "blockquote": {
             "content": "block+",
             "group": "block",
@@ -188,6 +173,113 @@
             "parseDOM": [
                 {
                     "tag": "img[src]:not([src^=\"data:\"])"
+                }
+            ]
+        },
+        "embed": {
+            "group": "block",
+            "atom": true,
+            "draggable": true,
+            "attrs": {
+                "src": {
+                    "default": null
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "embed"
+                }
+            ]
+        },
+        "alert": {
+            "content": "block+",
+            "group": "block",
+            "defining": true,
+            "attrs": {
+                "type": {
+                    "default": "note"
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "alert"
+                }
+            ]
+        },
+        "table": {
+            "tableRole": "table",
+            "content": "tableRow+",
+            "group": "block",
+            "isolating": true,
+            "parseDOM": [
+                {
+                    "tag": "table"
+                }
+            ]
+        },
+        "tableRow": {
+            "tableRole": "row",
+            "content": "(tableCell | tableHeader)*",
+            "parseDOM": [
+                {
+                    "tag": "tr"
+                }
+            ]
+        },
+        "tableHeader": {
+            "tableRole": "header_cell",
+            "content": "block+",
+            "isolating": true,
+            "attrs": {
+                "colspan": {
+                    "default": 1
+                },
+                "rowspan": {
+                    "default": 1
+                },
+                "colwidth": {
+                    "default": null
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "th"
+                }
+            ]
+        },
+        "tableCell": {
+            "tableRole": "cell",
+            "content": "block+",
+            "isolating": true,
+            "attrs": {
+                "colspan": {
+                    "default": 1
+                },
+                "rowspan": {
+                    "default": 1
+                },
+                "colwidth": {
+                    "default": null
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "td"
+                }
+            ]
+        },
+        "workflowStep": {
+            "group": "block",
+            "atom": true,
+            "draggable": true,
+            "attrs": {
+                "step-id": {
+                    "default": 0
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "stepwise-step"
                 }
             ]
         }

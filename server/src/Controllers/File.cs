@@ -43,6 +43,7 @@ public class FilesController : ControllerBase {
     [FileUpload]
     [HttpGet("/f/{id}", Name="FileGet")]
     public async Task<ActionResult> GetFile([FromRoute]Guid id) {
+        Console.WriteLine($"GetFile: {id}");
         if (id == Guid.Empty) return BadRequest();
         var blob = await _db.Files.FindAsync(id);
         if (blob == null) return NotFound();
