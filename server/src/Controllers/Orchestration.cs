@@ -17,6 +17,7 @@ using StepWise.IO;
 using StepWise.Orchestration;
 using StepWise.Orchestration.Tasks;
 using Json.Schema;
+using StepWise.Services.Storage;
 
 namespace StepWise.Controllers;
 
@@ -26,6 +27,7 @@ public class OrchestrationController : ControllerBase {
     private readonly HttpContextLinkGenerator _linkGen;
     private readonly StepWiseDbContext _db;
     private readonly UserManager<ApplicationUser> _userM;
+    private readonly FileSystem _fs;
     private readonly IValidator<WorkflowDefinition> _wfValidator;
     private readonly IAuthorizationService _auth;
     private readonly TaskRegistry _taskRegistry;
@@ -37,8 +39,10 @@ public class OrchestrationController : ControllerBase {
     ILogger<OrgsController> logger,
     IValidator<WorkflowDefinition> wfValidator,
     TaskRegistry taskRegistry,
+    FileSystem fileSystem,
     HttpContextLinkGenerator linkGen) {
         _db = db;
+        _fs = fileSystem;
         _userM = userManager;
         _auth = authorizationService;
         _logger = logger;
@@ -162,6 +166,59 @@ public class OrchestrationController : ControllerBase {
             Name = t.Name,
             PropSchema = JsonSerializer.Serialize(t.PropSchema)
         }).ToList();
+    }
+
+    [FileUpload]
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/executions/{id:Guid}/attachments", Name="ExecutionAttachmentCreate")]
+    public async Task<ActionResult<FileInfoDto>> CreateAttachment(
+        [FromRoute][Required]Guid id,
+        [FromHeader]FileCreateDto dto)
+    {
+        var authRes = await _auth.AuthorizeAsync(User, dto.Org, DocOperations.Update);
+        if (!authRes.Succeeded) return Forbid();
+
+        var userId = _userM.GetUserId(User);
+        if (userId is null) return Unauthorized();
+
+        await using var tx = await _db.Database.BeginTransactionAsync();
+
+        var ex = await _db.Executions.FindAsync(id);
+        if (ex is null) return BadRequest();
+
+        var file = await _fs.SaveAsync(new() {
+            OrgId = dto.Org,
+            Length = dto.Length,
+            MediaType = dto.MediaType,
+            FileName = dto.FileName,
+        }, Request.BodyReader);
+        if (file is null) return BadRequest();
+
+        var exAttachment = new ExecutionAttachment() {
+            Id = Guid.NewGuid(),
+            OrgId = file.OrgId,
+            UserId = Guid.Parse(userId),
+            FileId = file.Id,
+            ExecutionId = ex.Id,
+            File = file,
+        };
+        _db.Add(exAttachment);
+        await _db.SaveChangesAsync();
+        await tx.CommitAsync();
+
+        var link = _linkGen.GetUriByAction(
+            controller: "Files",
+            action: nameof(FilesController.GetFile),
+            values: new {id = file.Id}
+        );
+
+        if (link == null) return BadRequest();
+
+        return Ok(new FileInfoDto {
+            Id = file.Id,
+            MediaType = file.MediaType,
+            FileName = file.FileName,
+            Url = link.ToString(),
+        });
     }
 }
 

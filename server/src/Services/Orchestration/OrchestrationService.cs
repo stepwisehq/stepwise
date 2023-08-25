@@ -30,4 +30,9 @@ public class OrchestrationService {
 
         return execution;
     }
+
+
+    public async Task CreateExecutionAttachment(Guid executionId, Guid? stepId) {
+
+    }
 }

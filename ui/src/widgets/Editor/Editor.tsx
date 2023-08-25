@@ -65,7 +65,7 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
             Highlight,
             Alert,
             Table.configure({
-                resizable: true,
+                resizable: false,
             }),
             TableRow,
             TableHeader,

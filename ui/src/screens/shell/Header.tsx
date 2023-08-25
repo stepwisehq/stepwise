@@ -22,19 +22,21 @@ export const Header = observer(() => {
     const orgCtx = useContext(OrgContext)!
     return (
                 <div className="h-14 bg-gray-50 flex-shrink-0 px-4 border-b border-gray-300 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white">
-                        <SplitGroup>
+                        <div className="flex justify-between items-center h-full">
                             <span className='text-2xl font-extrabold space-x-2'>
                                 <LogoIcon/>
                                 <span className="font-bold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-purple-700 to-pink-600">{orgCtx.org?.name ?? ""}</span>
                             </span>
+                            <div className="flex items-center shrink-0 h-full w-[500px]">
+                                <RunbookSearch/>
+                            </div>
                             <div className="flex gap-4 items-center shrink">
                                 <SwToggleButton isQuiet isSelected isDisabled>Runbooks</SwToggleButton>
                                 <SwToggleButton isQuiet isDisabled>Activity</SwToggleButton>
-                                <SwToggleButton isQuiet isDisabled>Vault</SwToggleButton>
-                                <SwToggleButton isQuiet isDisabled>Integrations</SwToggleButton>
+                                {/* <SwToggleButton isQuiet isDisabled>Vault</SwToggleButton>
+                                <SwToggleButton isQuiet isDisabled>Integrations</SwToggleButton> */}
                                 <SwToggleButton isQuiet isDisabled>Settings</SwToggleButton>
                                 {/* <AriaTextField aria-label="Search" icon={IconSearch} placeholder="Search"/> */}
-                                <RunbookSearch/>
                                 <UserMenu/>
                                         {/* <Dialog>
                                         {({close}) =>
@@ -44,7 +46,7 @@ export const Header = observer(() => {
                                         }
                                     </Dialog> */}
                             </div>
-                        </SplitGroup>
+                        </div>
                 </div>
     )
 })
