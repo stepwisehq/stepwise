@@ -1,12 +1,12 @@
 <Project DefaultTarget="Build">
 
 <ItemGroup>
-    <SrcFiles Include="src\**" />
-    <DistFiles Include="dist\**" />
+    <SrcFiles Include="src\**\*" />
+    <SrcFiles Include="package.json; tsconfig.json; vite.config.ts" />
+    <DistFiles Include="dist\**\*" />
 </ItemGroup>
 
 <Target Name="BuildSpa" Inputs="@(SrcFiles)" Outputs="@(DistFiles)">
-    <Message Text="Hrmm" />
     <Exec Command="pnpm install" />
     <Exec Command="pnpm build" />
 </Target>
@@ -14,11 +14,8 @@
 
 <Target Name="Build" Outputs="@(Dist->'%(FullPath)')" DependsOnTargets="BuildSpa">
     <ItemGroup>
-        <!-- <SrcFiles Include="src" /> -->
-        <!-- <SrcFiles Include="src/**" /> -->
-        <Dist Include="dist">
-            <!-- <RelPath>%(RecursiveDir)%(FileName)%(Extension)</RelPath> -->
-        </Dist>
+        <Message Text="@(Dist->'%(FullPath)')" />
+        <Dist Include="dist\**\*" />
     </ItemGroup>
 </Target>
 

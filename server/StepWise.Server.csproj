@@ -25,6 +25,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+    <PackageReference Include="KubernetesClient" Version="11.0.44" />
     <PackageReference Include="LexoRank" Version="1.0.10" />
     <PackageReference Include="linq2db.EntityFrameworkCore" Version="7.5.0" />
     <PackageReference Include="MailKit" Version="4.0.0" />
@@ -55,7 +56,6 @@
 
   <!-- Do not include design-time assemblies in release builds. -->
   <ItemGroup Condition="'$(Configuration)' != 'Release'">
-    <PackageReference Include="KubernetesClient" Version="11.0.44" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="7.0.5" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="7.0.5">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -85,8 +85,6 @@
     <MSBuild Projects="../ui/StepWise.Ui.proj" Targets="Build" BuildInParallel="true">
       <Output TaskParameter="TargetOutputs" PropertyName="UiFiles" />
     </MSBuild>
-
-    <Message Importance="High" Text="$(UiFiles)" />
 
     <ItemGroup>
       <DistFiles Include="$(UiFiles)/**" />
