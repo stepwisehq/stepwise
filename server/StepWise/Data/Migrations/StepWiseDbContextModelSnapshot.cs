@@ -484,6 +484,53 @@ namespace StepWise.Data.Migrations
                     b.ToTable("doc_snapshots", (string)null);
                 });
 
+            modelBuilder.Entity("StepWise.Data.Models.ExecutionAttachment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ExecutionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("execution_id");
+
+                    b.Property<Guid>("FileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("file_id");
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.Property<Guid?>("StepId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("step_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_execution_attachments");
+
+                    b.HasIndex("ExecutionId")
+                        .HasDatabaseName("ix_execution_attachments_execution_id");
+
+                    b.HasIndex("FileId")
+                        .HasDatabaseName("ix_execution_attachments_file_id");
+
+                    b.HasIndex("OrgId")
+                        .HasDatabaseName("ix_execution_attachments_org_id");
+
+                    b.HasIndex("StepId")
+                        .HasDatabaseName("ix_execution_attachments_step_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_execution_attachments_user_id");
+
+                    b.ToTable("execution_attachments", (string)null);
+                });
+
             modelBuilder.Entity("StepWise.Data.Models.FtsRewrite", b =>
                 {
                     b.Property<NpgsqlTsQuery>("Target")
@@ -1449,7 +1496,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnName("step_type");
 
                     b.HasKey("Id")
-                        .HasName("pk_execution_states");
+                        .HasName("pk_execution_steps");
 
                     b.HasAlternateKey("ExecutionId", "Id")
                         .HasName("ak_workflow_execution_steps_execution_id_id");
@@ -1727,6 +1774,52 @@ namespace StepWise.Data.Migrations
                     b.Navigation("Doc");
                 });
 
+            modelBuilder.Entity("StepWise.Data.Models.ExecutionAttachment", b =>
+                {
+                    b.HasOne("StepWise.Orchestration.Execution", "Execution")
+                        .WithMany()
+                        .HasForeignKey("ExecutionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_execution_attachments_executions_execution_id");
+
+                    b.HasOne("StepWise.Data.Models.Blob", "File")
+                        .WithMany()
+                        .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_execution_attachments_files_file_id");
+
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
+                        .WithMany()
+                        .HasForeignKey("OrgId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_execution_attachments_orgs_org_id");
+
+                    b.HasOne("StepWise.Orchestration.ExecutionStep", "Step")
+                        .WithMany()
+                        .HasForeignKey("StepId")
+                        .HasConstraintName("fk_execution_attachments_execution_steps_step_id");
+
+                    b.HasOne("StepWise.Data.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_execution_attachments_users_user_id");
+
+                    b.Navigation("Execution");
+
+                    b.Navigation("File");
+
+                    b.Navigation("Org");
+
+                    b.Navigation("Step");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("StepWise.Data.Models.LargeObjectBlob", b =>
                 {
                     b.HasOne("StepWise.Data.Models.Blob", "Blob")
@@ -1897,7 +1990,7 @@ namespace StepWise.Data.Migrations
                         .WithMany("BreakPoints")
                         .HasForeignKey("ExecutionId", "ExecutionStateId")
                         .HasPrincipalKey("ExecutionId", "Id")
-                        .HasConstraintName("fk_break_point_execution_states_execution_step_id");
+                        .HasConstraintName("fk_break_point_execution_steps_execution_step_id");
                 });
 
             modelBuilder.Entity("StepWise.Orchestration.Execution", b =>
@@ -1919,7 +2012,7 @@ namespace StepWise.Data.Migrations
                         .HasForeignKey("ExecutionStepId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_execution_responses_execution_states_execution_step_id");
+                        .HasConstraintName("fk_execution_responses_execution_steps_execution_step_id");
 
                     b.Navigation("ExecutionStep");
                 });

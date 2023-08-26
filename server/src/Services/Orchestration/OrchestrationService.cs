@@ -1,15 +1,20 @@
 using Microsoft.EntityFrameworkCore;
 
+using StepWise.Dto;
 using StepWise.Data.Models;
 using StepWise.Orchestration;
+using StepWise.Services.Storage;
+using System.IO.Pipelines;
 
 namespace StepWise.Services;
 
 public class OrchestrationService {
     private readonly StepWiseDbContext _db;
+    private readonly FileSystem _fs;
 
-    public OrchestrationService(StepWiseDbContext db) {
+    public OrchestrationService(StepWiseDbContext db, FileSystem fs) {
         _db = db;
+        _fs = fs;
     }
 
     public async Task<Execution> CreateExecution(int orgId, Guid workflowId) {
@@ -31,8 +36,30 @@ public class OrchestrationService {
         return execution;
     }
 
+    public async Task<ExecutionAttachment> CreateExecutionAttachment(Guid userId, FileCreateDto dto, PipeReader reader, Guid executionId, Guid? stepId = null) {
+        await using var tx = await _db.Database.BeginTransactionAsync();
 
-    public async Task CreateExecutionAttachment(Guid executionId, Guid? stepId) {
+        var file = await _fs.SaveAsync(new() {
+            OrgId = dto.Org,
+            Length = dto.Length,
+            MediaType = dto.MediaType,
+            FileName = dto.FileName,
+        }, reader);
+        if (file is null) throw new Exception("Failed to save file.");
 
+        var exAttachment = new ExecutionAttachment() {
+            Id = Guid.NewGuid(),
+            OrgId = file.OrgId,
+            UserId = userId,
+            FileId = file.Id,
+            ExecutionId = executionId,
+            StepId = stepId,
+            File = file,
+        };
+        _db.Add(exAttachment);
+        await _db.SaveChangesAsync();
+        await tx.CommitAsync();
+
+        return exAttachment;
     }
 }

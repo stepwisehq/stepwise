@@ -18,6 +18,7 @@ using StepWise.Orchestration;
 using StepWise.Orchestration.Tasks;
 using Json.Schema;
 using StepWise.Services.Storage;
+using StepWise.Services;
 
 namespace StepWise.Controllers;
 
@@ -28,6 +29,7 @@ public class OrchestrationController : ControllerBase {
     private readonly StepWiseDbContext _db;
     private readonly UserManager<ApplicationUser> _userM;
     private readonly FileSystem _fs;
+    private readonly OrchestrationService _orch;
     private readonly IValidator<WorkflowDefinition> _wfValidator;
     private readonly IAuthorizationService _auth;
     private readonly TaskRegistry _taskRegistry;
@@ -40,7 +42,8 @@ public class OrchestrationController : ControllerBase {
     IValidator<WorkflowDefinition> wfValidator,
     TaskRegistry taskRegistry,
     FileSystem fileSystem,
-    HttpContextLinkGenerator linkGen) {
+    HttpContextLinkGenerator linkGen,
+    OrchestrationService orch) {
         _db = db;
         _fs = fileSystem;
         _userM = userManager;
@@ -49,6 +52,7 @@ public class OrchestrationController : ControllerBase {
         _linkGen = linkGen;
         _wfValidator = wfValidator;
         _taskRegistry = taskRegistry;
+        _orch = orch;
     }
 
     [AllowAnonymous]
@@ -180,30 +184,46 @@ public class OrchestrationController : ControllerBase {
         var userId = _userM.GetUserId(User);
         if (userId is null) return Unauthorized();
 
-        await using var tx = await _db.Database.BeginTransactionAsync();
-
         var ex = await _db.Executions.FindAsync(id);
         if (ex is null) return BadRequest();
 
-        var file = await _fs.SaveAsync(new() {
-            OrgId = dto.Org,
-            Length = dto.Length,
-            MediaType = dto.MediaType,
-            FileName = dto.FileName,
-        }, Request.BodyReader);
-        if (file is null) return BadRequest();
+        var exAttachment = await _orch.CreateExecutionAttachment(Guid.Parse(userId), dto, Request.BodyReader, id);
+        var file = exAttachment.File;
 
-        var exAttachment = new ExecutionAttachment() {
-            Id = Guid.NewGuid(),
-            OrgId = file.OrgId,
-            UserId = Guid.Parse(userId),
-            FileId = file.Id,
-            ExecutionId = ex.Id,
-            File = file,
-        };
-        _db.Add(exAttachment);
-        await _db.SaveChangesAsync();
-        await tx.CommitAsync();
+        var link = _linkGen.GetUriByAction(
+            controller: "Files",
+            action: nameof(FilesController.GetFile),
+            values: new {id = file.Id}
+        );
+
+        if (link == null) return BadRequest();
+
+        return Ok(new FileInfoDto {
+            Id = file.Id,
+            MediaType = file.MediaType,
+            FileName = file.FileName,
+            Url = link.ToString(),
+        });
+    }
+
+    [FileUpload]
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/executions/{executionId:Guid}/steps/{stepId:Guid}/attachments", Name="ExecutionStepAttachmentCreate")]
+    public async Task<ActionResult<FileInfoDto>> CreateStepAttachment(
+        [FromRoute][Required]Guid executionId,
+        [FromRoute][Required]Guid stepId,
+        [FromHeader]FileCreateDto dto)
+    {
+        var authRes = await _auth.AuthorizeAsync(User, dto.Org, DocOperations.Update);
+        if (!authRes.Succeeded) return Forbid();
+
+        var userId = _userM.GetUserId(User);
+        if (userId is null) return Unauthorized();
+
+        var dbStep = await _db.ExecutionSteps.Where(s => s.ExecutionId == executionId && s.Id == stepId).FirstOrDefaultAsync();
+        if (dbStep is null) return BadRequest();
+
+        var exAttachment = await _orch.CreateExecutionAttachment(Guid.Parse(userId), dto, Request.BodyReader, executionId, stepId);
+        var file = exAttachment.File;
 
         var link = _linkGen.GetUriByAction(
             controller: "Files",

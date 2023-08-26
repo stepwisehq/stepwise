@@ -62,11 +62,11 @@ public class StepWiseDbContext :
     public DbSet<Execution>
     Executions { get; set; } = null!;
     public DbSet<ExecutionStep>
-    ExecutionStates { get; set; } = null!;
+    ExecutionSteps { get; set; } = null!;
     public DbSet<ExecutionPrompt>
     ExecutionResponses { get; set; } = null!;
-    // public DbSet<ExecutionPromptBool>
-    // ExecutionPromptBools { get; set; } = null!;
+    public DbSet<ExecutionAttachment>
+    executionAttachments { get; set; } = null!;
 
     public DbSet<JobDetail>
     QuartzJobDetails { get; set; } = null!;
