@@ -133,7 +133,7 @@ public class ExecutionTest
             Definition = new() {
                 StartAt = "Foo1",
                 States = new() {
-                    ["Foo1"] = new TaskStep() {
+                    ["Foo1"] = new PromptStep() {
                         Next = "Foo2",
                         Prompts = new() {
                             ["Stuff"] = new BooleanPrompt() { },
@@ -165,7 +165,7 @@ public class ExecutionTest
             Definition = new() {
                 StartAt = "Foo1",
                 States = new() {
-                    ["Foo1"] = new TaskStep() {
+                    ["Foo1"] = new PromptStep() {
                         Next = "Foo2",
                         Prompts = new() {
                             ["Stuff"] = new BooleanPrompt() { },

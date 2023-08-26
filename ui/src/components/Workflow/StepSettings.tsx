@@ -1,31 +1,30 @@
-
-import {merge, cloneDeep } from 'lodash-es'
-
 import {diff} from 'deep-diff'
-
-import { RootContext } from "@/contexts"
+import {merge, cloneDeep } from 'lodash-es'
+import { runInAction, toJS } from 'mobx'
 import { observer } from "mobx-react-lite"
 import { useContext, useEffect, useState } from "react"
-import { LegacyTextField } from "../Input/TextField"
-import { WorkspaceContext } from "@/contexts"
 import validator from '@rjsf/validator-ajv8'
+import { ArrayFieldTemplateItemType, ArrayFieldTitleProps, ObjectFieldTemplateProps, RJSFSchema, UiSchema, titleId } from "@rjsf/utils"
+
+import { WorkspaceContext } from "@/contexts"
 import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
-import { RJSFSchema, UiSchema } from "@rjsf/utils"
+import { useTaskStore } from '@/stores/Tasks'
+import { useWorkflowStore } from '@/stores/Workflow'
 import { Step, TaskStep, StepType, PromptStep, PromptType, StepStatus } from "@/stores/WorkflowDefinition"
 import { SplitGroup } from "../SplitGroup/SplitGroup"
 import { SwButton } from "../Button/Button"
-import { runInAction, toJS } from 'mobx'
+import { LegacyTextField } from "../Input/TextField"
 import { Item, Select } from '../Select/Select'
 import { SwTextField } from '../TextField/TextField'
 import { SwText } from '../Text/Text'
+
 
 
 const schema: RJSFSchema = {
     type: 'object',
     required: [
         "name",
-        "comment"
     ],
     properties: {
         name: {
@@ -43,6 +42,7 @@ const PromptSchema: RJSFSchema = {
     title: "Prompts",
     type: "array",
     items: {
+        // title: 'Prompt Type',
         type: 'object',
         anyOf: [
             {
@@ -50,7 +50,7 @@ const PromptSchema: RJSFSchema = {
                 type: "object",
                 properties: {
                     type: { type: "string", const: PromptType.Approval },
-                    name: { type: "string" },
+                    name: { type: "string", title: "Name" },
                 },
             },
             {
@@ -58,12 +58,34 @@ const PromptSchema: RJSFSchema = {
                 type: "object",
                 properties: {
                     type: { type: "string", const: PromptType.Boolean },
-                    name: { type: "string" },
+                    name: { type: "string", title: "Name" },
                     default: { type: "boolean", title: "Default" },
                 }
             }
         ]
     }
+}
+
+function ArrayFieldItemTemplate(props: ObjectFieldTemplateProps) {
+    const { properties, title, formData } = props
+    return <>
+        <fieldset><legend>{formData.name || title}</legend></fieldset>
+        {properties.map((element, index) =>
+            // Remove the <Grid> if the inner element is hidden as the <Grid>
+            // itself would otherwise still take up space.
+            element.hidden ? (
+            element.content
+            ) : (
+            element.content
+            )
+        )}
+    </>
+}
+
+function ArrayFieldTitleTemplate(props: ArrayFieldTitleProps) {
+    const { title, idSchema } = props
+    const id = titleId(idSchema)
+    return <h1 id={id}>Foo</h1>
 }
 
 const uiSchema: UiSchema = {
@@ -72,14 +94,16 @@ const uiSchema: UiSchema = {
     },
     prompts: {
         items: {
-            type: { "ui:widget": "hidden" }
+            // "ui:ObjectFieldTemplate": ArrayFieldItemTemplate,
+            type: { "ui:widget": "hidden" },
+            "ui:options": { label: false }
         }
     }
 }
 
 export const WorkflowStepSettings = observer(() => {
-    const rootStore = useContext(RootContext)!
-    const {runbooks, workflows, tasks} = rootStore
+    const workflows = useWorkflowStore()
+    const tasks = useTaskStore()
 
     const workspaceCtx = useContext(WorkspaceContext)!
 
@@ -107,10 +131,10 @@ interface StepSettingProps extends React.PropsWithoutRef<{}> {
 
 
 const StepSettings = observer(({step}: StepSettingProps) => {
-    const rootStore = useContext(RootContext)!
+    const workflows = useWorkflowStore()
     const workspaceCtx = useContext(WorkspaceContext)!
     const readOnly = [WorkspaceMode.Execute, WorkspaceMode.Read].includes(workspaceCtx.mode)
-    const {runbooks, workflows, tasks} = rootStore
+
     const workflow = step.workflow!
 
     const [isDirty, setIsDirty] = useState(false)
@@ -146,9 +170,8 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                     setIsDirty(true)
                 }}
             >
-                <Item id={StepType.Task}>{StepType.Task}</Item>
+                {/* <Item id={StepType.Task}>{StepType.Task}</Item> */}
                 <Item id={StepType.Prompt}>{StepType.Prompt}</Item>
-                <Item id={StepType.Pass}>{StepType.Pass}</Item>
             </Select>
 
             <ConcreteStepSettings
@@ -162,8 +185,8 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                 reset={reset}
             />
 
-            <div className="text-lg font-semibold">Prompts</div>
-            {Array.from(step.prompts.entries()).map( ([key, prompt]) => (
+            {step instanceof PromptStep && workspaceCtx.mode == WorkspaceMode.Execute && Array.from(step.prompts.entries()).map( ([key, prompt]) => (<>
+                <div className="text-lg font-semibold">Prompts</div>
                 <div className="rounded border border-black p-2">
                     <SwTextField
                         label="Type"
@@ -176,12 +199,12 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                         onChange={e => prompt.name = e}
                         isDisabled={readOnly}
                     />
-                    {workspaceCtx.mode == WorkspaceMode.Execute && step.status == StepStatus.Running &&
+                    {step.status == StepStatus.Running &&
                     <SwButton variant="primary" onPress={() => workflows.response(workflow.executionId!, step.name, key, true)}>
                         <SwText>Reply</SwText>
                     </SwButton>}
                 </div>
-            ))}
+            </>))}
         </div>
     )
 })
@@ -195,14 +218,18 @@ interface ConcreteStepSettingsProps extends React.PropsWithoutRef<{}> {
 }
 
 export const ConcreteStepSettings = observer((props: ConcreteStepSettingsProps) => {
-    const {step} = props
+    const {step, ...otherProps} = props
     console.log("Concrete step", step)
-    if (step instanceof PromptStep) return <PromptStepSetting {...props} />
-    else if (step instanceof TaskStep) return <TaskStepSettings {...props} step={step} />
+    if (step instanceof PromptStep) return <PromptStepSetting {...otherProps} step={step}/>
+    else if (step instanceof TaskStep) return <TaskStepSettings {...otherProps} step={step} />
     else throw new Error("Unknown step type")
 })
 
-export const PromptStepSetting = observer(({step, onSubmit, reset, isDirty, setIsDirty}: ConcreteStepSettingsProps) => {
+interface PromptStepSettingsProps extends ConcreteStepSettingsProps {
+    step: PromptStep
+}
+
+export const PromptStepSetting = observer(({step, onSubmit, reset, isDirty, setIsDirty}: PromptStepSettingsProps) => {
 
     const stepSchema = merge(cloneDeep(schema),
         {
@@ -228,7 +255,7 @@ export const PromptStepSetting = observer(({step, onSubmit, reset, isDirty, setI
                 console.log(id)
                 console.time("Update")
                 const diffs = diff(formData, e.formData)
-                updateTaskStep(step, e.formData)
+                updatePromptStep(step, e.formData)
                 if (diffs) setIsDirty(true)
                 console.timeEnd("Update")
             }}
@@ -253,11 +280,9 @@ interface TaskStepSettingsProps extends Omit<ConcreteStepSettingsProps, 'step'> 
 
 export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
     const {step, onSubmit, isDirty, setIsDirty, reset} = props
+    const tasks = useTaskStore()
 
     console.log("Task settings for", step)
-
-    const rootStore = useContext(RootContext)!
-    const {runbooks, workflows, tasks} = rootStore
 
     const task = tasks.tasks.find(t => t.name == step.task)
 
@@ -277,7 +302,6 @@ export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
         name: step.name,
         comment: step.comment,
         parameters: cloneDeep(toJS(step.parameters)),
-        prompts: [...step.prompts.values()].map(p => toJS(p))
     }
 
     console.log("Form data", formData)
@@ -311,7 +335,7 @@ export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
     </>
 })
 
-function updateTaskStep(step: Step, data: any) {
+function updatePromptStep(step: PromptStep, data: any) {
     console.log("Update task")
     runInAction(() => {
         step.name = data.name
@@ -331,5 +355,28 @@ function updateTaskStep(step: Step, data: any) {
             dataPrompt.name ??= `Prompt-${step.prompts.size}`
             step.addPrompt(dataPrompt.name, dataPrompt)
         }
+    })
+}
+
+function updateTaskStep(step: Step, data: any) {
+    console.log("Update task")
+    runInAction(() => {
+        step.name = data.name
+        step.comment = data.comment
+
+        if (step instanceof TaskStep)
+            step.parameters = data.parameters
+
+        // for (const [key, prompt] of step.prompts.entries()) {
+        //     if (!data.prompts.some((p: any) => p.name == key))
+        //         step.prompts.delete(key)
+        // }
+
+        // for (const dataPrompt of data.prompts) {
+        //     console.log("Updating prompts", step, dataPrompt)
+        //     dataPrompt.type ??= PromptType.Approval
+        //     dataPrompt.name ??= `Prompt-${step.prompts.size}`
+        //     step.addPrompt(dataPrompt.name, dataPrompt)
+        // }
     })
 }

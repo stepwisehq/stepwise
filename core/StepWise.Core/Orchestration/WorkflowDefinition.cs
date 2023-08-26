@@ -50,7 +50,6 @@ public abstract class AbstractStep {
     public string? Comment { get; init; }
     public abstract string? Next { get; init; }
     public abstract bool IsTerminal { get; }
-    public Dictionary<string, Prompt> Prompts { get; init; } = new();
 }
 
 public class TaskStep : AbstractStep {
@@ -89,6 +88,7 @@ public class PromptStep : AbstractStep {
     public override StepType Type { get; } = StepType.Prompt;
     public override string? Next { get; init; }
     public bool End { get; init; } = false;
+    public Dictionary<string, Prompt> Prompts { get; init; } = new();
 
     public override bool IsTerminal => End;
 }

@@ -23,11 +23,11 @@ export const Header = observer(() => {
     return (
                 <div className="h-14 bg-gray-50 flex-shrink-0 px-4 border-b border-gray-300 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white">
                         <div className="flex justify-between items-center h-full">
-                            <span className='text-2xl font-extrabold space-x-2'>
+                            <span className='text-2xl font-extrabold space-x-2 min-w-max'>
                                 <LogoIcon/>
                                 <span className="font-bold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-purple-700 to-pink-600">{orgCtx.org?.name ?? ""}</span>
                             </span>
-                            <div className="flex items-center shrink-0 h-full w-[500px]">
+                            <div className="flex items-center shrink-0 h-full w-[350px]">
                                 <RunbookSearch/>
                             </div>
                             <div className="flex gap-4 items-center shrink">

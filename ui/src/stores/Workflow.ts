@@ -1,6 +1,7 @@
 import { StepWise, WorkflowDto, WorkflowRef } from "@/client"
 import { makeAutoObservable, toJS } from "mobx"
 import { Workflow } from "./WorkflowDefinition"
+import { createUseStore } from "./util"
 
 
 export interface IWorkflow {
@@ -96,6 +97,7 @@ export class WorkflowStore {
         return () => this.eventTarget.removeEventListener(WorkflowEvent.Loaded, fn)
     }
 }
+export const [WorkflowContext, useWorkflowStore] = createUseStore(WorkflowStore)
 
 export enum WorkflowEvent {
     Loaded = 'Loaded'

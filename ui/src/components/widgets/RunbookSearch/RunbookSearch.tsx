@@ -78,6 +78,7 @@ export function SwComboBox<T extends object>(props: SwComboBoxProps<T>) {
 
     return (
     <AriaComboBox
+        style={{width: '100%'}}
         {...otherProps}
         // @ts-ignore
         allowsEmptyCollection={true}

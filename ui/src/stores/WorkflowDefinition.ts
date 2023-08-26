@@ -1,10 +1,9 @@
-import type { JSONSchema7 } from 'json-schema'
 import { cloneDeep, merge } from 'lodash-es'
 import { action, computed, makeAutoObservable, makeObservable, observable, override } from "mobx"
 import { v4 as uuidv4 } from "uuid"
 
 import { ExecutionDto, WorkflowDto, WorkflowRef } from "@/client"
-import { createViewModel, deepObserve } from 'mobx-utils'
+
 
 export interface IWorkflowDefinition {
     startAt: string,
@@ -69,7 +68,6 @@ export class Workflow {
     }
 
     get stepList() {
-        const list = Array.from(this.steps.values())
         let curState: Step | undefined = this.startAt
         const orderedSteps: Step[] = [curState!]
         while (curState = curState?.next) {
@@ -123,16 +121,15 @@ export class Workflow {
         }
     }
 
-    createStep(name?: string, type: StepType = StepType.Task) {
+    createStep(name?: string, type: StepType = StepType.Prompt) {
         name = name || `Step ${this.steps.size + 1}`
         const end = Array.from(this.steps.values()).find(s => s.end)
         if (!end) throw new Error("Unable to locate end state.")
-        console.log("Adding after", end)
+
         const step = Step.FromSpec(name, {
             type,
-            task: "HttpReq",
+            task: "Prompt",
             end: true,
-            comment: "Do some stuff.",
             prompts: {Approve: {type: PromptType.Approval}}
         },
         this
@@ -231,7 +228,6 @@ export abstract class Step {
     comment?: string
     previous?: Step
     next?: Step
-    prompts: Map<string, Prompt> = new Map<string, Prompt>()
 
     startedAt?: Date
     finishedAt?: Date
@@ -251,7 +247,6 @@ export abstract class Step {
             comment: observable,
             previous: observable,
             next: observable,
-            prompts: observable,
             startedAt: observable,
             finishedAt: observable,
             end: computed,
@@ -270,11 +265,6 @@ export abstract class Step {
         spec.comment && (this.comment = spec.comment)
         // spec.End !== undefined && (this.end = spec.End)
         spec.id && (this.id = spec.id) || (this.id = uuidv4())
-
-        if (!spec.prompts) return
-        for (const [k, v] of Object.entries(spec.prompts)) {
-            this.addPrompt(k, v)
-        }
     }
 
     static FromSpec(name: string, spec: IStep | ITaskStep, workflow?: Workflow) {
@@ -289,25 +279,18 @@ export abstract class Step {
         }
     }
 
-    toType(type: StepType): Step {
+    toType(type: StepType) {
         const spec = this.toDefinition()
         spec.type = type
         return Step.FromSpec(this.name, spec, this.workflow)
     }
 
     toDefinition() {
-        const prompts: {[key: string]: IPrompt} = {}
-
-        for (const [k, v] of this.prompts.entries()) {
-            prompts[k] = v.toDefinition()
-        }
-
         const def: IStep = {
             type: this.type,
             id: this.id,
             comment: this.comment,
             end: this.end,
-            prompts: prompts
         }
 
         if (this.next) def.next = this.next.name
@@ -346,16 +329,42 @@ export abstract class Step {
         next.previous = this
     }
 
+
+}
+
+export class PromptStep extends Step {
+    prompts: Map<string, Prompt> = new Map<string, Prompt>()
+
+    constructor(name: string, spec?: Partial<IStep>, workflow?: Workflow) {
+        super(name, spec, workflow)
+        makeObservable(this, {
+            prompts: observable,
+        })
+        if (spec) this.updateFromSpec(spec)
+    }
+
     addPrompt(name: string, spec: IPrompt) {
         const prompt = Prompt.FromDefinitionSpec(name, spec)
         this.prompts.set(name, prompt)
     }
-}
 
-export class PromptStep extends Step {
-    constructor(name: string, spec?: Partial<IStep>, workflow?: Workflow) {
-        super(name, spec, workflow)
-        if (spec) this.updateFromSpec(spec)
+    updateFromSpec(spec: Partial<ITaskStep>) {
+        super.updateFromSpec(spec)
+        if (!spec.prompts) return
+        for (const [k, v] of Object.entries(spec.prompts)) {
+            this.addPrompt(k, v)
+        }
+    }
+
+    toDefinition() {
+        const def = super.toDefinition() as ITaskStep
+
+        const prompts: {[key: string]: IPrompt} = {}
+        for (const [k, v] of this.prompts.entries())
+            prompts[k] = v.toDefinition()
+        def.prompts = prompts
+
+        return def
     }
 }
 

@@ -101,12 +101,14 @@ const theme: ThemeProps = {
             )
         },
         SelectWidget: (props) => {
-            const { label, options, onChange } = props
+            const { hideLabel, label, options, onChange, id } = props
+            console.log("Select ID", id)
             const { enumOptions, enumDisabled, emptyValue: optEmptyVal } = options
             console.log("select props", props)
             return (
                 <Select
-                    label={label}
+                    key={id}
+                    label={!hideLabel ? label : undefined}
                     selectedKey={props.value}
                     onSelectionChange={onChange}
                 >

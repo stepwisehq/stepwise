@@ -1,6 +1,7 @@
 import { StepWise } from "@/client"
 import type { JSONSchema7 } from "json-schema"
 import { makeAutoObservable } from "mobx"
+import { createUseStore } from "./util"
 
 
 export class TaskStore {
@@ -41,3 +42,4 @@ export class Task {
         this.inputSchema.title = "Parameters"
     }
 }
+export const [TaskContext, useTaskStore] = createUseStore(TaskStore)
