@@ -178,32 +178,7 @@ public class OrchestrationController : ControllerBase {
         [FromRoute][Required]Guid id,
         [FromHeader]FileCreateDto dto)
     {
-        var authRes = await _auth.AuthorizeAsync(User, dto.Org, DocOperations.Update);
-        if (!authRes.Succeeded) return Forbid();
-
-        var userId = _userM.GetUserId(User);
-        if (userId is null) return Unauthorized();
-
-        var ex = await _db.Executions.FindAsync(id);
-        if (ex is null) return BadRequest();
-
-        var exAttachment = await _orch.CreateExecutionAttachment(Guid.Parse(userId), dto, Request.BodyReader, id);
-        var file = exAttachment.File;
-
-        var link = _linkGen.GetUriByAction(
-            controller: "Files",
-            action: nameof(FilesController.GetFile),
-            values: new {id = file.Id}
-        );
-
-        if (link == null) return BadRequest();
-
-        return Ok(new FileInfoDto {
-            Id = file.Id,
-            MediaType = file.MediaType,
-            FileName = file.FileName,
-            Url = link.ToString(),
-        });
+        return await _CreateStepAttachment(dto, id, null);
     }
 
     [FileUpload]
@@ -213,14 +188,58 @@ public class OrchestrationController : ControllerBase {
         [FromRoute][Required]Guid stepId,
         [FromHeader]FileCreateDto dto)
     {
+        return await _CreateStepAttachment(dto, executionId, stepId);
+    }
+
+    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{org:int}/executions/{executionId:Guid}/steps/{stepId:Guid}/attachments", Name="ExecutionStepAttachmentList")]
+    public async Task<ActionResult<List<ExecutionAttachmentDto>>> ListStepAttachments(
+        [FromRoute][Required]int org,
+        [FromRoute][Required]Guid executionId,
+        [FromRoute][Required]Guid stepId)
+    {
+        var authRes = await _auth.AuthorizeAsync(User, org, DocOperations.Read);
+        if (!authRes.Succeeded) return Forbid();
+
+        var userId = _userM.GetUserId(User);
+        if (userId is null) return Unauthorized();
+
+        var attachments = await _db.ExecutionAttachments
+            .Where(a => a.OrgId == org && a.ExecutionId == executionId && a.StepId == stepId)
+            .Include(a => a.File).ToListAsync();
+
+        return attachments.Select(a => {
+            var downloadUrl = _linkGen.GetUriByAction(
+                controller: "Files",
+                action: nameof(FilesController.GetFile),
+                values: new {id = a.FileId}
+            )!.ToString();
+
+            return ExecutionAttachmentDto.FromEntity(a, downloadUrl);
+        }).ToList();
+    }
+
+    private async Task<ActionResult<FileInfoDto>> _CreateStepAttachment(FileCreateDto dto, Guid executionId, Guid? stepId = null) {
         var authRes = await _auth.AuthorizeAsync(User, dto.Org, DocOperations.Update);
         if (!authRes.Succeeded) return Forbid();
 
         var userId = _userM.GetUserId(User);
         if (userId is null) return Unauthorized();
 
-        var dbStep = await _db.ExecutionSteps.Where(s => s.ExecutionId == executionId && s.Id == stepId).FirstOrDefaultAsync();
-        if (dbStep is null) return BadRequest();
+        var executionExists = await _db.Executions.Where(
+            e => e.OrgId == dto.Org &&
+            e.Id == executionId
+        ).AnyAsync();
+        if (!executionExists) return BadRequest();
+
+        if (stepId is not null) {
+            var stepExists = await _db.ExecutionSteps.Where(
+                s => s.OrgId == dto.Org &&
+                s.ExecutionId == executionId &&
+                s.Id == stepId
+            ).AnyAsync();
+
+            if (!stepExists) return BadRequest();
+        }
 
         var exAttachment = await _orch.CreateExecutionAttachment(Guid.Parse(userId), dto, Request.BodyReader, executionId, stepId);
         var file = exAttachment.File;
@@ -237,6 +256,7 @@ public class OrchestrationController : ControllerBase {
             Id = file.Id,
             MediaType = file.MediaType,
             FileName = file.FileName,
+            Length = file.Length,
             Url = link.ToString(),
         });
     }

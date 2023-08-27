@@ -114,26 +114,11 @@ public class DocCommit : ICommit {
 }
 
 
-public class DocAttachment {
+public class DocAttachment : Attachment {
     [DatabaseGenerated(DatabaseGeneratedOption.None)]
-    public required Guid
-    Id { get; init; } = Guid.NewGuid();
-
     public required Guid DocId { get; init; }
     public Doc?
     Doc { get; init; }
-
-    public required int OrgId { get; set; }
-    public Organization?
-    Org { get; init; }
-
-    public required Guid UserId { get; init; }
-    public ApplicationUser?
-    User { get; init; }
-
-    public required Guid FileId { get; init; }
-    public required Blob
-    File { get; init; }
 }
 
 public static class DocExtensions {

@@ -1,7 +1,34 @@
+using System.ComponentModel.DataAnnotations;
+using StepWise.Data.Models;
 using StepWise.Orchestration;
 
 namespace StepWise.Dto;
 
+public record ExecutionAttachmentDto : AttachmentDto {
+    [Required]public required Guid
+    ExecutionId { get; init; }
+    [Required]public required Guid?
+    StepId { get; init; }
+
+    public static ExecutionAttachmentDto FromEntity(ExecutionAttachment att, string downloadUrl) {
+        return new ExecutionAttachmentDto {
+            Id = att.Id,
+            OrgId = att.OrgId,
+            ExecutionId = att.ExecutionId,
+            StepId = att.StepId,
+            authorId = att.UserId,
+            CreatedAt = att.CreatedAt,
+            UpdatedAt = att.UpdatedAt,
+            File = new FileInfoDto() {
+                Id = att.FileId,
+                MediaType = att.File.MediaType,
+                FileName = att.File.FileName,
+                Length = att.File.Length,
+                Url = downloadUrl
+            }
+        };
+    }
+}
 
 public static class EntityDtoExtensions {
     public static WorkflowDto ToDto(this Workflow entity) {

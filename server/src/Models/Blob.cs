@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
-
+using StepWise.Data.Models.Intefaces;
 
 namespace StepWise.Data.Models;
 
@@ -20,7 +20,7 @@ public class Blob {
     public byte[]?
     Content { get; init; }
 
-    public required int
+    public required long
     Length { get; init; }
 }
 
@@ -33,4 +33,27 @@ public class LargeObjectBlob {
     [Column(TypeName="oid")]
     required public uint
     Loid { get; init; }
+}
+
+public class Attachment : ITemporal {
+    [DatabaseGenerated(DatabaseGeneratedOption.None)]
+    public required Guid
+    Id { get; init; } = Guid.NewGuid();
+
+    public required int OrgId { get; set; }
+    public Organization?
+    Org { get; init; }
+
+    public required Guid UserId { get; init; }
+    public ApplicationUser?
+    User { get; init; }
+
+    public required Guid FileId { get; init; }
+    public required Blob
+    File { get; init; }
+
+    public DateTime
+    CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime
+    UpdatedAt { get; set; } = DateTime.UtcNow;
 }

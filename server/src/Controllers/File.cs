@@ -92,7 +92,9 @@ public class FilesController : ControllerBase {
 
         var res = new FileInfoDto {
             Id = file.Id,
+            FileName = file.FileName,
             MediaType = file.MediaType,
+            Length = file.Length,
             Url = link
         };
 

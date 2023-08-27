@@ -103,6 +103,7 @@ public class DocsController : ControllerBase {
             Id = file.Id,
             MediaType = file.MediaType,
             FileName = file.FileName,
+            Length = file.Length,
             Url = link.ToString(),
         });
     }

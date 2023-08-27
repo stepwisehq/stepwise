@@ -17,7 +17,7 @@ public record CreateFileRequest {
     MediaType { get; init; }
     required public string
     FileName { get; init; }
-    required public int
+    required public long
     Length { get; init; }
 }
 
@@ -30,7 +30,7 @@ public record StepWiseFileInfo {
     MediaType { get; init; }
     public string?
     FileName { get; init; }
-    required public int
+    required public long
     Length { get; init; }
 }
 

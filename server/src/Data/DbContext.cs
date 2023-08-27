@@ -13,6 +13,8 @@ using StepWise.Data.Models.Quartz;
 using StepWise.Orchestration;
 using StepWise.Data.Extensions;
 using NpgsqlTypes;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using StepWise.Data.Models.Intefaces;
 
 namespace StepWise.Data.Models;
 
@@ -66,7 +68,7 @@ public class StepWiseDbContext :
     public DbSet<ExecutionPrompt>
     ExecutionResponses { get; set; } = null!;
     public DbSet<ExecutionAttachment>
-    executionAttachments { get; set; } = null!;
+    ExecutionAttachments { get; set; } = null!;
 
     public DbSet<JobDetail>
     QuartzJobDetails { get; set; } = null!;
@@ -93,16 +95,16 @@ public class StepWiseDbContext :
 
     public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
 
-    public StepWiseDbContext(DbContextOptions<StepWiseDbContext> options)
-        : base(options) {}
+    public StepWiseDbContext(DbContextOptions<StepWiseDbContext> options) : base(options) {
+        ChangeTracker.StateChanged += UpdateTimestamps;
+        ChangeTracker.Tracked += UpdateTimestamps;
+    }
 
     protected override void OnModelCreating(ModelBuilder builder) {
         builder.HasPostgresExtension("citext");
         builder.HasPostgresExtension("btree_gin");
         base.OnModelCreating(builder);
         MigrateTablenamesToPostgres(builder);
-        // SeedUsers(builder);
-        // SeedStepWiseOrg(builder);
 
         builder.Entity<DocSnapshot>()
             .HasOne(s => s.Doc)
@@ -196,43 +198,57 @@ public class StepWiseDbContext :
         builder.Entity<IdentityUserClaim<Guid>>().HasData(claim);
     }
 
-    private void MigrateTablenamesToPostgres(ModelBuilder builder)
-        {
-            var rewriter = new SnakeCaseNameRewriter(CultureInfo.InvariantCulture);
+    private void MigrateTablenamesToPostgres(ModelBuilder builder) {
+        var rewriter = new SnakeCaseNameRewriter(CultureInfo.InvariantCulture);
 
-            var rewriteName = (string? name) => {
-                return name == null ? name : rewriter.RewriteName(name);
-            };
+        var rewriteName = (string? name) => {
+            return name == null ? name : rewriter.RewriteName(name);
+        };
 
-            foreach (var entity in builder.Model.GetEntityTypes()) {
-                // if (!entity.Name.StartsWith("Microsoft.AspNetCore")) continue;
+        foreach (var entity in builder.Model.GetEntityTypes()) {
+            // if (!entity.Name.StartsWith("Microsoft.AspNetCore")) continue;
 
-                // Replace table names
-                entity.SetTableName(rewriteName(entity.GetTableName()));
+            // Replace table names
+            entity.SetTableName(rewriteName(entity.GetTableName()));
 
-                // Replace column names
-                foreach (var property in entity.GetProperties())
-                {
-                    var tableName = property.DeclaringEntityType.GetTableName();
-                    if (tableName == null) continue;
-                    var columnName = property.GetColumnName(StoreObjectIdentifier.Table(tableName, null));
-                    property.SetColumnName(rewriteName(columnName));
-                }
+            // Replace column names
+            foreach (var property in entity.GetProperties())
+            {
+                var tableName = property.DeclaringEntityType.GetTableName();
+                if (tableName == null) continue;
+                var columnName = property.GetColumnName(StoreObjectIdentifier.Table(tableName, null));
+                property.SetColumnName(rewriteName(columnName));
+            }
 
-                foreach (var key in entity.GetKeys())
-                {
-                    key.SetName(rewriteName(key.GetName()));
-                }
+            foreach (var key in entity.GetKeys())
+            {
+                key.SetName(rewriteName(key.GetName()));
+            }
 
-                foreach (var key in entity.GetForeignKeys())
-                {
-                    key.SetConstraintName(rewriteName(key.GetConstraintName()));
-                }
+            foreach (var key in entity.GetForeignKeys())
+            {
+                key.SetConstraintName(rewriteName(key.GetConstraintName()));
+            }
 
-                foreach (var index in entity.GetIndexes())
-                {
-                    index.SetDatabaseName(rewriteName(index.GetDatabaseName()));
-                }
+            foreach (var index in entity.GetIndexes())
+            {
+                index.SetDatabaseName(rewriteName(index.GetDatabaseName()));
             }
         }
+    }
+
+    private static void UpdateTimestamps(object? sender, EntityEntryEventArgs e) {
+        if (e.Entry.Entity is ITemporal entityWithTimestamps) {
+            switch (e.Entry.State) {
+                case EntityState.Modified:
+                    entityWithTimestamps.UpdatedAt = DateTime.UtcNow;
+                    Console.WriteLine($"Stamped for update: {e.Entry.Entity}");
+                    break;
+                case EntityState.Added:
+                    entityWithTimestamps.CreatedAt = DateTime.UtcNow;
+                    Console.WriteLine($"Stamped for insert: {e.Entry.Entity}");
+                    break;
+            }
+        }
+    }
 }
