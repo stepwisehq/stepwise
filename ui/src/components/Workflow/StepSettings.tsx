@@ -140,6 +140,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
     const readOnly = [WorkspaceMode.Execute, WorkspaceMode.Read].includes(workspaceCtx.mode)
 
     const workflow = step.workflow!
+    const execution = workspaceCtx.activeRunbookExecution
 
     const [isDirty, setIsDirty] = useState(false)
     const [originalStep, setOriginalStep] = useState(step.toDefinition())
@@ -191,7 +192,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                 reset={reset}
             />
 
-            <div className="w-full h-96">
+            {execution && <div className="w-full h-96">
                 <FileUploader uploader={uploads}
                     onDrop={async (e) => {
                         console.log(e)
@@ -204,12 +205,16 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                                 console.log("Drop", item)
                                 await uploads.upload(new StepWiseUpload(await item.getFile()!, async ({file, fileInfo, onProgress}) => {
                                     const resp = await rootStore.sw.executionStepAttachmentCreate(
-                                        'ae8254aa-3bd0-404b-98ae-e0bee2e2e8f3',
-                                        '81a1ebc1-4a08-46fb-8b0c-bb4ef5072bee',
-                                        1, fileInfo.type, fileInfo.size, { xSwFilename: file.name, data: file, requestOptions: {onUploadProgress: (evt) => {
-                                            console.log("Progress", evt)
-                                            onProgress(evt)
-                                        }}}
+                                        execution.orgId,
+                                        execution.executionId,
+                                        step.id,
+                                        fileInfo.type,
+                                        fileInfo.size,
+                                        {
+                                            xSwFilename: file.name, data: file, requestOptions: {onUploadProgress: (evt) => {
+                                                console.log("Progress", evt)
+                                                onProgress(evt)
+                                            }}}
                                     )
                                     console.log(resp)
                                 }))
@@ -217,7 +222,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                         }}
                     }
                 />
-            </div>
+            </div>}
 
             {step instanceof PromptStep && workspaceCtx.mode == WorkspaceMode.Execute && Array.from(step.prompts.entries()).map( ([key, prompt]) => (<>
                 <div className="text-lg font-semibold">Prompts</div>

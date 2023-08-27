@@ -1,5 +1,5 @@
 import { makeAutoObservable } from "mobx"
-import { Runbook, RunbookStore } from "./Runbook"
+import { Runbook, RunbookExecution, RunbookStore } from "./Runbook"
 import { WorkflowStore } from "./Workflow"
 import { Workflow } from "./WorkflowDefinition"
 
@@ -40,6 +40,7 @@ export class WorkspaceCtx {
     mode: WorkspaceMode = WorkspaceMode.Read
     view: RunbookView = RunbookView.Runbook
     activeRunbook?: Runbook
+    activeRunbookExecution?: RunbookExecution
 
     private eventTarget: WorkspaceEventTarget = new WorkspaceEventTarget
 
@@ -59,6 +60,13 @@ export class WorkspaceCtx {
     setActiveRunbook(runbook: Runbook, mode = WorkspaceMode.Read) {
         this.activeRunbook = runbook
         this.setMode(mode)
+    }
+
+    setActiveRunbookExecution(execution: RunbookExecution) {
+        console.log("Set active runbook ex", execution)
+        this.activeRunbookExecution = execution
+        this.workflows.loadExecution(execution.orgId, execution.executionId)
+        this.setMode(WorkspaceMode.Execute)
     }
 
     setMode(mode: WorkspaceMode) {

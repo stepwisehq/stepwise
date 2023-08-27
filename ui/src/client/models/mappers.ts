@@ -340,12 +340,12 @@ export const ExecutionDto: coreClient.CompositeMapper = {
           name: "String"
         }
       },
-      states: {
-        serializedName: "states",
+      steps: {
+        serializedName: "steps",
         required: true,
         type: {
           name: "Dictionary",
-          value: { type: { name: "Composite", className: "ExecutionStateDto" } }
+          value: { type: { name: "Composite", className: "ExecutionStepDto" } }
         }
       },
       breakPoints: {
@@ -402,10 +402,10 @@ export const WorkflowRef: coreClient.CompositeMapper = {
   }
 };
 
-export const ExecutionStateDto: coreClient.CompositeMapper = {
+export const ExecutionStepDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
-    className: "ExecutionStateDto",
+    className: "ExecutionStepDto",
     modelProperties: {
       id: {
         serializedName: "id",
@@ -850,6 +850,13 @@ export const RunbookExecutionDto: coreClient.CompositeMapper = {
           name: "Uuid"
         }
       },
+      orgId: {
+        serializedName: "orgId",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
       runbookId: {
         serializedName: "runbookId",
         required: true,
@@ -996,13 +1003,6 @@ export const FileCreateDto: coreClient.CompositeMapper = {
     name: "Composite",
     className: "FileCreateDto",
     modelProperties: {
-      org: {
-        serializedName: "org",
-        required: true,
-        type: {
-          name: "Number"
-        }
-      },
       length: {
         serializedName: "length",
         required: true,

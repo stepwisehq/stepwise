@@ -56,12 +56,13 @@ public class DocsController : ControllerBase {
     }
 
     [FileUpload]
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/docs/{id:Guid}/attachments", Name="DocAttachmentCreate")]
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/docs/{id:Guid}/attachments", Name="DocAttachmentCreate")]
     public async Task<ActionResult<FileInfoDto>> CreateAttachment(
+        [FromRoute][Required]int orgId,
         [FromRoute][Required]Guid id,
         [FromHeader]FileCreateDto dto)
     {
-        var authRes = await _auth.AuthorizeAsync(User, dto.Org, DocOperations.Update);
+        var authRes = await _auth.AuthorizeAsync(User, orgId, DocOperations.Update);
         if (!authRes.Succeeded) return Forbid();
 
         var userId = _userM.GetUserId(User);
@@ -73,7 +74,7 @@ public class DocsController : ControllerBase {
         if (doc is null) return BadRequest();
 
         var file = await _fileSystem.SaveAsync(new() {
-            OrgId = dto.Org,
+            OrgId = orgId,
             Length = dto.Length,
             MediaType = dto.MediaType,
             FileName = dto.FileName,

@@ -64,7 +64,7 @@ public class Execution : IHasInit {
         Workflow = workflow;
         BreakPoints = breakpoints;
 
-        var executionSteps = Workflow.Definition.States.Select(k => {
+        var executionSteps = Workflow.Definition.Steps.Select(k => {
             var breakpoints = BreakPoints.FindAll(bp => bp.State == k.Key);
 
             ExecutionStep step = k.Value switch {
@@ -103,7 +103,7 @@ public class Execution : IHasInit {
     }
 
     public bool Tick() {
-        if (!Workflow.Definition.States.TryGetValue(CurrentStep!.Name, out var state))
+        if (!Workflow.Definition.Steps.TryGetValue(CurrentStep!.Name, out var state))
             throw new Exception($"State {CurrentStep} not found in state definition!");
 
         if (!ExecutionStepsByName.TryGetValue(CurrentStep!.Name, out var ex)) {

@@ -65,6 +65,8 @@ public record RunbookDto {
 public record RunbookExecutionDto {
     [Required]public Guid
     Id { get; init; }
+    [Required]public int
+    OrgId { get; init; }
     [Required]public Guid
     RunbookId { get; init; }
 
@@ -86,6 +88,7 @@ public record RunbookExecutionDto {
     public static RunbookExecutionDto FromEntity(RunbookExecution ex) {
         return new RunbookExecutionDto {
             Id = ex.Id,
+            OrgId = ex.OrgId,
             RunbookId = ex.RunbookId,
             DocId = ex.DocId,
             DocVersion = ex.DocVersion,

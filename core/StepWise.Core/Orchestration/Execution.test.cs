@@ -20,7 +20,7 @@ public class ExecutionTest
             OrgId = 0,
             Definition = new() {
                 StartAt = "Foo1",
-                States = new() {
+                Steps = new() {
                     ["Foo1"] = new PromptStep() {
                         Next = "Foo2"
                     },
@@ -54,7 +54,7 @@ public class ExecutionTest
             OrgId = 0,
             Definition = new() {
                 StartAt = "Foo1",
-                States = {
+                Steps = {
                     ["Foo1"] = new PromptStep() {
                         Next = "Foo2"
                     },
@@ -93,7 +93,7 @@ public class ExecutionTest
             OrgId = 0,
             Definition = new() {
                 StartAt = "Foo1",
-                States = new() {
+                Steps = new() {
                     ["Foo1"] = new PromptStep() {
                         Next = "Foo2",
                         Prompts = new() {
@@ -132,7 +132,7 @@ public class ExecutionTest
             OrgId = 0,
             Definition = new() {
                 StartAt = "Foo1",
-                States = new() {
+                Steps = new() {
                     ["Foo1"] = new PromptStep() {
                         Next = "Foo2",
                         Prompts = new() {
@@ -164,7 +164,7 @@ public class ExecutionTest
             OrgId = 0,
             Definition = new() {
                 StartAt = "Foo1",
-                States = new() {
+                Steps = new() {
                     ["Foo1"] = new PromptStep() {
                         Next = "Foo2",
                         Prompts = new() {

@@ -53,7 +53,7 @@ type Story = StoryObj<typeof meta>
 
 const wf = Workflow.FromDefinition('Foo', 0, {id: "abcd", revision: 0}, {
     startAt: 'Step1',
-    states: {
+    steps: {
         "Start": {
             type: StepType.Prompt,
             next: "Step2",

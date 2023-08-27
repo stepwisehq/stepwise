@@ -224,21 +224,21 @@ export class StepWise extends coreClient.ServiceClient {
   }
 
   /**
+   * @param orgId
    * @param id
-   * @param org
    * @param contentType
    * @param contentLength
    * @param options The options parameters.
    */
   docAttachmentCreate(
+    orgId: number,
     id: string,
-    org: number,
     contentType: string,
     contentLength: number,
     options?: DocAttachmentCreateOptionalParams
   ): Promise<DocAttachmentCreateResponse> {
     return this.sendOperationRequest(
-      { id, org, contentType, contentLength, options },
+      { orgId, id, contentType, contentLength, options },
       docAttachmentCreateOperationSpec
     );
   }
@@ -262,190 +262,192 @@ export class StepWise extends coreClient.ServiceClient {
   }
 
   /**
-   * @param org
+   * @param orgId
    * @param contentType
    * @param contentLength
    * @param options The options parameters.
    */
   fileCreateInOrg(
-    org: number,
+    orgId: number,
     contentType: string,
     contentLength: number,
     options?: FileCreateInOrgOptionalParams
   ): Promise<FileCreateInOrgResponse> {
     return this.sendOperationRequest(
-      { org, contentType, contentLength, options },
+      { orgId, contentType, contentLength, options },
       fileCreateInOrgOperationSpec
     );
   }
 
   /**
-   * @param org
+   * @param orgId
    * @param id
    * @param options The options parameters.
    */
   workflowGet(
-    org: number,
+    orgId: number,
     id: string,
     options?: WorkflowGetOptionalParams
   ): Promise<WorkflowGetResponse> {
     return this.sendOperationRequest(
-      { org, id, options },
+      { orgId, id, options },
       workflowGetOperationSpec
     );
   }
 
   /**
-   * @param org
+   * @param orgId
    * @param id
    * @param body
    * @param options The options parameters.
    */
   workflowUpdate(
-    org: number,
+    orgId: number,
     id: string,
     body: WorkflowCreateDto,
     options?: WorkflowUpdateOptionalParams
   ): Promise<WorkflowUpdateResponse> {
     return this.sendOperationRequest(
-      { org, id, body, options },
+      { orgId, id, body, options },
       workflowUpdateOperationSpec
     );
   }
 
   /**
-   * @param org
+   * @param orgId
    * @param body
    * @param options The options parameters.
    */
   workflowCreate(
-    org: number,
+    orgId: number,
     body: WorkflowCreateDto,
     options?: WorkflowCreateOptionalParams
   ): Promise<WorkflowCreateResponse> {
     return this.sendOperationRequest(
-      { org, body, options },
+      { orgId, body, options },
       workflowCreateOperationSpec
     );
   }
 
   /**
-   * @param org
+   * @param orgId
    * @param id
    * @param options The options parameters.
    */
   executionCreate(
-    org: number,
+    orgId: number,
     id: string,
     options?: ExecutionCreateOptionalParams
   ): Promise<ExecutionCreateResponse> {
     return this.sendOperationRequest(
-      { org, id, options },
+      { orgId, id, options },
       executionCreateOperationSpec
     );
   }
 
   /**
-   * @param org
+   * @param orgId
    * @param id
    * @param options The options parameters.
    */
   executionGet(
-    org: number,
+    orgId: number,
     id: string,
     options?: ExecutionGetOptionalParams
   ): Promise<ExecutionGetResponse> {
     return this.sendOperationRequest(
-      { org, id, options },
+      { orgId, id, options },
       executionGetOperationSpec
     );
   }
 
   /**
-   * @param org
+   * @param orgId
    * @param executionId
    * @param body
    * @param options The options parameters.
    */
   executionResponseCreate(
-    org: number,
+    orgId: number,
     executionId: string,
     body: ResponseCreateDto,
     options?: ExecutionResponseCreateOptionalParams
   ): Promise<ExecutionResponseCreateResponse> {
     return this.sendOperationRequest(
-      { org, executionId, body, options },
+      { orgId, executionId, body, options },
       executionResponseCreateOperationSpec
     );
   }
 
   /**
-   * @param org
+   * @param orgId
    * @param options The options parameters.
    */
   taskList(
-    org: number,
+    orgId: number,
     options?: TaskListOptionalParams
   ): Promise<TaskListResponse> {
-    return this.sendOperationRequest({ org, options }, taskListOperationSpec);
+    return this.sendOperationRequest({ orgId, options }, taskListOperationSpec);
   }
 
   /**
+   * @param orgId
+   * @param executionId
    * @param id
-   * @param org
    * @param contentType
    * @param contentLength
    * @param options The options parameters.
    */
   executionAttachmentCreate(
+    orgId: number,
+    executionId: string,
     id: string,
-    org: number,
     contentType: string,
     contentLength: number,
     options?: ExecutionAttachmentCreateOptionalParams
   ): Promise<ExecutionAttachmentCreateResponse> {
     return this.sendOperationRequest(
-      { id, org, contentType, contentLength, options },
+      { orgId, executionId, id, contentType, contentLength, options },
       executionAttachmentCreateOperationSpec
     );
   }
 
   /**
+   * @param orgId
    * @param executionId
    * @param stepId
-   * @param org
    * @param contentType
    * @param contentLength
    * @param options The options parameters.
    */
   executionStepAttachmentCreate(
+    orgId: number,
     executionId: string,
     stepId: string,
-    org: number,
     contentType: string,
     contentLength: number,
     options?: ExecutionStepAttachmentCreateOptionalParams
   ): Promise<ExecutionStepAttachmentCreateResponse> {
     return this.sendOperationRequest(
-      { executionId, stepId, org, contentType, contentLength, options },
+      { orgId, executionId, stepId, contentType, contentLength, options },
       executionStepAttachmentCreateOperationSpec
     );
   }
 
   /**
-   * @param org
+   * @param orgId
    * @param executionId
    * @param stepId
    * @param options The options parameters.
    */
   executionStepAttachmentList(
-    org: number,
+    orgId: number,
     executionId: string,
     stepId: string,
     options?: ExecutionStepAttachmentListOptionalParams
   ): Promise<ExecutionStepAttachmentListResponse> {
     return this.sendOperationRequest(
-      { org, executionId, stepId, options },
+      { orgId, executionId, stepId, options },
       executionStepAttachmentListOperationSpec
     );
   }
@@ -843,7 +845,7 @@ const docPublishOperationSpec: coreClient.OperationSpec = {
   serializer
 };
 const docAttachmentCreateOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{org}/docs/{id}/attachments",
+  path: "/api/v{apiVersion}/orgs/{orgId}/docs/{id}/attachments",
   httpMethod: "POST",
   responses: {
     200: {
@@ -855,7 +857,7 @@ const docAttachmentCreateOperationSpec: coreClient.OperationSpec = {
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.id,
-    Parameters.org
+    Parameters.orgId
   ],
   headerParameters: [
     Parameters.accept1,
@@ -880,7 +882,7 @@ const fileGetOperationSpec: coreClient.OperationSpec = {
   serializer
 };
 const fileCreateInOrgOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{org}/files",
+  path: "/api/v{apiVersion}/orgs/{orgId}/files",
   httpMethod: "POST",
   responses: {
     200: {
@@ -888,7 +890,7 @@ const fileCreateInOrgOperationSpec: coreClient.OperationSpec = {
     }
   },
   requestBody: Parameters.data,
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.org],
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
   headerParameters: [
     Parameters.accept1,
     Parameters.contentType1,
@@ -899,7 +901,7 @@ const fileCreateInOrgOperationSpec: coreClient.OperationSpec = {
   serializer
 };
 const workflowGetOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{org}/workflows/{id}",
+  path: "/api/v{apiVersion}/orgs/{orgId}/workflows/{id}",
   httpMethod: "POST",
   responses: {
     200: {
@@ -910,13 +912,13 @@ const workflowGetOperationSpec: coreClient.OperationSpec = {
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.id,
-    Parameters.org
+    Parameters.orgId
   ],
   headerParameters: [Parameters.accept],
   serializer
 };
 const workflowUpdateOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{org}/workflows/{id}",
+  path: "/api/v{apiVersion}/orgs/{orgId}/workflows/{id}",
   httpMethod: "PUT",
   responses: {
     200: {
@@ -928,14 +930,14 @@ const workflowUpdateOperationSpec: coreClient.OperationSpec = {
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.id,
-    Parameters.org
+    Parameters.orgId
   ],
   headerParameters: [Parameters.contentType, Parameters.accept],
   mediaType: "json",
   serializer
 };
 const workflowCreateOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{org}/workflows",
+  path: "/api/v{apiVersion}/orgs/{orgId}/workflows",
   httpMethod: "POST",
   responses: {
     200: {
@@ -943,13 +945,13 @@ const workflowCreateOperationSpec: coreClient.OperationSpec = {
     }
   },
   requestBody: Parameters.body2,
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.org],
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
   headerParameters: [Parameters.contentType, Parameters.accept],
   mediaType: "json",
   serializer
 };
 const executionCreateOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{org}/workflows/{id}/executions",
+  path: "/api/v{apiVersion}/orgs/{orgId}/workflows/{id}/executions",
   httpMethod: "POST",
   responses: {
     200: {
@@ -960,13 +962,13 @@ const executionCreateOperationSpec: coreClient.OperationSpec = {
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.id,
-    Parameters.org
+    Parameters.orgId
   ],
   headerParameters: [Parameters.accept],
   serializer
 };
 const executionGetOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{org}/executions/{id}",
+  path: "/api/v{apiVersion}/orgs/{orgId}/executions/{id}",
   httpMethod: "GET",
   responses: {
     200: {
@@ -977,13 +979,13 @@ const executionGetOperationSpec: coreClient.OperationSpec = {
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.id,
-    Parameters.org
+    Parameters.orgId
   ],
   headerParameters: [Parameters.accept],
   serializer
 };
 const executionResponseCreateOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{org}/executions/{executionId}/responses",
+  path: "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/responses",
   httpMethod: "POST",
   responses: {
     200: {
@@ -994,7 +996,7 @@ const executionResponseCreateOperationSpec: coreClient.OperationSpec = {
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
-    Parameters.org,
+    Parameters.orgId,
     Parameters.executionId
   ],
   headerParameters: [Parameters.contentType, Parameters.accept],
@@ -1002,7 +1004,7 @@ const executionResponseCreateOperationSpec: coreClient.OperationSpec = {
   serializer
 };
 const taskListOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{org}/tasks",
+  path: "/api/v{apiVersion}/orgs/{orgId}/tasks",
   httpMethod: "GET",
   responses: {
     200: {
@@ -1014,12 +1016,12 @@ const taskListOperationSpec: coreClient.OperationSpec = {
       }
     }
   },
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.org],
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
   headerParameters: [Parameters.accept],
   serializer
 };
 const executionAttachmentCreateOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{org}/executions/{id}/attachments",
+  path: "/api/v{apiVersion}/orgs/{orgId}/executions/{id}/attachments",
   httpMethod: "POST",
   responses: {
     200: {
@@ -1030,8 +1032,9 @@ const executionAttachmentCreateOperationSpec: coreClient.OperationSpec = {
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
-    Parameters.id,
-    Parameters.org
+    Parameters.orgId,
+    Parameters.executionId,
+    Parameters.id1
   ],
   headerParameters: [
     Parameters.accept1,
@@ -1044,7 +1047,7 @@ const executionAttachmentCreateOperationSpec: coreClient.OperationSpec = {
 };
 const executionStepAttachmentCreateOperationSpec: coreClient.OperationSpec = {
   path:
-    "/api/v{apiVersion}/orgs/{org}/executions/{executionId}/steps/{stepId}/attachments",
+    "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/steps/{stepId}/attachments",
   httpMethod: "POST",
   responses: {
     200: {
@@ -1055,7 +1058,7 @@ const executionStepAttachmentCreateOperationSpec: coreClient.OperationSpec = {
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
-    Parameters.org,
+    Parameters.orgId,
     Parameters.executionId,
     Parameters.stepId
   ],
@@ -1070,7 +1073,7 @@ const executionStepAttachmentCreateOperationSpec: coreClient.OperationSpec = {
 };
 const executionStepAttachmentListOperationSpec: coreClient.OperationSpec = {
   path:
-    "/api/v{apiVersion}/orgs/{org}/executions/{executionId}/steps/{stepId}/attachments",
+    "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/steps/{stepId}/attachments",
   httpMethod: "GET",
   responses: {
     200: {
@@ -1087,7 +1090,7 @@ const executionStepAttachmentListOperationSpec: coreClient.OperationSpec = {
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
-    Parameters.org,
+    Parameters.orgId,
     Parameters.executionId,
     Parameters.stepId
   ],
@@ -1102,7 +1105,7 @@ const orgGetByIdOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.OrgDto
     }
   },
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id1],
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id2],
   headerParameters: [Parameters.accept],
   serializer
 };
@@ -1249,7 +1252,7 @@ const runbookExecutionGetOperationSpec: coreClient.OperationSpec = {
     Parameters.apiVersion,
     Parameters.org,
     Parameters.executionId,
-    Parameters.id2
+    Parameters.id1
   ],
   headerParameters: [Parameters.accept],
   serializer
@@ -1352,7 +1355,7 @@ const workspaceGetOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.WorkspaceDto
     }
   },
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id1],
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id2],
   headerParameters: [Parameters.accept],
   serializer
 };
@@ -1361,7 +1364,7 @@ const workspaceUpdateOperationSpec: coreClient.OperationSpec = {
   httpMethod: "PUT",
   responses: { 200: {} },
   requestBody: Parameters.body8,
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id1],
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id2],
   headerParameters: [Parameters.contentType],
   mediaType: "json",
   serializer

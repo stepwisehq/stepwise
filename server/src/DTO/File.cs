@@ -4,8 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 namespace StepWise.Dto;
 
 public record FileCreateDto {
-    [Required][FromRoute]public required int
-    Org { get; init; }
     [Required][FromHeader(Name="Content-Length")]public required long
     Length { get; init; }
     [Required][FromHeader(Name="Content-Type")]public required string

@@ -2,12 +2,12 @@ import { cloneDeep, merge } from 'lodash-es'
 import { action, computed, makeAutoObservable, makeObservable, observable, override } from "mobx"
 import { v4 as uuidv4 } from "uuid"
 
-import { ExecutionDto, ExecutionAttachmentDto, WorkflowDto, WorkflowRef } from "@/client"
+import { ExecutionDto, ExecutionAttachmentDto, WorkflowDto, WorkflowRef, ExecutionStepDto } from "@/client"
 
 
 export interface IWorkflowDefinition {
     startAt: string,
-    states: { [key: string]: IStep }
+    steps: { [key: string]: IStep }
 }
 
 export enum StepType {
@@ -68,10 +68,10 @@ export class Workflow {
     }
 
     get stepList() {
-        let curState: Step | undefined = this.startAt
-        const orderedSteps: Step[] = [curState!]
-        while (curState = curState?.next) {
-            orderedSteps.push(curState)
+        let curStep: Step | undefined = this.startAt
+        const orderedSteps: Step[] = [curStep!]
+        while (curStep = curStep?.next) {
+            orderedSteps.push(curStep)
         }
         return orderedSteps
     }
@@ -88,20 +88,20 @@ export class Workflow {
         wf.orgId = orgId
         wf.ref = ref
 
-        for (const [k, v] of Object.entries(spec.states)) {
-            const state = Step.FromSpec(k, v, wf)
-            wf.steps.set(k, state)
-            wf.stepsById.set(state.id, state)
+        for (const [k, v] of Object.entries(spec.steps)) {
+            const step = Step.FromSpec(k, v, wf)
+            wf.steps.set(k, step)
+            wf.stepsById.set(step.id, step)
         }
 
-        for (const [k, v] of Object.entries(spec.states)) {
-            const state = wf.steps.get(k)
-            if (!state) throw new Error(`State ${k} not found.`)
+        for (const [k, v] of Object.entries(spec.steps)) {
+            const step = wf.steps.get(k)
+            if (!step) throw new Error(`Step ${k} not found.`)
             if (!v.next) continue
             const next = wf.steps.get(v.next)
-            if (!next) throw new Error(`Unable to find next state ${v.next}`)
-            state.next = next
-            next.previous = state
+            if (!next) throw new Error(`Unable to find next step ${v.next}`)
+            step.next = next
+            next.previous = step
         }
 
         wf.startAt = wf.steps.get(spec.startAt)!
@@ -124,7 +124,7 @@ export class Workflow {
     createStep(name?: string, type: StepType = StepType.Prompt) {
         name = name || `Step ${this.steps.size + 1}`
         const end = Array.from(this.steps.values()).find(s => s.end)
-        if (!end) throw new Error("Unable to locate end state.")
+        if (!end) throw new Error("Unable to locate end step.")
 
         const step = Step.FromSpec(name, {
             type,
@@ -141,7 +141,7 @@ export class Workflow {
     }
 
     removeStep(step: Step) {
-        if (step === this.startAt) throw new Error("Cannot remove start state.")
+        if (step === this.startAt) throw new Error("Cannot remove start step.")
         step.unlink()
         this.steps.delete(step.name)
         this.stepsById.delete(step.id)
@@ -153,12 +153,13 @@ export class Workflow {
         this.status = dto.status as ExecutionStatus
         this.startedAt = dto.startedAt
         this.finishedAt = dto.finishedAt
-        for (const [k, v] of Object.entries(dto.states!)) {
-            const state = this.steps.get(k)
-            if (!state) continue
-            state.status = v.status as StepStatus
-            state.startedAt = v.startedAt
-            state.finishedAt = v.finishedAt
+        for (const [k, v] of Object.entries(dto.steps!)) {
+            const step = this.steps.get(k)
+            if (!step) continue
+            step.id = v.id
+            step.status = v.status as StepStatus
+            step.startedAt = v.startedAt
+            step.finishedAt = v.finishedAt
         }
         this.selectedStep = this.stepList.find(s => s.status === StepStatus.Running)
     }
@@ -166,19 +167,19 @@ export class Workflow {
     toDefinition() {
         const def: IWorkflowDefinition = {
             startAt: this.startAt.name,
-            states: {}
+            steps: {}
         }
 
         this.steps.forEach(s => {
-            def.states[s.name] = s.toDefinition()
+            def.steps[s.name] = s.toDefinition()
         })
 
         return def
     }
 
-    insertAfter(state: Step, next: Step) {
-        state.addNext(next)
-        if (!state.previous) this.startAt = state
+    insertAfter(step: Step, next: Step) {
+        step.addNext(next)
+        if (!step.previous) this.startAt = step
         this.validate()
     }
 
@@ -214,8 +215,8 @@ export class Workflow {
     private validate() {
         const endSteps = [...this.steps.values()].filter(s => s.end)
         if (endSteps.length > 1) {
-            console.error("Multiple end states", endSteps)
-            throw new Error(`Only one end state allowed: [${endSteps}]`)
+            console.error("Multiple end steps", endSteps)
+            throw new Error(`Only one end step allowed: [${endSteps}]`)
         }
     }
 }
@@ -269,6 +270,10 @@ export abstract class Step {
         spec.id && (this.id = spec.id) || (this.id = uuidv4())
     }
 
+    updateFromExecutionDto(dto: ExecutionStepDto) {
+
+    }
+
     static FromSpec(name: string, spec: IStep | ITaskStep, workflow?: Workflow) {
         console.log("FromSpec", spec)
         switch (spec.type) {
@@ -279,6 +284,11 @@ export abstract class Step {
         default:
             throw new Error(`Unknown step type ${spec.type}`)
         }
+    }
+
+    addAttachment(attachment: ExecutionAttachmentDto) {
+        if (!this.attachments.find(a => a.id === attachment.id))
+            this.attachments.push(attachment)
     }
 
     toType(type: StepType) {
@@ -300,7 +310,7 @@ export abstract class Step {
     }
 
     addNextId(id: string) {
-        if (!this.workflow) throw new Error("addNextId requires State to be attached to workflow")
+        if (!this.workflow) throw new Error("addNextId requires Step to be attached to workflow")
         const next = this.workflow.stepsById.get(id)
         if (!next) return
         this.addNext(next)
@@ -312,7 +322,7 @@ export abstract class Step {
         this.unlink()
     }
 
-    /** Remove state from graph and close the hole */
+    /** Remove step from graph and close the hole */
     unlink() {
         this.next && (this.next.previous = this.previous)
         this.previous && (this.previous.next = this.next)

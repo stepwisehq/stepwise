@@ -1208,6 +1208,10 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("execution_id");
 
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
                     b.Property<Guid>("RunbookId")
                         .HasColumnType("uuid")
                         .HasColumnName("runbook_id");
@@ -1221,6 +1225,9 @@ namespace StepWise.Data.Migrations
 
                     b.HasIndex("ExecutionId")
                         .HasDatabaseName("ix_runbook_executions_execution_id");
+
+                    b.HasIndex("OrgId")
+                        .HasDatabaseName("ix_runbook_executions_org_id");
 
                     b.HasIndex("RunbookId")
                         .HasDatabaseName("ix_runbook_executions_runbook_id");
@@ -1921,6 +1928,13 @@ namespace StepWise.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_runbook_executions_executions_execution_id");
 
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
+                        .WithMany()
+                        .HasForeignKey("OrgId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_runbook_executions_orgs_org_id");
+
                     b.HasOne("StepWise.Data.Models.Runbook", "Runbook")
                         .WithMany()
                         .HasForeignKey("RunbookId")
@@ -1938,6 +1952,8 @@ namespace StepWise.Data.Migrations
                     b.Navigation("DocSnapshot");
 
                     b.Navigation("Execution");
+
+                    b.Navigation("Org");
 
                     b.Navigation("Runbook");
                 });

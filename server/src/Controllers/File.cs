@@ -63,8 +63,9 @@ public class FilesController : ControllerBase {
 
     [AllowAnonymous]
     [FileUpload]
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/[controller]", Name="FileCreateInOrg")]
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/[controller]", Name="FileCreateInOrg")]
     public async Task<ActionResult<FileInfoDto>> PostFile(
+        [FromRoute]int orgId,
         [FromHeader]FileCreateDto dto)
     {
         Console.WriteLine(dto.Dump());
@@ -73,7 +74,7 @@ public class FilesController : ControllerBase {
         // if (!authRes.Succeeded) return Forbid();
 
         var fileReq = new CreateFileRequest() {
-            OrgId = dto.Org,
+            OrgId = orgId,
             MediaType = dto.MediaType,
             FileName = dto.FileName,
             Length = dto.Length

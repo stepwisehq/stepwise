@@ -284,6 +284,7 @@ export class Runbook {
 
 export interface IRunbookExecution {
     id: string
+    orgId: number
     runbookId: string
     executionStatus: ExecutionStatus
     docId: string
@@ -295,6 +296,7 @@ export interface IRunbookExecution {
 
 export class RunbookExecution {
     id!: string
+    orgId!: number
     runbookId!: string
     executionStatus!: ExecutionStatus
     docId!: string

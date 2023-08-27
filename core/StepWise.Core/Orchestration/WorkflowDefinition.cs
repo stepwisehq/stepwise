@@ -26,7 +26,7 @@ public class WorkflowDefinition {
     public required string
     StartAt { get; set; }
     public Dictionary<string, AbstractStep>
-    States { get; init; } = new();
+    Steps { get; init; } = new();
 
     public static WorkflowDefinition FromJsonElement(JsonElement element) =>
         JsonSerializer.Deserialize<WorkflowDefinition>(element, JsonSettings.JsonOptions)

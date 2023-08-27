@@ -36,11 +36,11 @@ public class OrchestrationService {
         return execution;
     }
 
-    public async Task<ExecutionAttachment> CreateExecutionAttachment(Guid userId, FileCreateDto dto, PipeReader reader, Guid executionId, Guid? stepId = null) {
+    public async Task<ExecutionAttachment> CreateExecutionAttachment(Guid userId, int orgId, FileCreateDto dto, PipeReader reader, Guid executionId, Guid? stepId = null) {
         await using var tx = await _db.Database.BeginTransactionAsync();
 
         var file = await _fs.SaveAsync(new() {
-            OrgId = dto.Org,
+            OrgId = orgId,
             Length = dto.Length,
             MediaType = dto.MediaType,
             FileName = dto.FileName,

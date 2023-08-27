@@ -27,6 +27,7 @@ public class RunbookService {
         var execution = await _orch.CreateExecution(runbook.OrgId, runbook.WorkflowId);
 
         var runbookEx = new RunbookExecution {
+            OrgId = runbook.OrgId,
             Runbook = runbook,
             DocSnapshot = doc.Snapshot,
             Execution = execution,

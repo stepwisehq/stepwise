@@ -1,5 +1,6 @@
 import { GridList, Item } from "@/components/GridList/GridList"
 import { SwTable } from "@/components/Table/Table"
+import { useWorkspaceCtx } from "@/contexts"
 import { RunbookExecution } from "@/stores/Runbook"
 import { ExecutionStatus } from "@/stores/WorkflowDefinition"
 import { IconProgress, IconProgressCheck, IconProgressX } from "@tabler/icons-react"
@@ -8,7 +9,9 @@ import { Cell, Column, ResizableTableContainer, Row, TableBody, TableHeader } fr
 
 
 export const RunbookActivityList = ({executions}: {executions: RunbookExecution[]}) => {
-    return <GridList items={executions} onAction={alert}>
+    const workspaceCtx = useWorkspaceCtx()
+
+    return <GridList items={executions} onAction={id => workspaceCtx.setActiveRunbookExecution(executions.find(e => e.id == id)!)}>
         {item => <ActivityRow execution={item}/>}
     </GridList>
 }

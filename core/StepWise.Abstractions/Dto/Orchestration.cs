@@ -46,7 +46,7 @@ public record ExecutionCreateDto {
 
 public record ResponseCreateDto {
     [Required]public required string
-    State { get; init; }
+    Step { get; init; }
     [Required]public required string
     Prompt { get; init; }
     [Required]public JsonElement
@@ -83,8 +83,8 @@ public record ExecutionDto {
     Workflow { get; init; }
     public string?
     CurrentStep { get; init; }
-    [Required] public Dictionary<string, ExecutionStateDto>
-    States { get; init; } = new();
+    [Required] public Dictionary<string, ExecutionStepDto>
+    Steps { get; init; } = new();
     [Required] public List<IBreakPoint>
     BreakPoints { get; init; } = new();
 
@@ -94,7 +94,7 @@ public record ExecutionDto {
     FinishedAt { get; init; }
 }
 
-public record ExecutionStateDto {
+public record ExecutionStepDto {
     [Required] public Guid
     Id { get; init; }
     [Required] public required string

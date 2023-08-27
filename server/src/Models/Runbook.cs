@@ -62,6 +62,9 @@ public class Runbook : IRankable, IParentable<Guid, Guid?>, ITemporal {
 public class RunbookExecution : ITemporal {
     public Guid
     Id { get; init; }
+    public Organization?
+    Org { get; init; }
+    public required int OrgId { get; set; }
 
     public Guid RunbookId { get; init; }
     public Runbook?

@@ -1,7 +1,8 @@
 import { StepWise, WorkflowDto, WorkflowRef } from "@/client"
 import { makeAutoObservable, toJS } from "mobx"
-import { Workflow } from "./WorkflowDefinition"
+import { Step, Workflow } from "./WorkflowDefinition"
 import { createUseStore } from "./util"
+import { TransferProgressEvent } from "@azure/core-rest-pipeline"
 
 
 export interface IWorkflow {
@@ -58,6 +59,7 @@ export class WorkflowStore {
     add(workflow: Workflow) {
         const key = this.refToKey(workflow.ref!)
         if (this.workflowsByRef.has(key)) return
+        this.workflows.push(workflow)
         this.workflowsByRef.set(this.refToKey(workflow.ref!), workflow)
         this.eventTarget.dispatchEvent(new CustomEvent(WorkflowEvent.Loaded, {detail: workflow}))
     }
@@ -68,6 +70,13 @@ export class WorkflowStore {
         const workflow = Workflow.FromWorkflowDto(workflowDto)
         console.log("Workflow", toJS(workflow))
         this.add(workflow)
+    }
+
+    async loadExecution(orgId: number, executionId: string) {
+        const executionDto = await this.sw.executionGet(orgId, executionId)
+        console.log(executionDto, this.workflows)
+        const wf = this.workflows.find(wf => wf.ref?.id === executionDto.workflow?.id)
+        wf?.updateFromExecutionDto(executionDto)
     }
 
     /** Update workflow with data from execution. */
@@ -95,6 +104,19 @@ export class WorkflowStore {
     onDidChangeMode(fn: WorkflowLoadedEvtHandler): () => void {
         this.eventTarget.addEventListener(WorkflowEvent.Loaded, fn)
         return () => this.eventTarget.removeEventListener(WorkflowEvent.Loaded, fn)
+    }
+
+    async createStepAttachment(step: Step, file: File, onProgress: (progress: TransferProgressEvent) => void) {
+        if (!step.workflow?.executionId) throw new Error("Unable to create attachment; step is not part of an execution.")
+
+        const attachment = await this.sw.executionStepAttachmentCreate(
+            step.workflow.orgId,
+            step.workflow.executionId,
+            step.id,
+            file.type, file.size, {xSwFilename: file.name, data: file, requestOptions: {onUploadProgress: onProgress}})
+
+        step.addAttachment(attachment)
+        return attachment
     }
 }
 export const [WorkflowContext, useWorkflowStore] = createUseStore(WorkflowStore)

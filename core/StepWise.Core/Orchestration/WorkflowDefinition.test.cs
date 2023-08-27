@@ -47,7 +47,7 @@ public class WorkflowTest
 
         Out.WriteLine(workflow.Dump());
 
-        var foo = (PromptStep)workflow.States["Foo1"];
+        var foo = (PromptStep)workflow.Steps["Foo1"];
         var def = (IPrompt<string?>)foo.Prompts["SomeText"];
         Out.WriteLine(def.Default);
     }
@@ -56,7 +56,7 @@ public class WorkflowTest
     public void WorkflowSerializationRoundTrip() {
         var definition = new WorkflowDefinition() {
             StartAt = "Foo1",
-            States = {
+            Steps = {
                 ["Foo1"] = new PromptStep {
                     Id = Guid.Parse("13218c53-460b-44fd-8322-a51965cd1f40"),
                     Next = "Foo2",
@@ -75,7 +75,7 @@ public class WorkflowTest
         var json = definition.ToJson();
         Out.WriteLine(json);
         var deserialized = WorkflowDefinition.FromJson(json);
-        deserialized.States["Foo1"]?.Id.Should().Be(Guid.Parse("13218c53-460b-44fd-8322-a51965cd1f40"));
+        deserialized.Steps["Foo1"]?.Id.Should().Be(Guid.Parse("13218c53-460b-44fd-8322-a51965cd1f40"));
         Out.WriteLine(deserialized.Dump());
     }
 

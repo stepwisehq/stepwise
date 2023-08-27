@@ -56,8 +56,8 @@ public class OrchestrationController : ControllerBase {
     }
 
     [AllowAnonymous]
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/workflows/{id:Guid}", Name = "WorkflowGet")]
-    public async Task<ActionResult<WorkflowDto>> GetStateMachine(int org, Guid id) {
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{id:Guid}", Name = "WorkflowGet")]
+    public async Task<ActionResult<WorkflowDto>> GetStateMachine(int orgId, Guid id) {
         var workflow = await _db.Workflows
             .Where(w => w.Id == id)
             .OrderByDescending(w => w.Revision)
@@ -69,8 +69,8 @@ public class OrchestrationController : ControllerBase {
     }
 
     [AllowAnonymous]
-    [HttpPut("/api/v{apiVersion:apiVersion}/orgs/{org:int}/workflows/{id:Guid}", Name = "WorkflowUpdate")]
-    public async Task<ActionResult<WorkflowDto>> PutStateMachine(int org, Guid id, [Required]WorkflowCreateDto dto) {
+    [HttpPut("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{id:Guid}", Name = "WorkflowUpdate")]
+    public async Task<ActionResult<WorkflowDto>> PutStateMachine(int orgId, Guid id, [Required]WorkflowCreateDto dto) {
         var workflow = await _db.Workflows
             .Where(w => w.Id == id)
             .OrderByDescending(w => w.Revision)
@@ -86,8 +86,8 @@ public class OrchestrationController : ControllerBase {
     }
 
     [AllowAnonymous]
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/workflows", Name = "WorkflowCreate")]
-    public async Task<ActionResult<bool>> PostStateMachine(int org, [Required]WorkflowCreateDto dto) {
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows", Name = "WorkflowCreate")]
+    public async Task<ActionResult<bool>> PostStateMachine(int orgId, [Required]WorkflowCreateDto dto) {
 
         Console.WriteLine(dto.Dump());
 
@@ -95,7 +95,7 @@ public class OrchestrationController : ControllerBase {
         var validation = _wfValidator.Validate(definition);
 
         var workflow = new Workflow() {
-            OrgId = org,
+            OrgId = orgId,
             Name = dto.Name,
             Definition = definition
         };
@@ -107,8 +107,8 @@ public class OrchestrationController : ControllerBase {
     }
 
     [AllowAnonymous]
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/workflows/{id:Guid}/executions", Name = "ExecutionCreate")]
-    public async Task<ActionResult<ExecutionDto>> CreateExecution(int org, Guid id) {
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{id:Guid}/executions", Name = "ExecutionCreate")]
+    public async Task<ActionResult<ExecutionDto>> CreateExecution(int orgId, Guid id) {
         var workflow = await _db.Workflows
             .Where(w => w.Id == id)
             .OrderByDescending(w => w.Revision)
@@ -118,7 +118,7 @@ public class OrchestrationController : ControllerBase {
 
         Console.WriteLine(workflow.Dump());
 
-        var execution = new Execution(org, workflow);
+        var execution = new Execution(orgId, workflow);
         execution.Run();
 
         _db.Add(execution);
@@ -128,8 +128,8 @@ public class OrchestrationController : ControllerBase {
     }
 
     [AllowAnonymous]
-    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{org:int}/executions/{id:guid}", Name = "ExecutionGet")]
-    public async Task<ActionResult<ExecutionDto>> GetExecution(int org, Guid id) {
+    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{id:guid}", Name = "ExecutionGet")]
+    public async Task<ActionResult<ExecutionDto>> GetExecution(int orgId, Guid id) {
         var execution = await _db.Executions
             .Include(e => e.Workflow)
             .Include(e => e.ExecutionSteps)
@@ -142,8 +142,8 @@ public class OrchestrationController : ControllerBase {
     }
 
     [AllowAnonymous]
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/executions/{executionId:guid}/responses", Name = "ExecutionResponseCreate")]
-    public async Task<ActionResult<bool>> PostResponse(int org, Guid executionId, [Required]ResponseCreateDto dto) {
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:guid}/responses", Name = "ExecutionResponseCreate")]
+    public async Task<ActionResult<bool>> PostResponse(int orgId, Guid executionId, [Required]ResponseCreateDto dto) {
         Console.Write(dto.Dump());
         var execution = await _db.Executions
             .Include(e => e.Workflow)
@@ -154,7 +154,7 @@ public class OrchestrationController : ControllerBase {
         execution.Init();
         Console.WriteLine(execution.Dump());
 
-        execution.Respond(dto.State, dto.Prompt, dto.GetValue());
+        execution.Respond(dto.Step, dto.Prompt, dto.GetValue());
         execution.Run();
 
         await _db.SaveChangesAsync();
@@ -163,8 +163,8 @@ public class OrchestrationController : ControllerBase {
     }
 
     [AllowAnonymous]
-    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{org:int}/tasks", Name = "TaskList")]
-    public async Task<ActionResult<List<TaskDto>>> ListTasks(int org) {
+    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/tasks", Name = "TaskList")]
+    public async Task<ActionResult<List<TaskDto>>> ListTasks(int orgId) {
         var tasks = await _taskRegistry.ListTasksAsync();
         return tasks.Select(t => new TaskDto() {
             Name = t.Name,
@@ -173,38 +173,40 @@ public class OrchestrationController : ControllerBase {
     }
 
     [FileUpload]
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/executions/{id:Guid}/attachments", Name="ExecutionAttachmentCreate")]
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{id:Guid}/attachments", Name="ExecutionAttachmentCreate")]
     public async Task<ActionResult<ExecutionAttachmentDto>> CreateAttachment(
-        [FromRoute][Required]Guid id,
+        [FromRoute][Required]int orgId,
+        [FromRoute][Required]Guid executionId,
         [FromHeader]FileCreateDto dto)
     {
-        return await _CreateStepAttachment(dto, id, null);
+        return await _CreateStepAttachment(orgId, dto, executionId, null);
     }
 
     [FileUpload]
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/executions/{executionId:Guid}/steps/{stepId:Guid}/attachments", Name="ExecutionStepAttachmentCreate")]
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:Guid}/steps/{stepId:Guid}/attachments", Name="ExecutionStepAttachmentCreate")]
     public async Task<ActionResult<ExecutionAttachmentDto>> CreateStepAttachment(
+        [FromRoute][Required]int orgId,
         [FromRoute][Required]Guid executionId,
         [FromRoute][Required]Guid stepId,
         [FromHeader]FileCreateDto dto)
     {
-        return await _CreateStepAttachment(dto, executionId, stepId);
+        return await _CreateStepAttachment(orgId, dto, executionId, stepId);
     }
 
-    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{org:int}/executions/{executionId:Guid}/steps/{stepId:Guid}/attachments", Name="ExecutionStepAttachmentList")]
+    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:Guid}/steps/{stepId:Guid}/attachments", Name="ExecutionStepAttachmentList")]
     public async Task<ActionResult<List<ExecutionAttachmentDto>>> ListStepAttachments(
-        [FromRoute][Required]int org,
+        [FromRoute][Required]int orgId,
         [FromRoute][Required]Guid executionId,
         [FromRoute][Required]Guid stepId)
     {
-        var authRes = await _auth.AuthorizeAsync(User, org, DocOperations.Read);
+        var authRes = await _auth.AuthorizeAsync(User, orgId, DocOperations.Read);
         if (!authRes.Succeeded) return Forbid();
 
         var userId = _userM.GetUserId(User);
         if (userId is null) return Unauthorized();
 
         var attachments = await _db.ExecutionAttachments
-            .Where(a => a.OrgId == org && a.ExecutionId == executionId && a.StepId == stepId)
+            .Where(a => a.OrgId == orgId && a.ExecutionId == executionId && a.StepId == stepId)
             .Include(a => a.File).ToListAsync();
 
         return attachments.Select(a => {
@@ -218,22 +220,22 @@ public class OrchestrationController : ControllerBase {
         }).ToList();
     }
 
-    private async Task<ActionResult<ExecutionAttachmentDto>> _CreateStepAttachment(FileCreateDto dto, Guid executionId, Guid? stepId = null) {
-        var authRes = await _auth.AuthorizeAsync(User, dto.Org, DocOperations.Update);
+    private async Task<ActionResult<ExecutionAttachmentDto>> _CreateStepAttachment(int orgId, FileCreateDto dto, Guid executionId, Guid? stepId = null) {
+        var authRes = await _auth.AuthorizeAsync(User, orgId, DocOperations.Update);
         if (!authRes.Succeeded) return Forbid();
 
         var userId = _userM.GetUserId(User);
         if (userId is null) return Unauthorized();
 
         var executionExists = await _db.Executions.Where(
-            e => e.OrgId == dto.Org &&
+            e => e.OrgId == orgId &&
             e.Id == executionId
         ).AnyAsync();
         if (!executionExists) return BadRequest();
 
         if (stepId is not null) {
             var stepExists = await _db.ExecutionSteps.Where(
-                s => s.OrgId == dto.Org &&
+                s => s.OrgId == orgId &&
                 s.ExecutionId == executionId &&
                 s.Id == stepId
             ).AnyAsync();
@@ -241,7 +243,7 @@ public class OrchestrationController : ControllerBase {
             if (!stepExists) return BadRequest();
         }
 
-        var exAttachment = await _orch.CreateExecutionAttachment(Guid.Parse(userId), dto, Request.BodyReader, executionId, stepId);
+        var exAttachment = await _orch.CreateExecutionAttachment(Guid.Parse(userId), orgId, dto, Request.BodyReader, executionId, stepId);
         var file = exAttachment.File;
 
         var link = _linkGen.GetUriByAction(

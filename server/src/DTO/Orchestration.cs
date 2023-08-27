@@ -53,23 +53,23 @@ public static class EntityDtoExtensions {
         };
 
         execution.ExecutionSteps.ForEach(e => {
-            dto.States[e.Name] = e.ToDto();
+            dto.Steps[e.Name] = e.ToDto();
         });
 
         return dto;
     }
 
-    public static ExecutionStateDto ToDto(this ExecutionStep state) {
-        var dto = new ExecutionStateDto {
-            Id = state.Id,
-            Name = state.Name,
-            OrgId = state.OrgId,
-            Status = state.Status,
-            StartedAt = state.StartedAt,
-            FinishedAt = state.FinishedAt
+    public static ExecutionStepDto ToDto(this ExecutionStep step) {
+        var dto = new ExecutionStepDto {
+            Id = step.Id,
+            Name = step.Name,
+            OrgId = step.OrgId,
+            Status = step.Status,
+            StartedAt = step.StartedAt,
+            FinishedAt = step.FinishedAt
         };
 
-        state.Prompts.ForEach(p => {
+        step.Prompts.ForEach(p => {
             dto.Prompts[p.Name] = p.ToDto();
         });
 

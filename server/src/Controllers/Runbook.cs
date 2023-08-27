@@ -149,7 +149,7 @@ public class RunbooksController : ControllerBase {
                 Name = dto.Name,
                 Definition = new WorkflowDefinition {
                     StartAt = "Start",
-                    States = new() {
+                    Steps = new() {
                         ["Start"] = new PromptStep() {
                             End = true,
                             Comment = "First steps.",

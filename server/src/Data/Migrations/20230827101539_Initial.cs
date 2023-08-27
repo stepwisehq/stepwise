@@ -866,6 +866,7 @@ namespace StepWise.Data.Migrations
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
+                    org_id = table.Column<int>(type: "integer", nullable: false),
                     runbook_id = table.Column<Guid>(type: "uuid", nullable: false),
                     doc_id = table.Column<Guid>(type: "uuid", nullable: false),
                     doc_version = table.Column<int>(type: "integer", nullable: false),
@@ -886,6 +887,12 @@ namespace StepWise.Data.Migrations
                         name: "fk_runbook_executions_executions_execution_id",
                         column: x => x.execution_id,
                         principalTable: "workflow_executions",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_runbook_executions_orgs_org_id",
+                        column: x => x.org_id,
+                        principalTable: "orgs",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
@@ -1137,6 +1144,11 @@ namespace StepWise.Data.Migrations
                 name: "ix_runbook_executions_execution_id",
                 table: "runbook_executions",
                 column: "execution_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_runbook_executions_org_id",
+                table: "runbook_executions",
+                column: "org_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_runbook_executions_runbook_id",

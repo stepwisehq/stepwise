@@ -160,6 +160,17 @@ export const accept1: OperationParameter = {
   }
 };
 
+export const orgId: OperationURLParameter = {
+  parameterPath: "orgId",
+  mapper: {
+    serializedName: "orgId",
+    required: true,
+    type: {
+      name: "Number"
+    }
+  }
+};
+
 export const contentType1: OperationParameter = {
   parameterPath: "contentType",
   mapper: {
@@ -213,6 +224,17 @@ export const executionId: OperationURLParameter = {
   }
 };
 
+export const id1: OperationURLParameter = {
+  parameterPath: "id",
+  mapper: {
+    serializedName: "id",
+    required: true,
+    type: {
+      name: "String"
+    }
+  }
+};
+
 export const stepId: OperationURLParameter = {
   parameterPath: "stepId",
   mapper: {
@@ -224,7 +246,7 @@ export const stepId: OperationURLParameter = {
   }
 };
 
-export const id1: OperationURLParameter = {
+export const id2: OperationURLParameter = {
   parameterPath: "id",
   mapper: {
     serializedName: "id",
@@ -267,17 +289,6 @@ export const runbookId: OperationQueryParameter = {
     serializedName: "runbookId",
     type: {
       name: "Uuid"
-    }
-  }
-};
-
-export const id2: OperationURLParameter = {
-  parameterPath: "id",
-  mapper: {
-    serializedName: "id",
-    required: true,
-    type: {
-      name: "String"
     }
   }
 };

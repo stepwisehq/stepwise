@@ -56,8 +56,8 @@ export interface ExecutionDto {
   status: ExecutionStatus;
   workflow: WorkflowRef;
   currentStep?: string;
-  /** Dictionary of <ExecutionStateDto> */
-  states: { [propertyName: string]: ExecutionStateDto };
+  /** Dictionary of <ExecutionStepDto> */
+  steps: { [propertyName: string]: ExecutionStepDto };
   breakPoints: IBreakPoint[];
   startedAt?: Date;
   finishedAt?: Date;
@@ -68,7 +68,7 @@ export interface WorkflowRef {
   revision: number;
 }
 
-export interface ExecutionStateDto {
+export interface ExecutionStepDto {
   id: string;
   name: string;
   orgId: number;
@@ -150,6 +150,7 @@ export interface RunbookMoveDto {
 
 export interface RunbookExecutionDto {
   id: string;
+  orgId: number;
   runbookId: string;
   docId: string;
   docVersion: number;
@@ -176,7 +177,6 @@ export interface WorkspaceCreateDto {
 }
 
 export interface FileCreateDto {
-  org: number;
   length: number;
   mediaType: string;
   fileName: string;
