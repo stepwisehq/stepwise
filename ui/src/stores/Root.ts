@@ -34,7 +34,7 @@ export class RootStore {
         this.workflows = this.register(new WorkflowStore(this.sw))
         this.tasks = this.register(new TaskStore(this.sw))
         this.runbooks = this.register(new RunbookStore(this.sw, this.workflows, this.docs))
-        this.uploads = this.register(new UploadStore(this.sw))
+        this.uploads = this.register(new UploadStore())
         this.workspaceCtx = this.register(new WorkspaceCtx(this.runbooks, this.workflows))
         this.orgs = this.register(new OrgStore(this.sw))
         this.utilityBar = this.register(new UtilityBar)

@@ -213,6 +213,17 @@ export const executionId: OperationURLParameter = {
   }
 };
 
+export const stepId: OperationURLParameter = {
+  parameterPath: "stepId",
+  mapper: {
+    serializedName: "stepId",
+    required: true,
+    type: {
+      name: "Uuid"
+    }
+  }
+};
+
 export const id1: OperationURLParameter = {
   parameterPath: "id",
   mapper: {

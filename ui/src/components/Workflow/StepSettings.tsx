@@ -18,6 +18,9 @@ import { LegacyTextField } from "../Input/TextField"
 import { Item, Select } from '../Select/Select'
 import { SwTextField } from '../TextField/TextField'
 import { SwText } from '../Text/Text'
+import { FileUploader } from '../FileUploader/FileUploader'
+import { StepWiseUpload, UploadStore } from '@/stores/Upload'
+import { useRootStore } from '@/hooks/useStores'
 
 
 
@@ -131,6 +134,7 @@ interface StepSettingProps extends React.PropsWithoutRef<{}> {
 
 
 const StepSettings = observer(({step}: StepSettingProps) => {
+    const rootStore = useRootStore()
     const workflows = useWorkflowStore()
     const workspaceCtx = useContext(WorkspaceContext)!
     const readOnly = [WorkspaceMode.Execute, WorkspaceMode.Read].includes(workspaceCtx.mode)
@@ -140,6 +144,8 @@ const StepSettings = observer(({step}: StepSettingProps) => {
     const [isDirty, setIsDirty] = useState(false)
     const [originalStep, setOriginalStep] = useState(step.toDefinition())
     const [vm, setVm] = useState(Step.FromSpec(step.name, originalStep, workflow))
+
+    const [uploads] = useState(() => new UploadStore() )
 
     useEffect(() => {
         setOriginalStep(step.toDefinition())
@@ -184,6 +190,30 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                 setIsDirty={setIsDirty}
                 reset={reset}
             />
+
+            <div className="w-full h-96">
+                <FileUploader uploader={uploads}
+                    onDrop={async (e) => {
+                        console.log(e)
+                        for (const item of e.items) {
+                            if (item.kind === 'directory') {
+                                for await (const entry of item.getEntries()) {
+                                    console.log(entry)
+                                }
+                            } else if (item.kind === 'file') {
+                                console.log("Drop", item)
+                                uploads.upload(new StepWiseUpload(await item.getFile()!, async ({file, fileInfo, onProgress}) => {
+                                    const resp = await rootStore.sw.executionStepAttachmentCreate(
+                                        'ae8254aa-3bd0-404b-98ae-e0bee2e2e8f3',
+                                        '81a1ebc1-4a08-46fb-8b0c-bb4ef5072bee',
+                                        1, fileInfo.type, fileInfo.size, { data: file, requestOptions: {onUploadProgress: onProgress}}
+                                    )
+                                }))
+                            }
+                        }}
+                    }
+                />
+            </div>
 
             {step instanceof PromptStep && workspaceCtx.mode == WorkspaceMode.Execute && Array.from(step.prompts.entries()).map( ([key, prompt]) => (<>
                 <div className="text-lg font-semibold">Prompts</div>

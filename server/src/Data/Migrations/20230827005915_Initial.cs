@@ -357,7 +357,7 @@ namespace StepWise.Data.Migrations
                     media_type = table.Column<string>(type: "text", nullable: false),
                     file_name = table.Column<string>(type: "text", nullable: true),
                     content = table.Column<byte[]>(type: "bytea", nullable: true),
-                    length = table.Column<int>(type: "integer", nullable: false)
+                    length = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -533,7 +533,8 @@ namespace StepWise.Data.Migrations
                     workflow_revision = table.Column<int>(type: "integer", nullable: false),
                     current_step_id = table.Column<Guid>(type: "uuid", nullable: false),
                     started_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    finished_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                    finished_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    duration = table.Column<TimeSpan>(type: "interval", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -583,8 +584,8 @@ namespace StepWise.Data.Migrations
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
-                    name = table.Column<string>(type: "text", nullable: false),
                     type = table.Column<StepType>(type: "step_type", nullable: false),
+                    name = table.Column<string>(type: "text", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
                     status = table.Column<ExecutionStepStatus>(type: "execution_step_status", nullable: false),
                     execution_id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -592,12 +593,13 @@ namespace StepWise.Data.Migrations
                     is_terminal = table.Column<bool>(type: "boolean", nullable: false),
                     started_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     finished_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    duration = table.Column<TimeSpan>(type: "interval", nullable: true),
                     step_type = table.Column<StepType>(type: "step_type", nullable: false),
                     is_complete = table.Column<bool>(type: "boolean", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_execution_states", x => x.id);
+                    table.PrimaryKey("pk_execution_steps", x => x.id);
                     table.UniqueConstraint("ak_workflow_execution_steps_execution_id_id", x => new { x.execution_id, x.id });
                     table.ForeignKey(
                         name: "fk_workflow_execution_steps_workflow_executions_execution_id",
@@ -615,7 +617,9 @@ namespace StepWise.Data.Migrations
                     doc_id = table.Column<Guid>(type: "uuid", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
                     user_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    file_id = table.Column<Guid>(type: "uuid", nullable: false)
+                    file_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -760,6 +764,53 @@ namespace StepWise.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "execution_attachments",
+                columns: table => new
+                {
+                    id = table.Column<Guid>(type: "uuid", nullable: false),
+                    execution_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    step_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    org_id = table.Column<int>(type: "integer", nullable: false),
+                    user_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    file_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_execution_attachments", x => x.id);
+                    table.ForeignKey(
+                        name: "fk_execution_attachments_execution_steps_step_id",
+                        column: x => x.step_id,
+                        principalTable: "workflow_execution_steps",
+                        principalColumn: "id");
+                    table.ForeignKey(
+                        name: "fk_execution_attachments_executions_execution_id",
+                        column: x => x.execution_id,
+                        principalTable: "workflow_executions",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_execution_attachments_files_file_id",
+                        column: x => x.file_id,
+                        principalTable: "files",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_execution_attachments_orgs_org_id",
+                        column: x => x.org_id,
+                        principalTable: "orgs",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_execution_attachments_users_user_id",
+                        column: x => x.user_id,
+                        principalTable: "asp_net_users",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "workflow_breakpoints",
                 columns: table => new
                 {
@@ -772,7 +823,7 @@ namespace StepWise.Data.Migrations
                 {
                     table.PrimaryKey("pk_workflow_breakpoints", x => new { x.execution_id, x.state, x.status });
                     table.ForeignKey(
-                        name: "fk_break_point_execution_states_execution_step_id",
+                        name: "fk_break_point_execution_steps_execution_step_id",
                         columns: x => new { x.execution_id, x.execution_state_id },
                         principalTable: "workflow_execution_steps",
                         principalColumns: new[] { "execution_id", "id" });
@@ -803,7 +854,7 @@ namespace StepWise.Data.Migrations
                 {
                     table.PrimaryKey("pk_execution_responses", x => x.id);
                     table.ForeignKey(
-                        name: "fk_execution_responses_execution_states_execution_step_id",
+                        name: "fk_execution_responses_execution_steps_execution_step_id",
                         column: x => x.execution_step_id,
                         principalTable: "workflow_execution_steps",
                         principalColumn: "id",
@@ -978,6 +1029,31 @@ namespace StepWise.Data.Migrations
                 name: "ix_docs_workspace_id",
                 table: "docs",
                 column: "workspace_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_execution_attachments_execution_id",
+                table: "execution_attachments",
+                column: "execution_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_execution_attachments_file_id",
+                table: "execution_attachments",
+                column: "file_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_execution_attachments_org_id",
+                table: "execution_attachments",
+                column: "org_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_execution_attachments_step_id",
+                table: "execution_attachments",
+                column: "step_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_execution_attachments_user_id",
+                table: "execution_attachments",
+                column: "user_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_files_org_id",
@@ -1180,6 +1256,9 @@ namespace StepWise.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "doc_commits");
+
+            migrationBuilder.DropTable(
+                name: "execution_attachments");
 
             migrationBuilder.DropTable(
                 name: "fts_rewrites");

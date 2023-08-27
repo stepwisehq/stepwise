@@ -174,7 +174,7 @@ public class OrchestrationController : ControllerBase {
 
     [FileUpload]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/executions/{id:Guid}/attachments", Name="ExecutionAttachmentCreate")]
-    public async Task<ActionResult<FileInfoDto>> CreateAttachment(
+    public async Task<ActionResult<ExecutionAttachmentDto>> CreateAttachment(
         [FromRoute][Required]Guid id,
         [FromHeader]FileCreateDto dto)
     {
@@ -183,7 +183,7 @@ public class OrchestrationController : ControllerBase {
 
     [FileUpload]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/executions/{executionId:Guid}/steps/{stepId:Guid}/attachments", Name="ExecutionStepAttachmentCreate")]
-    public async Task<ActionResult<FileInfoDto>> CreateStepAttachment(
+    public async Task<ActionResult<ExecutionAttachmentDto>> CreateStepAttachment(
         [FromRoute][Required]Guid executionId,
         [FromRoute][Required]Guid stepId,
         [FromHeader]FileCreateDto dto)
@@ -218,7 +218,7 @@ public class OrchestrationController : ControllerBase {
         }).ToList();
     }
 
-    private async Task<ActionResult<FileInfoDto>> _CreateStepAttachment(FileCreateDto dto, Guid executionId, Guid? stepId = null) {
+    private async Task<ActionResult<ExecutionAttachmentDto>> _CreateStepAttachment(FileCreateDto dto, Guid executionId, Guid? stepId = null) {
         var authRes = await _auth.AuthorizeAsync(User, dto.Org, DocOperations.Update);
         if (!authRes.Succeeded) return Forbid();
 
@@ -252,13 +252,7 @@ public class OrchestrationController : ControllerBase {
 
         if (link == null) return BadRequest();
 
-        return Ok(new FileInfoDto {
-            Id = file.Id,
-            MediaType = file.MediaType,
-            FileName = file.FileName,
-            Length = file.Length,
-            Url = link.ToString(),
-        });
+        return ExecutionAttachmentDto.FromEntity(exAttachment, link.ToString()!);
     }
 }
 

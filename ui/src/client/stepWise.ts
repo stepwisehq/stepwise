@@ -40,6 +40,12 @@ import {
   ExecutionResponseCreateResponse,
   TaskListOptionalParams,
   TaskListResponse,
+  ExecutionAttachmentCreateOptionalParams,
+  ExecutionAttachmentCreateResponse,
+  ExecutionStepAttachmentCreateOptionalParams,
+  ExecutionStepAttachmentCreateResponse,
+  ExecutionStepAttachmentListOptionalParams,
+  ExecutionStepAttachmentListResponse,
   OrgGetByIdOptionalParams,
   OrgGetByIdResponse,
   RunbookListByOrgOptionalParams,
@@ -382,6 +388,66 @@ export class StepWise extends coreClient.ServiceClient {
     options?: TaskListOptionalParams
   ): Promise<TaskListResponse> {
     return this.sendOperationRequest({ org, options }, taskListOperationSpec);
+  }
+
+  /**
+   * @param id
+   * @param org
+   * @param contentType
+   * @param contentLength
+   * @param options The options parameters.
+   */
+  executionAttachmentCreate(
+    id: string,
+    org: number,
+    contentType: string,
+    contentLength: number,
+    options?: ExecutionAttachmentCreateOptionalParams
+  ): Promise<ExecutionAttachmentCreateResponse> {
+    return this.sendOperationRequest(
+      { id, org, contentType, contentLength, options },
+      executionAttachmentCreateOperationSpec
+    );
+  }
+
+  /**
+   * @param executionId
+   * @param stepId
+   * @param org
+   * @param contentType
+   * @param contentLength
+   * @param options The options parameters.
+   */
+  executionStepAttachmentCreate(
+    executionId: string,
+    stepId: string,
+    org: number,
+    contentType: string,
+    contentLength: number,
+    options?: ExecutionStepAttachmentCreateOptionalParams
+  ): Promise<ExecutionStepAttachmentCreateResponse> {
+    return this.sendOperationRequest(
+      { executionId, stepId, org, contentType, contentLength, options },
+      executionStepAttachmentCreateOperationSpec
+    );
+  }
+
+  /**
+   * @param org
+   * @param executionId
+   * @param stepId
+   * @param options The options parameters.
+   */
+  executionStepAttachmentList(
+    org: number,
+    executionId: string,
+    stepId: string,
+    options?: ExecutionStepAttachmentListOptionalParams
+  ): Promise<ExecutionStepAttachmentListResponse> {
+    return this.sendOperationRequest(
+      { org, executionId, stepId, options },
+      executionStepAttachmentListOperationSpec
+    );
   }
 
   /**
@@ -949,6 +1015,82 @@ const taskListOperationSpec: coreClient.OperationSpec = {
     }
   },
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.org],
+  headerParameters: [Parameters.accept],
+  serializer
+};
+const executionAttachmentCreateOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{org}/executions/{id}/attachments",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: Mappers.ExecutionAttachmentDto
+    }
+  },
+  requestBody: Parameters.data,
+  urlParameters: [
+    Parameters.$host,
+    Parameters.apiVersion,
+    Parameters.id,
+    Parameters.org
+  ],
+  headerParameters: [
+    Parameters.accept1,
+    Parameters.contentType1,
+    Parameters.contentLength,
+    Parameters.xSwFilename
+  ],
+  mediaType: "binary",
+  serializer
+};
+const executionStepAttachmentCreateOperationSpec: coreClient.OperationSpec = {
+  path:
+    "/api/v{apiVersion}/orgs/{org}/executions/{executionId}/steps/{stepId}/attachments",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: Mappers.ExecutionAttachmentDto
+    }
+  },
+  requestBody: Parameters.data,
+  urlParameters: [
+    Parameters.$host,
+    Parameters.apiVersion,
+    Parameters.org,
+    Parameters.executionId,
+    Parameters.stepId
+  ],
+  headerParameters: [
+    Parameters.accept1,
+    Parameters.contentType1,
+    Parameters.contentLength,
+    Parameters.xSwFilename
+  ],
+  mediaType: "binary",
+  serializer
+};
+const executionStepAttachmentListOperationSpec: coreClient.OperationSpec = {
+  path:
+    "/api/v{apiVersion}/orgs/{org}/executions/{executionId}/steps/{stepId}/attachments",
+  httpMethod: "GET",
+  responses: {
+    200: {
+      bodyMapper: {
+        type: {
+          name: "Sequence",
+          element: {
+            type: { name: "Composite", className: "ExecutionAttachmentDto" }
+          }
+        }
+      }
+    }
+  },
+  urlParameters: [
+    Parameters.$host,
+    Parameters.apiVersion,
+    Parameters.org,
+    Parameters.executionId,
+    Parameters.stepId
+  ],
   headerParameters: [Parameters.accept],
   serializer
 };

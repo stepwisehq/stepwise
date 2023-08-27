@@ -5,7 +5,7 @@ import { makeAutoObservable } from "mobx"
 export class UploadStore {
     uploads: IUpload<any>[] = []
 
-    constructor(readonly sw: StepWise) {
+    constructor() {
         makeAutoObservable(this)
     }
 
@@ -47,6 +47,7 @@ export class UploadFileInfo {
 }
 
 export interface IProviderParams {
+    file: File,
     fileInfo: UploadFileInfo,
     onProgress: (progress: TransferProgressEvent) => void
     abortSignal: AbortSignal
@@ -67,7 +68,7 @@ export class StepWiseUpload<T> implements IUpload<T> {
 
 
     constructor(
-        file: File,
+        private readonly file: File,
         readonly upload: StepWiseUploadRequestProvider<T>
     ) {
         this.fileInfo = UploadFileInfo.FromFile(file)
@@ -78,20 +79,25 @@ export class StepWiseUpload<T> implements IUpload<T> {
         if (this._executeProm) return this._executeProm
         this.status = UploadStatus.Uploading
         this._executeProm = this.upload({
+            file: this.file,
             fileInfo: this.fileInfo,
             onProgress: this._handleProgress.bind(this),
             abortSignal: this.abortController.signal
         })
         try {
             const resp = await this._executeProm
-            this.status == UploadStatus.Uploading && (this.status = UploadStatus.Succeeded)
+            this.status == UploadStatus.Uploading && this.setStatus(UploadStatus.Succeeded)
             return resp
         } catch (e) {
             const ex = e as Error
             this.error = ex
-            this.status = UploadStatus.Failed
+            this.setStatus(UploadStatus.Failed)
             throw e
         }
+    }
+
+    setStatus(status: UploadStatus) {
+        this.status = status
     }
 
     abort() {

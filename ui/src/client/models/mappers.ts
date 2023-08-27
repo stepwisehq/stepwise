@@ -200,6 +200,13 @@ export const FileInfoDto: coreClient.CompositeMapper = {
           name: "String"
         }
       },
+      length: {
+        serializedName: "length",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
       url: {
         constraints: {
           MinLength: 1
@@ -578,6 +585,71 @@ export const TaskDto: coreClient.CompositeMapper = {
         nullable: true,
         type: {
           name: "String"
+        }
+      }
+    }
+  }
+};
+
+export const ExecutionAttachmentDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "ExecutionAttachmentDto",
+    modelProperties: {
+      id: {
+        serializedName: "id",
+        required: true,
+        type: {
+          name: "Uuid"
+        }
+      },
+      orgId: {
+        serializedName: "orgId",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
+      authorId: {
+        serializedName: "authorId",
+        required: true,
+        type: {
+          name: "Uuid"
+        }
+      },
+      file: {
+        serializedName: "file",
+        type: {
+          name: "Composite",
+          className: "FileInfoDto"
+        }
+      },
+      createdAt: {
+        serializedName: "createdAt",
+        required: true,
+        type: {
+          name: "DateTime"
+        }
+      },
+      updatedAt: {
+        serializedName: "updatedAt",
+        required: true,
+        type: {
+          name: "DateTime"
+        }
+      },
+      executionId: {
+        serializedName: "executionId",
+        required: true,
+        type: {
+          name: "Uuid"
+        }
+      },
+      stepId: {
+        serializedName: "stepId",
+        required: true,
+        type: {
+          name: "Uuid"
         }
       }
     }

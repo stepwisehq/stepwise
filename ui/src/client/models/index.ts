@@ -33,6 +33,7 @@ export interface FileInfoDto {
   id: string;
   mediaType: string;
   fileName?: string;
+  length: number;
   url: string;
 }
 
@@ -102,6 +103,17 @@ export interface ResponseCreateDto {
 export interface TaskDto {
   name: string;
   propSchema?: string;
+}
+
+export interface ExecutionAttachmentDto {
+  id: string;
+  orgId: number;
+  authorId: string;
+  file: FileInfoDto;
+  createdAt: Date;
+  updatedAt: Date;
+  executionId: string;
+  stepId: string;
 }
 
 export interface OrgDto {
@@ -418,6 +430,33 @@ export interface TaskListOptionalParams extends coreClient.OperationOptions {}
 
 /** Contains response data for the taskList operation. */
 export type TaskListResponse = TaskDto[];
+
+/** Optional parameters. */
+export interface ExecutionAttachmentCreateOptionalParams
+  extends coreClient.OperationOptions {
+  data?: coreRestPipeline.RequestBodyType;
+  xSwFilename?: string;
+}
+
+/** Contains response data for the executionAttachmentCreate operation. */
+export type ExecutionAttachmentCreateResponse = ExecutionAttachmentDto;
+
+/** Optional parameters. */
+export interface ExecutionStepAttachmentCreateOptionalParams
+  extends coreClient.OperationOptions {
+  data?: coreRestPipeline.RequestBodyType;
+  xSwFilename?: string;
+}
+
+/** Contains response data for the executionStepAttachmentCreate operation. */
+export type ExecutionStepAttachmentCreateResponse = ExecutionAttachmentDto;
+
+/** Optional parameters. */
+export interface ExecutionStepAttachmentListOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the executionStepAttachmentList operation. */
+export type ExecutionStepAttachmentListResponse = ExecutionAttachmentDto[];
 
 /** Optional parameters. */
 export interface OrgGetByIdOptionalParams extends coreClient.OperationOptions {}
