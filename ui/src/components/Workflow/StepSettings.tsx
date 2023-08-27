@@ -202,12 +202,16 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                                 }
                             } else if (item.kind === 'file') {
                                 console.log("Drop", item)
-                                uploads.upload(new StepWiseUpload(await item.getFile()!, async ({file, fileInfo, onProgress}) => {
+                                await uploads.upload(new StepWiseUpload(await item.getFile()!, async ({file, fileInfo, onProgress}) => {
                                     const resp = await rootStore.sw.executionStepAttachmentCreate(
                                         'ae8254aa-3bd0-404b-98ae-e0bee2e2e8f3',
                                         '81a1ebc1-4a08-46fb-8b0c-bb4ef5072bee',
-                                        1, fileInfo.type, fileInfo.size, { data: file, requestOptions: {onUploadProgress: onProgress}}
+                                        1, fileInfo.type, fileInfo.size, { xSwFilename: file.name, data: file, requestOptions: {onUploadProgress: (evt) => {
+                                            console.log("Progress", evt)
+                                            onProgress(evt)
+                                        }}}
                                     )
+                                    console.log(resp)
                                 }))
                             }
                         }}

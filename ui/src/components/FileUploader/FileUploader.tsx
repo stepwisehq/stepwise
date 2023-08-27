@@ -1,19 +1,22 @@
 import { observer } from "mobx-react-lite"
-import { useRef } from "react"
+import { useEffect, useRef } from "react"
 import { DropOptions, useDrop } from "react-aria"
 import { Icon } from "../Icon"
-import { IconFileCheck, IconFileTypePng, IconFileUpload, IconFileX, IconX } from "@tabler/icons-react"
+import { IconFileCheck, IconFileUpload, IconFileX, IconX } from "@tabler/icons-react"
 import { SwButton } from "../Button/Button"
 import { IUpload, UploadStatus, UploadStore, createMockUpload } from "@/stores/Upload"
 import clsx from "clsx"
 
 const UploadEntry = observer(({upload}: {upload: IUpload<any>}) => {
     const {status, fileInfo: {name}} = upload
+    console.log("Status", status)
     let icon
-    const isAbortable = status in [UploadStatus.Created, UploadStatus.Uploading]
-    if (status == UploadStatus.Aborted) icon = IconFileX
-    else if (status == UploadStatus.Succeeded) icon = IconFileTypePng
-    else icon = IconFileTypePng
+    const isAbortable = [UploadStatus.Created, UploadStatus.Uploading].includes(status)
+    if ([UploadStatus.Aborted, UploadStatus.Failed].includes(status)) icon = IconFileX
+    else if (status == UploadStatus.Succeeded) icon = IconFileCheck
+    else icon = IconFileUpload
+
+    console.log
 
     return (
     <div className="flex flex-col items-center min-w-[90px] shink grow basis-[min-content] text-sm relative">
@@ -31,7 +34,17 @@ export interface FileUploaderProps extends Omit<DropOptions, 'ref'> {
 }
 
 export const FileUploader = observer(({uploader, ...otherProps}: FileUploaderProps) => {
-    let ref = useRef(null)
+    let ref = useRef<HTMLDivElement>(null)
+
+    useEffect(() => {
+        ref.current!.addEventListener("paste", (ev) => {
+            navigator.clipboard.read().then(async (items) => {
+                console.log("Paste navigator items", items)
+            })
+            console.log("Paste", ev)
+        })
+    }, [])
+
     const {dropProps, isDropTarget} = useDrop({
         ref,
         ...otherProps,
@@ -53,7 +66,7 @@ export const FileUploader = observer(({uploader, ...otherProps}: FileUploaderPro
         <div ref={ref}
             className={clsx(
                 isDropTarget ? "border-blue-500" : "border-slate-600",
-                "py-2 flex w-full border-dashed border-slate-800 rounded border-2 overflow-hidden flex-wrap gap-2")}
+                "p-2 flex w-full min-h-[100px] border-dashed border-slate-800 rounded border-2 overflow-hidden flex-wrap gap-2")}
             {...dropProps}
         >
             {uploader.uploads.map(u =>

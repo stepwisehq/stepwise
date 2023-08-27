@@ -11,7 +11,7 @@ export class UploadStore {
 
     async upload(upload: IUpload<any>) {
         this.uploads.push(upload)
-        upload.execute()
+        await upload.execute()
     }
 }
 
@@ -91,8 +91,9 @@ export class StepWiseUpload<T> implements IUpload<T> {
         } catch (e) {
             const ex = e as Error
             this.error = ex
+            console.log("Woah error!")
             this.setStatus(UploadStatus.Failed)
-            throw e
+            // throw e
         }
     }
 
@@ -107,6 +108,7 @@ export class StepWiseUpload<T> implements IUpload<T> {
 
     private _handleProgress({loadedBytes}: TransferProgressEvent) {
         this.progressBytes = loadedBytes
+        console.log(loadedBytes, this.fileInfo.size)
         this.progress = Math.min(loadedBytes / this.fileInfo.size, 1)
     }
 }

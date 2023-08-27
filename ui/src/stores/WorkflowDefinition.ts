@@ -2,7 +2,7 @@ import { cloneDeep, merge } from 'lodash-es'
 import { action, computed, makeAutoObservable, makeObservable, observable, override } from "mobx"
 import { v4 as uuidv4 } from "uuid"
 
-import { ExecutionDto, WorkflowDto, WorkflowRef } from "@/client"
+import { ExecutionDto, ExecutionAttachmentDto, WorkflowDto, WorkflowRef } from "@/client"
 
 
 export interface IWorkflowDefinition {
@@ -228,6 +228,8 @@ export abstract class Step {
     comment?: string
     previous?: Step
     next?: Step
+
+    attachments: Array<ExecutionAttachmentDto> = []
 
     startedAt?: Date
     finishedAt?: Date
