@@ -1,0 +1,83 @@
+name: build
+
+on:
+  - push
+  - workflow_dispatch
+
+env:
+  DOTNET_VERSION: 7.0.x
+  NODE_VERSION: 18.0.x
+  DOTNET_CONFIGURATION: Release
+  DOTNET_FRAMEWORK: net7.0
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone Repository
+        uses: actions/checkout@v3
+
+      - name: Setup .NET Core SDK ${{ env.DOTNET_VERSION }}
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Use Node.js ${{ matrix.NODE_VERSION }}
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install NodeJS dependencies
+        run: |
+          npm install -g pnpm
+          pnpm install
+
+      - name: Install .Net dependencies
+        run: dotnet restore --runtime linux-x64
+        working-directory: server
+
+      - name: Build
+        run: dotnet publish --configuration Release --runtime linux-x64 --no-restore
+        working-directory: server
+
+      - name: Upload StepWise Server artifact
+        uses: actions/upload-artifact@v2
+        with:
+          name: stepwise_server
+          path: server/bin/${{ env.DOTNET_CONFIGURATION }}/${{ env.DOTNET_FRAMEWORK }}/publish/linux-x64/publish
+          retention-days: 5
+
+  publish:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Clone Repository
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+
+      - name: Download StepWise Server artifact
+        uses: actions/download-artifact@v3
+        with:
+          name: stepwise_server
+
+      - name: Docker meta
+        id: meta
+        uses: docker/metadata-action@v4
+        with:
+          images: name/app
+
+      - name: Login to DockerHub
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
