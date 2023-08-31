@@ -1,0 +1,6 @@
+next-version: 0.1
+mode: Mainline
+branches: {}
+ignore:
+  sha: []
+merge-message-formats: {}
