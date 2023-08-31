@@ -26,4 +26,9 @@ public class Workspace {
         if (runbook.Doc is not null) runbook.Doc.Workspace = this;
         runbook.ItemContainer = RunbookContainer;
     }
+
+    public DateTime
+    CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime?
+    UpdatedAt { get; set; }
 }

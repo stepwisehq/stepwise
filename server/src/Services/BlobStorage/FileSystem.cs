@@ -16,9 +16,9 @@ public record CreateFileRequest {
     required public string
     MediaType { get; init; }
     required public string
-    FileName { get; init; }
+    Name { get; init; }
     required public long
-    Length { get; init; }
+    Size { get; init; }
 }
 
 public record StepWiseFileInfo {
@@ -29,9 +29,9 @@ public record StepWiseFileInfo {
     required public string
     MediaType { get; init; }
     public string?
-    FileName { get; init; }
+    Name { get; init; }
     required public long
-    Length { get; init; }
+    Size { get; init; }
 }
 
 public class FileSystem {
@@ -58,8 +58,8 @@ public class FileSystem {
         var fileInfo = new StepWiseFileInfo {
             OrgId = blob.OrgId,
             MediaType = blob.MediaType,
-            FileName = blob.FileName,
-            Length = blob.Length,
+            Name = blob.Name,
+            Size = blob.Size,
             Id = blob.Id,
         };
 
@@ -79,8 +79,8 @@ public class FileSystem {
             Id = fileId,
             OrgId = dto.OrgId,
             MediaType = dto.MediaType,
-            FileName = dto.FileName,
-            Length = dto.Length,
+            Name = dto.Name,
+            Size = dto.Size,
         };
         await _db.AddAsync(file);
         await _db.SaveChangesAsync();

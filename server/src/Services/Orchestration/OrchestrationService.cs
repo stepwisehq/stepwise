@@ -41,9 +41,9 @@ public class OrchestrationService {
 
         var file = await _fs.SaveAsync(new() {
             OrgId = orgId,
-            Length = dto.Length,
+            Size = dto.ContentLength,
             MediaType = dto.MediaType,
-            FileName = dto.FileName,
+            Name = dto.Name,
         }, reader);
         if (file is null) throw new Exception("Failed to save file.");
 

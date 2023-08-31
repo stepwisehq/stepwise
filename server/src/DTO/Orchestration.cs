@@ -22,8 +22,8 @@ public record ExecutionAttachmentDto : AttachmentDto {
             File = new FileInfoDto() {
                 Id = att.FileId,
                 MediaType = att.File.MediaType,
-                FileName = att.File.FileName,
-                Length = att.File.Length,
+                Name = att.File.Name,
+                Size = att.File.Size,
                 Url = downloadUrl
             }
         };

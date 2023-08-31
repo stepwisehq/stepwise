@@ -1,11 +1,38 @@
 import { observer } from "mobx-react-lite"
-import { useEffect, useRef } from "react"
-import { DropOptions, useDrop } from "react-aria"
+import { useEffect, useRef, useState } from "react"
+import { DropOptions, mergeProps, useDrop, useFocus, useHover } from "react-aria"
 import { Icon } from "../Icon"
 import { IconFileCheck, IconFileUpload, IconFileX, IconX } from "@tabler/icons-react"
 import { SwButton } from "../Button/Button"
 import { IUpload, UploadStatus, UploadStore, createMockUpload } from "@/stores/Upload"
 import clsx from "clsx"
+
+
+export enum MediaType {
+    Image = "image/*",
+    Png = "image/png",
+    Jpeg = "image/jpeg",
+    Gif = "image/gif",
+    Webp = "image/webp",
+    Svg = "image/svg+xml",
+    Video = "video/*",
+    Mp4 = "video/mp4",
+    Webm = "video/webm",
+    Audio = "audio/*",
+    Mp3 = "audio/mpeg",
+    Ogg = "audio/ogg",
+    Text = "text/*",
+    Plain = "text/plain",
+    Html = "text/html",
+    Markdown = "text/markdown",
+    Pdf = "application/pdf",
+    Json = "application/json",
+    Zip = "application/zip",
+    Tar = "application/x-tar",
+    Gzip = "application/gzip",
+}
+
+export const ImageTypes = [MediaType.Png, MediaType.Jpeg, MediaType.Gif, MediaType.Webp, MediaType.Svg]
 
 const UploadEntry = observer(({upload}: {upload: IUpload<any>}) => {
     const {status, fileInfo: {name}} = upload
@@ -30,16 +57,25 @@ const UploadEntry = observer(({upload}: {upload: IUpload<any>}) => {
 })
 
 export interface FileUploaderProps extends Omit<DropOptions, 'ref'> {
-    uploader: UploadStore
+    uploader: UploadStore,
+    mediaTypes?: MediaType[]
 }
 
-export const FileUploader = observer(({uploader, ...otherProps}: FileUploaderProps) => {
+export const FileUploader = observer(({uploader, mediaTypes = [], ...otherProps}: FileUploaderProps) => {
     let ref = useRef<HTMLDivElement>(null)
+    const [rejected, setRejected] = useState(false)
+    const [dragOver, setDragOver] = useState(false)
+    const [hasFocus, setHasFocus] = useState(false)
+    const {focusProps} = useFocus({
+        onFocusChange: (focused) => setHasFocus(focused)
+    })
 
     useEffect(() => {
         ref.current!.addEventListener("paste", (ev) => {
             navigator.clipboard.read().then(async (items) => {
-                console.log("Paste navigator items", items)
+                for (const item of items) {
+
+                }
             })
             console.log("Paste", ev)
         })
@@ -47,27 +83,35 @@ export const FileUploader = observer(({uploader, ...otherProps}: FileUploaderPro
 
     const {dropProps, isDropTarget} = useDrop({
         ref,
+        getDropOperation: (types) => {
+            if (mediaTypes.some(t => types.has(t))) {
+                setRejected(false); return 'copy'
+            } else {
+                setRejected(true); return 'cancel'
+            }
+        },
         ...otherProps,
-        // async onDrop(e) {
-        //     console.log(e)
-        //     for (const item of e.items) {
-        //         if (item.kind === 'directory') {
-        //             for await (const entry of item.getEntries()) {
-        //                 console.log(entry)
-        //             }
-        //         } else if (item.kind === 'file') {
-        //             uploader.upload(createMockUpload(await item.getFile()!))
-        //         }
-        //     }
-        // }
     })
 
+    const customDragProps = {
+        onDragOver: () => setDragOver(true),
+        onDragLeave: () => setDragOver(false)
+    }
+
+    const props = mergeProps(customDragProps, dropProps, focusProps)
+
     return (
-        <div ref={ref}
+        <div
+            ref={ref}
+            tabIndex={0}
             className={clsx(
-                isDropTarget ? "border-blue-500" : "border-slate-600",
-                "p-2 flex w-full min-h-[100px] border-dashed border-slate-800 rounded border-2 overflow-hidden flex-wrap gap-2")}
-            {...dropProps}
+                "p-2 flex w-full min-h-[100px] border-dashed rounded border-2 overflow-hidden flex-wrap gap-2 outline-none",
+                rejected && dragOver ? "border-red-500" :
+                isDropTarget ? "border-blue-500" :
+                hasFocus ? "border-orange-500" : "border-slate-800",
+            )}
+            {...props}
+
         >
             {uploader.uploads.map(u =>
                 <UploadEntry key={u.key} upload={u}/>

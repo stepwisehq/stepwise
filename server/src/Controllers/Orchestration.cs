@@ -173,7 +173,7 @@ public class OrchestrationController : ControllerBase {
     }
 
     [FileUpload]
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{id:Guid}/attachments", Name="ExecutionAttachmentCreate")]
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:Guid}/attachments", Name="ExecutionAttachmentCreate")]
     public async Task<ActionResult<ExecutionAttachmentDto>> CreateAttachment(
         [FromRoute][Required]int orgId,
         [FromRoute][Required]Guid executionId,
@@ -191,6 +191,32 @@ public class OrchestrationController : ControllerBase {
         [FromHeader]FileCreateDto dto)
     {
         return await _CreateStepAttachment(orgId, dto, executionId, stepId);
+    }
+
+    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:Guid}/attachments", Name="ExecutionAttachmentList")]
+    public async Task<ActionResult<List<ExecutionAttachmentDto>>> ListAttachments(
+        [FromRoute][Required]int orgId,
+        [FromRoute][Required]Guid executionId)
+    {
+        var authRes = await _auth.AuthorizeAsync(User, orgId, DocOperations.Read);
+        if (!authRes.Succeeded) return Forbid();
+
+        var userId = _userM.GetUserId(User);
+        if (userId is null) return Unauthorized();
+
+        var attachments = await _db.ExecutionAttachments
+            .Where(a => a.OrgId == orgId && a.ExecutionId == executionId)
+            .Include(a => a.File).ToListAsync();
+
+        return attachments.Select(a => {
+            var downloadUrl = _linkGen.GetUriByAction(
+                controller: "Files",
+                action: nameof(FilesController.GetFile),
+                values: new {id = a.FileId}
+            )!.ToString();
+
+            return ExecutionAttachmentDto.FromEntity(a, downloadUrl);
+        }).ToList();
     }
 
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:Guid}/steps/{stepId:Guid}/attachments", Name="ExecutionStepAttachmentList")]

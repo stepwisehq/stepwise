@@ -18,9 +18,10 @@ import { LegacyTextField } from "../Input/TextField"
 import { Item, Select } from '../Select/Select'
 import { SwTextField } from '../TextField/TextField'
 import { SwText } from '../Text/Text'
-import { FileUploader } from '../FileUploader/FileUploader'
+import { FileUploader, ImageTypes, MediaType } from '../FileUploader/FileUploader'
 import { StepWiseUpload, UploadStore } from '@/stores/Upload'
 import { useRootStore } from '@/hooks/useStores'
+import { useExecutionAttachmentStore } from '@/stores/AttachmentStore'
 
 
 
@@ -193,7 +194,10 @@ const StepSettings = observer(({step}: StepSettingProps) => {
             />
 
             {execution && <div className="w-full h-96">
-                <FileUploader uploader={uploads}
+                <StepAttachments step={step} />
+                <FileUploader
+                    mediaTypes={[...ImageTypes, MediaType.Gzip]}
+                    uploader={uploads}
                     onDrop={async (e) => {
                         console.log(e)
                         for (const item of e.items) {
@@ -204,17 +208,13 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                             } else if (item.kind === 'file') {
                                 console.log("Drop", item)
                                 await uploads.upload(new StepWiseUpload(await item.getFile()!, async ({file, fileInfo, onProgress}) => {
-                                    const resp = await rootStore.sw.executionStepAttachmentCreate(
-                                        execution.orgId,
-                                        execution.executionId,
-                                        step.id,
-                                        fileInfo.type,
-                                        fileInfo.size,
-                                        {
-                                            xSwFilename: file.name, data: file, requestOptions: {onUploadProgress: (evt) => {
-                                                console.log("Progress", evt)
-                                                onProgress(evt)
-                                            }}}
+                                    const resp = await workflows.createStepAttachment(
+                                        step,
+                                        file,
+                                        {onUploadProgress: (evt) => {
+                                            console.log("Progress", evt)
+                                            onProgress(evt)
+                                        }}
                                     )
                                     console.log(resp)
                                 }))
@@ -239,7 +239,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                         isDisabled={readOnly}
                     />
                     {step.status == StepStatus.Running &&
-                    <SwButton variant="primary" onPress={() => workflows.response(workflow.executionId!, step.name, key, true)}>
+                    <SwButton variant="primary" onPress={() => workflows.response(workflow.orgId, workflow.executionId!, step.name, key, true)}>
                         <SwText>Reply</SwText>
                     </SwButton>}
                 </div>
@@ -311,7 +311,6 @@ export const PromptStepSetting = observer(({step, onSubmit, reset, isDirty, setI
 
     </>
 })
-
 
 interface TaskStepSettingsProps extends Omit<ConcreteStepSettingsProps, 'step'> {
     step: TaskStep
@@ -397,6 +396,22 @@ function updatePromptStep(step: PromptStep, data: any) {
     })
 }
 
+const StepAttachments = observer(({step}: {step: Step}) => {
+    const attachments = useExecutionAttachmentStore()
+    const wf = step.workflow
+
+    console.log(attachments.byStepId.get(step.id))
+
+    useEffect(() => {
+        if (!wf) return
+        attachments.load(wf.orgId, wf.executionId!)
+    }, [wf])
+
+    return <>
+        {attachments.byStepId.get(step.id)?.map(a => <div>{a.file.fileName} {humanByteSize(a.file.size)}</div>)}
+    </>
+})
+
 function updateTaskStep(step: Step, data: any) {
     console.log("Update task")
     runInAction(() => {
@@ -418,4 +433,15 @@ function updateTaskStep(step: Step, data: any) {
         //     step.addPrompt(dataPrompt.name, dataPrompt)
         // }
     })
+}
+
+
+function humanByteSize(size: number) {
+    const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']
+    let unit = 0
+    while (size > 1024) {
+        size /= 1024
+        unit++
+    }
+    return `${size.toFixed(2)} ${units[unit]}`
 }

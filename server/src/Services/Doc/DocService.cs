@@ -5,6 +5,7 @@ using System.Text.Json;
 
 using Microsoft.EntityFrameworkCore;
 
+using StepWise.Data.Extensions;
 using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.Prose;
@@ -94,9 +95,9 @@ public class DocService {
         await transaction.CommitAsync();
     }
 
-    public async Task Publish2(Guid docId) {
+    public async Task<Doc> Publish2(Guid docId) {
         var watch = Stopwatch.StartNew();
-        await using var transaction = await _db.Database.BeginTransactionAsync();
+        await using var transaction = await _db.Database.UseExistingOrNewTransaction();
         var dbDoc = await GetLatestDoc(docId);
 
         Console.WriteLine(dbDoc.Dump());
@@ -109,8 +110,9 @@ public class DocService {
         }
 
         await _db.SaveChangesAsync();
-        await transaction.CommitAsync();
+        await (transaction?.CommitAsync() ?? Task.CompletedTask);
         Console.WriteLine($"Publish timexs {watch.Elapsed.TotalMicroseconds}us");
+        return dbDoc;
     }
 
     public async Task<Schema> GetSchemaAsync(string schemaName) {

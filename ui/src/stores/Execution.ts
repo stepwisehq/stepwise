@@ -3,7 +3,7 @@ import { StepWise } from "@/client"
 
 export class ExecutionStore {
     executions: Execution[] = []
-    executionsById: Record<number, Execution> = {}
+    byId: Record<number, Execution> = {}
 
     constructor(readonly sw: StepWise) {
         makeAutoObservable(this)

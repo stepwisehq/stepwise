@@ -93,7 +93,7 @@ export class StepWiseUpload<T> implements IUpload<T> {
             this.error = ex
             console.log("Woah error!")
             this.setStatus(UploadStatus.Failed)
-            // throw e
+            throw e
         }
     }
 

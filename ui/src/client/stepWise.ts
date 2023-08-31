@@ -42,6 +42,8 @@ import {
   TaskListResponse,
   ExecutionAttachmentCreateOptionalParams,
   ExecutionAttachmentCreateResponse,
+  ExecutionAttachmentListOptionalParams,
+  ExecutionAttachmentListResponse,
   ExecutionStepAttachmentCreateOptionalParams,
   ExecutionStepAttachmentCreateResponse,
   ExecutionStepAttachmentListOptionalParams,
@@ -225,20 +227,20 @@ export class StepWise extends coreClient.ServiceClient {
 
   /**
    * @param orgId
-   * @param id
+   * @param docId
    * @param contentType
    * @param contentLength
    * @param options The options parameters.
    */
   docAttachmentCreate(
     orgId: number,
-    id: string,
+    docId: string,
     contentType: string,
     contentLength: number,
     options?: DocAttachmentCreateOptionalParams
   ): Promise<DocAttachmentCreateResponse> {
     return this.sendOperationRequest(
-      { orgId, id, contentType, contentLength, options },
+      { orgId, docId, contentType, contentLength, options },
       docAttachmentCreateOperationSpec
     );
   }
@@ -393,7 +395,6 @@ export class StepWise extends coreClient.ServiceClient {
   /**
    * @param orgId
    * @param executionId
-   * @param id
    * @param contentType
    * @param contentLength
    * @param options The options parameters.
@@ -401,14 +402,29 @@ export class StepWise extends coreClient.ServiceClient {
   executionAttachmentCreate(
     orgId: number,
     executionId: string,
-    id: string,
     contentType: string,
     contentLength: number,
     options?: ExecutionAttachmentCreateOptionalParams
   ): Promise<ExecutionAttachmentCreateResponse> {
     return this.sendOperationRequest(
-      { orgId, executionId, id, contentType, contentLength, options },
+      { orgId, executionId, contentType, contentLength, options },
       executionAttachmentCreateOperationSpec
+    );
+  }
+
+  /**
+   * @param orgId
+   * @param executionId
+   * @param options The options parameters.
+   */
+  executionAttachmentList(
+    orgId: number,
+    executionId: string,
+    options?: ExecutionAttachmentListOptionalParams
+  ): Promise<ExecutionAttachmentListResponse> {
+    return this.sendOperationRequest(
+      { orgId, executionId, options },
+      executionAttachmentListOperationSpec
     );
   }
 
@@ -845,7 +861,7 @@ const docPublishOperationSpec: coreClient.OperationSpec = {
   serializer
 };
 const docAttachmentCreateOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{orgId}/docs/{id}/attachments",
+  path: "/api/v{apiVersion}/orgs/{orgId}/docs/{docId}/attachments",
   httpMethod: "POST",
   responses: {
     200: {
@@ -856,8 +872,8 @@ const docAttachmentCreateOperationSpec: coreClient.OperationSpec = {
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
-    Parameters.id,
-    Parameters.orgId
+    Parameters.orgId,
+    Parameters.docId
   ],
   headerParameters: [
     Parameters.accept1,
@@ -1021,7 +1037,7 @@ const taskListOperationSpec: coreClient.OperationSpec = {
   serializer
 };
 const executionAttachmentCreateOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{orgId}/executions/{id}/attachments",
+  path: "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/attachments",
   httpMethod: "POST",
   responses: {
     200: {
@@ -1033,8 +1049,7 @@ const executionAttachmentCreateOperationSpec: coreClient.OperationSpec = {
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.executionId,
-    Parameters.id1
+    Parameters.executionId
   ],
   headerParameters: [
     Parameters.accept1,
@@ -1043,6 +1058,30 @@ const executionAttachmentCreateOperationSpec: coreClient.OperationSpec = {
     Parameters.xSwFilename
   ],
   mediaType: "binary",
+  serializer
+};
+const executionAttachmentListOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/attachments",
+  httpMethod: "GET",
+  responses: {
+    200: {
+      bodyMapper: {
+        type: {
+          name: "Sequence",
+          element: {
+            type: { name: "Composite", className: "ExecutionAttachmentDto" }
+          }
+        }
+      }
+    }
+  },
+  urlParameters: [
+    Parameters.$host,
+    Parameters.apiVersion,
+    Parameters.orgId,
+    Parameters.executionId
+  ],
+  headerParameters: [Parameters.accept],
   serializer
 };
 const executionStepAttachmentCreateOperationSpec: coreClient.OperationSpec = {
@@ -1105,7 +1144,7 @@ const orgGetByIdOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.OrgDto
     }
   },
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id2],
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id1],
   headerParameters: [Parameters.accept],
   serializer
 };
@@ -1252,7 +1291,7 @@ const runbookExecutionGetOperationSpec: coreClient.OperationSpec = {
     Parameters.apiVersion,
     Parameters.org,
     Parameters.executionId,
-    Parameters.id1
+    Parameters.id2
   ],
   headerParameters: [Parameters.accept],
   serializer
@@ -1355,7 +1394,7 @@ const workspaceGetOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.WorkspaceDto
     }
   },
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id2],
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id1],
   headerParameters: [Parameters.accept],
   serializer
 };
@@ -1364,7 +1403,7 @@ const workspaceUpdateOperationSpec: coreClient.OperationSpec = {
   httpMethod: "PUT",
   responses: { 200: {} },
   requestBody: Parameters.body8,
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id2],
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id1],
   headerParameters: [Parameters.contentType],
   mediaType: "json",
   serializer

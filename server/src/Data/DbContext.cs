@@ -29,12 +29,17 @@ public class StepWiseDbContext :
     public DbSet<StepWiseSystem>
     SWSystem { get; set; } = null!;
 
+    public DbSet<Attachment>
+    Attachments { get; set; } = null!;
+
     public DbSet<Organization>
     Orgs { get; set; } = null!;
     public DbSet<Workspace>
     Workspaces { get; set; } = null!;
     public DbSet<Runbook>
     Runbooks { get; set; } = null!;
+    public DbSet<RunbookPublication>
+    RunbookPublications { get; set; } = null!;
     public DbSet<RunbookExecution>
     RunbookExecutions { get; set; } = null!;
     public DbSet<RunbookFts>

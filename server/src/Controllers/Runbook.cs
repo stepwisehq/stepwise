@@ -286,9 +286,19 @@ public class RunbooksController : ControllerBase {
         var authResult = await _auth.AuthorizeAsync(User, dbRunbook, RunbookOperations.Update);
         if (!authResult.Succeeded) return Forbid();
 
-        await _docs.Publish2(dbRunbook.DocId);
-        await _runbooks.IndexRunbook(dbRunbook);
+        await using var tx = await _db.Database.BeginTransactionAsync();
 
+        var doc = await _docs.Publish2(dbRunbook.DocId);
+        var publication = new RunbookPublication {
+            OrgId = org,
+            Runbook = dbRunbook,
+            DocSnapshot = doc.Snapshot,
+            WorkflowId = dbRunbook.WorkflowId,
+            WorkflowRevision = dbRunbook.WorkflowRevision
+        };
+        _db.Add(publication);
+        await _runbooks.IndexRunbook(dbRunbook);
+        await tx.CommitAsync();
         return true;
     }
 

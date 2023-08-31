@@ -305,6 +305,56 @@ namespace StepWise.Data.Migrations
                     b.ToTable("asp_net_users", (string)null);
                 });
 
+            modelBuilder.Entity("StepWise.Data.Models.Attachment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Discriminator")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("discriminator");
+
+                    b.Property<Guid>("FileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("file_id");
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_attachments");
+
+                    b.HasIndex("FileId")
+                        .HasDatabaseName("ix_attachments_file_id");
+
+                    b.HasIndex("OrgId")
+                        .HasDatabaseName("ix_attachments_org_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_attachments_user_id");
+
+                    b.ToTable("attachments", (string)null);
+
+                    b.HasDiscriminator<string>("Discriminator").HasValue("Attachment");
+
+                    b.UseTphMappingStrategy();
+                });
+
             modelBuilder.Entity("StepWise.Data.Models.Blob", b =>
                 {
                     b.Property<Guid>("Id")
@@ -316,22 +366,31 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("bytea")
                         .HasColumnName("content");
 
-                    b.Property<string>("FileName")
-                        .HasColumnType("text")
-                        .HasColumnName("file_name");
-
-                    b.Property<long>("Length")
-                        .HasColumnType("bigint")
-                        .HasColumnName("length");
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
 
                     b.Property<string>("MediaType")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("media_type");
 
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
                     b.Property<int>("OrgId")
                         .HasColumnType("integer")
                         .HasColumnName("org_id");
+
+                    b.Property<long>("Size")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
 
                     b.HasKey("Id")
                         .HasName("pk_files");
@@ -349,9 +408,17 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
                     b.Property<int>("OrgId")
                         .HasColumnType("integer")
                         .HasColumnName("org_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
@@ -376,54 +443,6 @@ namespace StepWise.Data.Migrations
                     b.ToTable("docs");
                 });
 
-            modelBuilder.Entity("StepWise.Data.Models.DocAttachment", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<Guid>("DocId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("doc_id");
-
-                    b.Property<Guid>("FileId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("file_id");
-
-                    b.Property<int>("OrgId")
-                        .HasColumnType("integer")
-                        .HasColumnName("org_id");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_id");
-
-                    b.HasKey("Id")
-                        .HasName("pk_doc_attachments");
-
-                    b.HasIndex("DocId")
-                        .HasDatabaseName("ix_doc_attachments_doc_id");
-
-                    b.HasIndex("FileId")
-                        .HasDatabaseName("ix_doc_attachments_file_id");
-
-                    b.HasIndex("OrgId")
-                        .HasDatabaseName("ix_doc_attachments_org_id");
-
-                    b.HasIndex("UserId")
-                        .HasDatabaseName("ix_doc_attachments_user_id");
-
-                    b.ToTable("doc_attachments", (string)null);
-                });
-
             modelBuilder.Entity("StepWise.Data.Models.DocCommit", b =>
                 {
                     b.Property<Guid>("DocId")
@@ -433,6 +452,10 @@ namespace StepWise.Data.Migrations
                     b.Property<int>("Version")
                         .HasColumnType("integer")
                         .HasColumnName("version");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
 
                     b.Property<string>("Ref")
                         .IsRequired()
@@ -470,6 +493,10 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("version");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
                     b.Property<JsonElement>("DocJson")
                         .HasColumnType("jsonb")
                         .HasColumnName("doc_json");
@@ -483,6 +510,10 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_published");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
                     b.HasKey("DocId", "Version")
                         .HasName("pk_doc_snapshots");
 
@@ -490,61 +521,6 @@ namespace StepWise.Data.Migrations
                         .HasDatabaseName("ix_doc_snapshots_doc_id_is_published_version");
 
                     b.ToTable("doc_snapshots", (string)null);
-                });
-
-            modelBuilder.Entity("StepWise.Data.Models.ExecutionAttachment", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<Guid>("ExecutionId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("execution_id");
-
-                    b.Property<Guid>("FileId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("file_id");
-
-                    b.Property<int>("OrgId")
-                        .HasColumnType("integer")
-                        .HasColumnName("org_id");
-
-                    b.Property<Guid?>("StepId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("step_id");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_id");
-
-                    b.HasKey("Id")
-                        .HasName("pk_execution_attachments");
-
-                    b.HasIndex("ExecutionId")
-                        .HasDatabaseName("ix_execution_attachments_execution_id");
-
-                    b.HasIndex("FileId")
-                        .HasDatabaseName("ix_execution_attachments_file_id");
-
-                    b.HasIndex("OrgId")
-                        .HasDatabaseName("ix_execution_attachments_org_id");
-
-                    b.HasIndex("StepId")
-                        .HasDatabaseName("ix_execution_attachments_step_id");
-
-                    b.HasIndex("UserId")
-                        .HasDatabaseName("ix_execution_attachments_user_id");
-
-                    b.ToTable("execution_attachments", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.FtsRewrite", b =>
@@ -1135,7 +1111,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("rank_container_id");
 
-                    b.Property<DateTime>("UpdatedAt")
+                    b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
 
@@ -1216,7 +1192,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("runbook_id");
 
-                    b.Property<DateTime>("UpdatedAt")
+                    b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
 
@@ -1244,6 +1220,10 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("runbook_id");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
                     b.Property<string>("DocString")
                         .IsRequired()
                         .HasColumnType("text")
@@ -1265,6 +1245,10 @@ namespace StepWise.Data.Migrations
                         .HasAnnotation("Npgsql:TsVectorConfig", "english")
                         .HasAnnotation("Npgsql:TsVectorProperties", new[] { "Name", "DocString" });
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
                     b.Property<int>("WorkspaceId")
                         .HasColumnType("integer")
                         .HasColumnName("workspace_id");
@@ -1284,6 +1268,63 @@ namespace StepWise.Data.Migrations
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("SearchVector", "OrgId"), "GIN");
 
                     b.ToTable("runbook_fts", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.RunbookPublication", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("DocSnapshotDocId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("doc_snapshot_doc_id");
+
+                    b.Property<int>("DocSnapshotVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("doc_snapshot_version");
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.Property<Guid>("RunbookId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("runbook_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("WorkflowId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("workflow_id");
+
+                    b.Property<int>("WorkflowRevision")
+                        .HasColumnType("integer")
+                        .HasColumnName("workflow_revision");
+
+                    b.HasKey("Id")
+                        .HasName("pk_runbook_publications");
+
+                    b.HasIndex("OrgId")
+                        .HasDatabaseName("ix_runbook_publications_org_id");
+
+                    b.HasIndex("RunbookId")
+                        .HasDatabaseName("ix_runbook_publications_runbook_id");
+
+                    b.HasIndex("DocSnapshotDocId", "DocSnapshotVersion")
+                        .HasDatabaseName("ix_runbook_publications_doc_snapshot_doc_id_doc_snapshot_versi");
+
+                    b.HasIndex("WorkflowId", "WorkflowRevision")
+                        .HasDatabaseName("ix_runbook_publications_workflow_id_workflow_revision");
+
+                    b.ToTable("runbook_publications", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.StepWiseSystem", b =>
@@ -1321,6 +1362,10 @@ namespace StepWise.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
                     b.Property<bool>("IsDefault")
                         .HasColumnType("boolean")
                         .HasColumnName("is_default");
@@ -1337,6 +1382,10 @@ namespace StepWise.Data.Migrations
                     b.Property<Guid>("RunbookContainerId")
                         .HasColumnType("uuid")
                         .HasColumnName("runbook_container_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
 
                     b.HasKey("Id")
                         .HasName("pk_workspaces");
@@ -1383,6 +1432,10 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
                     b.Property<Guid>("CurrentStepId")
                         .HasColumnType("uuid")
                         .HasColumnName("current_step_id");
@@ -1406,6 +1459,10 @@ namespace StepWise.Data.Migrations
                     b.Property<ExecutionStatus>("Status")
                         .HasColumnType("execution_status")
                         .HasColumnName("status");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
 
                     b.Property<Guid>("WorkflowId")
                         .HasColumnType("uuid")
@@ -1541,6 +1598,10 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("revision");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
                     b.Property<string>("Definition")
                         .IsRequired()
                         .HasColumnType("json")
@@ -1554,6 +1615,10 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("org_id");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
                     b.HasKey("Id", "Revision")
                         .HasName("pk_workflows");
 
@@ -1561,6 +1626,45 @@ namespace StepWise.Data.Migrations
                         .HasDatabaseName("ix_workflows_org_id");
 
                     b.ToTable("workflows", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.DocAttachment", b =>
+                {
+                    b.HasBaseType("StepWise.Data.Models.Attachment");
+
+                    b.Property<Guid>("DocId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("doc_id");
+
+                    b.HasIndex("DocId")
+                        .HasDatabaseName("ix_attachments_doc_id");
+
+                    b.ToTable("attachments");
+
+                    b.HasDiscriminator().HasValue("DocAttachment");
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.ExecutionAttachment", b =>
+                {
+                    b.HasBaseType("StepWise.Data.Models.Attachment");
+
+                    b.Property<Guid>("ExecutionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("execution_id");
+
+                    b.Property<Guid?>("StepId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("step_id");
+
+                    b.HasIndex("ExecutionId")
+                        .HasDatabaseName("ix_attachments_execution_id");
+
+                    b.HasIndex("StepId")
+                        .HasDatabaseName("ix_attachments_step_id");
+
+                    b.ToTable("attachments");
+
+                    b.HasDiscriminator().HasValue("ExecutionAttachment");
                 });
 
             modelBuilder.Entity("StepWise.Orchestration.ExecutionPromptBool", b =>
@@ -1683,6 +1787,36 @@ namespace StepWise.Data.Migrations
                     b.Navigation("Org");
                 });
 
+            modelBuilder.Entity("StepWise.Data.Models.Attachment", b =>
+                {
+                    b.HasOne("StepWise.Data.Models.Blob", "File")
+                        .WithMany()
+                        .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_attachments_files_file_id");
+
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
+                        .WithMany()
+                        .HasForeignKey("OrgId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_attachments_orgs_org_id");
+
+                    b.HasOne("StepWise.Data.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_attachments_users_user_id");
+
+                    b.Navigation("File");
+
+                    b.Navigation("Org");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("StepWise.Data.Models.Blob", b =>
                 {
                     b.HasOne("StepWise.Data.Models.Organization", "Org")
@@ -1725,45 +1859,6 @@ namespace StepWise.Data.Migrations
                     b.Navigation("Workspace");
                 });
 
-            modelBuilder.Entity("StepWise.Data.Models.DocAttachment", b =>
-                {
-                    b.HasOne("StepWise.Data.Models.Doc", "Doc")
-                        .WithMany("Attachments")
-                        .HasForeignKey("DocId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_doc_attachments_docs_doc_id");
-
-                    b.HasOne("StepWise.Data.Models.Blob", "File")
-                        .WithMany()
-                        .HasForeignKey("FileId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_doc_attachments_files_file_id");
-
-                    b.HasOne("StepWise.Data.Models.Organization", "Org")
-                        .WithMany()
-                        .HasForeignKey("OrgId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_doc_attachments_orgs_org_id");
-
-                    b.HasOne("StepWise.Data.Models.ApplicationUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_doc_attachments_users_user_id");
-
-                    b.Navigation("Doc");
-
-                    b.Navigation("File");
-
-                    b.Navigation("Org");
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("StepWise.Data.Models.DocCommit", b =>
                 {
                     b.HasOne("StepWise.Data.Models.Doc", "Doc")
@@ -1795,52 +1890,6 @@ namespace StepWise.Data.Migrations
                         .HasConstraintName("fk_doc_snapshots_docs_doc_id");
 
                     b.Navigation("Doc");
-                });
-
-            modelBuilder.Entity("StepWise.Data.Models.ExecutionAttachment", b =>
-                {
-                    b.HasOne("StepWise.Orchestration.Execution", "Execution")
-                        .WithMany()
-                        .HasForeignKey("ExecutionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_execution_attachments_executions_execution_id");
-
-                    b.HasOne("StepWise.Data.Models.Blob", "File")
-                        .WithMany()
-                        .HasForeignKey("FileId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_execution_attachments_files_file_id");
-
-                    b.HasOne("StepWise.Data.Models.Organization", "Org")
-                        .WithMany()
-                        .HasForeignKey("OrgId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_execution_attachments_orgs_org_id");
-
-                    b.HasOne("StepWise.Orchestration.ExecutionStep", "Step")
-                        .WithMany()
-                        .HasForeignKey("StepId")
-                        .HasConstraintName("fk_execution_attachments_execution_steps_step_id");
-
-                    b.HasOne("StepWise.Data.Models.ApplicationUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_execution_attachments_users_user_id");
-
-                    b.Navigation("Execution");
-
-                    b.Navigation("File");
-
-                    b.Navigation("Org");
-
-                    b.Navigation("Step");
-
-                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.LargeObjectBlob", b =>
@@ -1988,6 +2037,45 @@ namespace StepWise.Data.Migrations
                     b.Navigation("Workspace");
                 });
 
+            modelBuilder.Entity("StepWise.Data.Models.RunbookPublication", b =>
+                {
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
+                        .WithMany()
+                        .HasForeignKey("OrgId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_runbook_publications_orgs_org_id");
+
+                    b.HasOne("StepWise.Data.Models.Runbook", "Runbook")
+                        .WithMany()
+                        .HasForeignKey("RunbookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_runbook_publications_runbooks_runbook_id");
+
+                    b.HasOne("StepWise.Data.Models.DocSnapshot", "DocSnapshot")
+                        .WithMany()
+                        .HasForeignKey("DocSnapshotDocId", "DocSnapshotVersion")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_runbook_publications_doc_snapshots_doc_snapshot_doc_id_doc_snap");
+
+                    b.HasOne("StepWise.Orchestration.Workflow", "Workflow")
+                        .WithMany()
+                        .HasForeignKey("WorkflowId", "WorkflowRevision")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_runbook_publications_workflows_workflow_id");
+
+                    b.Navigation("DocSnapshot");
+
+                    b.Navigation("Org");
+
+                    b.Navigation("Runbook");
+
+                    b.Navigation("Workflow");
+                });
+
             modelBuilder.Entity("StepWise.Data.Models.Workspace", b =>
                 {
                     b.HasOne("StepWise.Data.Models.Organization", "Org")
@@ -2071,6 +2159,37 @@ namespace StepWise.Data.Migrations
                         .HasConstraintName("fk_workflows_orgs_org_id");
 
                     b.Navigation("Org");
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.DocAttachment", b =>
+                {
+                    b.HasOne("StepWise.Data.Models.Doc", "Doc")
+                        .WithMany("Attachments")
+                        .HasForeignKey("DocId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_attachments_docs_doc_id");
+
+                    b.Navigation("Doc");
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.ExecutionAttachment", b =>
+                {
+                    b.HasOne("StepWise.Orchestration.Execution", "Execution")
+                        .WithMany()
+                        .HasForeignKey("ExecutionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_attachments_executions_execution_id");
+
+                    b.HasOne("StepWise.Orchestration.ExecutionStep", "Step")
+                        .WithMany()
+                        .HasForeignKey("StepId")
+                        .HasConstraintName("fk_attachments_execution_steps_step_id");
+
+                    b.Navigation("Execution");
+
+                    b.Navigation("Step");
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.Doc", b =>

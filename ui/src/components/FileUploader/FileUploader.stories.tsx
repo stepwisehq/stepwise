@@ -17,7 +17,7 @@ type Story = StoryObj<typeof meta>
 
 export const Default : Story = {
     args: {
-        uploader: new UploadStore(new StepWise('localhost'))
+        uploader: new UploadStore()
     },
     render: (args) => {
         return <FileUploader {...args}/>

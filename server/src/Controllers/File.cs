@@ -49,7 +49,7 @@ public class FilesController : ControllerBase {
         if (blob == null) return NotFound();
 
         Response.ContentType = blob.MediaType;
-        Response.ContentLength = blob.Length;
+        Response.ContentLength = blob.Size;
         Response.StatusCode = StatusCodes.Status200OK;
 
         await Response.StartAsync();
@@ -76,8 +76,8 @@ public class FilesController : ControllerBase {
         var fileReq = new CreateFileRequest() {
             OrgId = orgId,
             MediaType = dto.MediaType,
-            FileName = dto.FileName,
-            Length = dto.Length
+            Name = dto.Name,
+            Size = dto.ContentLength
         };
 
         var tx = await _db.Database.BeginTransactionAsync();
@@ -93,9 +93,9 @@ public class FilesController : ControllerBase {
 
         var res = new FileInfoDto {
             Id = file.Id,
-            FileName = file.FileName,
+            Name = file.Name,
             MediaType = file.MediaType,
-            Length = file.Length,
+            Size = file.Size,
             Url = link
         };
 

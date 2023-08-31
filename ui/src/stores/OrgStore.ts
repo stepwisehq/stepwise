@@ -4,8 +4,8 @@ import { createUseStore } from "./util"
 
 
 export class OrgStore {
-    orgsById = new Map<number, Org>()
-    orgsByKey = new Map<string, Org>()
+    byId = new Map<number, Org>()
+    byKey = new Map<string, Org>()
     orgs: Org[] = []
 
     constructor(readonly sw: StepWise) {
@@ -13,15 +13,15 @@ export class OrgStore {
     }
 
     add(org: Org) {
-        const existing = this.orgsById.get(org.id)
+        const existing = this.byId.get(org.id)
 
         if (existing) {
             existing.fromSpec(org.toSpec())
             return existing
         }
 
-        this.orgsById.set(org.id, org)
-        this.orgsByKey.set(org.key, org)
+        this.byId.set(org.id, org)
+        this.byKey.set(org.key, org)
         this.orgs.push(org)
 
         return org

@@ -6,6 +6,7 @@ using StepWise.Prose;
 using StepWise.Data.Interceptors;
 using StepWise.Prose.Model;
 using StepWise.Prose.Transformation;
+using StepWise.Data.Models.Intefaces;
 
 namespace StepWise.Data.Models;
 
@@ -13,27 +14,26 @@ namespace StepWise.Data.Models;
 public class Doc {
     public Guid
     Id { get; init; } = Guid.NewGuid();
-
     public Organization?
     Org { get; init; }
     public required int OrgId { get; set; }
-
     public Workspace?
     Workspace { get; set; }
     public int WorkspaceId { get; set; }
-
     public ApplicationUser?
     User { get; init; }
     public required Guid UserId { get; init; }
-
     public List<DocCommit>
     Commits { get; init; } = new();
-
     public List<DocAttachment>
     Attachments { get; } = new List<DocAttachment>();
-
     public List<DocSnapshot>
     Snapshots { get; } = new();
+
+    public DateTime
+    CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime?
+    UpdatedAt { get; set; }
 
     [NotMapped]
     public int
@@ -75,7 +75,7 @@ public class Doc {
 
 [Index(nameof(DocId), nameof(IsPublished), nameof(Version))]
 [PrimaryKey(nameof(DocId), nameof(Version))]
-public class DocSnapshot {
+public class DocSnapshot : ITemporal {
     public Doc? Doc { get; init; }
     public Guid
     DocId { get; init; }
@@ -87,6 +87,11 @@ public class DocSnapshot {
     DocJson { get; init; }
     public List<Guid>
     EditorIds { get; init; } = new();
+
+    public DateTime
+    CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime?
+    UpdatedAt { get; set; }
 }
 
 [Index(nameof(Ref), IsUnique = true)]
@@ -111,6 +116,9 @@ public class DocCommit : ICommit {
 
     public Doc?
     Doc { get; init; }
+
+    public DateTime
+    CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
 

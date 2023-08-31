@@ -193,15 +193,15 @@ export const FileInfoDto: coreClient.CompositeMapper = {
           name: "String"
         }
       },
-      fileName: {
-        serializedName: "fileName",
+      name: {
+        serializedName: "name",
         nullable: true,
         type: {
           name: "String"
         }
       },
-      length: {
-        serializedName: "length",
+      size: {
+        serializedName: "size",
         required: true,
         type: {
           name: "Number"
@@ -534,11 +534,11 @@ export const ResponseCreateDto: coreClient.CompositeMapper = {
     name: "Composite",
     className: "ResponseCreateDto",
     modelProperties: {
-      state: {
+      step: {
         constraints: {
           MinLength: 1
         },
-        serializedName: "state",
+        serializedName: "step",
         required: true,
         type: {
           name: "String"
@@ -1003,8 +1003,8 @@ export const FileCreateDto: coreClient.CompositeMapper = {
     name: "Composite",
     className: "FileCreateDto",
     modelProperties: {
-      length: {
-        serializedName: "length",
+      contentLength: {
+        serializedName: "contentLength",
         required: true,
         type: {
           name: "Number"
@@ -1020,11 +1020,11 @@ export const FileCreateDto: coreClient.CompositeMapper = {
           name: "String"
         }
       },
-      fileName: {
+      name: {
         constraints: {
           MinLength: 1
         },
-        serializedName: "fileName",
+        serializedName: "name",
         required: true,
         type: {
           name: "String"

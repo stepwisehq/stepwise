@@ -3,6 +3,8 @@ import { makeAutoObservable, toJS } from "mobx"
 import { Step, Workflow } from "./WorkflowDefinition"
 import { createUseStore } from "./util"
 import { TransferProgressEvent } from "@azure/core-rest-pipeline"
+import { OperationRequestOptions } from "@azure/core-client"
+import { ExecutionAttachmentStore } from "./AttachmentStore"
 
 
 export interface IWorkflow {
@@ -41,7 +43,10 @@ export class WorkflowStore {
 
     private eventTarget: WorkflowEventTarget = new WorkflowEventTarget
 
-    constructor(readonly sw: StepWise) {
+    constructor(
+        readonly sw: StepWise,
+        readonly attachments: ExecutionAttachmentStore
+    ) {
         makeAutoObservable(this)
     }
 
@@ -79,15 +84,42 @@ export class WorkflowStore {
         wf?.updateFromExecutionDto(executionDto)
     }
 
+    async createAttachment(wf: Workflow, file: File, opts?: OperationRequestOptions) {
+        return await this.attachments.createAttachment(file, wf.orgId, wf.executionId!, null, opts)
+    }
+
+    async createStepAttachment(step: Step, file: File, opts?: OperationRequestOptions) {
+        const wf = step.workflow!
+        return await this.attachments.createAttachment(file, wf.orgId, wf.executionId!, step.id, opts)
+    }
+
+    async createAttachmentByIds(...args: Parameters<ExecutionAttachmentStore['createAttachment']>) {
+        return await this.attachments.createAttachment(...args)
+    }
+
+    async loadAttachments(orgId: number, executionId: string) {
+        const wf = this.workflows.find(wf => wf.executionId === executionId)
+        if (!wf) return
+        const attachments = await this.sw.executionAttachmentList(orgId, executionId)
+        wf.attachments = attachments
+        for (const attachment of attachments) {
+            const step = wf.stepsById.get(attachment.stepId)
+            if (!step) continue
+
+            step.addAttachment(attachment)
+        }
+        console.log("Attachments", attachments)
+    }
+
     /** Update workflow with data from execution. */
     async refresh(wf: Workflow, executionId: string) {
         const executionDto = await this.sw.executionGet(wf.orgId, executionId)
         wf.updateFromExecutionDto(executionDto)
     }
 
-    async response(executionId: string, state: string, prompt: string, value: any) {
-        await this.sw.executionResponseCreate(1, executionId, {
-            state,
+    async response(orgId: number, executionId: string, step: string, prompt: string, value: any) {
+        await this.sw.executionResponseCreate(orgId, executionId, {
+            step,
             prompt,
             value
         })
@@ -104,19 +136,6 @@ export class WorkflowStore {
     onDidChangeMode(fn: WorkflowLoadedEvtHandler): () => void {
         this.eventTarget.addEventListener(WorkflowEvent.Loaded, fn)
         return () => this.eventTarget.removeEventListener(WorkflowEvent.Loaded, fn)
-    }
-
-    async createStepAttachment(step: Step, file: File, onProgress: (progress: TransferProgressEvent) => void) {
-        if (!step.workflow?.executionId) throw new Error("Unable to create attachment; step is not part of an execution.")
-
-        const attachment = await this.sw.executionStepAttachmentCreate(
-            step.workflow.orgId,
-            step.workflow.executionId,
-            step.id,
-            file.type, file.size, {xSwFilename: file.name, data: file, requestOptions: {onUploadProgress: onProgress}})
-
-        step.addAttachment(attachment)
-        return attachment
     }
 }
 export const [WorkflowContext, useWorkflowStore] = createUseStore(WorkflowStore)

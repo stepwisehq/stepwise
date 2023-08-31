@@ -1,4 +1,5 @@
 import { StepWise } from "../client/stepWise.js"
+import { ExecutionAttachmentStore } from "./AttachmentStore.js"
 import { AuthStore } from "./AuthStore.js"
 import { DocStore } from "./DocStore.js"
 import { OrgStore } from "./OrgStore.js"
@@ -20,6 +21,7 @@ export class RootStore {
     docs: DocStore
     runbooks: RunbookStore
     workflows: WorkflowStore
+    executionAttachments: ExecutionAttachmentStore
     tasks: TaskStore
     uploads: UploadStore
     workspaceCtx: WorkspaceCtx
@@ -31,7 +33,8 @@ export class RootStore {
         this.theme = this.register(new ThemeStore)
         this.docs = this.register(new DocStore(this.sw))
         this.auth = this.register(new AuthStore(this.sw))
-        this.workflows = this.register(new WorkflowStore(this.sw))
+        this.executionAttachments = this.register(new ExecutionAttachmentStore(this.sw))
+        this.workflows = this.register(new WorkflowStore(this.sw, this.executionAttachments))
         this.tasks = this.register(new TaskStore(this.sw))
         this.runbooks = this.register(new RunbookStore(this.sw, this.workflows, this.docs))
         this.uploads = this.register(new UploadStore())

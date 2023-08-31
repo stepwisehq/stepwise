@@ -21,6 +21,7 @@
     "@rjsf/utils": "5.11.2",
     "@rjsf/validator-ajv8": "5.11.2",
     "@stepwisehq/prosemirror-collab-commit": "1.0.0",
+    "@swc/plugin-styled-components": "^1.5.74",
     "@tabler/icons-react": "2.32.0",
     "@tiptap/core": "2.1.7",
     "@tiptap/extension-dropcursor": "2.1.7",
@@ -105,7 +106,7 @@
     "tailwindcss": "^3.2.4",
     "typescript": "5.0.2",
     "vite": "4.4.9",
-    "vitest": "^0.28.3"
+    "vitest": "0.34.3"
   },
   "packageManager": "pnpm@7.26.0"
 }

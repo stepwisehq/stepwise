@@ -36,6 +36,11 @@ public class Execution : IHasInit {
     public List<BreakPoint>
     BreakPoints { get; init; } = new();
 
+    public DateTime
+    CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime?
+    UpdatedAt { get; set; }
+
     public DateTime?
     StartedAt { get; set; } = DateTime.UtcNow;
     public DateTime?

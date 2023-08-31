@@ -58,6 +58,8 @@ export class Workflow {
     }
     executionId?: string
 
+    attachments: Array<ExecutionAttachmentDto> = []
+
     startedAt?: Date
     finishedAt?: Date
 

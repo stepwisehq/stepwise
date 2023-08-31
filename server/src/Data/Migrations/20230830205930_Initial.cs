@@ -355,9 +355,11 @@ namespace StepWise.Data.Migrations
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
                     media_type = table.Column<string>(type: "text", nullable: false),
-                    file_name = table.Column<string>(type: "text", nullable: true),
+                    name = table.Column<string>(type: "text", nullable: true),
                     content = table.Column<byte[]>(type: "bytea", nullable: true),
-                    length = table.Column<long>(type: "bigint", nullable: false)
+                    size = table.Column<long>(type: "bigint", nullable: false),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -378,7 +380,9 @@ namespace StepWise.Data.Migrations
                     revision = table.Column<int>(type: "integer", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
                     name = table.Column<string>(type: "text", nullable: true),
-                    definition = table.Column<string>(type: "json", nullable: false)
+                    definition = table.Column<string>(type: "json", nullable: false),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -400,7 +404,9 @@ namespace StepWise.Data.Migrations
                     name = table.Column<string>(type: "text", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
                     is_default = table.Column<bool>(type: "boolean", nullable: false),
-                    runbook_container_id = table.Column<Guid>(type: "uuid", nullable: false)
+                    runbook_container_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -532,6 +538,8 @@ namespace StepWise.Data.Migrations
                     workflow_id = table.Column<Guid>(type: "uuid", nullable: false),
                     workflow_revision = table.Column<int>(type: "integer", nullable: false),
                     current_step_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     started_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     finished_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     duration = table.Column<TimeSpan>(type: "interval", nullable: true)
@@ -554,7 +562,9 @@ namespace StepWise.Data.Migrations
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
                     workspace_id = table.Column<int>(type: "integer", nullable: false),
-                    user_id = table.Column<Guid>(type: "uuid", nullable: false)
+                    user_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -610,47 +620,6 @@ namespace StepWise.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "doc_attachments",
-                columns: table => new
-                {
-                    id = table.Column<Guid>(type: "uuid", nullable: false),
-                    doc_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    org_id = table.Column<int>(type: "integer", nullable: false),
-                    user_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    file_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_doc_attachments", x => x.id);
-                    table.ForeignKey(
-                        name: "fk_doc_attachments_docs_doc_id",
-                        column: x => x.doc_id,
-                        principalTable: "docs",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_doc_attachments_files_file_id",
-                        column: x => x.file_id,
-                        principalTable: "files",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_doc_attachments_orgs_org_id",
-                        column: x => x.org_id,
-                        principalTable: "orgs",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_doc_attachments_users_user_id",
-                        column: x => x.user_id,
-                        principalTable: "asp_net_users",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "doc_commits",
                 columns: table => new
                 {
@@ -658,7 +627,8 @@ namespace StepWise.Data.Migrations
                     doc_id = table.Column<Guid>(type: "uuid", nullable: false),
                     user_id = table.Column<Guid>(type: "uuid", nullable: false),
                     @ref = table.Column<string>(name: "ref", type: "text", nullable: false),
-                    steps = table.Column<JsonElement>(type: "jsonb", nullable: false)
+                    steps = table.Column<JsonElement>(type: "jsonb", nullable: false),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -685,7 +655,9 @@ namespace StepWise.Data.Migrations
                     version = table.Column<int>(type: "integer", nullable: false),
                     is_published = table.Column<bool>(type: "boolean", nullable: false),
                     doc_json = table.Column<JsonElement>(type: "jsonb", nullable: false),
-                    editor_ids = table.Column<List<Guid>>(type: "uuid[]", nullable: false)
+                    editor_ids = table.Column<List<Guid>>(type: "uuid[]", nullable: false),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -715,7 +687,7 @@ namespace StepWise.Data.Migrations
                     workflow_id = table.Column<Guid>(type: "uuid", nullable: false),
                     workflow_revision = table.Column<int>(type: "integer", nullable: false),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -764,46 +736,54 @@ namespace StepWise.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "execution_attachments",
+                name: "attachments",
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
-                    execution_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    step_id = table.Column<Guid>(type: "uuid", nullable: true),
                     org_id = table.Column<int>(type: "integer", nullable: false),
                     user_id = table.Column<Guid>(type: "uuid", nullable: false),
                     file_id = table.Column<Guid>(type: "uuid", nullable: false),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    discriminator = table.Column<string>(type: "text", nullable: false),
+                    doc_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    execution_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    step_id = table.Column<Guid>(type: "uuid", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_execution_attachments", x => x.id);
+                    table.PrimaryKey("pk_attachments", x => x.id);
                     table.ForeignKey(
-                        name: "fk_execution_attachments_execution_steps_step_id",
+                        name: "fk_attachments_docs_doc_id",
+                        column: x => x.doc_id,
+                        principalTable: "docs",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_attachments_execution_steps_step_id",
                         column: x => x.step_id,
                         principalTable: "workflow_execution_steps",
                         principalColumn: "id");
                     table.ForeignKey(
-                        name: "fk_execution_attachments_executions_execution_id",
+                        name: "fk_attachments_executions_execution_id",
                         column: x => x.execution_id,
                         principalTable: "workflow_executions",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "fk_execution_attachments_files_file_id",
+                        name: "fk_attachments_files_file_id",
                         column: x => x.file_id,
                         principalTable: "files",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "fk_execution_attachments_orgs_org_id",
+                        name: "fk_attachments_orgs_org_id",
                         column: x => x.org_id,
                         principalTable: "orgs",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "fk_execution_attachments_users_user_id",
+                        name: "fk_attachments_users_user_id",
                         column: x => x.user_id,
                         principalTable: "asp_net_users",
                         principalColumn: "id",
@@ -872,7 +852,7 @@ namespace StepWise.Data.Migrations
                     doc_version = table.Column<int>(type: "integer", nullable: false),
                     execution_id = table.Column<Guid>(type: "uuid", nullable: false),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -914,7 +894,9 @@ namespace StepWise.Data.Migrations
                     doc_string = table.Column<string>(type: "text", nullable: false),
                     search_vector = table.Column<NpgsqlTsVector>(type: "tsvector", nullable: true)
                         .Annotation("Npgsql:TsVectorConfig", "english")
-                        .Annotation("Npgsql:TsVectorProperties", new[] { "name", "doc_string" })
+                        .Annotation("Npgsql:TsVectorProperties", new[] { "name", "doc_string" }),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -936,6 +918,49 @@ namespace StepWise.Data.Migrations
                         column: x => x.workspace_id,
                         principalTable: "workspaces",
                         principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "runbook_publications",
+                columns: table => new
+                {
+                    id = table.Column<Guid>(type: "uuid", nullable: false),
+                    org_id = table.Column<int>(type: "integer", nullable: false),
+                    runbook_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    doc_snapshot_doc_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    doc_snapshot_version = table.Column<int>(type: "integer", nullable: false),
+                    workflow_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    workflow_revision = table.Column<int>(type: "integer", nullable: false),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_runbook_publications", x => x.id);
+                    table.ForeignKey(
+                        name: "fk_runbook_publications_doc_snapshots_doc_snapshot_doc_id_doc_snap",
+                        columns: x => new { x.doc_snapshot_doc_id, x.doc_snapshot_version },
+                        principalTable: "doc_snapshots",
+                        principalColumns: new[] { "doc_id", "version" },
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_runbook_publications_orgs_org_id",
+                        column: x => x.org_id,
+                        principalTable: "orgs",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_runbook_publications_runbooks_runbook_id",
+                        column: x => x.runbook_id,
+                        principalTable: "runbooks",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_runbook_publications_workflows_workflow_id",
+                        columns: x => new { x.workflow_id, x.workflow_revision },
+                        principalTable: "workflows",
+                        principalColumns: new[] { "id", "revision" },
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -987,23 +1012,33 @@ namespace StepWise.Data.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "ix_doc_attachments_doc_id",
-                table: "doc_attachments",
+                name: "ix_attachments_doc_id",
+                table: "attachments",
                 column: "doc_id");
 
             migrationBuilder.CreateIndex(
-                name: "ix_doc_attachments_file_id",
-                table: "doc_attachments",
+                name: "ix_attachments_execution_id",
+                table: "attachments",
+                column: "execution_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_attachments_file_id",
+                table: "attachments",
                 column: "file_id");
 
             migrationBuilder.CreateIndex(
-                name: "ix_doc_attachments_org_id",
-                table: "doc_attachments",
+                name: "ix_attachments_org_id",
+                table: "attachments",
                 column: "org_id");
 
             migrationBuilder.CreateIndex(
-                name: "ix_doc_attachments_user_id",
-                table: "doc_attachments",
+                name: "ix_attachments_step_id",
+                table: "attachments",
+                column: "step_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_attachments_user_id",
+                table: "attachments",
                 column: "user_id");
 
             migrationBuilder.CreateIndex(
@@ -1036,31 +1071,6 @@ namespace StepWise.Data.Migrations
                 name: "ix_docs_workspace_id",
                 table: "docs",
                 column: "workspace_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_execution_attachments_execution_id",
-                table: "execution_attachments",
-                column: "execution_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_execution_attachments_file_id",
-                table: "execution_attachments",
-                column: "file_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_execution_attachments_org_id",
-                table: "execution_attachments",
-                column: "org_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_execution_attachments_step_id",
-                table: "execution_attachments",
-                column: "step_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_execution_attachments_user_id",
-                table: "execution_attachments",
-                column: "user_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_files_org_id",
@@ -1172,6 +1182,26 @@ namespace StepWise.Data.Migrations
                 column: "workspace_id");
 
             migrationBuilder.CreateIndex(
+                name: "ix_runbook_publications_doc_snapshot_doc_id_doc_snapshot_versi",
+                table: "runbook_publications",
+                columns: new[] { "doc_snapshot_doc_id", "doc_snapshot_version" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_runbook_publications_org_id",
+                table: "runbook_publications",
+                column: "org_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_runbook_publications_runbook_id",
+                table: "runbook_publications",
+                column: "runbook_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_runbook_publications_workflow_id_workflow_revision",
+                table: "runbook_publications",
+                columns: new[] { "workflow_id", "workflow_revision" });
+
+            migrationBuilder.CreateIndex(
                 name: "ix_runbooks_doc_id",
                 table: "runbooks",
                 column: "doc_id");
@@ -1261,16 +1291,13 @@ namespace StepWise.Data.Migrations
                 name: "asp_net_user_tokens");
 
             migrationBuilder.DropTable(
+                name: "attachments");
+
+            migrationBuilder.DropTable(
                 name: "data_protection_keys");
 
             migrationBuilder.DropTable(
-                name: "doc_attachments");
-
-            migrationBuilder.DropTable(
                 name: "doc_commits");
-
-            migrationBuilder.DropTable(
-                name: "execution_attachments");
 
             migrationBuilder.DropTable(
                 name: "fts_rewrites");
@@ -1316,6 +1343,9 @@ namespace StepWise.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "runbook_fts");
+
+            migrationBuilder.DropTable(
+                name: "runbook_publications");
 
             migrationBuilder.DropTable(
                 name: "stepwise_system");

@@ -20,6 +20,11 @@ public class Workflow {
     Name { get; set; }
     public required WorkflowDefinition
     Definition { get; set; }
+
+    public DateTime
+    CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime?
+    UpdatedAt { get; set; }
 }
 
 public class WorkflowDefinition {

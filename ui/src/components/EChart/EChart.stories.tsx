@@ -37,9 +37,6 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default : Story = {
-    args: {
-        uploader: new UploadStore(new StepWise('localhost'))
-    },
     render: (args) => {
         return <EChart {...args}/>
     }

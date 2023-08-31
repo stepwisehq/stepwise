@@ -1,8 +1,10 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 using StepWise.Data.Models.Intefaces;
 
 namespace StepWise.Data.Models;
 
+[Index(nameof(OrgId), nameof(Name), IsUnique = true)]
 public class Blob {
     public required Guid
     Id { get; init; }
@@ -14,14 +16,19 @@ public class Blob {
     public required string
     MediaType { get; set; }
 
-    public string?
-    FileName { get; set; }
+    public required string
+    Name { get; set; }
 
     public byte[]?
     Content { get; init; }
 
     public required long
-    Length { get; init; }
+    Size { get; init; }
+
+    public DateTime
+    CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime?
+    UpdatedAt { get; set; }
 }
 
 public class LargeObjectBlob {
@@ -54,6 +61,6 @@ public class Attachment : ITemporal {
 
     public DateTime
     CreatedAt { get; set; } = DateTime.UtcNow;
-    public DateTime
-    UpdatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime?
+    UpdatedAt { get; set; }
 }

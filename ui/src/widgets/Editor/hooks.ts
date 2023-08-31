@@ -37,7 +37,7 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<EditorOptions> = 
         instance.registerPlugin(imageUpload({
             upload: async (file: File) => {
                 const sw = new StepWise(location.origin, {allowInsecureConnection: true})
-                const fileInfo = await sw.docAttachmentCreate(doc.id, doc.orgId, file.type, file.size, {data: file})
+                const fileInfo = await sw.docAttachmentCreate(doc.orgId, doc.id, file.type, file.size, {data: file})
                 console.log(fileInfo)
                 return fileInfo
             }

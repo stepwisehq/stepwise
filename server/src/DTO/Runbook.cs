@@ -82,7 +82,7 @@ public record RunbookExecutionDto {
 
     [Required]public DateTime
     CreatedAt { get; set; } = DateTime.UtcNow;
-    [Required]public DateTime
+    [Required]public DateTime?
     UpdatedAt { get; set; } = DateTime.UtcNow;
 
     public static RunbookExecutionDto FromEntity(RunbookExecution ex) {

@@ -5,11 +5,11 @@ namespace StepWise.Dto;
 
 public record FileCreateDto {
     [Required][FromHeader(Name="Content-Length")]public required long
-    Length { get; init; }
+    ContentLength { get; init; }
     [Required][FromHeader(Name="Content-Type")]public required string
     MediaType { get; init; }
     [Required][FromHeader(Name="x-sw-filename")]public required string
-    FileName { get; init; }
+    Name { get; init; }
 }
 
 public record FileInfoDto {
@@ -17,10 +17,10 @@ public record FileInfoDto {
     Id { get; init; }
     [Required]public required string
     MediaType { get; init; }
-    public string?
-    FileName { get; set; }
+    public required string
+    Name { get; set; }
     [Required]public required long
-    Length { get; init; }
+    Size { get; init; }
     [Required]public required string
     Url { get; init;}
 }
@@ -37,6 +37,6 @@ public record AttachmentDto {
 
     [Required]public DateTime
     CreatedAt { get; set; } = DateTime.UtcNow;
-    [Required]public DateTime
+    [Required]public DateTime?
     UpdatedAt { get; set; }
 }

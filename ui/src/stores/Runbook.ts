@@ -6,6 +6,7 @@ import { ExecutionStatus, WorkflowRef } from "@/client/index.js"
 import { WorkflowLoadedEvt, WorkflowStore } from "./Workflow.js"
 import { Workflow } from "./WorkflowDefinition.js"
 import { createUseStore } from "./util.js"
+import { loggedMethod } from "@/util/logmethod.js"
 
 export enum RunbookMoveOp {
     InsertInto = "InsertInto",
@@ -16,9 +17,9 @@ export enum RunbookMoveOp {
 export class RunbookStore {
     runbooks: Runbook[] = []
 
-    runbooksById: Map<string, Runbook> = new Map
+    byId: Map<string, Runbook> = new Map
 
-    selectedRunbook?: Runbook
+    selected?: Runbook
 
     constructor(readonly sw: StepWise, readonly workflows: WorkflowStore, readonly docs: DocStore) {
         makeAutoObservable(this)
@@ -41,16 +42,16 @@ export class RunbookStore {
         const newRunbooks: Runbook[] = []
 
         runbooks.forEach(r => {
-            if (this.runbooksById.has(r.id)) return
+            if (this.byId.has(r.id)) return
 
             const runbook = new Runbook(this, r)
-            this.runbooksById.set(r.id, runbook)
+            this.byId.set(r.id, runbook)
             this.runbooks.push(runbook)
             newRunbooks.push(runbook)
 
             // Find parent
-            if (r.parentId && this.runbooksById.has(r.parentId)) {
-                const parent = this.runbooksById.get(r.parentId)!
+            if (r.parentId && this.byId.has(r.parentId)) {
+                const parent = this.byId.get(r.parentId)!
                 parent.addChild(runbook)
                 runbook.parent = parent
             }
@@ -67,18 +68,19 @@ export class RunbookStore {
     }
 
     remove(runbook: Runbook) {
-        this.runbooksById.delete(runbook.id)
+        this.byId.delete(runbook.id)
         this.runbooks.splice(this.runbooks.indexOf(runbook), 1)
     }
 
     setSelected(runbook: Runbook) {
-        this.selectedRunbook = runbook
+        this.selected = runbook
     }
 
     async search(org: number, query: string) {
         return await this.sw.runbookSearch(org, query)
     }
 
+    @loggedMethod("Hey! ")
     async load(org: number) {
         const runbooks = await this.sw.runbookListByOrg(org)
         this.add(...runbooks)
@@ -112,7 +114,7 @@ export class RunbookStore {
     async loadById(id: string) {
         const runbookDto = await this.sw.runbookGet(id)
         this.add(runbookDto)
-        return this.runbooksById.get(runbookDto.id)!
+        return this.byId.get(runbookDto.id)!
     }
 
     async moveRunbook(runbook: Runbook, target: Runbook, operation: RunbookMoveOp) {

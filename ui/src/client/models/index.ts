@@ -32,8 +32,8 @@ export interface AuthRegisterDto {
 export interface FileInfoDto {
   id: string;
   mediaType: string;
-  fileName?: string;
-  length: number;
+  name?: string;
+  size: number;
   url: string;
 }
 
@@ -94,7 +94,7 @@ export interface IBreakPoint {
 }
 
 export interface ResponseCreateDto {
-  state: string;
+  step: string;
   prompt: string;
   /** Anything */
   value: any;
@@ -177,9 +177,9 @@ export interface WorkspaceCreateDto {
 }
 
 export interface FileCreateDto {
-  length: number;
+  contentLength: number;
   mediaType: string;
-  fileName: string;
+  name: string;
 }
 
 /** Known values of {@link ExecutionStatus} that the service accepts. */
@@ -440,6 +440,13 @@ export interface ExecutionAttachmentCreateOptionalParams
 
 /** Contains response data for the executionAttachmentCreate operation. */
 export type ExecutionAttachmentCreateResponse = ExecutionAttachmentDto;
+
+/** Optional parameters. */
+export interface ExecutionAttachmentListOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the executionAttachmentList operation. */
+export type ExecutionAttachmentListResponse = ExecutionAttachmentDto[];
 
 /** Optional parameters. */
 export interface ExecutionStepAttachmentCreateOptionalParams
