@@ -4,7 +4,7 @@ using StepWise.Data.Models.Intefaces;
 
 namespace StepWise.Data.Models;
 
-[Index(nameof(OrgId), nameof(Name), IsUnique = true)]
+[Index(nameof(OrgId), nameof(ContainerName), nameof(Name), IsUnique = true)]
 public class Blob {
     public required Guid
     Id { get; init; }
@@ -14,10 +14,13 @@ public class Blob {
     public required int OrgId { get; set; }
 
     public required string
-    MediaType { get; set; }
+    ContainerName { get; set; } = "default";
 
     public required string
     Name { get; set; }
+
+    public required string
+    MediaType { get; set; }
 
     public byte[]?
     Content { get; init; }

@@ -25,7 +25,7 @@ public class OrchestrationEntityConfiguration {
 
     private void Configure(EntityTypeBuilder<ExecutionStep> builder) {
         builder.ToTable("workflow_execution_steps");
-        // builder.HasKey("Id", "ExecutionId");
+        builder.HasIndex(e => new { e.ExecutionId, e.Name }).IsUnique();
         builder.Property(e => e.Id).ValueGeneratedNever();
         builder.HasDiscriminator<StepType>("step_type")
             .HasValue<ExecutionPromptStep>(StepType.Prompt)
