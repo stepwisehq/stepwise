@@ -13,6 +13,8 @@ namespace StepWise.Services.Storage;
 public record CreateFileRequest {
     public int
     OrgId { get; init; }
+    public required string
+    ContainerName { get; init; }
     required public string
     MediaType { get; init; }
     required public string
@@ -77,6 +79,7 @@ public class FileSystem {
 
         var file = new Blob() {
             Id = fileId,
+            ContainerName = dto.ContainerName,
             OrgId = dto.OrgId,
             MediaType = dto.MediaType,
             Name = dto.Name,

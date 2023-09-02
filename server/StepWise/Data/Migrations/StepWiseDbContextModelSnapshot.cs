@@ -362,6 +362,11 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("ContainerName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("container_name");
+
                     b.Property<byte[]>("Content")
                         .HasColumnType("bytea")
                         .HasColumnName("content");
@@ -395,8 +400,9 @@ namespace StepWise.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_files");
 
-                    b.HasIndex("OrgId")
-                        .HasDatabaseName("ix_files_org_id");
+                    b.HasIndex("OrgId", "ContainerName", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_files_org_id_container_name_name");
 
                     b.ToTable("files", (string)null);
                 });
@@ -1581,6 +1587,10 @@ namespace StepWise.Data.Migrations
                     b.HasAlternateKey("ExecutionId", "Id")
                         .HasName("ak_workflow_execution_steps_execution_id_id");
 
+                    b.HasIndex("ExecutionId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_workflow_execution_steps_execution_id_name");
+
                     b.ToTable("workflow_execution_steps", (string)null);
 
                     b.HasDiscriminator<StepType>("step_type");
@@ -1656,11 +1666,12 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("step_id");
 
-                    b.HasIndex("ExecutionId")
-                        .HasDatabaseName("ix_attachments_execution_id");
-
                     b.HasIndex("StepId")
                         .HasDatabaseName("ix_attachments_step_id");
+
+                    b.HasIndex("ExecutionId", "StepId", "FileId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_attachments_execution_id_step_id_file_id");
 
                     b.ToTable("attachments");
 

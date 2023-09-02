@@ -14,7 +14,7 @@ public class Blob {
     public required int OrgId { get; set; }
 
     public required string
-    ContainerName { get; set; } = "default";
+    ContainerName { get; set; }
 
     public required string
     Name { get; set; }

@@ -60,7 +60,7 @@ public class DocsController : ControllerBase {
     public async Task<ActionResult<FileInfoDto>> CreateAttachment(
         [FromRoute][Required]int orgId,
         [FromRoute][Required]Guid docId,
-        [FromHeader]FileCreateDto dto)
+        [FromHeader][Required]FileCreateDto dto)
     {
         var authRes = await _auth.AuthorizeAsync(User, orgId, DocOperations.Update);
         if (!authRes.Succeeded) return Forbid();
@@ -73,8 +73,11 @@ public class DocsController : ControllerBase {
         var doc = await _db.Docs.FindAsync(docId);
         if (doc is null) return BadRequest();
 
+        var name = $"{docId}/{dto.Name}";
+
         var file = await _fileSystem.SaveAsync(new() {
             OrgId = orgId,
+            ContainerName = "doc-attachments",
             Size = dto.ContentLength,
             MediaType = dto.MediaType,
             Name = dto.Name,

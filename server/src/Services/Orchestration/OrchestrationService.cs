@@ -39,11 +39,17 @@ public class OrchestrationService {
     public async Task<ExecutionAttachment> CreateExecutionAttachment(Guid userId, int orgId, FileCreateDto dto, PipeReader reader, Guid executionId, Guid? stepId = null) {
         await using var tx = await _db.Database.BeginTransactionAsync();
 
+
+        var prefixKey = stepId is null ? executionId : stepId;
+
+        var name = $"{prefixKey}/{dto.Name}";
+
         var file = await _fs.SaveAsync(new() {
             OrgId = orgId,
+            ContainerName = "execution-attachments",
             Size = dto.ContentLength,
             MediaType = dto.MediaType,
-            Name = dto.Name,
+            Name = name,
         }, reader);
         if (file is null) throw new Exception("Failed to save file.");
 

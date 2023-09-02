@@ -1,5 +1,5 @@
 import { DependencyList, useContext, useEffect, useMemo, useState } from 'react'
-
+import { nanoid } from 'nanoid'
 import { EditorOptions } from '@tiptap/react'
 import { DocMode, HubClient } from '../../hub-client/HubClient'
 import { EditorState, Plugin, PluginKey } from 'prosemirror-state'
@@ -37,7 +37,9 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<EditorOptions> = 
         instance.registerPlugin(imageUpload({
             upload: async (file: File) => {
                 const sw = new StepWise(location.origin, {allowInsecureConnection: true})
-                const fileInfo = await sw.docAttachmentCreate(doc.orgId, doc.id, file.type, file.size, {data: file})
+                const fileInfo = await sw.docAttachmentCreate(
+                    doc.orgId, doc.id, file.type, file.size, {data: file, xSwFilename: `${nanoid()}-${file.name}`}
+                )
                 console.log(fileInfo)
                 return fileInfo
             }

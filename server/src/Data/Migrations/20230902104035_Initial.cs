@@ -354,8 +354,9 @@ namespace StepWise.Data.Migrations
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
+                    container_name = table.Column<string>(type: "text", nullable: false),
+                    name = table.Column<string>(type: "text", nullable: false),
                     media_type = table.Column<string>(type: "text", nullable: false),
-                    name = table.Column<string>(type: "text", nullable: true),
                     content = table.Column<byte[]>(type: "bytea", nullable: true),
                     size = table.Column<long>(type: "bigint", nullable: false),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
@@ -1017,9 +1018,10 @@ namespace StepWise.Data.Migrations
                 column: "doc_id");
 
             migrationBuilder.CreateIndex(
-                name: "ix_attachments_execution_id",
+                name: "ix_attachments_execution_id_step_id_file_id",
                 table: "attachments",
-                column: "execution_id");
+                columns: new[] { "execution_id", "step_id", "file_id" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "ix_attachments_file_id",
@@ -1073,9 +1075,10 @@ namespace StepWise.Data.Migrations
                 column: "workspace_id");
 
             migrationBuilder.CreateIndex(
-                name: "ix_files_org_id",
+                name: "ix_files_org_id_container_name_name",
                 table: "files",
-                column: "org_id");
+                columns: new[] { "org_id", "container_name", "name" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "ix_fts_rewrites_target",
@@ -1250,6 +1253,12 @@ namespace StepWise.Data.Migrations
                 name: "ix_execution_responses_execution_step_id",
                 table: "workflow_execution_prompts",
                 column: "execution_step_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_workflow_execution_steps_execution_id_name",
+                table: "workflow_execution_steps",
+                columns: new[] { "execution_id", "name" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "ix_workflow_executions_workflow_id_workflow_revision",

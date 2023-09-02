@@ -75,6 +75,7 @@ public class FilesController : ControllerBase {
 
         var fileReq = new CreateFileRequest() {
             OrgId = orgId,
+            ContainerName = "default",
             MediaType = dto.MediaType,
             Name = dto.Name,
             Size = dto.ContentLength

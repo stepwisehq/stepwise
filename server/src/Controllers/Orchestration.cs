@@ -19,6 +19,8 @@ using StepWise.Orchestration.Tasks;
 using Json.Schema;
 using StepWise.Services.Storage;
 using StepWise.Services;
+using Npgsql;
+using System.Data.Common;
 
 namespace StepWise.Controllers;
 
@@ -269,18 +271,25 @@ public class OrchestrationController : ControllerBase {
             if (!stepExists) return BadRequest();
         }
 
-        var exAttachment = await _orch.CreateExecutionAttachment(Guid.Parse(userId), orgId, dto, Request.BodyReader, executionId, stepId);
-        var file = exAttachment.File;
+        try {
+            var exAttachment = await _orch.CreateExecutionAttachment(Guid.Parse(userId), orgId, dto, Request.BodyReader, executionId, stepId);
+            var file = exAttachment.File;
 
-        var link = _linkGen.GetUriByAction(
-            controller: "Files",
-            action: nameof(FilesController.GetFile),
-            values: new {id = file.Id}
-        );
+            var link = _linkGen.GetUriByAction(
+                controller: "Files",
+                action: nameof(FilesController.GetFile),
+                values: new {id = file.Id}
+            );
 
-        if (link == null) return BadRequest();
+            if (link == null) return BadRequest();
 
-        return ExecutionAttachmentDto.FromEntity(exAttachment, link.ToString()!);
+            return ExecutionAttachmentDto.FromEntity(exAttachment, link.ToString()!);
+        } catch (DbUpdateException ex) {
+            if (ex.InnerException is DbException dbEx) {
+                if (dbEx.SqlState == "23505") return BadRequest($"File {dto.Name} already exists.");
+            }
+            throw;
+        }
     }
 }
 
