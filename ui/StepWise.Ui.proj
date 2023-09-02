@@ -3,20 +3,16 @@
 <ItemGroup>
     <SrcFiles Include="src\**\*" />
     <SrcFiles Include="package.json; tsconfig.json; vite.config.ts" />
-    <DistFiles Include="dist\**\*" />
 </ItemGroup>
 
-<Target Name="BuildSpa" Inputs="@(SrcFiles)" Outputs="@(DistFiles)">
+<Target Name="BuildSpa" Inputs="@(SrcFiles)" Outputs="dist/index.html">
     <Exec Command="pnpm install" />
     <Exec Command="pnpm build" />
 </Target>
 
 
-<Target Name="Build" Outputs="@(Dist->'%(FullPath)')" DependsOnTargets="BuildSpa">
-    <ItemGroup>
-        <Message Text="@(Dist->'%(FullPath)')" />
-        <Dist Include="dist\**\*" />
-    </ItemGroup>
+<Target Name="Build" Outputs="$(MSBuildProjectDirectory)/dist" DependsOnTargets="BuildSpa">
+
 </Target>
 
 </Project>

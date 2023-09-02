@@ -84,11 +84,11 @@
   <!-- Build the UI project and copy assets over. -->
   <Target Name="PublishSpa" BeforeTargets="ComputeFilesToPublish">
     <MSBuild Projects="../ui/StepWise.Ui.proj" Targets="Build" BuildInParallel="true">
-      <Output TaskParameter="TargetOutputs" PropertyName="UiFiles" />
+      <Output TaskParameter="TargetOutputs" PropertyName="UiDistDir" />
     </MSBuild>
 
     <ItemGroup>
-      <DistFiles Include="$(UiFiles)/**" />
+      <DistFiles Include="$(UiDistDir)/**" />
       <ResolvedFileToPublish Include="@(DistFiles)" Exclude="@(ResolvedFileToPublish)">
         <RelativePath>wwwroot\%(RecursiveDir)%(FileName)%(Extension)</RelativePath>
         <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
