@@ -35,7 +35,7 @@ jobs:
           pnpm install
 
       - name: Install .Net dependencies
-        run: dotnet restore --configuration Release
+        run: dotnet restore
         working-directory: server
 
       - name: Build
