@@ -16,7 +16,7 @@ export const RunbookActivityList = ({executions}: {executions: RunbookExecution[
 
     return <GridList className="sw-activitylist" items={executions} onAction={id => {
         workspaceCtx.setActiveRunbookExecution(executions.find(e => e.id == id)!)
-        navigate(`/1/1/${workspaceCtx.activeRunbook!.id}/executions/${id}`)
+        navigate(`/1/1/runbook-execution/${id}`)
     }}>
         {item => <ActivityRow execution={item}/>}
     </GridList>

@@ -45,6 +45,20 @@ export interface ITaskStep extends IStep {
     parameters: any
 }
 
+export interface WorkflowState {
+    status: ExecutionStatus
+    startedAt?: Date
+    finishedAt?: Date
+    attachments: Array<ExecutionAttachmentDto>
+}
+
+export interface StepState {
+    status: StepStatus
+    startedAt?: Date
+    finishedAt?: Date
+    attachments: Array<ExecutionAttachmentDto>
+}
+
 export class Workflow {
     name!: string
     orgId!: number
@@ -64,6 +78,9 @@ export class Workflow {
     finishedAt?: Date
 
     selectedStep?: Step
+
+    state?: WorkflowState
+
 
     constructor() {
         makeAutoObservable(this)
@@ -151,6 +168,13 @@ export class Workflow {
     }
 
     updateFromExecutionDto(dto: ExecutionDto) {
+        this.state = {
+            status: dto.status as ExecutionStatus,
+            startedAt: dto.startedAt,
+            finishedAt: dto.finishedAt,
+            attachments: []
+        }
+
         this.executionId = dto.id
         this.status = dto.status as ExecutionStatus
         this.startedAt = dto.startedAt
@@ -162,6 +186,12 @@ export class Workflow {
             step.status = v.status as StepStatus
             step.startedAt = v.startedAt
             step.finishedAt = v.finishedAt
+            step.state = {
+                status: v.status as StepStatus,
+                startedAt: v.startedAt,
+                finishedAt: v.finishedAt,
+                attachments: []
+            }
         }
         this.selectedStep = this.stepList.find(s => s.status === StepStatus.Running)
     }
@@ -238,6 +268,8 @@ export abstract class Step {
     finishedAt?: Date
 
     workflow?: Workflow
+
+    state?: StepState
 
     get end() {
         return ! !!this.next

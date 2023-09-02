@@ -2,6 +2,7 @@ import { makeAutoObservable } from "mobx"
 import { Runbook, RunbookExecution, RunbookStore } from "./Runbook"
 import { WorkflowStore } from "./Workflow"
 import { Workflow } from "./WorkflowDefinition"
+import { OrgCtx } from "./OrgCtx"
 
 
 export enum WorkspaceMode {
@@ -34,6 +35,7 @@ interface WorkspaceEventTarget extends EventTarget {
 class WorkspaceEventTarget extends EventTarget {}
 
 export class WorkspaceCtx {
+    orgCtx!: OrgCtx
     runbooks: RunbookStore
     workflows: WorkflowStore
 
@@ -44,9 +46,9 @@ export class WorkspaceCtx {
 
     private eventTarget: WorkspaceEventTarget = new WorkspaceEventTarget
 
-    constructor(runbooks: RunbookStore, workflows: WorkflowStore) {
+    constructor(orgCtx: OrgCtx, runbooks: RunbookStore, workflows: WorkflowStore) {
         makeAutoObservable(this)
-
+        this.orgCtx = orgCtx
         this.runbooks = runbooks
         this.workflows = workflows
     }
@@ -85,9 +87,9 @@ export class WorkspaceCtx {
         this.setMode(WorkspaceMode.Read)
     }
 
-    async loadActiveRunbookExecution(runbookId: string, executionId: string) {
-        await this.loadActiveRunbook(runbookId, WorkspaceMode.Execute)
-        const runbookExecution = await this.runbooks.loadRunbookExecution(this.activeRunbook!.orgId, executionId)
+    async loadActiveRunbookExecution(executionId: string) {
+        const runbookExecution = await this.runbooks.loadRunbookExecution(this.orgCtx.orgId!, executionId)
+        await this.loadActiveRunbook(runbookExecution.runbookId, WorkspaceMode.Execute)
         this.setActiveRunbookExecution(runbookExecution)
     }
 

@@ -2,6 +2,7 @@ import { StepWise } from "../client/stepWise.js"
 import { ExecutionAttachmentStore } from "./AttachmentStore.js"
 import { AuthStore } from "./AuthStore.js"
 import { DocStore } from "./DocStore.js"
+import { OrgCtx } from "./OrgCtx.js"
 import { OrgStore } from "./OrgStore.js"
 import { RunbookStore } from "./Runbook.js"
 import { TaskStore } from "./Tasks.js"
@@ -17,6 +18,7 @@ type TypeMap<T extends Newable<T>> = Map<T, InstanceType<T>>
 export class RootStore {
     typeMap: TypeMap<any> = new Map()
 
+    orgCtx: OrgCtx
     theme: ThemeStore
     docs: DocStore
     runbooks: RunbookStore
@@ -38,8 +40,9 @@ export class RootStore {
         this.tasks = this.register(new TaskStore(this.sw))
         this.runbooks = this.register(new RunbookStore(this.sw, this.workflows, this.docs))
         this.uploads = this.register(new UploadStore())
-        this.workspaceCtx = this.register(new WorkspaceCtx(this.runbooks, this.workflows))
         this.orgs = this.register(new OrgStore(this.sw))
+        this.orgCtx = this.register(new OrgCtx(this.auth, this.orgs))
+        this.workspaceCtx = this.register(new WorkspaceCtx(this.orgCtx, this.runbooks, this.workflows))
         this.utilityBar = this.register(new UtilityBar)
     }
 

@@ -17,6 +17,8 @@ import { SwTooltip, SwTooltipTrigger } from "@/components/Tooltip/Tooltip"
 import { SwPanel } from "@/components/Panel/Panel"
 import { ContextBar } from '../shell/ContextBar.js'
 import { RunbookActivityList } from "@/components/widgets/RunbookActivityList/RunbookActivityList.js"
+import { SplitGroup } from "@/components/SplitGroup/SplitGroup.js"
+import { ExecutionStatusBar } from "./ExecutionStatusBar.js"
 
 export const MainContent = observer(() => {
     const orgCtx = useContext(OrgContext)!
@@ -73,8 +75,10 @@ export const MainContent = observer(() => {
                 style={{width: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', flexGrow: 1}}
             >
                 <ContextBar/>
-                {workspaceCtx.mode == WorkspaceMode.Execute && <>
-                    <div className="h-8 bg-slate-500"/>
+                {workspaceCtx.mode == WorkspaceMode.Execute && workspaceCtx.activeRunbook?.workflow?.state && <>
+                    <div className="h-8 bg-slate-500">
+                        <ExecutionStatusBar execution={workspaceCtx.activeRunbook!.workflow!} />
+                    </div>
                 </>}
                 <div className="h-full min-h-0">
                     {workspaceCtx.view == RunbookView.Runbook && <Editor doc={workspaceCtx?.activeRunbook?.doc}/>}

@@ -21,6 +21,7 @@ using StepWise.Services.Storage;
 using StepWise.Services;
 using Npgsql;
 using System.Data.Common;
+using StepWise.Data.Interceptors;
 
 namespace StepWise.Controllers;
 
@@ -73,16 +74,31 @@ public class OrchestrationController : ControllerBase {
     [AllowAnonymous]
     [HttpPut("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{id:Guid}", Name = "WorkflowUpdate")]
     public async Task<ActionResult<WorkflowDto>> PutStateMachine(int orgId, Guid id, [Required]WorkflowCreateDto dto) {
-        var workflow = await _db.Workflows
+
+        await using var tx = _db.Database.BeginTransaction();
+
+        var dbWorkflow = await _db.Workflows
+            .TagWith(UpdateTags.ForUpdate)
             .Where(w => w.Id == id)
             .OrderByDescending(w => w.Revision)
             .FirstOrDefaultAsync();
 
-        if (workflow is null) return NotFound($"Workflow {id} not found.");
+        if (dbWorkflow is null) return NotFound($"Workflow {id} not found.");
 
-        workflow.Name = dto.Name;
-        workflow.Definition = WorkflowDefinition.FromJson(dto.Definition);
+        var definition = WorkflowDefinition.FromJson(dto.Definition);
+        var validation = _wfValidator.Validate(definition);
+
+        var workflow = new Workflow() {
+            Id = dbWorkflow.Id,
+            OrgId = orgId,
+            Name = dto.Name,
+            Definition = definition,
+            Revision = dbWorkflow.Revision + 1
+        };
+
+        _db.Add(workflow);
         await _db.SaveChangesAsync();
+        await tx.CommitAsync();
 
         return workflow.ToDto();
     }

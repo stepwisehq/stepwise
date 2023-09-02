@@ -287,6 +287,13 @@ public class RunbooksController : ControllerBase {
         var authResult = await _auth.AuthorizeAsync(User, dbRunbook, RunbookOperations.Update);
         if (!authResult.Succeeded) return Forbid();
 
+        var dbWorkflow = await _db.Workflows
+            .Where(w => w.Id == dbRunbook.WorkflowId)
+            .OrderByDescending(w => w.Revision)
+            .FirstOrDefaultAsync();
+
+        if (dbWorkflow is null) return BadRequest("Runbook workflow not found.");
+
         await using var tx = await _db.Database.BeginTransactionAsync();
 
         var doc = await _docs.Publish2(dbRunbook.DocId);
@@ -294,8 +301,8 @@ public class RunbooksController : ControllerBase {
             OrgId = org,
             Runbook = dbRunbook,
             DocSnapshot = doc.Snapshot,
-            WorkflowId = dbRunbook.WorkflowId,
-            WorkflowRevision = dbRunbook.WorkflowRevision
+            WorkflowId = dbWorkflow.Id,
+            WorkflowRevision = dbWorkflow.Revision,
         };
         _db.Add(publication);
         await _runbooks.IndexRunbook(dbRunbook);
