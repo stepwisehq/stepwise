@@ -76,7 +76,7 @@ export const MainContent = observer(() => {
             >
                 <ContextBar/>
                 {workspaceCtx.mode == WorkspaceMode.Execute && workspaceCtx.activeRunbook?.workflow?.state && <>
-                    <div className="h-8 bg-slate-500">
+                    <div className="shrink-0 min-h-0 flex flex-col">
                         <ExecutionStatusBar execution={workspaceCtx.activeRunbook!.workflow!} />
                     </div>
                 </>}
@@ -100,7 +100,7 @@ export const MainContent = observer(() => {
                 initX={400}
                 axis="left"
             >
-                <AriaTabs onSelectionChange={() => {}}>
+            {workspaceCtx.activeRunbook && <AriaTabs onSelectionChange={() => {}}>
                     <div className="flex items-center justify-between py-2">
                         <AriaTabList aria-label="Right Bar">
                             <SwTab id="options">Options</SwTab>
@@ -118,7 +118,7 @@ export const MainContent = observer(() => {
                     <SwTabPanel id="activity">
                         <ActivityTab/>
                     </SwTabPanel>
-                </AriaTabs>
+                </AriaTabs>}
             </SwPanel>
         </div>
     )

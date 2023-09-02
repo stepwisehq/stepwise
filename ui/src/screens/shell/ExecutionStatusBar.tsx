@@ -6,7 +6,9 @@ import { RunbookExecution } from "@/stores/Runbook"
 import { Workflow } from "@/stores/WorkflowDefinition"
 import { observer } from "mobx-react-lite"
 import { useEffect, useState } from "react"
+import { ProgressBar } from 'react-aria-components'
 
+import './ProgressBar.css'
 
 export const ExecutionStatusBar = observer(({execution}: {execution: Workflow}) => {
     const [duration, setDuration] = useState(friendlyDuration(execution.startedAt!))
@@ -17,12 +19,17 @@ export const ExecutionStatusBar = observer(({execution}: {execution: Workflow}) 
     }, [])
 
     return <>
-        <SplitGroup>
+        <SplitGroup className="p-4">
             <div/>
             <div>
-                {duration}
+                <div>{duration}</div><div>Duration</div>
             </div>
         </SplitGroup>
+        <ProgressBar isIndeterminate>
+            <div className="bar">
+                <div className="fill" style={{width: '100%'}} />
+            </div>
+        </ProgressBar>
     </>
 })
 

@@ -1,0 +1,62 @@
+.react-aria-ProgressBar {
+    @apply bg-slate-300;
+    --bar-color: var(--spectrum-global-color-gray-500);
+    --circle-color: var(--bar-color);
+    --fill-color: slateblue;
+
+    display: grid;
+    grid-template-areas: "label value"
+                         "bar bar";
+    grid-template-columns: 1fr auto;
+    width: 100%;
+
+    .value {
+      grid-area: value;
+    }
+
+    .bar {
+      grid-area: bar;
+      box-shadow: inset 0px 0px 0px 1px var(--bar-color);
+      height: 10px;
+      overflow: hidden;
+      will-change: transform;
+    }
+
+    .fill {
+      @apply bg-gradient-to-r from-orange-300 to-purple-500;
+      /* background: var(--fill-color); */
+      height: 100%;
+    }
+
+    &:not([aria-valuenow]) {
+      .fill {
+        width: 120px;
+        border-radius: inherit;
+        animation: indeterminate 1.5s infinite ease-in-out;
+        will-change: transform;
+      }
+    }
+  }
+
+  @keyframes indeterminate {
+    from {
+      transform: translateX(-100%);
+    }
+
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .react-aria-ProgressBar {
+      --bar-color: ButtonFace;
+      --circle-color: ButtonBorder;
+      --fill-color: Highlight;
+
+      .bar {
+        border: 1px solid ButtonBorder;
+        box-sizing: border-box;
+      }
+    }
+  }
