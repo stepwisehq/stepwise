@@ -35,11 +35,11 @@ jobs:
           pnpm install
 
       - name: Install .Net dependencies
-        run: dotnet restore --runtime linux-x64
+        run: dotnet restore --configuration Release
         working-directory: server
 
       - name: Build
-        run: dotnet publish --configuration Release --runtime linux-x64 --no-restore
+        run: dotnet publish --configuration Release --no-restore
         working-directory: server
 
       - name: Upload StepWise Server artifact
