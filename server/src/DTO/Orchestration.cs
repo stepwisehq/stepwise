@@ -31,11 +31,13 @@ public record ExecutionAttachmentDto : AttachmentDto {
 }
 
 public static class EntityDtoExtensions {
-    public static WorkflowDto ToDto(this Workflow entity) {
+    public static WorkflowDto ToDto(this WorkflowRevision entity) {
         return new WorkflowDto {
-            Id = entity.Id,
+            Ref = new() {
+                Id = entity.WorkflowId,
+                Revision = entity.Revision
+            },
             OrgId = entity.OrgId,
-            Revision = entity.Revision,
             Name = entity.Name,
             Definition = entity.Definition.ToJson()
         };
@@ -46,7 +48,7 @@ public static class EntityDtoExtensions {
             Id = execution.Id,
             OrgId = execution.OrgId,
             Status = execution.Status,
-            Workflow = new WorkflowRef { Id = execution.Workflow.Id, Revision = execution.Workflow.Revision },
+            Workflow = new WorkflowRef { Id = execution.Workflow.WorkflowId, Revision = execution.Workflow.Revision },
             CurrentStep = execution.CurrentStep?.Name,
             StartedAt = execution.StartedAt,
             FinishedAt = execution.FinishedAt

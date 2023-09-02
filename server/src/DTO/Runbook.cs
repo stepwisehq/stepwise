@@ -75,6 +75,9 @@ public record RunbookExecutionDto {
     [Required]public int
     DocVersion { get; init; }
 
+    [Required]public required WorkflowRef
+    WorkflowRef { get; init; }
+
     [Required]public required Guid
     ExecutionId { get; init; }
     [Required]public required ExecutionStatus
@@ -92,6 +95,7 @@ public record RunbookExecutionDto {
             RunbookId = ex.RunbookId,
             DocId = ex.DocId,
             DocVersion = ex.DocVersion,
+            WorkflowRef = new() {Id = ex.WorkflowId, Revision = ex.WorkflowRevision},
             ExecutionId = ex.ExecutionId,
             ExecutionStatus = ex.Execution.Status,
             CreatedAt = ex.CreatedAt,

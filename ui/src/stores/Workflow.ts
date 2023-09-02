@@ -53,7 +53,7 @@ export class WorkflowStore {
     async save(workflow: Workflow) {
         const dto = workflow.toWorkflowDto()
         console.log(dto)
-        await this.sw.workflowUpdate(workflow.orgId, dto.id, dto)
+        await this.sw.workflowUpdate(workflow.orgId, dto.ref.id, dto)
     }
 
     async execute(workflow: Workflow) {
@@ -63,34 +63,34 @@ export class WorkflowStore {
 
     add(workflow: Workflow) {
         const key = this.refToKey(workflow.ref!)
-        if (this.workflowsByRef.has(key)) return
+        if (this.workflowsByRef.has(key)) return this.workflowsByRef.get(key)
         this.workflows.push(workflow)
-        this.workflowsByRef.set(this.refToKey(workflow.ref!), workflow)
+        this.workflowsByRef.set(key, workflow)
         this.eventTarget.dispatchEvent(new CustomEvent(WorkflowEvent.Loaded, {detail: workflow}))
     }
 
     async load(org: number, id: string, revision?: number) {
-        const workflowDto = await this.sw.workflowGet(org, id)
+        const workflowDto = await this.sw.workflowGet(org, id, {revision})
 
         const workflow = Workflow.FromWorkflowDto(workflowDto)
         console.log("Workflow", toJS(workflow))
-        this.add(workflow)
+        return this.add(workflow)
     }
 
     async loadExecution(orgId: number, executionId: string) {
         const executionDto = await this.sw.executionGet(orgId, executionId)
         console.log(executionDto, this.workflows)
-        const wf = this.workflows.find(wf => wf.ref?.id === executionDto.workflow?.id)
+        const wf = this.workflows.find(wf => wf.is(executionDto.workflow!))
         wf?.updateFromExecutionDto(executionDto)
     }
 
     async createAttachment(wf: Workflow, file: File, opts?: OperationRequestOptions) {
-        return await this.attachments.createAttachment(file, wf.orgId, wf.executionId!, null, opts)
+        return await this.attachments.createAttachment(file, wf.orgId, wf.state!.executionId!, null, opts)
     }
 
     async createStepAttachment(step: Step, file: File, opts?: OperationRequestOptions) {
         const wf = step.workflow!
-        return await this.attachments.createAttachment(file, wf.orgId, wf.executionId!, step.id, opts)
+        return await this.attachments.createAttachment(file, wf.orgId, wf.state!.executionId!, step.id, opts)
     }
 
     async createAttachmentByIds(...args: Parameters<ExecutionAttachmentStore['createAttachment']>) {
@@ -98,7 +98,7 @@ export class WorkflowStore {
     }
 
     async loadAttachments(orgId: number, executionId: string) {
-        const wf = this.workflows.find(wf => wf.executionId === executionId)
+        const wf = this.workflows.find(wf => wf.state!.executionId === executionId)
         if (!wf) return
         const attachments = await this.sw.executionAttachmentList(orgId, executionId)
         wf.attachments = attachments

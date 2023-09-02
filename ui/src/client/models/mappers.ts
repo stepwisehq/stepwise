@@ -226,22 +226,15 @@ export const WorkflowDto: coreClient.CompositeMapper = {
     name: "Composite",
     className: "WorkflowDto",
     modelProperties: {
-      id: {
-        serializedName: "id",
-        required: true,
+      ref: {
+        serializedName: "ref",
         type: {
-          name: "Uuid"
+          name: "Composite",
+          className: "WorkflowRef"
         }
       },
       orgId: {
         serializedName: "orgId",
-        required: true,
-        type: {
-          name: "Number"
-        }
-      },
-      revision: {
-        serializedName: "revision",
         required: true,
         type: {
           name: "Number"
@@ -265,6 +258,29 @@ export const WorkflowDto: coreClient.CompositeMapper = {
         required: true,
         type: {
           name: "String"
+        }
+      }
+    }
+  }
+};
+
+export const WorkflowRef: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "WorkflowRef",
+    modelProperties: {
+      id: {
+        serializedName: "id",
+        required: true,
+        type: {
+          name: "Uuid"
+        }
+      },
+      revision: {
+        serializedName: "revision",
+        required: true,
+        type: {
+          name: "Number"
         }
       }
     }
@@ -373,29 +389,6 @@ export const ExecutionDto: coreClient.CompositeMapper = {
         nullable: true,
         type: {
           name: "DateTime"
-        }
-      }
-    }
-  }
-};
-
-export const WorkflowRef: coreClient.CompositeMapper = {
-  type: {
-    name: "Composite",
-    className: "WorkflowRef",
-    modelProperties: {
-      id: {
-        serializedName: "id",
-        required: true,
-        type: {
-          name: "Uuid"
-        }
-      },
-      revision: {
-        serializedName: "revision",
-        required: true,
-        type: {
-          name: "Number"
         }
       }
     }
@@ -876,6 +869,13 @@ export const RunbookExecutionDto: coreClient.CompositeMapper = {
         required: true,
         type: {
           name: "Number"
+        }
+      },
+      workflowRef: {
+        serializedName: "workflowRef",
+        type: {
+          name: "Composite",
+          className: "WorkflowRef"
         }
       },
       executionId: {

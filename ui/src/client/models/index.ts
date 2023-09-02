@@ -38,11 +38,15 @@ export interface FileInfoDto {
 }
 
 export interface WorkflowDto {
-  id: string;
+  ref: WorkflowRef;
   orgId: number;
-  revision: number;
   name: string;
   definition: string;
+}
+
+export interface WorkflowRef {
+  id: string;
+  revision: number;
 }
 
 export interface WorkflowCreateDto {
@@ -61,11 +65,6 @@ export interface ExecutionDto {
   breakPoints: IBreakPoint[];
   startedAt?: Date;
   finishedAt?: Date;
-}
-
-export interface WorkflowRef {
-  id: string;
-  revision: number;
 }
 
 export interface ExecutionStepDto {
@@ -154,6 +153,7 @@ export interface RunbookExecutionDto {
   runbookId: string;
   docId: string;
   docVersion: number;
+  workflowRef: WorkflowRef;
   executionId: string;
   executionStatus: ExecutionStatus;
   createdAt: Date;
@@ -378,8 +378,9 @@ export interface FileCreateInOrgOptionalParams
 export type FileCreateInOrgResponse = FileInfoDto;
 
 /** Optional parameters. */
-export interface WorkflowGetOptionalParams
-  extends coreClient.OperationOptions {}
+export interface WorkflowGetOptionalParams extends coreClient.OperationOptions {
+  revision?: number;
+}
 
 /** Contains response data for the workflowGet operation. */
 export type WorkflowGetResponse = WorkflowDto;

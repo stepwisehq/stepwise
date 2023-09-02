@@ -59,12 +59,19 @@ public class OrchestrationController : ControllerBase {
     }
 
     [AllowAnonymous]
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{id:Guid}", Name = "WorkflowGet")]
-    public async Task<ActionResult<WorkflowDto>> GetStateMachine(int orgId, Guid id) {
-        var workflow = await _db.Workflows
-            .Where(w => w.Id == id)
-            .OrderByDescending(w => w.Revision)
-            .FirstOrDefaultAsync();
+    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{id:Guid}", Name = "WorkflowGet")]
+    public async Task<ActionResult<WorkflowDto>> GetStateMachine(int orgId, Guid id, [FromQuery]int? revision) {
+        WorkflowRevision? workflow;
+
+        if (revision is null)
+            workflow = await _db.WorkflowRevisions
+                .Where(w => w.WorkflowId == id)
+                .OrderByDescending(w => w.Revision)
+                .FirstOrDefaultAsync();
+        else
+            workflow = await _db.WorkflowRevisions
+                .Where(w => w.WorkflowId == id && w.Revision == revision)
+                .FirstOrDefaultAsync();
 
         if (workflow is null) return NotFound($"Workflow {id} not found.");
 
@@ -74,12 +81,19 @@ public class OrchestrationController : ControllerBase {
     [AllowAnonymous]
     [HttpPut("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{id:Guid}", Name = "WorkflowUpdate")]
     public async Task<ActionResult<WorkflowDto>> PutStateMachine(int orgId, Guid id, [Required]WorkflowCreateDto dto) {
+        var authRes = await _auth.AuthorizeAsync(User, orgId, DocOperations.Read);
+        if (!authRes.Succeeded) return Forbid();
+
+        var userId = _userM.GetUserId(User);
+        if (userId is null) return Unauthorized();
+
+        var authorId = Guid.Parse(userId);
 
         await using var tx = _db.Database.BeginTransaction();
 
-        var dbWorkflow = await _db.Workflows
+        var dbWorkflow = await _db.WorkflowRevisions
             .TagWith(UpdateTags.ForUpdate)
-            .Where(w => w.Id == id)
+            .Where(w => w.WorkflowId == id)
             .OrderByDescending(w => w.Revision)
             .FirstOrDefaultAsync();
 
@@ -88,9 +102,10 @@ public class OrchestrationController : ControllerBase {
         var definition = WorkflowDefinition.FromJson(dto.Definition);
         var validation = _wfValidator.Validate(definition);
 
-        var workflow = new Workflow() {
-            Id = dbWorkflow.Id,
+        var workflow = new WorkflowRevision() {
+            WorkflowId = dbWorkflow.WorkflowId,
             OrgId = orgId,
+            AuthorId = authorId,
             Name = dto.Name,
             Definition = definition,
             Revision = dbWorkflow.Revision + 1
@@ -106,8 +121,10 @@ public class OrchestrationController : ControllerBase {
     [AllowAnonymous]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows", Name = "WorkflowCreate")]
     public async Task<ActionResult<bool>> PostStateMachine(int orgId, [Required]WorkflowCreateDto dto) {
+        var authRes = await _auth.AuthorizeAsync(User, orgId, DocOperations.Read);
+        if (!authRes.Succeeded) return Forbid();
 
-        Console.WriteLine(dto.Dump());
+        var userId = Guid.Parse(_userM.GetUserId(User)!);
 
         var definition = WorkflowDefinition.FromJson(dto.Definition);
         var validation = _wfValidator.Validate(definition);
@@ -115,7 +132,13 @@ public class OrchestrationController : ControllerBase {
         var workflow = new Workflow() {
             OrgId = orgId,
             Name = dto.Name,
-            Definition = definition
+            AuthorId = userId,
+            Revisions = new() { new WorkflowRevision() {
+                OrgId = orgId,
+                AuthorId = userId,
+                Name = dto.Name,
+                Definition = definition
+            }}
         };
 
         _db.Add(workflow);
@@ -127,8 +150,8 @@ public class OrchestrationController : ControllerBase {
     [AllowAnonymous]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{id:Guid}/executions", Name = "ExecutionCreate")]
     public async Task<ActionResult<ExecutionDto>> CreateExecution(int orgId, Guid id) {
-        var workflow = await _db.Workflows
-            .Where(w => w.Id == id)
+        var workflow = await _db.WorkflowRevisions
+            .Where(w => w.WorkflowId == id)
             .OrderByDescending(w => w.Revision)
             .FirstOrDefaultAsync();
 

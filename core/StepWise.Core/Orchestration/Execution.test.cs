@@ -16,8 +16,9 @@ public class ExecutionTest
     [Fact]
     public void BasicExecutionTest() {
         Console.WriteLine("Foo");
-        var workflow = new Workflow() {
+        var workflow = new WorkflowRevision() {
             OrgId = 0,
+            AuthorId = Guid.NewGuid(),
             Definition = new() {
                 StartAt = "Foo1",
                 Steps = new() {
@@ -50,8 +51,9 @@ public class ExecutionTest
 
     [Fact]
     public void HoldsAtBreakpoint() {
-        var workflow = new Workflow {
+        var workflow = new WorkflowRevision {
             OrgId = 0,
+            AuthorId = Guid.NewGuid(),
             Definition = new() {
                 StartAt = "Foo1",
                 Steps = {
@@ -89,8 +91,9 @@ public class ExecutionTest
 
     [Fact]
     public void HoldsWhenPromptsAreNotSatisfied() {
-        var workflow = new Workflow() {
+        var workflow = new WorkflowRevision() {
             OrgId = 0,
+            AuthorId = Guid.NewGuid(),
             Definition = new() {
                 StartAt = "Foo1",
                 Steps = new() {
@@ -128,8 +131,9 @@ public class ExecutionTest
 
     [Fact]
     public void BasicExecutionDtoTest() {
-        var workflow = new Workflow() {
+        var workflow = new WorkflowRevision() {
             OrgId = 0,
+            AuthorId = Guid.NewGuid(),
             Definition = new() {
                 StartAt = "Foo1",
                 Steps = new() {
@@ -160,8 +164,9 @@ public class ExecutionTest
 
     [Fact]
     public void HoldsOnIncompleteTaskStep() {
-        var workflow = new Workflow() {
+        var workflow = new WorkflowRevision() {
             OrgId = 0,
+            AuthorId = Guid.NewGuid(),
             Definition = new() {
                 StartAt = "Foo1",
                 Steps = new() {

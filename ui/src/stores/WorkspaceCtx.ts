@@ -67,7 +67,9 @@ export class WorkspaceCtx {
     setActiveRunbookExecution(execution: RunbookExecution) {
         console.log("Set active runbook ex", execution)
         this.activeRunbookExecution = execution
-        this.workflows.loadExecution(execution.orgId, execution.executionId)
+        this.workflows.load(execution.orgId, execution.workflowRef.id, execution.workflowRef.revision).then(() => {
+            this.workflows.loadExecution(execution.orgId, execution.executionId)
+        })
         this.setMode(WorkspaceMode.Execute)
     }
 
@@ -89,7 +91,11 @@ export class WorkspaceCtx {
 
     async loadActiveRunbookExecution(executionId: string) {
         const runbookExecution = await this.runbooks.loadRunbookExecution(this.orgCtx.orgId!, executionId)
-        await this.loadActiveRunbook(runbookExecution.runbookId, WorkspaceMode.Execute)
+        const runbook = await this.runbooks.loadById(runbookExecution.runbookId)
+        this.setActiveRunbook(runbook, WorkspaceMode.Execute)
+        const wf = await this.workflows.load(runbook.orgId, runbook.workflowRef.id, runbookExecution.workflowRef.revision)
+
+        runbook.workflow = wf
         this.setActiveRunbookExecution(runbookExecution)
     }
 

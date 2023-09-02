@@ -11,10 +11,11 @@ import { ProgressBar } from 'react-aria-components'
 import './ProgressBar.css'
 
 export const ExecutionStatusBar = observer(({execution}: {execution: Workflow}) => {
-    const [duration, setDuration] = useState(friendlyDuration(execution.startedAt!))
+    const state = execution.state
+    const [duration, setDuration] = useState(friendlyDuration(state!.startedAt!))
 
     useEffect(() => {
-        const interval = setInterval(() => { setDuration(friendlyDuration(execution.startedAt!)) }, 1000)
+        const interval = setInterval(() => { setDuration(friendlyDuration(state!.startedAt!)) }, 1000)
         return () => clearInterval(interval)
     }, [])
 

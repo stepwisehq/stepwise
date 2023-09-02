@@ -7,8 +7,11 @@ namespace StepWise.Orchestration;
 public class OrchestrationEntityConfiguration {
 
     private void ConfigureWorkflow(EntityTypeBuilder<Workflow> builder) {
-        builder.HasKey(w => new { w.Id, w.Revision });
         builder.Property(w => w.Id).ValueGeneratedNever();
+    }
+
+    private void ConfigureWorkflowRevision(EntityTypeBuilder<WorkflowRevision> builder) {
+        builder.HasKey(w => new { w.WorkflowId, w.Revision });
         builder.Property(w => w.Definition)
             .HasColumnType("json")
             .HasConversion(
@@ -72,6 +75,7 @@ public class OrchestrationEntityConfiguration {
             .HasPostgresEnum<StepType>();
 
         ConfigureWorkflow(builder.Entity<Workflow>());
+        ConfigureWorkflowRevision(builder.Entity<WorkflowRevision>());
         Configure(builder.Entity<Execution>());
         Configure(builder.Entity<ExecutionStep>());
         ConfigureBreakpoint(builder.Entity<BreakPoint>());

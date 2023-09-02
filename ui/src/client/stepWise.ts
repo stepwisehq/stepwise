@@ -916,12 +916,13 @@ const fileCreateInOrgOperationSpec: coreClient.OperationSpec = {
 };
 const workflowGetOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/workflows/{id}",
-  httpMethod: "POST",
+  httpMethod: "GET",
   responses: {
     200: {
       bodyMapper: Mappers.WorkflowDto
     }
   },
+  queryParameters: [Parameters.revision],
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,

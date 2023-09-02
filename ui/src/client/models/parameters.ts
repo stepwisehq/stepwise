@@ -214,6 +214,16 @@ export const xSwFilename: OperationParameter = {
   }
 };
 
+export const revision: OperationQueryParameter = {
+  parameterPath: ["options", "revision"],
+  mapper: {
+    serializedName: "revision",
+    type: {
+      name: "Number"
+    }
+  }
+};
+
 export const body2: OperationParameter = {
   parameterPath: "body",
   mapper: WorkflowCreateDtoMapper

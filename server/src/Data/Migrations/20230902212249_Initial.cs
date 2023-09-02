@@ -378,16 +378,15 @@ namespace StepWise.Data.Migrations
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
-                    revision = table.Column<int>(type: "integer", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
+                    author_id = table.Column<Guid>(type: "uuid", nullable: false),
                     name = table.Column<string>(type: "text", nullable: true),
-                    definition = table.Column<string>(type: "json", nullable: false),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_workflows", x => new { x.id, x.revision });
+                    table.PrimaryKey("pk_workflows", x => x.id);
                     table.ForeignKey(
                         name: "fk_workflows_orgs_org_id",
                         column: x => x.org_id,
@@ -530,29 +529,32 @@ namespace StepWise.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "workflow_executions",
+                name: "workflow_revisions",
                 columns: table => new
                 {
-                    id = table.Column<Guid>(type: "uuid", nullable: false),
-                    org_id = table.Column<int>(type: "integer", nullable: false),
-                    status = table.Column<ExecutionStatus>(type: "execution_status", nullable: false),
                     workflow_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    workflow_revision = table.Column<int>(type: "integer", nullable: false),
-                    current_step_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    revision = table.Column<int>(type: "integer", nullable: false),
+                    org_id = table.Column<int>(type: "integer", nullable: false),
+                    author_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    name = table.Column<string>(type: "text", nullable: true),
+                    definition = table.Column<string>(type: "json", nullable: false),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    started_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    finished_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    duration = table.Column<TimeSpan>(type: "interval", nullable: true)
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_executions", x => x.id);
+                    table.PrimaryKey("pk_workflow_revisions", x => new { x.workflow_id, x.revision });
                     table.ForeignKey(
-                        name: "fk_executions_workflows_workflow_id",
-                        columns: x => new { x.workflow_id, x.workflow_revision },
+                        name: "fk_workflow_revisions_orgs_org_id",
+                        column: x => x.org_id,
+                        principalTable: "orgs",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_workflow_revisions_workflows_workflow_id",
+                        column: x => x.workflow_id,
                         principalTable: "workflows",
-                        principalColumns: new[] { "id", "revision" },
+                        principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -591,32 +593,29 @@ namespace StepWise.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "workflow_execution_steps",
+                name: "workflow_executions",
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
-                    type = table.Column<StepType>(type: "step_type", nullable: false),
-                    name = table.Column<string>(type: "text", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
-                    status = table.Column<ExecutionStepStatus>(type: "execution_step_status", nullable: false),
-                    execution_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    next_step_name = table.Column<string>(type: "text", nullable: true),
-                    is_terminal = table.Column<bool>(type: "boolean", nullable: false),
+                    status = table.Column<ExecutionStatus>(type: "execution_status", nullable: false),
+                    workflow_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    workflow_revision = table.Column<int>(type: "integer", nullable: false),
+                    current_step_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     started_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     finished_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    duration = table.Column<TimeSpan>(type: "interval", nullable: true),
-                    step_type = table.Column<StepType>(type: "step_type", nullable: false),
-                    is_complete = table.Column<bool>(type: "boolean", nullable: true)
+                    duration = table.Column<TimeSpan>(type: "interval", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_execution_steps", x => x.id);
-                    table.UniqueConstraint("ak_workflow_execution_steps_execution_id_id", x => new { x.execution_id, x.id });
+                    table.PrimaryKey("pk_executions", x => x.id);
                     table.ForeignKey(
-                        name: "fk_workflow_execution_steps_workflow_executions_execution_id",
-                        column: x => x.execution_id,
-                        principalTable: "workflow_executions",
-                        principalColumn: "id",
+                        name: "fk_executions_workflow_revisions_workflow_temp_id",
+                        columns: x => new { x.workflow_id, x.workflow_revision },
+                        principalTable: "workflow_revisions",
+                        principalColumns: new[] { "workflow_id", "revision" },
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -724,9 +723,9 @@ namespace StepWise.Data.Migrations
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "fk_runbooks_workflows_workflow_id",
-                        columns: x => new { x.workflow_id, x.workflow_revision },
+                        column: x => x.workflow_id,
                         principalTable: "workflows",
-                        principalColumns: new[] { "id", "revision" },
+                        principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "fk_runbooks_workspaces_workspace_id",
@@ -737,107 +736,31 @@ namespace StepWise.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "attachments",
+                name: "workflow_execution_steps",
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
+                    type = table.Column<StepType>(type: "step_type", nullable: false),
+                    name = table.Column<string>(type: "text", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
-                    user_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    file_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    discriminator = table.Column<string>(type: "text", nullable: false),
-                    doc_id = table.Column<Guid>(type: "uuid", nullable: true),
-                    execution_id = table.Column<Guid>(type: "uuid", nullable: true),
-                    step_id = table.Column<Guid>(type: "uuid", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_attachments", x => x.id);
-                    table.ForeignKey(
-                        name: "fk_attachments_docs_doc_id",
-                        column: x => x.doc_id,
-                        principalTable: "docs",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_attachments_execution_steps_step_id",
-                        column: x => x.step_id,
-                        principalTable: "workflow_execution_steps",
-                        principalColumn: "id");
-                    table.ForeignKey(
-                        name: "fk_attachments_executions_execution_id",
-                        column: x => x.execution_id,
-                        principalTable: "workflow_executions",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_attachments_files_file_id",
-                        column: x => x.file_id,
-                        principalTable: "files",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_attachments_orgs_org_id",
-                        column: x => x.org_id,
-                        principalTable: "orgs",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_attachments_users_user_id",
-                        column: x => x.user_id,
-                        principalTable: "asp_net_users",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "workflow_breakpoints",
-                columns: table => new
-                {
-                    state = table.Column<string>(type: "text", nullable: false),
                     status = table.Column<ExecutionStepStatus>(type: "execution_step_status", nullable: false),
                     execution_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    execution_state_id = table.Column<Guid>(type: "uuid", nullable: true)
+                    next_step_name = table.Column<string>(type: "text", nullable: true),
+                    is_terminal = table.Column<bool>(type: "boolean", nullable: false),
+                    started_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    finished_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    duration = table.Column<TimeSpan>(type: "interval", nullable: true),
+                    step_type = table.Column<StepType>(type: "step_type", nullable: false),
+                    is_complete = table.Column<bool>(type: "boolean", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_workflow_breakpoints", x => new { x.execution_id, x.state, x.status });
+                    table.PrimaryKey("pk_execution_steps", x => x.id);
+                    table.UniqueConstraint("ak_workflow_execution_steps_execution_id_id", x => new { x.execution_id, x.id });
                     table.ForeignKey(
-                        name: "fk_break_point_execution_steps_execution_step_id",
-                        columns: x => new { x.execution_id, x.execution_state_id },
-                        principalTable: "workflow_execution_steps",
-                        principalColumns: new[] { "execution_id", "id" });
-                    table.ForeignKey(
-                        name: "fk_break_point_executions_execution_id",
+                        name: "fk_workflow_execution_steps_workflow_executions_execution_id",
                         column: x => x.execution_id,
                         principalTable: "workflow_executions",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "workflow_execution_prompts",
-                columns: table => new
-                {
-                    id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    name = table.Column<string>(type: "text", nullable: false),
-                    execution_state_id = table.Column<short>(type: "smallint", nullable: false),
-                    execution_step_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    is_satisfied = table.Column<bool>(type: "boolean", nullable: false),
-                    prompt_type = table.Column<PromptType>(type: "prompt_type", nullable: false),
-                    bool_value = table.Column<bool>(type: "boolean", nullable: true),
-                    number_value = table.Column<double>(type: "double precision", nullable: true),
-                    text_value = table.Column<string>(type: "text", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_execution_responses", x => x.id);
-                    table.ForeignKey(
-                        name: "fk_execution_responses_execution_steps_execution_step_id",
-                        column: x => x.execution_step_id,
-                        principalTable: "workflow_execution_steps",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -849,6 +772,8 @@ namespace StepWise.Data.Migrations
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
                     runbook_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    workflow_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    workflow_revision = table.Column<int>(type: "integer", nullable: false),
                     doc_id = table.Column<Guid>(type: "uuid", nullable: false),
                     doc_version = table.Column<int>(type: "integer", nullable: false),
                     execution_id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -959,9 +884,115 @@ namespace StepWise.Data.Migrations
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "fk_runbook_publications_workflows_workflow_id",
-                        columns: x => new { x.workflow_id, x.workflow_revision },
+                        column: x => x.workflow_id,
                         principalTable: "workflows",
-                        principalColumns: new[] { "id", "revision" },
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "attachments",
+                columns: table => new
+                {
+                    id = table.Column<Guid>(type: "uuid", nullable: false),
+                    org_id = table.Column<int>(type: "integer", nullable: false),
+                    user_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    file_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    discriminator = table.Column<string>(type: "text", nullable: false),
+                    doc_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    execution_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    step_id = table.Column<Guid>(type: "uuid", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_attachments", x => x.id);
+                    table.ForeignKey(
+                        name: "fk_attachments_docs_doc_id",
+                        column: x => x.doc_id,
+                        principalTable: "docs",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_attachments_execution_steps_step_id",
+                        column: x => x.step_id,
+                        principalTable: "workflow_execution_steps",
+                        principalColumn: "id");
+                    table.ForeignKey(
+                        name: "fk_attachments_executions_execution_id",
+                        column: x => x.execution_id,
+                        principalTable: "workflow_executions",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_attachments_files_file_id",
+                        column: x => x.file_id,
+                        principalTable: "files",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_attachments_orgs_org_id",
+                        column: x => x.org_id,
+                        principalTable: "orgs",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_attachments_users_user_id",
+                        column: x => x.user_id,
+                        principalTable: "asp_net_users",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "workflow_breakpoints",
+                columns: table => new
+                {
+                    state = table.Column<string>(type: "text", nullable: false),
+                    status = table.Column<ExecutionStepStatus>(type: "execution_step_status", nullable: false),
+                    execution_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    execution_state_id = table.Column<Guid>(type: "uuid", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_workflow_breakpoints", x => new { x.execution_id, x.state, x.status });
+                    table.ForeignKey(
+                        name: "fk_break_point_execution_steps_execution_step_id",
+                        columns: x => new { x.execution_id, x.execution_state_id },
+                        principalTable: "workflow_execution_steps",
+                        principalColumns: new[] { "execution_id", "id" });
+                    table.ForeignKey(
+                        name: "fk_break_point_executions_execution_id",
+                        column: x => x.execution_id,
+                        principalTable: "workflow_executions",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "workflow_execution_prompts",
+                columns: table => new
+                {
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    name = table.Column<string>(type: "text", nullable: false),
+                    execution_state_id = table.Column<short>(type: "smallint", nullable: false),
+                    execution_step_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    is_satisfied = table.Column<bool>(type: "boolean", nullable: false),
+                    prompt_type = table.Column<PromptType>(type: "prompt_type", nullable: false),
+                    bool_value = table.Column<bool>(type: "boolean", nullable: true),
+                    number_value = table.Column<double>(type: "double precision", nullable: true),
+                    text_value = table.Column<string>(type: "text", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_execution_responses", x => x.id);
+                    table.ForeignKey(
+                        name: "fk_execution_responses_execution_steps_execution_step_id",
+                        column: x => x.execution_step_id,
+                        principalTable: "workflow_execution_steps",
+                        principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -1200,9 +1231,9 @@ namespace StepWise.Data.Migrations
                 column: "runbook_id");
 
             migrationBuilder.CreateIndex(
-                name: "ix_runbook_publications_workflow_id_workflow_revision",
+                name: "ix_runbook_publications_workflow_id",
                 table: "runbook_publications",
-                columns: new[] { "workflow_id", "workflow_revision" });
+                column: "workflow_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_runbooks_doc_id",
@@ -1235,9 +1266,9 @@ namespace StepWise.Data.Migrations
                 column: "user_id");
 
             migrationBuilder.CreateIndex(
-                name: "ix_runbooks_workflow_id_workflow_revision",
+                name: "ix_runbooks_workflow_id",
                 table: "runbooks",
-                columns: new[] { "workflow_id", "workflow_revision" });
+                column: "workflow_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_runbooks_workspace_id",
@@ -1264,6 +1295,11 @@ namespace StepWise.Data.Migrations
                 name: "ix_workflow_executions_workflow_id_workflow_revision",
                 table: "workflow_executions",
                 columns: new[] { "workflow_id", "workflow_revision" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_workflow_revisions_org_id",
+                table: "workflow_revisions",
+                column: "org_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_workflows_org_id",
@@ -1393,10 +1429,13 @@ namespace StepWise.Data.Migrations
                 name: "workspaces");
 
             migrationBuilder.DropTable(
-                name: "workflows");
+                name: "workflow_revisions");
 
             migrationBuilder.DropTable(
                 name: "item_containers");
+
+            migrationBuilder.DropTable(
+                name: "workflows");
 
             migrationBuilder.DropTable(
                 name: "orgs");

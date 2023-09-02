@@ -46,6 +46,7 @@ export interface ITaskStep extends IStep {
 }
 
 export interface WorkflowState {
+    executionId: string
     status: ExecutionStatus
     startedAt?: Date
     finishedAt?: Date
@@ -53,6 +54,7 @@ export interface WorkflowState {
 }
 
 export interface StepState {
+    stepId: string
     status: StepStatus
     startedAt?: Date
     finishedAt?: Date
@@ -62,20 +64,12 @@ export interface StepState {
 export class Workflow {
     name!: string
     orgId!: number
-    status?: ExecutionStatus
     startAt!: Step
     steps: Map<string, Step> = new Map<string, Step>()
     stepsById = new Map<string, Step>()
-    ref?: {
-        id: string
-        revision: number
-    }
-    executionId?: string
+    ref!: WorkflowRef
 
     attachments: Array<ExecutionAttachmentDto> = []
-
-    startedAt?: Date
-    finishedAt?: Date
 
     selectedStep?: Step
 
@@ -98,7 +92,7 @@ export class Workflow {
     static FromWorkflowDto(dto: WorkflowDto) {
         var spec = JSON.parse(dto.definition) as IWorkflowDefinition
         console.log("Spec", spec)
-        return Workflow.FromDefinition(dto.name, dto.orgId, {id: dto.id, revision: dto.revision} ,spec)
+        return Workflow.FromDefinition(dto.name, dto.orgId, dto.ref,spec)
     }
 
     static FromDefinition(name: string, orgId: number, ref: WorkflowRef, spec: IWorkflowDefinition) {
@@ -130,11 +124,14 @@ export class Workflow {
         return wf
     }
 
+    is(ref: WorkflowRef) {
+        return this.ref.id === ref.id && this.ref.revision === ref.revision
+    }
+
     toWorkflowDto(): WorkflowDto {
         return {
-            id: this.ref!.id,
+            ref: this.ref!,
             orgId: this.orgId,
-            revision: this.ref!.revision,
             name: this.name,
             definition: JSON.stringify(this.toDefinition())
         }
@@ -169,16 +166,13 @@ export class Workflow {
 
     updateFromExecutionDto(dto: ExecutionDto) {
         this.state = {
+            executionId: dto.id,
             status: dto.status as ExecutionStatus,
             startedAt: dto.startedAt,
             finishedAt: dto.finishedAt,
             attachments: []
         }
 
-        this.executionId = dto.id
-        this.status = dto.status as ExecutionStatus
-        this.startedAt = dto.startedAt
-        this.finishedAt = dto.finishedAt
         for (const [k, v] of Object.entries(dto.steps!)) {
             const step = this.steps.get(k)
             if (!step) continue
@@ -187,6 +181,7 @@ export class Workflow {
             step.startedAt = v.startedAt
             step.finishedAt = v.finishedAt
             step.state = {
+                stepId: v.id,
                 status: v.status as StepStatus,
                 startedAt: v.startedAt,
                 finishedAt: v.finishedAt,

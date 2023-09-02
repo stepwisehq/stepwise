@@ -306,6 +306,7 @@ export class RunbookExecution {
     orgId!: number
     runbookId!: string
     executionStatus!: ExecutionStatus
+    workflowRef!: WorkflowRef
     docId!: string
     docVersion!: number
     executionId!: string

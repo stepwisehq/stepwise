@@ -23,7 +23,7 @@ public class Execution : IHasInit {
     OrgId { get; private set; }
     public ExecutionStatus
     Status { get; private set; } = ExecutionStatus.Running;
-    public Workflow
+    public WorkflowRevision
     Workflow { get; init; } = null!;
     public ExecutionStep?
     CurrentStep { get; private set; }
@@ -61,10 +61,10 @@ public class Execution : IHasInit {
         CurrentStepId = currentStepId;
     }
 
-    public Execution(int orgId, Workflow workflow) :
+    public Execution(int orgId, WorkflowRevision workflow) :
         this(orgId, workflow, new List<BreakPoint>()) {}
 
-    public Execution(int orgId, Workflow workflow, List<BreakPoint> breakpoints) {
+    public Execution(int orgId, WorkflowRevision workflow, List<BreakPoint> breakpoints) {
         OrgId = orgId;
         Workflow = workflow;
         BreakPoints = breakpoints;

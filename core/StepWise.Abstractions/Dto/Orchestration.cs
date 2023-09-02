@@ -25,12 +25,10 @@ public record WorkflowUpdateDto {
 }
 
 public record WorkflowDto {
-    [Required] public required Guid
-    Id { get; init; }
+    [Required]public required WorkflowRef
+    Ref { get; init; }
     [Required] public required int
     OrgId { get; init; }
-    [Required] public int
-    Revision { get; init; }
     [Required] public required string
     Name { get; init; }
     [Required] public required string

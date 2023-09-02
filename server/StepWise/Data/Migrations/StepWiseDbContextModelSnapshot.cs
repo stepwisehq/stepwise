@@ -1158,11 +1158,11 @@ namespace StepWise.Data.Migrations
                     b.HasIndex("UserId")
                         .HasDatabaseName("ix_runbooks_user_id");
 
+                    b.HasIndex("WorkflowId")
+                        .HasDatabaseName("ix_runbooks_workflow_id");
+
                     b.HasIndex("WorkspaceId")
                         .HasDatabaseName("ix_runbooks_workspace_id");
-
-                    b.HasIndex("WorkflowId", "WorkflowRevision")
-                        .HasDatabaseName("ix_runbooks_workflow_id_workflow_revision");
 
                     b.ToTable("runbooks", (string)null);
                 });
@@ -1201,6 +1201,14 @@ namespace StepWise.Data.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
+
+                    b.Property<Guid>("WorkflowId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("workflow_id");
+
+                    b.Property<int>("WorkflowRevision")
+                        .HasColumnType("integer")
+                        .HasColumnName("workflow_revision");
 
                     b.HasKey("Id")
                         .HasName("pk_runbook_executions");
@@ -1324,11 +1332,11 @@ namespace StepWise.Data.Migrations
                     b.HasIndex("RunbookId")
                         .HasDatabaseName("ix_runbook_publications_runbook_id");
 
+                    b.HasIndex("WorkflowId")
+                        .HasDatabaseName("ix_runbook_publications_workflow_id");
+
                     b.HasIndex("DocSnapshotDocId", "DocSnapshotVersion")
                         .HasDatabaseName("ix_runbook_publications_doc_snapshot_doc_id_doc_snapshot_versi");
-
-                    b.HasIndex("WorkflowId", "WorkflowRevision")
-                        .HasDatabaseName("ix_runbook_publications_workflow_id_workflow_revision");
 
                     b.ToTable("runbook_publications", (string)null);
                 });
@@ -1604,9 +1612,48 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_workflows");
+
+                    b.HasIndex("OrgId")
+                        .HasDatabaseName("ix_workflows_org_id");
+
+                    b.ToTable("workflows", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Orchestration.WorkflowRevision", b =>
+                {
+                    b.Property<Guid>("WorkflowId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("workflow_id");
+
                     b.Property<int>("Revision")
                         .HasColumnType("integer")
                         .HasColumnName("revision");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -1629,13 +1676,13 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
 
-                    b.HasKey("Id", "Revision")
-                        .HasName("pk_workflows");
+                    b.HasKey("WorkflowId", "Revision")
+                        .HasName("pk_workflow_revisions");
 
                     b.HasIndex("OrgId")
-                        .HasDatabaseName("ix_workflows_org_id");
+                        .HasDatabaseName("ix_workflow_revisions_org_id");
 
-                    b.ToTable("workflows", (string)null);
+                    b.ToTable("workflow_revisions", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.DocAttachment", b =>
@@ -1950,19 +1997,19 @@ namespace StepWise.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_runbooks_users_user_id");
 
+                    b.HasOne("StepWise.Orchestration.Workflow", "Workflow")
+                        .WithMany()
+                        .HasForeignKey("WorkflowId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_runbooks_workflows_workflow_id");
+
                     b.HasOne("StepWise.Data.Models.Workspace", "Workspace")
                         .WithMany()
                         .HasForeignKey("WorkspaceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_runbooks_workspaces_workspace_id");
-
-                    b.HasOne("StepWise.Orchestration.Workflow", "Workflow")
-                        .WithMany()
-                        .HasForeignKey("WorkflowId", "WorkflowRevision")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_runbooks_workflows_workflow_id");
 
                     b.Navigation("Doc");
 
@@ -2064,19 +2111,19 @@ namespace StepWise.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_runbook_publications_runbooks_runbook_id");
 
+                    b.HasOne("StepWise.Orchestration.Workflow", "Workflow")
+                        .WithMany()
+                        .HasForeignKey("WorkflowId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_runbook_publications_workflows_workflow_id");
+
                     b.HasOne("StepWise.Data.Models.DocSnapshot", "DocSnapshot")
                         .WithMany()
                         .HasForeignKey("DocSnapshotDocId", "DocSnapshotVersion")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_runbook_publications_doc_snapshots_doc_snapshot_doc_id_doc_snap");
-
-                    b.HasOne("StepWise.Orchestration.Workflow", "Workflow")
-                        .WithMany()
-                        .HasForeignKey("WorkflowId", "WorkflowRevision")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_runbook_publications_workflows_workflow_id");
 
                     b.Navigation("DocSnapshot");
 
@@ -2126,12 +2173,12 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Orchestration.Execution", b =>
                 {
-                    b.HasOne("StepWise.Orchestration.Workflow", "Workflow")
+                    b.HasOne("StepWise.Orchestration.WorkflowRevision", "Workflow")
                         .WithMany()
                         .HasForeignKey("WorkflowId", "WorkflowRevision")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_executions_workflows_workflow_id");
+                        .HasConstraintName("fk_executions_workflow_revisions_workflow_temp_id");
 
                     b.Navigation("Workflow");
                 });
@@ -2170,6 +2217,27 @@ namespace StepWise.Data.Migrations
                         .HasConstraintName("fk_workflows_orgs_org_id");
 
                     b.Navigation("Org");
+                });
+
+            modelBuilder.Entity("StepWise.Orchestration.WorkflowRevision", b =>
+                {
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
+                        .WithMany()
+                        .HasForeignKey("OrgId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_workflow_revisions_orgs_org_id");
+
+                    b.HasOne("StepWise.Orchestration.Workflow", "Workflow")
+                        .WithMany("Revisions")
+                        .HasForeignKey("WorkflowId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_workflow_revisions_workflows_workflow_id");
+
+                    b.Navigation("Org");
+
+                    b.Navigation("Workflow");
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.DocAttachment", b =>
@@ -2224,6 +2292,11 @@ namespace StepWise.Data.Migrations
                     b.Navigation("BreakPoints");
 
                     b.Navigation("Prompts");
+                });
+
+            modelBuilder.Entity("StepWise.Orchestration.Workflow", b =>
+                {
+                    b.Navigation("Revisions");
                 });
 #pragma warning restore 612, 618
         }

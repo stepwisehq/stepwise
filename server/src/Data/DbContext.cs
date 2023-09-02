@@ -66,6 +66,8 @@ public class StepWiseDbContext :
 
     public DbSet<Workflow>
     Workflows { get; set; } = null!;
+    public DbSet<WorkflowRevision>
+    WorkflowRevisions { get; set; } = null!;
     public DbSet<Execution>
     Executions { get; set; } = null!;
     public DbSet<ExecutionStep>

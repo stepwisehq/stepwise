@@ -31,6 +31,8 @@ public class RunbookService {
             Runbook = runbook,
             DocSnapshot = doc.Snapshot,
             Execution = execution,
+            WorkflowId = execution.Workflow.WorkflowId,
+            WorkflowRevision = execution.Workflow.Revision,
         };
 
         _db.RunbookExecutions.Add(runbookEx);

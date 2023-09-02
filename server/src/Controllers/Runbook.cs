@@ -134,18 +134,13 @@ public class RunbooksController : ControllerBase {
 
         var doc = await _docs.CreateDoc(org, userId, dbWorkspace.Id);
 
-        var runbook = new Runbook {
-            ParentId = dto.ParentId,
-            UserId = userId,
+        var workflow = new Workflow {
             OrgId = org,
-            Workspace = dbWorkspace,
+            AuthorId = userId,
             Name = dto.Name,
-            Rank = rank,
-            RankContainerId = parent?.RankContainerId ?? dbWorkspace.RunbookContainerId,
-            ItemContainer = new ItemContainer(),
-            Doc = doc,
-            Workflow = new Workflow {
+            Revisions = new() { new WorkflowRevision {
                 OrgId = org,
+                AuthorId = userId,
                 Name = dto.Name,
                 Definition = new WorkflowDefinition {
                     StartAt = "Start",
@@ -159,7 +154,20 @@ public class RunbooksController : ControllerBase {
                         }
                     }
                 }
-            }
+            } }
+        };
+
+        var runbook = new Runbook {
+            ParentId = dto.ParentId,
+            UserId = userId,
+            OrgId = org,
+            Workspace = dbWorkspace,
+            Name = dto.Name,
+            Rank = rank,
+            RankContainerId = parent?.RankContainerId ?? dbWorkspace.RunbookContainerId,
+            ItemContainer = new ItemContainer(),
+            Doc = doc,
+            Workflow = workflow,
         };
 
         _db.Runbooks.Add(runbook);
@@ -259,10 +267,14 @@ public class RunbooksController : ControllerBase {
         var authResult = await _auth.AuthorizeAsync(User, org, RunbookOperations.List);
         if (!authResult.Succeeded) return Forbid();
 
-        var dbRunbookEx = await _db.RunbookExecutions.Include(e => e.Execution).Where(e => e.Id == id).FirstOrDefaultAsync();
+        var dbRunbookEx = await _db.RunbookExecutions
+            .Where(e => e.Id == id)
+            .Include(e => e.Execution)
+            .Select(e => RunbookExecutionDto.FromEntity(e))
+            .FirstOrDefaultAsync();
         if (dbRunbookEx is null) return NotFound();
 
-        return RunbookExecutionDto.FromEntity(dbRunbookEx);
+        return dbRunbookEx;
     }
 
     [SwaggerOperation(Summary = "List Runbook Executions")]
@@ -287,8 +299,8 @@ public class RunbooksController : ControllerBase {
         var authResult = await _auth.AuthorizeAsync(User, dbRunbook, RunbookOperations.Update);
         if (!authResult.Succeeded) return Forbid();
 
-        var dbWorkflow = await _db.Workflows
-            .Where(w => w.Id == dbRunbook.WorkflowId)
+        var dbWorkflow = await _db.WorkflowRevisions
+            .Where(w => w.WorkflowId == dbRunbook.WorkflowId)
             .OrderByDescending(w => w.Revision)
             .FirstOrDefaultAsync();
 
@@ -301,7 +313,7 @@ public class RunbooksController : ControllerBase {
             OrgId = org,
             Runbook = dbRunbook,
             DocSnapshot = doc.Snapshot,
-            WorkflowId = dbWorkflow.Id,
+            WorkflowId = dbWorkflow.WorkflowId,
             WorkflowRevision = dbWorkflow.Revision,
         };
         _db.Add(publication);

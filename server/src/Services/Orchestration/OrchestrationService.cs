@@ -18,9 +18,10 @@ public class OrchestrationService {
     }
 
     public async Task<Execution> CreateExecution(int orgId, Guid workflowId) {
-        var workflow = await _db.Workflows
-            .Where(w => w.Id == workflowId)
+        var workflow = await _db.WorkflowRevisions
+            .Where(w => w.WorkflowId == workflowId)
             .OrderByDescending(w => w.Revision)
+            .Take(1)
             .FirstOrDefaultAsync();
 
         if (workflow is null) throw new Exception($"Workflow {workflowId} not found.");

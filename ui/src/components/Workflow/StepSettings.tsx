@@ -239,7 +239,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                         isDisabled={readOnly}
                     />
                     {step.status == StepStatus.Running &&
-                    <SwButton variant="primary" onPress={() => workflows.response(workflow.orgId, workflow.executionId!, step.name, key, true)}>
+                    <SwButton variant="primary" onPress={() => workflows.response(workflow.orgId, workflow.state!.executionId!, step.name, key, true)}>
                         <SwText>Reply</SwText>
                     </SwButton>}
                 </div>
@@ -404,7 +404,7 @@ const StepAttachments = observer(({step}: {step: Step}) => {
 
     useEffect(() => {
         if (!wf) return
-        attachments.load(wf.orgId, wf.executionId!)
+        attachments.load(wf.orgId, wf.state!.executionId!)
     }, [wf])
 
     return <>

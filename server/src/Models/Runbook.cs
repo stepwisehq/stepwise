@@ -93,6 +93,9 @@ public class RunbookExecution : ITemporal {
     public Runbook?
     Runbook { get; init; }
 
+    public required Guid WorkflowId { get; init; }
+    public required int WorkflowRevision { get; init; }
+
     [ForeignKey($"{nameof(DocId)}, {nameof(DocVersion)}")]
     public required DocSnapshot
     DocSnapshot { get; init; }
