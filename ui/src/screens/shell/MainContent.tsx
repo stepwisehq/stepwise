@@ -9,7 +9,7 @@ import { OrgContext, RootContext, WorkspaceContext } from "@/contexts"
 import { Editor } from "@/widgets/Editor"
 import { IconLayoutSidebarRightExpand, IconPlus, IconBook2, IconListDetails  } from "@tabler/icons-react"
 import { Designer } from "@/widgets/Designer"
-import { RunbookView } from "@/stores/WorkspaceCtx"
+import { RunbookView, WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { SwTabs as AriaTabs, SwTab, SwTabList as AriaTabList, SwTabPanel } from "@/components/Tabs/Tabs.js"
 import { Icon } from "@/components/Icon"
 import { SwToggleButton } from "@/components/ToggleButton/index.js"
@@ -73,10 +73,13 @@ export const MainContent = observer(() => {
                 style={{width: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', flexGrow: 1}}
             >
                 <ContextBar/>
-                    <div className="h-full min-h-0">
-                        {workspaceCtx.view == RunbookView.Runbook && <Editor doc={workspaceCtx?.activeRunbook?.doc}/>}
-                        {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
-                    </div>
+                {workspaceCtx.mode == WorkspaceMode.Execute && <>
+                    <div className="h-8 bg-slate-500"/>
+                </>}
+                <div className="h-full min-h-0">
+                    {workspaceCtx.view == RunbookView.Runbook && <Editor doc={workspaceCtx?.activeRunbook?.doc}/>}
+                    {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
+                </div>
             </div>
             <SwPanel
                 id="main-panel-right"

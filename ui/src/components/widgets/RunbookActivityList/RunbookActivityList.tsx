@@ -1,4 +1,4 @@
-import { GridList, Item } from "@/components/GridList/GridList"
+import { GridList, Item } from "react-aria-components"
 import { SwTable } from "@/components/Table/Table"
 import { useWorkspaceCtx } from "@/contexts"
 import { RunbookExecution } from "@/stores/Runbook"
@@ -6,12 +6,18 @@ import { ExecutionStatus } from "@/stores/WorkflowDefinition"
 import { IconProgress, IconProgressCheck, IconProgressX } from "@tabler/icons-react"
 import { Cell, Column, ResizableTableContainer, Row, TableBody, TableHeader } from "react-aria-components"
 
-
+import './RunbookActivityList.css'
+import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
+import { useNavigate } from "react-router-dom"
 
 export const RunbookActivityList = ({executions}: {executions: RunbookExecution[]}) => {
     const workspaceCtx = useWorkspaceCtx()
+    const navigate = useNavigate()
 
-    return <GridList items={executions} onAction={id => workspaceCtx.setActiveRunbookExecution(executions.find(e => e.id == id)!)}>
+    return <GridList className="sw-activitylist" items={executions} onAction={id => {
+        workspaceCtx.setActiveRunbookExecution(executions.find(e => e.id == id)!)
+        navigate(`/1/1/${workspaceCtx.activeRunbook!.id}/executions/${id}`)
+    }}>
         {item => <ActivityRow execution={item}/>}
     </GridList>
 }
@@ -19,9 +25,15 @@ export const RunbookActivityList = ({executions}: {executions: RunbookExecution[
 const ActivityRow = ({execution}: {execution: RunbookExecution}) => {
     const { executionStatus, id } = execution
 
-    return <Item id={id}>
-        <div className="flex items-center gap-4">
+    return <Item id={id} className="sw-activitylist-item">
+        <SplitGroup>
             <div>
+                <div>
+                    <pre><span>#{id.substring(0, 6)}</span></pre>
+                </div>
+                <div>{execution.createdAt.toLocaleString()}</div>
+            </div>
+            <div className="ml-auto">
                 {executionStatus == ExecutionStatus.Running && <div>
                     <IconProgress className="text-green-600"/>
                 </div>}
@@ -32,10 +44,6 @@ const ActivityRow = ({execution}: {execution: RunbookExecution}) => {
                     <IconProgressX className="text-red-600"/>
                 </div>}
             </div>
-            <div>
-                <pre><span>{id.substring(0, 8)}</span></pre>
-            </div>
-            <div>{execution.createdAt.toLocaleString()}</div>
-        </div>
+        </SplitGroup>
     </Item>
 }

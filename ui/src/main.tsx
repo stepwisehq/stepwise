@@ -47,6 +47,10 @@ const router = createBrowserRouter([
         path: RoutePath.EditRunbook,
         element: <Wrapper routePath={RoutePath.EditRunbook}/>
     },
+    {
+        path: RoutePath.Execution,
+        element: <Wrapper routePath={RoutePath.Execution}/>
+    },
 ])
 
 router.subscribe((state) => console.log('Router', state))

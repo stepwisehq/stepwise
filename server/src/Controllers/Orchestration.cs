@@ -137,7 +137,9 @@ public class OrchestrationController : ControllerBase {
             .Include(e => e.ExecutionSteps)
             .ThenInclude(e => e.Prompts)
             .Where(e => e.Id == id)
-            .FirstAsync();
+            .FirstOrDefaultAsync();
+
+        if (execution is null) return NotFound($"Execution {id} not found.");
 
         var dto = execution.ToDto();
         return dto;

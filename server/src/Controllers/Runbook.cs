@@ -254,13 +254,13 @@ public class RunbooksController : ControllerBase {
 
 
     [SwaggerOperation(Summary = "Get Runbook Execution")]
-    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{org:int}/runbooks/{id}/executions/{executionId}", Name = "RunbookExecutionGet")]
-    public async Task<ActionResult<RunbookExecutionDto>> GetRunbookExecution(int org, Guid runbookId, Guid executionId) {
-        var dbRunbookEx = await _db.RunbookExecutions.FindAsync(executionId);
-        if (dbRunbookEx is null) return NotFound();
-
-        var authResult = await _auth.AuthorizeAsync(User, dbRunbookEx, RunbookOperations.Read);
+    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{org:int}/runbook-executions/{id}", Name = "RunbookExecutionGet")]
+    public async Task<ActionResult<RunbookExecutionDto>> GetRunbookExecution(int org, Guid id) {
+        var authResult = await _auth.AuthorizeAsync(User, org, RunbookOperations.List);
         if (!authResult.Succeeded) return Forbid();
+
+        var dbRunbookEx = await _db.RunbookExecutions.Include(e => e.Execution).Where(e => e.Id == id).FirstOrDefaultAsync();
+        if (dbRunbookEx is null) return NotFound();
 
         return RunbookExecutionDto.FromEntity(dbRunbookEx);
     }
@@ -268,6 +268,7 @@ public class RunbooksController : ControllerBase {
     [SwaggerOperation(Summary = "List Runbook Executions")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{org:int}/runbooks/{id}/executions", Name = "RunbookExecutionList")]
     public async Task<ActionResult<List<RunbookExecutionDto>>> ListRunbookExecutions(int org, Guid id) {
+        var authResult = await _auth.AuthorizeAsync(User, org, RunbookOperations.List);
         var executions = await _db.RunbookExecutions
             .Where(re => re.RunbookId == id)
             .Include(re => re.Execution)

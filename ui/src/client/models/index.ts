@@ -529,9 +529,7 @@ export type RunbookExecuteResponse = RunbookExecutionDto;
 
 /** Optional parameters. */
 export interface RunbookExecutionGetOptionalParams
-  extends coreClient.OperationOptions {
-  runbookId?: string;
-}
+  extends coreClient.OperationOptions {}
 
 /** Contains response data for the runbookExecutionGet operation. */
 export type RunbookExecutionGetResponse = RunbookExecutionDto;

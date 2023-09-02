@@ -91,6 +91,11 @@ export class RunbookStore {
         runbook.executions = executions.map(e => new RunbookExecution(e))
     }
 
+    async loadRunbookExecution(org: number, id: string) {
+        const resp = await this.sw.runbookExecutionGet(org, id)
+        return new RunbookExecution(resp)
+    }
+
     async save(runbook: Runbook) {
         const dto = runbook.toSpec()
         await this.sw.runbookUpdate(dto.id, dto)

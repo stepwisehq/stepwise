@@ -17,8 +17,6 @@ export const Wrapper = ({children, routePath}: Props) => {
     const matches = useMatches()
     const navigate = useNavigate()
 
-    console.log(location)
-
     useEffect(() => {
         if (!orgCtx.orgId) {
             console.log('Navigating to login')
@@ -33,7 +31,12 @@ export const Wrapper = ({children, routePath}: Props) => {
 
     useMemo(() => {
         if (params.org) orgCtx.orgId = Number(params.org)
-        if (params.runbook) workspaceCtx.loadActiveRunbook(params.runbook)
+        if (routePath == RoutePath.EditRunbook) {
+            if (params.runbook) workspaceCtx.loadActiveRunbook(params.runbook)
+        } else if (routePath == RoutePath.Execution) {
+            if (params.runbook && params.execution)
+                workspaceCtx.loadActiveRunbookExecution(params.runbook, params.execution)
+        }
     }, [params, location])
 
     return <><Shell/></>

@@ -1,0 +1,146 @@
+.sw-activitylist {
+    --highlight-background: slateblue;
+    --highlight-foreground: white;
+    --border-color: blue;
+
+    @apply p-3;
+
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+
+    flex-direction: column;
+    overflow: hidden;
+
+    background: var(--background-color);
+    outline: none;
+    box-sizing: border-box;
+    button {
+      background-color: transparent !important;
+    }
+    button:hover {
+      background-color: auto !important;
+    }
+    &[data-empty] {
+      align-items: center;
+      justify-content: center;
+      font-style: italic;
+    }
+
+    &[data-focus-visible] {
+      box-shadow: 0 0 0 1px var(--highlight-background);
+    }
+
+    .sw-activitylist-item {
+      @apply p-3;
+      @apply border border-gray-400 rounded;
+      @apply my-2;
+      border-radius: 6px;
+      outline: none;
+      cursor: pointer;
+      position: relative;
+      transform: translateZ(0);
+
+      @apply transition duration-100 ease-out hover:ease-in;
+
+      &:hover {
+        @apply bg-zinc-200;
+      }
+
+      &[data-focus-visible] {
+        /* box-shadow: inset 0 0 0 2px var(--highlight-background); */
+        @apply ring-2 ring-slate-400;
+      }
+
+      &[data-pressed] {
+        @apply bg-stone-200;
+      }
+
+      &[aria-selected=true] {
+        @apply bg-gray-200;
+
+        @apply before:block before:absolute before:top-[8px] before:left-[5px] before:w-1 before:h-[60%] before:bg-pink-500;
+        @apply before:rounded-full;
+
+        &[data-focus-visible] {
+          /* box-shadow: inset 0 0 0 2px var(--highlight-background), inset 0 0 0 4px var(--highlight-foreground); */
+          @apply ring-2 ring-slate-400;
+        }
+
+        .react-aria-Button {
+          color: var(--highlight-foreground);
+          --focus-ring-color: var(--highlight-foreground);
+          --hover-highlight: rgb(255 255 255 / 0.1);
+          --active-highlight: rgb(255 255 255 / 0.2);
+        }
+      }
+
+      &[aria-disabled] {
+        color: var(--text-color-disabled);
+      }
+
+      [role=gridcell] {
+        display: flex;
+        align-items: center;
+        gap: 0.571rem;
+        min-height: 28px;
+        height: 100%;
+      }
+
+      .sw-Button:not([slot]) {
+        margin-left: auto;
+      }
+    }
+
+    /* join selected items if :has selector is supported */
+    @supports selector(:has(.foo)) {
+
+
+      .sw-activitylist-item[aria-selected=true]:has(+ [aria-selected=true]),
+      .sw-activitylist-item[aria-selected=true]:has(+ .react-aria-DropIndicator + [aria-selected=true]) {
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+      }
+
+      .sw-activitylist-item[aria-selected=true] + [aria-selected=true],
+      .sw-activitylist-item[aria-selected=true] + .react-aria-DropIndicator + [aria-selected=true] {
+        border-start-start-radius: 0;
+        border-start-end-radius: 0;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .react-aria-GridList {
+      forced-color-adjust: none;
+
+      --highlight-background: Highlight;
+      --highlight-foreground: HighlightText;
+      --border-color: ButtonBorder;
+      --background-color: ButtonFace;
+      --text-color: ButtonText;
+      --text-color-disabled: GrayText;
+    }
+
+    .react-aria-Checkbox {
+      forced-color-adjust: none;
+
+      --deselected-color: ButtonBorder;
+      --deselected-color-pressed: ButtonBorder;
+      --selected-color: ButtonFace;
+      --selected-color-pressed: ButtonFace;
+      --checkmark-color: ButtonText;
+      --spectrum-alias-background-color-default: Canvas;
+      --focus-ring-color: Highlight;
+
+      &[data-disabled] {
+        opacity: 1;
+        --deselected-color: GrayText;
+        --selected-color: GrayText;
+      }
+    }
+
+    .react-aria-Button {
+      forced-color-adjust: none;
+      --focus-ring-color: Highlight;
+    }
+  }

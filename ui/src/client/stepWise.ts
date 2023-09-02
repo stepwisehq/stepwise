@@ -620,18 +620,16 @@ export class StepWise extends coreClient.ServiceClient {
   /**
    * Get Runbook Execution
    * @param org
-   * @param executionId
    * @param id
    * @param options The options parameters.
    */
   runbookExecutionGet(
     org: number,
-    executionId: string,
     id: string,
     options?: RunbookExecutionGetOptionalParams
   ): Promise<RunbookExecutionGetResponse> {
     return this.sendOperationRequest(
-      { org, executionId, id, options },
+      { org, id, options },
       runbookExecutionGetOperationSpec
     );
   }
@@ -1278,20 +1276,18 @@ const runbookExecuteOperationSpec: coreClient.OperationSpec = {
   serializer
 };
 const runbookExecutionGetOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{org}/runbooks/{id}/executions/{executionId}",
+  path: "/api/v{apiVersion}/orgs/{org}/runbook-executions/{id}",
   httpMethod: "GET",
   responses: {
     200: {
       bodyMapper: Mappers.RunbookExecutionDto
     }
   },
-  queryParameters: [Parameters.runbookId],
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
-    Parameters.org,
-    Parameters.executionId,
-    Parameters.id2
+    Parameters.id,
+    Parameters.org
   ],
   headerParameters: [Parameters.accept],
   serializer

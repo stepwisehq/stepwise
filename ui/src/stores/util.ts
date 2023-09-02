@@ -12,7 +12,7 @@ export const createUseStore = <T>(storeType: Newable<T>): [Context<T | null>, ()
         if (!store)
             store = useContext(context)
 
-        if (!store) throw new Error('Must call in context')
+        if (!store) throw new Error(`Must call use hook for ${storeType.name} in context`)
 
         return store
     }]

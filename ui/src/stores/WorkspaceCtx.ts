@@ -85,6 +85,12 @@ export class WorkspaceCtx {
         this.setMode(WorkspaceMode.Read)
     }
 
+    async loadActiveRunbookExecution(runbookId: string, executionId: string) {
+        await this.loadActiveRunbook(runbookId, WorkspaceMode.Execute)
+        const runbookExecution = await this.runbooks.loadRunbookExecution(this.activeRunbook!.orgId, executionId)
+        this.setActiveRunbookExecution(runbookExecution)
+    }
+
     async loadActiveRunbook(id: string, mode = WorkspaceMode.Read) {
         const runbook = await this.runbooks.loadById(id)
         this.setActiveRunbook(runbook, mode)
