@@ -33,6 +33,8 @@ export const Alert = Node.create<AlertOptions>({
 
     defining: true,
 
+    draggable: true,
+
     addAttributes: () => ({
         type: { default: 'note', }
     }),

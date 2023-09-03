@@ -13,11 +13,6 @@ export class DocStore {
     }
 }
 
-export type DocRef = {
-    id: string
-    version: number
-}
-
 export interface IDoc {
     id: string
     orgId: number

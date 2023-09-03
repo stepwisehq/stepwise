@@ -43,8 +43,10 @@ export class HubClient {
 
         const modeStr = mode == DocMode.Read ? 'read' : 'write'
 
+        console.log(doc)
+
         this.hub = new SignalR.HubConnectionBuilder()
-            .withUrl(`${DocHubPath}?docId=${doc.id}&sync=0&mode=${modeStr}`)
+            .withUrl(`${DocHubPath}?docId=${doc.id}&sync=${doc.version}&mode=${modeStr}`)
             .withAutomaticReconnect()
             .build()
 
@@ -79,7 +81,7 @@ export class HubClient {
     async sendCommit(commit: Commit) {
 
         const runbookCommit: DocCommit = {
-            docId: this.docId,
+            docId: this.doc.id,
             ...commit.toJSON()
         }
 
@@ -94,7 +96,7 @@ export class HubClient {
     async sync() {
         console.log('Sync')
         const collabState = collabKey.getState(this.editor)
-        const commits = await this.hub.invoke<DocCommit[]>('Sync', this.docId, collabState?.nextVersion)
+        const commits = await this.hub.invoke<DocCommit[]>('Sync', this.doc.id, collabState?.nextVersion)
 
         this.doCommit(commits)
     }
@@ -103,8 +105,9 @@ export class HubClient {
         console.time('Init')
         console.log('Init', doc)
         const tr = initCollabState(this.editor, doc.version, doc.baseDoc)
+        const preparedCommits = this.prepareCommits(doc.commits)
+        preparedCommits.forEach(c => c.steps.forEach(s => tr.maybeStep(s)))
         this.stateProvider.dispatch(tr)
-        this.doCommit(doc.commits)
         console.timeEnd('Init')
     }
 
