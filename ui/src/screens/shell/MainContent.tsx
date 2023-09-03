@@ -84,7 +84,7 @@ export const MainContent = observer(() => {
                     </div>
                 </>}
                 <div className="h-full min-h-0">
-                    {workspaceCtx.view == RunbookView.Runbook && <Editor doc={doc}/>}
+                    {workspaceCtx.view == RunbookView.Runbook && <Editor doc={workspaceCtx.activeDoc}/>}
                     {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
                 </div>
             </div>

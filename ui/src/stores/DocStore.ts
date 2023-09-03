@@ -26,7 +26,7 @@ export class Doc implements IDoc {
     version = 0
     content!: string
 
-    constructor(readonly store: DocStore, spec: IDoc) {
+    constructor(spec: IDoc) {
         makeAutoObservable(this)
 
         this.fromSpec(spec)

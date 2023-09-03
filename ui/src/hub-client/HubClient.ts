@@ -101,6 +101,11 @@ export class HubClient {
         this.doCommit(commits)
     }
 
+    async init(id: string, version: number, mode: string) {
+        const doc = await this.hub.invoke<DocMaterial>('Init', id, version, mode)
+        this.handleInit(doc)
+    }
+
     handleInit = (doc: DocMaterial) => {
         console.time('Init')
         console.log('Init', doc)

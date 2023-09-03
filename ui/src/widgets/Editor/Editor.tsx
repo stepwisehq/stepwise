@@ -75,7 +75,7 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
         ],
 
         content: doc?.content
-    }, [doc])
+    }, [doc?.id])
 
     return (
         <StepWiseEditorContext.Provider value={editor}>

@@ -3,6 +3,7 @@ import { Runbook, RunbookExecution, RunbookStore } from "./Runbook"
 import { WorkflowStore } from "./Workflow"
 import { Workflow } from "./WorkflowDefinition"
 import { OrgCtx } from "./OrgCtx"
+import { Doc, IDoc } from "./DocStore"
 
 
 export enum WorkspaceMode {
@@ -42,6 +43,7 @@ export class WorkspaceCtx {
     mode: WorkspaceMode = WorkspaceMode.Read
     view: RunbookView = RunbookView.Runbook
     activeRunbook?: Runbook
+    activeDoc?: Doc
     activeRunbookExecution?: RunbookExecution
 
     private eventTarget: WorkspaceEventTarget = new WorkspaceEventTarget
@@ -59,14 +61,20 @@ export class WorkspaceCtx {
         this.setActiveRunbook(runbook, WorkspaceMode.Write)
     }
 
+    setActiveDoc(doc: IDoc) {
+        this.activeDoc?.fromSpec(doc) ?? (this.activeDoc = new Doc(doc))
+    }
+
     setActiveRunbook(runbook: Runbook, mode = WorkspaceMode.Read) {
         this.activeRunbook = runbook
+        this.setActiveDoc(runbook.doc)
         this.setMode(mode)
     }
 
     setActiveRunbookExecution(execution: RunbookExecution) {
         console.log("Set active runbook ex", execution)
         this.activeRunbookExecution = execution
+        this.setActiveDoc(execution.doc)
         this.workflows.load(execution.orgId, execution.workflowRef.id, execution.workflowRef.revision).then(() => {
             this.workflows.loadExecution(execution.orgId, execution.executionId)
         })
