@@ -26,7 +26,7 @@ export const ExecutionStatusBar = observer(({execution}: {execution: Workflow}) 
                 <div>{duration}</div><div>Duration</div>
             </div>
         </SplitGroup>
-        <ProgressBar isIndeterminate>
+        <ProgressBar aria-label='Execution duration..' isIndeterminate>
             <div className="bar">
                 <div className="fill" style={{width: '100%'}} />
             </div>

@@ -14,12 +14,21 @@ export const RunbookActivityList = ({executions}: {executions: RunbookExecution[
     const workspaceCtx = useWorkspaceCtx()
     const navigate = useNavigate()
 
-    return <GridList className="sw-activitylist" items={executions} onAction={id => {
-        workspaceCtx.setActiveRunbookExecution(executions.find(e => e.id == id)!)
-        navigate(`/1/1/runbook-execution/${id}`)
-    }}>
-        {item => <ActivityRow execution={item}/>}
-    </GridList>
+    return <>
+        <GridList
+            className="sw-activitylist"
+            selectionMode="single"
+            selectionBehavior="replace"
+            items={executions}
+            selectedKeys={[workspaceCtx.activeRunbookExecution?.id ?? ""]}
+            onAction={id => {
+                workspaceCtx.setActiveRunbookExecution(executions.find(e => e.id == id)!)
+                navigate(`/1/1/runbook-execution/${id}`)
+            }}
+        >
+            {item => <ActivityRow execution={item}/>}
+        </GridList>
+    </>
 }
 
 const ActivityRow = ({execution}: {execution: RunbookExecution}) => {

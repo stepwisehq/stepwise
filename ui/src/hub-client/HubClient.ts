@@ -3,6 +3,7 @@ import { Step } from 'prosemirror-transform'
 import * as SignalR from "@microsoft/signalr"
 
 import { Commit, CommitJSON, collabKey, CollabState, receiveCommitTransaction, initCollabState, NodeJSON, chainCommitTransaction } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
+import { IDoc } from "@/stores/DocStore"
 
 
 const DocHubPath = '/hub/doc'
@@ -35,7 +36,7 @@ export class HubClient {
     get editor() { return this.stateProvider.getState() }
 
     constructor(
-        readonly docId: string,
+        readonly doc: IDoc,
         readonly stateProvider: IStateProvider,
         readonly mode: DocMode = DocMode.Read
     ) {
@@ -43,7 +44,7 @@ export class HubClient {
         const modeStr = mode == DocMode.Read ? 'read' : 'write'
 
         this.hub = new SignalR.HubConnectionBuilder()
-            .withUrl(`${DocHubPath}?docId=${docId}&sync=0&mode=${modeStr}`)
+            .withUrl(`${DocHubPath}?docId=${doc.id}&sync=0&mode=${modeStr}`)
             .withAutomaticReconnect()
             .build()
 
