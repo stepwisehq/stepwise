@@ -62,12 +62,13 @@ jobs:
         uses: actions/download-artifact@v3
         with:
           name: stepwise_server
+          path: server/bin/${{ env.DOTNET_CONFIGURATION }}/${{ env.DOTNET_FRAMEWORK }}/linux-x64/publish
 
       - name: Docker meta
         id: meta
         uses: docker/metadata-action@v4
         with:
-          images: name/app
+          images: stepwisehq/stepwise
 
       - name: Login to DockerHub
         if: github.event_name != 'pull_request'
