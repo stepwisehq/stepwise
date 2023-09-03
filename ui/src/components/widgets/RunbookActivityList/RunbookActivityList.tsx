@@ -24,7 +24,7 @@ export const RunbookActivityList = ({executions}: {executions: RunbookExecution[
                 if (id == 'all' || id.size == 0) return
                 const key = id.entries().next().value[0]
                 workspaceCtx.setActiveRunbookExecution(executions.find(e => e.id == key)!)
-                navigate(`/1/1/runbook-execution/${id}`)
+                navigate(`/1/1/runbook-execution/${key}`)
             }}
         >
             {item => <ActivityRow execution={item}/>}
