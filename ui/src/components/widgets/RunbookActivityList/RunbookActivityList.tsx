@@ -18,11 +18,12 @@ export const RunbookActivityList = ({executions}: {executions: RunbookExecution[
         <GridList
             className="sw-activitylist"
             selectionMode="single"
-            selectionBehavior="replace"
             items={executions}
             selectedKeys={[workspaceCtx.activeRunbookExecution?.id ?? ""]}
-            onAction={id => {
-                workspaceCtx.setActiveRunbookExecution(executions.find(e => e.id == id)!)
+            onSelectionChange={id => {
+                if (id == 'all' || id.size == 0) return
+                const key = id.entries().next().value[0]
+                workspaceCtx.setActiveRunbookExecution(executions.find(e => e.id == key)!)
                 navigate(`/1/1/runbook-execution/${id}`)
             }}
         >

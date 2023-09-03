@@ -307,6 +307,7 @@ export class RunbookExecution {
     runbookId!: string
     executionStatus!: ExecutionStatus
     workflowRef!: WorkflowRef
+    doc!: IDoc
     docId!: string
     docVersion!: number
     executionId!: string
@@ -320,6 +321,7 @@ export class RunbookExecution {
 
     fromSpec(spec: IRunbookExecution) {
         Object.assign(this, spec)
+        this.doc = { id: this.docId, version: this.docVersion, orgId: this.orgId}
     }
 
     toSpec(): IRunbookExecution {

@@ -79,8 +79,8 @@ public class DocHub : Hub<IDocClient>
             await _subscribe(docIdGuid, mode);
         }
 
-        if (sync != string.Empty && docId != string.Empty) {
-            var syncInt = int.Parse(sync);
+        if (version != string.Empty && docId != string.Empty) {
+            // var syncInt = int.Parse(sync);
             var docIdGuid = Guid.Parse(docId);
             var versionInt = int.Parse(version);
             // var commits = await _syncCommits(docIdInt, syncInt);

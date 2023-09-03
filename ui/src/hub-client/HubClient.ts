@@ -46,7 +46,7 @@ export class HubClient {
         console.log(doc)
 
         this.hub = new SignalR.HubConnectionBuilder()
-            .withUrl(`${DocHubPath}?docId=${doc.id}&sync=${doc.version}&mode=${modeStr}`)
+            .withUrl(`${DocHubPath}?docId=${doc.id}&version=${doc.version}&mode=${modeStr}`)
             .withAutomaticReconnect()
             .build()
 

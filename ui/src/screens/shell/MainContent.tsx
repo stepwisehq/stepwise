@@ -26,8 +26,11 @@ export const MainContent = observer(() => {
     const rootStore = useContext(RootContext)!
     const runbooks = rootStore.runbooks
 
+    const execution = workspaceCtx.activeRunbookExecution
     const runbook = workspaceCtx.activeRunbook
     const workflow = runbook?.workflow
+
+    const doc =  execution?.doc ?? runbook?.doc
 
     return (
         <div  style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
@@ -81,7 +84,7 @@ export const MainContent = observer(() => {
                     </div>
                 </>}
                 <div className="h-full min-h-0">
-                    {workspaceCtx.view == RunbookView.Runbook && <Editor doc={workspaceCtx?.activeRunbook?.doc}/>}
+                    {workspaceCtx.view == RunbookView.Runbook && <Editor doc={doc}/>}
                     {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
                 </div>
             </div>
