@@ -123,7 +123,8 @@ public class DocCommit : ICommit {
 
 public class DocAttachment : Attachment {
     [DatabaseGenerated(DatabaseGeneratedOption.None)]
-    public required Guid DocId { get; init; }
+    public required
+    Guid DocId { get; init; }
     public Doc?
     Doc { get; init; }
 }

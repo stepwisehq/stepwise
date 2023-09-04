@@ -16,7 +16,7 @@ using StepWise.Orchestration;
 namespace StepWise.Data.Migrations
 {
     [DbContext(typeof(StepWiseDbContext))]
-    [Migration("20230904065954_Initial")]
+    [Migration("20230904105021_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -1395,9 +1395,14 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_default");
 
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasColumnType("citext")
+                        .HasColumnName("key");
+
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasColumnType("citext")
                         .HasColumnName("name");
 
                     b.Property<int>("OrgId")
@@ -1414,6 +1419,14 @@ namespace StepWise.Data.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_workspaces");
+
+                    b.HasIndex("Key")
+                        .IsUnique()
+                        .HasDatabaseName("ix_workspaces_key");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_workspaces_name");
 
                     b.HasIndex("OrgId")
                         .HasDatabaseName("ix_workspaces_org_id");

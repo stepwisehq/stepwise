@@ -402,7 +402,8 @@ namespace StepWise.Data.Migrations
                 {
                     id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    name = table.Column<string>(type: "text", nullable: false),
+                    name = table.Column<string>(type: "citext", nullable: false),
+                    key = table.Column<string>(type: "citext", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
                     is_default = table.Column<bool>(type: "boolean", nullable: false),
                     runbook_container_id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -1304,6 +1305,18 @@ namespace StepWise.Data.Migrations
                 name: "ix_workflows_org_id",
                 table: "workflows",
                 column: "org_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_workspaces_key",
+                table: "workspaces",
+                column: "key",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "ix_workspaces_name",
+                table: "workspaces",
+                column: "name",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "ix_workspaces_org_id",

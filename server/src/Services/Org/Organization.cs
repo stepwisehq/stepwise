@@ -19,6 +19,7 @@ public class OrganizationService {
 
         var workspace = new Workspace {
             Name = "Default",
+            Key = "default",
             Org = org,
             IsDefault = true,
             RunbookContainer = new()

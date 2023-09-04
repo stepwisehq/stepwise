@@ -67,6 +67,7 @@ public class WorkspacesController : ControllerBase {
 
         var workspace = new Workspace {
             Name = dto.Name,
+            Key = dto.Name,
             OrgId = orgId,
             RunbookContainer = new ItemContainer(),
         };

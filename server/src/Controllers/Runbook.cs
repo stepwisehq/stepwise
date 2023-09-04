@@ -256,7 +256,6 @@ public class RunbooksController : ControllerBase {
         return RunbookExecutionDto.FromEntity(runbookEx);
     }
 
-
     [SwaggerOperation(Summary = "Get Runbook Execution")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbook-executions/{runbookId:Guid}", Name = "RunbookExecutionGet")]
     public async Task<ActionResult<RunbookExecutionDto>> GetRunbookExecution(int orgId, Guid runbookId) {

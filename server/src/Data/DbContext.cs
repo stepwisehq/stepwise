@@ -171,6 +171,7 @@ public class StepWiseDbContext :
             Id = 1,
             OrgId = 1,
             Name = "Default",
+            Key = "default",
             RunbookContainer = new()
         };
 
