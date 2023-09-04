@@ -187,7 +187,6 @@ public class RunbooksController : ControllerBase {
         return Ok();
     }
 
-    [AllowAnonymous]
     [SwaggerOperation(Summary = "Get ancestor path for runbook.")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/{runbookId:Guid}/path", Name = "RunbookPath")]
     public async Task<object> GetRunbookPath(int orgId, Guid runbookId) {

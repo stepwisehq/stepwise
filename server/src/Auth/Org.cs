@@ -7,9 +7,6 @@ using StepWise.Data.Models;
 namespace StepWise.Authorization;
 
 
-
-public record OrgKey(int? Id);
-
 public class OrgOperationRequirement: OperationAuthorizationRequirement {}
 
 public class OrgListRequirement : IAuthorizationRequirement {}

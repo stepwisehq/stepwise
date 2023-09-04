@@ -4,6 +4,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace StepWise.Data.Models;
 
+
+public record OrgKey(int? Id);
+
 [Index(nameof(EmailDomain), IsUnique = true)]
 [Index(nameof(Key), IsUnique = true)]
 [Table("Orgs")]

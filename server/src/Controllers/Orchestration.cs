@@ -58,7 +58,6 @@ public class OrchestrationController : ControllerBase {
         _orch = orch;
     }
 
-    [AllowAnonymous]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{workflowId:Guid}", Name = "WorkflowGet")]
     public async Task<ActionResult<WorkflowDto>> GetStateMachine(int orgId, Guid workflowId, [FromQuery]int? revision) {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
@@ -120,7 +119,6 @@ public class OrchestrationController : ControllerBase {
         return workflow.ToDto();
     }
 
-    [AllowAnonymous]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows", Name = "WorkflowCreate")]
     public async Task<ActionResult<bool>> PostStateMachine(int orgId, [Required]WorkflowCreateDto dto) {
         var authRes = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
@@ -149,7 +147,6 @@ public class OrchestrationController : ControllerBase {
         return true;
     }
 
-    [AllowAnonymous]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{id:Guid}/executions", Name = "ExecutionCreate")]
     public async Task<ActionResult<ExecutionDto>> CreateExecution(int orgId, Guid id) {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
@@ -173,7 +170,6 @@ public class OrchestrationController : ControllerBase {
         return execution.ToDto();
     }
 
-    [AllowAnonymous]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{id:guid}", Name = "ExecutionGet")]
     public async Task<ActionResult<ExecutionDto>> GetExecution(int orgId, Guid id) {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
@@ -192,7 +188,6 @@ public class OrchestrationController : ControllerBase {
         return dto;
     }
 
-    [AllowAnonymous]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:guid}/responses", Name = "ExecutionResponseCreate")]
     public async Task<ActionResult<bool>> PostResponse(int orgId, Guid executionId, [Required]ResponseCreateDto dto) {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
@@ -215,7 +210,6 @@ public class OrchestrationController : ControllerBase {
         return true;
     }
 
-    [AllowAnonymous]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/tasks", Name = "TaskList")]
     public async Task<ActionResult<List<TaskDto>>> ListTasks(int orgId) {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
