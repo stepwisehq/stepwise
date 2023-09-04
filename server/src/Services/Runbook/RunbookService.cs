@@ -88,9 +88,9 @@ public class RunbookService {
         try {
             var tsquery = (await _db.Database.SqlQuery<NpgsqlTsQuery>($@"
                 SELECT (ts_rewrite(
-                    websearch_to_tsquery('english', {search} ),
-                    replace('SELECT target,substitute from fts_rewrites WHERE QUERY::tsquery @> target', 'QUERY', websearch_to_tsquery('english', {search} )::text)
-                )::text || ':*')::tsquery;
+                    (websearch_to_tsquery('english', {search} )::text || ':*')::tsquery,
+                    replace('SELECT target,substitute from fts_rewrites WHERE QUERY::tsquery @> target', 'QUERY', quote_literal(websearch_to_tsquery('english', {search} )::text || ':*') )
+                ))::tsquery;
             ").ToListAsync()).First();
 
             Console.WriteLine(tsquery);

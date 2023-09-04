@@ -65,7 +65,7 @@ public class RunbooksController : ControllerBase {
 
     [SwaggerOperation(Summary = "Get Runbook by Id")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/{runbookId:Guid}", Name = "RunbookGet")]
-    public async Task<ActionResult<RunbookDto>> GetRunbook(Guid runbookId) {
+    public async Task<ActionResult<RunbookDto>> GetRunbook(int orgId, Guid runbookId) {
         var runbook = await _db.Runbooks.FindAsync(runbookId);
         if (runbook == null) return NotFound();
 

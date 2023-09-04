@@ -133,13 +133,13 @@ export interface RunbookDto {
   workflow: WorkflowRef;
 }
 
-export interface RunbookUpdateDto {
-  name?: string;
-}
-
 export interface RunbookCreateDto {
   name: string;
   parentId?: string;
+}
+
+export interface RunbookUpdateDto {
+  name?: string;
 }
 
 export interface RunbookMoveDto {
@@ -362,10 +362,7 @@ export interface DocAttachmentCreateOptionalParams
 export type DocAttachmentCreateResponse = FileInfoDto;
 
 /** Optional parameters. */
-export interface FileGetOptionalParams extends coreClient.OperationOptions {
-  data?: coreRestPipeline.RequestBodyType;
-  xSwFilename?: string;
-}
+export interface FileGetOptionalParams extends coreClient.OperationOptions {}
 
 /** Optional parameters. */
 export interface FileCreateInOrgOptionalParams
@@ -487,6 +484,13 @@ export interface RunbookListByOrgAndWorkspaceOptionalParams
 export type RunbookListByOrgAndWorkspaceResponse = RunbookDto[];
 
 /** Optional parameters. */
+export interface RunbookCreateOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the runbookCreate operation. */
+export type RunbookCreateResponse = RunbookDto;
+
+/** Optional parameters. */
 export interface RunbookGetOptionalParams extends coreClient.OperationOptions {}
 
 /** Contains response data for the runbookGet operation. */
@@ -502,13 +506,6 @@ export type RunbookUpdateResponse = RunbookDto;
 /** Optional parameters. */
 export interface RunbookDeleteOptionalParams
   extends coreClient.OperationOptions {}
-
-/** Optional parameters. */
-export interface RunbookCreateOptionalParams
-  extends coreClient.OperationOptions {}
-
-/** Contains response data for the runbookCreate operation. */
-export type RunbookCreateResponse = RunbookDto;
 
 /** Optional parameters. */
 export interface RunbookPathOptionalParams

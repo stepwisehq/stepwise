@@ -24,7 +24,7 @@ public class OrgsController : ControllerBase {
         _logger = logger;
     }
 
-    [HttpGet("{id}", Name = "OrgGetById")]
+    [HttpGet("{orgId}", Name = "OrgGetById")]
     public async Task<ActionResult<OrgDto>> GetOrgById([Required]int orgId) {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authResult.Succeeded) return Forbid();

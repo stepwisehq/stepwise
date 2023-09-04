@@ -98,11 +98,11 @@ export class RunbookStore {
 
     async save(runbook: Runbook) {
         const dto = runbook.toSpec()
-        await this.sw.runbookUpdate(dto.id, dto)
+        await this.sw.runbookUpdate(runbook.orgId, dto.id, dto)
     }
 
     async delete(runbook: Runbook) {
-        await this.sw.runbookDelete(runbook.id)
+        await this.sw.runbookDelete(runbook.orgId, runbook.id)
         this.remove(runbook)
     }
 
@@ -116,8 +116,8 @@ export class RunbookStore {
         return ex
     }
 
-    async loadById(id: string) {
-        const runbookDto = await this.sw.runbookGet(id)
+    async loadById(orgId: number, id: string) {
+        const runbookDto = await this.sw.runbookGet(orgId, id)
         this.add(runbookDto)
         return this.byId.get(runbookDto.id)!
     }
@@ -127,7 +127,7 @@ export class RunbookStore {
             targetId: target.id,
             operation
         }
-        const updated = await this.sw.runbookMove(runbook.id, dto)
+        const updated = await this.sw.runbookMove(runbook.orgId, runbook.id, dto)
 
         runInAction(() => {
             runbook.update({rank: updated.rank})

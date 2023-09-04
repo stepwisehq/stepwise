@@ -16,7 +16,7 @@ using StepWise.Orchestration;
 namespace StepWise.Data.Migrations
 {
     [DbContext(typeof(StepWiseDbContext))]
-    [Migration("20230904054350_Initial")]
+    [Migration("20230904065954_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
