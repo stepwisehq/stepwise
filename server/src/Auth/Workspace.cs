@@ -17,22 +17,13 @@ public static class WorkspaceOperations {
     public static readonly WorkspaceCreateRequirement
     Create = new();
     public static readonly WorkspaceOperationRequirement
-    Read =  new () {Name=WorkspaceOperationNames.ReadOperationName};
+    Read =  new () {Name=CrudlOperationNames.Read};
     public static readonly WorkspaceOperationRequirement
-    Update = new (){Name=WorkspaceOperationNames.UpdateOperationName};
+    Update = new (){Name=CrudlOperationNames.Update};
     public static readonly WorkspaceOperationRequirement
-    Delete = new () {Name=WorkspaceOperationNames.DeleteOperationName};
+    Delete = new () {Name=CrudlOperationNames.Delete};
     public static readonly WorkspaceListRequirement
     List = new ();
-}
-
-public class WorkspaceOperationNames {
-    public static readonly string CreateOperationName = "Create";
-    public static readonly string ReadOperationName = "Read";
-
-    public static readonly string UpdateOperationName = "Update";
-    public static readonly string DeleteOperationName = "Delete";
-    public static readonly string ListWorkspaceRunbooksOperationName = "List";
 }
 
 public class WorkspaceAuthorizationHandler : AuthorizationHandler<WorkspaceOperationRequirement, Workspace> {
@@ -46,11 +37,11 @@ public class WorkspaceAuthorizationHandler : AuthorizationHandler<WorkspaceOpera
         }
 
         // If we're not asking for a specific operation, return.
-        if (requirement.Name != WorkspaceOperationNames.CreateOperationName &&
-            requirement.Name != WorkspaceOperationNames.ReadOperationName &&
-            requirement.Name != WorkspaceOperationNames.UpdateOperationName &&
-            requirement.Name != WorkspaceOperationNames.DeleteOperationName &&
-            requirement.Name != WorkspaceOperationNames.ListWorkspaceRunbooksOperationName) {
+        if (requirement.Name != CrudlOperationNames.Create &&
+            requirement.Name != CrudlOperationNames.Read &&
+            requirement.Name != CrudlOperationNames.Update &&
+            requirement.Name != CrudlOperationNames.Delete &&
+            requirement.Name != CrudlOperationNames.List) {
             return Task.CompletedTask;
         }
 
@@ -62,32 +53,32 @@ public class WorkspaceAuthorizationHandler : AuthorizationHandler<WorkspaceOpera
     }
 }
 
-public class WorkspaceCreateHandler : AuthorizationHandler<WorkspaceCreateRequirement, int?> {
+public class WorkspaceCreateHandler : AuthorizationHandler<WorkspaceCreateRequirement, OrgKey> {
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
         WorkspaceCreateRequirement requirement,
-        int? org) {
+        OrgKey orgKey) {
 
-        if (context.User == null || org == null)
+        if (context.User == null || orgKey.Id == null)
             return Task.CompletedTask;
 
-        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, org.ToString() ?? ""))
+        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, orgKey.Id.ToString() ?? ""))
             context.Succeed(requirement);
 
         return Task.CompletedTask;
     }
 }
 
-public class WorkspaceListHandler : AuthorizationHandler<WorkspaceListRequirement, int?> {
+public class WorkspaceListHandler : AuthorizationHandler<WorkspaceListRequirement, OrgKey> {
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
         WorkspaceListRequirement requirement,
-        int? org) {
+        OrgKey orgKey) {
 
-        if (context.User == null || org == null)
+        if (context.User == null || orgKey.Id == null)
             return Task.CompletedTask;
 
-        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, org.ToString() ?? ""))
+        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, orgKey.Id.ToString() ?? ""))
             context.Succeed(requirement);
 
         return Task.CompletedTask;

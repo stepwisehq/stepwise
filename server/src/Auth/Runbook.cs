@@ -15,50 +15,41 @@ public static class RunbookOperations {
     public static readonly RunbookCreateRequirement
     Create = new();
     public static readonly RunbookOperationRequirement
-    Read =  new () {Name=RunbookOperationNames.ReadOperationName};
+    Read =  new () {Name=CrudlOperationNames.Read};
     public static readonly RunbookOperationRequirement
-    Update = new (){Name=RunbookOperationNames.UpdateOperationName};
+    Update = new (){Name=CrudlOperationNames.Update};
     public static readonly RunbookOperationRequirement
-    Delete = new () {Name=RunbookOperationNames.DeleteOperationName};
+    Delete = new () {Name=CrudlOperationNames.Delete};
     public static readonly RunbookListRequirement
     List = new ();
 }
 
-public class RunbookOperationNames {
-    public static readonly string CreateOperationName = "Create";
-    public static readonly string ReadOperationName = "Read";
-
-    public static readonly string UpdateOperationName = "Update";
-    public static readonly string DeleteOperationName = "Delete";
-    public static readonly string ListWorkspaceRunbooksOperationName = "List";
-}
-
-public class RunbookListHandler : AuthorizationHandler<RunbookListRequirement, int?> {
+public class RunbookListHandler : AuthorizationHandler<RunbookListRequirement, OrgKey> {
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
         RunbookListRequirement requirement,
-        int? org) {
+        OrgKey orgKey) {
 
-        if (context.User == null || org == null)
+        if (context.User == null || orgKey.Id == null)
             return Task.CompletedTask;
 
-        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, org.ToString() ?? ""))
+        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, orgKey.Id.ToString() ?? ""))
             context.Succeed(requirement);
 
         return Task.CompletedTask;
     }
 }
 
-public class RunbookCreateHandler : AuthorizationHandler<RunbookCreateRequirement, int?> {
+public class RunbookCreateHandler : AuthorizationHandler<RunbookCreateRequirement, OrgKey> {
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
         RunbookCreateRequirement requirement,
-        int? org) {
+        OrgKey orgKey) {
 
-        if (context.User == null || org == null)
+        if (context.User == null || orgKey.Id == null)
             return Task.CompletedTask;
 
-        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, org.ToString() ?? ""))
+        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, orgKey.Id.ToString() ?? ""))
             context.Succeed(requirement);
 
         return Task.CompletedTask;
@@ -75,11 +66,11 @@ public class RunbookAuthorizationHandler : AuthorizationHandler<RunbookOperation
         }
 
         // If we're not asking for a specific operation, return.
-        if (requirement.Name != RunbookOperationNames.CreateOperationName &&
-            requirement.Name != RunbookOperationNames.ReadOperationName &&
-            requirement.Name != RunbookOperationNames.UpdateOperationName &&
-            requirement.Name != RunbookOperationNames.DeleteOperationName &&
-            requirement.Name != RunbookOperationNames.ListWorkspaceRunbooksOperationName) {
+        if (requirement.Name != CrudlOperationNames.Create &&
+            requirement.Name != CrudlOperationNames.Read &&
+            requirement.Name != CrudlOperationNames.Update &&
+            requirement.Name != CrudlOperationNames.Delete &&
+            requirement.Name != CrudlOperationNames.List) {
             return Task.CompletedTask;
         }
 

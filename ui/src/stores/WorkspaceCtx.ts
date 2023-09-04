@@ -101,7 +101,7 @@ export class WorkspaceCtx {
         const runbookExecution = await this.runbooks.loadRunbookExecution(this.orgCtx.orgId!, executionId)
         const runbook = await this.runbooks.loadById(runbookExecution.runbookId)
         this.setActiveRunbook(runbook, WorkspaceMode.Execute)
-        const wf = await this.workflows.load(runbook.orgId, runbook.workflowRef.id, runbookExecution.workflowRef.revision)
+        const wf = await this.workflows.load(runbook.orgId, runbookExecution.workflowRef.id, runbookExecution.workflowRef.revision)
 
         runbook.workflow = wf
         this.setActiveRunbookExecution(runbookExecution)

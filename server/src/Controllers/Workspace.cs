@@ -40,9 +40,9 @@ public class WorkspacesController : ControllerBase {
     }
 
     [SwaggerOperation(Summary = "Get Workspace by Id")]
-    [HttpGet("{id:int}", Name = "WorkspaceGet")]
-    public async Task<ActionResult<WorkspaceDto>> GetWorkspaceById(int id) {
-        var workspace = await _context.Workspaces.FindAsync(id);
+    [HttpGet("{workspaceId:int}", Name = "WorkspaceGet")]
+    public async Task<ActionResult<WorkspaceDto>> GetWorkspaceById(int workspaceId) {
+        var workspace = await _context.Workspaces.FindAsync(workspaceId);
         if (workspace == null) return NotFound();
 
         var authResult = await _authorizationService.AuthorizeAsync(User, workspace, WorkspaceOperations.Read);
@@ -59,15 +59,15 @@ public class WorkspacesController : ControllerBase {
 
     [Tags("Workspaces", "Orgs")]
     [SwaggerOperation(Summary = "Create Workspace in Org")]
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/[controller]", Name = "WorkspaceCreate")]
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/[controller]", Name = "WorkspaceCreate")]
     [ProducesResponseType(typeof(WorkspaceDto), 201)]
-    public async Task<ActionResult<WorkspaceDto>> PostWorkspace(int org, [Required]WorkspaceCreateDto dto) {
-        var authResult = await _authorizationService.AuthorizeAsync(User, org, WorkspaceOperations.Create);
+    public async Task<ActionResult<WorkspaceDto>> PostWorkspace(int orgId, [Required]WorkspaceCreateDto dto) {
+        var authResult = await _authorizationService.AuthorizeAsync(User, orgId, WorkspaceOperations.Create);
         if (!authResult.Succeeded) return Forbid();
 
         var workspace = new Workspace {
             Name = dto.Name,
-            OrgId = org,
+            OrgId = orgId,
             RunbookContainer = new ItemContainer(),
         };
         _context.Workspaces.Add(workspace);
@@ -77,9 +77,9 @@ public class WorkspacesController : ControllerBase {
     }
 
     [SwaggerOperation(Summary = "Update Workspace by Id")]
-    [HttpPut("{id}", Name = "WorkspaceUpdate")]
-    public async Task<IActionResult> PutWorkspace(int id, WorkspaceCreateDto dto) {
-        var dbWorkspace = await _context.Workspaces.FindAsync(id);
+    [HttpPut("{workspaceId:int}", Name = "WorkspaceUpdate")]
+    public async Task<IActionResult> PutWorkspace(int workspaceId, WorkspaceCreateDto dto) {
+        var dbWorkspace = await _context.Workspaces.FindAsync(workspaceId);
         if (dbWorkspace == null) return NotFound();
 
         var authResult = await _authorizationService.AuthorizeAsync(User, dbWorkspace, WorkspaceOperations.Update);

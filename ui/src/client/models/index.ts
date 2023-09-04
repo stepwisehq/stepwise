@@ -133,13 +133,13 @@ export interface RunbookDto {
   workflow: WorkflowRef;
 }
 
+export interface RunbookUpdateDto {
+  name?: string;
+}
+
 export interface RunbookCreateDto {
   name: string;
   parentId?: string;
-}
-
-export interface RunbookUpdateDto {
-  name?: string;
 }
 
 export interface RunbookMoveDto {
@@ -487,13 +487,6 @@ export interface RunbookListByOrgAndWorkspaceOptionalParams
 export type RunbookListByOrgAndWorkspaceResponse = RunbookDto[];
 
 /** Optional parameters. */
-export interface RunbookCreateOptionalParams
-  extends coreClient.OperationOptions {}
-
-/** Contains response data for the runbookCreate operation. */
-export type RunbookCreateResponse = RunbookDto;
-
-/** Optional parameters. */
 export interface RunbookGetOptionalParams extends coreClient.OperationOptions {}
 
 /** Contains response data for the runbookGet operation. */
@@ -509,6 +502,13 @@ export type RunbookUpdateResponse = RunbookDto;
 /** Optional parameters. */
 export interface RunbookDeleteOptionalParams
   extends coreClient.OperationOptions {}
+
+/** Optional parameters. */
+export interface RunbookCreateOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the runbookCreate operation. */
+export type RunbookCreateResponse = RunbookDto;
 
 /** Optional parameters. */
 export interface RunbookPathOptionalParams
@@ -567,13 +567,6 @@ export interface WorkspaceListOptionalParams
 export type WorkspaceListResponse = WorkspaceDto[];
 
 /** Optional parameters. */
-export interface WorkspaceCreateOptionalParams
-  extends coreClient.OperationOptions {}
-
-/** Contains response data for the workspaceCreate operation. */
-export type WorkspaceCreateResponse = WorkspaceDto;
-
-/** Optional parameters. */
 export interface WorkspaceGetOptionalParams
   extends coreClient.OperationOptions {}
 
@@ -585,6 +578,13 @@ export interface WorkspaceUpdateOptionalParams
   extends coreClient.OperationOptions {
   body?: WorkspaceCreateDto;
 }
+
+/** Optional parameters. */
+export interface WorkspaceCreateOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the workspaceCreate operation. */
+export type WorkspaceCreateResponse = WorkspaceDto;
 
 /** Optional parameters. */
 export interface StepWiseOptionalParams

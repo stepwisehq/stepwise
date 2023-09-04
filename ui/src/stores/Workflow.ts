@@ -67,6 +67,7 @@ export class WorkflowStore {
         this.workflows.push(workflow)
         this.workflowsByRef.set(key, workflow)
         this.eventTarget.dispatchEvent(new CustomEvent(WorkflowEvent.Loaded, {detail: workflow}))
+        return workflow
     }
 
     async load(org: number, id: string, revision?: number) {

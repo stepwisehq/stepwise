@@ -42,15 +42,15 @@ public class DocsController : ControllerBase {
         _linkGen = linkGen;
     }
 
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/docs/{id:Guid}/publication", Name="DocPublish")]
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/docs/{docId:Guid}/publication", Name="DocPublish")]
     public async Task<ActionResult<bool>> Publish(
-        [FromRoute][Required]Guid id,
-        [FromRoute][Required]int org)
+        [FromRoute][Required]Guid docId,
+        [FromRoute][Required]int orgId)
     {
-        var authRes = await _auth.AuthorizeAsync(User, org, DocOperations.Update);
+        var authRes = await _auth.AuthorizeAsync(User, orgId, DocOperations.Update);
         if (!authRes.Succeeded) return Forbid();
 
-        await _docs.Publish2(id);
+        await _docs.Publish2(docId);
 
         return true;
     }

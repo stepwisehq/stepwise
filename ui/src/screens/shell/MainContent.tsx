@@ -78,9 +78,9 @@ export const MainContent = observer(() => {
                 style={{width: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', flexGrow: 1}}
             >
                 <ContextBar/>
-                {workspaceCtx.mode == WorkspaceMode.Execute && workspaceCtx.activeRunbook?.workflow?.state && <>
+                {workspaceCtx.mode == WorkspaceMode.Execute && runbook?.workflow?.state && <>
                     <div className="shrink-0 min-h-0 flex flex-col">
-                        <ExecutionStatusBar execution={workspaceCtx.activeRunbook!.workflow!} />
+                        <ExecutionStatusBar execution={runbook.workflow!} />
                     </div>
                 </>}
                 <div className="h-full min-h-0">

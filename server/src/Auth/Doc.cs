@@ -15,50 +15,41 @@ public static class DocOperations {
     public static readonly DocCreateRequirement
     Create = new();
     public static readonly DocOperationRequirement
-    Read =  new () {Name=DocOperationNames.ReadOperationName};
+    Read =  new () {Name=CrudlOperationNames.Read};
     public static readonly DocOperationRequirement
-    Update = new (){Name=DocOperationNames.UpdateOperationName};
+    Update = new (){Name=CrudlOperationNames.Update};
     public static readonly DocOperationRequirement
-    Delete = new () {Name=DocOperationNames.DeleteOperationName};
+    Delete = new () {Name=CrudlOperationNames.Delete};
     public static readonly DocListRequirement
     List = new ();
 }
 
-public class DocOperationNames {
-    public static readonly string CreateOperationName = "Create";
-    public static readonly string ReadOperationName = "Read";
-
-    public static readonly string UpdateOperationName = "Update";
-    public static readonly string DeleteOperationName = "Delete";
-    public static readonly string ListWorkspaceRunbooksOperationName = "List";
-}
-
-public class DocListHandler : AuthorizationHandler<DocOperationRequirement, int?> {
+public class DocListHandler : AuthorizationHandler<DocOperationRequirement, OrgKey> {
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
         DocOperationRequirement requirement,
-        int? org) {
+        OrgKey orgKey) {
 
-        if (context.User == null || org == null)
+        if (context.User == null || orgKey.Id == null)
             return Task.CompletedTask;
 
-        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, org.ToString() ?? ""))
+        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, orgKey.Id.ToString() ?? ""))
             context.Succeed(requirement);
 
         return Task.CompletedTask;
     }
 }
 
-public class DocCreateHandler : AuthorizationHandler<DocListRequirement, int?> {
+public class DocCreateHandler : AuthorizationHandler<DocListRequirement, OrgKey> {
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
         DocListRequirement requirement,
-        int? org) {
+        OrgKey orgKey) {
 
-        if (context.User == null || org == null)
+        if (context.User == null || orgKey == null)
             return Task.CompletedTask;
 
-        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, org.ToString() ?? ""))
+        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, orgKey.Id.ToString() ?? ""))
             context.Succeed(requirement);
 
         return Task.CompletedTask;
@@ -75,11 +66,11 @@ public class DocAuthorizationHandler : AuthorizationHandler<DocOperationRequirem
         }
 
         // If we're not asking for a specific operation, return.
-        if (requirement.Name != DocOperationNames.CreateOperationName &&
-            requirement.Name != DocOperationNames.ReadOperationName &&
-            requirement.Name != DocOperationNames.UpdateOperationName &&
-            requirement.Name != DocOperationNames.DeleteOperationName &&
-            requirement.Name != DocOperationNames.ListWorkspaceRunbooksOperationName) {
+        if (requirement.Name != CrudlOperationNames.Create &&
+            requirement.Name != CrudlOperationNames.Read &&
+            requirement.Name != CrudlOperationNames.Update &&
+            requirement.Name != CrudlOperationNames.Delete &&
+            requirement.Name != CrudlOperationNames.List) {
             return Task.CompletedTask;
         }
 

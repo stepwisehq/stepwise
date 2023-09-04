@@ -71,7 +71,7 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<EditorOptions> = 
         instance.on('update', ()=> hubclient.update())
 
         return [swEditor, hubclient]
-    }, [...deps, workspaceCtx.mode])
+    }, [...deps, workspaceCtx.mode, doc?.id, doc?.version])
 
     useEffect(() => {
         if (!editor || !hubClient) return

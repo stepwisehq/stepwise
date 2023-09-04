@@ -33,32 +33,32 @@ public class FileOperationNames {
     public static readonly string ListWorkspaceRunbooksOperationName = "List";
 }
 
-public class FileListHandler : AuthorizationHandler<FileLisRequirement, int?> {
+public class FileListHandler : AuthorizationHandler<FileLisRequirement, OrgKey> {
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
         FileLisRequirement requirement,
-        int? org) {
+        OrgKey orgKey) {
 
-        if (context.User == null || org == null)
+        if (context.User == null || orgKey.Id == null)
             return Task.CompletedTask;
 
-        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, org.ToString() ?? ""))
+        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, orgKey.Id.ToString() ?? ""))
             context.Succeed(requirement);
 
         return Task.CompletedTask;
     }
 }
 
-public class FileCreateHandler : AuthorizationHandler<FileLisRequirement, int?> {
+public class FileCreateHandler : AuthorizationHandler<FileLisRequirement, OrgKey> {
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
         FileLisRequirement requirement,
-        int? org) {
+        OrgKey orgKey) {
 
-        if (context.User == null || org == null)
+        if (context.User == null || orgKey.Id == null)
             return Task.CompletedTask;
 
-        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, org.ToString() ?? ""))
+        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, orgKey.Id.ToString() ?? ""))
             context.Succeed(requirement);
 
         return Task.CompletedTask;

@@ -8,8 +8,8 @@ import {
   AuthRegisterDto as AuthRegisterDtoMapper,
   WorkflowCreateDto as WorkflowCreateDtoMapper,
   ResponseCreateDto as ResponseCreateDtoMapper,
-  RunbookCreateDto as RunbookCreateDtoMapper,
   RunbookUpdateDto as RunbookUpdateDtoMapper,
+  RunbookCreateDto as RunbookCreateDtoMapper,
   RunbookMoveDto as RunbookMoveDtoMapper,
   WorkspaceCreateDto as WorkspaceCreateDtoMapper
 } from "../models/mappers";
@@ -256,15 +256,69 @@ export const stepId: OperationURLParameter = {
   }
 };
 
+export const orgId1: OperationQueryParameter = {
+  parameterPath: "orgId",
+  mapper: {
+    serializedName: "orgId",
+    required: true,
+    type: {
+      name: "Number"
+    }
+  }
+};
+
 export const id1: OperationURLParameter = {
   parameterPath: "id",
   mapper: {
     serializedName: "id",
     required: true,
     type: {
+      name: "String"
+    }
+  }
+};
+
+export const workspaceId: OperationURLParameter = {
+  parameterPath: "workspaceId",
+  mapper: {
+    serializedName: "workspaceId",
+    required: true,
+    type: {
       name: "Number"
     }
   }
+};
+
+export const runbookId: OperationURLParameter = {
+  parameterPath: "runbookId",
+  mapper: {
+    serializedName: "runbookId",
+    required: true,
+    type: {
+      name: "Uuid"
+    }
+  }
+};
+
+export const orgId2: OperationURLParameter = {
+  parameterPath: "orgId",
+  mapper: {
+    serializedName: "orgId",
+    required: true,
+    type: {
+      name: "String"
+    }
+  }
+};
+
+export const body4: OperationParameter = {
+  parameterPath: "body",
+  mapper: RunbookUpdateDtoMapper
+};
+
+export const body5: OperationParameter = {
+  parameterPath: "body",
+  mapper: RunbookCreateDtoMapper
 };
 
 export const workspace: OperationURLParameter = {
@@ -276,16 +330,6 @@ export const workspace: OperationURLParameter = {
       name: "Number"
     }
   }
-};
-
-export const body4: OperationParameter = {
-  parameterPath: "body",
-  mapper: RunbookCreateDtoMapper
-};
-
-export const body5: OperationParameter = {
-  parameterPath: "body",
-  mapper: RunbookUpdateDtoMapper
 };
 
 export const body6: OperationParameter = {
@@ -305,11 +349,11 @@ export const search: OperationQueryParameter = {
 };
 
 export const body7: OperationParameter = {
-  parameterPath: "body",
+  parameterPath: ["options", "body"],
   mapper: WorkspaceCreateDtoMapper
 };
 
 export const body8: OperationParameter = {
-  parameterPath: ["options", "body"],
+  parameterPath: "body",
   mapper: WorkspaceCreateDtoMapper
 };

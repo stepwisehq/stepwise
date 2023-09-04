@@ -54,15 +54,15 @@ import {
   RunbookListByOrgResponse,
   RunbookListByOrgAndWorkspaceOptionalParams,
   RunbookListByOrgAndWorkspaceResponse,
-  RunbookCreateDto,
-  RunbookCreateOptionalParams,
-  RunbookCreateResponse,
   RunbookGetOptionalParams,
   RunbookGetResponse,
   RunbookUpdateDto,
   RunbookUpdateOptionalParams,
   RunbookUpdateResponse,
   RunbookDeleteOptionalParams,
+  RunbookCreateDto,
+  RunbookCreateOptionalParams,
+  RunbookCreateResponse,
   RunbookPathOptionalParams,
   RunbookMoveDto,
   RunbookMoveOptionalParams,
@@ -79,12 +79,12 @@ import {
   RunbookSearchResponse,
   WorkspaceListOptionalParams,
   WorkspaceListResponse,
-  WorkspaceCreateDto,
-  WorkspaceCreateOptionalParams,
-  WorkspaceCreateResponse,
   WorkspaceGetOptionalParams,
   WorkspaceGetResponse,
-  WorkspaceUpdateOptionalParams
+  WorkspaceUpdateOptionalParams,
+  WorkspaceCreateDto,
+  WorkspaceCreateOptionalParams,
+  WorkspaceCreateResponse
 } from "./models";
 
 export class StepWise extends coreClient.ServiceClient {
@@ -469,45 +469,103 @@ export class StepWise extends coreClient.ServiceClient {
   }
 
   /**
+   * @param orgId
    * @param id
    * @param options The options parameters.
    */
   orgGetById(
-    id: number,
+    orgId: number,
+    id: string,
     options?: OrgGetByIdOptionalParams
   ): Promise<OrgGetByIdResponse> {
-    return this.sendOperationRequest({ id, options }, orgGetByIdOperationSpec);
+    return this.sendOperationRequest(
+      { orgId, id, options },
+      orgGetByIdOperationSpec
+    );
   }
 
   /**
    * List Runbooks by Org
-   * @param org
+   * @param orgId
    * @param options The options parameters.
    */
   runbookListByOrg(
-    org: number,
+    orgId: number,
     options?: RunbookListByOrgOptionalParams
   ): Promise<RunbookListByOrgResponse> {
     return this.sendOperationRequest(
-      { org, options },
+      { orgId, options },
       runbookListByOrgOperationSpec
     );
   }
 
   /**
    * List Runbooks by Org and Workspace
-   * @param org
-   * @param workspace
+   * @param orgId
+   * @param workspaceId
    * @param options The options parameters.
    */
   runbookListByOrgAndWorkspace(
-    org: number,
-    workspace: number,
+    orgId: number,
+    workspaceId: number,
     options?: RunbookListByOrgAndWorkspaceOptionalParams
   ): Promise<RunbookListByOrgAndWorkspaceResponse> {
     return this.sendOperationRequest(
-      { org, workspace, options },
+      { orgId, workspaceId, options },
       runbookListByOrgAndWorkspaceOperationSpec
+    );
+  }
+
+  /**
+   * Get Runbook by Id
+   * @param runbookId
+   * @param orgId
+   * @param options The options parameters.
+   */
+  runbookGet(
+    runbookId: string,
+    orgId: string,
+    options?: RunbookGetOptionalParams
+  ): Promise<RunbookGetResponse> {
+    return this.sendOperationRequest(
+      { runbookId, orgId, options },
+      runbookGetOperationSpec
+    );
+  }
+
+  /**
+   * Update Runbook
+   * @param orgId
+   * @param runbookId
+   * @param body
+   * @param options The options parameters.
+   */
+  runbookUpdate(
+    orgId: number,
+    runbookId: string,
+    body: RunbookUpdateDto,
+    options?: RunbookUpdateOptionalParams
+  ): Promise<RunbookUpdateResponse> {
+    return this.sendOperationRequest(
+      { orgId, runbookId, body, options },
+      runbookUpdateOperationSpec
+    );
+  }
+
+  /**
+   * Delete Runbook
+   * @param orgId
+   * @param runbookId
+   * @param options The options parameters.
+   */
+  runbookDelete(
+    orgId: number,
+    runbookId: string,
+    options?: RunbookDeleteOptionalParams
+  ): Promise<void> {
+    return this.sendOperationRequest(
+      { orgId, runbookId, options },
+      runbookDeleteOperationSpec
     );
   }
 
@@ -531,156 +589,122 @@ export class StepWise extends coreClient.ServiceClient {
   }
 
   /**
-   * Get Runbook by Id
-   * @param id
+   * Get ancestor path for runbook.
+   * @param orgId
+   * @param runbookId
    * @param options The options parameters.
    */
-  runbookGet(
-    id: string,
-    options?: RunbookGetOptionalParams
-  ): Promise<RunbookGetResponse> {
-    return this.sendOperationRequest({ id, options }, runbookGetOperationSpec);
-  }
-
-  /**
-   * Update Runbook
-   * @param id
-   * @param body
-   * @param options The options parameters.
-   */
-  runbookUpdate(
-    id: string,
-    body: RunbookUpdateDto,
-    options?: RunbookUpdateOptionalParams
-  ): Promise<RunbookUpdateResponse> {
-    return this.sendOperationRequest(
-      { id, body, options },
-      runbookUpdateOperationSpec
-    );
-  }
-
-  /**
-   * Delete Runbook
-   * @param id
-   * @param options The options parameters.
-   */
-  runbookDelete(
-    id: string,
-    options?: RunbookDeleteOptionalParams
+  runbookPath(
+    orgId: number,
+    runbookId: string,
+    options?: RunbookPathOptionalParams
   ): Promise<void> {
     return this.sendOperationRequest(
-      { id, options },
-      runbookDeleteOperationSpec
+      { orgId, runbookId, options },
+      runbookPathOperationSpec
     );
-  }
-
-  /**
-   * Delete Runbook
-   * @param id
-   * @param options The options parameters.
-   */
-  runbookPath(id: string, options?: RunbookPathOptionalParams): Promise<void> {
-    return this.sendOperationRequest({ id, options }, runbookPathOperationSpec);
   }
 
   /**
    * Move Runbook
-   * @param id
+   * @param orgId
+   * @param runbookId
    * @param body
    * @param options The options parameters.
    */
   runbookMove(
-    id: string,
+    orgId: number,
+    runbookId: string,
     body: RunbookMoveDto,
     options?: RunbookMoveOptionalParams
   ): Promise<RunbookMoveResponse> {
     return this.sendOperationRequest(
-      { id, body, options },
+      { orgId, runbookId, body, options },
       runbookMoveOperationSpec
     );
   }
 
   /**
    * Execute Runbook
-   * @param org
-   * @param id
+   * @param orgId
+   * @param runbookId
    * @param options The options parameters.
    */
   runbookExecute(
-    org: number,
-    id: string,
+    orgId: number,
+    runbookId: string,
     options?: RunbookExecuteOptionalParams
   ): Promise<RunbookExecuteResponse> {
     return this.sendOperationRequest(
-      { org, id, options },
+      { orgId, runbookId, options },
       runbookExecuteOperationSpec
     );
   }
 
   /**
    * Get Runbook Execution
-   * @param org
-   * @param id
+   * @param orgId
+   * @param runbookId
    * @param options The options parameters.
    */
   runbookExecutionGet(
-    org: number,
-    id: string,
+    orgId: number,
+    runbookId: string,
     options?: RunbookExecutionGetOptionalParams
   ): Promise<RunbookExecutionGetResponse> {
     return this.sendOperationRequest(
-      { org, id, options },
+      { orgId, runbookId, options },
       runbookExecutionGetOperationSpec
     );
   }
 
   /**
    * List Runbook Executions
-   * @param org
-   * @param id
+   * @param orgId
+   * @param runbookId
    * @param options The options parameters.
    */
   runbookExecutionList(
-    org: number,
-    id: string,
+    orgId: number,
+    runbookId: string,
     options?: RunbookExecutionListOptionalParams
   ): Promise<RunbookExecutionListResponse> {
     return this.sendOperationRequest(
-      { org, id, options },
+      { orgId, runbookId, options },
       runbookExecutionListOperationSpec
     );
   }
 
   /**
    * Publish Runbook
-   * @param org
-   * @param id
+   * @param orgId
+   * @param runbookId
    * @param options The options parameters.
    */
   runbookPublish(
-    org: number,
-    id: string,
+    orgId: number,
+    runbookId: string,
     options?: RunbookPublishOptionalParams
   ): Promise<RunbookPublishResponse> {
     return this.sendOperationRequest(
-      { org, id, options },
+      { orgId, runbookId, options },
       runbookPublishOperationSpec
     );
   }
 
   /**
    * Search Runbooks
-   * @param org
+   * @param orgId
    * @param search
    * @param options The options parameters.
    */
   runbookSearch(
-    org: number,
+    orgId: number,
     search: string,
     options?: RunbookSearchOptionalParams
   ): Promise<RunbookSearchResponse> {
     return this.sendOperationRequest(
-      { org, search, options },
+      { orgId, search, options },
       runbookSearchOperationSpec
     );
   }
@@ -701,49 +725,49 @@ export class StepWise extends coreClient.ServiceClient {
   }
 
   /**
-   * Create Workspace in Org
-   * @param org
-   * @param body
-   * @param options The options parameters.
-   */
-  workspaceCreate(
-    org: number,
-    body: WorkspaceCreateDto,
-    options?: WorkspaceCreateOptionalParams
-  ): Promise<WorkspaceCreateResponse> {
-    return this.sendOperationRequest(
-      { org, body, options },
-      workspaceCreateOperationSpec
-    );
-  }
-
-  /**
    * Get Workspace by Id
-   * @param id
+   * @param workspaceId
    * @param options The options parameters.
    */
   workspaceGet(
-    id: number,
+    workspaceId: number,
     options?: WorkspaceGetOptionalParams
   ): Promise<WorkspaceGetResponse> {
     return this.sendOperationRequest(
-      { id, options },
+      { workspaceId, options },
       workspaceGetOperationSpec
     );
   }
 
   /**
    * Update Workspace by Id
-   * @param id
+   * @param workspaceId
    * @param options The options parameters.
    */
   workspaceUpdate(
-    id: number,
+    workspaceId: number,
     options?: WorkspaceUpdateOptionalParams
   ): Promise<void> {
     return this.sendOperationRequest(
-      { id, options },
+      { workspaceId, options },
       workspaceUpdateOperationSpec
+    );
+  }
+
+  /**
+   * Create Workspace in Org
+   * @param orgId
+   * @param body
+   * @param options The options parameters.
+   */
+  workspaceCreate(
+    orgId: number,
+    body: WorkspaceCreateDto,
+    options?: WorkspaceCreateOptionalParams
+  ): Promise<WorkspaceCreateResponse> {
+    return this.sendOperationRequest(
+      { orgId, body, options },
+      workspaceCreateOperationSpec
     );
   }
 }
@@ -1143,12 +1167,13 @@ const orgGetByIdOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.OrgDto
     }
   },
+  queryParameters: [Parameters.orgId1],
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id1],
   headerParameters: [Parameters.accept],
   serializer
 };
 const runbookListByOrgOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{org}/runbooks",
+  path: "/api/v{apiVersion}/orgs/{orgId}/runbooks",
   httpMethod: "GET",
   responses: {
     200: {
@@ -1160,12 +1185,12 @@ const runbookListByOrgOperationSpec: coreClient.OperationSpec = {
       }
     }
   },
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.org],
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
   headerParameters: [Parameters.accept],
   serializer
 };
 const runbookListByOrgAndWorkspaceOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{org}/{workspace}/runbooks",
+  path: "/api/v{apiVersion}/orgs/{orgId}/{workspaceId}/runbooks",
   httpMethod: "GET",
   responses: {
     200: {
@@ -1180,10 +1205,58 @@ const runbookListByOrgAndWorkspaceOperationSpec: coreClient.OperationSpec = {
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
-    Parameters.org,
-    Parameters.workspace
+    Parameters.orgId,
+    Parameters.workspaceId
   ],
   headerParameters: [Parameters.accept],
+  serializer
+};
+const runbookGetOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}",
+  httpMethod: "GET",
+  responses: {
+    200: {
+      bodyMapper: Mappers.RunbookDto
+    }
+  },
+  urlParameters: [
+    Parameters.$host,
+    Parameters.apiVersion,
+    Parameters.runbookId,
+    Parameters.orgId2
+  ],
+  headerParameters: [Parameters.accept],
+  serializer
+};
+const runbookUpdateOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}",
+  httpMethod: "PUT",
+  responses: {
+    200: {
+      bodyMapper: Mappers.RunbookDto
+    }
+  },
+  requestBody: Parameters.body4,
+  urlParameters: [
+    Parameters.$host,
+    Parameters.apiVersion,
+    Parameters.orgId,
+    Parameters.runbookId
+  ],
+  headerParameters: [Parameters.contentType, Parameters.accept],
+  mediaType: "json",
+  serializer
+};
+const runbookDeleteOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}",
+  httpMethod: "DELETE",
+  responses: { 200: {} },
+  urlParameters: [
+    Parameters.$host,
+    Parameters.apiVersion,
+    Parameters.orgId,
+    Parameters.runbookId
+  ],
   serializer
 };
 const runbookCreateOperationSpec: coreClient.OperationSpec = {
@@ -1194,7 +1267,7 @@ const runbookCreateOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.RunbookDto
     }
   },
-  requestBody: Parameters.body4,
+  requestBody: Parameters.body5,
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
@@ -1205,48 +1278,20 @@ const runbookCreateOperationSpec: coreClient.OperationSpec = {
   mediaType: "json",
   serializer
 };
-const runbookGetOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/runbooks/{id}",
-  httpMethod: "GET",
-  responses: {
-    200: {
-      bodyMapper: Mappers.RunbookDto
-    }
-  },
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id],
-  headerParameters: [Parameters.accept],
-  serializer
-};
-const runbookUpdateOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/runbooks/{id}",
-  httpMethod: "PUT",
-  responses: {
-    200: {
-      bodyMapper: Mappers.RunbookDto
-    }
-  },
-  requestBody: Parameters.body5,
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id],
-  headerParameters: [Parameters.contentType, Parameters.accept],
-  mediaType: "json",
-  serializer
-};
-const runbookDeleteOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/runbooks/{id}",
-  httpMethod: "DELETE",
-  responses: { 200: {} },
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id],
-  serializer
-};
 const runbookPathOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/runbooks/{id}/path",
+  path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}/path",
   httpMethod: "GET",
   responses: { 200: {} },
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id],
+  urlParameters: [
+    Parameters.$host,
+    Parameters.apiVersion,
+    Parameters.orgId,
+    Parameters.runbookId
+  ],
   serializer
 };
 const runbookMoveOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/runbooks/{id}/move",
+  path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}/move",
   httpMethod: "POST",
   responses: {
     200: {
@@ -1254,13 +1299,18 @@ const runbookMoveOperationSpec: coreClient.OperationSpec = {
     }
   },
   requestBody: Parameters.body6,
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id],
+  urlParameters: [
+    Parameters.$host,
+    Parameters.apiVersion,
+    Parameters.orgId,
+    Parameters.runbookId
+  ],
   headerParameters: [Parameters.contentType, Parameters.accept],
   mediaType: "json",
   serializer
 };
 const runbookExecuteOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{org}/runbooks/{id}/execute",
+  path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}/execute",
   httpMethod: "POST",
   responses: {
     200: {
@@ -1270,14 +1320,14 @@ const runbookExecuteOperationSpec: coreClient.OperationSpec = {
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
-    Parameters.id,
-    Parameters.org
+    Parameters.orgId,
+    Parameters.runbookId
   ],
   headerParameters: [Parameters.accept],
   serializer
 };
 const runbookExecutionGetOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{org}/runbook-executions/{id}",
+  path: "/api/v{apiVersion}/orgs/{orgId}/runbook-executions/{runbookId}",
   httpMethod: "GET",
   responses: {
     200: {
@@ -1287,14 +1337,14 @@ const runbookExecutionGetOperationSpec: coreClient.OperationSpec = {
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
-    Parameters.id,
-    Parameters.org
+    Parameters.orgId,
+    Parameters.runbookId
   ],
   headerParameters: [Parameters.accept],
   serializer
 };
 const runbookExecutionListOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{org}/runbooks/{id}/executions",
+  path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}/executions",
   httpMethod: "GET",
   responses: {
     200: {
@@ -1311,14 +1361,14 @@ const runbookExecutionListOperationSpec: coreClient.OperationSpec = {
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
-    Parameters.id,
-    Parameters.org
+    Parameters.orgId,
+    Parameters.runbookId
   ],
   headerParameters: [Parameters.accept],
   serializer
 };
 const runbookPublishOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{org}/runbooks/{id}/publish",
+  path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}/publish",
   httpMethod: "POST",
   responses: {
     200: {
@@ -1328,14 +1378,14 @@ const runbookPublishOperationSpec: coreClient.OperationSpec = {
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
-    Parameters.id,
-    Parameters.org
+    Parameters.orgId,
+    Parameters.runbookId
   ],
   headerParameters: [Parameters.accept],
   serializer
 };
 const runbookSearchOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{org}/runbooks/search",
+  path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/search",
   httpMethod: "GET",
   responses: {
     200: {
@@ -1348,7 +1398,7 @@ const runbookSearchOperationSpec: coreClient.OperationSpec = {
     }
   },
   queryParameters: [Parameters.search],
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.org],
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
   headerParameters: [Parameters.accept],
   serializer
 };
@@ -1369,39 +1419,47 @@ const workspaceListOperationSpec: coreClient.OperationSpec = {
   headerParameters: [Parameters.accept],
   serializer
 };
-const workspaceCreateOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{org}/workspaces",
-  httpMethod: "POST",
-  responses: {
-    201: {
-      bodyMapper: Mappers.WorkspaceDto
-    }
-  },
-  requestBody: Parameters.body7,
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.org],
-  headerParameters: [Parameters.contentType, Parameters.accept],
-  mediaType: "json",
-  serializer
-};
 const workspaceGetOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/workspaces/{id}",
+  path: "/api/v{apiVersion}/workspaces/{workspaceId}",
   httpMethod: "GET",
   responses: {
     200: {
       bodyMapper: Mappers.WorkspaceDto
     }
   },
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id1],
+  urlParameters: [
+    Parameters.$host,
+    Parameters.apiVersion,
+    Parameters.workspaceId
+  ],
   headerParameters: [Parameters.accept],
   serializer
 };
 const workspaceUpdateOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/workspaces/{id}",
+  path: "/api/v{apiVersion}/workspaces/{workspaceId}",
   httpMethod: "PUT",
   responses: { 200: {} },
-  requestBody: Parameters.body8,
-  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id1],
+  requestBody: Parameters.body7,
+  urlParameters: [
+    Parameters.$host,
+    Parameters.apiVersion,
+    Parameters.workspaceId
+  ],
   headerParameters: [Parameters.contentType],
+  mediaType: "json",
+  serializer
+};
+const workspaceCreateOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/workspaces",
+  httpMethod: "POST",
+  responses: {
+    201: {
+      bodyMapper: Mappers.WorkspaceDto
+    }
+  },
+  requestBody: Parameters.body8,
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
+  headerParameters: [Parameters.contentType, Parameters.accept],
   mediaType: "json",
   serializer
 };
