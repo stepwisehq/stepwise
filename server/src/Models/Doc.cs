@@ -21,8 +21,8 @@ public class Doc {
     Workspace { get; set; }
     public int WorkspaceId { get; set; }
     public ApplicationUser?
-    User { get; init; }
-    public required Guid UserId { get; init; }
+    Author { get; init; }
+    public required Guid AuthorId { get; init; }
     public List<DocCommit>
     Commits { get; init; } = new();
     public List<DocAttachment>
@@ -46,10 +46,6 @@ public class Doc {
     public DocSnapshot MakeSnapshot(Schema schema, bool publish) {
         var doc = Node.FromJSON(schema, NodeDto.FromJson(Snapshot.DocJson));
 
-        HashSet<Guid> editorIds = new();
-
-        Commits.ForEach(c => editorIds.Add(c.UserId));
-
         var steps = Commits.SelectMany(c =>
             c.Steps.EnumerateArray()
                 .Select(s => StepDto.FromJson(s))
@@ -61,12 +57,15 @@ public class Doc {
             tr.MaybeStep(step);
         }
 
+        HashSet<Guid> contributorIds = new(Commits.Select(c => c.AuthorId));
+        contributorIds.UnionWith(Snapshot.ContributorIds);
+
         var snapshot = new DocSnapshot {
             Version = Version,
             DocId = Id,
             IsPublished = publish,
             DocJson = tr.Doc.ToJSON().ToJsonElement(),
-            EditorIds = editorIds.ToList()
+            ContributorIds = contributorIds.ToList()
         };
         Snapshots.Add(snapshot);
         return snapshot;
@@ -86,7 +85,7 @@ public class DocSnapshot : ITemporal {
     public required JsonElement
     DocJson { get; init; }
     public List<Guid>
-    EditorIds { get; init; } = new();
+    ContributorIds { get; init; } = new();
 
     public DateTime
     CreatedAt { get; set; } = DateTime.UtcNow;
@@ -98,8 +97,8 @@ public class DocSnapshot : ITemporal {
 [PrimaryKey(nameof(DocId), nameof(Version))]
 public class DocCommit : ICommit {
     public ApplicationUser?
-    User { get; init; }
-    public required Guid UserId { get; init; }
+    Author { get; init; }
+    public required Guid AuthorId { get; init; }
 
     public int
     Version { get; init; }

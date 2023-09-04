@@ -86,7 +86,6 @@ public class RunbooksController : ControllerBase {
 
         if (dto.Name is not null) dbRunbook.Name = dto.Name;
 
-
         try {
             await _db.SaveChangesAsync();
             await _runbooks.IndexRunbook(dbRunbook);
@@ -155,7 +154,7 @@ public class RunbooksController : ControllerBase {
 
         var runbook = new Runbook {
             ParentId = dto.ParentId,
-            UserId = userId,
+            AuthorId = userId,
             OrgId = orgId,
             Workspace = dbWorkspace,
             Name = dto.Name,

@@ -87,7 +87,7 @@ public class DocsController : ControllerBase {
         doc.Attachments.Add(new() {
             Id = Guid.NewGuid(),
             OrgId = file.OrgId,
-            UserId = Guid.Parse(userId),
+            AuthorId = Guid.Parse(userId),
             FileId = file.Id,
             DocId = doc.Id,
             File = file,

@@ -35,7 +35,7 @@ public class DocService {
 
     public async Task<Doc> CreateDoc(int orgId, Guid userId, int workspaceId) {
         var doc = new Doc {
-            UserId = userId,
+            AuthorId = userId,
             OrgId = orgId,
             WorkspaceId = workspaceId,
         };
@@ -267,7 +267,7 @@ public class DocService {
 
         var commit = new DocCommit {
             DocId = dto.DocId,
-            UserId = userId,
+            AuthorId = userId,
             Version = mappedCommit.Version,
             Ref = mappedCommit.Ref,
             Steps = JsonSerializer.SerializeToElement(mappedCommit.Steps.Select(s => s.ToJSON()), ProseJson.JsonOptions)

@@ -110,6 +110,7 @@ public class StepWiseDbContext :
     protected override void OnModelCreating(ModelBuilder builder) {
         builder.HasPostgresExtension("citext");
         builder.HasPostgresExtension("btree_gin");
+        builder.HasPostgresExtension("pg_trgm");
         base.OnModelCreating(builder);
         MigrateTablenamesToPostgres(builder);
 
@@ -123,8 +124,9 @@ public class StepWiseDbContext :
                 p => p.SearchVector!,
                 "english",  // Text search config
                 p => new { p.Name, p.DocString })  // Included properties
-            .HasIndex(p => new {p.SearchVector, p.OrgId})
-            .HasMethod("GIN");
+            .HasIndex(p => new {p.OrgId, p.AuthorId, p.Name, p.ContributorIds, p.SearchVector})
+            .HasMethod("GIN")
+            .HasOperators(null, null, "gin_trgm_ops", null, null);
 
         builder.Entity<FtsRewrite>()
             .Property(r => r.Target)

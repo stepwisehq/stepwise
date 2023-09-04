@@ -54,9 +54,9 @@ public class Attachment : ITemporal {
     public Organization?
     Org { get; init; }
 
-    public required Guid UserId { get; init; }
+    public required Guid AuthorId { get; init; }
     public ApplicationUser?
-    User { get; init; }
+    Author { get; init; }
 
     public required Guid FileId { get; init; }
     public required Blob

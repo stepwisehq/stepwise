@@ -16,7 +16,7 @@ public record ExecutionAttachmentDto : AttachmentDto {
             OrgId = att.OrgId,
             ExecutionId = att.ExecutionId,
             StepId = att.StepId,
-            authorId = att.UserId,
+            authorId = att.AuthorId,
             CreatedAt = att.CreatedAt,
             UpdatedAt = att.UpdatedAt,
             File = new FileInfoDto() {
