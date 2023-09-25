@@ -825,6 +825,8 @@ namespace StepWise.Data.Migrations
                     search_vector = table.Column<NpgsqlTsVector>(type: "tsvector", nullable: true)
                         .Annotation("Npgsql:TsVectorConfig", "english")
                         .Annotation("Npgsql:TsVectorProperties", new[] { "name", "doc_string" }),
+                    runbook_created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    runbook_updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
@@ -1204,11 +1206,11 @@ namespace StepWise.Data.Migrations
                 column: "runbook_id");
 
             migrationBuilder.CreateIndex(
-                name: "ix_runbook_fts_org_id_author_id_name_contributor_ids_search_ve",
+                name: "ix_runbook_fts_org_id_workspace_id_name_author_id_contributor_",
                 table: "runbook_fts",
-                columns: new[] { "org_id", "author_id", "name", "contributor_ids", "search_vector" })
+                columns: new[] { "org_id", "workspace_id", "name", "author_id", "contributor_ids", "runbook_created_at", "runbook_updated_at", "search_vector" })
                 .Annotation("Npgsql:IndexMethod", "GIN")
-                .Annotation("Npgsql:IndexOperators", new[] { null, null, "gin_trgm_ops", null, null });
+                .Annotation("Npgsql:IndexOperators", new[] { null, null, "gin_trgm_ops", null, null, null, null, null });
 
             migrationBuilder.CreateIndex(
                 name: "ix_runbook_fts_workspace_id",

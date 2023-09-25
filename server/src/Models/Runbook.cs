@@ -141,6 +141,12 @@ public class RunbookFts : ITemporal {
     public NpgsqlTsVector?
     SearchVector { get; init; }
 
+    public required DateTime
+    RunbookCreatedAt { get; set; }
+
+    public required DateTime?
+    RunbookUpdatedAt { get; set; }
+
     public DateTime
     CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime?

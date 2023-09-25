@@ -55,6 +55,12 @@ export class WorkspaceCtx {
         this.workflows = workflows
     }
 
+    get orgId() {
+        const orgId = this.orgCtx?.orgId
+        if (orgId === undefined) throw new Error("No orgId set")
+        return orgId
+    }
+
     async createRunbook(orgId: number, parent?: Runbook, name?: string) {
         const [runbook] = await this.runbooks.create(orgId, 1, name, parent)
         this.workflows.load(runbook.orgId, runbook.workflowRef.id)
@@ -99,7 +105,7 @@ export class WorkspaceCtx {
 
     async loadActiveRunbookExecution(executionId: string) {
         const runbookExecution = await this.runbooks.loadRunbookExecution(this.orgCtx.orgId!, executionId)
-        const runbook = await this.runbooks.loadById(runbookExecution.runbookId)
+        const runbook = await this.runbooks.loadById(this.orgId, runbookExecution.runbookId)
         this.setActiveRunbook(runbook, WorkspaceMode.Execute)
         const wf = await this.workflows.load(runbook.orgId, runbookExecution.workflowRef.id, runbookExecution.workflowRef.revision)
 
@@ -108,14 +114,14 @@ export class WorkspaceCtx {
     }
 
     async loadActiveRunbook(id: string, mode = WorkspaceMode.Read) {
-        const runbook = await this.runbooks.loadById(id)
+        const runbook = await this.runbooks.loadById(this.orgId, id)
         this.setActiveRunbook(runbook, mode)
         await this.workflows.load(runbook.orgId, runbook.workflowRef.id)
     }
 
     async executeRunbook(runbook: Runbook) {
-        await this.runbooks.execute(runbook)
-        this.setMode(WorkspaceMode.Execute)
+        const execution = await this.runbooks.execute(runbook)
+        this.setActiveRunbookExecution(execution)
     }
 
     async executeWorkflow(workflow: Workflow) {

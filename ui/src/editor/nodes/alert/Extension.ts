@@ -27,7 +27,7 @@ export const Alert = Node.create<AlertOptions>({
         }
     },
 
-    content: 'block+',
+    content: '(paragraph)+',
 
     group: 'block',
 

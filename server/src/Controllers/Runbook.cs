@@ -39,7 +39,7 @@ public class RunbooksController : ControllerBase {
 
     [SwaggerOperation(Summary = "List Runbooks by Org")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks", Name = "RunbookListByOrg")]
-    public async Task<ActionResult<IEnumerable<RunbookDto>>> GetRunbookByOrg(int orgId) {
+    public async Task<ActionResult<IEnumerable<RunbookDto>>> ListRunbooksByOrg(int orgId) {
         Console.WriteLine("Checking auth");
         Console.WriteLine(User.Dump());
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), RunbookOperations.List);
@@ -50,7 +50,7 @@ public class RunbooksController : ControllerBase {
 
     [SwaggerOperation(Summary = "List Runbooks by Org and Workspace")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/{workspaceId:int}/runbooks", Name = "RunbookListByOrgAndWorkspace")]
-    public async Task<ActionResult<IEnumerable<RunbookDto>>> GetRunbookByOrgAndWorkspace(int orgId, int workspaceId) {
+    public async Task<ActionResult<IEnumerable<RunbookDto>>> ListRunbooksByOrgAndWorkspace(int orgId, int workspaceId) {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), RunbookOperations.List);
         if (!authResult.Succeeded) return Forbid();
 
@@ -169,7 +169,7 @@ public class RunbooksController : ControllerBase {
         await _db.SaveChangesAsync();
         await tx.CommitAsync();
 
-        return CreatedAtAction("GetRunbook", new { id = runbook.Id}, RunbookDto.FromEntity(runbook));
+        return CreatedAtAction("GetRunbook", new { orgId = orgId, runbookId = runbook.Id}, RunbookDto.FromEntity(runbook));
     }
 
     [SwaggerOperation(Summary = "Delete Runbook")]

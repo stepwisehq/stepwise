@@ -7,7 +7,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using EFCore.NamingConventions.Internal;
 
-using StepWise.Data.Models;
 using StepWise.Data.Models.Interceptors;
 using StepWise.Data.Models.Quartz;
 using StepWise.Orchestration;
@@ -124,9 +123,9 @@ public class StepWiseDbContext :
                 p => p.SearchVector!,
                 "english",  // Text search config
                 p => new { p.Name, p.DocString })  // Included properties
-            .HasIndex(p => new {p.OrgId, p.AuthorId, p.Name, p.ContributorIds, p.SearchVector})
+            .HasIndex(p => new {p.OrgId, p.WorkspaceId, p.Name, p.AuthorId, p.ContributorIds, p.RunbookCreatedAt, p.RunbookUpdatedAt, p.SearchVector})
             .HasMethod("GIN")
-            .HasOperators(null, null, "gin_trgm_ops", null, null);
+            .HasOperators(null, null, "gin_trgm_ops", null, null, null, null, null);
 
         builder.Entity<FtsRewrite>()
             .Property(r => r.Target)

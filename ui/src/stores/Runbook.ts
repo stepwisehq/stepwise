@@ -113,7 +113,7 @@ export class RunbookStore {
     async execute(runbook: Runbook) {
         const ex = await this.sw.runbookExecute(runbook.orgId, runbook.id)
         await this.workflows.refresh(runbook.workflow!, ex.executionId)
-        return ex
+        return new RunbookExecution(ex)
     }
 
     async loadById(orgId: number, id: string) {

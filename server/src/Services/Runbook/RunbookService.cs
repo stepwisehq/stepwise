@@ -64,7 +64,9 @@ public class RunbookService {
             AuthorId = runbook.AuthorId,
             RunbookId = runbook.Id,
             DocString = text ?? "",
-            ContributorIds = contributorIds ?? new()
+            ContributorIds = contributorIds ?? new(),
+            RunbookCreatedAt = runbook.CreatedAt,
+            RunbookUpdatedAt = runbook.UpdatedAt,
         };
 
         await _db.RunbookFts
@@ -78,6 +80,8 @@ public class RunbookService {
                 RunbookId = fts.RunbookId,
                 DocString =  text ?? f.DocString,
                 ContributorIds = contributorIds ?? f.ContributorIds,
+                RunbookCreatedAt = fts.RunbookCreatedAt,
+                RunbookUpdatedAt = fts.RunbookUpdatedAt,
             }).RunAsync();
         await _db.SaveChangesAsync();
     }

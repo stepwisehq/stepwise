@@ -1262,6 +1262,14 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("org_id");
 
+                    b.Property<DateTime>("RunbookCreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("runbook_created_at");
+
+                    b.Property<DateTime?>("RunbookUpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("runbook_updated_at");
+
                     b.Property<NpgsqlTsVector>("SearchVector")
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("tsvector")
@@ -1283,11 +1291,11 @@ namespace StepWise.Data.Migrations
                     b.HasIndex("WorkspaceId")
                         .HasDatabaseName("ix_runbook_fts_workspace_id");
 
-                    b.HasIndex("OrgId", "AuthorId", "Name", "ContributorIds", "SearchVector")
-                        .HasDatabaseName("ix_runbook_fts_org_id_author_id_name_contributor_ids_search_ve");
+                    b.HasIndex("OrgId", "WorkspaceId", "Name", "AuthorId", "ContributorIds", "RunbookCreatedAt", "RunbookUpdatedAt", "SearchVector")
+                        .HasDatabaseName("ix_runbook_fts_org_id_workspace_id_name_author_id_contributor_");
 
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("OrgId", "AuthorId", "Name", "ContributorIds", "SearchVector"), "GIN");
-                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("OrgId", "AuthorId", "Name", "ContributorIds", "SearchVector"), new[] { null, null, "gin_trgm_ops", null, null });
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("OrgId", "WorkspaceId", "Name", "AuthorId", "ContributorIds", "RunbookCreatedAt", "RunbookUpdatedAt", "SearchVector"), "GIN");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("OrgId", "WorkspaceId", "Name", "AuthorId", "ContributorIds", "RunbookCreatedAt", "RunbookUpdatedAt", "SearchVector"), new[] { null, null, "gin_trgm_ops", null, null, null, null, null });
 
                     b.ToTable("runbook_fts", (string)null);
                 });

@@ -32,6 +32,8 @@ import clsx from 'clsx'
 import { observer } from 'mobx-react-lite'
 import { WorkspaceContext } from '@/contexts'
 import { Alert } from '@/editor/nodes/alert/Extension'
+import { Step } from '@/editor/nodes/step-block/Extension'
+import { Base } from '@/editor/extensions/Base'
 
 export type Id = string
 
@@ -56,7 +58,7 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
         },
         editable: true,
         extensions: [
-            StarterKit,
+            Base,
             ImageExt,
             EmbedExt,
             Underline,
@@ -64,6 +66,7 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
             SubScript,
             Highlight,
             Alert,
+            Step,
             Table.configure({
                 resizable: false,
             }),
