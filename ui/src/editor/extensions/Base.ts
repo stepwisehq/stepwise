@@ -46,7 +46,10 @@ export const Base = Extension.create<BaseOptions>({
         const extensions = []
 
         if (this.options.blockquote !== false) {
-            extensions.push(Blockquote.configure(this.options?.blockquote))
+            extensions.push(Blockquote.extend({
+                content: 'paragraph+',
+                group: 'block top'
+            }).configure(this.options?.blockquote))
         }
 
         if (this.options.bold !== false) {
@@ -54,7 +57,10 @@ export const Base = Extension.create<BaseOptions>({
         }
 
         if (this.options.bulletList !== false) {
-            extensions.push(BulletList.configure(this.options?.bulletList))
+            extensions.push(BulletList.extend({
+                content: 'listItem+',
+                group: 'top list'
+            }).configure(this.options?.bulletList))
         }
 
         if (this.options.code !== false) {
@@ -62,12 +68,15 @@ export const Base = Extension.create<BaseOptions>({
         }
 
         if (this.options.codeBlock !== false) {
-            extensions.push(CodeBlock.configure(this.options?.codeBlock))
+            extensions.push(CodeBlock.extend({
+                content: 'text*',
+                group: 'top'
+            }).configure(this.options?.codeBlock))
         }
 
         if (this.options.document !== false) {
             extensions.push(Document.extend({
-                content: '(block|step)+'
+                content: 'top+'
             }).configure(this.options?.document))
         }
 
@@ -84,31 +93,42 @@ export const Base = Extension.create<BaseOptions>({
         }
 
         if (this.options.heading !== false) {
-            extensions.push(Heading.configure(this.options?.heading))
+            extensions.push(Heading.extend({
+                content: 'inline*',
+                group: 'top'
+            }).configure(this.options?.heading))
         }
 
         if (this.options.history !== false) {
             extensions.push(History.configure(this.options?.history))
         }
 
-        if (this.options.horizontalRule !== false) {
-            extensions.push(HorizontalRule.configure(this.options?.horizontalRule))
-        }
+        // if (this.options.horizontalRule !== false) {
+        //     extensions.push(HorizontalRule.configure(this.options?.horizontalRule))
+        // }
 
         if (this.options.italic !== false) {
             extensions.push(Italic.configure(this.options?.italic))
         }
 
         if (this.options.listItem !== false) {
-            extensions.push(ListItem.configure(this.options?.listItem))
+            extensions.push(ListItem.extend({
+                content: 'paragraph list*'
+            }).configure(this.options?.listItem))
         }
 
         if (this.options.orderedList !== false) {
-            extensions.push(OrderedList.configure(this.options?.orderedList))
+            extensions.push(OrderedList.extend({
+                content: 'listItem+',
+                group: 'top list'
+            }).configure(this.options?.orderedList))
         }
 
         if (this.options.paragraph !== false) {
-            extensions.push(Paragraph.configure(this.options?.paragraph))
+            extensions.push(Paragraph.extend({
+                content: 'inline*',
+                group: 'block top'
+            }).configure(this.options?.paragraph))
         }
 
         if (this.options.strike !== false) {

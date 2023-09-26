@@ -216,8 +216,6 @@ builder.Services.ConfigureApplicationCookie(options =>{
             Expires = context.Properties.ExpiresUtc,
             HttpOnly = false,
             SameSite = SameSiteMode.Strict,
-            Secure = true,
-
         });
         return Task.CompletedTask;
     };

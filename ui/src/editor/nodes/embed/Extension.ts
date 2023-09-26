@@ -4,9 +4,9 @@ import { ReactNodeViewRenderer } from '@tiptap/react'
 import { Component } from './Component'
 
 export const EmbedExt = Node.create({
-    name: 'embed',
+    name: 'swEmbed',
 
-    group: 'block',
+    group: 'top',
 
     atom: true,
 
@@ -30,13 +30,13 @@ export const EmbedExt = Node.create({
     parseHTML() {
         return [
             {
-                tag: 'embed',
+                tag: 'sw-embed',
             },
         ]
     },
 
     renderHTML({ HTMLAttributes }) {
-        return ['embed', mergeAttributes(HTMLAttributes)]
+        return ['sw-embed', mergeAttributes(HTMLAttributes)]
     },
 
     addNodeView() {

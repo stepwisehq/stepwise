@@ -8,7 +8,7 @@ export interface AlertOptions {
 
 declare module '@tiptap/core' {
     interface Commands<ReturnType> {
-        alert: {
+        swAlert: {
             /** Toggle alert. */
             toggleAlert: () => ReturnType,
         }
@@ -19,7 +19,7 @@ export const inputRegex = /^!note\s$/
 
 export const Alert = Node.create<AlertOptions>({
 
-    name: 'alert',
+    name: 'swAlert',
 
     addOptions() {
         return {
@@ -29,7 +29,7 @@ export const Alert = Node.create<AlertOptions>({
 
     content: '(paragraph)+',
 
-    group: 'block',
+    group: 'block top',
 
     defining: true,
 
@@ -41,12 +41,12 @@ export const Alert = Node.create<AlertOptions>({
 
     parseHTML() {
         return [
-            { tag: 'alert' },
+            { tag: 'sw-alert' },
         ]
     },
 
     renderHTML({ HTMLAttributes }) {
-        return ['alert', mergeAttributes(this.options, HTMLAttributes), ['text', 'Note'], ['div', 0]]
+        return ['sw-alert', mergeAttributes(this.options, HTMLAttributes), ['text', 'Note'], ['div', 0]]
     },
 
     addCommands() {

@@ -49,7 +49,7 @@ export const Step = createControl({
     label: "Step",
     icon: IconMessage2Exclamation,
     isActive: (editor) => editor?.proseCache.obj.containingNodeTypes.has(editor.tipTap.schema.nodes['step']) || false,
-    onChange: (editor) => { editor?.tipTap.chain().focus().toggleStep().run() }
+    onChange: (editor) => { editor?.tipTap.chain().focus().toggleSwStep().run() }
 })
 
 export const H1 = createControl({

@@ -9,17 +9,17 @@ import { Selection, TextSelection } from 'prosemirror-state'
 
 declare module '@tiptap/core' {
     interface Commands<ReturnType> {
-        step: {
+        swStep: {
             /** Toggle alert. */
-            toggleStep: () => ReturnType,
+            toggleSwStep: () => ReturnType,
         }
     }
 }
 
 export const Step = Node.create({
-    name: 'step',
+    name: 'swStep',
 
-    content: 'block+',
+    content: 'top+',
 
     draggable: true,
 
@@ -33,7 +33,7 @@ export const Step = Node.create({
 
     addCommands() {
         return {
-            toggleStep: () => ({commands, state, tr, dispatch}: CommandProps) => {
+            toggleSwStep: () => ({commands, state, tr, dispatch}: CommandProps) => {
                 let { $from, empty } = state.selection
 
                 let parent: PNode = $from.node($from.depth)
@@ -61,13 +61,13 @@ export const Step = Node.create({
     parseHTML() {
         return [
             {
-                tag: 'step',
+                tag: 'sw-step',
             },
         ]
     },
 
     renderHTML({ HTMLAttributes }) {
-        return ['step', mergeAttributes(HTMLAttributes), 0]
+        return ['sw-step', mergeAttributes(HTMLAttributes), 0]
     },
 
     addNodeView() {
