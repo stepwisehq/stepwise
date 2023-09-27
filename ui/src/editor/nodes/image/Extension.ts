@@ -11,6 +11,7 @@ import { ReactNodeViewRenderer } from '@tiptap/react'
 import { Component } from './Component'
 
 export interface ImageOptions {
+    genLink: (id: string) => string
     inline: boolean,
     allowBase64: boolean,
     HTMLAttributes: Record<string, any>,
@@ -35,6 +36,7 @@ export const ImageExt = Node.create<ImageOptions>({
     addOptions() {
         return {
             inline: false,
+            genLink: (id: string) => id,
             allowBase64: false,
             HTMLAttributes: {},
         }
@@ -84,8 +86,7 @@ export const ImageExt = Node.create<ImageOptions>({
 
     renderHTML({ HTMLAttributes }) {
         console.log(HTMLAttributes)
-        const src = `${location.origin}/f/${HTMLAttributes.id}`
-
+        const src = this.options.genLink(HTMLAttributes.id)
         return ['img', mergeAttributes(this.options.HTMLAttributes, HTMLAttributes,{src})]
     },
 

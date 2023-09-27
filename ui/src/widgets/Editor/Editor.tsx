@@ -60,7 +60,9 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
         editable: true,
         extensions: [
             Base,
-            ImageExt,
+            ImageExt.configure({
+                genLink: (id: string) => `${location.origin}/f/${workspaceCtx.orgId}/${id}`
+            }),
             EmbedExt,
             Underline,
             Superscript,

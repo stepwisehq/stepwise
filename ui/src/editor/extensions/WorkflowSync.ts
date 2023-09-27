@@ -4,6 +4,7 @@ import { Step } from "../nodes/step-block/Extension"
 import { IWorkflow, WorkflowStore } from "@/stores/Workflow"
 import { WorkspaceCtx } from "@/stores/WorkspaceCtx"
 import { IStep, IWorkflowDefinition, PromptType, StepType, Workflow } from "@/stores/WorkflowDefinition"
+import { transaction } from "mobx"
 
 export interface WorkflowSyncOpts {
     workspaceCtx: WorkspaceCtx
@@ -14,8 +15,12 @@ export const WorkflowSync = Extension.create<WorkflowSyncOpts>({
     name: 'WorkflowSync',
 
     onUpdate() {
+
+        console.log(this.editor.state.doc.toJSON())
+
         const steps = extractSteps(this.editor.state.doc)
         console.log('State updated found steps: ', steps)
+        
 
         const workflow = this.options.workspaceCtx.activeRunbook?.workflow
         if (workflow && steps.length > 0) {
@@ -42,6 +47,10 @@ export const WorkflowSync = Extension.create<WorkflowSyncOpts>({
 
             workflow.updateFromDefinition(wfDef)
         }
+    },
+
+    onTransaction: ({transaction}) => {
+        console.log(transaction)
     }
 })
 

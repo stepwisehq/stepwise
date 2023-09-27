@@ -44,7 +44,7 @@ export const imageUpload = (config: ImageUploadConfig) => new Plugin<DecorationS
                     config.upload(file).then(info => {
                         const tr = view.state.tr
                         if (tr.selection.empty) tr.deleteSelection()
-                        tr.replaceWith(tr.selection.head, tr.selection.head, view.state.schema.nodes.image.create({id: info.id}))
+                        tr.replaceWith(tr.selection.head, tr.selection.head, view.state.schema.nodes.swImage.create({id: info.id}))
                         view.dispatch(tr)
                     })
 

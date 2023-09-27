@@ -183,7 +183,7 @@ public class DocService {
 
         return new Prose.DocMaterial {
             Schema = "v0",
-            Version = doc.Snapshot.Version,
+            Version = doc.Version,
             BaseDoc = doc.Snapshot.DocJson,
             Commits = doc.Commits.ToList<Prose.ICommit>()
         };

@@ -6,6 +6,7 @@ import { NodeRange, Node as PNode } from 'prosemirror-model'
 import { Component } from './Component'
 import { Selection, TextSelection } from 'prosemirror-state'
 import { v4 } from 'uuid'
+import { IStep } from '@/stores/WorkflowDefinition'
 
 
 
@@ -19,6 +20,7 @@ declare module '@tiptap/core' {
             /** Toggle alert. */
             toggleSwStep: () => ReturnType,
             createSwStep: (id: string) => ReturnType,
+            setSwStepData: (step: IStep) => ReturnType,
         }
     }
 }
@@ -35,6 +37,7 @@ export const Step = Node.create<StepOptions>({
     addAttributes() {
         return {
             id: {},
+            step: {},
         }
     },
 
@@ -67,7 +70,7 @@ export const Step = Node.create<StepOptions>({
 
             createSwStep: (id: string) => ({commands}: CommandProps) => {
                 return commands.toggleWrap(this.name, {id})
-            }
+            },
         }
     },
 

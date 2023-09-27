@@ -47,7 +47,7 @@ public class DocsController : ControllerBase {
         [FromRoute][Required]Guid docId,
         [FromRoute][Required]int orgId)
     {
-        var authRes = await _auth.AuthorizeAsync(User, orgId, DocOperations.Update);
+        var authRes = await _auth.AuthorizeAsync(User,  new OrgKey(orgId), DocOperations.Update);
         if (!authRes.Succeeded) return Forbid();
 
         await _docs.Publish2(docId);
@@ -62,7 +62,7 @@ public class DocsController : ControllerBase {
         [FromRoute][Required]Guid docId,
         [FromHeader][Required]FileCreateDto dto)
     {
-        var authRes = await _auth.AuthorizeAsync(User, orgId, DocOperations.Update);
+        var authRes = await _auth.AuthorizeAsync(User, new OrgKey(orgId), DocOperations.Update);
         if (!authRes.Succeeded) return Forbid();
 
         var userId = _userM.GetUserId(User);
@@ -98,7 +98,7 @@ public class DocsController : ControllerBase {
         var link = _linkGen.GetUriByAction(
             controller: "Files",
             action: nameof(FilesController.GetFile),
-            values: new {id = file.Id}
+            values: new { orgId, fileId = file.Id}
         );
 
         if (link == null) return BadRequest();
