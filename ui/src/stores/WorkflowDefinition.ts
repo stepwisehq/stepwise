@@ -4,7 +4,6 @@ import { v4 as uuidv4 } from "uuid"
 
 import { ExecutionDto, ExecutionAttachmentDto, WorkflowDto, WorkflowRef, ExecutionStepDto } from "@/client"
 
-
 export interface IWorkflowDefinition {
     startAt: string,
     steps: { [key: string]: IStep }
@@ -122,6 +121,38 @@ export class Workflow {
         console.log("Wf", wf)
 
         return wf
+    }
+
+    updateFromDefinition(spec: IWorkflowDefinition) {
+        for (const step of this.stepList) {
+            if (! (step.name in spec.steps)) {
+                this.steps.delete(step.name)
+                this.stepsById.delete(step.id)
+            }
+        }
+
+        for (const [k, v] of Object.entries(spec.steps)) {
+            if (this.steps.has(k)) {
+                this.steps.get(k)?.updateFromSpec(v)
+            } else {
+                const step = Step.FromSpec(k, v, this)
+                this.steps.set(k, step)
+                this.stepsById.set(step.id, step)
+            }
+        }
+
+        for (const [k, v] of Object.entries(spec.steps)) {
+            const step = this.steps.get(k)
+            if (!step) throw new Error(`Step ${k} not found.`)
+            if (!v.next) continue
+            const next = this.steps.get(v.next)
+            if (!next) throw new Error(`Unable to find next step ${v.next}`)
+            step.next = next
+            next.previous = step
+        }
+
+        this.startAt = this.steps.get(spec.startAt)!
+        this.validate()
     }
 
     is(ref: WorkflowRef) {
@@ -440,10 +471,11 @@ export class TaskStep extends Step {
 }
 
 export enum PromptType {
-    Confirm = "Confirm",
+    Approval = "Approval",
+    Acknowledgement = "Acknowledgement",
     Boolean = "Boolean",
     Text = "Text",
-    Approval = "Approval"
+    
 }
 
 export interface IPrompt {
@@ -473,7 +505,7 @@ export class Prompt {
 
     static FromDefinitionSpec(name: string, spec: IPrompt) {
         switch (spec.type) {
-        case PromptType.Boolean:
+        case PromptType.Acknowledgement:
             return new BoolPrompt(name, spec)
         case PromptType.Approval:
             return new Prompt(name, spec)

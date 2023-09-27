@@ -2,7 +2,7 @@
     "nodes": {
         "paragraph": {
             "content": "inline*",
-            "group": "block",
+            "group": "block top",
             "attrs": {
                 "textAlign": {
                     "default": "left"
@@ -15,8 +15,8 @@
             ]
         },
         "blockquote": {
-            "content": "block+",
-            "group": "block",
+            "content": "paragraph+",
+            "group": "block top",
             "defining": true,
             "parseDOM": [
                 {
@@ -26,7 +26,7 @@
         },
         "bulletList": {
             "content": "listItem+",
-            "group": "block list",
+            "group": "top list",
             "parseDOM": [
                 {
                     "tag": "ul"
@@ -36,7 +36,7 @@
         "codeBlock": {
             "content": "text*",
             "marks": "",
-            "group": "block",
+            "group": "top",
             "code": true,
             "defining": true,
             "attrs": {
@@ -52,7 +52,7 @@
             ]
         },
         "doc": {
-            "content": "block+"
+            "content": "top+"
         },
         "hardBreak": {
             "group": "inline",
@@ -66,7 +66,7 @@
         },
         "heading": {
             "content": "inline*",
-            "group": "block",
+            "group": "top",
             "defining": true,
             "attrs": {
                 "textAlign": {
@@ -115,16 +115,8 @@
                 }
             ]
         },
-        "horizontalRule": {
-            "group": "block",
-            "parseDOM": [
-                {
-                    "tag": "hr"
-                }
-            ]
-        },
         "listItem": {
-            "content": "paragraph block*",
+            "content": "paragraph list*",
             "defining": true,
             "parseDOM": [
                 {
@@ -134,7 +126,7 @@
         },
         "orderedList": {
             "content": "listItem+",
-            "group": "block list",
+            "group": "top list",
             "attrs": {
                 "start": {
                     "default": 1
@@ -149,8 +141,8 @@
         "text": {
             "group": "inline"
         },
-        "image": {
-            "group": "block",
+        "swImage": {
+            "group": "top",
             "inline": false,
             "draggable": true,
             "attrs": {
@@ -176,8 +168,8 @@
                 }
             ]
         },
-        "embed": {
-            "group": "block",
+        "swEmbed": {
+            "group": "top",
             "atom": true,
             "draggable": true,
             "attrs": {
@@ -187,13 +179,14 @@
             },
             "parseDOM": [
                 {
-                    "tag": "embed"
+                    "tag": "sw-embed"
                 }
             ]
         },
-        "alert": {
-            "content": "block+",
-            "group": "block",
+        "swAlert": {
+            "content": "(paragraph)+",
+            "group": "block top",
+            "draggable": true,
             "defining": true,
             "attrs": {
                 "type": {
@@ -202,7 +195,22 @@
             },
             "parseDOM": [
                 {
-                    "tag": "alert"
+                    "tag": "sw-alert"
+                }
+            ]
+        },
+        "swStep": {
+            "content": "top+",
+            "group": "top",
+            "draggable": true,
+            "attrs": {
+                "id": {
+                    "default": null
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "sw-step"
                 }
             ]
         },

@@ -34,6 +34,7 @@ import { WorkspaceContext } from '@/contexts'
 import { Alert } from '@/editor/nodes/alert/Extension'
 import { Step } from '@/editor/nodes/step-block/Extension'
 import { Base } from '@/editor/extensions/Base'
+import { WorkflowSync } from '@/editor/extensions/WorkflowSync'
 
 export type Id = string
 
@@ -66,6 +67,7 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
             SubScript,
             Highlight,
             Alert,
+            WorkflowSync.configure({workspaceCtx}),
             Step,
             Table.configure({
                 resizable: false,

@@ -58,12 +58,11 @@ const PromptSchema: RJSFSchema = {
                 },
             },
             {
-                title: "Boolean",
+                title: "Acknowledgement",
                 type: "object",
                 properties: {
-                    type: { type: "string", const: PromptType.Boolean },
+                    type: { type: "string", const: PromptType.Acknowledgement },
                     name: { type: "string", title: "Name" },
-                    default: { type: "boolean", title: "Default" },
                 }
             }
         ]

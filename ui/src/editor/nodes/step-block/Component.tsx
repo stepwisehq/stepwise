@@ -24,6 +24,8 @@ function renderPlaceholder() {return(
 export const Component =  observer((props: NodeViewProps) => {
     const ref = React.useRef<HTMLDivElement>(null)
 
+    console.log(props.node.attrs)
+
 
     // const rootStore = useContext(RootContext)!
     // const workspaceCtx = useContext(WorkspaceContext)!
@@ -53,12 +55,12 @@ export const Component =  observer((props: NodeViewProps) => {
     return (
         <NodeViewWrapper
             draggable={true}
-            className={clsx("border-slate-600 border-2 rounded -mx-2")}
+            className={clsx("border-slate-100 border-l-slate-400 border-2 border-dashed rounded -mx-2")}
             data-drag-handle
         >
             <div ref={ref}>
             {/* {workflow && step ? renderStep(workflow, step) : renderPlaceholder()} */}
-            <div className="h-4 bg-slate-500" contentEditable={false}></div>
+            <div className="h-2 bg-slate-100" contentEditable={false}></div>
             <NodeViewContent className="prose p-2"/>
             </div>
         </NodeViewWrapper>
