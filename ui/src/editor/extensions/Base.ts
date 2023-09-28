@@ -76,7 +76,7 @@ export const Base = Extension.create<BaseOptions>({
 
         if (this.options.document !== false) {
             extensions.push(Document.extend({
-                content: 'top+'
+                content: 'metaData top+',
             }).configure(this.options?.document))
         }
 

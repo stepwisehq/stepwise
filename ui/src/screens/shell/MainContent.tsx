@@ -73,7 +73,7 @@ export const MainContent = observer(() => {
             </div>
             <div
                 className="h-full"
-                style={{width: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, flexGrow: 1, overflow: 'hidden', minWidth: '300px', flexBasis: 0}}
+                style={{width: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, flexGrow: 1, overflow: 'hidden', minWidth: '600px', flexBasis: 0}}
             >
                 <ContextBar/>
                 {workspaceCtx.mode == WorkspaceMode.Execute && runbook?.workflow?.state && <>

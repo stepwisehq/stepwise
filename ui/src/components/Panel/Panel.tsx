@@ -65,13 +65,10 @@ export function SwPanel({id, children, ...props}: PanelProps) {
     }, [])
 
     useEffect(() => {
-        console.log('Client ', ref.current?.clientWidth, ' Basis', x)
         const clientWidth = ref.current?.clientWidth
         if (clientWidth && Math.abs(clientWidth - xRef.current) > 5 ) xRef.current = clientWidth
         userPrefs.xSize = xRef.current
     })
-
-    console.log('Basis', x)
 
     return (
     <div ref={ref} className={clsx("relative", props.className)} style={{flexBasis: `${x}px`}}>

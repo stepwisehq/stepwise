@@ -35,6 +35,7 @@ import { Alert } from '@/editor/nodes/alert/Extension'
 import { Step } from '@/editor/nodes/step-block/Extension'
 import { Base } from '@/editor/extensions/Base'
 import { WorkflowSync } from '@/editor/extensions/WorkflowSync'
+import { MetaData } from '@/editor/nodes/meta/Extension'
 
 export type Id = string
 
@@ -60,6 +61,7 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
         editable: true,
         extensions: [
             Base,
+            MetaData,
             ImageExt.configure({
                 genLink: (id: string) => `${location.origin}/f/${workspaceCtx.orgId}/${id}`
             }),

@@ -1,10 +1,12 @@
 import { Extension } from "@tiptap/core"
+import { ChangeSet } from 'prosemirror-changeset'
 import {Node as PNode} from 'prosemirror-model'
 import { Step } from "../nodes/step-block/Extension"
 import { IWorkflow, WorkflowStore } from "@/stores/Workflow"
 import { WorkspaceCtx } from "@/stores/WorkspaceCtx"
 import { IStep, IWorkflowDefinition, PromptType, StepType, Workflow } from "@/stores/WorkflowDefinition"
 import { transaction } from "mobx"
+import { Plugin, PluginKey, SelectionRange, TextSelection } from "prosemirror-state"
 
 export interface WorkflowSyncOpts {
     workspaceCtx: WorkspaceCtx
@@ -20,7 +22,7 @@ export const WorkflowSync = Extension.create<WorkflowSyncOpts>({
 
         const steps = extractSteps(this.editor.state.doc)
         console.log('State updated found steps: ', steps)
-        
+
 
         const workflow = this.options.workspaceCtx.activeRunbook?.workflow
         if (workflow && steps.length > 0) {
@@ -50,8 +52,40 @@ export const WorkflowSync = Extension.create<WorkflowSyncOpts>({
     },
 
     onTransaction: ({transaction}) => {
-        console.log(transaction)
-    }
+        let changeset = ChangeSet.create(transaction.before)
+        changeset = changeset.addSteps(transaction.doc, transaction.mapping.maps, ["a"])
+        console.log(changeset)
+        changeset.changes.forEach(change => {
+            const doc = transaction.before
+            const _fromA = doc.resolve(change.fromA)
+            const _toA = doc.resolve(change.toA)
+            const selection = new SelectionRange(_fromA, _toA)
+
+            // console.log(transaction.before.nodeAt(change.fromA))
+            // transaction.before.nodesBetween(change.fromA, change.toA, (node, pos, parent, index) => {
+            //     console.log(node, pos, parent, index)
+            // })
+        })
+    },
+
+    addProseMirrorPlugins: () => ([
+        new Plugin({
+            key: new PluginKey('WorkflowSync'),
+            appendTransaction(transactions, oldState, newState) {
+                if (!transactions.some(t => t.docChanged)) return null
+                const steps = extractSteps(newState.doc)
+                console.log('Append TX Found', steps)
+                let tr = newState.tr
+                steps.forEach(s => {
+                    if (! (s in tr.doc.attrs)) {
+                        console.log('Setting doc attrs', newState.doc.nodeAt(0))
+                        tr = tr.setNodeAttribute(0, "foo", s)
+                    }
+                })
+                return tr
+            }
+        })
+    ])
 })
 
 
