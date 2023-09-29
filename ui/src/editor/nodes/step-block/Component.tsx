@@ -55,7 +55,7 @@ export const Component =  observer((props: NodeViewProps) => {
     return (
         <NodeViewWrapper
             draggable={true}
-            className={clsx("border-slate-100 border-l-slate-400 border-2 border-dashed rounded -mx-2")}
+            className={clsx("border-slate-100 border-l-slate-400 border-2 border-dashed rounded -mx-2", props.selected && 'border-blue-400')}
             data-drag-handle
         >
             <div ref={ref}>

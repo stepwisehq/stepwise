@@ -52,7 +52,7 @@
             ]
         },
         "doc": {
-            "content": "top+"
+            "content": "metaData top+"
         },
         "hardBreak": {
             "group": "inline",
@@ -141,6 +141,23 @@
         "text": {
             "group": "inline"
         },
+        "metaData": {
+            "content": "keyValue*",
+            "group": "top",
+            "atom": true,
+            "selectable": false,
+            "draggable": false
+        },
+        "keyValue": {
+            "attrs": {
+                "key": {
+                    "default": null
+                },
+                "value": {
+                    "default": null
+                }
+            }
+        },
         "swImage": {
             "group": "top",
             "inline": false,
@@ -202,9 +219,13 @@
         "swStep": {
             "content": "top+",
             "group": "top",
+            "selectable": true,
             "draggable": true,
             "attrs": {
                 "id": {
+                    "default": null
+                },
+                "step": {
                     "default": null
                 }
             },

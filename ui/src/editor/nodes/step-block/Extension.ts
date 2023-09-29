@@ -4,15 +4,10 @@ import { ReactNodeViewRenderer } from '@tiptap/react'
 import { NodeRange, Node as PNode } from 'prosemirror-model'
 
 import { Component } from './Component'
-import { Selection, TextSelection } from 'prosemirror-state'
 import { v4 } from 'uuid'
-import { IStep } from '@/stores/WorkflowDefinition'
+import { IStep, PromptType, StepType } from '@/stores/WorkflowDefinition'
 
 
-
-export interface StepOptions {
-    id: string
-}
 
 declare module '@tiptap/core' {
     interface Commands<ReturnType> {
@@ -25,7 +20,7 @@ declare module '@tiptap/core' {
     }
 }
 
-export const Step = Node.create<StepOptions>({
+export const Step = Node.create({
     name: 'swStep',
 
     content: 'top+',
@@ -33,6 +28,8 @@ export const Step = Node.create<StepOptions>({
     group: 'top',
 
     draggable: true,
+
+    selectable: true,
 
     addAttributes() {
         return {
@@ -69,7 +66,17 @@ export const Step = Node.create<StepOptions>({
             },
 
             createSwStep: (id: string) => ({commands}: CommandProps) => {
-                return commands.toggleWrap(this.name, {id})
+                const step = {
+                    type: StepType.Prompt,
+                    name: id.split('-')[0],
+                    id: id,
+                    end: false,
+                    prompts: {
+                        ack: { type: PromptType.Acknowledgement }
+                    }
+                } as IStep
+
+                return commands.toggleWrap(this.name, {id, step})
             },
         }
     },
@@ -80,7 +87,8 @@ export const Step = Node.create<StepOptions>({
             getAttrs: (dom) => {
                 if (typeof dom == "string") return {}
                 return {
-                    id: dom.getAttribute('id'),
+                    id: dom.getAttribute('data-id'),
+                    step: JSON.parse(dom.getAttribute('data-step')!)
                 }
             }
         }]
@@ -88,10 +96,10 @@ export const Step = Node.create<StepOptions>({
 
     renderHTML({ HTMLAttributes }) {
         console.log('Render opts', this.options)
-        return ['sw-step', mergeAttributes({'data-id': this.options.id}, HTMLAttributes), 0]
+        return ['sw-step', mergeAttributes(HTMLAttributes), 0]
     },
 
     addNodeView: () => (props) => {
-        return ReactNodeViewRenderer(Component, {className: 'my-4', contentDOMElementTag: 'section', attrs: {id: props.node.attrs.id}})(props)
+        return ReactNodeViewRenderer(Component, {className: 'my-4', contentDOMElementTag: 'section', attrs: {['data-id']: props.node.attrs.id, ['data-step']: JSON.stringify(props.node.attrs.step)}})(props)
     },
 })
