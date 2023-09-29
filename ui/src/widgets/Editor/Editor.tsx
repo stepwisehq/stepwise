@@ -32,6 +32,10 @@ import clsx from 'clsx'
 import { observer } from 'mobx-react-lite'
 import { WorkspaceContext } from '@/contexts'
 import { Alert } from '@/editor/nodes/alert/Extension'
+import { Step } from '@/editor/nodes/step-block/Extension'
+import { Base } from '@/editor/extensions/Base'
+import { WorkflowSync } from '@/editor/extensions/WorkflowSync'
+import { MetaData } from '@/editor/nodes/meta/Extension'
 
 export type Id = string
 
@@ -56,14 +60,19 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
         },
         editable: true,
         extensions: [
-            StarterKit,
-            ImageExt,
+            Base,
+            MetaData,
+            ImageExt.configure({
+                genLink: (id: string) => `${location.origin}/f/${workspaceCtx.orgId}/${id}`
+            }),
             EmbedExt,
             Underline,
             Superscript,
             SubScript,
             Highlight,
             Alert,
+            WorkflowSync.configure({workspaceCtx}),
+            Step,
             Table.configure({
                 resizable: false,
             }),
@@ -75,7 +84,7 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
         ],
 
         content: doc?.content
-    }, [doc])
+    }, [doc?.id])
 
     return (
         <StepWiseEditorContext.Provider value={editor}>

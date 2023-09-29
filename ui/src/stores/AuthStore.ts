@@ -1,6 +1,7 @@
 import { makeAutoObservable } from "mobx"
 import { ErrorDto, StepWise } from "@/client"
 import { PipelineRequest, RestError, SendRequest } from "@azure/core-rest-pipeline"
+import { EvtHandler, EvtOptions } from "@/util/events"
 
 
 export class AuthStore {
@@ -159,12 +160,6 @@ export interface LogoutEvent {
 export interface AuthLoginEvt extends CustomEvent<User> {}
 export interface AuthLogoutEvt extends CustomEvent<LogoutEvent> {}
 
-type EvtListener<T extends CustomEvent> = (this: any, e: T) => void
-type EvtListenerObject<T extends CustomEvent> = { handleEvent(object: T): void }
-type EvtListenerOrEvtListenerObject<T extends CustomEvent> = EvtListener<T> | EvtListenerObject<T>
-
-type EvtHandler<T extends CustomEvent> = EvtListenerOrEvtListenerObject<T> | null
-type EvtOptions = AddEventListenerOptions | boolean
 
 type AddEventListener<EvtName extends string, T extends CustomEvent> = (type: EvtName, listener: EvtHandler<T>, options?: AddEventListenerOptions | boolean) => void
 

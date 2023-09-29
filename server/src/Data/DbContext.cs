@@ -7,7 +7,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using EFCore.NamingConventions.Internal;
 
-using StepWise.Data.Models;
 using StepWise.Data.Models.Interceptors;
 using StepWise.Data.Models.Quartz;
 using StepWise.Orchestration;
@@ -110,6 +109,7 @@ public class StepWiseDbContext :
     protected override void OnModelCreating(ModelBuilder builder) {
         builder.HasPostgresExtension("citext");
         builder.HasPostgresExtension("btree_gin");
+        builder.HasPostgresExtension("pg_trgm");
         base.OnModelCreating(builder);
         MigrateTablenamesToPostgres(builder);
 
@@ -123,8 +123,9 @@ public class StepWiseDbContext :
                 p => p.SearchVector!,
                 "english",  // Text search config
                 p => new { p.Name, p.DocString })  // Included properties
-            .HasIndex(p => new {p.SearchVector, p.OrgId})
-            .HasMethod("GIN");
+            .HasIndex(p => new {p.OrgId, p.WorkspaceId, p.Name, p.AuthorId, p.ContributorIds, p.RunbookCreatedAt, p.RunbookUpdatedAt, p.SearchVector})
+            .HasMethod("GIN")
+            .HasOperators(null, null, "gin_trgm_ops", null, null, null, null, null);
 
         builder.Entity<FtsRewrite>()
             .Property(r => r.Target)
@@ -169,6 +170,7 @@ public class StepWiseDbContext :
             Id = 1,
             OrgId = 1,
             Name = "Default",
+            Key = "default",
             RunbookContainer = new()
         };
 

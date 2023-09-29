@@ -362,10 +362,7 @@ export interface DocAttachmentCreateOptionalParams
 export type DocAttachmentCreateResponse = FileInfoDto;
 
 /** Optional parameters. */
-export interface FileGetOptionalParams extends coreClient.OperationOptions {
-  data?: coreRestPipeline.RequestBodyType;
-  xSwFilename?: string;
-}
+export interface FileGetOptionalParams extends coreClient.OperationOptions {}
 
 /** Optional parameters. */
 export interface FileCreateInOrgOptionalParams
@@ -567,13 +564,6 @@ export interface WorkspaceListOptionalParams
 export type WorkspaceListResponse = WorkspaceDto[];
 
 /** Optional parameters. */
-export interface WorkspaceCreateOptionalParams
-  extends coreClient.OperationOptions {}
-
-/** Contains response data for the workspaceCreate operation. */
-export type WorkspaceCreateResponse = WorkspaceDto;
-
-/** Optional parameters. */
 export interface WorkspaceGetOptionalParams
   extends coreClient.OperationOptions {}
 
@@ -585,6 +575,13 @@ export interface WorkspaceUpdateOptionalParams
   extends coreClient.OperationOptions {
   body?: WorkspaceCreateDto;
 }
+
+/** Optional parameters. */
+export interface WorkspaceCreateOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the workspaceCreate operation. */
+export type WorkspaceCreateResponse = WorkspaceDto;
 
 /** Optional parameters. */
 export interface StepWiseOptionalParams

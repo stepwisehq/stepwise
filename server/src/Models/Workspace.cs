@@ -1,14 +1,23 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 
 namespace StepWise.Data.Models;
 
+[Index(nameof(Name), IsUnique = true)]
+[Index(nameof(Key), IsUnique = true)]
 public class Workspace {
     public int
     Id { get; init; }
 
+    [Column(TypeName = "citext")]
     public required string
     Name { get; set; }
+
+    [Column(TypeName = "citext")]
+    public required string
+    Key { get; set; }
 
     public Organization?
     Org { get; init; }

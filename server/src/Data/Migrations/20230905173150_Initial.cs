@@ -22,7 +22,8 @@ namespace StepWise.Data.Migrations
                 .Annotation("Npgsql:Enum:prompt_type", "boolean,text,doc,number,date,file,approval")
                 .Annotation("Npgsql:Enum:step_type", "task,prompt,pass,success,fail")
                 .Annotation("Npgsql:PostgresExtension:btree_gin", ",,")
-                .Annotation("Npgsql:PostgresExtension:citext", ",,");
+                .Annotation("Npgsql:PostgresExtension:citext", ",,")
+                .Annotation("Npgsql:PostgresExtension:pg_trgm", ",,");
 
             migrationBuilder.CreateTable(
                 name: "asp_net_roles",
@@ -401,7 +402,8 @@ namespace StepWise.Data.Migrations
                 {
                     id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    name = table.Column<string>(type: "text", nullable: false),
+                    name = table.Column<string>(type: "citext", nullable: false),
+                    key = table.Column<string>(type: "citext", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
                     is_default = table.Column<bool>(type: "boolean", nullable: false),
                     runbook_container_id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -565,7 +567,7 @@ namespace StepWise.Data.Migrations
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
                     workspace_id = table.Column<int>(type: "integer", nullable: false),
-                    user_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    author_id = table.Column<Guid>(type: "uuid", nullable: false),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
@@ -573,8 +575,8 @@ namespace StepWise.Data.Migrations
                 {
                     table.PrimaryKey("pk_docs", x => x.id);
                     table.ForeignKey(
-                        name: "fk_docs_asp_net_users_user_id",
-                        column: x => x.user_id,
+                        name: "fk_docs_asp_net_users_author_id",
+                        column: x => x.author_id,
                         principalTable: "asp_net_users",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
@@ -625,7 +627,7 @@ namespace StepWise.Data.Migrations
                 {
                     version = table.Column<int>(type: "integer", nullable: false),
                     doc_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    user_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    author_id = table.Column<Guid>(type: "uuid", nullable: false),
                     @ref = table.Column<string>(name: "ref", type: "text", nullable: false),
                     steps = table.Column<JsonElement>(type: "jsonb", nullable: false),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
@@ -640,8 +642,8 @@ namespace StepWise.Data.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "fk_doc_commits_users_user_id",
-                        column: x => x.user_id,
+                        name: "fk_doc_commits_users_author_id",
+                        column: x => x.author_id,
                         principalTable: "asp_net_users",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
@@ -655,7 +657,7 @@ namespace StepWise.Data.Migrations
                     version = table.Column<int>(type: "integer", nullable: false),
                     is_published = table.Column<bool>(type: "boolean", nullable: false),
                     doc_json = table.Column<JsonElement>(type: "jsonb", nullable: false),
-                    editor_ids = table.Column<List<Guid>>(type: "uuid[]", nullable: false),
+                    contributor_ids = table.Column<List<Guid>>(type: "uuid[]", nullable: false),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
@@ -677,7 +679,7 @@ namespace StepWise.Data.Migrations
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     parent_id = table.Column<Guid>(type: "uuid", nullable: true),
                     name = table.Column<string>(type: "text", nullable: false),
-                    user_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    author_id = table.Column<Guid>(type: "uuid", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
                     workspace_id = table.Column<int>(type: "integer", nullable: false),
                     rank = table.Column<string>(type: "text", nullable: true),
@@ -716,8 +718,8 @@ namespace StepWise.Data.Migrations
                         principalTable: "runbooks",
                         principalColumn: "id");
                     table.ForeignKey(
-                        name: "fk_runbooks_users_user_id",
-                        column: x => x.user_id,
+                        name: "fk_runbooks_users_author_id",
+                        column: x => x.author_id,
                         principalTable: "asp_net_users",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
@@ -814,13 +816,17 @@ namespace StepWise.Data.Migrations
                 columns: table => new
                 {
                     runbook_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    name = table.Column<string>(type: "text", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
+                    author_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    contributor_ids = table.Column<List<Guid>>(type: "uuid[]", nullable: false),
+                    name = table.Column<string>(type: "text", nullable: false),
                     workspace_id = table.Column<int>(type: "integer", nullable: false),
                     doc_string = table.Column<string>(type: "text", nullable: false),
                     search_vector = table.Column<NpgsqlTsVector>(type: "tsvector", nullable: true)
                         .Annotation("Npgsql:TsVectorConfig", "english")
                         .Annotation("Npgsql:TsVectorProperties", new[] { "name", "doc_string" }),
+                    runbook_created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    runbook_updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
@@ -896,7 +902,7 @@ namespace StepWise.Data.Migrations
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
-                    user_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    author_id = table.Column<Guid>(type: "uuid", nullable: false),
                     file_id = table.Column<Guid>(type: "uuid", nullable: false),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
@@ -938,8 +944,8 @@ namespace StepWise.Data.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "fk_attachments_users_user_id",
-                        column: x => x.user_id,
+                        name: "fk_attachments_users_author_id",
+                        column: x => x.author_id,
                         principalTable: "asp_net_users",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
@@ -1044,6 +1050,11 @@ namespace StepWise.Data.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "ix_attachments_author_id",
+                table: "attachments",
+                column: "author_id");
+
+            migrationBuilder.CreateIndex(
                 name: "ix_attachments_doc_id",
                 table: "attachments",
                 column: "doc_id");
@@ -1070,9 +1081,9 @@ namespace StepWise.Data.Migrations
                 column: "step_id");
 
             migrationBuilder.CreateIndex(
-                name: "ix_attachments_user_id",
-                table: "attachments",
-                column: "user_id");
+                name: "ix_doc_commits_author_id",
+                table: "doc_commits",
+                column: "author_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_doc_commits_ref",
@@ -1081,24 +1092,19 @@ namespace StepWise.Data.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "ix_doc_commits_user_id",
-                table: "doc_commits",
-                column: "user_id");
-
-            migrationBuilder.CreateIndex(
                 name: "ix_doc_snapshots_doc_id_is_published_version",
                 table: "doc_snapshots",
                 columns: new[] { "doc_id", "is_published", "version" });
 
             migrationBuilder.CreateIndex(
+                name: "ix_docs_author_id",
+                table: "docs",
+                column: "author_id");
+
+            migrationBuilder.CreateIndex(
                 name: "ix_docs_org_id",
                 table: "docs",
                 column: "org_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_docs_user_id",
-                table: "docs",
-                column: "user_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_docs_workspace_id",
@@ -1200,15 +1206,11 @@ namespace StepWise.Data.Migrations
                 column: "runbook_id");
 
             migrationBuilder.CreateIndex(
-                name: "ix_runbook_fts_org_id",
+                name: "ix_runbook_fts_org_id_workspace_id_name_author_id_contributor_",
                 table: "runbook_fts",
-                column: "org_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbook_fts_search_vector_org_id",
-                table: "runbook_fts",
-                columns: new[] { "search_vector", "org_id" })
-                .Annotation("Npgsql:IndexMethod", "GIN");
+                columns: new[] { "org_id", "workspace_id", "name", "author_id", "contributor_ids", "runbook_created_at", "runbook_updated_at", "search_vector" })
+                .Annotation("Npgsql:IndexMethod", "GIN")
+                .Annotation("Npgsql:IndexOperators", new[] { null, null, "gin_trgm_ops", null, null, null, null, null });
 
             migrationBuilder.CreateIndex(
                 name: "ix_runbook_fts_workspace_id",
@@ -1236,6 +1238,11 @@ namespace StepWise.Data.Migrations
                 column: "workflow_id");
 
             migrationBuilder.CreateIndex(
+                name: "ix_runbooks_author_id",
+                table: "runbooks",
+                column: "author_id");
+
+            migrationBuilder.CreateIndex(
                 name: "ix_runbooks_doc_id",
                 table: "runbooks",
                 column: "doc_id");
@@ -1259,11 +1266,6 @@ namespace StepWise.Data.Migrations
                 name: "ix_runbooks_rank",
                 table: "runbooks",
                 column: "rank");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbooks_user_id",
-                table: "runbooks",
-                column: "user_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_runbooks_workflow_id",
@@ -1305,6 +1307,18 @@ namespace StepWise.Data.Migrations
                 name: "ix_workflows_org_id",
                 table: "workflows",
                 column: "org_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_workspaces_key",
+                table: "workspaces",
+                column: "key",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "ix_workspaces_name",
+                table: "workspaces",
+                column: "name",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "ix_workspaces_org_id",

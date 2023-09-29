@@ -116,10 +116,10 @@ export const password: OperationQueryParameter = {
   }
 };
 
-export const id: OperationURLParameter = {
-  parameterPath: "id",
+export const docId: OperationURLParameter = {
+  parameterPath: "docId",
   mapper: {
-    serializedName: "id",
+    serializedName: "docId",
     required: true,
     type: {
       name: "Uuid"
@@ -127,10 +127,10 @@ export const id: OperationURLParameter = {
   }
 };
 
-export const org: OperationURLParameter = {
-  parameterPath: "org",
+export const orgId: OperationURLParameter = {
+  parameterPath: "orgId",
   mapper: {
-    serializedName: "org",
+    serializedName: "orgId",
     required: true,
     type: {
       name: "Number"
@@ -156,28 +156,6 @@ export const accept1: OperationParameter = {
     serializedName: "Accept",
     type: {
       name: "String"
-    }
-  }
-};
-
-export const orgId: OperationURLParameter = {
-  parameterPath: "orgId",
-  mapper: {
-    serializedName: "orgId",
-    required: true,
-    type: {
-      name: "Number"
-    }
-  }
-};
-
-export const docId: OperationURLParameter = {
-  parameterPath: "docId",
-  mapper: {
-    serializedName: "docId",
-    required: true,
-    type: {
-      name: "Uuid"
     }
   }
 };
@@ -214,6 +192,28 @@ export const xSwFilename: OperationParameter = {
   }
 };
 
+export const fileId: OperationURLParameter = {
+  parameterPath: "fileId",
+  mapper: {
+    serializedName: "fileId",
+    required: true,
+    type: {
+      name: "Uuid"
+    }
+  }
+};
+
+export const workflowId: OperationURLParameter = {
+  parameterPath: "workflowId",
+  mapper: {
+    serializedName: "workflowId",
+    required: true,
+    type: {
+      name: "Uuid"
+    }
+  }
+};
+
 export const revision: OperationQueryParameter = {
   parameterPath: ["options", "revision"],
   mapper: {
@@ -227,6 +227,17 @@ export const revision: OperationQueryParameter = {
 export const body2: OperationParameter = {
   parameterPath: "body",
   mapper: WorkflowCreateDtoMapper
+};
+
+export const id: OperationURLParameter = {
+  parameterPath: "id",
+  mapper: {
+    serializedName: "id",
+    required: true,
+    type: {
+      name: "Uuid"
+    }
+  }
 };
 
 export const body3: OperationParameter = {
@@ -256,21 +267,10 @@ export const stepId: OperationURLParameter = {
   }
 };
 
-export const id1: OperationURLParameter = {
-  parameterPath: "id",
+export const workspaceId: OperationURLParameter = {
+  parameterPath: "workspaceId",
   mapper: {
-    serializedName: "id",
-    required: true,
-    type: {
-      name: "Number"
-    }
-  }
-};
-
-export const workspace: OperationURLParameter = {
-  parameterPath: "workspace",
-  mapper: {
-    serializedName: "workspace",
+    serializedName: "workspaceId",
     required: true,
     type: {
       name: "Number"
@@ -281,6 +281,17 @@ export const workspace: OperationURLParameter = {
 export const body4: OperationParameter = {
   parameterPath: "body",
   mapper: RunbookCreateDtoMapper
+};
+
+export const runbookId: OperationURLParameter = {
+  parameterPath: "runbookId",
+  mapper: {
+    serializedName: "runbookId",
+    required: true,
+    type: {
+      name: "Uuid"
+    }
+  }
 };
 
 export const body5: OperationParameter = {
@@ -304,12 +315,23 @@ export const search: OperationQueryParameter = {
   }
 };
 
+export const org: OperationURLParameter = {
+  parameterPath: "org",
+  mapper: {
+    serializedName: "org",
+    required: true,
+    type: {
+      name: "Number"
+    }
+  }
+};
+
 export const body7: OperationParameter = {
-  parameterPath: "body",
+  parameterPath: ["options", "body"],
   mapper: WorkspaceCreateDtoMapper
 };
 
 export const body8: OperationParameter = {
-  parameterPath: ["options", "body"],
+  parameterPath: "body",
   mapper: WorkspaceCreateDtoMapper
 };

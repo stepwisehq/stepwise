@@ -57,7 +57,7 @@ public class OrchestrationService {
         var exAttachment = new ExecutionAttachment() {
             Id = Guid.NewGuid(),
             OrgId = file.OrgId,
-            UserId = userId,
+            AuthorId = userId,
             FileId = file.Id,
             ExecutionId = executionId,
             StepId = stepId,

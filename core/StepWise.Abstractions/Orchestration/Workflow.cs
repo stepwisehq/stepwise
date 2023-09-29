@@ -23,6 +23,7 @@ public enum PromptType {
     Date = 4,
     File = 5,
     Approval = 6,
+    Acknowledgement = 7,
 }
 
 public interface IPrompt<T> {

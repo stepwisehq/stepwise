@@ -58,30 +58,31 @@ public class OrchestrationController : ControllerBase {
         _orch = orch;
     }
 
-    [AllowAnonymous]
-    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{id:Guid}", Name = "WorkflowGet")]
-    public async Task<ActionResult<WorkflowDto>> GetStateMachine(int orgId, Guid id, [FromQuery]int? revision) {
+    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{workflowId:Guid}", Name = "WorkflowGet")]
+    public async Task<ActionResult<WorkflowDto>> GetStateMachine(int orgId, Guid workflowId, [FromQuery]int? revision) {
+        var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
+        if (!authResult.Succeeded) return Forbid();
+
         WorkflowRevision? workflow;
 
         if (revision is null)
             workflow = await _db.WorkflowRevisions
-                .Where(w => w.WorkflowId == id)
+                .Where(w => w.WorkflowId == workflowId)
                 .OrderByDescending(w => w.Revision)
                 .FirstOrDefaultAsync();
         else
             workflow = await _db.WorkflowRevisions
-                .Where(w => w.WorkflowId == id && w.Revision == revision)
+                .Where(w => w.WorkflowId == workflowId && w.Revision == revision)
                 .FirstOrDefaultAsync();
 
-        if (workflow is null) return NotFound($"Workflow {id} not found.");
+        if (workflow is null) return NotFound($"Workflow {workflowId} not found.");
 
         return workflow.ToDto();
     }
 
-    [AllowAnonymous]
-    [HttpPut("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{id:Guid}", Name = "WorkflowUpdate")]
-    public async Task<ActionResult<WorkflowDto>> PutStateMachine(int orgId, Guid id, [Required]WorkflowCreateDto dto) {
-        var authRes = await _auth.AuthorizeAsync(User, orgId, DocOperations.Read);
+    [HttpPut("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{workflowId:Guid}", Name = "WorkflowUpdate")]
+    public async Task<ActionResult<WorkflowDto>> PutStateMachine(int orgId, Guid workflowId, [Required]WorkflowCreateDto dto) {
+        var authRes = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authRes.Succeeded) return Forbid();
 
         var userId = _userM.GetUserId(User);
@@ -93,11 +94,11 @@ public class OrchestrationController : ControllerBase {
 
         var dbWorkflow = await _db.WorkflowRevisions
             .TagWith(UpdateTags.ForUpdate)
-            .Where(w => w.WorkflowId == id)
+            .Where(w => w.WorkflowId == workflowId)
             .OrderByDescending(w => w.Revision)
             .FirstOrDefaultAsync();
 
-        if (dbWorkflow is null) return NotFound($"Workflow {id} not found.");
+        if (dbWorkflow is null) return NotFound($"Workflow {workflowId} not found.");
 
         var definition = WorkflowDefinition.FromJson(dto.Definition);
         var validation = _wfValidator.Validate(definition);
@@ -118,10 +119,9 @@ public class OrchestrationController : ControllerBase {
         return workflow.ToDto();
     }
 
-    [AllowAnonymous]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows", Name = "WorkflowCreate")]
     public async Task<ActionResult<bool>> PostStateMachine(int orgId, [Required]WorkflowCreateDto dto) {
-        var authRes = await _auth.AuthorizeAsync(User, orgId, DocOperations.Read);
+        var authRes = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authRes.Succeeded) return Forbid();
 
         var userId = Guid.Parse(_userM.GetUserId(User)!);
@@ -147,9 +147,11 @@ public class OrchestrationController : ControllerBase {
         return true;
     }
 
-    [AllowAnonymous]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{id:Guid}/executions", Name = "ExecutionCreate")]
     public async Task<ActionResult<ExecutionDto>> CreateExecution(int orgId, Guid id) {
+        var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
+        if (!authResult.Succeeded) return Forbid();
+
         var workflow = await _db.WorkflowRevisions
             .Where(w => w.WorkflowId == id)
             .OrderByDescending(w => w.Revision)
@@ -168,9 +170,11 @@ public class OrchestrationController : ControllerBase {
         return execution.ToDto();
     }
 
-    [AllowAnonymous]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{id:guid}", Name = "ExecutionGet")]
     public async Task<ActionResult<ExecutionDto>> GetExecution(int orgId, Guid id) {
+        var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
+        if (!authResult.Succeeded) return Forbid();
+
         var execution = await _db.Executions
             .Include(e => e.Workflow)
             .Include(e => e.ExecutionSteps)
@@ -184,10 +188,11 @@ public class OrchestrationController : ControllerBase {
         return dto;
     }
 
-    [AllowAnonymous]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:guid}/responses", Name = "ExecutionResponseCreate")]
     public async Task<ActionResult<bool>> PostResponse(int orgId, Guid executionId, [Required]ResponseCreateDto dto) {
-        Console.Write(dto.Dump());
+        var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
+        if (!authResult.Succeeded) return Forbid();
+
         var execution = await _db.Executions
             .Include(e => e.Workflow)
             .Include(e => e.ExecutionSteps)
@@ -205,9 +210,11 @@ public class OrchestrationController : ControllerBase {
         return true;
     }
 
-    [AllowAnonymous]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/tasks", Name = "TaskList")]
     public async Task<ActionResult<List<TaskDto>>> ListTasks(int orgId) {
+        var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
+        if (!authResult.Succeeded) return Forbid();
+
         var tasks = await _taskRegistry.ListTasksAsync();
         return tasks.Select(t => new TaskDto() {
             Name = t.Name,
@@ -241,7 +248,7 @@ public class OrchestrationController : ControllerBase {
         [FromRoute][Required]int orgId,
         [FromRoute][Required]Guid executionId)
     {
-        var authRes = await _auth.AuthorizeAsync(User, orgId, DocOperations.Read);
+        var authRes = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authRes.Succeeded) return Forbid();
 
         var userId = _userM.GetUserId(User);
@@ -268,7 +275,7 @@ public class OrchestrationController : ControllerBase {
         [FromRoute][Required]Guid executionId,
         [FromRoute][Required]Guid stepId)
     {
-        var authRes = await _auth.AuthorizeAsync(User, orgId, DocOperations.Read);
+        var authRes = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authRes.Succeeded) return Forbid();
 
         var userId = _userM.GetUserId(User);
@@ -290,7 +297,7 @@ public class OrchestrationController : ControllerBase {
     }
 
     private async Task<ActionResult<ExecutionAttachmentDto>> _CreateStepAttachment(int orgId, FileCreateDto dto, Guid executionId, Guid? stepId = null) {
-        var authRes = await _auth.AuthorizeAsync(User, orgId, DocOperations.Update);
+        var authRes = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authRes.Succeeded) return Forbid();
 
         var userId = _userM.GetUserId(User);

@@ -58,7 +58,7 @@
       &[aria-selected=true] {
         @apply bg-gray-200;
 
-        @apply before:block before:absolute before:top-[8px] before:left-[5px] before:w-1 before:h-[60%] before:bg-pink-500;
+        @apply before:block before:absolute before:top-[8px] before:left-[5px] before:w-1 before:bottom-[8px] before:bg-pink-500;
         @apply before:rounded-full;
 
         &[data-focus-visible] {

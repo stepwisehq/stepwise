@@ -39,13 +39,10 @@ public class FilesController : ControllerBase {
         _linkGen = linkGen;
     }
 
-    [AllowAnonymous]
-    [FileUpload]
-    [HttpGet("/f/{id}", Name="FileGet")]
-    public async Task<ActionResult> GetFile([FromRoute]Guid id) {
-        Console.WriteLine($"GetFile: {id}");
-        if (id == Guid.Empty) return BadRequest();
-        var blob = await _db.Files.FindAsync(id);
+    [HttpGet("/f/{orgId:int}/{fileId:Guid}", Name="FileGet")]
+    public async Task<ActionResult> GetFile(int orgId, [FromRoute]Guid fileId) {
+        if (fileId == Guid.Empty) return BadRequest();
+        var blob = await _db.Files.FindAsync(fileId);
         if (blob == null) return NotFound();
 
         Response.ContentType = blob.MediaType;
@@ -53,7 +50,7 @@ public class FilesController : ControllerBase {
         Response.StatusCode = StatusCodes.Status200OK;
 
         await Response.StartAsync();
-        var res = await _fileSystem.ReadAsync(id, Response.BodyWriter);
+        var res = await _fileSystem.ReadAsync(fileId, Response.BodyWriter);
 
         if (res == StatusCodes.Status404NotFound) return NotFound();
         if (res == StatusCodes.Status200OK) return Empty;
@@ -61,17 +58,14 @@ public class FilesController : ControllerBase {
         return Empty;
     }
 
-    [AllowAnonymous]
     [FileUpload]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/[controller]", Name="FileCreateInOrg")]
     public async Task<ActionResult<FileInfoDto>> PostFile(
         [FromRoute]int orgId,
         [FromHeader]FileCreateDto dto)
     {
-        Console.WriteLine(dto.Dump());
-        // var authRes = await _auth.AuthorizeAsync(User, dto.Org, FileOperations.Create);
-
-        // if (!authRes.Succeeded) return Forbid();
+        var authRes = await _auth.AuthorizeAsync(User, new OrgKey(orgId), FileOperations.Create);
+        if (!authRes.Succeeded) return Forbid();
 
         var fileReq = new CreateFileRequest() {
             OrgId = orgId,

@@ -5,6 +5,7 @@ import { createUseStore } from "./util"
 import { TransferProgressEvent } from "@azure/core-rest-pipeline"
 import { OperationRequestOptions } from "@azure/core-client"
 import { ExecutionAttachmentStore } from "./AttachmentStore"
+import { EvtHandler } from "@/util/events"
 
 
 export interface IWorkflow {
@@ -41,7 +42,7 @@ export class WorkflowStore {
     workflows: Workflow[] = []
     workflowsByRef = new Map<string, Workflow>()
 
-    private eventTarget: WorkflowEventTarget = new WorkflowEventTarget
+    private eventTarget: WorkflowStoreEventTarget = new WorkflowStoreEventTarget
 
     constructor(
         readonly sw: StepWise,
@@ -51,9 +52,8 @@ export class WorkflowStore {
     }
 
     async save(workflow: Workflow) {
-        const dto = workflow.toWorkflowDto()
-        console.log(dto)
-        await this.sw.workflowUpdate(workflow.orgId, dto.ref.id, dto)
+        // const dto = workflow.toWorkflowDto()
+        // await this.sw.workflowUpdate(workflow.orgId, dto.ref.id, dto)
     }
 
     async execute(workflow: Workflow) {
@@ -67,6 +67,8 @@ export class WorkflowStore {
         this.workflows.push(workflow)
         this.workflowsByRef.set(key, workflow)
         this.eventTarget.dispatchEvent(new CustomEvent(WorkflowEvent.Loaded, {detail: workflow}))
+        workflow.onDidChange((evt) => this.eventTarget.dispatchEvent(new CustomEvent(WorkflowEvent.Changed, {detail: evt.detail})))
+        return workflow
     }
 
     async load(org: number, id: string, revision?: number) {
@@ -133,25 +135,39 @@ export class WorkflowStore {
         return `${ref.id}-${ref.revision}`
     }
 
-    onDidChangeMode(fn: WorkflowLoadedEvtHandler): () => void {
+    onDidChangeMode(fn: EvtHandler<WorkflowLoadedEvt>): () => void {
         this.eventTarget.addEventListener(WorkflowEvent.Loaded, fn)
         return () => this.eventTarget.removeEventListener(WorkflowEvent.Loaded, fn)
+    }
+
+    onDidChange(handler: EvtHandler<WorkflowChangedEvt>) {
+        this.eventTarget.addEventListener(WorkflowEvent.Changed, handler)
+        return () => this.eventTarget.removeEventListener(WorkflowEvent.Changed, handler)
     }
 }
 export const [WorkflowContext, useWorkflowStore] = createUseStore(WorkflowStore)
 
 export enum WorkflowEvent {
-    Loaded = 'Loaded'
+    Loaded = 'Loaded',
+    Changed = 'Changed'
+}
+
+
+export interface WorkflowChange {
+    workflow: Workflow
+    steps: Step[]
 }
 
 export interface WorkflowLoadedEvt extends CustomEvent<Workflow> {}
+export interface WorkflowChangedEvt extends CustomEvent<WorkflowChange> {}
 
-type WorkflowLoadedEvtHandler = (this: any, e: WorkflowLoadedEvt) => void
 
-interface WorkflowEventTarget extends EventTarget {
-    addEventListener(type: WorkflowEvent.Loaded, listener: WorkflowLoadedEvtHandler, options?: AddEventListenerOptions | boolean): void
-    removeEventListener(type: WorkflowEvent.Loaded, listener: WorkflowLoadedEvtHandler, options?: AddEventListenerOptions | boolean): void
-    addEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: AddEventListenerOptions | boolean): void
-    removeEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: AddEventListenerOptions | boolean): void
+interface WorkflowStoreEventTarget extends EventTarget {
+    addEventListener(type: WorkflowEvent.Loaded, listener: EvtHandler<WorkflowLoadedEvt>, options?: AddEventListenerOptions | boolean): void
+    removeEventListener(type: WorkflowEvent.Loaded, listener: EvtHandler<WorkflowLoadedEvt>, options?: AddEventListenerOptions | boolean): void
+    addEventListener(type: WorkflowEvent.Changed, listener: EvtHandler<WorkflowChangedEvt>, options?: AddEventListenerOptions | boolean): void
+    removeEventListener(type: WorkflowEvent.Changed, listener: EvtHandler<WorkflowChangedEvt>, options?: AddEventListenerOptions | boolean): void
+    // addEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: AddEventListenerOptions | boolean): void
+    // removeEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: AddEventListenerOptions | boolean): void
 }
-class WorkflowEventTarget extends EventTarget {}
+class WorkflowStoreEventTarget extends EventTarget {}

@@ -46,6 +46,7 @@ public class RunbookService {
     public async Task IndexRunbook(Runbook runbook) {
 
         string? text = null;
+        List<Guid>? contributorIds = null;
 
         if (runbook.Doc is not null) {
             var doc = runbook.Doc;
@@ -53,14 +54,19 @@ public class RunbookService {
             var node = NodeDto.FromJson(doc.Snapshot.DocJson);
             var docNode = Node.FromJSON(schema, node);
             text = docNode.TextBetween(0, docNode.NodeSize - 2, "\n");
+            contributorIds = doc.Snapshot.ContributorIds;
         }
 
         var fts = new RunbookFts {
             Name = runbook.Name,
             OrgId = runbook.OrgId,
+            WorkspaceId = runbook.WorkspaceId,
+            AuthorId = runbook.AuthorId,
             RunbookId = runbook.Id,
             DocString = text ?? "",
-            WorkspaceId = runbook.WorkspaceId,
+            ContributorIds = contributorIds ?? new(),
+            RunbookCreatedAt = runbook.CreatedAt,
+            RunbookUpdatedAt = runbook.UpdatedAt,
         };
 
         await _db.RunbookFts
@@ -69,9 +75,13 @@ public class RunbookService {
             .WhenMatched(f => new RunbookFts {
                 Name = fts.Name,
                 OrgId = fts.OrgId,
+                WorkspaceId = fts.WorkspaceId,
+                AuthorId = fts.AuthorId,
                 RunbookId = fts.RunbookId,
                 DocString =  text ?? f.DocString,
-                WorkspaceId = fts.WorkspaceId,
+                ContributorIds = contributorIds ?? f.ContributorIds,
+                RunbookCreatedAt = fts.RunbookCreatedAt,
+                RunbookUpdatedAt = fts.RunbookUpdatedAt,
             }).RunAsync();
         await _db.SaveChangesAsync();
     }
@@ -82,9 +92,9 @@ public class RunbookService {
         try {
             var tsquery = (await _db.Database.SqlQuery<NpgsqlTsQuery>($@"
                 SELECT (ts_rewrite(
-                    websearch_to_tsquery('english', {search} ),
-                    replace('SELECT target,substitute from fts_rewrites WHERE QUERY::tsquery @> target', 'QUERY', websearch_to_tsquery('english', {search} )::text)
-                )::text || ':*')::tsquery;
+                    (websearch_to_tsquery('english', {search} )::text || ':*')::tsquery,
+                    replace('SELECT target,substitute from fts_rewrites WHERE QUERY::tsquery @> target', 'QUERY', quote_literal(websearch_to_tsquery('english', {search} )::text || ':*') )
+                ))::tsquery;
             ").ToListAsync()).First();
 
             Console.WriteLine(tsquery);

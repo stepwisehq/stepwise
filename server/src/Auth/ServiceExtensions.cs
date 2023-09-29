@@ -6,6 +6,8 @@ namespace StepWise.Authorization;
 
 public static class ServicesConfiguration {
     public static IServiceCollection AddStepWiseAuthorization(this IServiceCollection services) {
+        services.AddSingleton<IAuthorizationHandler, OrgAuthorizationHandler>();
+
         services.AddSingleton<IAuthorizationHandler, RunbookListHandler>();
         services.AddSingleton<IAuthorizationHandler, RunbookCreateHandler>();
         services.AddSingleton<IAuthorizationHandler, RunbookAuthorizationHandler>();

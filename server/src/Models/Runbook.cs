@@ -23,8 +23,8 @@ public class Runbook : IRankable, IParentable<Guid, Guid?>, ITemporal {
     Name { get; set;}
 
     public ApplicationUser?
-    User { get; init; }
-    [Required]public required Guid UserId { get; init; }
+    Author { get; init; }
+    [Required]public required Guid AuthorId { get; init; }
 
     public Organization?
     Org { get; init; }
@@ -113,17 +113,23 @@ public class RunbookExecution : ITemporal {
 }
 
 public class RunbookFts : ITemporal {
+    public Organization?
+    Org { get; init; }
+    public required int OrgId { get; set; }
+
     [Key]public Guid
     RunbookId { get; init; }
     public Runbook?
     Runbook { get; init; }
 
+    public required Guid
+    AuthorId { get; init; }
+
+    public required List<Guid>
+    ContributorIds { get; init; } = new ();
+
     public required string
     Name { get; set;}
-
-    public Organization?
-    Org { get; init; }
-    public required int OrgId { get; set; }
 
     public Workspace?
     Workspace { get; set; }
@@ -134,6 +140,12 @@ public class RunbookFts : ITemporal {
 
     public NpgsqlTsVector?
     SearchVector { get; init; }
+
+    public required DateTime
+    RunbookCreatedAt { get; set; }
+
+    public required DateTime?
+    RunbookUpdatedAt { get; set; }
 
     public DateTime
     CreatedAt { get; set; } = DateTime.UtcNow;

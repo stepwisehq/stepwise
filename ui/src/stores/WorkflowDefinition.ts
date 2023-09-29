@@ -3,7 +3,8 @@ import { action, computed, makeAutoObservable, makeObservable, observable, overr
 import { v4 as uuidv4 } from "uuid"
 
 import { ExecutionDto, ExecutionAttachmentDto, WorkflowDto, WorkflowRef, ExecutionStepDto } from "@/client"
-
+import { WorkflowChange, WorkflowEvent } from './Workflow'
+import { EvtHandler } from '@/util/events'
 
 export interface IWorkflowDefinition {
     startAt: string,
@@ -32,6 +33,7 @@ export enum StepStatus {
 
 export interface IStep {
     type: StepType,
+    name: string,
     id?: string,
     comment?: string,
     status?: StepStatus,
@@ -64,7 +66,7 @@ export interface StepState {
 export class Workflow {
     name!: string
     orgId!: number
-    startAt!: Step
+    startAt?: Step
     steps: Map<string, Step> = new Map<string, Step>()
     stepsById = new Map<string, Step>()
     ref!: WorkflowRef
@@ -75,13 +77,20 @@ export class Workflow {
 
     state?: WorkflowState
 
+    private eventTarget: WorkflowEventTarget = new WorkflowEventTarget
 
     constructor() {
         makeAutoObservable(this)
     }
 
+    onDidChange(handler: EvtHandler<WorkflowChangedEvt>) {
+        this.eventTarget.addEventListener(WorkflowEvent.Changed, handler)
+        return () => this.eventTarget.removeEventListener(WorkflowEvent.Changed, handler)
+    }
+
     get stepList() {
         let curStep: Step | undefined = this.startAt
+        if (!curStep) return []
         const orderedSteps: Step[] = [curStep!]
         while (curStep = curStep?.next) {
             orderedSteps.push(curStep)
@@ -124,6 +133,43 @@ export class Workflow {
         return wf
     }
 
+    updateFromDefinition(spec: IWorkflowDefinition) {
+        // Remove deleted steps
+        for (const step of this.stepList) {
+            if (! (step.name in spec.steps)) {
+                this._removeStep(step)
+                this.steps.delete(step.name)
+                this.stepsById.delete(step.id)
+            }
+        }
+
+        // Update and add new steps
+        for (const [k, v] of Object.entries(spec.steps)) {
+            if (this.steps.has(k)) {
+                this.steps.get(k)?.updateFromSpec(v)
+            } else {
+                const step = Step.FromSpec(k, v, this)
+                this.steps.set(k, step)
+                this.stepsById.set(step.id, step)
+            }
+        }
+
+        // for (const [key, step] of this.steps) {}
+
+        for (const [k, v] of Object.entries(spec.steps)) {
+            const step = this.steps.get(k)
+            if (!step) throw new Error(`Step ${k} not found.`)
+            if (!v.next) { step.next = undefined; continue }
+            const next = this.steps.get(v.next)
+            if (!next) throw new Error(`Unable to find next step ${v.next}`)
+            step.next = next
+            next.previous = step
+        }
+
+        this.startAt = this.steps.get(spec.startAt)!
+        this.validate()
+    }
+
     is(ref: WorkflowRef) {
         return this.ref.id === ref.id && this.ref.revision === ref.revision
     }
@@ -137,6 +183,10 @@ export class Workflow {
         }
     }
 
+    clear() {
+        this.stepList.forEach(s => this._removeStep(s))
+    }
+
     createStep(name?: string, type: StepType = StepType.Prompt) {
         name = name || `Step ${this.steps.size + 1}`
         const end = Array.from(this.steps.values()).find(s => s.end)
@@ -144,6 +194,7 @@ export class Workflow {
 
         const step = Step.FromSpec(name, {
             type,
+            name,
             task: "Prompt",
             end: true,
             prompts: {Approve: {type: PromptType.Approval}}
@@ -157,11 +208,16 @@ export class Workflow {
     }
 
     removeStep(step: Step) {
-        if (step === this.startAt) throw new Error("Cannot remove start step.")
+        // if (step === this.startAt) throw new Error("Cannot remove start step.")
+        this._removeStep(step)
+        this.validate()
+    }
+
+    private _removeStep(step: Step) {
         step.unlink()
         this.steps.delete(step.name)
         this.stepsById.delete(step.id)
-        this.validate()
+        if (this.steps.size == 0) this.startAt = undefined
     }
 
     updateFromExecutionDto(dto: ExecutionDto) {
@@ -193,7 +249,7 @@ export class Workflow {
 
     toDefinition() {
         const def: IWorkflowDefinition = {
-            startAt: this.startAt.name,
+            startAt: this.startAt!.name,
             steps: {}
         }
 
@@ -218,6 +274,10 @@ export class Workflow {
         this.stepsById.set(newStep.id, newStep)
         if (this.selectedStep === step) this.selectedStep = newStep
         this.validate()
+        this.eventTarget.dispatchEvent(new CustomEvent(WorkflowEvent.Changed, {detail: {
+            workflow: this,
+            steps: [newStep]
+        }}))
     }
 
     updateStep(step: Step, newStep: Step) {
@@ -329,6 +389,7 @@ export abstract class Step {
     toDefinition() {
         const def: IStep = {
             type: this.type,
+            name: this.name,
             id: this.id,
             comment: this.comment,
             end: this.end,
@@ -440,10 +501,11 @@ export class TaskStep extends Step {
 }
 
 export enum PromptType {
-    Confirm = "Confirm",
+    Approval = "Approval",
+    Acknowledgement = "Acknowledgement",
     Boolean = "Boolean",
     Text = "Text",
-    Approval = "Approval"
+    
 }
 
 export interface IPrompt {
@@ -473,7 +535,7 @@ export class Prompt {
 
     static FromDefinitionSpec(name: string, spec: IPrompt) {
         switch (spec.type) {
-        case PromptType.Boolean:
+        case PromptType.Acknowledgement:
             return new BoolPrompt(name, spec)
         case PromptType.Approval:
             return new Prompt(name, spec)
@@ -516,3 +578,15 @@ export class BoolPrompt extends Prompt {
         return def
     }
 }
+
+
+export interface WorkflowChangedEvt extends CustomEvent<WorkflowChange> {}
+
+
+interface WorkflowEventTarget extends EventTarget {
+    addEventListener(type: WorkflowEvent.Changed, listener: EvtHandler<WorkflowChangedEvt>, options?: AddEventListenerOptions | boolean): void
+    removeEventListener(type: WorkflowEvent.Changed, listener: EvtHandler<WorkflowChangedEvt>, options?: AddEventListenerOptions | boolean): void
+    // addEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: AddEventListenerOptions | boolean): void
+    // removeEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: AddEventListenerOptions | boolean): void
+}
+class WorkflowEventTarget extends EventTarget {}

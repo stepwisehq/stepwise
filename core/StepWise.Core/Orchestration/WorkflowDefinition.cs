@@ -173,3 +173,13 @@ public class ApprovalPrompt : Prompt<bool?>, IPrompt<bool?> {
         init => _default = value;
     }
 }
+
+public class AcknowledgementPrompt : Prompt<bool?>, IPrompt<bool?> {
+    [JsonIgnore]
+    public override PromptType Type { get; } = PromptType.Acknowledgement;
+
+    bool? IPrompt<bool?>.Default {
+        get => (bool?)_default;
+        init => _default = value;
+    }
+}

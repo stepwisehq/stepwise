@@ -9,8 +9,7 @@ module.exports = {
       typography: ({theme}) => ({
         /** Documentation optimized typography */
         doc: {
-          css: {
-         
+          css: [{
             '--tw-prose-bullets': theme('colors.slate[900]'),
             '--tw-prose-counters': theme('colors.slate[900]'),
             lineHeight: 1.25,
@@ -18,7 +17,7 @@ module.exports = {
               marginBottom: '0.4em'
             },
             h2: {
-              marginTop: '1.5em',
+              marginTop: '1.25em',
               marginBottom: '0.7em'
             },
             p: {
@@ -28,11 +27,20 @@ module.exports = {
             // "p + p": {
             //   marginTop: "1.5em"
             // },
-            li: {
+            'ul, li': {
               marginTop: '0',
               marginBottom: '0'
-            }
+            },
+
           },
+          {
+            '> :first-child': {
+              marginTop: '0',
+            },
+            '> :last-child': {
+              marginBottom: '0',
+            },
+          }],
         },
         /** Blog optimized typography */
         blog: {}

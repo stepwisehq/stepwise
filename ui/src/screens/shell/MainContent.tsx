@@ -1,13 +1,14 @@
 import { observer } from "mobx-react-lite"
 import { useContext, useEffect } from "react"
+import { IconLayoutSidebarRightExpand, IconPlus, IconBook2, IconListDetails  } from "@tabler/icons-react"
 
 import { SwButton } from "@/components/Button/index.js"
 import { RunbookList } from "@/components/widgets/RunbookList/RunbookList"
 import { WorkflowStepSettings } from "@/components/Workflow/StepSettings"
 import { WorkflowStepList } from "@/components/Workflow/WorkflowStepList"
+import { RunbookActivityList } from "@/components/widgets/RunbookActivityList/RunbookActivityList.js"
 import { OrgContext, RootContext, WorkspaceContext } from "@/contexts"
 import { Editor } from "@/widgets/Editor"
-import { IconLayoutSidebarRightExpand, IconPlus, IconBook2, IconListDetails  } from "@tabler/icons-react"
 import { Designer } from "@/widgets/Designer"
 import { RunbookView, WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { SwTabs as AriaTabs, SwTab, SwTabList as AriaTabList, SwTabPanel } from "@/components/Tabs/Tabs.js"
@@ -16,9 +17,8 @@ import { SwToggleButton } from "@/components/ToggleButton/index.js"
 import { SwTooltip, SwTooltipTrigger } from "@/components/Tooltip/Tooltip"
 import { SwPanel } from "@/components/Panel/Panel"
 import { ContextBar } from '../shell/ContextBar.js'
-import { RunbookActivityList } from "@/components/widgets/RunbookActivityList/RunbookActivityList.js"
-import { SplitGroup } from "@/components/SplitGroup/SplitGroup.js"
 import { ExecutionStatusBar } from "./ExecutionStatusBar.js"
+
 
 export const MainContent = observer(() => {
     const orgCtx = useContext(OrgContext)!
@@ -26,16 +26,17 @@ export const MainContent = observer(() => {
     const rootStore = useContext(RootContext)!
     const runbooks = rootStore.runbooks
 
+    const execution = workspaceCtx.activeRunbookExecution
     const runbook = workspaceCtx.activeRunbook
     const workflow = runbook?.workflow
+
+    const doc =  execution?.doc ?? runbook?.doc
 
     return (
         <div  style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
 
             <div
-
                 className="bg-gray-50 w-[20%] min-w-[320px] flex-none dark:bg-zinc-900 border-r border-gray-300 dark:border-zinc-700"
-
             >
                 <AriaTabs variant="compact" orientation="vertical">
                     <div className="dark:bg-zinc-800 border-r border-gray-300 dark:border-gray-700 bg-gray-50">
@@ -72,31 +73,32 @@ export const MainContent = observer(() => {
             </div>
             <div
                 className="h-full"
-                style={{width: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', flexGrow: 1}}
+                style={{width: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, flexGrow: 1, overflow: 'hidden', minWidth: '600px', flexBasis: 0}}
             >
                 <ContextBar/>
-                {workspaceCtx.mode == WorkspaceMode.Execute && workspaceCtx.activeRunbook?.workflow?.state && <>
+                {workspaceCtx.mode == WorkspaceMode.Execute && runbook?.workflow?.state && <>
                     <div className="shrink-0 min-h-0 flex flex-col">
-                        <ExecutionStatusBar execution={workspaceCtx.activeRunbook!.workflow!} />
+                        <ExecutionStatusBar execution={runbook.workflow!} />
                     </div>
                 </>}
                 <div className="h-full min-h-0">
-                    {workspaceCtx.view == RunbookView.Runbook && <Editor doc={workspaceCtx?.activeRunbook?.doc}/>}
+                    {workspaceCtx.view == RunbookView.Runbook && <Editor doc={workspaceCtx.activeDoc}/>}
                     {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
                 </div>
             </div>
             <SwPanel
                 id="main-panel-right"
                 className="
-                    grow-0
-                    shrink-0
+                    grow-1
+                    shrink-1
+                    min-w-[300px]
                     dark:bg-zinc-900
                     border-l
                     border-gray-300
                     bg-gray-50
                     dark:bg-zinc-900
                     dark:border-zinc-700
-                    dark:bg-zinc-900 "
+                    dark:bg-zinc-900"
                 initX={400}
                 axis="left"
             >

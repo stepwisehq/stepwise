@@ -63,7 +63,7 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<EditorOptions> = 
 
         const swEditor = new StepWiseEditor(doc, instance)
 
-        const hubclient = new HubClient(doc.id, {
+        const hubclient = new HubClient(doc, {
             getState() { return instance.state as EditorState},
             dispatch(tr) { instance.view.dispatch(tr) }},
                 workspaceCtx.mode == WorkspaceMode.Read ? DocMode.Read : DocMode.Write)
@@ -71,7 +71,7 @@ export const useStepWiseEditor = (doc?: IDoc, options: Partial<EditorOptions> = 
         instance.on('update', ()=> hubclient.update())
 
         return [swEditor, hubclient]
-    }, [...deps, workspaceCtx.mode])
+    }, [...deps, workspaceCtx.mode, doc?.id, doc?.version])
 
     useEffect(() => {
         if (!editor || !hubClient) return

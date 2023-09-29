@@ -1,10 +1,7 @@
-using System.CommandLine;
-using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.OpenApi.Models;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
@@ -16,15 +13,11 @@ using Microsoft.Extensions.Options;
 
 using ProtoBuf.Grpc.Server;
 
-using LinqToDB.EntityFrameworkCore;
 using Npgsql;
 using Quartz;
-using Serilog;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
 using StepWise.Extensibility;
-
-using StepWise.Startup;
 using StepWise.AspNetCore.Extensions;
 using StepWise.Grpc.Services;
 using StepWise.OpenApi;
@@ -32,12 +25,9 @@ using StepWise.Prose;
 using StepWise.Configuration.Options;
 using StepWise.Data.Models;
 using StepWise.Authorization;
-using StepWise.Data.CompiledModles;
 using StepWise.Data.Interceptors;
-using StepWise.Data.Models.Interceptors;
 using StepWise.Jobs;
 using StepWise.Hubs;
-using StepWise.Security;
 using StepWise.Orchestration;
 using StepWise.Services.Mail;
 using StepWise.Services.Storage;
@@ -45,7 +35,6 @@ using StepWise.Dto;
 using FluentValidation;
 using StepWise.FluentValidation;
 using StepWise.Services;
-using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Json.Schema;
 using Asp.Versioning;
 
@@ -55,12 +44,6 @@ var IsDebugBuild = true;
 #else
     var IsDebugBuild = false;
 #endif
-
-// Log.Logger = new LoggerConfiguration()
-//     .WriteTo.Console()
-//     .CreateLogger();
-
-
 
 var builder = WebApplication.CreateBuilder(args);
 // builder.Host.UseSerilog();
@@ -233,8 +216,6 @@ builder.Services.ConfigureApplicationCookie(options =>{
             Expires = context.Properties.ExpiresUtc,
             HttpOnly = false,
             SameSite = SameSiteMode.Strict,
-            Secure = true,
-
         });
         return Task.CompletedTask;
     };

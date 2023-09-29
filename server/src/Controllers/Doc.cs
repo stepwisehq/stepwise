@@ -42,15 +42,15 @@ public class DocsController : ControllerBase {
         _linkGen = linkGen;
     }
 
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{org:int}/docs/{id:Guid}/publication", Name="DocPublish")]
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/docs/{docId:Guid}/publication", Name="DocPublish")]
     public async Task<ActionResult<bool>> Publish(
-        [FromRoute][Required]Guid id,
-        [FromRoute][Required]int org)
+        [FromRoute][Required]Guid docId,
+        [FromRoute][Required]int orgId)
     {
-        var authRes = await _auth.AuthorizeAsync(User, org, DocOperations.Update);
+        var authRes = await _auth.AuthorizeAsync(User,  new OrgKey(orgId), DocOperations.Update);
         if (!authRes.Succeeded) return Forbid();
 
-        await _docs.Publish2(id);
+        await _docs.Publish2(docId);
 
         return true;
     }
@@ -62,7 +62,7 @@ public class DocsController : ControllerBase {
         [FromRoute][Required]Guid docId,
         [FromHeader][Required]FileCreateDto dto)
     {
-        var authRes = await _auth.AuthorizeAsync(User, orgId, DocOperations.Update);
+        var authRes = await _auth.AuthorizeAsync(User, new OrgKey(orgId), DocOperations.Update);
         if (!authRes.Succeeded) return Forbid();
 
         var userId = _userM.GetUserId(User);
@@ -87,7 +87,7 @@ public class DocsController : ControllerBase {
         doc.Attachments.Add(new() {
             Id = Guid.NewGuid(),
             OrgId = file.OrgId,
-            UserId = Guid.Parse(userId),
+            AuthorId = Guid.Parse(userId),
             FileId = file.Id,
             DocId = doc.Id,
             File = file,
@@ -98,7 +98,7 @@ public class DocsController : ControllerBase {
         var link = _linkGen.GetUriByAction(
             controller: "Files",
             action: nameof(FilesController.GetFile),
-            values: new {id = file.Id}
+            values: new { orgId, fileId = file.Id}
         );
 
         if (link == null) return BadRequest();

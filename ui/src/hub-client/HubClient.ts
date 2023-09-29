@@ -3,6 +3,7 @@ import { Step } from 'prosemirror-transform'
 import * as SignalR from "@microsoft/signalr"
 
 import { Commit, CommitJSON, collabKey, CollabState, receiveCommitTransaction, initCollabState, NodeJSON, chainCommitTransaction } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
+import { IDoc } from "@/stores/DocStore"
 
 
 const DocHubPath = '/hub/doc'
@@ -35,15 +36,17 @@ export class HubClient {
     get editor() { return this.stateProvider.getState() }
 
     constructor(
-        readonly docId: string,
+        readonly doc: IDoc,
         readonly stateProvider: IStateProvider,
         readonly mode: DocMode = DocMode.Read
     ) {
 
         const modeStr = mode == DocMode.Read ? 'read' : 'write'
 
+        console.log(doc)
+
         this.hub = new SignalR.HubConnectionBuilder()
-            .withUrl(`${DocHubPath}?docId=${docId}&sync=0&mode=${modeStr}`)
+            .withUrl(`${DocHubPath}?docId=${doc.id}&version=${doc.version}&mode=${modeStr}`)
             .withAutomaticReconnect()
             .build()
 
@@ -78,7 +81,7 @@ export class HubClient {
     async sendCommit(commit: Commit) {
 
         const runbookCommit: DocCommit = {
-            docId: this.docId,
+            docId: this.doc.id,
             ...commit.toJSON()
         }
 
@@ -93,17 +96,23 @@ export class HubClient {
     async sync() {
         console.log('Sync')
         const collabState = collabKey.getState(this.editor)
-        const commits = await this.hub.invoke<DocCommit[]>('Sync', this.docId, collabState?.nextVersion)
+        const commits = await this.hub.invoke<DocCommit[]>('Sync', this.doc.id, collabState?.nextVersion)
 
         this.doCommit(commits)
+    }
+
+    async init(id: string, version: number, mode: string) {
+        const doc = await this.hub.invoke<DocMaterial>('Init', id, version, mode)
+        this.handleInit(doc)
     }
 
     handleInit = (doc: DocMaterial) => {
         console.time('Init')
         console.log('Init', doc)
         const tr = initCollabState(this.editor, doc.version, doc.baseDoc)
+        const preparedCommits = this.prepareCommits(doc.commits)
+        preparedCommits.forEach(c => c.steps.forEach(s => tr.maybeStep(s)))
         this.stateProvider.dispatch(tr)
-        this.doCommit(doc.commits)
         console.timeEnd('Init')
     }
 

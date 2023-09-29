@@ -15,50 +15,41 @@ public static class FileOperations {
     public static readonly FileCreateRequirement
     Create = new();
     public static readonly FileOperationRequirement
-    Read =  new () {Name=FileOperationNames.ReadOperationName};
+    Read =  new () {Name=CrudlOperationNames.Read};
     public static readonly FileOperationRequirement
-    Update = new (){Name=FileOperationNames.UpdateOperationName};
+    Update = new (){Name=CrudlOperationNames.Update};
     public static readonly FileOperationRequirement
-    Delete = new () {Name=FileOperationNames.DeleteOperationName};
+    Delete = new () {Name=CrudlOperationNames.Delete};
     public static readonly FileLisRequirement
     List = new ();
 }
 
-public class FileOperationNames {
-    public static readonly string CreateOperationName = "Create";
-    public static readonly string ReadOperationName = "Read";
-
-    public static readonly string UpdateOperationName = "Update";
-    public static readonly string DeleteOperationName = "Delete";
-    public static readonly string ListWorkspaceRunbooksOperationName = "List";
-}
-
-public class FileListHandler : AuthorizationHandler<FileLisRequirement, int?> {
+public class FileListHandler : AuthorizationHandler<FileLisRequirement, OrgKey> {
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
         FileLisRequirement requirement,
-        int? org) {
+        OrgKey orgKey) {
 
-        if (context.User == null || org == null)
+        if (context.User == null || orgKey.Id == null)
             return Task.CompletedTask;
 
-        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, org.ToString() ?? ""))
+        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, orgKey.Id.ToString() ?? ""))
             context.Succeed(requirement);
 
         return Task.CompletedTask;
     }
 }
 
-public class FileCreateHandler : AuthorizationHandler<FileLisRequirement, int?> {
+public class FileCreateHandler : AuthorizationHandler<FileLisRequirement, OrgKey> {
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
         FileLisRequirement requirement,
-        int? org) {
+        OrgKey orgKey) {
 
-        if (context.User == null || org == null)
+        if (context.User == null || orgKey.Id == null)
             return Task.CompletedTask;
 
-        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, org.ToString() ?? ""))
+        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, orgKey.Id.ToString() ?? ""))
             context.Succeed(requirement);
 
         return Task.CompletedTask;
@@ -75,11 +66,11 @@ public class FileAuthorizationHandler : AuthorizationHandler<FileOperationRequir
         }
 
         // If we're not asking for a specific operation, return.
-        if (requirement.Name != FileOperationNames.CreateOperationName &&
-            requirement.Name != FileOperationNames.ReadOperationName &&
-            requirement.Name != FileOperationNames.UpdateOperationName &&
-            requirement.Name != FileOperationNames.DeleteOperationName &&
-            requirement.Name != FileOperationNames.ListWorkspaceRunbooksOperationName) {
+        if (requirement.Name != CrudlOperationNames.Create &&
+            requirement.Name != CrudlOperationNames.Read &&
+            requirement.Name != CrudlOperationNames.Update &&
+            requirement.Name != CrudlOperationNames.Delete &&
+            requirement.Name != CrudlOperationNames.List) {
             return Task.CompletedTask;
         }
 

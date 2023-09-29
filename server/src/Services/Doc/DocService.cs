@@ -35,7 +35,7 @@ public class DocService {
 
     public async Task<Doc> CreateDoc(int orgId, Guid userId, int workspaceId) {
         var doc = new Doc {
-            UserId = userId,
+            AuthorId = userId,
             OrgId = orgId,
             WorkspaceId = workspaceId,
         };
@@ -43,6 +43,7 @@ public class DocService {
         var docJson = JsonSerializer.SerializeToElement(new {
             type = "doc",
             content = new[] {
+                new { type = "metaData"},
                 new { type = "paragraph"}
             }
         });
@@ -154,15 +155,36 @@ public class DocService {
         return doc;
     }
 
-    public async Task<Prose.DocMaterial> GetDocMaterial(Guid docId, bool published = false) {
-        var doc = published switch {
-            true => await GetPublishedDoc(docId),
-            false => await GetLatestDoc(docId)
+    public async Task<Doc> GetDoc(Guid docId, int version) {
+        var doc = await _db.Docs.FindAsync(docId) ?? throw new Exception("Document not found.");
+
+        if (doc is null) throw new Exception("Document not found.");
+
+        var snap = await _db.Entry(doc).Collection(d => d.Snapshots)
+            .Query()
+            .Where(s => s.Version <= version)
+            .OrderByDescending(s => s.Version)
+            .FirstOrDefaultAsync() ?? throw new Exception("Snapshot not found for document.");
+
+        await _db.Entry(doc).Collection(d => d.Commits)
+            .Query()
+            .Where(c => c.Version > snap.Version && c.Version <= version)
+            .OrderBy(c => c.Version)
+            .ToListAsync();
+
+        return doc;
+    }
+
+    public async Task<Prose.DocMaterial> GetDocMaterial(Guid docId, int version, bool published = false) {
+        var doc = (version, published) switch {
+            (_, true) => await GetPublishedDoc(docId),
+            (0, false) => await GetLatestDoc(docId),
+            _ => await GetDoc(docId, version)
         };
 
         return new Prose.DocMaterial {
             Schema = "v0",
-            Version = doc.Snapshot.Version,
+            Version = doc.Version,
             BaseDoc = doc.Snapshot.DocJson,
             Commits = doc.Commits.ToList<Prose.ICommit>()
         };
@@ -202,8 +224,8 @@ public class DocService {
             commit.Version,
             commit.Ref,
             commit.Steps.EnumerateArray()
-                .Select(s => Prose.Transformation.StepDto.FromJson(s))
-                .Select(s => Prose.Transformation.Step.FromJSON(schema, s!))
+                .Select(s => StepDto.FromJson(s))
+                .Select(s => Step.FromJSON(schema, s!))
                 .ToList()
         );
 
@@ -212,8 +234,8 @@ public class DocService {
                 c.Version,
                 c.Ref,
                 c.Steps.EnumerateArray()
-                    .Select(s => Prose.Transformation.StepDto.FromJson(s))
-                    .Select(s => Prose.Transformation.Step.FromJSON(schema, s!))
+                    .Select(s => StepDto.FromJson(s))
+                    .Select(s => Step.FromJSON(schema, s!))
                     .ToList()
             );
         }).ToList();
@@ -246,7 +268,7 @@ public class DocService {
 
         var commit = new DocCommit {
             DocId = dto.DocId,
-            UserId = userId,
+            AuthorId = userId,
             Version = mappedCommit.Version,
             Ref = mappedCommit.Ref,
             Steps = JsonSerializer.SerializeToElement(mappedCommit.Steps.Select(s => s.ToJSON()), ProseJson.JsonOptions)

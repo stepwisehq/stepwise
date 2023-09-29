@@ -98,11 +98,11 @@ export class RunbookStore {
 
     async save(runbook: Runbook) {
         const dto = runbook.toSpec()
-        await this.sw.runbookUpdate(dto.id, dto)
+        await this.sw.runbookUpdate(runbook.orgId, dto.id, dto)
     }
 
     async delete(runbook: Runbook) {
-        await this.sw.runbookDelete(runbook.id)
+        await this.sw.runbookDelete(runbook.orgId, runbook.id)
         this.remove(runbook)
     }
 
@@ -113,11 +113,11 @@ export class RunbookStore {
     async execute(runbook: Runbook) {
         const ex = await this.sw.runbookExecute(runbook.orgId, runbook.id)
         await this.workflows.refresh(runbook.workflow!, ex.executionId)
-        return ex
+        return new RunbookExecution(ex)
     }
 
-    async loadById(id: string) {
-        const runbookDto = await this.sw.runbookGet(id)
+    async loadById(orgId: number, id: string) {
+        const runbookDto = await this.sw.runbookGet(orgId, id)
         this.add(runbookDto)
         return this.byId.get(runbookDto.id)!
     }
@@ -127,7 +127,7 @@ export class RunbookStore {
             targetId: target.id,
             operation
         }
-        const updated = await this.sw.runbookMove(runbook.id, dto)
+        const updated = await this.sw.runbookMove(runbook.orgId, runbook.id, dto)
 
         runInAction(() => {
             runbook.update({rank: updated.rank})
@@ -307,6 +307,7 @@ export class RunbookExecution {
     runbookId!: string
     executionStatus!: ExecutionStatus
     workflowRef!: WorkflowRef
+    doc!: IDoc
     docId!: string
     docVersion!: number
     executionId!: string
@@ -320,6 +321,7 @@ export class RunbookExecution {
 
     fromSpec(spec: IRunbookExecution) {
         Object.assign(this, spec)
+        this.doc = { id: this.docId, version: this.docVersion, orgId: this.orgId}
     }
 
     toSpec(): IRunbookExecution {

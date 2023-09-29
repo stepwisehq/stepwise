@@ -10,7 +10,7 @@ export const Component =  observer((props: NodeViewProps) => {
     const {isEditable} = props.editor
 
     const id =  props.node.attrs.id
-    const src = `${location.origin}/f/${id}`
+    const src = props.extension.options.genLink(id)
     const alt = props.node.attrs.alt || ''
     const width = props.node.attrs.width || 100
 
@@ -23,7 +23,7 @@ export const Component =  observer((props: NodeViewProps) => {
     const moveProps = {
         onMove(delta: number) {
             console.log('Adjusting by', delta, xRef.current)
-            xRef.current = Math.max(10, Math.min(100, xRef.current - delta))
+            xRef.current = Math.max(10, Math.min(100, xRef.current - (delta * 0.5)))
             setX(xRef.current)
         },
         onMoveStart() {
@@ -51,7 +51,7 @@ export const Component =  observer((props: NodeViewProps) => {
             data-drag-handle
         >
             <div
-                className={clsx("relative grow-0 shrink-0", displaySelectRing)}
+                className={clsx("relative grow-0 shrink-0", displaySelectRing && 'ring-2 ring-blue-300')}
                 style={{maxWidth: isMoving ? `${x}%` : `${width}%`}}
                 {...hoverProps}
             >

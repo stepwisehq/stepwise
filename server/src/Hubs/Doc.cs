@@ -10,6 +10,8 @@ using StepWise.Prose;
 using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.Services;
+using System.ComponentModel.DataAnnotations;
+using StepWise.Prose.Model;
 
 
 namespace StepWise.Hubs;
@@ -19,10 +21,21 @@ public interface IDocClient {
     Task Init(DocMaterial doc);
 }
 
-public record InitDto {
-    public required int DocId { get; init; }
-    public required int Version { get; init; }
-    public required JsonElement Doc { get; init; }
+public record DocMaterialDto {
+    [Required]public required int
+    Version { get; init; }
+    [Required]public required JsonElement
+    BaseDoc { get; init; }
+    [Required]public required List<ICommit>
+    Commits { get; init; }
+
+    public static DocMaterialDto FromEntity(Doc doc) {
+        return new DocMaterialDto {
+            Version = doc.Version,
+            BaseDoc = doc.Snapshot.DocJson,
+            Commits = doc.Commits.ToList<Prose.ICommit>(),
+        };
+    }
 }
 
 public class DocHub : Hub<IDocClient>
@@ -57,6 +70,7 @@ public class DocHub : Hub<IDocClient>
         if (ctx is null) { return; }
 
         var docId = (string?)ctx.Request.Query["docId"] ?? string.Empty;
+        var version = (string?)ctx.Request.Query["version"] ?? "0";
         var sync = (string?)ctx.Request.Query["sync"] ?? string.Empty;
         var mode = (string?)ctx.Request.Query["mode"] ?? "read";
 
@@ -65,12 +79,13 @@ public class DocHub : Hub<IDocClient>
             await _subscribe(docIdGuid, mode);
         }
 
-        if (sync != string.Empty && docId != string.Empty) {
-            var syncInt = int.Parse(sync);
+        if (version != string.Empty && docId != string.Empty) {
+            // var syncInt = int.Parse(sync);
             var docIdGuid = Guid.Parse(docId);
+            var versionInt = int.Parse(version);
             // var commits = await _syncCommits(docIdInt, syncInt);
             // await Clients.Client(Context.ConnectionId).Commit(commits);
-            await Clients.Client(Context.ConnectionId).Init(await Init(docIdGuid, mode));
+            await Clients.Client(Context.ConnectionId).Init(await Init(docIdGuid, versionInt, mode));
         }
     }
 
@@ -110,10 +125,10 @@ public class DocHub : Hub<IDocClient>
         return await _syncCommits(docId, version);
     }
 
-    public async Task<DocMaterial> Init(Guid docId, string mode = "read") {
+    public async Task<DocMaterial> Init(Guid docId, int version, string mode = "read") {
         var getPublished = mode == "read";
         Console.WriteLine(getPublished);
-        return await _docs.GetDocMaterial(docId, getPublished);
+        return await _docs.GetDocMaterial(docId, version, getPublished);
     }
 
     private async Task<List<ICommit>> _syncCommits(Guid docId, int version) {
