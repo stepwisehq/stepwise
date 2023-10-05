@@ -26,7 +26,7 @@
         },
         "bulletList": {
             "content": "listItem+",
-            "group": "top list",
+            "group": "top block list",
             "parseDOM": [
                 {
                     "tag": "ul"
@@ -36,7 +36,7 @@
         "codeBlock": {
             "content": "text*",
             "marks": "",
-            "group": "top",
+            "group": "top block",
             "code": true,
             "defining": true,
             "attrs": {
@@ -52,7 +52,7 @@
             ]
         },
         "doc": {
-            "content": "metaData top+"
+            "content": "top+"
         },
         "hardBreak": {
             "group": "inline",
@@ -66,7 +66,7 @@
         },
         "heading": {
             "content": "inline*",
-            "group": "top",
+            "group": "top block",
             "defining": true,
             "attrs": {
                 "textAlign": {
@@ -126,7 +126,7 @@
         },
         "orderedList": {
             "content": "listItem+",
-            "group": "top list",
+            "group": "top block list",
             "attrs": {
                 "start": {
                     "default": 1
@@ -217,7 +217,7 @@
             ]
         },
         "swStep": {
-            "content": "top+",
+            "content": "block+",
             "group": "top",
             "selectable": true,
             "draggable": true,

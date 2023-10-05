@@ -6,9 +6,10 @@ import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
 import { SwText } from "@/components/Text/Text"
 import { OrgContext, WorkspaceContext } from "@/contexts"
 import { RunbookView, WorkspaceCtx, WorkspaceMode } from "@/stores/WorkspaceCtx"
-import { IconBook, IconEdit, IconExternalLink, IconFolder, IconListCheck, IconListDetails, IconPlayerPlay, IconSettings } from "@tabler/icons-react"
+import { IconBook, IconCircleCheck, IconEdit, IconExternalLink, IconFolder, IconListCheck, IconListDetails, IconPlayerPlay, IconSettings } from "@tabler/icons-react"
 import { observer } from "mobx-react-lite"
 import { useContext } from "react"
+import { SwIcon } from "@/components/Icon/Icon"
 
 
 export const ContextBar = observer(() => {
@@ -64,7 +65,8 @@ function writeControls(workspace: WorkspaceCtx) {return (
         <SwButton isQuiet onPress={() => workspace.setMode(WorkspaceMode.Read)}>
             <SwText className='mr-3 only:ml-3'>Close</SwText>
         </SwButton>
-        <SwButton variant="primary" onPress={() => workspace.publishActiveRunbook()}>
+        <SwButton variant="cta" onPress={() => workspace.publishActiveRunbook()}>
+            <SwIcon icon={IconCircleCheck}/>
             <SwText className='mr-3 only:ml-3'>Publish</SwText>
         </SwButton>
     </div>

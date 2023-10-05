@@ -2,15 +2,17 @@ import { Extension } from "@tiptap/core"
 import { ChangeSet } from 'prosemirror-changeset'
 import {Node as PNode} from 'prosemirror-model'
 import { Step } from "../nodes/step-block/Extension"
-import { IWorkflow, WorkflowChange, WorkflowStore } from "@/stores/Workflow"
+import { WorkflowChange } from "@/stores/Workflow"
 import { WorkspaceCtx } from "@/stores/WorkspaceCtx"
-import { IStep, IWorkflowDefinition, PromptType, StepType, Workflow, WorkflowChangedEvt } from "@/stores/WorkflowDefinition"
-import { transaction } from "mobx"
-import { EditorState, Plugin, PluginKey, SelectionRange, TextSelection } from "prosemirror-state"
+import { IStep, IWorkflowDefinition, Workflow } from "@/stores/WorkflowDefinition"
+import { EditorState, Plugin, PluginKey, SelectionRange } from "prosemirror-state"
+import { cloneDeep } from "lodash-es"
 
 export interface WorkflowSyncOpts {
     workspaceCtx: WorkspaceCtx
 }
+
+const wfSyncKey = new PluginKey('wfSync')
 
 /** Syncs a Workflow with document updates. */
 export const WorkflowSync = Extension.create<WorkflowSyncOpts>({
@@ -18,8 +20,10 @@ export const WorkflowSync = Extension.create<WorkflowSyncOpts>({
 
     onCreate() {
         this.options.workspaceCtx.workflows.onDidChange(({detail}) => {
-            const tr = writeWorkflowChangeTransaction(this.editor.state, detail)
-            this.editor.view.dispatch(tr)
+            queueMicrotask(() => {
+                const tr = writeWorkflowChangeTransaction(this.editor.state, detail)
+                this.editor.view.dispatch(tr)
+            }) 
         })
     },
 
@@ -27,32 +31,33 @@ export const WorkflowSync = Extension.create<WorkflowSyncOpts>({
         workspaceCtx: null! as WorkspaceCtx
     }),
 
-    onUpdate() {
+    onUpdate() {},
+
+    onTransaction({transaction}) {
+        // let changeset = ChangeSet.create(transaction.before)
+        // changeset = changeset.addSteps(transaction.doc, transaction.mapping.maps, ["a"])
+        // console.log(changeset)
+        // changeset.changes.forEach(change => {
+        //     const doc = transaction.before
+        //     const _fromA = doc.resolve(change.fromA)
+        //     const _toA = doc.resolve(change.toA)
+        //     const selection = new SelectionRange(_fromA, _toA)
+
+        //     console.log(transaction.before.nodeAt(change.fromA))
+        //     transaction.before.nodesBetween(change.fromA, change.toA, (node, pos, parent, index) => {
+        //         console.log(node, pos, parent, index)
+        //     })
+        // })
+
+        if (transaction.getMeta(wfSyncKey)) return
+        if (!transaction.docChanged) return
+
         const doc = this.editor.state.doc
         const steps = extractSteps(doc)
-        console.log('Append TX Found', steps)
 
         const workflow = this.options.workspaceCtx.activeRunbook?.workflow
         if (!workflow) return
         syncStepsToWorkflow(workflow, steps)
-    },
-
-    onTransaction: ({transaction}) => {
-        let changeset = ChangeSet.create(transaction.before)
-        changeset = changeset.addSteps(transaction.doc, transaction.mapping.maps, ["a"])
-        console.log("On Transaction", transaction)
-        console.log(changeset)
-        changeset.changes.forEach(change => {
-            const doc = transaction.before
-            const _fromA = doc.resolve(change.fromA)
-            const _toA = doc.resolve(change.toA)
-            const selection = new SelectionRange(_fromA, _toA)
-
-            // console.log(transaction.before.nodeAt(change.fromA))
-            // transaction.before.nodesBetween(change.fromA, change.toA, (node, pos, parent, index) => {
-            //     console.log(node, pos, parent, index)
-            // })
-        })
     },
 
     addProseMirrorPlugins() {
@@ -62,33 +67,7 @@ export const WorkflowSync = Extension.create<WorkflowSyncOpts>({
             new Plugin({
                 key: new PluginKey('WorkflowSync'),
                 appendTransaction(transactions, oldState, newState) {
-                    if (!transactions.some(t => t.docChanged)) return null
-                    // const steps = extractSteps(newState.doc)
-                    // console.log('Append TX Found', steps)
-                    // console.log(newState.doc)
-                    // let tr = newState.tr
-
-                    // const workflow = workspaceCtx.activeRunbook?.workflow
-                    // if (!workflow) return
-                    // syncStepsToWorkflow(workflow, steps)
-
-                    // steps.forEach(s => {
-                    //     const stepNode = newState.doc.nodeAt(s.pos)
-                    //     if (!stepNode || stepNode.attrs['id'] !== s.id) return
-
-                    //     const step = workflow.stepsById.get(s.id)
-                    //     if (!step) return
-
-                    //     console.log('Setting step data', stepNode)
-
-                        // tr.setNodeAttribute(s.pos, 'step', JSON.stringify(step.toDefinition()))
-
-                        // if (! (s in tr.doc.attrs)) {
-                        //     console.log('Setting doc attrs', newState.doc.nodeAt(0))
-                        //     tr = tr.setNodeAttribute(0, "foo", s)
-                        // }
-                    // })
-                    // return tr
+                    console.log("trans", transactions)
                     return null
                 }
             })
@@ -108,8 +87,6 @@ function extractSteps(node: PNode) {
     const steps: [string, number][] = []
     node.nodesBetween(0, node.content.size -1, (node, pos) => {
         if (node.type.name == Step.name) {
-            console.log('Doc updated found step:', node.attrs.id)
-
             const nodeStep = { id: node.attrs.id, pos, step: node.attrs.step }
             nodeSteps.push(nodeStep)
             steps.push([node.attrs.id, pos])
@@ -126,7 +103,7 @@ function syncStepsToWorkflow(workflow: Workflow, steps: NodeStep[]) {
         return
     }
 
-    const wfSteps = steps.map(s => s.step)
+    const wfSteps = steps.map(s => structuredClone(s.step))
     const wfDef = {
         startAt: wfSteps[0].name,
         steps: {}
@@ -139,14 +116,12 @@ function syncStepsToWorkflow(workflow: Workflow, steps: NodeStep[]) {
         wfSteps[i].next = wfSteps[i+1].name
     }
 
-    console.log('Updating wf', wfDef)
     workflow.updateFromDefinition(wfDef)
-    console.log(workflow)
 }
 
 function writeWorkflowChangeTransaction(node: EditorState, change: WorkflowChange) {
-    console.log('Writing changes')
     let tr = node.tr
+    tr.setMeta(wfSyncKey, {})
     const steps = extractSteps(node.doc)
     change.steps.forEach(s => {
         const nodeStep = steps.find(n => n.id == s.id)

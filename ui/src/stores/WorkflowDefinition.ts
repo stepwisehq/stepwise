@@ -100,7 +100,6 @@ export class Workflow {
 
     static FromWorkflowDto(dto: WorkflowDto) {
         var spec = JSON.parse(dto.definition) as IWorkflowDefinition
-        console.log("Spec", spec)
         return Workflow.FromDefinition(dto.name, dto.orgId, dto.ref,spec)
     }
 
@@ -127,8 +126,6 @@ export class Workflow {
         }
 
         wf.startAt = wf.steps.get(spec.startAt)!
-
-        console.log("Wf", wf)
 
         return wf
     }
@@ -217,6 +214,7 @@ export class Workflow {
         step.unlink()
         this.steps.delete(step.name)
         this.stepsById.delete(step.id)
+        if (this.selectedStep == step) this.selectedStep = undefined
         if (this.steps.size == 0) this.startAt = undefined
     }
 
@@ -267,9 +265,10 @@ export class Workflow {
     }
 
     replaceStep(step: Step, newStep: Step) {
+        console.log("replace")
         step.replace(newStep)
-        if (!newStep.previous) this.startAt = newStep
         this.removeStep(step)
+        if (!newStep.previous) this.startAt = newStep
         this.steps.set(newStep.name, newStep)
         this.stepsById.set(newStep.id, newStep)
         if (this.selectedStep === step) this.selectedStep = newStep
@@ -364,7 +363,6 @@ export abstract class Step {
     }
 
     static FromSpec(name: string, spec: IStep | ITaskStep, workflow?: Workflow) {
-        console.log("FromSpec", spec)
         switch (spec.type) {
         case StepType.Prompt:
             return new PromptStep(name, spec, workflow)
@@ -586,7 +584,5 @@ export interface WorkflowChangedEvt extends CustomEvent<WorkflowChange> {}
 interface WorkflowEventTarget extends EventTarget {
     addEventListener(type: WorkflowEvent.Changed, listener: EvtHandler<WorkflowChangedEvt>, options?: AddEventListenerOptions | boolean): void
     removeEventListener(type: WorkflowEvent.Changed, listener: EvtHandler<WorkflowChangedEvt>, options?: AddEventListenerOptions | boolean): void
-    // addEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: AddEventListenerOptions | boolean): void
-    // removeEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: AddEventListenerOptions | boolean): void
 }
 class WorkflowEventTarget extends EventTarget {}

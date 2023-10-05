@@ -59,7 +59,7 @@ export const Base = Extension.create<BaseOptions>({
         if (this.options.bulletList !== false) {
             extensions.push(BulletList.extend({
                 content: 'listItem+',
-                group: 'top list'
+                group: 'top block list'
             }).configure(this.options?.bulletList))
         }
 
@@ -70,13 +70,13 @@ export const Base = Extension.create<BaseOptions>({
         if (this.options.codeBlock !== false) {
             extensions.push(CodeBlock.extend({
                 content: 'text*',
-                group: 'top'
+                group: 'top block'
             }).configure(this.options?.codeBlock))
         }
 
         if (this.options.document !== false) {
             extensions.push(Document.extend({
-                content: 'metaData top+',
+                content: 'top+',
             }).configure(this.options?.document))
         }
 
@@ -95,7 +95,7 @@ export const Base = Extension.create<BaseOptions>({
         if (this.options.heading !== false) {
             extensions.push(Heading.extend({
                 content: 'inline*',
-                group: 'top'
+                group: 'top block'
             }).configure(this.options?.heading))
         }
 
@@ -120,7 +120,7 @@ export const Base = Extension.create<BaseOptions>({
         if (this.options.orderedList !== false) {
             extensions.push(OrderedList.extend({
                 content: 'listItem+',
-                group: 'top list'
+                group: 'top block list'
             }).configure(this.options?.orderedList))
         }
 
