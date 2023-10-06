@@ -35,14 +35,13 @@
     overflow-y: auto;
     overflow-x: auto;
 
-
     &::-webkit-scrollbar {
-        min-height: 18px;
+        height: 4px;
         width: 6px;
     }
 
     &::-webkit-scrollbar-thumb {
-        background-color: black;
+        background-color: gray;
         border-radius: 9px;
         opacity:0;
     }

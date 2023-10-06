@@ -7,7 +7,10 @@ import { Component } from './Component'
 import { v4 } from 'uuid'
 import { IStep, PromptType, StepType } from '@/stores/WorkflowDefinition'
 
-
+const enum Attr {
+    step = 'data-step',
+    id = 'data-id'
+}
 
 declare module '@tiptap/core' {
     interface Commands<ReturnType> {
@@ -23,7 +26,7 @@ declare module '@tiptap/core' {
 export const Step = Node.create({
     name: 'swStep',
 
-    content: 'top+',
+    content: 'block+',
 
     group: 'top',
 
@@ -87,8 +90,8 @@ export const Step = Node.create({
             getAttrs: (dom) => {
                 if (typeof dom == "string") return {}
                 return {
-                    id: dom.getAttribute('data-id'),
-                    step: JSON.parse(dom.getAttribute('data-step')!)
+                    id: dom.getAttribute(Attr.id),
+                    step: JSON.parse(dom.getAttribute(Attr.step)!)
                 }
             }
         }]
@@ -96,10 +99,11 @@ export const Step = Node.create({
 
     renderHTML({ HTMLAttributes }) {
         console.log('Render opts', this.options)
-        return ['sw-step', mergeAttributes(HTMLAttributes), 0]
+        const {id, step} = HTMLAttributes
+        return ['sw-step', {[Attr.id]: id, [Attr.step]: JSON.stringify(step)}, 0]
     },
 
     addNodeView: () => (props) => {
-        return ReactNodeViewRenderer(Component, {className: 'my-4', contentDOMElementTag: 'section', attrs: {['data-id']: props.node.attrs.id, ['data-step']: JSON.stringify(props.node.attrs.step)}})(props)
+        return ReactNodeViewRenderer(Component, {className: 'my-4', contentDOMElementTag: 'section', attrs: {[Attr.id]: props.node.attrs.id}})(props)
     },
 })

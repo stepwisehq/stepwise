@@ -117,11 +117,9 @@ export class HubClient {
     }
 
     handleCommit = (commits: DocCommit[]) => {
-        console.time('Applying commit')
         try {
             this.doCommit(commits)
         } catch(e) {console.error(e)}
-        console.timeEnd('Applying commit')
     }
 
     private doCommit(commits: DocCommit[]) {
@@ -188,7 +186,6 @@ class CommitBuffer {
 
     /** Drain commit buffer into the provided transaction */
     private drainCommits(state: EditorState, tr: Transaction, options?: {mapSelectionBackward?: boolean}) {
-        console.log('Draining commits', this.commits)
         let collabState = tr.getMeta(collabKey)
         let nextCommit: Commit | undefined
         while (nextCommit = this.commits.get(collabState.nextVersion)) {
@@ -196,13 +193,11 @@ class CommitBuffer {
             tr = chainCommitTransaction(state, tr, nextCommit, options)
             collabState = tr.getMeta(collabKey)
         }
-        console.log('Drained commits', this.commits)
         return tr
     }
 
     bufferCommit(state: EditorState, commit: Commit) {
         const collabState = collabKey.getState(state) as CollabState
-        console.log('Buffer commit')
         if (commit.version == collabState.nextVersion) return true
         if (commit.version < collabState.nextVersion) return false
         if (commit.version > collabState.nextVersion) {

@@ -18,6 +18,7 @@ import { SwTooltip, SwTooltipTrigger } from "@/components/Tooltip/Tooltip"
 import { SwPanel } from "@/components/Panel/Panel"
 import { ContextBar } from '../shell/ContextBar.js'
 import { ExecutionStatusBar } from "./ExecutionStatusBar.js"
+import { StepPanel } from "@/components/Workflow/StepPanel.js"
 
 
 export const MainContent = observer(() => {
@@ -115,7 +116,7 @@ export const MainContent = observer(() => {
                         </SwTooltipTrigger>
                     </div>
                     <SwTabPanel id="options">
-                        <WorkflowStepSettings/>
+                        <StepPanel/>
                     </SwTabPanel>
                     <SwTabPanel id="activity">
                         <ActivityTab/>

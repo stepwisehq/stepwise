@@ -86,6 +86,8 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
         content: doc?.content
     }, [doc?.id])
 
+    workspaceCtx.setActiveEditor(editor)
+
     return (
         <StepWiseEditorContext.Provider value={editor}>
             <div className="flex flex-col h-full w-full grow" {...dropProps}>

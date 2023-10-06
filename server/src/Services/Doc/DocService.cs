@@ -43,7 +43,6 @@ public class DocService {
         var docJson = JsonSerializer.SerializeToElement(new {
             type = "doc",
             content = new[] {
-                new { type = "metaData"},
                 new { type = "paragraph"}
             }
         });

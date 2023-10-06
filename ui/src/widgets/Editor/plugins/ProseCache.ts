@@ -1,6 +1,7 @@
 import { MarkType, Node, NodeType, ResolvedPos } from "prosemirror-model"
 import { EditorState, Plugin, PluginKey } from "prosemirror-state"
 
+import '@/util/pm-extensions'
 
 export interface ICacheContainer {
     activeMarks: Map<MarkType, boolean>
@@ -21,9 +22,7 @@ export class CacheState {
     }
 
     updateFromState(state: EditorState) {
-        console.time('UpdateCache')
         this.obj.runInAction(() => this._updateFromState(state))
-        console.timeEnd('UpdateCache')
     }
 
     private _updateFromState(state: EditorState) {
@@ -68,8 +67,10 @@ export class CacheState {
             const rangeNodes = new Set<Node>()
             rangeNodesList.push(rangeNodes)
 
-            visitNodesAbove($from, (node) => { foundNodes.add(node) })
-            visitNodesAbove($to, (node) => { if(foundNodes.has(node)) rangeNodes.add(node) })
+            $from.nodesAbove((node) => { foundNodes.add(node) })
+            $to.nodesAbove((node) => { if(foundNodes.has(node)) rangeNodes.add(node) })
+            // visitNodesAbove($from, (node) => { foundNodes.add(node) })
+            // visitNodesAbove($to, (node) => { if(foundNodes.has(node)) rangeNodes.add(node) })
         }
 
         const { containingNodes, containingNodeTypes } = this.obj
@@ -92,6 +93,8 @@ export class CacheState {
             containingNodeTypes.set(nodeType, true)
         for (const [nodeType, _] of containingNodeTypes)
             if (!newContainingNodeTypes.has(nodeType)) containingNodeTypes.delete(nodeType)
+
+        console.log('Containing nodes', containingNodeTypes)
     }
 }
 
@@ -99,8 +102,9 @@ function visitNodesAbove(pos: ResolvedPos, visitor: (node: Node) => void) {
     let depth = pos.depth
     let parent: Node | undefined
     do {
-        const node = pos.node(depth)
-        if (node) visitor(node)
+        parent = pos.node(depth)
+        console.log(depth, parent)
+        if (parent) visitor(parent)
         depth--
     } while (depth > 0 && parent)
 }

@@ -4,6 +4,7 @@ import { WorkflowStore } from "./Workflow"
 import { Workflow } from "./WorkflowDefinition"
 import { OrgCtx } from "./OrgCtx"
 import { Doc, IDoc } from "./DocStore"
+import { StepWiseEditor } from "./StepWiseEditor"
 
 
 export enum WorkspaceMode {
@@ -45,6 +46,7 @@ export class WorkspaceCtx {
     activeRunbook?: Runbook
     activeDoc?: Doc
     activeRunbookExecution?: RunbookExecution
+    editor: Nullable<StepWiseEditor> = null
 
     private eventTarget: WorkspaceEventTarget = new WorkspaceEventTarget
 
@@ -65,6 +67,10 @@ export class WorkspaceCtx {
         const [runbook] = await this.runbooks.create(orgId, 1, name, parent)
         this.workflows.load(runbook.orgId, runbook.workflowRef.id)
         this.setActiveRunbook(runbook, WorkspaceMode.Write)
+    }
+
+    setActiveEditor(editor: Nullable<StepWiseEditor>) {
+        this.editor = editor
     }
 
     setActiveDoc(doc: IDoc) {
