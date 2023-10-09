@@ -78,14 +78,18 @@ public abstract class AbstractStep {
     public abstract StepType Type { get; }
     public Guid Id { get; init; } = Guid.NewGuid();
     public string? Comment { get; init; }
-    public abstract string? Next { get; init; }
+    public abstract string? Next { get; set; }
     public abstract bool IsTerminal { get; }
+
+    public static AbstractStep FromJson(JsonNode json) =>
+        JsonSerializer.Deserialize<AbstractStep>(json, JsonSettings.JsonOptions)
+        ?? throw new ArgumentException("Unable to deserialize workflow definition!");
 }
 
 public class TaskStep : AbstractStep {
     [JsonIgnore]
     public override StepType Type { get; } = StepType.Task;
-    public override string? Next { get; init; }
+    public override string? Next { get; set; }
     public bool End { get; init; } = false;
     public JsonObject? Parameters { get; init; }
 
@@ -97,7 +101,7 @@ public class TaskStep : AbstractStep {
 public class PassStep : AbstractStep {
     [JsonIgnore]
     public override StepType Type { get; } = StepType.Pass;
-    public override string? Next { get; init; }
+    public override string? Next { get; set; }
     public bool End { get; init; } = false;
 
     public JsonElement? Result { get; init; }
@@ -108,7 +112,7 @@ public class PassStep : AbstractStep {
 public class FailStep : AbstractStep {
     [JsonIgnore]
     public override StepType Type { get; } = StepType.Fail;
-    public override string? Next { get; init; } = null;
+    public override string? Next { get; set; } = null;
 
     public override bool IsTerminal => true;
 }
@@ -116,7 +120,7 @@ public class FailStep : AbstractStep {
 public class PromptStep : AbstractStep {
     [JsonIgnore]
     public override StepType Type { get; } = StepType.Prompt;
-    public override string? Next { get; init; }
+    public override string? Next { get; set; }
     public bool End { get; init; } = false;
     public Dictionary<string, Prompt> Prompts { get; init; } = new();
 
@@ -127,14 +131,15 @@ public class PromptStep : AbstractStep {
 [JsonDerivedType(typeof(BooleanPrompt), typeDiscriminator: nameof(PromptType.Boolean))]
 [JsonDerivedType(typeof(TextPrompt), typeDiscriminator: nameof(PromptType.Text))]
 [JsonDerivedType(typeof(ApprovalPrompt), typeDiscriminator: nameof(PromptType.Approval))]
+[JsonDerivedType(typeof(AckPrompt), typeDiscriminator: nameof(PromptType.Ack))]
 public abstract class Prompt {
     [JsonIgnore]
     public abstract PromptType
     Type { get; }
+    public virtual string?
+    Name { get; init; }
     public virtual PromptMode
     Mode { get; init; } = PromptMode.ApiAndUi;
-    public virtual string?
-    Label { get; init; }
     public virtual string?
     Description { get; init; }
 
@@ -174,9 +179,9 @@ public class ApprovalPrompt : Prompt<bool?>, IPrompt<bool?> {
     }
 }
 
-public class AcknowledgementPrompt : Prompt<bool?>, IPrompt<bool?> {
+public class AckPrompt : Prompt<bool?>, IPrompt<bool?> {
     [JsonIgnore]
-    public override PromptType Type { get; } = PromptType.Acknowledgement;
+    public override PromptType Type { get; } = PromptType.Ack;
 
     bool? IPrompt<bool?>.Default {
         get => (bool?)_default;

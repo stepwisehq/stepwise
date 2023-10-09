@@ -30,6 +30,14 @@ public record ExecutionAttachmentDto : AttachmentDto {
     }
 }
 
+public class CreatePromptResponseDto {
+    Dictionary<string
+}
+
+public class 
+
+public class PromptResponse
+
 public static class EntityDtoExtensions {
     public static WorkflowDto ToDto(this WorkflowRevision entity) {
         return new WorkflowDto {

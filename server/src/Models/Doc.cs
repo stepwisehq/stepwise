@@ -43,10 +43,10 @@ public class Doc {
     public DocSnapshot
     Snapshot => Snapshots.Last();
 
-    public DocSnapshot MakeSnapshot(Schema schema, bool publish) {
+    public Node MakeDoc(Schema schema) {
         var doc = Node.FromJSON(schema, NodeDto.FromJson(Snapshot.DocJson));
 
-        var steps = Commits.SelectMany(c =>
+        var steps = Commits.Where(c => c.Version > Snapshot.Version).SelectMany(c =>
             c.Steps.EnumerateArray()
                 .Select(s => StepDto.FromJson(s))
                 .Select(s => Step.FromJSON(schema, s!))
@@ -56,6 +56,11 @@ public class Doc {
         foreach (var step in steps) {
             tr.MaybeStep(step);
         }
+        return tr.Doc;
+    }
+
+    public DocSnapshot MakeSnapshot(Schema schema, bool publish) {
+        var doc = MakeDoc(schema);
 
         HashSet<Guid> contributorIds = new(Commits.Select(c => c.AuthorId));
         contributorIds.UnionWith(Snapshot.ContributorIds);
@@ -64,7 +69,7 @@ public class Doc {
             Version = Version,
             DocId = Id,
             IsPublished = publish,
-            DocJson = tr.Doc.ToJSON().ToJsonElement(),
+            DocJson = doc.ToJSON().ToJsonElement(),
             ContributorIds = contributorIds.ToList()
         };
         Snapshots.Add(snapshot);

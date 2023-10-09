@@ -109,11 +109,11 @@ function syncStepsToWorkflow(workflow: Workflow, steps: NodeStep[]) {
         steps: {}
     } as IWorkflowDefinition
 
-    wfSteps.forEach(s => wfDef.steps[s.name] = s)
+    wfSteps.forEach(s => wfDef.steps[s.key] = s)
     wfSteps.at(-1)!.end = true
     wfSteps.at(-1)!.next = undefined
     for (let i = 0; i < wfSteps.length -1; i++) {
-        wfSteps[i].next = wfSteps[i+1].name
+        wfSteps[i].next = wfSteps[i+1].key
     }
 
     workflow.updateFromDefinition(wfDef)

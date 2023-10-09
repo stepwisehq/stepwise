@@ -1,13 +1,10 @@
 import { observer } from "mobx-react-lite"
-import { AlignTextCenter, AlignTextLeft, AlignTextRight, Bold, Code, Embed, H1, H2, H3, Italic, BlockQuote, Strike, Alert, Table, AddRowAfter, AddColumnAfter, DeleteRow, DeleteColumn, MergeCells, HeaderRow, HeaderColumn, SplitCell, Step } from "./controls"
 import { useContext } from "react"
-import { WorkspaceContext } from "@/contexts"
-import { WorkspaceMode } from "@/stores/WorkspaceCtx"
-import { StepWiseEditorContext } from "./context"
 import clsx from "clsx"
+
+import { AlignTextCenter, AlignTextLeft, AlignTextRight, Bold, Code, Embed, H1, H2, H3, Italic, BlockQuote, Strike, Alert, Table, AddRowAfter, AddColumnAfter, DeleteRow, DeleteColumn, MergeCells, HeaderRow, HeaderColumn, SplitCell } from "./controls"
+import { StepWiseEditorContext } from "./context"
 import { SwButton } from "@/components"
-import { SwIcon } from "@/components/Icon/Icon"
-import { IconPlus } from "@tabler/icons-react"
 
 
 export const FormatBar = observer(() => {

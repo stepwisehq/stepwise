@@ -61,7 +61,7 @@ const PromptSchema: RJSFSchema = {
                 title: "Acknowledgement",
                 type: "object",
                 properties: {
-                    type: { type: "string", const: PromptType.Acknowledgement },
+                    type: { type: "string", const: PromptType.Ack },
                     name: { type: "string", title: "Name" },
                 }
             }

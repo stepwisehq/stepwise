@@ -17,7 +17,7 @@ export const UtilityBar = observer(() => {
         <div className='bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 dark:bg-zinc-900'>
             <div className="h-[1px] w-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500">
             </div>
-            <div className="px-3" style={{ flexBasis: '24px', flexGrow: 0, flexShrink: 0, display: 'flex', alignItems: 'center'}}>
+            <div className="px-3" style={{ height: '24px', flexGrow: 0, flexShrink: 0, display: 'flex', alignItems: 'center'}}>
                 <SplitGroup>
                     <div className="flex items-center">
                         <BarGroup group="left"/>

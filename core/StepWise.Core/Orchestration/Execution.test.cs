@@ -44,7 +44,7 @@ public class ExecutionTest
 
         execution.Run();
 
-        execution.CurrentStep!.Name.Should().Be("Foo3");
+        execution.CurrentStep!.Key.Should().Be("Foo3");
         execution.ExecutionSteps.ForEach(s => s.Status.Should().Be(ExecutionStepStatus.Succeeded));
         execution.Status.Should().Be(ExecutionStatus.Succeeded);
     }
@@ -74,19 +74,19 @@ public class ExecutionTest
             orgId: 0,
             workflow: workflow,
             breakpoints: new() {
-                new() {State = "Foo2"}
+                new() {Step = "Foo2"}
             }
         );
 
         execution.Run();
-        execution.CurrentStep!.Name.Should().Be("Foo2");
+        execution.CurrentStep!.Key.Should().Be("Foo2");
         execution.Run();
-        execution.CurrentStep!.Name.Should().Be("Foo2");
+        execution.CurrentStep!.Key.Should().Be("Foo2");
 
         // Remove breakpoint
         execution.RemoveBreakpoint(new("Foo2", ExecutionStepStatus.Pending));
         execution.Run();
-        execution.CurrentStep!.Name.Should().Be("Foo3");
+        execution.CurrentStep!.Key.Should().Be("Foo3");
     }
 
     [Fact]
@@ -120,13 +120,13 @@ public class ExecutionTest
         );
 
         execution.Run();
-        execution.CurrentStep!.Name.Should().Be("Foo1");
-        var state = execution.ExecutionStepsByName["Foo1"];
+        execution.CurrentStep!.Key.Should().Be("Foo1");
+        var state = execution.ExecutionStepsByKey["Foo1"];
         state.Status.Should().Be(ExecutionStepStatus.Running);
         execution.Respond("Foo1", "Stuff", true).Run();
-        execution.CurrentStep!.Name.Should().Be("Foo1");
+        execution.CurrentStep!.Key.Should().Be("Foo1");
         execution.Respond("Foo1", "Stuff2", "Hello World!").Run();
-        execution.CurrentStep!.Name.Should().Be("Foo3");
+        execution.CurrentStep!.Key.Should().Be("Foo3");
     }
 
     [Fact]
@@ -189,8 +189,9 @@ public class ExecutionTest
         );
 
         execution.Respond("Foo1", "Stuff", true).Run();
-        execution.CurrentStep!.Name.Should().Be("Foo1");
-        execution.CompleteTask("Foo1").Run();
-        execution.CurrentStep!.Name.Should().Be("Foo2");
+        execution.CurrentStep!.Key.Should().Be("Foo2");
+        execution.CompleteTask("Foo2").Run();
+        execution.CurrentStep!.Key.Should().Be("Foo2");
+        execution.Status.Should().Be(ExecutionStatus.Succeeded);
     }
 }

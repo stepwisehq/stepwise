@@ -12,6 +12,7 @@ using StepWise.Dto;
 using StepWise.Orchestration;
 using StepWise.Services;
 using StepWise.Prose.Model;
+using StepWise.Json.Extensions;
 
 namespace StepWise.Controllers;
 
@@ -23,18 +24,21 @@ public class RunbooksController : ControllerBase {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IAuthorizationService _auth;
     private readonly DocService _docs;
+    private readonly OrchestrationService _orch;
 
     public RunbooksController(
         StepWiseDbContext context,
         RunbookService runbooks,
         UserManager<ApplicationUser> userManager,
         IAuthorizationService authorizationService,
-        DocService docs) {
+        DocService docs,
+        OrchestrationService orch) {
         _db = context;
         _runbooks = runbooks;
         _userManager = userManager;
         _auth = authorizationService;
         _docs = docs;
+        _orch = orch;
     }
 
     [SwaggerOperation(Summary = "List Runbooks by Org")]
@@ -290,6 +294,7 @@ public class RunbooksController : ControllerBase {
     [SwaggerOperation(Summary = "Publish Runbook")]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/{runbookId:Guid}/publish", Name = "RunbookPublish")]
     public async Task<ActionResult<bool>> PublishRunbook(int orgId, Guid runbookId) {
+        var userId = Guid.Parse(_userManager.GetUserId(User));
         var dbRunbook = await _db.Runbooks.FindAsync(runbookId);
         if (dbRunbook is null) return NotFound();
 
@@ -306,12 +311,42 @@ public class RunbooksController : ControllerBase {
         await using var tx = await _db.Database.BeginTransactionAsync();
 
         var doc = await _docs.Publish2(dbRunbook.DocId);
+
+        var schema = await _docs.GetSchemaAsync("v0");
+        var docNode = doc.MakeDoc(schema);
+        
+        var stepNames = new List<string>();
+        var steps = new Dictionary<string, AbstractStep>();
+        docNode.Descendants((Node node, int pos, Node? parent, int foo) => {
+            if (node.Type.Name == "swStep") {
+                var stepNode = node.Attrs["step"];
+                if (stepNode is null) return false;
+                var step = AbstractStep.FromJson(stepNode.LiftTypeDiscriminator("type"));
+                var stepName = stepNode["name"].ToString();
+                stepNames.Add(stepName);
+                steps.Add(stepNode["name"].ToString(), step);
+            }
+            return false;
+        });
+
+        for (int i = 0; i < stepNames.Count - 1; i++) {
+            if (!steps.TryGetValue(stepNames[i], out var step)) continue;
+            step.Next = stepNames[i + 1];
+        }
+
+        var workflowDef = new WorkflowDefinition() {
+            StartAt = stepNames[0],
+            Steps = steps
+        };
+
+        var wfRevision = await _orch.CreateWorkflowRevision(orgId, dbRunbook.WorkflowId, userId, workflowDef);
+
         var publication = new RunbookPublication {
             OrgId = orgId,
             Runbook = dbRunbook,
             DocSnapshot = doc.Snapshot,
-            WorkflowId = dbWorkflow.WorkflowId,
-            WorkflowRevision = dbWorkflow.Revision,
+            WorkflowId = wfRevision.WorkflowId,
+            WorkflowRevision = wfRevision.Revision,
         };
         _db.Add(publication);
         await _runbooks.IndexRunbook(dbRunbook);
