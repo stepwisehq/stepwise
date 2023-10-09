@@ -61,7 +61,7 @@ const PromptSchema: RJSFSchema = {
                 title: "Acknowledgement",
                 type: "object",
                 properties: {
-                    type: { type: "string", const: PromptType.Acknowledgement },
+                    type: { type: "string", const: PromptType.Ack },
                     name: { type: "string", title: "Name" },
                 }
             }
@@ -119,7 +119,8 @@ export const WorkflowStepSettings = observer(() => {
 
     const runbook = workspaceCtx.activeRunbook
     if (!runbook) return <></>
-    const workflow = workflows.workflowsByRef.get(workflows.refToKey(runbook.workflowRef))
+    // const workflow = workflows.workflowsByRef.get(workflows.refToKey(runbook.workflowRef))
+    const workflow = runbook.workflow
     const step = workflow?.selectedStep
     if (!step) return <></>
 
@@ -150,12 +151,12 @@ const StepSettings = observer(({step}: StepSettingProps) => {
 
     useEffect(() => {
         setOriginalStep(step.toDefinition())
-        setVm(Step.FromSpec(step.name, step.toDefinition(), workflow))
+        setVm(Step.FromSpec(step.key, step.toDefinition(), workflow))
         setIsDirty(false)
     }, [step])
 
     const reset = () => {
-        setVm(Step.FromSpec(step.name, originalStep, workflow))
+        setVm(Step.FromSpec(step.key, originalStep, workflow))
         setIsDirty(false)
     }
 
@@ -182,6 +183,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
             </Select>
 
             <ConcreteStepSettings
+                readonly={workspaceCtx.mode != WorkspaceMode.Write}
                 step={vm}
                 onSubmit={(newStep) => {
                     workflow.replaceStep(step, newStep)
@@ -238,7 +240,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                         isDisabled={readOnly}
                     />
                     {step.status == StepStatus.Running &&
-                    <SwButton variant="primary" onPress={() => workflows.response(workflow.orgId, workflow.state!.executionId!, step.name, key, true)}>
+                    <SwButton variant="primary" onPress={() => workflows.response(workflow.orgId, workflow.state!.executionId!, step.key, key, true)}>
                         <SwText>Reply</SwText>
                     </SwButton>}
                 </div>
@@ -248,6 +250,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
 })
 
 interface ConcreteStepSettingsProps extends React.PropsWithoutRef<{}> {
+    readonly: boolean
     step: Step
     onSubmit: (data: Step) => void
     isDirty: boolean
@@ -267,7 +270,7 @@ interface PromptStepSettingsProps extends ConcreteStepSettingsProps {
     step: PromptStep
 }
 
-export const PromptStepSetting = observer(({step, onSubmit, reset, isDirty, setIsDirty}: PromptStepSettingsProps) => {
+export const PromptStepSetting = observer(({step, onSubmit, reset, isDirty, setIsDirty, readonly}: PromptStepSettingsProps) => {
 
     const stepSchema = merge(cloneDeep(schema),
         {
@@ -289,6 +292,7 @@ export const PromptStepSetting = observer(({step, onSubmit, reset, isDirty, setI
             uiSchema={uiSchema}
             formData={formData}
             validator={validator}
+            readonly={readonly}
             onChange={(e, id) => {
                 console.log(id)
                 console.time("Update")
@@ -316,7 +320,7 @@ interface TaskStepSettingsProps extends Omit<ConcreteStepSettingsProps, 'step'> 
 }
 
 export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
-    const {step, onSubmit, isDirty, setIsDirty, reset} = props
+    const {step, onSubmit, isDirty, setIsDirty, reset, readonly} = props
     const tasks = useTaskStore()
 
     console.log("Task settings for", step)
@@ -351,6 +355,7 @@ export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
             validator={validator}
             liveOmit={true}
             omitExtraData={true}
+            readonly={readonly}
             onChange={(e, id) => {
                 console.log(id)
                 console.time("Update")
@@ -382,15 +387,15 @@ function updatePromptStep(step: PromptStep, data: any) {
             step.parameters = data.parameters
 
         for (const [key, prompt] of step.prompts.entries()) {
-            if (!data.prompts.some((p: any) => p.name == key))
+            if (!data.prompts.some((p: any) => p.key == key))
                 step.prompts.delete(key)
         }
 
         for (const dataPrompt of data.prompts) {
             console.log("Updating prompts", step, dataPrompt)
             dataPrompt.type ??= PromptType.Approval
-            dataPrompt.name ??= `Prompt-${step.prompts.size}`
-            step.addPrompt(dataPrompt.name, dataPrompt)
+            dataPrompt.key ??= `Prompt-${step.prompts.size}`
+            step.addPrompt(dataPrompt.key, dataPrompt)
         }
     })
 }

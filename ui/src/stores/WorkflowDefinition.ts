@@ -33,7 +33,8 @@ export enum StepStatus {
 
 export interface IStep {
     type: StepType,
-    name: string,
+    key: string,
+    name: Nullable<string>,
     id?: string,
     comment?: string,
     status?: StepStatus,
@@ -133,9 +134,9 @@ export class Workflow {
     updateFromDefinition(spec: IWorkflowDefinition) {
         // Remove deleted steps
         for (const step of this.stepList) {
-            if (! (step.name in spec.steps)) {
+            if (! (step.key in spec.steps)) {
                 this._removeStep(step)
-                this.steps.delete(step.name)
+                this.steps.delete(step.key)
                 this.stepsById.delete(step.id)
             }
         }
@@ -184,21 +185,22 @@ export class Workflow {
         this.stepList.forEach(s => this._removeStep(s))
     }
 
-    createStep(name?: string, type: StepType = StepType.Prompt) {
-        name = name || `Step ${this.steps.size + 1}`
+    createStep(key?: string, type: StepType = StepType.Prompt) {
+        key = key || `Step ${this.steps.size + 1}`
         const end = Array.from(this.steps.values()).find(s => s.end)
         if (!end) throw new Error("Unable to locate end step.")
 
-        const step = Step.FromSpec(name, {
+        const step = Step.FromSpec(key, {
             type,
-            name,
+            key,
+            name: null,
             task: "Prompt",
             end: true,
-            prompts: {Approve: {type: PromptType.Approval}}
+            prompts: {ack: {type: PromptType.Ack, key: 'ack'}}
         },
         this
         )
-        this.steps.set(name, step)
+        this.steps.set(key, step)
         this.stepsById.set(step.id, step)
         end.addNext(step)
         this.validate()
@@ -212,7 +214,7 @@ export class Workflow {
 
     private _removeStep(step: Step) {
         step.unlink()
-        this.steps.delete(step.name)
+        this.steps.delete(step.key)
         this.stepsById.delete(step.id)
         if (this.selectedStep == step) this.selectedStep = undefined
         if (this.steps.size == 0) this.startAt = undefined
@@ -247,12 +249,12 @@ export class Workflow {
 
     toDefinition() {
         const def: IWorkflowDefinition = {
-            startAt: this.startAt!.name,
+            startAt: this.startAt!.key,
             steps: {}
         }
 
         this.steps.forEach(s => {
-            def.steps[s.name] = s.toDefinition()
+            def.steps[s.key] = s.toDefinition()
         })
 
         return def
@@ -269,7 +271,7 @@ export class Workflow {
         step.replace(newStep)
         this.removeStep(step)
         if (!newStep.previous) this.startAt = newStep
-        this.steps.set(newStep.name, newStep)
+        this.steps.set(newStep.key, newStep)
         this.stepsById.set(newStep.id, newStep)
         if (this.selectedStep === step) this.selectedStep = newStep
         this.validate()
@@ -280,12 +282,12 @@ export class Workflow {
     }
 
     updateStep(step: Step, newStep: Step) {
-        const key = step.name
-        step.name = newStep.name
+        const key = step.key
+        step.key = newStep.key
         step.updateFromSpec(newStep.toDefinition())
-        if (key !== newStep.name) {
+        if (key !== newStep.key) {
             this.steps.delete(key)
-            this.steps.set(step.name, step)
+            this.steps.set(step.key, step)
         }
         this.validate()
     }
@@ -293,7 +295,7 @@ export class Workflow {
     updateStepType(step: Step, type: StepType) {
         const spec = step.toDefinition()
         spec.type = type
-        const newStep = Step.FromSpec(step.name, spec, this)
+        const newStep = Step.FromSpec(step.key, spec, this)
         this.validate()
         return newStep
     }
@@ -310,8 +312,9 @@ export class Workflow {
 export abstract class Step {
     type: StepType = StepType.Prompt
     id: string = uuidv4()
+    key!: string
     status?: StepStatus
-    name!: string
+    name: Nullable<string> = null
     comment?: string
     previous?: Step
     next?: Step
@@ -325,14 +328,19 @@ export abstract class Step {
 
     state?: StepState
 
+    get displayName() {
+        return this.name || this.key
+    }
+
     get end() {
         return ! !!this.next
     }
 
-    constructor(name: string, spec?: Partial<IStep>, workflow?: Workflow) {
+    constructor(key: string, spec?: Partial<IStep>, workflow?: Workflow) {
         makeObservable(this, {
             type: observable,
             id: observable,
+            key: observable,
             status: observable,
             name: observable,
             comment: observable,
@@ -347,11 +355,12 @@ export abstract class Step {
             addNext: action,
         })
         this.workflow = workflow
-        this.name = name
+        this.key = key
     }
 
     updateFromSpec(spec: Partial<IStep>) {
         spec.type && (this.type = spec.type)
+        spec.name !== undefined && (this.name = spec.name)
         spec.status && (this.status = spec.status)
         spec.comment && (this.comment = spec.comment)
         // spec.End !== undefined && (this.end = spec.End)
@@ -362,12 +371,12 @@ export abstract class Step {
 
     }
 
-    static FromSpec(name: string, spec: IStep | ITaskStep, workflow?: Workflow) {
+    static FromSpec(key: string, spec: IStep | ITaskStep, workflow?: Workflow) {
         switch (spec.type) {
         case StepType.Prompt:
-            return new PromptStep(name, spec, workflow)
+            return new PromptStep(key, spec, workflow)
         case StepType.Task:
-            return new TaskStep(name, spec, workflow)
+            return new TaskStep(key, spec, workflow)
         default:
             throw new Error(`Unknown step type ${spec.type}`)
         }
@@ -381,19 +390,20 @@ export abstract class Step {
     toType(type: StepType) {
         const spec = this.toDefinition()
         spec.type = type
-        return Step.FromSpec(this.name, spec, this.workflow)
+        return Step.FromSpec(this.key, spec, this.workflow)
     }
 
     toDefinition() {
         const def: IStep = {
             type: this.type,
+            key: this.key,
             name: this.name,
             id: this.id,
             comment: this.comment,
             end: this.end,
         }
 
-        if (this.next) def.next = this.next.name
+        if (this.next) def.next = this.next.key
         return def
     }
 
@@ -432,20 +442,42 @@ export abstract class Step {
 
 }
 
+export enum PromptStepFlavor {
+    Ack = "Ack",
+    Approval = "Approval",
+    Multi = "Multi",
+}
+
 export class PromptStep extends Step {
     prompts: Map<string, Prompt> = new Map<string, Prompt>()
 
-    constructor(name: string, spec?: Partial<IStep>, workflow?: Workflow) {
-        super(name, spec, workflow)
+    get flavor() {
+        if (this.prompts.size > 1)
+            return PromptStepFlavor.Multi
+
+        const singlePromptType = Array.from(this.prompts.values())[0].type
+
+        switch (singlePromptType) {
+        case PromptType.Ack:
+            return PromptStepFlavor.Ack
+        case PromptType.Approval:
+            return PromptStepFlavor.Approval
+        default:
+            throw new Error("Unknown prompt step flavor!")
+        }
+    }
+
+    constructor(key: string, spec?: Partial<IStep>, workflow?: Workflow) {
+        super(key, spec, workflow)
         makeObservable(this, {
             prompts: observable,
         })
         if (spec) this.updateFromSpec(spec)
     }
 
-    addPrompt(name: string, spec: IPrompt) {
-        const prompt = Prompt.FromDefinitionSpec(name, spec)
-        this.prompts.set(name, prompt)
+    addPrompt(key: string, spec: IPrompt) {
+        const prompt = Prompt.FromDefinitionSpec(key, spec)
+        this.prompts.set(key, prompt)
     }
 
     updateFromSpec(spec: Partial<ITaskStep>) {
@@ -472,8 +504,8 @@ export class TaskStep extends Step {
     task: string = "HttpReq"
     parameters: any = {}
 
-    constructor(name: string, spec?: Partial<ITaskStep>, workflow?: Workflow) {
-        super(name, spec, workflow)
+    constructor(key: string, spec?: Partial<ITaskStep>, workflow?: Workflow) {
+        super(key, spec, workflow)
         makeObservable(this, {
             task: observable,
             parameters: observable,
@@ -500,29 +532,31 @@ export class TaskStep extends Step {
 
 export enum PromptType {
     Approval = "Approval",
-    Acknowledgement = "Acknowledgement",
+    Ack = "Ack",
     Boolean = "Boolean",
     Text = "Text",
     
 }
 
 export interface IPrompt {
+    key: string,
     type: PromptType,
     comment?: string
 }
 
 export class Prompt {
     type: PromptType = PromptType.Approval
-    name!: string
+    key!: string
+    name?: string
     comment?: string
 
 
-    constructor(name: string, spec?: Partial<IPrompt>) {
+    constructor(key: string, spec?: Partial<IPrompt>) {
         makeObservable(this, {
             name: observable,
             comment: observable,
         })
-        this.name = name
+        this.key = key
         if (spec) this.updateFromSpec(spec)
     }
 
@@ -531,12 +565,12 @@ export class Prompt {
         spec.comment && (this.comment = spec.comment)
     }
 
-    static FromDefinitionSpec(name: string, spec: IPrompt) {
+    static FromDefinitionSpec(key: string, spec: IPrompt) {
         switch (spec.type) {
-        case PromptType.Acknowledgement:
-            return new BoolPrompt(name, spec)
+        case PromptType.Ack:
+            return new BoolPrompt(key, spec)
         case PromptType.Approval:
-            return new Prompt(name, spec)
+            return new Prompt(key, spec)
         default:
             throw new Error(`Unknown prompt type ${spec.type}`)
         }
@@ -545,6 +579,7 @@ export class Prompt {
     toDefinition(): IPrompt {
         return {
             type: this.type,
+            key: this.key,
             comment: this.comment
         }
     }
@@ -557,8 +592,31 @@ export interface IBoolPrompt extends IPrompt {
 export class BoolPrompt extends Prompt {
     default!: boolean
 
-    constructor(name: string, spec: Partial<IBoolPrompt>) {
-        super(name, spec)
+    constructor(key: string, spec: Partial<IBoolPrompt>) {
+        super(key, spec)
+        makeObservable(this, {
+            default: observable,
+        })
+        if (spec) this.updateFromSpec(spec)
+    }
+
+    updateFromSpec(spec: Partial<IBoolPrompt>): void {
+        super.updateFromSpec(spec)
+        this.default = !!spec.default
+    }
+
+    toDefinition(): IBoolPrompt {
+        const def = super.toDefinition() as IBoolPrompt
+        def.default = this.default
+        return def
+    }
+}
+
+export class AckPrompt extends Prompt {
+    default!: boolean
+
+    constructor(key: string, spec: Partial<IBoolPrompt>) {
+        super(key, spec)
         makeObservable(this, {
             default: observable,
         })

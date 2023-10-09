@@ -55,7 +55,7 @@ public static class EntityDtoExtensions {
         };
 
         execution.ExecutionSteps.ForEach(e => {
-            dto.Steps[e.Name] = e.ToDto();
+            dto.Steps[e.Key] = e.ToDto();
         });
 
         return dto;
@@ -64,6 +64,7 @@ public static class EntityDtoExtensions {
     public static ExecutionStepDto ToDto(this ExecutionStep step) {
         var dto = new ExecutionStepDto {
             Id = step.Id,
+            Key = step.Key,
             Name = step.Name,
             OrgId = step.OrgId,
             Status = step.Status,
@@ -72,7 +73,7 @@ public static class EntityDtoExtensions {
         };
 
         step.Prompts.ForEach(p => {
-            dto.Prompts[p.Name] = p.ToDto();
+            dto.Prompts[p.Key] = p.ToDto();
         });
 
         return dto;
@@ -81,6 +82,7 @@ public static class EntityDtoExtensions {
     public static ExecutionPromptDto ToDto(this ExecutionPrompt entity) {
         var dto = new ExecutionPromptDto {
             Id = entity.Id,
+            Key = entity.Key,
             Name = entity.Name,
             Type = entity.Type,
             IsSatisfied = entity.IsSatisfied,

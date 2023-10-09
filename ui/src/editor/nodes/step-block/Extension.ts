@@ -71,11 +71,12 @@ export const Step = Node.create({
             createSwStep: (id: string) => ({commands}: CommandProps) => {
                 const step = {
                     type: StepType.Prompt,
-                    name: id.split('-')[0],
+                    key: id.split('-')[0],
+                    name: null,
                     id: id,
                     end: false,
                     prompts: {
-                        ack: { type: PromptType.Acknowledgement }
+                        ack: { type: PromptType.Ack, key: 'ack' }
                     }
                 } as IStep
 

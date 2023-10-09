@@ -96,6 +96,8 @@ public record ExecutionStepDto {
     [Required] public Guid
     Id { get; init; }
     [Required] public required string
+    Key { get; init; }
+    public string?
     Name { get; init; }
     [Required] public int
     OrgId { get; init; }
@@ -111,11 +113,13 @@ public record ExecutionStepDto {
 }
 
 public record ExecutionPromptDto {
-    public ushort
+    public Guid
     Id { get; init; }
     public PromptType
     Type { get; init; }
     public required string
+    Key { get; init; }
+    public string?
     Name { get; init; }
     public bool
     IsSatisfied { get; init; }

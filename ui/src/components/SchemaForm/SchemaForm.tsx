@@ -31,6 +31,7 @@ const templates: Partial<TemplatesType> = {
           value={props.value ?? ''}
           defaultValue={props.value}
           onChange={_onChange}
+          isReadOnly={props.readonly}
           errorMessage={props.rawErrors?.join(', ')}
       />
         )
@@ -109,6 +110,7 @@ const theme: ThemeProps = {
                 <Select
                     key={id}
                     label={!hideLabel ? label : undefined}
+                    isDisabled={props.readonly}
                     selectedKey={props.value}
                     onSelectionChange={onChange}
                 >

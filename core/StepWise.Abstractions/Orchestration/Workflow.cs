@@ -23,7 +23,7 @@ public enum PromptType {
     Date = 4,
     File = 5,
     Approval = 6,
-    Acknowledgement = 7,
+    Ack = 7,
 }
 
 public interface IPrompt<T> {
@@ -32,7 +32,7 @@ public interface IPrompt<T> {
     public PromptMode
     Mode { get; init; }
     public string?
-    Label { get; init; }
+    Name { get; init; }
     public string?
     Description { get; init; }
     public T Default { get; init; }

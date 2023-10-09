@@ -19,7 +19,7 @@ namespace StepWise.Data.Migrations
             migrationBuilder.AlterDatabase()
                 .Annotation("Npgsql:Enum:execution_status", "running,succeeded,failed,timed_out,aborted")
                 .Annotation("Npgsql:Enum:execution_step_status", "pending,running,succeeded,failed")
-                .Annotation("Npgsql:Enum:prompt_type", "boolean,text,doc,number,date,file,approval")
+                .Annotation("Npgsql:Enum:prompt_type", "boolean,text,doc,number,date,file,approval,ack")
                 .Annotation("Npgsql:Enum:step_type", "task,prompt,pass,success,fail")
                 .Annotation("Npgsql:PostgresExtension:btree_gin", ",,")
                 .Annotation("Npgsql:PostgresExtension:citext", ",,")
@@ -743,11 +743,12 @@ namespace StepWise.Data.Migrations
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     type = table.Column<StepType>(type: "step_type", nullable: false),
-                    name = table.Column<string>(type: "text", nullable: false),
+                    key = table.Column<string>(type: "text", nullable: false),
+                    name = table.Column<string>(type: "text", nullable: true),
                     org_id = table.Column<int>(type: "integer", nullable: false),
                     status = table.Column<ExecutionStepStatus>(type: "execution_step_status", nullable: false),
                     execution_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    next_step_name = table.Column<string>(type: "text", nullable: true),
+                    next_step_key = table.Column<string>(type: "text", nullable: true),
                     is_terminal = table.Column<bool>(type: "boolean", nullable: false),
                     started_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     finished_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
@@ -955,14 +956,14 @@ namespace StepWise.Data.Migrations
                 name: "workflow_breakpoints",
                 columns: table => new
                 {
-                    state = table.Column<string>(type: "text", nullable: false),
+                    step = table.Column<string>(type: "text", nullable: false),
                     status = table.Column<ExecutionStepStatus>(type: "execution_step_status", nullable: false),
                     execution_id = table.Column<Guid>(type: "uuid", nullable: false),
                     execution_state_id = table.Column<Guid>(type: "uuid", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_workflow_breakpoints", x => new { x.execution_id, x.state, x.status });
+                    table.PrimaryKey("pk_workflow_breakpoints", x => new { x.execution_id, x.step, x.status });
                     table.ForeignKey(
                         name: "fk_break_point_execution_steps_execution_step_id",
                         columns: x => new { x.execution_id, x.execution_state_id },
@@ -980,13 +981,13 @@ namespace StepWise.Data.Migrations
                 name: "workflow_execution_prompts",
                 columns: table => new
                 {
-                    id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    name = table.Column<string>(type: "text", nullable: false),
-                    execution_state_id = table.Column<short>(type: "smallint", nullable: false),
+                    id = table.Column<Guid>(type: "uuid", nullable: false),
+                    key = table.Column<string>(type: "text", nullable: false),
+                    name = table.Column<string>(type: "text", nullable: true),
                     execution_step_id = table.Column<Guid>(type: "uuid", nullable: false),
                     is_satisfied = table.Column<bool>(type: "boolean", nullable: false),
                     prompt_type = table.Column<PromptType>(type: "prompt_type", nullable: false),
+                    value = table.Column<bool>(type: "boolean", nullable: true),
                     bool_value = table.Column<bool>(type: "boolean", nullable: true),
                     number_value = table.Column<double>(type: "double precision", nullable: true),
                     text_value = table.Column<string>(type: "text", nullable: true)
@@ -1283,14 +1284,15 @@ namespace StepWise.Data.Migrations
                 columns: new[] { "execution_id", "execution_state_id" });
 
             migrationBuilder.CreateIndex(
-                name: "ix_execution_responses_execution_step_id",
+                name: "ix_workflow_execution_prompts_execution_step_id_key",
                 table: "workflow_execution_prompts",
-                column: "execution_step_id");
+                columns: new[] { "execution_step_id", "key" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "ix_workflow_execution_steps_execution_id_name",
+                name: "ix_workflow_execution_steps_execution_id_key",
                 table: "workflow_execution_steps",
-                columns: new[] { "execution_id", "name" },
+                columns: new[] { "execution_id", "key" },
                 unique: true);
 
             migrationBuilder.CreateIndex(

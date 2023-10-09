@@ -2,19 +2,24 @@ using Microsoft.EntityFrameworkCore;
 
 using StepWise.Dto;
 using StepWise.Data.Models;
+using StepWise.Data.Extensions;
 using StepWise.Orchestration;
 using StepWise.Services.Storage;
 using System.IO.Pipelines;
+using StepWise.Data.Interceptors;
+using FluentValidation;
 
 namespace StepWise.Services;
 
 public class OrchestrationService {
     private readonly StepWiseDbContext _db;
     private readonly FileSystem _fs;
+    private readonly IValidator<WorkflowDefinition> _wfValidator;
 
-    public OrchestrationService(StepWiseDbContext db, FileSystem fs) {
+    public OrchestrationService(StepWiseDbContext db, FileSystem fs, IValidator<WorkflowDefinition> wfValidator) {
         _db = db;
         _fs = fs;
+        _wfValidator = wfValidator;
     }
 
     public async Task<Execution> CreateExecution(int orgId, Guid workflowId) {
@@ -68,5 +73,35 @@ public class OrchestrationService {
         await tx.CommitAsync();
 
         return exAttachment;
+    }
+
+    public async Task<WorkflowRevision> CreateWorkflowRevision(int orgId, Guid workflowId, Guid authorId, WorkflowDefinition definition) {
+        await using var tx = await _db.Database.UseExistingOrNewTransaction();
+
+        var dbWorkflow = await _db.WorkflowRevisions
+            .TagWith(UpdateTags.ForUpdate)
+            .Where(w => w.WorkflowId == workflowId)
+            .OrderByDescending(w => w.Revision)
+            .FirstOrDefaultAsync();
+
+        // if (dbWorkflow is null) return NotFound($"Workflow {workflowId} not found.");
+
+        // var definition = WorkflowDefinition.FromJson(dto.Definition);
+        var validation = _wfValidator.Validate(definition);
+
+        var workflow = new WorkflowRevision() {
+            WorkflowId = dbWorkflow.WorkflowId,
+            OrgId = orgId,
+            AuthorId = authorId,
+            Name = dbWorkflow.Name,
+            Definition = definition,
+            Revision = dbWorkflow.Revision + 1
+        };
+
+        _db.Add(workflow);
+        await _db.SaveChangesAsync();
+        await (tx?.CommitAsync() ?? Task.CompletedTask);
+
+        return workflow;
     }
 }
