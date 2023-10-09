@@ -322,9 +322,9 @@ public class RunbooksController : ControllerBase {
                 var stepNode = node.Attrs["step"];
                 if (stepNode is null) return false;
                 var step = AbstractStep.FromJson(stepNode.LiftTypeDiscriminator("type"));
-                var stepName = stepNode["name"].ToString();
+                var stepName = stepNode["key"].ToString();
                 stepNames.Add(stepName);
-                steps.Add(stepNode["name"].ToString(), step);
+                steps.Add(stepNode["key"].ToString(), step);
             }
             return false;
         });

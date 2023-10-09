@@ -72,6 +72,7 @@ export const Step = Node.create({
                 const step = {
                     type: StepType.Prompt,
                     key: id.split('-')[0],
+                    name: null,
                     id: id,
                     end: false,
                     prompts: {

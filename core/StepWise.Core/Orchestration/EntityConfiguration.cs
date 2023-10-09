@@ -42,7 +42,7 @@ public class OrchestrationEntityConfiguration {
 
     private void ConfigureBreakpoint(EntityTypeBuilder<BreakPoint> builder) {
         builder.ToTable("workflow_breakpoints");
-        builder.HasKey("ExecutionId", "State", "Status");
+        builder.HasKey("ExecutionId", "Step", "Status");
     }
 
     private void ConfigureExecutionResponse(ModelBuilder builder) {

@@ -21,7 +21,8 @@ export const WorkflowSync = Extension.create<WorkflowSyncOpts>({
     onCreate() {
         this.options.workspaceCtx.workflows.onDidChange(({detail}) => {
             queueMicrotask(() => {
-                const tr = writeWorkflowChangeTransaction(this.editor.state, detail)
+                console.log("Sync to doc")
+                const tr = syncWorkflowToDocTx(this.editor.state, detail)
                 this.editor.view.dispatch(tr)
             }) 
         })
@@ -57,7 +58,7 @@ export const WorkflowSync = Extension.create<WorkflowSyncOpts>({
 
         const workflow = this.options.workspaceCtx.activeRunbook?.workflow
         if (!workflow) return
-        syncStepsToWorkflow(workflow, steps)
+        syncDocToWorkflow(workflow, steps)
     },
 
     addProseMirrorPlugins() {
@@ -97,7 +98,7 @@ function extractSteps(node: PNode) {
     return nodeSteps
 }
 
-function syncStepsToWorkflow(workflow: Workflow, steps: NodeStep[]) {
+function syncDocToWorkflow(workflow: Workflow, steps: NodeStep[]) {
     if (steps.length == 0) {
         workflow.clear()
         return
@@ -105,7 +106,7 @@ function syncStepsToWorkflow(workflow: Workflow, steps: NodeStep[]) {
 
     const wfSteps = steps.map(s => structuredClone(s.step))
     const wfDef = {
-        startAt: wfSteps[0].name,
+        startAt: wfSteps[0].key,
         steps: {}
     } as IWorkflowDefinition
 
@@ -116,10 +117,13 @@ function syncStepsToWorkflow(workflow: Workflow, steps: NodeStep[]) {
         wfSteps[i].next = wfSteps[i+1].key
     }
 
+    console.log("Sync")
+
     workflow.updateFromDefinition(wfDef)
+    console.log('Updated wf', workflow)
 }
 
-function writeWorkflowChangeTransaction(node: EditorState, change: WorkflowChange) {
+function syncWorkflowToDocTx(node: EditorState, change: WorkflowChange) {
     let tr = node.tr
     tr.setMeta(wfSyncKey, {})
     const steps = extractSteps(node.doc)

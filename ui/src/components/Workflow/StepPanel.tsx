@@ -1,18 +1,17 @@
-import { useWorkspaceCtx } from "@/contexts";
-import { useWorkflowStore } from "@/stores/Workflow";
-import { observer } from "mobx-react-lite";
-import { WorkflowStepSettings } from "./StepSettings";
-import { CreateStep } from "./CreateStep";
+import { useWorkspaceCtx } from "@/contexts"
+import { useWorkflowStore } from "@/stores/Workflow"
+import { observer } from "mobx-react-lite"
+import { WorkflowStepSettings } from "./StepSettings"
+import { CreateStep } from "./CreateStep"
 
 
 export const StepPanel = observer(() => {
-    const workflows = useWorkflowStore()
     const ctx = useWorkspaceCtx()
 
-    const runbook = ctx.activeRunbook
-    if (!runbook) return <></>
-    const workflow = workflows.workflowsByRef.get(workflows.refToKey(runbook.workflowRef))
+    const workflow = ctx.activeRunbook?.workflow
     const step = workflow?.selectedStep
+
+    console.log("Huh")
 
     return <>
         {step && <WorkflowStepSettings/>}

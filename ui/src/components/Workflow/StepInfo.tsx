@@ -33,7 +33,7 @@ export const WorkflowStepInfo = observer(({step, selected = false, ...props}: Pr
                         <IconUsers className="text-white" size={20}/>
                     </div>
                     <div className="flex flex-col">
-                        <span className={"font-semibold"}>{`${step.name}`}</span>
+                        <span className={"font-semibold"}>{`${step.displayName}`}</span>
                         <span className="text-sm">{`${step.comment}`}</span>
                     </div>
                 </div>

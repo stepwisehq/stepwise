@@ -61,7 +61,7 @@ export const WorkflowStepEntry = observer(({step, selected = false, edit = false
                 isFocusVisible && Styles.focus,
                 selected && Styles.selected,
                 isDropTarget && Styles.dropTarget)}
-            key={step.name}
+            key={step.id}
             {...mergeProps(buttonProps, focusProps, dropProps)}
             ref={ref}
         >

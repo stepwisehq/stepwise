@@ -127,7 +127,7 @@ public class Execution : IHasInit {
         };
     }
 
-    public void Respond(Guid stateId, short responseId, object value) {
+    public void Respond(Guid stateId, Guid responseId, object value) {
         var exState = ExecutionSteps.Find(e => e.Id == stateId)
         ?? throw new Exception($"State with Id {stateId} not found!");
         exState.Respond(responseId, value);
@@ -183,7 +183,7 @@ public class Execution : IHasInit {
 }
 
 public abstract class ExecutionPrompt {
-    public ushort
+    public Guid
     Id { get; init; }
     public abstract PromptType
     Type { get; }
@@ -191,7 +191,7 @@ public abstract class ExecutionPrompt {
     Key { get; init; }
     public string?
     Name { get; init; }
-    public short
+    public Guid
     ExecutionStepId { get; init; }
     public required ExecutionStep
     ExecutionStep { get; init; }
@@ -266,10 +266,10 @@ public class ExecutionPromptAck : ExecutionPromptBool {}
 
 
 public abstract class ExecutionStep {
-    public StepType
-    Type { get; private set; }
     public Guid
     Id { get; protected set; } = Guid.NewGuid();
+    public StepType
+    Type { get; private set; }
     public string
     Key { get; protected set; }
     public string?
@@ -351,7 +351,7 @@ public abstract class ExecutionStep {
         return _Tick(state);
     }
 
-    public void Respond(short responseId, object? value, bool replace = false) {
+    public void Respond(Guid responseId, object? value, bool replace = false) {
         var response = Prompts.Find(r => r.Id == responseId);
         if (response is null) throw new Exception("Response not found!");
         Respond(response.Key, value);

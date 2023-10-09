@@ -16,7 +16,7 @@ using StepWise.Orchestration;
 namespace StepWise.Data.Migrations
 {
     [DbContext(typeof(StepWiseDbContext))]
-    [Migration("20230905173150_Initial")]
+    [Migration("20231009075201_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -29,7 +29,7 @@ namespace StepWise.Data.Migrations
 
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "execution_status", new[] { "running", "succeeded", "failed", "timed_out", "aborted" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "execution_step_status", new[] { "pending", "running", "succeeded", "failed" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "prompt_type", new[] { "boolean", "text", "doc", "number", "date", "file", "approval" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "prompt_type", new[] { "boolean", "text", "doc", "number", "date", "file", "approval", "ack" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "step_type", new[] { "task", "prompt", "pass", "success", "fail" });
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "btree_gin");
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "citext");
@@ -1451,9 +1451,9 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("execution_id");
 
-                    b.Property<string>("State")
+                    b.Property<string>("Step")
                         .HasColumnType("text")
-                        .HasColumnName("state");
+                        .HasColumnName("step");
 
                     b.Property<ExecutionStepStatus>("Status")
                         .HasColumnType("execution_step_status")
@@ -1463,7 +1463,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("execution_state_id");
 
-                    b.HasKey("ExecutionId", "State", "Status")
+                    b.HasKey("ExecutionId", "Step", "Status")
                         .HasName("pk_workflow_breakpoints");
 
                     b.HasIndex("ExecutionId", "ExecutionStateId")
@@ -1529,16 +1529,10 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Orchestration.ExecutionPrompt", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
+                        .HasColumnType("uuid")
                         .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<short>("ExecutionStateId")
-                        .HasColumnType("smallint")
-                        .HasColumnName("execution_state_id");
 
                     b.Property<Guid>("ExecutionStepId")
                         .HasColumnType("uuid")
@@ -1548,8 +1542,12 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_satisfied");
 
-                    b.Property<string>("Name")
+                    b.Property<string>("Key")
                         .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("key");
+
+                    b.Property<string>("Name")
                         .HasColumnType("text")
                         .HasColumnName("name");
 
@@ -1560,8 +1558,9 @@ namespace StepWise.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_execution_responses");
 
-                    b.HasIndex("ExecutionStepId")
-                        .HasDatabaseName("ix_execution_responses_execution_step_id");
+                    b.HasIndex("ExecutionStepId", "Key")
+                        .IsUnique()
+                        .HasDatabaseName("ix_workflow_execution_prompts_execution_step_id_key");
 
                     b.ToTable("workflow_execution_prompts", (string)null);
 
@@ -1592,14 +1591,18 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_terminal");
 
-                    b.Property<string>("Name")
+                    b.Property<string>("Key")
                         .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("key");
+
+                    b.Property<string>("Name")
                         .HasColumnType("text")
                         .HasColumnName("name");
 
-                    b.Property<string>("NextStepName")
+                    b.Property<string>("NextStepKey")
                         .HasColumnType("text")
-                        .HasColumnName("next_step_name");
+                        .HasColumnName("next_step_key");
 
                     b.Property<int>("OrgId")
                         .HasColumnType("integer")
@@ -1627,9 +1630,9 @@ namespace StepWise.Data.Migrations
                     b.HasAlternateKey("ExecutionId", "Id")
                         .HasName("ak_workflow_execution_steps_execution_id_id");
 
-                    b.HasIndex("ExecutionId", "Name")
+                    b.HasIndex("ExecutionId", "Key")
                         .IsUnique()
-                        .HasDatabaseName("ix_workflow_execution_steps_execution_id_name");
+                        .HasDatabaseName("ix_workflow_execution_steps_execution_id_key");
 
                     b.ToTable("workflow_execution_steps", (string)null);
 
@@ -1757,6 +1760,17 @@ namespace StepWise.Data.Migrations
                     b.HasDiscriminator().HasValue("ExecutionAttachment");
                 });
 
+            modelBuilder.Entity("StepWise.Orchestration.ExecutionPromptApproval", b =>
+                {
+                    b.HasBaseType("StepWise.Orchestration.ExecutionPrompt");
+
+                    b.Property<bool?>("Value")
+                        .HasColumnType("boolean")
+                        .HasColumnName("value");
+
+                    b.HasDiscriminator().HasValue(PromptType.Approval);
+                });
+
             modelBuilder.Entity("StepWise.Orchestration.ExecutionPromptBool", b =>
                 {
                     b.HasBaseType("StepWise.Orchestration.ExecutionPrompt");
@@ -1806,6 +1820,13 @@ namespace StepWise.Data.Migrations
                         .HasColumnName("is_complete");
 
                     b.HasDiscriminator().HasValue(StepType.Task);
+                });
+
+            modelBuilder.Entity("StepWise.Orchestration.ExecutionPromptAck", b =>
+                {
+                    b.HasBaseType("StepWise.Orchestration.ExecutionPromptBool");
+
+                    b.HasDiscriminator().HasValue(PromptType.Ack);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

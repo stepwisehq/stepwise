@@ -34,7 +34,7 @@ export enum StepStatus {
 export interface IStep {
     type: StepType,
     key: string,
-    name?: string,
+    name: Nullable<string>,
     id?: string,
     comment?: string,
     status?: StepStatus,
@@ -193,6 +193,7 @@ export class Workflow {
         const step = Step.FromSpec(key, {
             type,
             key,
+            name: null,
             task: "Prompt",
             end: true,
             prompts: {ack: {type: PromptType.Ack, key: 'ack'}}
@@ -270,7 +271,7 @@ export class Workflow {
         step.replace(newStep)
         this.removeStep(step)
         if (!newStep.previous) this.startAt = newStep
-        this.steps.set(newStep.name, newStep)
+        this.steps.set(newStep.key, newStep)
         this.stepsById.set(newStep.id, newStep)
         if (this.selectedStep === step) this.selectedStep = newStep
         this.validate()
@@ -281,12 +282,12 @@ export class Workflow {
     }
 
     updateStep(step: Step, newStep: Step) {
-        const key = step.name
-        step.name = newStep.name
+        const key = step.key
+        step.key = newStep.key
         step.updateFromSpec(newStep.toDefinition())
-        if (key !== newStep.name) {
+        if (key !== newStep.key) {
             this.steps.delete(key)
-            this.steps.set(step.name, step)
+            this.steps.set(step.key, step)
         }
         this.validate()
     }
@@ -294,7 +295,7 @@ export class Workflow {
     updateStepType(step: Step, type: StepType) {
         const spec = step.toDefinition()
         spec.type = type
-        const newStep = Step.FromSpec(step.name, spec, this)
+        const newStep = Step.FromSpec(step.key, spec, this)
         this.validate()
         return newStep
     }
@@ -313,7 +314,7 @@ export abstract class Step {
     id: string = uuidv4()
     key!: string
     status?: StepStatus
-    name!: string
+    name: Nullable<string> = null
     comment?: string
     previous?: Step
     next?: Step
@@ -326,6 +327,10 @@ export abstract class Step {
     workflow?: Workflow
 
     state?: StepState
+
+    get displayName() {
+        return this.name || this.key
+    }
 
     get end() {
         return ! !!this.next
@@ -355,6 +360,7 @@ export abstract class Step {
 
     updateFromSpec(spec: Partial<IStep>) {
         spec.type && (this.type = spec.type)
+        spec.name !== undefined && (this.name = spec.name)
         spec.status && (this.status = spec.status)
         spec.comment && (this.comment = spec.comment)
         // spec.End !== undefined && (this.end = spec.End)
@@ -384,7 +390,7 @@ export abstract class Step {
     toType(type: StepType) {
         const spec = this.toDefinition()
         spec.type = type
-        return Step.FromSpec(this.name, spec, this.workflow)
+        return Step.FromSpec(this.key, spec, this.workflow)
     }
 
     toDefinition() {
@@ -397,7 +403,7 @@ export abstract class Step {
             end: this.end,
         }
 
-        if (this.next) def.next = this.next.name
+        if (this.next) def.next = this.next.key
         return def
     }
 
