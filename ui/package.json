@@ -74,6 +74,7 @@
     "monaco-editor": "^0.41.0",
     "nanoid": "^4.0.2",
     "prosemirror-changeset": "2.2.1",
+    "prosemirror-dropcursor": "1.8.1",
     "prosemirror-example-setup": "^1.2.1",
     "prosemirror-menu": "^1.2.1",
     "prosemirror-model": "^1.18.1",

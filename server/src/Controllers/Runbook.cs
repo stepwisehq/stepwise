@@ -335,7 +335,7 @@ public class RunbooksController : ControllerBase {
         }
 
         var workflowDef = new WorkflowDefinition() {
-            StartAt = stepNames[0],
+            StartAt = stepNames.FirstOrDefault(),
             Steps = steps
         };
 

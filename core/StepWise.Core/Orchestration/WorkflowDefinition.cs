@@ -53,7 +53,7 @@ public class WorkflowRevision {
 
 
 public class WorkflowDefinition {
-    public required string
+    public required string?
     StartAt { get; set; }
     public Dictionary<string, AbstractStep>
     Steps { get; init; } = new();

@@ -42,6 +42,26 @@ public record ExecutionCreateDto {
     Revision { get; init; }
 }
 
+public record BulkResponseCreateDto {
+    [Required]public required string
+    Step { get; init; }
+    [Required]public required string
+    Prompt { get; init; }
+    [Required]public JsonElement
+    Value { get; init; }
+
+    public object? GetValue() {
+        return Value.ValueKind switch {
+            JsonValueKind.Null => null,
+            JsonValueKind.False => false,
+            JsonValueKind.True => true,
+            JsonValueKind.Number => Value.GetDouble(),
+            JsonValueKind.String => Value.GetString(),
+            _ => throw new InvalidCastException()
+        };
+    }
+}
+
 public record ResponseCreateDto {
     [Required]public required string
     Step { get; init; }

@@ -109,4 +109,34 @@
   .resize-cursor {
     cursor: ew-resize;
     cursor: col-resize;
+}
+
+.prosemirror-dropcursor-block {
+  &::before {
+    content: '';
+    height: 6px;
+    width: 6px;
+    border-radius: 1000px;
+    @apply bg-blue-500;
+    display: block;
+    position: absolute;
+    top: -2px;
+    left: -2px;
   }
+  &::after {
+    content: '';
+    height: 6px;
+    width: 6px;
+    border-radius: 1000px;
+    @apply bg-blue-500;
+    display: block;
+    position: absolute;
+    top: -2px;
+    right: -2px;
+  }
+  @apply !bg-blue-500 !h-[2px];
+}
+
+.prosemirror-dropcursor-inline {
+  @apply !bg-blue-600 h-[2px];
+}
