@@ -1,4 +1,4 @@
-import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconAppWindow, IconBlockquote, IconBold, IconCode, IconColumnInsertRight, IconColumnRemove, IconH1, IconH2, IconH3, IconItalic, IconLayoutGrid, IconMessage2Exclamation, IconQuote, IconRowInsertBottom, IconRowRemove, IconSquare, IconStrikethrough, IconTable, IconTableColumn, IconTableRow } from "@tabler/icons-react"
+import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconAppWindow, IconBlockquote, IconBold, IconCode, IconCodeDots, IconCodePlus, IconColumnInsertRight, IconColumnRemove, IconH1, IconH2, IconH3, IconItalic, IconLayoutGrid, IconMessage2Exclamation, IconQuote, IconRowInsertBottom, IconRowRemove, IconSquare, IconStrikethrough, IconTable, IconTableColumn, IconTableRow } from "@tabler/icons-react"
 import { createControl } from "./createControl"
 import { computed, toJS } from "mobx"
 
@@ -25,6 +25,13 @@ export const Strike = createControl({
 })
 
 export const Code = createControl({
+    label: "Inline Code",
+    icon: IconCodeDots,
+    isActive: (editor) => editor?.proseCache.obj.activeMarks.has(editor.tipTap.schema.marks['code']) || false,
+    onChange: (editor) => { editor?.tipTap.chain().focus().toggleCode().run() }
+})
+
+export const CodeBlock = createControl({
     label: "Code block",
     icon: IconCode,
     isActive: (editor) => editor?.proseCache.obj.containingNodeTypes.has(editor.tipTap.schema.nodes['codeBlock']) || false,

@@ -2,7 +2,7 @@ import { observer } from "mobx-react-lite"
 import { useContext } from "react"
 import clsx from "clsx"
 
-import { AlignTextCenter, AlignTextLeft, AlignTextRight, Bold, Code, Embed, H1, H2, H3, Italic, BlockQuote, Strike, Alert, Table, AddRowAfter, AddColumnAfter, DeleteRow, DeleteColumn, MergeCells, HeaderRow, HeaderColumn, SplitCell } from "./controls"
+import { AlignTextCenter, AlignTextLeft, AlignTextRight, Bold, Code, CodeBlock, Embed, H1, H2, H3, Italic, BlockQuote, Strike, Alert, Table, AddRowAfter, AddColumnAfter, DeleteRow, DeleteColumn, MergeCells, HeaderRow, HeaderColumn, SplitCell } from "./controls"
 import { StepWiseEditorContext } from "./context"
 import { SwButton } from "@/components"
 
@@ -20,6 +20,7 @@ export const FormatBar = observer(() => {
                 </div>
                 <div className="flex gap-x-0.5">
                     <Code/>
+                    <CodeBlock/>
                     <BlockQuote/>
                     <Alert/>
                     {/* <Step/> */}
@@ -49,7 +50,7 @@ export const FormatBar = observer(() => {
                     <SplitCell/>
                 </div>
             </div>
-            <SwButton variant="primary" size="md" onPress={(evt) => {editor?.tipTap?.commands.toggleSwStep()}}>
+            <SwButton variant="primary" size="sm" onPress={(evt) => {editor?.tipTap?.commands.toggleSwStep()}}>
                 {editor?.proseCache.obj.containingNodeTypes.has(editor.state.schema.nodes['swStep']) ? 'Unwrap Step' : 'Create Step'}
             </SwButton>
         </div>

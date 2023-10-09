@@ -12,6 +12,7 @@ module.exports = {
           css: [{
             '--tw-prose-bullets': theme('colors.slate[900]'),
             '--tw-prose-counters': theme('colors.slate[900]'),
+            '--tw-prose-code-bg': theme('colors.slate[200]'),
             lineHeight: 1.25,
             h1: {
               marginBottom: '0.4em'
@@ -32,6 +33,22 @@ module.exports = {
               marginBottom: '0'
             },
 
+          },
+          {
+            '.prose :not(pre) code': {
+              padding: '0.2em 0.4em',
+              borderRadius: '6px',
+              color: 'inherit',
+              fontWeight: 'inherit',
+              background: 'var(--tw-prose-code-bg)',
+              fontSize: '85%'
+            },
+            'code::before': {
+              content: '""',
+            },
+            'code::after': {
+              content: '""',
+            },
           },
           {
             '> :first-child': {
