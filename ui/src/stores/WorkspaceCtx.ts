@@ -84,7 +84,6 @@ export class WorkspaceCtx {
     }
 
     setActiveRunbookExecution(execution: RunbookExecution) {
-        console.log("Set active runbook ex", execution)
         this.activeRunbookExecution = execution
         this.setActiveDoc(execution.doc)
         this.workflows.load(execution.orgId, execution.workflowRef.id, execution.workflowRef.revision).then(() => {
