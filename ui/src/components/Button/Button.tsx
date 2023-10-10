@@ -15,19 +15,34 @@ export const BaseButtonStyles = {
     },
     size: {
         xs: 'text-xs py-0.2 px-0.5 rounded',
-        sm: 'text-sm py-0.5 px-1 rounded',
-        md: 'text-base py-1 px-2 rounded',
-        lg: 'text-lg py-2 px-3 rounded',
+        sm: 'text-xs py-0.5 rounded h-[1.5rem] min-w-[1.5rem]',
+        md: 'text-sm py-1 rounded h-[2rem] min-w-[2rem]',
+        lg: 'text-base py-2 px-3 rounded',
     },
-    main: 'inline-flex max-w-fit items-center font-medium text-center transition duration-75 ease-out hover:ease-in shrink-0 h-min',
+    main: 'inline-flex max-w-fit items-center justify-center font-medium text-center transition duration-75 ease-out hover:ease-in shrink-0 h-min border-[0.15rem]',
     hover: '',
     focus: 'focus:ring-2',
     variant: {
-        cta: 'bg-green-600 green-indigo-600 hover:bg-green-900 text-white focus:ring-green-300',
-        primary: 'bg-indigo-600 border-indigo-600 hover:bg-indigo-900 text-white focus:ring-indigo-300',
-        secondary: 'bg-gray-200 text-gray-900 border-gray-200 dark:bg-gray-700 dark:hover:bg-gray-800 dark:text-gray-200 dark:border-gray-700 focus:ring-gray-300',
-        icon: 'border-transparent p-0',
-        link: 'border-none dark:text-white hover:underline'
+        cta: {
+            fill: 'bg-green-600 border-green-600 hover:bg-green-900 hover:border-green-900 text-white focus:ring-green-300',
+            outline: 'border-green-600 text-green-600 hover:bg-lime-200'
+        },
+        primary: {
+            fill: 'bg-indigo-600 border-indigo-600 hover:bg-indigo-900 hover:border-indigo-900 text-white focus:ring-indigo-300',
+            outline: 'border-indigo-600 text-indigo-600 hover:bg-indigo-300 dark:text-blue-300 dark:border-blue-300 dark:hover:bg-blue-800'
+        },
+        secondary: {
+            fill: 'bg-gray-200 hover:bg-gray-300 text-gray-900 border-gray-200 hover:border-gray-300 dark:bg-gray-700 dark:hover:bg-gray-800 dark:text-gray-200 dark:border-gray-700 focus:ring-gray-300',
+            outline: 'border-gray-300 hover:border-gray-400 hover:bg-gray-200',
+        },
+        icon: {
+            fill: 'border-transparent p-0',
+            outline: ''
+        },
+        link: {
+            fill: 'border-none dark:text-white hover:underline',
+            outline: ''
+        }
     },
     disabled: {
         cta: 'cursor-not-allowed bg-indigo-800 border-indigo-800 text-indigo-300 hover:bg-indigo-800',
@@ -39,10 +54,14 @@ export const BaseButtonStyles = {
     icon: {
         size: {
             xs: "1rem",
-            sm: "1.25rem",
-            md: "1.5rem",
+            sm: "1rem",
+            md: "1.125rem",
             lg: "1.75rem"
         }
+    },
+    style: {
+        fill: [],
+        outline: []
     }
 }
 
@@ -55,6 +74,7 @@ export const SwButton = forwardRef((props: SwButtonProps, ref: ForwardedRef<HTML
         isQuiet = false,
         isHidden = false,
         variant = 'secondary',
+        style = 'fill',
         children,
         ...otherProps
     } = props
@@ -68,7 +88,8 @@ export const SwButton = forwardRef((props: SwButtonProps, ref: ForwardedRef<HTML
                     "sw-Button",
                     ...[BaseButtonStyles.outline, BaseButtonStyles.main],
                     BaseButtonStyles.size[size],
-                    BaseButtonStyles.variant[variant],
+                    BaseButtonStyles.variant[variant][style],
+                    BaseButtonStyles.style[style],
                     isFocusVisible && BaseButtonStyles.focus,
               isQuiet ? BaseButtonStyles.border.quiet : BaseButtonStyles.border.loud,
               isDisabled && BaseButtonStyles.disabled[variant],
@@ -81,7 +102,7 @@ export const SwButton = forwardRef((props: SwButtonProps, ref: ForwardedRef<HTML
           <SlotProvider
               slots={{
                   text: { className: "last:mr-3 first:ml-3 " },
-                  icon: { className: "mx-1 only:mx-0", size: BaseButtonStyles.icon.size[size] }
+                  icon: { className: "mx-1 only:mx-0 last:mr-2 first:ml-2", size: BaseButtonStyles.icon.size[size] }
               }}
           >
             {typeof children === 'string' || isTextOnly

@@ -88,7 +88,7 @@ function readControls(workspace: WorkspaceCtx) {
             <Icon icon={IconExternalLink}/>
         </SwActionButton>
         <SwButton variant="primary" onPress={() => workflow && workspace.executeRunbook(workspace.activeRunbook!)}>
-            <Icon icon={IconPlayerPlay}/>
+            <SwIcon icon={IconPlayerPlay}/>
             <SwText>Run</SwText>
         </SwButton>
     </div>

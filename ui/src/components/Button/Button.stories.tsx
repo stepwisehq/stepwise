@@ -13,7 +13,7 @@ const meta = {
     tags: ['autodocs'],
     parameters: {
         controls: {
-            include: ['size', 'variant', 'isQuiet', 'isDisabled', 'type']
+            include: ['size', 'variant', 'style', 'isQuiet', 'isDisabled', 'type']
         }
     }
 } satisfies Meta<typeof SwButton>
