@@ -13,6 +13,7 @@ using StepWise.Orchestration;
 using StepWise.Services;
 using StepWise.Prose.Model;
 using StepWise.Json.Extensions;
+using System.Text.Json.Nodes;
 
 namespace StepWise.Controllers;
 
@@ -316,18 +317,28 @@ public class RunbooksController : ControllerBase {
         var docNode = doc.MakeDoc(schema);
         
         var stepNames = new List<string>();
+        var stepList = new List<JsonNode>();
         var steps = new Dictionary<string, AbstractStep>();
         docNode.Descendants((Node node, int pos, Node? parent, int foo) => {
             if (node.Type.Name == "swStep") {
                 var stepNode = node.Attrs["step"];
                 if (stepNode is null) return false;
-                var step = AbstractStep.FromJson(stepNode.LiftTypeDiscriminator("type"));
-                var stepName = stepNode["key"].ToString();
-                stepNames.Add(stepName);
-                steps.Add(stepNode["key"].ToString(), step);
+                stepList.Add(stepNode);
             }
             return false;
         });
+
+        stepList.ForEach(n => n["end"] = false);
+
+        var last = stepList.LastOrDefault();
+        if (last is not null) last["end"] = true;
+
+        foreach (var stepNode in stepList) {
+            var step = AbstractStep.FromJson(stepNode.LiftTypeDiscriminator("type"));
+            var stepName = stepNode["key"].ToString();
+            stepNames.Add(stepName);
+            steps.Add(stepNode["key"].ToString(), step);
+        }
 
         for (int i = 0; i < stepNames.Count - 1; i++) {
             if (!steps.TryGetValue(stepNames[i], out var step)) continue;

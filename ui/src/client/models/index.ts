@@ -69,7 +69,8 @@ export interface ExecutionDto {
 
 export interface ExecutionStepDto {
   id: string;
-  name: string;
+  key: string;
+  name?: string;
   orgId: number;
   status: ExecutionStepStatus;
   /** Dictionary of <ExecutionPromptDto> */
@@ -79,8 +80,9 @@ export interface ExecutionStepDto {
 }
 
 export interface ExecutionPromptDto {
-  id?: number;
+  id?: string;
   type?: PromptType;
+  key?: string;
   name?: string;
   isSatisfied?: boolean;
   /** Anything */
@@ -97,6 +99,18 @@ export interface ResponseCreateDto {
   prompt: string;
   /** Anything */
   value: any;
+}
+
+export interface BulkResponseCreateDto {
+  step: string;
+  prompts?: ResponseDto[];
+}
+
+export interface ResponseDto {
+  type: PromptType;
+  key: string;
+  /** Anything */
+  value?: any;
 }
 
 export interface TaskDto {
@@ -248,7 +262,9 @@ export enum KnownPromptType {
   /** File */
   File = "File",
   /** Approval */
-  Approval = "Approval"
+  Approval = "Approval",
+  /** Ack */
+  Ack = "Ack"
 }
 
 /**
@@ -262,7 +278,8 @@ export enum KnownPromptType {
  * **Number** \
  * **Date** \
  * **File** \
- * **Approval**
+ * **Approval** \
+ * **Ack**
  */
 export type PromptType = string;
 
@@ -419,6 +436,16 @@ export interface ExecutionResponseCreateOptionalParams
 
 /** Contains response data for the executionResponseCreate operation. */
 export type ExecutionResponseCreateResponse = {
+  /** The parsed response body. */
+  body: boolean;
+};
+
+/** Optional parameters. */
+export interface ExecutionResponseBulkCreateOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the executionResponseBulkCreate operation. */
+export type ExecutionResponseBulkCreateResponse = {
   /** The parsed response body. */
   body: boolean;
 };

@@ -644,3 +644,28 @@ interface WorkflowEventTarget extends EventTarget {
     removeEventListener(type: WorkflowEvent.Changed, listener: EvtHandler<WorkflowChangedEvt>, options?: AddEventListenerOptions | boolean): void
 }
 class WorkflowEventTarget extends EventTarget {}
+
+
+export interface BulkResponse {
+    step: string,
+    prompts: Array<Response>
+}
+
+
+export type Response = AckResponse | TextResponse
+
+
+export interface IResp {
+    type: PromptType
+    key: string
+}
+
+export interface AckResponse extends IResp {
+    type: PromptType.Ack
+    value: boolean
+}
+
+export interface TextResponse extends IResp {
+    type: PromptType.Text
+    value: string
+}

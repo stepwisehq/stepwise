@@ -210,6 +210,31 @@ public class OrchestrationController : ControllerBase {
         return true;
     }
 
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:guid}/responses-bulk", Name = "ExecutionResponseBulkCreate")]
+    public async Task<ActionResult<bool>> PostBulkResponse(int orgId, Guid executionId, [Required]BulkResponseCreateDto dto) {
+        var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
+        if (!authResult.Succeeded) return Forbid();
+
+        var execution = await _db.Executions
+            .Include(e => e.Workflow)
+            .Include(e => e.ExecutionSteps)
+            .ThenInclude(e => e.Prompts)
+            .Where(e => e.Id == executionId)
+            .FirstAsync();
+        execution.Init();
+        Console.WriteLine(execution.Dump());
+
+        foreach (var resp in dto.Prompts) {
+            execution.Respond(dto.Step, resp.Key, resp.Value);
+        }
+
+        execution.Run();
+
+        await _db.SaveChangesAsync();
+
+        return true;
+    }
+
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/tasks", Name = "TaskList")]
     public async Task<ActionResult<List<TaskDto>>> ListTasks(int orgId) {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);

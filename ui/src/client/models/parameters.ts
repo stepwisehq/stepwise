@@ -8,6 +8,7 @@ import {
   AuthRegisterDto as AuthRegisterDtoMapper,
   WorkflowCreateDto as WorkflowCreateDtoMapper,
   ResponseCreateDto as ResponseCreateDtoMapper,
+  BulkResponseCreateDto as BulkResponseCreateDtoMapper,
   RunbookCreateDto as RunbookCreateDtoMapper,
   RunbookUpdateDto as RunbookUpdateDtoMapper,
   RunbookMoveDto as RunbookMoveDtoMapper,
@@ -256,6 +257,11 @@ export const executionId: OperationURLParameter = {
   }
 };
 
+export const body4: OperationParameter = {
+  parameterPath: "body",
+  mapper: BulkResponseCreateDtoMapper
+};
+
 export const stepId: OperationURLParameter = {
   parameterPath: "stepId",
   mapper: {
@@ -278,7 +284,7 @@ export const workspaceId: OperationURLParameter = {
   }
 };
 
-export const body4: OperationParameter = {
+export const body5: OperationParameter = {
   parameterPath: "body",
   mapper: RunbookCreateDtoMapper
 };
@@ -294,12 +300,12 @@ export const runbookId: OperationURLParameter = {
   }
 };
 
-export const body5: OperationParameter = {
+export const body6: OperationParameter = {
   parameterPath: "body",
   mapper: RunbookUpdateDtoMapper
 };
 
-export const body6: OperationParameter = {
+export const body7: OperationParameter = {
   parameterPath: "body",
   mapper: RunbookMoveDtoMapper
 };
@@ -326,12 +332,12 @@ export const org: OperationURLParameter = {
   }
 };
 
-export const body7: OperationParameter = {
+export const body8: OperationParameter = {
   parameterPath: ["options", "body"],
   mapper: WorkspaceCreateDtoMapper
 };
 
-export const body8: OperationParameter = {
+export const body9: OperationParameter = {
   parameterPath: "body",
   mapper: WorkspaceCreateDtoMapper
 };

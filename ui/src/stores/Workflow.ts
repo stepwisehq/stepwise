@@ -1,6 +1,6 @@
 import { StepWise, WorkflowDto, WorkflowRef } from "@/client"
 import { makeAutoObservable, toJS } from "mobx"
-import { Step, Workflow } from "./WorkflowDefinition"
+import { BulkResponse, Step, Workflow } from "./WorkflowDefinition"
 import { createUseStore } from "./util"
 import { TransferProgressEvent } from "@azure/core-rest-pipeline"
 import { OperationRequestOptions } from "@azure/core-client"
@@ -129,6 +129,14 @@ export class WorkflowStore {
         console.log(executionDto)
         const workflow = this.workflowsByRef.get(this.refToKey(executionDto.workflow!))
         workflow?.updateFromExecutionDto(executionDto)
+    }
+
+    async bulkResponse(wf: Workflow, resp: BulkResponse) {
+        const executionId = wf.state?.executionId!
+        await this.sw.executionResponseBulkCreate(wf.orgId, wf.state?.executionId!, resp)
+        const executionDto = await this.sw.executionGet(1, executionId)
+        console.log(executionDto)
+        wf.updateFromExecutionDto(executionDto)
     }
 
     refToKey(ref: WorkflowRef) {

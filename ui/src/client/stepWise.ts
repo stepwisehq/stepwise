@@ -38,6 +38,9 @@ import {
   ResponseCreateDto,
   ExecutionResponseCreateOptionalParams,
   ExecutionResponseCreateResponse,
+  BulkResponseCreateDto,
+  ExecutionResponseBulkCreateOptionalParams,
+  ExecutionResponseBulkCreateResponse,
   TaskListOptionalParams,
   TaskListResponse,
   ExecutionAttachmentCreateOptionalParams,
@@ -376,6 +379,24 @@ export class StepWise extends coreClient.ServiceClient {
     return this.sendOperationRequest(
       { orgId, executionId, body, options },
       executionResponseCreateOperationSpec
+    );
+  }
+
+  /**
+   * @param orgId
+   * @param executionId
+   * @param body
+   * @param options The options parameters.
+   */
+  executionResponseBulkCreate(
+    orgId: number,
+    executionId: string,
+    body: BulkResponseCreateDto,
+    options?: ExecutionResponseBulkCreateOptionalParams
+  ): Promise<ExecutionResponseBulkCreateResponse> {
+    return this.sendOperationRequest(
+      { orgId, executionId, body, options },
+      executionResponseBulkCreateOperationSpec
     );
   }
 
@@ -1037,6 +1058,26 @@ const executionResponseCreateOperationSpec: coreClient.OperationSpec = {
   mediaType: "json",
   serializer
 };
+const executionResponseBulkCreateOperationSpec: coreClient.OperationSpec = {
+  path:
+    "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/responses-bulk",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: { type: { name: "Boolean" } }
+    }
+  },
+  requestBody: Parameters.body4,
+  urlParameters: [
+    Parameters.$host,
+    Parameters.apiVersion,
+    Parameters.orgId,
+    Parameters.executionId
+  ],
+  headerParameters: [Parameters.contentType, Parameters.accept],
+  mediaType: "json",
+  serializer
+};
 const taskListOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/tasks",
   httpMethod: "GET",
@@ -1213,7 +1254,7 @@ const runbookCreateOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.RunbookDto
     }
   },
-  requestBody: Parameters.body4,
+  requestBody: Parameters.body5,
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
@@ -1249,7 +1290,7 @@ const runbookUpdateOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.RunbookDto
     }
   },
-  requestBody: Parameters.body5,
+  requestBody: Parameters.body6,
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
@@ -1292,7 +1333,7 @@ const runbookMoveOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.RunbookDto
     }
   },
-  requestBody: Parameters.body6,
+  requestBody: Parameters.body7,
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
@@ -1433,7 +1474,7 @@ const workspaceUpdateOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/workspaces/{workspaceId}",
   httpMethod: "PUT",
   responses: { 200: {} },
-  requestBody: Parameters.body7,
+  requestBody: Parameters.body8,
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
@@ -1451,7 +1492,7 @@ const workspaceCreateOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.WorkspaceDto
     }
   },
-  requestBody: Parameters.body8,
+  requestBody: Parameters.body9,
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
   headerParameters: [Parameters.contentType, Parameters.accept],
   mediaType: "json",

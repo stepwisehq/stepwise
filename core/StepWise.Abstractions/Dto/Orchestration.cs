@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
-
+using System.Text.Json.Serialization;
 using ProtoBuf;
 
 
@@ -40,26 +40,6 @@ public record ExecutionCreateDto {
     WorkflowId { get; init; }
     public int?
     Revision { get; init; }
-}
-
-public record BulkResponseCreateDto {
-    [Required]public required string
-    Step { get; init; }
-    [Required]public required string
-    Prompt { get; init; }
-    [Required]public JsonElement
-    Value { get; init; }
-
-    public object? GetValue() {
-        return Value.ValueKind switch {
-            JsonValueKind.Null => null,
-            JsonValueKind.False => false,
-            JsonValueKind.True => true,
-            JsonValueKind.Number => Value.GetDouble(),
-            JsonValueKind.String => Value.GetString(),
-            _ => throw new InvalidCastException()
-        };
-    }
 }
 
 public record ResponseCreateDto {
@@ -161,4 +141,41 @@ public record SendTaskSuccessReq {
 public record SendTaskFailureReq {
     public Guid TaskId { get; init; }
     public string? Error { get; init; }
+}
+
+
+public record BulkResponseCreateDto
+{
+    [Required]public required string
+    Step { get; init; }
+    public List<ResponseDto>
+    Prompts { get; init; } = new();
+}
+
+
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "type", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
+[JsonDerivedType(typeof(AckResponseDto), typeDiscriminator: nameof(PromptType.Ack))]
+[JsonDerivedType(typeof(ApprovalResponseDto), typeDiscriminator: nameof(PromptType.Approval))]
+[JsonDerivedType(typeof(TextResponseDto), typeDiscriminator: nameof(PromptType.Text))]
+public abstract record ResponseDto {
+    [Required]public abstract PromptType Type { get; }
+    [Required]public required string Key { get; init; }
+    protected object? _value;
+    public virtual object? Value { get => _value; init => _value = value; }
+}
+
+public record AckResponseDto : ResponseDto
+{
+    public override PromptType Type { get; } = PromptType.Ack;
+    public new bool? Value { get => (bool?)_value; init => _value = value; }
+}
+
+
+public record TextResponseDto : ResponseDto {
+    public override PromptType Type { get; } = PromptType.Text;
+    public new string? Value { get => (string?)_value; init => _value = value; }
+}
+
+public record ApprovalResponseDto : ResponseDto {
+    public override PromptType Type { get; } = PromptType.Ack;
 }

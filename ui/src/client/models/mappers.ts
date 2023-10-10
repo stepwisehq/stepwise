@@ -407,12 +407,19 @@ export const ExecutionStepDto: coreClient.CompositeMapper = {
           name: "Uuid"
         }
       },
-      name: {
+      key: {
         constraints: {
           MinLength: 1
         },
-        serializedName: "name",
+        serializedName: "key",
         required: true,
+        type: {
+          name: "String"
+        }
+      },
+      name: {
+        serializedName: "name",
+        nullable: true,
         type: {
           name: "String"
         }
@@ -467,11 +474,18 @@ export const ExecutionPromptDto: coreClient.CompositeMapper = {
       id: {
         serializedName: "id",
         type: {
-          name: "Number"
+          name: "Uuid"
         }
       },
       type: {
         serializedName: "type",
+        type: {
+          name: "String"
+        }
+      },
+      key: {
+        serializedName: "key",
+        nullable: true,
         type: {
           name: "String"
         }
@@ -550,6 +564,71 @@ export const ResponseCreateDto: coreClient.CompositeMapper = {
       value: {
         serializedName: "value",
         required: true,
+        type: {
+          name: "any"
+        }
+      }
+    }
+  }
+};
+
+export const BulkResponseCreateDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "BulkResponseCreateDto",
+    modelProperties: {
+      step: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "step",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      prompts: {
+        serializedName: "prompts",
+        nullable: true,
+        type: {
+          name: "Sequence",
+          element: {
+            type: {
+              name: "Composite",
+              className: "ResponseDto"
+            }
+          }
+        }
+      }
+    }
+  }
+};
+
+export const ResponseDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "ResponseDto",
+    modelProperties: {
+      type: {
+        serializedName: "type",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      key: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "key",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      value: {
+        serializedName: "value",
+        nullable: true,
         type: {
           name: "any"
         }
