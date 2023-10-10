@@ -1,8 +1,6 @@
 import { DateTime, Duration } from 'luxon'
 
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
-import { Execution } from "@/stores/Execution"
-import { RunbookExecution } from "@/stores/Runbook"
 import { ExecutionStatus, Workflow, WorkflowState } from "@/stores/WorkflowDefinition"
 import { observer } from "mobx-react-lite"
 import { useEffect, useState } from "react"
@@ -12,19 +10,12 @@ import './ProgressBar.css'
 
 export const ExecutionStatusBar = observer(({execution}: {execution: Workflow}) => {
     const state = execution.state
-    const [duration, setDuration] = useState(friendlyDuration(state!))
-
-    useEffect(() => {
-        setDuration(friendlyDuration(state!))
-        const interval = setInterval(() => { setDuration(friendlyDuration(state!)) }, 1000)
-        return () => clearInterval(interval)
-    }, [state])
 
     return <>
         <SplitGroup className="p-4">
             <div/>
             <div>
-                <div>{duration}</div><div>Duration</div>
+                <DurationDisplay state={execution.state!}/>
             </div>
         </SplitGroup>
         <ProgressBar aria-label='Execution duration..' isIndeterminate={state?.status == ExecutionStatus.Running}>
@@ -33,6 +24,19 @@ export const ExecutionStatusBar = observer(({execution}: {execution: Workflow}) 
             </div>
         </ProgressBar>
     </>
+})
+
+const DurationDisplay = observer( ({state}: {state: WorkflowState}) => {
+    const [_, setTick] = useState(0)
+
+    useEffect(() => {
+        const interval = setInterval(() => setTick(Date.now()) , 1000)
+        return () => clearInterval(interval)
+    }, [])
+
+    const duration = friendlyDuration(state!)
+
+    return <div><div>{duration}</div><div>Duration</div></div>
 })
 
 
