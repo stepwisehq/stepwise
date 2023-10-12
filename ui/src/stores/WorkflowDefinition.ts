@@ -31,8 +31,9 @@ export enum StepStatus {
     Succeeded = "Succeeded"
 }
 
-export interface IStep {
-    type: StepType,
+export type IStep = IPromptStep | ITaskStep | IPassStep
+
+export interface IBaseStep {
     key: string,
     name: Nullable<string>,
     id?: string,
@@ -43,7 +44,16 @@ export interface IStep {
     prompts?: { [key: string]: IPrompt }
 }
 
-export interface ITaskStep extends IStep {
+export interface IPassStep extends IBaseStep {
+    type: StepType.Pass
+}
+
+export interface IPromptStep extends IBaseStep {
+    type: StepType.Prompt
+}
+
+export interface ITaskStep extends IBaseStep {
+    type: StepType.Task
     task: string
     parameters: any
 }
@@ -67,14 +77,14 @@ export interface StepState {
 export class Workflow {
     name!: string
     orgId!: number
-    startAt?: Step
-    steps: Map<string, Step> = new Map<string, Step>()
-    stepsById = new Map<string, Step>()
+    startAt?: AbstractStep
+    steps: Map<string, AbstractStep> = new Map<string, AbstractStep>()
+    stepsById = new Map<string, AbstractStep>()
     ref!: WorkflowRef
 
     attachments: Array<ExecutionAttachmentDto> = []
 
-    selectedStep?: Step
+    selectedStep?: AbstractStep
 
     state?: WorkflowState
 
@@ -90,9 +100,9 @@ export class Workflow {
     }
 
     get stepList() {
-        let curStep: Step | undefined = this.startAt
+        let curStep: AbstractStep | undefined = this.startAt
         if (!curStep) return []
-        const orderedSteps: Step[] = [curStep!]
+        const orderedSteps: AbstractStep[] = [curStep!]
         while (curStep = curStep?.next) {
             orderedSteps.push(curStep)
         }
@@ -111,7 +121,7 @@ export class Workflow {
         wf.ref = ref
 
         for (const [k, v] of Object.entries(spec.steps)) {
-            const step = Step.FromSpec(k, v, wf)
+            const step = AbstractStep.FromSpec(k, v, wf)
             wf.steps.set(k, step)
             wf.stepsById.set(step.id, step)
         }
@@ -146,7 +156,7 @@ export class Workflow {
             if (this.steps.has(k)) {
                 this.steps.get(k)?.updateFromSpec(v)
             } else {
-                const step = Step.FromSpec(k, v, this)
+                const step = AbstractStep.FromSpec(k, v, this)
                 this.steps.set(k, step)
                 this.stepsById.set(step.id, step)
             }
@@ -185,16 +195,15 @@ export class Workflow {
         this.stepList.forEach(s => this._removeStep(s))
     }
 
-    createStep(key?: string, type: StepType = StepType.Prompt) {
+    createStep(key?: string) {
         key = key || `Step ${this.steps.size + 1}`
         const end = Array.from(this.steps.values()).find(s => s.end)
         if (!end) throw new Error("Unable to locate end step.")
 
-        const step = Step.FromSpec(key, {
-            type,
+        const step = AbstractStep.FromSpec(key, {
+            type: StepType.Prompt,
             key,
             name: null,
-            task: "Prompt",
             end: true,
             prompts: {ack: {type: PromptType.Ack, key: 'ack'}}
         },
@@ -206,13 +215,13 @@ export class Workflow {
         this.validate()
     }
 
-    removeStep(step: Step) {
+    removeStep(step: AbstractStep) {
         // if (step === this.startAt) throw new Error("Cannot remove start step.")
         this._removeStep(step)
         this.validate()
     }
 
-    private _removeStep(step: Step) {
+    private _removeStep(step: AbstractStep) {
         step.unlink()
         this.steps.delete(step.key)
         this.stepsById.delete(step.id)
@@ -260,13 +269,13 @@ export class Workflow {
         return def
     }
 
-    insertAfter(step: Step, next: Step) {
+    insertAfter(step: AbstractStep, next: AbstractStep) {
         step.addNext(next)
         if (!step.previous) this.startAt = step
         this.validate()
     }
 
-    replaceStep(step: Step, newStep: Step) {
+    replaceStep(step: AbstractStep, newStep: AbstractStep) {
         console.log("replace")
         step.replace(newStep)
         this.removeStep(step)
@@ -281,7 +290,7 @@ export class Workflow {
         }}))
     }
 
-    updateStep(step: Step, newStep: Step) {
+    updateStep(step: AbstractStep, newStep: AbstractStep) {
         const key = step.key
         step.key = newStep.key
         step.updateFromSpec(newStep.toDefinition())
@@ -292,10 +301,10 @@ export class Workflow {
         this.validate()
     }
 
-    updateStepType(step: Step, type: StepType) {
+    updateStepType(step: AbstractStep, type: StepType) {
         const spec = step.toDefinition()
         spec.type = type
-        const newStep = Step.FromSpec(step.key, spec, this)
+        const newStep = AbstractStep.FromSpec(step.key, spec, this)
         this.validate()
         return newStep
     }
@@ -309,15 +318,17 @@ export class Workflow {
     }
 }
 
-export abstract class Step {
-    type: StepType = StepType.Prompt
+export type Step = PromptStep | TaskStep
+
+export abstract class AbstractStep {
+    abstract type: StepType
     id: string = uuidv4()
     key!: string
     status?: StepStatus
     name: Nullable<string> = null
     comment?: string
-    previous?: Step
-    next?: Step
+    previous?: AbstractStep
+    next?: AbstractStep
 
     attachments: Array<ExecutionAttachmentDto> = []
 
@@ -338,7 +349,6 @@ export abstract class Step {
 
     constructor(key: string, spec?: Partial<IStep>, workflow?: Workflow) {
         makeObservable(this, {
-            type: observable,
             id: observable,
             key: observable,
             status: observable,
@@ -371,7 +381,7 @@ export abstract class Step {
 
     }
 
-    static FromSpec(key: string, spec: IStep | ITaskStep, workflow?: Workflow) {
+    static FromSpec(key: string, spec: IStep, workflow?: Workflow): Step {
         switch (spec.type) {
         case StepType.Prompt:
             return new PromptStep(key, spec, workflow)
@@ -387,15 +397,16 @@ export abstract class Step {
             this.attachments.push(attachment)
     }
 
-    toType(type: StepType) {
+    toType(type: StepType): Step {
         const spec = this.toDefinition()
         spec.type = type
-        return Step.FromSpec(this.key, spec, this.workflow)
+        return AbstractStep.FromSpec(this.key, spec, this.workflow)
     }
 
-    toDefinition() {
-        const def: IStep = {
-            type: this.type,
+    abstract toDefinition(): IStep
+
+    protected baseDefinition(): IBaseStep {
+        const def: IBaseStep = {
             key: this.key,
             name: this.name,
             id: this.id,
@@ -415,7 +426,7 @@ export abstract class Step {
     }
 
     /** Replace this step in the graph */
-    replace(step: Step) {
+    replace(step: AbstractStep) {
         this.addNext(step)
         this.unlink()
     }
@@ -428,7 +439,7 @@ export abstract class Step {
         this.next = this.previous = undefined
     }
 
-    addNext(next: Step) {
+    addNext(next: AbstractStep) {
         if (this === next) return
 
         next.unlink()
@@ -448,7 +459,8 @@ export enum PromptStepFlavor {
     Multi = "Multi",
 }
 
-export class PromptStep extends Step {
+export class PromptStep extends AbstractStep {
+    type = StepType.Prompt
     prompts: Map<string, Prompt> = new Map<string, Prompt>()
 
     get flavor() {
@@ -467,9 +479,10 @@ export class PromptStep extends Step {
         }
     }
 
-    constructor(key: string, spec?: Partial<IStep>, workflow?: Workflow) {
+    constructor(key: string, spec?: IPromptStep, workflow?: Workflow) {
         super(key, spec, workflow)
         makeObservable(this, {
+            type: observable,
             prompts: observable,
         })
         if (spec) this.updateFromSpec(spec)
@@ -480,7 +493,7 @@ export class PromptStep extends Step {
         this.prompts.set(key, prompt)
     }
 
-    updateFromSpec(spec: Partial<ITaskStep>) {
+    updateFromSpec(spec: Partial<IPromptStep>) {
         super.updateFromSpec(spec)
         if (!spec.prompts) return
         for (const [k, v] of Object.entries(spec.prompts)) {
@@ -488,25 +501,27 @@ export class PromptStep extends Step {
         }
     }
 
-    toDefinition() {
-        const def = super.toDefinition() as ITaskStep
+    toDefinition(): IPromptStep {
+        const def = this.baseDefinition()
 
         const prompts: {[key: string]: IPrompt} = {}
         for (const [k, v] of this.prompts.entries())
             prompts[k] = v.toDefinition()
         def.prompts = prompts
 
-        return def
+        return {type: StepType.Prompt, ...def}
     }
 }
 
-export class TaskStep extends Step {
+export class TaskStep extends AbstractStep {
+    type = StepType.Task
     task: string = "HttpReq"
     parameters: any = {}
 
-    constructor(key: string, spec?: Partial<ITaskStep>, workflow?: Workflow) {
+    constructor(key: string, spec?: ITaskStep, workflow?: Workflow) {
         super(key, spec, workflow)
         makeObservable(this, {
+            type: observable,
             task: observable,
             parameters: observable,
             updateFromSpec: override,
@@ -522,11 +537,9 @@ export class TaskStep extends Step {
             Object.keys(this.parameters).forEach(key => delete this.parameters[key])
     }
 
-    toDefinition() {
-        const def = super.toDefinition() as ITaskStep
-        def.task = this.task
-        def.parameters = cloneDeep(this.parameters)
-        return def
+    toDefinition(): ITaskStep {
+        const def = super.baseDefinition()
+        return {type: StepType.Task, task: this.task, parameters: cloneDeep(this.parameters), ...def}
     }
 }
 

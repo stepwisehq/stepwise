@@ -834,8 +834,8 @@ export const RunbookDto: coreClient.CompositeMapper = {
           name: "Uuid"
         }
       },
-      workflow: {
-        serializedName: "workflow",
+      workflowRef: {
+        serializedName: "workflowRef",
         type: {
           name: "Composite",
           className: "WorkflowRef"

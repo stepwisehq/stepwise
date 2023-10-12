@@ -1,8 +1,7 @@
 import { useWorkspaceCtx } from "@/contexts"
 import { observer } from "mobx-react-lite"
-import { SwButton } from ".."
-import { v4 } from "uuid"
-import { SwIcon } from "../Icon/Icon"
+import { SwButton } from "../../../../components"
+import { SwIcon } from "../../../../components/Icon/Icon"
 import { IconPlus } from "@tabler/icons-react"
 
 

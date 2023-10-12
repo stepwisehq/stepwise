@@ -56,7 +56,7 @@ export const WorkflowSync = Extension.create<WorkflowSyncOpts>({
         const doc = this.editor.state.doc
         const steps = extractSteps(doc)
 
-        const workflow = this.options.workspaceCtx.activeRunbook?.workflow
+        const workflow = this.options.workspaceCtx.activeWorkflow
         if (!workflow) return
         syncDocToWorkflow(workflow, steps)
     },

@@ -1,9 +1,10 @@
 import { SwButton } from "@/components/Button"
 import { observer } from "mobx-react-lite"
 import { useContext, useEffect } from "react"
-import { RootContext, WorkspaceContext } from "../../contexts.js"
+import { RootContext, WorkspaceContext } from "../../../../contexts.js"
 import { WorkflowStepEntry } from "./WorkflowStep.js"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx.js"
+import { toJS } from "mobx"
 
 
 
@@ -12,13 +13,15 @@ export const WorkflowStepList = observer(() => {
     const rootStore = useContext(RootContext)!
     const workflows = rootStore.workflows
 
-    const runbook = workspaceCtx.activeRunbook
-    if (!runbook) return <></>
+    // const runbook = workspaceCtx.activeRunbook
+    // if (!runbook) return <></>
 
-    const workflow = runbook.workflow
+    const workflow = workspaceCtx.activeWorkflow
     if (!workflow) return <></>
 
     const edit = workspaceCtx.mode === WorkspaceMode.Write
+
+    console.log("foooo", toJS(workflow))
 
     return (
         <div className="flex flex-col h-full">

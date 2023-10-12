@@ -3,7 +3,7 @@ import { NodeViewWrapper, NodeViewProps, NodeViewContent } from '@tiptap/react'
 import { observer } from 'mobx-react-lite'
 import clsx from 'clsx'
 import { RootContext, WorkspaceContext } from '@/contexts'
-import { PromptStep, PromptStepFlavor, Step, Workflow } from '@/stores/WorkflowDefinition'
+import { PromptStep, PromptStepFlavor, AbstractStep, Workflow } from '@/stores/WorkflowDefinition'
 import { WorkflowStepInfo } from '@/components/Workflow/StepInfo'
 import { computed } from 'mobx'
 import { useButton, usePress } from 'react-aria'
@@ -11,7 +11,7 @@ import { SwButton } from '@/components'
 import { AckStep } from './AckStep'
 
 
-function renderStep(workflow: Workflow, step: Step) {
+function renderStep(workflow: Workflow, step: AbstractStep) {
     return (<>
         {step ? <WorkflowStepInfo step={step} variant='chip' /> : renderPlaceholder()}
     </>
@@ -34,7 +34,7 @@ export const Component =  observer((props: NodeViewProps) => {
     // const {runbooks, workflows} = rootStore
 
     const runbook = workspaceCtx.activeRunbook!
-    const workflow = runbook?.workflow
+    const workflow = workspaceCtx.activeWorkflow
     // console.log('Runbook', runbook)
     // const workflow = workflows.workflowsByRef.get(workflows.refToKey(runbook.workflowRef))
 

@@ -46,7 +46,7 @@ public record RunbookDto {
     [Required]public required Guid
     DocId { get; init; }
     [Required]public required WorkflowRef
-    Workflow { get; init; }
+    WorkflowRef { get; init; }
 
     public static RunbookDto FromEntity(Runbook runbook) {
         return new RunbookDto {
@@ -57,7 +57,7 @@ public record RunbookDto {
             Rank = runbook.Rank,
             Name = runbook.Name,
             DocId = runbook.DocId,
-            Workflow = new() { Id = runbook.WorkflowId, Revision = runbook.WorkflowRevision }
+            WorkflowRef = new() { Id = runbook.WorkflowId, Revision = runbook.WorkflowRevision }
         };
     }
 }

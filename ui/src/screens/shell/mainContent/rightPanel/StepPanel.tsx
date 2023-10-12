@@ -8,10 +8,8 @@ import { CreateStep } from "./CreateStep"
 export const StepPanel = observer(() => {
     const ctx = useWorkspaceCtx()
 
-    const workflow = ctx.activeRunbook?.workflow
+    const workflow = ctx.activeWorkflow
     const step = workflow?.selectedStep
-
-    console.log("Huh")
 
     return <>
         {step && <WorkflowStepSettings/>}

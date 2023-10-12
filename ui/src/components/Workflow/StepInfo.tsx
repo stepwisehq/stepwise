@@ -1,6 +1,6 @@
 import { observer } from "mobx-react-lite"
 import { AriaButtonProps } from "react-aria"
-import { Step, StepStatus } from "@/stores/WorkflowDefinition"
+import { AbstractStep, StepStatus } from "@/stores/WorkflowDefinition"
 import { IconCircleDotted, IconProgress, IconProgressCheck, IconUsers } from "@tabler/icons-react"
 import { SplitGroup } from "../SplitGroup/SplitGroup"
 import clsx from "clsx"
@@ -15,7 +15,7 @@ const Styles = {
 }
 
 interface Props extends React.PropsWithChildren<AriaButtonProps> {
-    step: Step
+    step: AbstractStep
     selected?: boolean
     variant?: 'default' | 'chip'
 }

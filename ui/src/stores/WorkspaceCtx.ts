@@ -1,4 +1,4 @@
-import { makeAutoObservable } from "mobx"
+import { makeAutoObservable, toJS } from "mobx"
 import { Runbook, RunbookExecution, RunbookStore } from "./Runbook"
 import { WorkflowStore } from "./Workflow"
 import { Workflow } from "./WorkflowDefinition"
@@ -63,6 +63,16 @@ export class WorkspaceCtx {
         return orgId
     }
 
+    get activeWorkflow() {
+        if (this.mode == WorkspaceMode.Execute) {
+            if (!this.activeRunbookExecution) return null
+            return this.workflows.getByRef(this.activeRunbookExecution.workflowRef)
+        } else {
+            if (!this.activeRunbook) return null
+            else return this.workflows.getByRef(this.activeRunbook.workflowRef)
+        }
+    }
+
     async createRunbook(orgId: number, parent?: Runbook, name?: string) {
         const [runbook] = await this.runbooks.create(orgId, 1, name, parent)
         this.workflows.load(runbook.orgId, runbook.workflowRef.id)
@@ -109,13 +119,14 @@ export class WorkspaceCtx {
     }
 
     async loadActiveRunbookExecution(executionId: string) {
-        const runbookExecution = await this.runbooks.loadRunbookExecution(this.orgCtx.orgId!, executionId)
-        const runbook = await this.runbooks.loadById(this.orgId, runbookExecution.runbookId)
-        this.setActiveRunbook(runbook, WorkspaceMode.Execute)
-        const wf = await this.workflows.load(runbook.orgId, runbookExecution.workflowRef.id, runbookExecution.workflowRef.revision)
-
-        runbook.workflow = wf
-        this.setActiveRunbookExecution(runbookExecution)
+        
+        // const runbookExecution = await this.runbooks.loadRunbookExecution(this.orgCtx.orgId!, executionId)
+        // const runbook = await this.runbooks.loadById(this.orgId, runbookExecution.runbookId)
+        // this.setActiveRunbook(runbook, WorkspaceMode.Execute)
+        // const wf = await this.workflows.load(runbook.orgId, runbookExecution.workflowRef.id, runbookExecution.workflowRef.revision)
+        // console.log("fooo", toJS(runbookExecution))
+        // // runbook.workflow = wf
+        // this.setActiveRunbookExecution(runbookExecution)
     }
 
     async loadActiveRunbook(id: string, mode = WorkspaceMode.Read) {

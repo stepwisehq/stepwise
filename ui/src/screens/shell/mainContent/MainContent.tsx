@@ -1,0 +1,64 @@
+import { observer } from "mobx-react-lite"
+import { useContext } from "react"
+
+import { SwPanel } from "@/components/Panel/Panel"
+import { WorkspaceContext } from "@/contexts"
+import { RunbookView, WorkspaceMode } from "@/stores/WorkspaceCtx"
+import { Editor } from "@/widgets/Editor"
+import { Designer } from "@/widgets/Designer"
+
+import { ExecutionStatusBar } from "../ExecutionStatusBar"
+import { ContextBar } from './ContextBar'
+import { LeftPanel } from "./leftPanel/LeftPanel"
+import { RightPanel } from "./rightPanel/RightPanel"
+
+import './MainContent.css'
+
+export const MainContent = observer(() => {
+    const workspaceCtx = useContext(WorkspaceContext)!
+    const workflow = workspaceCtx.activeWorkflow
+
+    return (
+        <div  style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
+
+            <div
+                className="bg-gray-50 w-[20%] min-w-[320px] flex-none dark:bg-zinc-900 border-r border-gray-300 dark:border-zinc-700"
+            >
+                <LeftPanel/>
+            </div>
+            <div
+                id="main-content-center"
+                className="h-full"
+                style={{width: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, flexGrow: 1, overflow: 'hidden', minWidth: '600px', flexBasis: 0}}
+            >
+                <ContextBar/>
+                {workspaceCtx.mode == WorkspaceMode.Execute && workspaceCtx?.activeWorkflow?.state && <>
+                    <div className="shrink-0 min-h-0 flex flex-col">
+                        <ExecutionStatusBar execution={workspaceCtx.activeWorkflow!} />
+                    </div>
+                </>}
+                <div className="h-full min-h-0">
+                    {workspaceCtx.view == RunbookView.Runbook && <Editor doc={workspaceCtx.activeDoc}/>}
+                    {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
+                </div>
+            </div>
+            <SwPanel
+                id="main-panel-right"
+                className="
+                    grow-1
+                    shrink-1
+                    min-w-[300px]
+                    dark:bg-zinc-900
+                    border-l
+                    border-gray-300
+                    bg-gray-50
+                    dark:border-zinc-700"
+                initX={400}
+                axis="left"
+            >
+                <RightPanel/>
+            </SwPanel>
+        </div>
+    )
+})
+MainContent.displayName = 'MainContent'

@@ -144,7 +144,7 @@ export interface RunbookDto {
   workspaceId: number;
   rank: string;
   docId: string;
-  workflow: WorkflowRef;
+  workflowRef: WorkflowRef;
 }
 
 export interface RunbookCreateDto {

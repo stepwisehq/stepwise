@@ -6,7 +6,7 @@ import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
 import { SwText } from "@/components/Text/Text"
 import { OrgContext, WorkspaceContext } from "@/contexts"
 import { RunbookView, WorkspaceCtx, WorkspaceMode } from "@/stores/WorkspaceCtx"
-import { IconBook, IconCircleCheck, IconEdit, IconExternalLink, IconFolder, IconListCheck, IconListDetails, IconPlayerPlay, IconSettings } from "@tabler/icons-react"
+import { IconBook, IconCircleCheck, IconEdit, IconExternalLink, IconListCheck, IconListDetails, IconPlayerPlay, IconSettings } from "@tabler/icons-react"
 import { observer } from "mobx-react-lite"
 import { useContext } from "react"
 import { SwIcon } from "@/components/Icon/Icon"
@@ -73,7 +73,7 @@ function writeControls(workspace: WorkspaceCtx) {return (
 )}
 
 function readControls(workspace: WorkspaceCtx) {
-    const { workflow } = workspace.activeRunbook!
+    const workflow = workspace.activeWorkflow
 
     return (
     <div className="flex gap-2">

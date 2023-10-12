@@ -11,14 +11,14 @@ import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { useTaskStore } from '@/stores/Tasks'
 import { useWorkflowStore } from '@/stores/Workflow'
-import { Step, TaskStep, StepType, PromptStep, PromptType, StepStatus } from "@/stores/WorkflowDefinition"
-import { SplitGroup } from "../SplitGroup/SplitGroup"
-import { SwButton } from "../Button/Button"
-import { LegacyTextField } from "../Input/TextField"
-import { Item, Select } from '../Select/Select'
-import { SwTextField } from '../TextField/TextField'
-import { SwText } from '../Text/Text'
-import { FileUploader, ImageTypes, MediaType } from '../FileUploader/FileUploader'
+import { AbstractStep, TaskStep, StepType, PromptStep, PromptType, StepStatus } from "@/stores/WorkflowDefinition"
+import { SplitGroup } from "../../../../components/SplitGroup/SplitGroup"
+import { SwButton } from "../../../../components/Button/Button"
+import { LegacyTextField } from "../../../../components/Input/TextField"
+import { Item, Select } from '../../../../components/Select/Select'
+import { SwTextField } from '../../../../components/TextField/TextField'
+import { SwText } from '../../../../components/Text/Text'
+import { FileUploader, ImageTypes, MediaType } from '../../../../components/FileUploader/FileUploader'
 import { StepWiseUpload, UploadStore } from '@/stores/Upload'
 import { useRootStore } from '@/hooks/useStores'
 import { useExecutionAttachmentStore } from '@/stores/AttachmentStore'
@@ -105,11 +105,8 @@ const uiSchema: UiSchema = {
 }
 
 export const WorkflowStepSettings = observer(() => {
-    const workflows = useWorkflowStore()
-    const tasks = useTaskStore()
-
     const workspaceCtx = useContext(WorkspaceContext)!
-
+    const tasks = useTaskStore()
     const readOnly = [WorkspaceMode.Execute, WorkspaceMode.Read].includes(workspaceCtx.mode)
     console.log(workspaceCtx.mode, readOnly)
 
@@ -120,17 +117,16 @@ export const WorkflowStepSettings = observer(() => {
     const runbook = workspaceCtx.activeRunbook
     if (!runbook) return <></>
     // const workflow = workflows.workflowsByRef.get(workflows.refToKey(runbook.workflowRef))
-    const workflow = runbook.workflow
+    const workflow = workspaceCtx.activeWorkflow
     const step = workflow?.selectedStep
     if (!step) return <></>
-
 
     return <StepSettings step={step} key={step as any} />
 })
 
 
 interface StepSettingProps extends React.PropsWithoutRef<{}> {
-    step: Step
+    step: AbstractStep
 }
 
 
@@ -143,26 +139,28 @@ const StepSettings = observer(({step}: StepSettingProps) => {
     const workflow = step.workflow!
     const execution = workspaceCtx.activeRunbookExecution
 
+    console.log("foo")
+
     const [isDirty, setIsDirty] = useState(false)
     const [originalStep, setOriginalStep] = useState(step.toDefinition())
-    const [vm, setVm] = useState(Step.FromSpec(step.name, originalStep, workflow))
+    const [vm, setVm] = useState(AbstractStep.FromSpec(step.key, originalStep, workflow))
 
     const [uploads] = useState(() => new UploadStore() )
 
     useEffect(() => {
         setOriginalStep(step.toDefinition())
-        setVm(Step.FromSpec(step.key, step.toDefinition(), workflow))
+        setVm(AbstractStep.FromSpec(step.key, step.toDefinition(), workflow))
         setIsDirty(false)
     }, [step])
 
     const reset = () => {
-        setVm(Step.FromSpec(step.key, originalStep, workflow))
+        setVm(AbstractStep.FromSpec(step.key, originalStep, workflow))
         setIsDirty(false)
     }
 
     return (
         <div className='h-full sw-scroller--slim p-2'>
-            <div className="t text-2xl font-semibold">{vm.name}</div>
+            <div className="t text-2xl font-semibold">{vm.displayName}</div>
             <LegacyTextField
                 label="Type"
                 value={vm.type}
@@ -251,8 +249,8 @@ const StepSettings = observer(({step}: StepSettingProps) => {
 
 interface ConcreteStepSettingsProps extends React.PropsWithoutRef<{}> {
     readonly: boolean
-    step: Step
-    onSubmit: (data: Step) => void
+    step: AbstractStep
+    onSubmit: (data: AbstractStep) => void
     isDirty: boolean
     setIsDirty: (isDirty: boolean) => void
     reset: () => void
@@ -400,7 +398,7 @@ function updatePromptStep(step: PromptStep, data: any) {
     })
 }
 
-const StepAttachments = observer(({step}: {step: Step}) => {
+const StepAttachments = observer(({step}: {step: AbstractStep}) => {
     const attachments = useExecutionAttachmentStore()
     const wf = step.workflow
 
@@ -416,7 +414,7 @@ const StepAttachments = observer(({step}: {step: Step}) => {
     </>
 })
 
-function updateTaskStep(step: Step, data: any) {
+function updateTaskStep(step: AbstractStep, data: any) {
     console.log("Update task")
     runInAction(() => {
         step.name = data.name

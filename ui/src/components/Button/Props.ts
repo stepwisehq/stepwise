@@ -1,7 +1,7 @@
 import type { ButtonProps as AriaButtonProps } from 'react-aria-components'
 
 
-export interface SwButtonProps extends AriaButtonProps {
+export interface SwButtonProps extends Omit<AriaButtonProps, "style"> {
     variant?: 'cta' | 'primary' | 'secondary' | 'link' | 'icon'
 
     style?: 'fill' | 'outline'

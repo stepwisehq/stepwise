@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react'
-import { LegacyTextField } from '../Input/TextField'
+import { LegacyTextField } from '../../../../components/Input/TextField'
 import { useState } from 'react'
 import { WorkflowStepEntry } from './WorkflowStep'
-import { Step, StepType } from '@/stores/WorkflowDefinition'
+import { AbstractStep, StepType } from '@/stores/WorkflowDefinition'
 
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
@@ -13,7 +13,7 @@ const meta = {
 } satisfies Meta<typeof LegacyTextField>
 
 export default meta
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<typeof meta>
 
 export const Default = {
     render: () => {
@@ -21,7 +21,7 @@ export const Default = {
 
         return (
         <WorkflowStepEntry
-            step={Step.FromSpec("Step One", {type: StepType.Prompt, end: true, comment: "The first step"})}
+            step={AbstractStep.FromSpec("Step One", {type: StepType.Prompt, key: "Step One", end: true, comment: "The first step"})}
             onInsertAfter={(step, next) => {}}>
 
         </WorkflowStepEntry>

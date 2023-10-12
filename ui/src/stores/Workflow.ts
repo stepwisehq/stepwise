@@ -1,6 +1,6 @@
 import { StepWise, WorkflowDto, WorkflowRef } from "@/client"
 import { makeAutoObservable, toJS } from "mobx"
-import { BulkResponse, Step, Workflow } from "./WorkflowDefinition"
+import { BulkResponse, AbstractStep, Workflow } from "./WorkflowDefinition"
 import { createUseStore } from "./util"
 import { TransferProgressEvent } from "@azure/core-rest-pipeline"
 import { OperationRequestOptions } from "@azure/core-client"
@@ -40,7 +40,7 @@ const Sample = {
 
 export class WorkflowStore {
     workflows: Workflow[] = []
-    workflowsByRef = new Map<string, Workflow>()
+    byRef = new Map<string, Workflow>()
 
     private eventTarget: WorkflowStoreEventTarget = new WorkflowStoreEventTarget
 
@@ -63,9 +63,9 @@ export class WorkflowStore {
 
     add(workflow: Workflow) {
         const key = this.refToKey(workflow.ref!)
-        if (this.workflowsByRef.has(key)) return this.workflowsByRef.get(key)
+        if (this.byRef.has(key)) return this.byRef.get(key)
         this.workflows.push(workflow)
-        this.workflowsByRef.set(key, workflow)
+        this.byRef.set(key, workflow)
         this.eventTarget.dispatchEvent(new CustomEvent(WorkflowEvent.Loaded, {detail: workflow}))
         workflow.onDidChange((evt) => this.eventTarget.dispatchEvent(new CustomEvent(WorkflowEvent.Changed, {detail: evt.detail})))
         return workflow
@@ -90,7 +90,7 @@ export class WorkflowStore {
         return await this.attachments.createAttachment(file, wf.orgId, wf.state!.executionId!, null, opts)
     }
 
-    async createStepAttachment(step: Step, file: File, opts?: OperationRequestOptions) {
+    async createStepAttachment(step: AbstractStep, file: File, opts?: OperationRequestOptions) {
         const wf = step.workflow!
         return await this.attachments.createAttachment(file, wf.orgId, wf.state!.executionId!, step.id, opts)
     }
@@ -127,7 +127,7 @@ export class WorkflowStore {
         })
         const executionDto = await this.sw.executionGet(1, executionId)
         console.log(executionDto)
-        const workflow = this.workflowsByRef.get(this.refToKey(executionDto.workflow!))
+        const workflow = this.byRef.get(this.refToKey(executionDto.workflow!))
         workflow?.updateFromExecutionDto(executionDto)
     }
 
@@ -137,6 +137,15 @@ export class WorkflowStore {
         const executionDto = await this.sw.executionGet(1, executionId)
         console.log(executionDto)
         wf.updateFromExecutionDto(executionDto)
+    }
+
+    getByRef(ref: WorkflowRef): Nullable<Workflow> {
+        if (ref.revision == 0) {
+            let wf: Nullable<Workflow> = null
+            this.workflows.forEach(w => { if (w.ref.id == ref.id && w.ref.revision >= (wf?.ref.revision ?? 0)) wf = w } )
+            return wf
+        }
+        return this.byRef.get(this.refToKey(ref)) ?? null
     }
 
     refToKey(ref: WorkflowRef) {
@@ -163,7 +172,7 @@ export enum WorkflowEvent {
 
 export interface WorkflowChange {
     workflow: Workflow
-    steps: Step[]
+    steps: AbstractStep[]
 }
 
 export interface WorkflowLoadedEvt extends CustomEvent<Workflow> {}

@@ -77,6 +77,7 @@ public abstract class AbstractStep {
     [JsonIgnore]
     public abstract StepType Type { get; }
     public Guid Id { get; init; } = Guid.NewGuid();
+    public string? Name { get; init; }
     public string? Comment { get; init; }
     public abstract string? Next { get; set; }
     public abstract bool IsTerminal { get; }

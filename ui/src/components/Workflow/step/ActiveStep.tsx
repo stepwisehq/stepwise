@@ -1,13 +1,13 @@
 import { FileUploader } from "@/components/FileUploader/FileUploader"
 import { StepWiseUpload, UploadStore } from "@/stores/Upload"
 import { useWorkflowStore } from "@/stores/Workflow"
-import { Step } from "@/stores/WorkflowDefinition"
+import { AbstractStep } from "@/stores/WorkflowDefinition"
 import { observer } from "mobx-react-lite"
 import { useState } from "react"
 
 
 export interface ActiveStepProps {
-    step: Step
+    step: AbstractStep
 }
 
 export const ActiveStep = observer(({step}: ActiveStepProps) => {

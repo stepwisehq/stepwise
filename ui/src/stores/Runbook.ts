@@ -1,12 +1,12 @@
 import { makeAutoObservable, runInAction } from "mobx"
 
-import { StepWise } from "../client/stepWise.js"
-import { DocStore, IDoc } from "./DocStore.js"
-import { ExecutionStatus, WorkflowRef } from "@/client/index.js"
-import { WorkflowLoadedEvt, WorkflowStore } from "./Workflow.js"
-import { Workflow } from "./WorkflowDefinition.js"
-import { createUseStore } from "./util.js"
-import { loggedMethod } from "@/util/logmethod.js"
+import { StepWise } from "../client/stepWise"
+import { DocStore, IDoc } from "./DocStore"
+import { ExecutionStatus, WorkflowRef } from "@/client/index"
+import { WorkflowLoadedEvt, WorkflowStore } from "./Workflow"
+import { Workflow } from "./WorkflowDefinition"
+import { createUseStore } from "./util"
+import { loggedMethod } from "@/util/logmethod"
 
 export enum RunbookMoveOp {
     InsertInto = "InsertInto",
@@ -28,6 +28,10 @@ export class RunbookStore {
 
     get runbookRoots() {
         return this.runbooks.filter(r => !r.parent)
+    }
+
+    workflowFor(runbook: IRunbook): Nullable<Workflow> {
+        return this.workflows.getByRef(runbook.workflowRef)
     }
 
     async create(org: number, workspace: number, name: string = "Untitled Runbook", parent?: Runbook) {
@@ -112,7 +116,6 @@ export class RunbookStore {
 
     async execute(runbook: Runbook) {
         const ex = await this.sw.runbookExecute(runbook.orgId, runbook.id)
-        await this.workflows.refresh(runbook.workflow!, ex.executionId)
         return new RunbookExecution(ex)
     }
 
@@ -148,7 +151,7 @@ export class RunbookStore {
     handleWorkflowLoaded({detail: workflow}: WorkflowLoadedEvt) {
         const runbook = this.runbooks.find(r => r.workflowRef.id === workflow.ref!.id)
         if (!runbook) return
-        runbook.workflow = workflow
+        // runbook.workflow = workflow
     }
 
     private sort() {
@@ -166,7 +169,7 @@ export interface IRunbook {
     workspaceId: number
     name?: string
     docId: string
-    workflow: WorkflowRef
+    workflowRef: WorkflowRef
     rank?: string
 }
 
@@ -178,7 +181,6 @@ export class Runbook {
     docId!: string
     doc!: IDoc
     workflowRef!: WorkflowRef
-    workflow?: Workflow
     rank!: string
     executions: RunbookExecution[] = []
 
@@ -186,6 +188,7 @@ export class Runbook {
     private _children: Runbook[] = []
 
     static MimeType = 'sw/runbook'
+
 
     get children() {
         return this._children.slice().sort((a, b) => a.rankKey.localeCompare(b.rankKey))
@@ -266,7 +269,7 @@ export class Runbook {
         this.name = spec.name!
         this.docId = spec.docId
         this.doc = {id: this.docId, version: 0, orgId: this.orgId}
-        this.workflowRef = { id: spec.workflow.id, revision: spec.workflow.revision }
+        this.workflowRef = { id: spec.workflowRef.id, revision: spec.workflowRef.revision }
         this.rank = spec.rank!
     }
 
@@ -278,7 +281,7 @@ export class Runbook {
             workspaceId: this.workspaceId,
             name: this.name,
             docId: this.docId,
-            workflow: this.workflowRef,
+            workflowRef: this.workflowRef,
             rank: this.rank
         }
     }
