@@ -41,7 +41,7 @@ interface AckButtonProps {
 
 const AckButton = observer(({step, onPress}: AckButtonProps) => {
 
-    const label = step.status == StepStatus.Succeeded ? 'Completed' : 'Incomplete'
+    const label = step.status == StepStatus.Succeeded ? 'Completed' : 'Complete'
 
     const icon = step.status == StepStatus.Succeeded ? IconCheckbox : IconSquare
 

@@ -19,7 +19,7 @@ import { SwPanel } from "@/components/Panel/Panel"
 import { ContextBar } from '../shell/ContextBar.js'
 import { ExecutionStatusBar } from "./ExecutionStatusBar.js"
 import { StepPanel } from "@/components/Workflow/StepPanel.js"
-
+import './MainContent.css'
 
 export const MainContent = observer(() => {
     const orgCtx = useContext(OrgContext)!
@@ -73,6 +73,7 @@ export const MainContent = observer(() => {
                 </AriaTabs>
             </div>
             <div
+                id="main-content-center"
                 className="h-full"
                 style={{width: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, flexGrow: 1, overflow: 'hidden', minWidth: '600px', flexBasis: 0}}
             >

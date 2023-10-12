@@ -19,21 +19,21 @@ export const BaseButtonStyles = {
         md: 'text-sm py-1 rounded h-[2rem] min-w-[2rem]',
         lg: 'text-base py-2 px-3 rounded',
     },
-    main: 'inline-flex max-w-fit items-center justify-center font-medium text-center transition duration-75 ease-out hover:ease-in shrink-0 h-min border-[0.15rem]',
+    main: 'inline-flex max-w-fit items-center justify-center font-medium text-center transition duration-75 ease-out hover:ease-in shrink-0 border-[0.15rem]',
     hover: '',
     focus: 'focus:ring-2',
     variant: {
         cta: {
             fill: 'bg-green-600 border-green-600 hover:bg-green-900 hover:border-green-900 text-white focus:ring-green-300',
-            outline: 'border-green-600 text-green-600 hover:bg-lime-200'
+            outline: 'border-green-600 text-green-500 hover:bg-lime-900'
         },
         primary: {
             fill: 'bg-indigo-600 border-indigo-600 hover:bg-indigo-900 hover:border-indigo-900 text-white focus:ring-indigo-300',
-            outline: 'border-indigo-600 text-indigo-600 hover:bg-indigo-300 dark:text-blue-300 dark:border-blue-300 dark:hover:bg-blue-800'
+            outline: 'border-indigo-600 text-indigo-600 hover:bg-indigo-300 dark:text-blue-300 dark:border-blue-300 dark:hover:bg-blue-950'
         },
         secondary: {
             fill: 'bg-gray-200 hover:bg-gray-300 text-gray-900 border-gray-200 hover:border-gray-300 dark:bg-gray-700 dark:hover:bg-gray-800 dark:text-gray-200 dark:border-gray-700 focus:ring-gray-300',
-            outline: 'border-gray-300 hover:border-gray-400 hover:bg-gray-200',
+            outline: 'border-gray-300 hover:border-gray-400 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700',
         },
         icon: {
             fill: 'border-transparent p-0',

@@ -143,7 +143,7 @@ export const RunbookList = observer(() => {
 
                     const displayMenu = props.isHovered || menuOpen
                     return (<>
-                    <SwButton slot="drag">
+                    <SwButton variant="icon" slot="drag">
                         <IconDragDrop size={15}/>
                     </SwButton>
                     <span className="truncate text-sm" title={item.name}>{item.name}</span>
