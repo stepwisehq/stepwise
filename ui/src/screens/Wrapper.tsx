@@ -30,6 +30,8 @@ export const Wrapper = ({children, routePath}: Props) => {
     }, [])
 
     useMemo(() => {
+        console.log(matches)
+        console.timeEnd("Navigate")
         if (params.org) orgCtx.orgId = Number(params.org)
         if (routePath == RoutePath.EditRunbook) {
             if (params.runbook) workspaceCtx.loadActiveRunbook(params.runbook)

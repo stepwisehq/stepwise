@@ -7,13 +7,30 @@ import { useEffect, useState } from "react"
 import { ProgressBar } from 'react-aria-components'
 
 import './ProgressBar.css'
+import { SwButton } from '@/components'
+import { IconArrowLeft } from '@tabler/icons-react'
+import { SwIcon } from '@/components/Icon/Icon'
+import { SwText } from '@/components/Text/Text'
+import { useWorkspaceCtx } from '@/contexts'
+import { useNavigate } from 'react-router-dom'
 
 export const ExecutionStatusBar = observer(({execution}: {execution: Workflow}) => {
+    const workspaceCtx = useWorkspaceCtx()
+    const runbook = workspaceCtx.activeRunbook!
+    const navigate = useNavigate()
     const state = execution.state
 
     return <>
         <SplitGroup className="p-4">
-            <div/>
+            <div>
+                <SwButton onPress={() => {
+                    workspaceCtx.setActiveRunbook(workspaceCtx.activeRunbook!)
+                    navigate(`/${runbook.orgId}/${runbook.workspaceId}/${runbook.id}`)
+                }}>
+                    <SwIcon icon={IconArrowLeft}/>
+                    <SwText>Exit Execution</SwText>
+                </SwButton>
+            </div>
             <div>
                 <DurationDisplay state={execution.state!}/>
             </div>

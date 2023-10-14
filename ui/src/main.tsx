@@ -2,9 +2,9 @@ import { createRoot } from 'react-dom/client'
 import './main.css'
 import '@/components/styles/global.css'
 
-import { StepWise } from './client/index.js'
-import { RootStore } from './stores/Root.js'
-import { RootContext, WorkspaceContext, OrgContext } from './contexts.js'
+import { StepWise } from './client/index'
+import { RootStore } from './stores/Root'
+import { RootContext, WorkspaceContext, OrgContext } from './contexts'
 import { OrgCtx } from './stores/OrgCtx'
 
 import { Wrapper } from './screens/Wrapper'

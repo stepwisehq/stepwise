@@ -5,6 +5,7 @@ import { RootContext, WorkspaceContext } from "../../../../contexts.js"
 import { WorkflowStepEntry } from "./WorkflowStep.js"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx.js"
 import { toJS } from "mobx"
+import { CreateStepCta } from "./CreateStepCta.js"
 
 
 
@@ -23,13 +24,15 @@ export const WorkflowStepList = observer(() => {
 
     console.log("foooo", toJS(workflow))
 
+    if (workflow.stepsById.size == 0) return <CreateStepCta/>
+
     return (
         <div className="flex flex-col h-full">
-            <div className="mb-1.5 pl-4">
+            {/* <div className="mb-1.5 pl-4">
                 <SwButton variant="link" onPress={() => {workflow.createStep(); workflows.save(workflow)}}>
                     <span className="underline">Create</span>
                 </SwButton>
-            </div>
+            </div> */}
             <div className="flex flex-col gap-y-2 sw-scroller--slim p-2">
                 {workflow.stepList.map(s =>
                     <div key={s.id} className="w-full flex-grow">

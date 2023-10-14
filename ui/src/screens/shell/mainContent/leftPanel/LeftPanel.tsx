@@ -63,7 +63,6 @@ function tabsToInclude(runbookSelected: boolean) {
         <SwTab id="WfS" variant="compact">
             <div className="flex justify-center flex-col text-center h-10 w-6">
                 <IconListDetails className="h-7 w-7 mx-auto"/>
-
             </div>
         </SwTab>
     )

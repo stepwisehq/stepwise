@@ -39,10 +39,10 @@ export const ContextBar = observer(() => {
                                     <Icon icon={IconListCheck}/>
                                     <div>Workflow</div>
                                 </SwTab>
-                                <SwTab id="output">
+                                {/* <SwTab id="output">
                                     <Icon icon={IconListDetails}/>
                                     <div>Output</div>
-                                </SwTab>
+                                </SwTab> */}
                             </SwTabList>
                         </SwTabs> :
                     <></>}

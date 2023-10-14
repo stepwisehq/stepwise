@@ -31,11 +31,11 @@ export const Header = observer(() => {
                                 <RunbookSearch/>
                             </div>
                             <div className="flex gap-4 items-center shrink">
-                                <SwToggleButton isQuiet isSelected isDisabled>Runbooks</SwToggleButton>
-                                <SwToggleButton isQuiet isDisabled>Activity</SwToggleButton>
+                                {/* <SwToggleButton isQuiet isSelected isDisabled>Runbooks</SwToggleButton> */}
+                                {/* <SwToggleButton isQuiet isDisabled>Activity</SwToggleButton> */}
                                 {/* <SwToggleButton isQuiet isDisabled>Vault</SwToggleButton>
                                 <SwToggleButton isQuiet isDisabled>Integrations</SwToggleButton> */}
-                                <SwToggleButton isQuiet isDisabled>Settings</SwToggleButton>
+                                {/* <SwToggleButton isQuiet isDisabled>Settings</SwToggleButton> */}
                                 {/* <AriaTextField aria-label="Search" icon={IconSearch} placeholder="Search"/> */}
                                 <UserMenu/>
                                         {/* <Dialog>

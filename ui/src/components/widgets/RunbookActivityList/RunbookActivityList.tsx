@@ -1,29 +1,34 @@
 import { GridList, Item } from "react-aria-components"
-import { SwTable } from "@/components/Table/Table"
+import { useNavigate } from "react-router-dom"
+
+import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
 import { useWorkspaceCtx } from "@/contexts"
 import { RunbookExecution } from "@/stores/Runbook"
 import { ExecutionStatus } from "@/stores/WorkflowDefinition"
+import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { IconProgress, IconProgressCheck, IconProgressX } from "@tabler/icons-react"
-import { Cell, Column, ResizableTableContainer, Row, TableBody, TableHeader } from "react-aria-components"
 
 import './RunbookActivityList.css'
-import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
-import { useNavigate } from "react-router-dom"
 
 export const RunbookActivityList = ({executions}: {executions: RunbookExecution[]}) => {
     const workspaceCtx = useWorkspaceCtx()
     const navigate = useNavigate()
+
+    const selectKeys = workspaceCtx.mode == WorkspaceMode.Execute ?
+        [workspaceCtx.activeRunbookExecution?.id ?? ""] :
+        []
 
     return <>
         <GridList
             className="sw-activitylist"
             selectionMode="single"
             items={executions}
-            selectedKeys={[workspaceCtx.activeRunbookExecution?.id ?? ""]}
+            selectedKeys={selectKeys}
             onSelectionChange={id => {
                 if (id == 'all' || id.size == 0) return
                 const key = id.entries().next().value[0]
                 workspaceCtx.setActiveRunbookExecution(executions.find(e => e.id == key)!)
+                console.time("Navigate")
                 navigate(`/${workspaceCtx.orgCtx.orgId}/1/runbook-execution/${key}`)
             }}
         >

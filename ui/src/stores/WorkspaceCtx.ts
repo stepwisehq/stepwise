@@ -1,4 +1,4 @@
-import { makeAutoObservable, toJS } from "mobx"
+import { makeAutoObservable, runInAction, toJS } from "mobx"
 import { Runbook, RunbookExecution, RunbookStore } from "./Runbook"
 import { WorkflowStore } from "./Workflow"
 import { Workflow } from "./WorkflowDefinition"
@@ -119,14 +119,13 @@ export class WorkspaceCtx {
     }
 
     async loadActiveRunbookExecution(executionId: string) {
-        
-        // const runbookExecution = await this.runbooks.loadRunbookExecution(this.orgCtx.orgId!, executionId)
-        // const runbook = await this.runbooks.loadById(this.orgId, runbookExecution.runbookId)
-        // this.setActiveRunbook(runbook, WorkspaceMode.Execute)
-        // const wf = await this.workflows.load(runbook.orgId, runbookExecution.workflowRef.id, runbookExecution.workflowRef.revision)
-        // console.log("fooo", toJS(runbookExecution))
-        // // runbook.workflow = wf
-        // this.setActiveRunbookExecution(runbookExecution)
+        const runbookExecution = await this.runbooks.loadRunbookExecution(this.orgCtx.orgId!, executionId)
+        const runbook = await this.runbooks.loadById(this.orgId, runbookExecution.runbookId)
+        const wf = await this.workflows.load(runbook.orgId, runbookExecution.workflowRef.id, runbookExecution.workflowRef.revision)
+        runInAction(() => {
+            this.setActiveRunbook(runbook, WorkspaceMode.Execute)
+            this.setActiveRunbookExecution(runbookExecution)
+        })
     }
 
     async loadActiveRunbook(id: string, mode = WorkspaceMode.Read) {
