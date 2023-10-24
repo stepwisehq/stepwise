@@ -53,7 +53,7 @@ export const LeftPanel = observer(() => {
 function tabsToInclude(runbookSelected: boolean) {
     const tabs = [
         <SwTab id="RbL" variant="compact">
-            <div className="flex justify-center flex-col text-center h-10 w-6">
+            <div className="flex justify-center flex-col text-center h-10 w-4">
                 <IconBook2 className="h-7 w-7 mx-auto"/>
             </div>
         </SwTab>
@@ -61,7 +61,7 @@ function tabsToInclude(runbookSelected: boolean) {
 
     runbookSelected && tabs.push(
         <SwTab id="WfS" variant="compact">
-            <div className="flex justify-center flex-col text-center h-10 w-6">
+            <div className="flex justify-center flex-col text-center h-10 w-4">
                 <IconListDetails className="h-7 w-7 mx-auto"/>
             </div>
         </SwTab>

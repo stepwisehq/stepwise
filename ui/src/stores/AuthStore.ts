@@ -1,19 +1,17 @@
-import { makeAutoObservable } from "mobx"
+import { action, makeAutoObservable, observable } from "mobx"
 import { ErrorDto, StepWise } from "@/client"
 import { PipelineRequest, RestError, SendRequest } from "@azure/core-rest-pipeline"
 import { EvtHandler, EvtOptions } from "@/util/events"
 
 
 export class AuthStore {
-    user?: User
+    @observable accessor user: Nullable<User> = null
 
     private eventTarget = new AuthEventTarget
 
-    constructor(readonly sw: StepWise) {
-        makeAutoObservable(this)
-    }
+    constructor(readonly sw: StepWise) {}
 
-    init() {
+    @action init() {
         const authCookie = parseAuthCookieOrg()
 
         if (authCookie) {
@@ -61,7 +59,7 @@ export class AuthStore {
     async logout(returnUrl?: string) {
         await this.sw.authLogout()
         const user = this.user
-        this.user = undefined
+        this.user = null
         this.eventTarget.dispatchEvent(new CustomEvent(AuthEvent.Logout, {detail: {user, returnUrl}}))
     }
 

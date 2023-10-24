@@ -1,10 +1,10 @@
-import { makeAutoObservable } from "mobx"
+import { action, observable } from "mobx"
 import { AuthLoginEvt, AuthStore, User } from "./AuthStore"
 import { Org, OrgStore } from "./OrgStore"
 
 export class OrgCtx {
-    orgId?: number
-    org?: Org
+    @observable accessor orgId: Nullable<number> = null
+    @observable accessor org: Nullable<Org> = null
 
     name?: string
 
@@ -14,7 +14,6 @@ export class OrgCtx {
         auth: AuthStore,
         orgs: OrgStore
     ) {
-        makeAutoObservable(this)
         this._orgs = orgs
         if (auth.user)
             this.orgId = auth.user.orgId
@@ -22,7 +21,7 @@ export class OrgCtx {
         auth.onDidLogin(this.handleAuthLogin.bind(this))
     }
 
-    handleAuthLogin(evt: AuthLoginEvt) {
+    @action handleAuthLogin(evt: AuthLoginEvt) {
         this.orgId = evt.detail.orgId
         this._orgs.load(this.orgId).then(org => this.org = org)
     }

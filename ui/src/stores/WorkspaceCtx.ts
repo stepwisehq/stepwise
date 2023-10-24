@@ -1,4 +1,4 @@
-import { makeAutoObservable, runInAction, toJS } from "mobx"
+import { action, computed, makeAutoObservable, observable, runInAction, toJS } from "mobx"
 import { Runbook, RunbookExecution, RunbookStore } from "./Runbook"
 import { WorkflowStore } from "./Workflow"
 import { Workflow } from "./WorkflowDefinition"
@@ -37,33 +37,33 @@ interface WorkspaceEventTarget extends EventTarget {
 class WorkspaceEventTarget extends EventTarget {}
 
 export class WorkspaceCtx {
-    orgCtx!: OrgCtx
+    orgCtx: OrgCtx
     runbooks: RunbookStore
     workflows: WorkflowStore
 
-    mode: WorkspaceMode = WorkspaceMode.Read
-    view: RunbookView = RunbookView.Runbook
-    activeRunbook?: Runbook
-    activeDoc?: Doc
-    activeRunbookExecution?: RunbookExecution
-    editor: Nullable<StepWiseEditor> = null
+    @observable accessor mode: WorkspaceMode = WorkspaceMode.Read
+    @observable accessor view: RunbookView = RunbookView.Runbook
+    @observable accessor activeRunbook: Nullable<Runbook> = null
+    @observable accessor activeDoc: Nullable<Doc> = null
+    @observable accessor activeRunbookExecution: Nullable<RunbookExecution> = null
+    @observable accessor editor: Nullable<StepWiseEditor> = null
 
     private eventTarget: WorkspaceEventTarget = new WorkspaceEventTarget
 
     constructor(orgCtx: OrgCtx, runbooks: RunbookStore, workflows: WorkflowStore) {
-        makeAutoObservable(this)
+        // makeAutoObservable(this)
         this.orgCtx = orgCtx
         this.runbooks = runbooks
         this.workflows = workflows
     }
 
-    get orgId() {
-        const orgId = this.orgCtx?.orgId
+    @computed get orgId() {
+        const orgId = this.orgCtx.orgId
         if (orgId === undefined) throw new Error("No orgId set")
         return orgId
     }
 
-    get activeWorkflow() {
+    @computed get activeWorkflow() {
         if (this.mode == WorkspaceMode.Execute) {
             if (!this.activeRunbookExecution) return null
             return this.workflows.getByRef(this.activeRunbookExecution.workflowRef)
@@ -79,21 +79,21 @@ export class WorkspaceCtx {
         this.setActiveRunbook(runbook, WorkspaceMode.Write)
     }
 
-    setActiveEditor(editor: Nullable<StepWiseEditor>) {
+    @action setActiveEditor(editor: Nullable<StepWiseEditor>) {
         this.editor = editor
     }
 
-    setActiveDoc(doc: IDoc) {
+    @action setActiveDoc(doc: IDoc) {
         this.activeDoc?.fromSpec(doc) ?? (this.activeDoc = new Doc(doc))
     }
 
-    setActiveRunbook(runbook: Runbook, mode = WorkspaceMode.Read) {
+    @action setActiveRunbook(runbook: Runbook, mode = WorkspaceMode.Read) {
         this.activeRunbook = runbook
         this.setActiveDoc(runbook.doc)
         this.setMode(mode)
     }
 
-    setActiveRunbookExecution(execution: RunbookExecution) {
+    @action setActiveRunbookExecution(execution: RunbookExecution) {
         this.activeRunbookExecution = execution
         this.setActiveDoc(execution.doc)
         this.workflows.load(execution.orgId, execution.workflowRef.id, execution.workflowRef.revision).then(() => {
@@ -102,12 +102,12 @@ export class WorkspaceCtx {
         this.setMode(WorkspaceMode.Execute)
     }
 
-    setMode(mode: WorkspaceMode) {
+    @action setMode(mode: WorkspaceMode) {
         this.mode = mode
         this.eventTarget.dispatchEvent(new CustomEvent(WorkspaceEvent.ModeChanged, {detail: mode}))
     }
 
-    setRunbookView(view: RunbookView) {
+    @action setRunbookView(view: RunbookView) {
         this.view = view
     }
 

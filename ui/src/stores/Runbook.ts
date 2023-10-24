@@ -1,4 +1,4 @@
-import { makeAutoObservable, runInAction } from "mobx"
+import { action, computed, observable, runInAction } from "mobx"
 
 import { StepWise } from "../client/stepWise"
 import { DocStore, IDoc } from "./DocStore"
@@ -15,18 +15,16 @@ export enum RunbookMoveOp {
 }
 
 export class RunbookStore {
-    runbooks: Runbook[] = []
+    @observable accessor runbooks: Runbook[] = []
+    @observable accessor byId: Map<string, Runbook> = new Map
 
-    byId: Map<string, Runbook> = new Map
-
-    selected?: Runbook
+    @observable accessor selected: Nullable<Runbook> = null
 
     constructor(readonly sw: StepWise, readonly workflows: WorkflowStore, readonly docs: DocStore) {
-        makeAutoObservable(this)
         this.workflows.onDidChangeMode(this.handleWorkflowLoaded.bind(this))
     }
 
-    get runbookRoots() {
+    @computed get runbookRoots() {
         return this.runbooks.filter(r => !r.parent)
     }
 
@@ -42,7 +40,7 @@ export class RunbookStore {
         return this.add(runbook)
     }
 
-    add(...runbooks: IRunbook[]) {
+    @action add(...runbooks: IRunbook[]) {
         const newRunbooks: Runbook[] = []
 
         runbooks.forEach(r => {
@@ -71,12 +69,12 @@ export class RunbookStore {
         return newRunbooks
     }
 
-    remove(runbook: Runbook) {
+    @action remove(runbook: Runbook) {
         this.byId.delete(runbook.id)
         this.runbooks.splice(this.runbooks.indexOf(runbook), 1)
     }
 
-    setSelected(runbook: Runbook) {
+    @action setSelected(runbook: Runbook) {
         this.selected = runbook
     }
 
@@ -164,7 +162,7 @@ export const [RunbookCtx, useRunbookCtx] = createUseStore(RunbookStore)
 
 export interface IRunbook {
     id: string
-    parentId?: string
+    parentId: Nullable<string>
     orgId: number
     workspaceId: number
     name?: string
@@ -174,31 +172,30 @@ export interface IRunbook {
 }
 
 export class Runbook {
-    id!: string
-    orgId!: number
-    workspaceId!: number
-    name!: string
-    docId!: string
-    doc!: IDoc
-    workflowRef!: WorkflowRef
-    rank!: string
-    executions: RunbookExecution[] = []
+    @observable accessor id!: string
+    @observable accessor orgId!: number
+    @observable accessor workspaceId!: number
+    @observable accessor name!: string
+    @observable accessor docId!: string
+    @observable accessor doc!: IDoc
+    @observable accessor workflowRef!: WorkflowRef
+    @observable accessor rank!: string
+    @observable accessor executions: RunbookExecution[] = []
 
-    parent?: Runbook | string
+    @observable accessor parent: Nullable<Runbook | string> = null
     private _children: Runbook[] = []
 
     static MimeType = 'sw/runbook'
 
-
-    get children() {
+    @computed get children() {
         return this._children.slice().sort((a, b) => a.rankKey.localeCompare(b.rankKey))
     }
 
-    get depth() {
+    @computed get depth() {
         return this.ancestors.length
     }
 
-    get subTreeDepth() {
+    @computed get subTreeDepth() {
         let maxDepth = 0
         this.children.forEach(c => {
             const cDepth = c.subTreeDepth + 1
@@ -207,9 +204,9 @@ export class Runbook {
         return maxDepth
     }
 
-    get ancestors() {
+    @computed get ancestors() {
         const ancestors: Runbook[] = []
-        let parent: Runbook | string | undefined = this
+        let parent: Runbook | string | null = this
         while (parent = parent.parent) {
             if (parent instanceof Runbook) ancestors.push(parent)
             else break
@@ -218,17 +215,15 @@ export class Runbook {
     }
 
     constructor(readonly store: RunbookStore, spec: IRunbook) {
-        makeAutoObservable(this)
-
         this.fromSpec(spec)
     }
 
-    get rankKey() {
+    @computed get rankKey() {
         const parentPart = this.parent instanceof Runbook ? `${this.parent.id}` : ""
         return `${parentPart}${this.rank}`
     }
 
-    get prevousSibling(): Runbook | null {
+    @computed get prevousSibling(): Runbook | null {
         const parent = this.parent
 
         if (parent instanceof Runbook) {
@@ -238,7 +233,7 @@ export class Runbook {
         return null
     }
 
-    get nextSibling(): Runbook | null {
+    @computed get nextSibling(): Runbook | null {
         const parent = this.parent
 
         if (parent instanceof Runbook) {
@@ -248,22 +243,22 @@ export class Runbook {
         return null
     }
 
-    addChild(child: Runbook) {
+    @action addChild(child: Runbook) {
         if (child.parent instanceof Runbook) child.parent.removeChild(child)
         if (!this._children.includes(child)) this._children.push(child)
         child.parent = this
     }
 
-    removeChild(child: Runbook) {
+    @action removeChild(child: Runbook) {
         const childIndex = this._children.indexOf(child)
         if (childIndex >= 0)
             this._children.splice(childIndex, 1)
-        child.parent = undefined
+        child.parent = null
     }
 
-    fromSpec(spec: IRunbook) {
+    @action fromSpec(spec: IRunbook) {
         this.id = spec.id
-        this.parent = spec.parentId
+        this.parent = spec.parentId ?? null
         this.orgId = spec.orgId
         this.workspaceId = spec.workspaceId
         this.name = spec.name!
@@ -286,7 +281,7 @@ export class Runbook {
         }
     }
 
-    update(data: Partial<Runbook>) {
+    @action update(data: Partial<Runbook>) {
         data.name && (this.name = data.name!)
         data.rank && (this.rank = data.rank!)
     }
@@ -305,24 +300,23 @@ export interface IRunbookExecution {
 }
 
 export class RunbookExecution {
-    id!: string
-    orgId!: number
-    runbookId!: string
-    executionStatus!: ExecutionStatus
-    workflowRef!: WorkflowRef
-    doc!: IDoc
-    docId!: string
-    docVersion!: number
-    executionId!: string
-    createdAt!: Date
-    updatedAt!: Date
+    @observable accessor id!: string
+    @observable accessor orgId!: number
+    @observable accessor runbookId!: string
+    @observable accessor executionStatus!: ExecutionStatus
+    @observable accessor workflowRef!: WorkflowRef
+    @observable accessor doc!: IDoc
+    @observable accessor docId!: string
+    @observable accessor docVersion!: number
+    @observable accessor executionId!: string
+    @observable accessor createdAt!: Date
+    @observable accessor updatedAt!: Date
 
     constructor(spec: IRunbookExecution) {
-        makeAutoObservable(this)
         this.fromSpec(spec)
     }
 
-    fromSpec(spec: IRunbookExecution) {
+    @action fromSpec(spec: IRunbookExecution) {
         Object.assign(this, spec)
         this.doc = { id: this.docId, version: this.docVersion, orgId: this.orgId}
     }
@@ -340,19 +334,17 @@ export interface IStep {
 }
 
 export class Step {
-    label!: string
-    description?: string
-    symbol!: string
+    @observable accessor label!: string
+    @observable accessor description: Nullable<string> = null
+    @observable accessor symbol!: string
 
     selected: boolean = false
 
     constructor(spec: IStep) {
-        makeAutoObservable(this)
-
         this.fromSpec(spec)
     }
 
-    fromSpec(spec: IStep) {
+    @action fromSpec(spec: IStep) {
         Object.assign(this, spec)
     }
 }

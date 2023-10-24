@@ -7,6 +7,7 @@ import {
 import clsx from 'clsx'
 
 import { TabsProps, TabProps, TabListProps, TabPanelProps } from './Props'
+import './Tabs.css'
 
 export const BaseTabsStyles = {
     outline: 'outline-none focus:outline-none',

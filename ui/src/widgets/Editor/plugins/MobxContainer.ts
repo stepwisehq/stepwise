@@ -4,10 +4,10 @@ import { action, observable } from "mobx"
 
 
 export class MobxContainer implements ICacheContainer {
-    activeMarks: Map<MarkType, boolean> = observable.map(new Map(), {deep: false})
-    activeNodes: Map<NodeType, boolean> = observable.map(new Map(), {deep: false})
-    containingNodes: Map<Node, boolean> = observable.map(new Map(), {deep: false})
-    containingNodeTypes: Map<NodeType, boolean> = observable.map(new Map(), {deep: false})
+    @observable.shallow accessor activeMarks: Map<MarkType, boolean> = new Map()
+    @observable.shallow accessor activeNodes: Map<NodeType, boolean> = new Map()
+    @observable.shallow accessor containingNodes: Map<Node, boolean> = new Map()
+    @observable.shallow accessor containingNodeTypes: Map<NodeType, boolean> = new Map()
 
     runInAction(fn: () => void) {
         action(fn)()

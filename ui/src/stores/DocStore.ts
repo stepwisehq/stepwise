@@ -3,10 +3,7 @@ import { makeAutoObservable } from "mobx"
 
 
 export class DocStore {
-
-    constructor(readonly sw: StepWise) {
-        makeAutoObservable(this)
-    }
+    constructor(readonly sw: StepWise) {}
 
     async publish(doc: IDoc) {
         await this.sw.docPublish(doc.id, doc.orgId)
