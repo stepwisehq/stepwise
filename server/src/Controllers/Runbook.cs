@@ -143,16 +143,7 @@ public class RunbooksController : ControllerBase {
                 AuthorId = userId,
                 Name = dto.Name,
                 Definition = new WorkflowDefinition {
-                    StartAt = "Start",
-                    Steps = new() {
-                        ["Start"] = new PromptStep() {
-                            End = true,
-                            Comment = "First steps.",
-                            Prompts = {
-                                ["Approve"] = new ApprovalPrompt() {}
-                            }
-                        }
-                    }
+                    StartAt = null
                 }
             } }
         };
@@ -315,7 +306,7 @@ public class RunbooksController : ControllerBase {
 
         var schema = await _docs.GetSchemaAsync("v0");
         var docNode = doc.MakeDoc(schema);
-        
+
         var stepNames = new List<string>();
         var stepList = new List<JsonNode>();
         var steps = new Dictionary<string, AbstractStep>();

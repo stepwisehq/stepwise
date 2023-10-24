@@ -152,7 +152,7 @@ export class RunbookStore {
         // runbook.workflow = workflow
     }
 
-    private sort() {
+    @action private sort() {
         this.runbooks.sort((a, b) => {
             return a.rankKey.localeCompare(b.rankKey)
         })
@@ -183,7 +183,7 @@ export class Runbook {
     @observable accessor executions: RunbookExecution[] = []
 
     @observable accessor parent: Nullable<Runbook | string> = null
-    private _children: Runbook[] = []
+    @observable private accessor _children: Runbook[] = []
 
     static MimeType = 'sw/runbook'
 

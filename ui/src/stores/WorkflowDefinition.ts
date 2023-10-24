@@ -1,5 +1,5 @@
 import { cloneDeep, merge } from 'lodash-es'
-import { action, computed, makeAutoObservable, makeObservable, observable, override } from "mobx"
+import { action, computed, observable } from "mobx"
 import { v4 as uuidv4 } from "uuid"
 
 import { ExecutionDto, ExecutionAttachmentDto, WorkflowDto, WorkflowRef, ExecutionStepDto } from "@/client"
@@ -75,23 +75,25 @@ export interface StepState {
 }
 
 export class Workflow {
-    name!: string
-    orgId!: number
-    startAt?: AbstractStep
-    steps: Map<string, AbstractStep> = new Map<string, AbstractStep>()
-    stepsById = new Map<string, AbstractStep>()
-    ref!: WorkflowRef
+    @observable accessor name: string
+    @observable accessor orgId: number
+    @observable accessor startAt: Nullable<AbstractStep> = null
+    @observable accessor steps: Map<string, AbstractStep> = new Map<string, AbstractStep>()
+    @observable accessor stepsById = new Map<string, AbstractStep>()
+    @observable accessor ref!: WorkflowRef
 
-    attachments: Array<ExecutionAttachmentDto> = []
+    @observable accessor attachments: Array<ExecutionAttachmentDto> = []
 
-    selectedStep?: AbstractStep
+    @observable accessor selectedStep: Nullable<AbstractStep> = null
 
-    state?: WorkflowState
+    @observable accessor state: Nullable<WorkflowState> = null
 
     private eventTarget: WorkflowEventTarget = new WorkflowEventTarget
 
-    constructor() {
-        makeAutoObservable(this)
+    constructor(name: string, orgId: number, ref: WorkflowRef) {
+        this.name = name
+        this.orgId = orgId
+        this.ref = ref
     }
 
     onDidChange(handler: EvtHandler<WorkflowChangedEvt>) {
@@ -99,8 +101,8 @@ export class Workflow {
         return () => this.eventTarget.removeEventListener(WorkflowEvent.Changed, handler)
     }
 
-    get stepList() {
-        let curStep: AbstractStep | undefined = this.startAt
+    @computed get stepList() {
+        let curStep = this.startAt
         if (!curStep) return []
         const orderedSteps: AbstractStep[] = [curStep!]
         while (curStep = curStep?.next) {
@@ -115,10 +117,7 @@ export class Workflow {
     }
 
     static FromDefinition(name: string, orgId: number, ref: WorkflowRef, spec: IWorkflowDefinition) {
-        var wf = new Workflow
-        wf.name = name
-        wf.orgId = orgId
-        wf.ref = ref
+        var wf = new Workflow(name, orgId, ref)
 
         for (const [k, v] of Object.entries(spec.steps)) {
             const step = AbstractStep.FromSpec(k, v, wf)
@@ -141,7 +140,7 @@ export class Workflow {
         return wf
     }
 
-    updateFromDefinition(spec: IWorkflowDefinition) {
+    @action updateFromDefinition(spec: IWorkflowDefinition) {
         // Remove deleted steps
         for (const step of this.stepList) {
             if (! (step.key in spec.steps)) {
@@ -167,7 +166,7 @@ export class Workflow {
         for (const [k, v] of Object.entries(spec.steps)) {
             const step = this.steps.get(k)
             if (!step) throw new Error(`Step ${k} not found.`)
-            if (!v.next) { step.next = undefined; continue }
+            if (!v.next) { step.next = null; continue }
             const next = this.steps.get(v.next)
             if (!next) throw new Error(`Unable to find next step ${v.next}`)
             step.next = next
@@ -191,11 +190,11 @@ export class Workflow {
         }
     }
 
-    clear() {
+    @action clear() {
         this.stepList.forEach(s => this._removeStep(s))
     }
 
-    createStep(key?: string) {
+    @action createStep(key?: string) {
         key = key || `Step ${this.steps.size + 1}`
         const end = Array.from(this.steps.values()).find(s => s.end)
         if (!end) throw new Error("Unable to locate end step.")
@@ -215,21 +214,21 @@ export class Workflow {
         this.validate()
     }
 
-    removeStep(step: AbstractStep) {
+    @action removeStep(step: AbstractStep) {
         // if (step === this.startAt) throw new Error("Cannot remove start step.")
         this._removeStep(step)
         this.validate()
     }
 
-    private _removeStep(step: AbstractStep) {
+    @action private _removeStep(step: AbstractStep) {
         step.unlink()
         this.steps.delete(step.key)
         this.stepsById.delete(step.id)
-        if (this.selectedStep == step) this.selectedStep = undefined
-        if (this.steps.size == 0) this.startAt = undefined
+        if (this.selectedStep == step) this.selectedStep = null
+        if (this.steps.size == 0) this.startAt = null
     }
 
-    updateFromExecutionDto(dto: ExecutionDto) {
+    @action updateFromExecutionDto(dto: ExecutionDto) {
         this.state = {
             executionId: dto.id,
             status: dto.status as ExecutionStatus,
@@ -243,8 +242,8 @@ export class Workflow {
             if (!step) continue
             step.id = v.id
             step.status = v.status as StepStatus
-            step.startedAt = v.startedAt
-            step.finishedAt = v.finishedAt
+            step.startedAt = v.startedAt ?? null
+            step.finishedAt = v.finishedAt ?? null
             step.state = {
                 stepId: v.id,
                 status: v.status as StepStatus,
@@ -253,7 +252,7 @@ export class Workflow {
                 attachments: []
             }
         }
-        this.selectedStep = this.stepList.find(s => s.status === StepStatus.Running)
+        this.selectedStep = this.stepList.find(s => s.status === StepStatus.Running) ?? null
     }
 
     toDefinition() {
@@ -269,13 +268,13 @@ export class Workflow {
         return def
     }
 
-    insertAfter(step: AbstractStep, next: AbstractStep) {
+    @action insertAfter(step: AbstractStep, next: AbstractStep) {
         step.addNext(next)
         if (!step.previous) this.startAt = step
         this.validate()
     }
 
-    replaceStep(step: AbstractStep, newStep: AbstractStep) {
+    @action replaceStep(step: AbstractStep, newStep: AbstractStep) {
         console.log("replace")
         step.replace(newStep)
         this.removeStep(step)
@@ -290,7 +289,7 @@ export class Workflow {
         }}))
     }
 
-    updateStep(step: AbstractStep, newStep: AbstractStep) {
+    @action updateStep(step: AbstractStep, newStep: AbstractStep) {
         const key = step.key
         step.key = newStep.key
         step.updateFromSpec(newStep.toDefinition())
@@ -301,7 +300,7 @@ export class Workflow {
         this.validate()
     }
 
-    updateStepType(step: AbstractStep, type: StepType) {
+    @action updateStepType(step: AbstractStep, type: StepType) {
         const spec = step.toDefinition()
         spec.type = type
         const newStep = AbstractStep.FromSpec(step.key, spec, this)
@@ -322,53 +321,37 @@ export type Step = PromptStep | TaskStep
 
 export abstract class AbstractStep {
     abstract type: StepType
-    id: string = uuidv4()
-    key!: string
-    status?: StepStatus
-    name: Nullable<string> = null
-    comment?: string
-    previous?: AbstractStep
-    next?: AbstractStep
+    @observable accessor id: string = uuidv4()
+    @observable accessor key!: string
+    @observable accessor status: Nullable<StepStatus> = null
+    @observable accessor name: Nullable<string> = null
+    @observable accessor comment: Nullable<string> = null
+    @observable accessor previous: Nullable<AbstractStep> = null
+    @observable accessor next: Nullable<AbstractStep> = null
 
-    attachments: Array<ExecutionAttachmentDto> = []
+    @observable accessor attachments: Array<ExecutionAttachmentDto> = []
 
-    startedAt?: Date
-    finishedAt?: Date
+    @observable accessor startedAt: Nullable<Date> = null
+    @observable accessor finishedAt: Nullable<Date> = null
 
-    workflow?: Workflow
+    @observable accessor workflow: Nullable<Workflow> = null
 
-    state?: StepState
+    @observable accessor state: Nullable<StepState> = null
 
-    get displayName() {
+    @computed get displayName() {
         return this.name || this.key
     }
 
-    get end() {
+    @computed get end() {
         return ! !!this.next
     }
 
-    constructor(key: string, spec?: Partial<IStep>, workflow?: Workflow) {
-        makeObservable(this, {
-            id: observable,
-            key: observable,
-            status: observable,
-            name: observable,
-            comment: observable,
-            previous: observable,
-            next: observable,
-            startedAt: observable,
-            finishedAt: observable,
-            end: computed,
-            updateFromSpec: action,
-            addNextId: action,
-            unlink: action,
-            addNext: action,
-        })
-        this.workflow = workflow
+    constructor(key: string, spec?: Partial<IStep>, workflow?: Nullable<Workflow>) {
+        this.workflow = workflow ?? null
         this.key = key
     }
 
-    updateFromSpec(spec: Partial<IStep>) {
+    @action updateFromSpec(spec: Partial<IStep>) {
         spec.type && (this.type = spec.type)
         spec.name !== undefined && (this.name = spec.name)
         spec.status && (this.status = spec.status)
@@ -381,7 +364,7 @@ export abstract class AbstractStep {
 
     }
 
-    static FromSpec(key: string, spec: IStep, workflow?: Workflow): Step {
+    static FromSpec(key: string, spec: IStep, workflow: Nullable<Workflow> = null): Step {
         switch (spec.type) {
         case StepType.Prompt:
             return new PromptStep(key, spec, workflow)
@@ -392,7 +375,7 @@ export abstract class AbstractStep {
         }
     }
 
-    addAttachment(attachment: ExecutionAttachmentDto) {
+    @action addAttachment(attachment: ExecutionAttachmentDto) {
         if (!this.attachments.find(a => a.id === attachment.id))
             this.attachments.push(attachment)
     }
@@ -410,7 +393,7 @@ export abstract class AbstractStep {
             key: this.key,
             name: this.name,
             id: this.id,
-            comment: this.comment,
+            comment: this.comment ?? undefined,
             end: this.end,
         }
 
@@ -418,7 +401,7 @@ export abstract class AbstractStep {
         return def
     }
 
-    addNextId(id: string) {
+    @action addNextId(id: string) {
         if (!this.workflow) throw new Error("addNextId requires Step to be attached to workflow")
         const next = this.workflow.stepsById.get(id)
         if (!next) return
@@ -426,20 +409,20 @@ export abstract class AbstractStep {
     }
 
     /** Replace this step in the graph */
-    replace(step: AbstractStep) {
+    @action replace(step: AbstractStep) {
         this.addNext(step)
         this.unlink()
     }
 
     /** Remove step from graph and close the hole */
-    unlink() {
+    @action unlink() {
         this.next && (this.next.previous = this.previous)
         this.previous && (this.previous.next = this.next)
 
-        this.next = this.previous = undefined
+        this.next = this.previous = null
     }
 
-    addNext(next: AbstractStep) {
+    @action addNext(next: AbstractStep) {
         if (this === next) return
 
         next.unlink()
@@ -461,9 +444,9 @@ export enum PromptStepFlavor {
 
 export class PromptStep extends AbstractStep {
     type = StepType.Prompt
-    prompts: Map<string, Prompt> = new Map<string, Prompt>()
+    @observable accessor prompts: Map<string, Prompt> = new Map<string, Prompt>()
 
-    get flavor() {
+    @computed get flavor() {
         if (this.prompts.size > 1)
             return PromptStepFlavor.Multi
 
@@ -479,21 +462,17 @@ export class PromptStep extends AbstractStep {
         }
     }
 
-    constructor(key: string, spec?: IPromptStep, workflow?: Workflow) {
+    constructor(key: string, spec?: IPromptStep, workflow: Nullable<Workflow> = null) {
         super(key, spec, workflow)
-        makeObservable(this, {
-            type: observable,
-            prompts: observable,
-        })
         if (spec) this.updateFromSpec(spec)
     }
 
-    addPrompt(key: string, spec: IPrompt) {
+    @action addPrompt(key: string, spec: IPrompt) {
         const prompt = Prompt.FromDefinitionSpec(key, spec)
         this.prompts.set(key, prompt)
     }
 
-    updateFromSpec(spec: Partial<IPromptStep>) {
+    @action updateFromSpec(spec: Partial<IPromptStep>) {
         super.updateFromSpec(spec)
         if (!spec.prompts) return
         for (const [k, v] of Object.entries(spec.prompts)) {
@@ -515,21 +494,15 @@ export class PromptStep extends AbstractStep {
 
 export class TaskStep extends AbstractStep {
     type = StepType.Task
-    task: string = "HttpReq"
-    parameters: any = {}
+    @observable accessor task: string = "HttpReq"
+    @observable accessor parameters: any = {}
 
-    constructor(key: string, spec?: ITaskStep, workflow?: Workflow) {
+    constructor(key: string, spec?: ITaskStep, workflow: Nullable<Workflow> = null) {
         super(key, spec, workflow)
-        makeObservable(this, {
-            type: observable,
-            task: observable,
-            parameters: observable,
-            updateFromSpec: override,
-        })
         if (spec) this.updateFromSpec(spec)
     }
 
-    updateFromSpec(spec: Partial<ITaskStep>) {
+    @action updateFromSpec(spec: Partial<ITaskStep>) {
         super.updateFromSpec(spec)
         if (spec.parameters)
             merge(this.parameters = spec.parameters)
@@ -548,7 +521,7 @@ export enum PromptType {
     Ack = "Ack",
     Boolean = "Boolean",
     Text = "Text",
-    
+
 }
 
 export interface IPrompt {
@@ -559,21 +532,21 @@ export interface IPrompt {
 
 export class Prompt {
     type: PromptType = PromptType.Approval
-    key!: string
-    name?: string
-    comment?: string
+    @observable accessor key: string
+    @observable accessor name: Nullable<string> = null
+    @observable accessor comment: Nullable<string> = null
 
 
     constructor(key: string, spec?: Partial<IPrompt>) {
-        makeObservable(this, {
-            name: observable,
-            comment: observable,
-        })
         this.key = key
         if (spec) this.updateFromSpec(spec)
     }
 
-    updateFromSpec(spec: Partial<IPrompt>) {
+    @computed get displayName() {
+        return this.name || this.key
+    }
+
+    @action updateFromSpec(spec: Partial<IPrompt>) {
         spec.type && (this.type = spec.type)
         spec.comment && (this.comment = spec.comment)
     }
@@ -593,7 +566,7 @@ export class Prompt {
         return {
             type: this.type,
             key: this.key,
-            comment: this.comment
+            comment: this.comment ?? undefined
         }
     }
 }
@@ -603,17 +576,17 @@ export interface IBoolPrompt extends IPrompt {
 }
 
 export class BoolPrompt extends Prompt {
-    default!: boolean
+    @observable accessor default: boolean = false
 
     constructor(key: string, spec: Partial<IBoolPrompt>) {
         super(key, spec)
-        makeObservable(this, {
-            default: observable,
-        })
+        // makeObservable(this, {
+        //     default: observable,
+        // })
         if (spec) this.updateFromSpec(spec)
     }
 
-    updateFromSpec(spec: Partial<IBoolPrompt>): void {
+    @action updateFromSpec(spec: Partial<IBoolPrompt>): void {
         super.updateFromSpec(spec)
         this.default = !!spec.default
     }
@@ -626,17 +599,14 @@ export class BoolPrompt extends Prompt {
 }
 
 export class AckPrompt extends Prompt {
-    default!: boolean
+    @observable accessor default: boolean = false
 
     constructor(key: string, spec: Partial<IBoolPrompt>) {
         super(key, spec)
-        makeObservable(this, {
-            default: observable,
-        })
         if (spec) this.updateFromSpec(spec)
     }
 
-    updateFromSpec(spec: Partial<IBoolPrompt>): void {
+    @action updateFromSpec(spec: Partial<IBoolPrompt>): void {
         super.updateFromSpec(spec)
         this.default = !!spec.default
     }

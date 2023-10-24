@@ -33,10 +33,11 @@ const schema: RJSFSchema = {
     properties: {
         name: {
             type: "string",
-            title: "Name"
+            title: "Name",
+
         },
         comment: {
-            type: "string",
+            type:  ["string", "null"],
             title: "Description"
         },
     }
@@ -233,7 +234,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                     />
                     <SwTextField
                         label="Name"
-                        value={prompt.name}
+                        value={prompt.displayName}
                         onChange={e => prompt.name = e}
                         isDisabled={readOnly}
                     />
@@ -293,6 +294,7 @@ export const PromptStepSetting = observer(({step, onSubmit, reset, isDirty, setI
             readonly={readonly}
             onChange={(e, id) => {
                 console.log(id)
+                if (!id) return
                 console.time("Update")
                 const diffs = diff(formData, e.formData)
                 updatePromptStep(step, e.formData)
@@ -355,6 +357,7 @@ export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
             omitExtraData={true}
             readonly={readonly}
             onChange={(e, id) => {
+                if (!id) return
                 console.log(id)
                 console.time("Update")
                 const diffs = diff(formData, e.formData)
