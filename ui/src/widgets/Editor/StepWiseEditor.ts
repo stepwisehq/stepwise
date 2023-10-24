@@ -35,7 +35,6 @@ export class WorkspaceEditor extends SWTipTapEditor {
     }
 
     private handleModeChange(mode: ModeChangedEvt) {
-        console.log("Mode changed", mode)
         if (mode.detail === WorkspaceMode.Write) this.setEditable(true)
         if (mode.detail in [WorkspaceMode.Read, WorkspaceMode.Execute]) this.setEditable(false)
     }

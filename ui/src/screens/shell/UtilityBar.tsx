@@ -23,9 +23,7 @@ export const UtilityBar = observer(() => {
                         <BarGroup group="left"/>
                     </div>
                     <div className="flex items-center">
-                        <SwButton variant="link" size="xs" onPress={() => theme.setUserPreference(UserPreference.dark)} >
-                            <IconBell size='16px' className='stroke-gray-800 dark:stroke-zinc-100' strokeWidth='0.1em'/>
-                        </SwButton>
+                        <BarGroup group="right"/>
                     </div>
                 </SplitGroup>
             </div>

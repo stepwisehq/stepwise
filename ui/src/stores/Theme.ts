@@ -1,4 +1,4 @@
-import { autorun, makeAutoObservable } from "mobx"
+import { action, autorun, computed, makeAutoObservable, observable } from "mobx"
 import { createUseStore } from "./util"
 
 
@@ -16,14 +16,12 @@ export enum UserPreference {
 const USER_PREFERENCES_KEY = 'sw/theme/preferred-color-scheme'
 
 export class ThemeStore {
-    userPreference!: UserPreference
-    systemPreference!: Theme
+    @observable private accessor userPreference!: UserPreference
+    @observable private accessor systemPreference!: Theme
 
     themeMediaQuery: MediaQueryList
 
     constructor() {
-        makeAutoObservable(this)
-
         this.loadConfig()
 
         this.themeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
@@ -41,28 +39,28 @@ export class ThemeStore {
         })
     }
 
-    get theme(): Theme {
+    @computed get theme(): Theme {
         if (this.userPreference === UserPreference.system)
             return this.systemPreference
         else
             return Theme[this.userPreference]
     }
 
-    setUserPreference(theme: UserPreference) {
+    @action setUserPreference(theme: UserPreference) {
         this.userPreference = theme
         this.saveConfig()
     }
 
-    handleSystemChange = (e: MediaQueryListEvent | MediaQueryList) => {
+    @action.bound handleSystemChange(e: MediaQueryListEvent | MediaQueryList) {
         this.systemPreference = e.matches ? Theme.dark : Theme.light
     }
 
-    loadConfig() {
+    private loadConfig() {
         const preference = localStorage.getItem(USER_PREFERENCES_KEY) as keyof typeof UserPreference
         this.userPreference = preference ? UserPreference[preference] : UserPreference.system
     }
 
-    saveConfig() {
+    private saveConfig() {
         localStorage.setItem(
             USER_PREFERENCES_KEY,
             this.userPreference?.valueOf() ?? UserPreference.system.valueOf())

@@ -25,10 +25,10 @@ export const RightPanel = observer(() => {
                     <SwTab id="activity">Activity</SwTab>
                 </AriaTabList>
 
-                <SwTooltipTrigger>
+                {/* <SwTooltipTrigger>
                     <SwToggleButton isQuiet><Icon icon={IconLayoutSidebarRightExpand}/></SwToggleButton>
                     <SwTooltip placement="bottom">Expand</SwTooltip>
-                </SwTooltipTrigger>
+                </SwTooltipTrigger> */}
             </div>
             <SwTabPanel id="options">
                 <StepPanel/>

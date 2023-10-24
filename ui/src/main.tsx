@@ -67,14 +67,6 @@ rootStore.auth.onDidLogout(({detail: evt}) => {
 })
 rootStore.init()
 rootStore.utilityBar.addItems([{
-    type: 'action',
-    id: 'Foo',
-    visible: true,
-    label: 'Foo',
-    group: 'left',
-    action: () => alert('foo')
-},
-{
     type: 'widget',
     id: 'Hello',
     visible: true,
