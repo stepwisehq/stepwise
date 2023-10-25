@@ -59,9 +59,9 @@ ContextBar.displayName = 'ContextBar'
 
 function writeControls(workspace: WorkspaceCtx) {return (
     <div className="flex gap-2">
-        <SwActionButton isQuiet>
+        {/* <SwActionButton isQuiet>
             <IconSettings className="h-5 w-5 m-1" />
-        </SwActionButton>
+        </SwActionButton> */}
         <SwButton isQuiet onPress={() => workspace.setMode(WorkspaceMode.Read)}>
             <SwText className='mr-3 only:ml-3'>Close</SwText>
         </SwButton>
@@ -80,13 +80,13 @@ function readControls(workspace: WorkspaceCtx) {
         <SwActionButton isQuiet onPress={() => workspace.setMode(WorkspaceMode.Write)}>
             <Icon icon={IconEdit}/>
         </SwActionButton>
-        <SwActionButton isQuiet>
+        {/* <SwActionButton isQuiet>
             <Icon icon={IconSettings}/>
         </SwActionButton>
         <SwActionButton isQuiet>
             <SwText>Share</SwText>
             <Icon icon={IconExternalLink}/>
-        </SwActionButton>
+        </SwActionButton> */}
         <SwButton variant="primary" onPress={() => workflow && workspace.executeRunbook(workspace.activeRunbook!)}>
             <SwIcon icon={IconPlayerPlay}/>
             <SwText>Run</SwText>
