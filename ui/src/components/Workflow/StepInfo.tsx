@@ -4,6 +4,7 @@ import { AbstractStep, StepStatus } from "@/stores/WorkflowDefinition"
 import { IconCircleDotted, IconProgress, IconProgressCheck, IconUsers } from "@tabler/icons-react"
 import { SplitGroup } from "../SplitGroup/SplitGroup"
 import clsx from "clsx"
+import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 
 const Styles = {
     focus: 'focus:ring-gray-300 dark:focus:ring-gray-800 focus:ring-4',
@@ -15,12 +16,14 @@ const Styles = {
 }
 
 interface Props extends React.PropsWithChildren<AriaButtonProps> {
+    mode: WorkspaceMode
     step: AbstractStep
     selected?: boolean
     variant?: 'default' | 'chip'
 }
 
-export const WorkflowStepInfo = observer(({step, selected = false, ...props}: Props) => {
+export const WorkflowStepInfo = observer(({mode, step, selected = false, ...props}: Props) => {
+    const displayExecStatus = WorkspaceMode.Execute == mode
 
     return (
         <div className="flex items-center w-full">
@@ -34,21 +37,27 @@ export const WorkflowStepInfo = observer(({step, selected = false, ...props}: Pr
                     </div>
                     <div className="flex flex-col">
                         <span className={"font-semibold"}>{`${step.displayName}`}</span>
-                        <span className="text-sm">{`${step.comment}`}</span>
+                        <span className="text-sm">{`${step.comment || ''}`}</span>
                     </div>
                 </div>
                 <div>
-                    {step.status == StepStatus.Running && <div>
-                        <IconProgress className="text-green-600"/>
-                    </div>}
-                    {step.status == StepStatus.Pending && <div>
-                        <IconCircleDotted/>
-                    </div>}
-                    {step.status == StepStatus.Succeeded && <div>
-                        <IconProgressCheck className="text-green-600"/>
-                    </div>}
+                    {displayExecStatus && <ExecStatus step={step} />}
                 </div>
             </SplitGroup>
         </div>
     )
+})
+
+const ExecStatus = observer(({step}: {step: AbstractStep}) => {
+    return <>
+        {step.status == StepStatus.Running && <div>
+            <IconProgress className="text-green-600"/>
+        </div>}
+        {step.status == StepStatus.Pending && <div>
+            <IconCircleDotted/>
+        </div>}
+        {step.status == StepStatus.Succeeded && <div>
+            <IconProgressCheck className="text-green-600"/>
+        </div>}
+    </>
 })

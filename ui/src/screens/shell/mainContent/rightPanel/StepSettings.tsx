@@ -22,10 +22,12 @@ import { FileUploader, ImageTypes, MediaType } from '../../../../components/File
 import { StepWiseUpload, UploadStore } from '@/stores/Upload'
 import { useRootStore } from '@/hooks/useStores'
 import { useExecutionAttachmentStore } from '@/stores/AttachmentStore'
+import { StepName } from '@/editor/nodes/step-block/component/StepName'
+import { PromptStepSetting } from './stepSettings/PromptStepSettings'
 
 
 
-const schema: RJSFSchema = {
+export const StepSchema: RJSFSchema = {
     type: 'object',
     required: [
         "name",
@@ -43,7 +45,7 @@ const schema: RJSFSchema = {
     }
 }
 
-const PromptSchema: RJSFSchema = {
+export const PromptSchema: RJSFSchema = {
     title: "Prompts",
     type: "array",
     items: {
@@ -92,7 +94,7 @@ function ArrayFieldTitleTemplate(props: ArrayFieldTitleProps) {
     return <h1 id={id}>Foo</h1>
 }
 
-const uiSchema: UiSchema = {
+export const StepUiSchema: UiSchema = {
     "ui:submitButtonOptions": {
         norender: true
     },
@@ -140,8 +142,6 @@ const StepSettings = observer(({step}: StepSettingProps) => {
     const workflow = step.workflow!
     const execution = workspaceCtx.activeRunbookExecution
 
-    console.log("foo")
-
     const [isDirty, setIsDirty] = useState(false)
     const [originalStep, setOriginalStep] = useState(step.toDefinition())
     const [vm, setVm] = useState(AbstractStep.FromSpec(step.key, originalStep, workflow))
@@ -161,14 +161,14 @@ const StepSettings = observer(({step}: StepSettingProps) => {
 
     return (
         <div className='h-full sw-scroller--slim p-2'>
-            <div className="t text-2xl font-semibold">{vm.displayName}</div>
+            <StepName name={vm.displayName} />
             <LegacyTextField
                 label="Type"
-                value={vm.type}
+                value={vm.displayType}
                 isDisabled={true}
             />
 
-            <Select
+            {/* <Select
                 label="Step Type"
                 selectedKey={vm.type}
                 onSelectionChange={(e) => {
@@ -177,9 +177,9 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                     setIsDirty(true)
                 }}
             >
-                {/* <Item id={StepType.Task}>{StepType.Task}</Item> */}
+                <Item id={StepType.Task}>{StepType.Task}</Item>
                 <Item id={StepType.Prompt}>{StepType.Prompt}</Item>
-            </Select>
+            </Select> */}
 
             <ConcreteStepSettings
                 readonly={workspaceCtx.mode != WorkspaceMode.Write}
@@ -248,7 +248,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
     )
 })
 
-interface ConcreteStepSettingsProps extends React.PropsWithoutRef<{}> {
+export interface ConcreteStepSettingsProps extends React.PropsWithoutRef<{}> {
     readonly: boolean
     step: AbstractStep
     onSubmit: (data: AbstractStep) => void
@@ -265,55 +265,7 @@ export const ConcreteStepSettings = observer((props: ConcreteStepSettingsProps) 
     else throw new Error("Unknown step type")
 })
 
-interface PromptStepSettingsProps extends ConcreteStepSettingsProps {
-    step: PromptStep
-}
 
-export const PromptStepSetting = observer(({step, onSubmit, reset, isDirty, setIsDirty, readonly}: PromptStepSettingsProps) => {
-
-    const stepSchema = merge(cloneDeep(schema),
-        {
-            properties: {
-                prompts: cloneDeep(PromptSchema)
-            }
-        }
-    )
-
-    const formData = {
-        name: step.name,
-        comment: step.comment,
-        prompts: [...step.prompts.values()]
-    }
-
-    return <>
-        <SchemaForm
-            schema={stepSchema}
-            uiSchema={uiSchema}
-            formData={formData}
-            validator={validator}
-            readonly={readonly}
-            onChange={(e, id) => {
-                console.log(id)
-                if (!id) return
-                console.time("Update")
-                const diffs = diff(formData, e.formData)
-                updatePromptStep(step, e.formData)
-                if (diffs) setIsDirty(true)
-                console.timeEnd("Update")
-            }}
-            onSubmit={({formData}) => {
-                onSubmit(step)
-                setIsDirty(false)
-            }}
-        >
-            <SplitGroup>
-                <div>{isDirty && <SwButton type="submit">Save</SwButton>}</div>
-                <div>{isDirty && <SwButton onPress={() => reset()}>Reset</SwButton>}</div>
-            </SplitGroup>
-        </SchemaForm>
-
-    </>
-})
 
 interface TaskStepSettingsProps extends Omit<ConcreteStepSettingsProps, 'step'> {
     step: TaskStep
@@ -329,7 +281,7 @@ export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
 
     if (!task) return <></>
 
-    const stepSchema = merge(cloneDeep(schema),
+    const stepSchema = merge(cloneDeep(StepSchema),
         {
             properties: {
                 parameters: task.inputSchema,
@@ -350,7 +302,7 @@ export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
     return <>
         <SchemaForm
             schema={stepSchema}
-            uiSchema={uiSchema}
+            uiSchema={StepUiSchema}
             formData={formData}
             validator={validator}
             liveOmit={true}
@@ -377,29 +329,6 @@ export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
         </SchemaForm>
     </>
 })
-
-function updatePromptStep(step: PromptStep, data: any) {
-    console.log("Update task")
-    runInAction(() => {
-        step.name = data.name
-        step.comment = data.comment
-
-        if (step instanceof TaskStep)
-            step.parameters = data.parameters
-
-        for (const [key, prompt] of step.prompts.entries()) {
-            if (!data.prompts.some((p: any) => p.key == key))
-                step.prompts.delete(key)
-        }
-
-        for (const dataPrompt of data.prompts) {
-            console.log("Updating prompts", step, dataPrompt)
-            dataPrompt.type ??= PromptType.Approval
-            dataPrompt.key ??= `Prompt-${step.prompts.size}`
-            step.addPrompt(dataPrompt.key, dataPrompt)
-        }
-    })
-}
 
 const StepAttachments = observer(({step}: {step: AbstractStep}) => {
     const attachments = useExecutionAttachmentStore()

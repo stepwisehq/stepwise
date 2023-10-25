@@ -321,6 +321,7 @@ export type Step = PromptStep | TaskStep
 
 export abstract class AbstractStep {
     abstract type: StepType
+    abstract displayType: string
     @observable accessor id: string = uuidv4()
     @observable accessor key!: string
     @observable accessor status: Nullable<StepStatus> = null
@@ -462,6 +463,17 @@ export class PromptStep extends AbstractStep {
         }
     }
 
+    @computed get displayType() {
+        switch (this.flavor) {
+            case PromptStepFlavor.Ack:
+                return 'Confirmation'
+            case PromptStepFlavor.Approval:
+                return 'Approval'
+            default:
+                return 'Unknown'
+        }
+    }
+
     constructor(key: string, spec?: IPromptStep, workflow: Nullable<Workflow> = null) {
         super(key, spec, workflow)
         if (spec) this.updateFromSpec(spec)
@@ -494,6 +506,7 @@ export class PromptStep extends AbstractStep {
 
 export class TaskStep extends AbstractStep {
     type = StepType.Task
+    displayType: string = 'Task'
     @observable accessor task: string = "HttpReq"
     @observable accessor parameters: any = {}
 

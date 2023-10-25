@@ -68,11 +68,11 @@ export const WorkflowStepEntry = observer(({step, selected = false, edit = false
             <WorkflowStepInfo step={step}/>
             {edit && <div
                 className="hover:cursor-grab outline-none"
-                {...buttonDragProps}
-                {...dragProps}
+                // {...buttonDragProps}
+                // {...dragProps}
                 ref={dragRef}
             >
-                <IconDragDrop/>
+                {/* <IconDragDrop/> */}
             </div>}
             <DragPreview ref={preview}>
                 {(items) => (

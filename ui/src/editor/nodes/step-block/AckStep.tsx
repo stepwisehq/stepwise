@@ -5,6 +5,9 @@ import { useWorkflowStore } from "@/stores/Workflow"
 import { PromptStep, PromptType, StepStatus } from "@/stores/WorkflowDefinition"
 import { IconBox, IconCheck, IconCheckbox, IconSquare } from "@tabler/icons-react"
 import { observer } from "mobx-react-lite"
+import { StepName } from "./component/StepName"
+import { useWorkspaceCtx } from "@/contexts"
+import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 
 
 export interface AckStepProps {
@@ -12,40 +15,50 @@ export interface AckStepProps {
 }
 
 export const AckStep = observer(({step}: AckStepProps) => {
+    const workspaceCtx = useWorkspaceCtx()
     const workflows = useWorkflowStore()
 
     const onSubmit = async () => {
+        const prompt = Array.from(step.prompts.values())[0]
+
         await workflows.bulkResponse(step.workflow!, {
             step: step.key,
             prompts: [
                 {
                     type: PromptType.Ack,
-                    key: "ack",
+                    key: prompt.key,
                     value: true
                 }
             ]
         })
     }
 
-    return <div contentEditable={false} className='bg-slate-200 flex items-center p-2 justify-between'>
-    <div className='bg-slate-900 text-white rounded text-sm py-0.5 px-1'>{step?.displayName}</div>
-    <AckButton onPress={onSubmit} step={step}/>
-    </div>
+    return <>
+        <div contentEditable={false} className='bg-slate-200 flex items-center p-2 justify-between'>
+            <StepName name={step.displayName} />
+            <AckButton onPress={onSubmit} step={step} active={workspaceCtx.mode == WorkspaceMode.Execute}/>
+        </div>
+    </>
 })
 
 
 interface AckButtonProps {
     onPress: () => void
+    active: boolean
     step: PromptStep
 }
 
-const AckButton = observer(({step, onPress}: AckButtonProps) => {
+const AckButton = observer(({step, active, onPress}: AckButtonProps) => {
+    const complete = active && step.status == StepStatus.Succeeded
 
-    const label = step.status == StepStatus.Succeeded ? 'Completed' : 'Complete'
+    const label = complete ? 'Completed' : 'Complete'
+    const icon = complete ? IconCheckbox : IconSquare
 
-    const icon = step.status == StepStatus.Succeeded ? IconCheckbox : IconSquare
+    const variant = active ?
+        complete ? 'cta' : 'primary'
+        : 'secondary'
 
-    const variant = step.status == StepStatus.Succeeded ? 'cta' : 'primary'
+    const style = active ? 'fill' : 'outline'
 
-    return <SwButton onPress={onPress} size="sm" variant={variant}><SwText>{label}</SwText><SwIcon icon={icon}/></SwButton>
+    return <SwButton onPress={onPress} size="sm" style={style} variant={variant}><SwText>{label}</SwText><SwIcon icon={icon}/></SwButton>
 })

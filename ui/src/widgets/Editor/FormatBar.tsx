@@ -10,6 +10,8 @@ import { SwButton } from "@/components"
 export const FormatBar = observer(() => {
     const editor = useContext(StepWiseEditorContext)
 
+    const isCursorInStep = editor?.proseCache.obj.containingNodeTypes.has(editor.state.schema.nodes['swStep'])
+
     return (
         <div className={clsx("w-full flex p-1 gap-x-6 items-center", !editor?.isEditable && "hidden")}>
             <div className={clsx("w-full flex gap-x-6 sw-scroller--slim")}>
@@ -50,10 +52,10 @@ export const FormatBar = observer(() => {
                     <SplitCell/>
                 </div>
             </div>
-            <SwButton variant="primary" size="sm" onPress={(evt) => {editor?.tipTap?.commands.toggleSwStep()}}>
-                {editor?.proseCache.obj.containingNodeTypes.has(editor.state.schema.nodes['swStep']) ? 'Unwrap Step' : 'Create Step'}
+            <SwButton variant={isCursorInStep ? 'secondary' : 'primary'} size="sm" onPress={(evt) => {editor?.tipTap?.commands.toggleSwStep()}}>
+                {isCursorInStep ? 'Unwrap Step' : 'Create Step'}
             </SwButton>
         </div>
-        
+
     )
 })
