@@ -47,6 +47,7 @@ export const BaseTabsStyles = {
 export const SwTabs = (props: TabsProps) => {
     const {
         variant = 'primary',
+        size = 'md',
         children,
         ...otherProps
     } = props
@@ -59,6 +60,7 @@ export const SwTabs = (props: TabsProps) => {
                 BaseTabsStyles.variant[variant].tabs,
             )
         }
+        data-size={size}
         {...props}
     />
 }
@@ -98,7 +100,6 @@ export const SwTab = (props: TabProps) => {
                 isFocusVisible && BaseTabsStyles.focus,
                 BaseTabsStyles.variant[variant].tab,
                 BaseTabsStyles.size[size],
-
             )
         }
         {...props}

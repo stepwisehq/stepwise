@@ -19,7 +19,7 @@ export const BaseButtonStyles = {
         md: 'text-sm py-1 rounded h-[2rem] min-w-[2rem]',
         lg: 'text-base py-2 px-3 rounded',
     },
-    main: 'inline-flex max-w-fit items-center justify-center font-medium text-center transition duration-75 ease-out hover:ease-in shrink-0 border-[0.15rem]',
+    main: 'inline-flex max-w-fit items-center justify-center font-medium text-center transition duration-75 ease-out hover:ease-in shrink-0 border-[2px]',
     hover: '',
     focus: 'focus:ring-2',
     variant: {
@@ -33,7 +33,7 @@ export const BaseButtonStyles = {
         },
         secondary: {
             fill: 'bg-gray-200 hover:bg-gray-300 text-gray-900 border-gray-200 hover:border-gray-300 dark:bg-gray-700 dark:hover:bg-gray-800 dark:text-gray-200 dark:border-gray-700 focus:ring-gray-300',
-            outline: 'border-gray-300 hover:border-gray-400 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700',
+            outline: 'border-gray-800 hover:border-gray-800 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700',
         },
         icon: {
             fill: 'border-transparent p-0',

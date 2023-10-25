@@ -8,6 +8,7 @@ import { OrgContext, useWorkspaceCtx } from "@/contexts"
 import { RunbookList } from "@/components/widgets/RunbookList/RunbookList"
 import { WorkflowStepList } from "./WorkflowStepList"
 import { IconBook2, IconListDetails, IconPlus } from "@tabler/icons-react"
+import { SwIcon } from "@/components/Icon/Icon"
 
 
 export const LeftPanel = observer(() => {
@@ -53,17 +54,13 @@ export const LeftPanel = observer(() => {
 function tabsToInclude(runbookSelected: boolean) {
     const tabs = [
         <SwTab id="RbL" variant="compact">
-            <div className="flex justify-center flex-col text-center h-10 w-4">
-                <IconBook2 className="h-7 w-7 mx-auto"/>
-            </div>
+            <SwIcon icon={IconBook2}/>
         </SwTab>
     ]
 
     runbookSelected && tabs.push(
         <SwTab id="WfS" variant="compact">
-            <div className="flex justify-center flex-col text-center h-10 w-4">
-                <IconListDetails className="h-7 w-7 mx-auto"/>
-            </div>
+            <SwIcon icon={IconListDetails} />
         </SwTab>
     )
 
