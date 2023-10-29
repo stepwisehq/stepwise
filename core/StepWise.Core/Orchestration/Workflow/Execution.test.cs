@@ -103,12 +103,9 @@ public class ExecutionTest
                             ["Stuff"] = new AckPromptSpec() {}
                         }
                     },
-                    ["Foo2"] = new PromptStepSpec() {
-                        End = true,
-                        Prompts = new() {
-                            ["Stuff"] = new AckPromptSpec() {}
-                        }
-                    },
+                    ["Foo2"] = new PassStepSpec() {
+                        End = true
+                    }
                 },
             }
         };

@@ -174,10 +174,8 @@ public class ApprovalPromptSpec : PromptSpec<bool?>, IPrompt<bool?> {
     [JsonIgnore]
     public override PromptType Type { get; } = PromptType.Approval;
 
-    bool? IPrompt<bool?>.Default {
-        get => (bool?)_default;
-        init => _default = value;
-    }
+    public List<string> Users { get; init; } = new();
+    public List<string> Groups { get; init; } = new();
 }
 
 public class AckPromptSpec : PromptSpec<bool?>, IPrompt<bool?> {

@@ -87,6 +87,13 @@ public class Execution : IHasInit {
                     breakpoints: breakpoints,
                     step: task
                 ),
+                PassStepSpec pass => new PassStep(
+                    orgId: OrgId,
+                    id: Guid.NewGuid(),
+                    key: k.Key,
+                    breakpoints: breakpoints,
+                    step: pass
+                ),
                 _ => throw new ArgumentException("Unsupported")
             };
 
@@ -286,7 +293,7 @@ public abstract class Step {
 
         if (oldResp.IsSatisfied) return;
 
-        if (oldResp is PromptAck ack && resp is AckResponse ackResp)
+        if (oldResp is AckPrompt ack && resp is AckResponse ackResp)
             ack.Respond(ackResp);
         else
             throw new Exception("Uknown prompt/resp pair!");
@@ -308,6 +315,34 @@ public abstract class Step {
         Status = status;
         FinishedAt = DateTime.UtcNow;
         Duration = FinishedAt - StartedAt;
+    }
+}
+
+public class PassStep : Step {
+    // Entity Framework constructor
+    private PassStep(
+        Guid id,
+        string key,
+        string name,
+        int orgId,
+        StepType type,
+        string? nextStepKey,
+        StepStatus status
+    ) : base(id, key, name, orgId, type, nextStepKey, status) {}
+
+    public PassStep(Guid id, int orgId, string key, List<BreakPoint> breakpoints, PassStepSpec step)
+    : base(id, orgId, key, step, breakpoints) {}
+
+
+    public override bool IsSatisfyingRequirements() => true;
+
+    protected override (ExecutionCommand, string?) _Tick(AbstractStepSpec state) {
+        if (IsSatisfyingRequirements()) {
+            End(StepStatus.Succeeded);
+            var command = state.IsTerminal ? ExecutionCommand.Succeed : ExecutionCommand.Continue;
+            return (command, NextStepKey);
+        }
+        else return (ExecutionCommand.Hold, null);
     }
 }
 
@@ -333,7 +368,7 @@ public class PromptStep : Step {
                 // BooleanPromptSpec => new PromptBool() { Key = key, Name = statePrompt.Name, ExecutionStep = this},
                 // TextPromptSpec => new PromptText() { Key = key, Name = statePrompt.Name, ExecutionStep = this},
                 // ApprovalPromptSpec => new PromptApproval() { Key = key, Name = statePrompt.Name, ExecutionStep = this},
-                AckPromptSpec => new PromptAck() { Key = key, Name = statePrompt.Name, ExecutionStep = this},
+                AckPromptSpec => new AckPrompt() { Key = key, Name = statePrompt.Name, ExecutionStep = this},
                 _ => throw new ArgumentException("Unsupported")
             };
             return prompt;

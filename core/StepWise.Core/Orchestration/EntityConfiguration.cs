@@ -51,7 +51,7 @@ public class OrchestrationEntityConfiguration {
         builder.Entity<Prompt>()
             .ToTable("workflow_execution_prompts")
             .HasDiscriminator<PromptType>("prompt_type")
-            .HasValue<PromptAck>(PromptType.Ack);
+            .HasValue<AckPrompt>(PromptType.Ack);
             // .HasValue<PromptApproval>(PromptType.Approval)
             // .HasValue<PromptBool>(PromptType.Boolean)
             // .HasValue<PromptText>(PromptType.Text)
