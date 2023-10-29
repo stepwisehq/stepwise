@@ -69,9 +69,9 @@ public class StepWiseDbContext :
     WorkflowRevisions { get; set; } = null!;
     public DbSet<Execution>
     Executions { get; set; } = null!;
-    public DbSet<ExecutionStep>
+    public DbSet<Step>
     ExecutionSteps { get; set; } = null!;
-    public DbSet<ExecutionPrompt>
+    public DbSet<Prompt>
     ExecutionResponses { get; set; } = null!;
     public DbSet<ExecutionAttachment>
     ExecutionAttachments { get; set; } = null!;

@@ -1452,7 +1452,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("step");
 
-                    b.Property<ExecutionStepStatus>("Status")
+                    b.Property<StepStatus>("Status")
                         .HasColumnType("execution_step_status")
                         .HasColumnName("status");
 
@@ -1609,7 +1609,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("started_at");
 
-                    b.Property<ExecutionStepStatus>("Status")
+                    b.Property<StepStatus>("Status")
                         .HasColumnType("execution_step_status")
                         .HasColumnName("status");
 

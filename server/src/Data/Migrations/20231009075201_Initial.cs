@@ -746,7 +746,7 @@ namespace StepWise.Data.Migrations
                     key = table.Column<string>(type: "text", nullable: false),
                     name = table.Column<string>(type: "text", nullable: true),
                     org_id = table.Column<int>(type: "integer", nullable: false),
-                    status = table.Column<ExecutionStepStatus>(type: "execution_step_status", nullable: false),
+                    status = table.Column<StepStatus>(type: "execution_step_status", nullable: false),
                     execution_id = table.Column<Guid>(type: "uuid", nullable: false),
                     next_step_key = table.Column<string>(type: "text", nullable: true),
                     is_terminal = table.Column<bool>(type: "boolean", nullable: false),
@@ -957,7 +957,7 @@ namespace StepWise.Data.Migrations
                 columns: table => new
                 {
                     step = table.Column<string>(type: "text", nullable: false),
-                    status = table.Column<ExecutionStepStatus>(type: "execution_step_status", nullable: false),
+                    status = table.Column<StepStatus>(type: "execution_step_status", nullable: false),
                     execution_id = table.Column<Guid>(type: "uuid", nullable: false),
                     execution_state_id = table.Column<Guid>(type: "uuid", nullable: true)
                 },

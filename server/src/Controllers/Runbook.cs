@@ -142,7 +142,7 @@ public class RunbooksController : ControllerBase {
                 OrgId = orgId,
                 AuthorId = userId,
                 Name = dto.Name,
-                Definition = new WorkflowDefinition {
+                Definition = new WorkflowSpec {
                     StartAt = null
                 }
             } }
@@ -309,7 +309,7 @@ public class RunbooksController : ControllerBase {
 
         var stepNames = new List<string>();
         var stepList = new List<JsonNode>();
-        var steps = new Dictionary<string, AbstractStep>();
+        var steps = new Dictionary<string, AbstractStepSpec>();
         docNode.Descendants((Node node, int pos, Node? parent, int foo) => {
             if (node.Type.Name == "swStep") {
                 var stepNode = node.Attrs["step"];
@@ -325,7 +325,7 @@ public class RunbooksController : ControllerBase {
         if (last is not null) last["end"] = true;
 
         foreach (var stepNode in stepList) {
-            var step = AbstractStep.FromJson(stepNode.LiftTypeDiscriminator("type"));
+            var step = AbstractStepSpec.FromJson(stepNode.LiftTypeDiscriminator("type"));
             var stepName = stepNode["key"].ToString();
             stepNames.Add(stepName);
             steps.Add(stepNode["key"].ToString(), step);
@@ -336,7 +336,7 @@ public class RunbooksController : ControllerBase {
             step.Next = stepNames[i + 1];
         }
 
-        var workflowDef = new WorkflowDefinition() {
+        var workflowDef = new WorkflowSpec() {
             StartAt = stepNames.FirstOrDefault(),
             Steps = steps
         };

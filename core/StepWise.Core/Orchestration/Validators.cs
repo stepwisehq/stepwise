@@ -3,7 +3,7 @@ using FluentValidation;
 namespace StepWise.Orchestration;
 
 
-public class WorkflowDefinitionValidator : AbstractValidator<WorkflowDefinition> {
+public class WorkflowDefinitionValidator : AbstractValidator<WorkflowSpec> {
     public WorkflowDefinitionValidator() {
         RuleFor(w => w.StartAt).NotEmpty();
         RuleForEach(w => w.Steps).ChildRules(child => {
@@ -12,7 +12,7 @@ public class WorkflowDefinitionValidator : AbstractValidator<WorkflowDefinition>
     }
 }
 
-public class WorkflowStateValidator : AbstractValidator<AbstractStep> {
+public class WorkflowStateValidator : AbstractValidator<AbstractStepSpec> {
     public WorkflowStateValidator() {
         // RuleFor(ws => ws.Next).NotEmpty();
     }

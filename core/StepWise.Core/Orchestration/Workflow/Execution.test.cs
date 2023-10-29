@@ -22,13 +22,13 @@ public class ExecutionTest
             Definition = new() {
                 StartAt = "Foo1",
                 Steps = new() {
-                    ["Foo1"] = new PromptStep() {
+                    ["Foo1"] = new PromptStepSpec() {
                         Next = "Foo2"
                     },
-                    ["Foo2"] = new PromptStep() {
+                    ["Foo2"] = new PromptStepSpec() {
                         Next = "Foo3"
                     },
-                    ["Foo3"] = new PromptStep() {
+                    ["Foo3"] = new PromptStepSpec() {
                         End = true
                     }
                 },
@@ -45,7 +45,7 @@ public class ExecutionTest
         execution.Run();
 
         execution.CurrentStep!.Key.Should().Be("Foo3");
-        execution.ExecutionSteps.ForEach(s => s.Status.Should().Be(ExecutionStepStatus.Succeeded));
+        execution.ExecutionSteps.ForEach(s => s.Status.Should().Be(StepStatus.Succeeded));
         execution.Status.Should().Be(ExecutionStatus.Succeeded);
     }
 
@@ -57,13 +57,13 @@ public class ExecutionTest
             Definition = new() {
                 StartAt = "Foo1",
                 Steps = {
-                    ["Foo1"] = new PromptStep() {
+                    ["Foo1"] = new PromptStepSpec() {
                         Next = "Foo2"
                     },
-                    ["Foo2"] = new PromptStep() {
+                    ["Foo2"] = new PromptStepSpec() {
                         Next = "Foo3"
                     },
-                    ["Foo3"] = new PromptStep() {
+                    ["Foo3"] = new PromptStepSpec() {
                         End = true
                     }
                 },
@@ -84,9 +84,46 @@ public class ExecutionTest
         execution.CurrentStep!.Key.Should().Be("Foo2");
 
         // Remove breakpoint
-        execution.RemoveBreakpoint(new("Foo2", ExecutionStepStatus.Pending));
+        execution.RemoveBreakpoint(new("Foo2", StepStatus.Pending));
         execution.Run();
         execution.CurrentStep!.Key.Should().Be("Foo3");
+    }
+
+    [Fact]
+    public void HoldsWhenAckPromptsAreNotSatisfied() {
+        var workflow = new WorkflowRevision() {
+            OrgId = 0,
+            AuthorId = Guid.NewGuid(),
+            Definition = new() {
+                StartAt = "Foo1",
+                Steps = new() {
+                    ["Foo1"] = new PromptStepSpec() {
+                        Next = "Foo2",
+                        Prompts = new() {
+                            ["Stuff"] = new AckPromptSpec() {}
+                        }
+                    },
+                    ["Foo2"] = new PromptStepSpec() {
+                        End = true,
+                        Prompts = new() {
+                            ["Stuff"] = new AckPromptSpec() {}
+                        }
+                    },
+                },
+            }
+        };
+
+        var execution = new Execution(
+            orgId: 0,
+            workflow: workflow
+        );
+
+        execution.Run();
+        execution.CurrentStep!.Key.Should().Be("Foo1");
+        var state = execution.ExecutionStepsByKey["Foo1"];
+        state.Status.Should().Be(StepStatus.Running);
+        execution.Respond("Foo1", "Stuff", new AckResponse()).Run();
+        execution.CurrentStep!.Key.Should().Be("Foo2");
     }
 
     [Fact]
@@ -97,17 +134,17 @@ public class ExecutionTest
             Definition = new() {
                 StartAt = "Foo1",
                 Steps = new() {
-                    ["Foo1"] = new PromptStep() {
+                    ["Foo1"] = new PromptStepSpec() {
                         Next = "Foo2",
                         Prompts = new() {
-                            ["Stuff"] = new BooleanPrompt() { },
-                            ["Stuff2"] = new TextPrompt() { }
+                            ["Stuff"] = new BooleanPromptSpec() { },
+                            ["Stuff2"] = new TextPromptSpec() { }
                         }
                     },
-                    ["Foo2"] = new PromptStep() {
+                    ["Foo2"] = new PromptStepSpec() {
                         Next = "Foo3"
                     },
-                    ["Foo3"] = new PromptStep() {
+                    ["Foo3"] = new PromptStepSpec() {
                         End = true
                     }
                 },
@@ -122,7 +159,7 @@ public class ExecutionTest
         execution.Run();
         execution.CurrentStep!.Key.Should().Be("Foo1");
         var state = execution.ExecutionStepsByKey["Foo1"];
-        state.Status.Should().Be(ExecutionStepStatus.Running);
+        state.Status.Should().Be(StepStatus.Running);
         execution.Respond("Foo1", "Stuff", true).Run();
         execution.CurrentStep!.Key.Should().Be("Foo1");
         execution.Respond("Foo1", "Stuff2", "Hello World!").Run();
@@ -137,17 +174,17 @@ public class ExecutionTest
             Definition = new() {
                 StartAt = "Foo1",
                 Steps = new() {
-                    ["Foo1"] = new PromptStep() {
+                    ["Foo1"] = new PromptStepSpec() {
                         Next = "Foo2",
                         Prompts = new() {
-                            ["Stuff"] = new BooleanPrompt() { },
-                            ["Stuff2"] = new TextPrompt() { }
+                            ["Stuff"] = new BooleanPromptSpec() { },
+                            ["Stuff2"] = new TextPromptSpec() { }
                         }
                     },
-                    ["Foo2"] = new TaskStep() {
+                    ["Foo2"] = new TaskStepSpec() {
                         Next = "Foo3"
                     },
-                    ["Foo3"] = new TaskStep() {
+                    ["Foo3"] = new TaskStepSpec() {
                         End = true
                     }
                 },
@@ -170,13 +207,13 @@ public class ExecutionTest
             Definition = new() {
                 StartAt = "Foo1",
                 Steps = new() {
-                    ["Foo1"] = new PromptStep() {
+                    ["Foo1"] = new PromptStepSpec() {
                         Next = "Foo2",
                         Prompts = new() {
-                            ["Stuff"] = new BooleanPrompt() { },
+                            ["Stuff"] = new BooleanPromptSpec() { },
                         }
                     },
-                    ["Foo2"] = new TaskStep() {
+                    ["Foo2"] = new TaskStepSpec() {
                         End = true
                     }
                 },

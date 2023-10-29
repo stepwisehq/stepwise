@@ -101,8 +101,8 @@ public record ExecutionStepDto {
     Name { get; init; }
     [Required] public int
     OrgId { get; init; }
-    [Required] public ExecutionStepStatus
-    Status { get; init; } = ExecutionStepStatus.Pending;
+    [Required] public StepStatus
+    Status { get; init; } = StepStatus.Pending;
     [Required] public Dictionary<String, ExecutionPromptDto>
     Prompts { get; init; } = new();
 

@@ -5,5 +5,5 @@ using StepWise.Orchestration;
 namespace StepWise.Executors;
 
 public interface IExecutor {
-    public Task Execute(ExecutionStep step);
+    public Task Execute(Step step);
 }

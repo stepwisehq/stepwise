@@ -8,21 +8,21 @@ public enum ExecutionStatus {
     Aborted = 4,
 }
 
-public readonly record struct BreakPointRecord(string State, ExecutionStepStatus Status);
+public readonly record struct BreakPointRecord(string State, StepStatus Status);
 
-public enum ExecutionStepStatus {
+public enum StepStatus {
     Pending = 0,
     Running = 1,
     Succeeded = 2,
     Failed = 3,
 }
 
-public static class ExecutionStepStatusExtensions {
-    public static bool IsTerminal(this ExecutionStepStatus status) =>
-        status == ExecutionStepStatus.Succeeded || status == ExecutionStepStatus.Failed;
+public static class StepStatusExtensions {
+    public static bool IsTerminal(this StepStatus status) =>
+        status == StepStatus.Succeeded || status == StepStatus.Failed;
 }
 
 public interface IBreakPoint {
     public string State { get; init; }
-    public ExecutionStepStatus Status { get; init; }
+    public StepStatus Status { get; init; }
 }

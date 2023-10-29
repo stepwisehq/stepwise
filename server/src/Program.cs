@@ -109,7 +109,7 @@ var dbDataSource = new NpgsqlDataSourceBuilder(connStringBuilder.ToString());
     dbDataSource
     .MapEnum<PromptType>()
     .MapEnum<ExecutionStatus>()
-    .MapEnum<ExecutionStepStatus>()
+    .MapEnum<StepStatus>()
     .MapEnum<StepType>();
 
 

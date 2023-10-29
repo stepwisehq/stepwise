@@ -14,9 +14,9 @@ namespace StepWise.Services;
 public class OrchestrationService {
     private readonly StepWiseDbContext _db;
     private readonly FileSystem _fs;
-    private readonly IValidator<WorkflowDefinition> _wfValidator;
+    private readonly IValidator<WorkflowSpec> _wfValidator;
 
-    public OrchestrationService(StepWiseDbContext db, FileSystem fs, IValidator<WorkflowDefinition> wfValidator) {
+    public OrchestrationService(StepWiseDbContext db, FileSystem fs, IValidator<WorkflowSpec> wfValidator) {
         _db = db;
         _fs = fs;
         _wfValidator = wfValidator;
@@ -75,7 +75,7 @@ public class OrchestrationService {
         return exAttachment;
     }
 
-    public async Task<WorkflowRevision> CreateWorkflowRevision(int orgId, Guid workflowId, Guid authorId, WorkflowDefinition definition) {
+    public async Task<WorkflowRevision> CreateWorkflowRevision(int orgId, Guid workflowId, Guid authorId, WorkflowSpec definition) {
         await using var tx = await _db.Database.UseExistingOrNewTransaction();
 
         var dbWorkflow = await _db.WorkflowRevisions

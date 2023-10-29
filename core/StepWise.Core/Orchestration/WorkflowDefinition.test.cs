@@ -43,30 +43,30 @@ public class WorkflowTest
 
     [Fact]
     public void WorkflowDeserializesFromJson() {
-        var workflow = WorkflowDefinition.FromJson(Json);
+        var workflow = WorkflowSpec.FromJson(Json);
 
         Out.WriteLine(workflow.Dump());
 
-        var foo = (PromptStep)workflow.Steps["Foo1"];
+        var foo = (PromptStepSpec)workflow.Steps["Foo1"];
         var def = (IPrompt<string?>)foo.Prompts["SomeText"];
         Out.WriteLine(def.Default);
     }
 
     [Fact]
     public void WorkflowSerializationRoundTrip() {
-        var definition = new WorkflowDefinition() {
+        var definition = new WorkflowSpec() {
             StartAt = "Foo1",
             Steps = {
-                ["Foo1"] = new PromptStep {
+                ["Foo1"] = new PromptStepSpec {
                     Id = Guid.Parse("13218c53-460b-44fd-8322-a51965cd1f40"),
                     Next = "Foo2",
                     Prompts = {
-                        ["Text"] = new TextPrompt {},
-                        ["Bool"] = new BooleanPrompt {},
-                        ["Approval"] = new ApprovalPrompt {}
+                        ["Text"] = new TextPromptSpec {},
+                        ["Bool"] = new BooleanPromptSpec {},
+                        ["Approval"] = new ApprovalPromptSpec {}
                     }
                 },
-                ["Foo2"] = new PromptStep {
+                ["Foo2"] = new PromptStepSpec {
                     End = true
                 }
             },
@@ -74,14 +74,14 @@ public class WorkflowTest
 
         var json = definition.ToJson();
         Out.WriteLine(json);
-        var deserialized = WorkflowDefinition.FromJson(json);
+        var deserialized = WorkflowSpec.FromJson(json);
         deserialized.Steps["Foo1"]?.Id.Should().Be(Guid.Parse("13218c53-460b-44fd-8322-a51965cd1f40"));
         Out.WriteLine(deserialized.Dump());
     }
 
     [Fact]
     public void WorkflowValidation() {
-        var workflow = WorkflowDefinition.FromJson(Json);
+        var workflow = WorkflowSpec.FromJson(Json);
         Out.WriteLine(workflow.Dump());
 
         var validator = new WorkflowDefinitionValidator();

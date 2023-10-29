@@ -10,5 +10,5 @@ public class ExecutionAttachment : Attachment {
     Execution { get; init; }
 
     public Guid? StepId { get; init; }
-    public ExecutionStep? Step { get; init; }
+    public Step? Step { get; init; }
 }

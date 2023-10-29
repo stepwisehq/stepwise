@@ -61,7 +61,7 @@ public static class EntityDtoExtensions {
         return dto;
     }
 
-    public static ExecutionStepDto ToDto(this ExecutionStep step) {
+    public static ExecutionStepDto ToDto(this Step step) {
         var dto = new ExecutionStepDto {
             Id = step.Id,
             Key = step.Key,
@@ -79,14 +79,14 @@ public static class EntityDtoExtensions {
         return dto;
     }
 
-    public static ExecutionPromptDto ToDto(this ExecutionPrompt entity) {
+    public static ExecutionPromptDto ToDto(this Prompt entity) {
         var dto = new ExecutionPromptDto {
             Id = entity.Id,
             Key = entity.Key,
             Name = entity.Name,
             Type = entity.Type,
             IsSatisfied = entity.IsSatisfied,
-            Value = entity.GetValue()
+            // Value = entity.GetValue()
         };
 
         return dto;

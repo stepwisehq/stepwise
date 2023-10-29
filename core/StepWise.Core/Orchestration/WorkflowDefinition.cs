@@ -41,7 +41,7 @@ public class WorkflowRevision {
     AuthorId { get; init; }
     public string?
     Name { get; set; }
-    public required WorkflowDefinition
+    public required WorkflowSpec
     Definition { get; set; }
 
     public DateTime
@@ -52,28 +52,28 @@ public class WorkflowRevision {
 
 
 
-public class WorkflowDefinition {
+public class WorkflowSpec {
     public required string?
     StartAt { get; set; }
-    public Dictionary<string, AbstractStep>
+    public Dictionary<string, AbstractStepSpec>
     Steps { get; init; } = new();
 
-    public static WorkflowDefinition FromJsonElement(JsonElement element) =>
-        JsonSerializer.Deserialize<WorkflowDefinition>(element, JsonSettings.JsonOptions)
+    public static WorkflowSpec FromJsonElement(JsonElement element) =>
+        JsonSerializer.Deserialize<WorkflowSpec>(element, JsonSettings.JsonOptions)
         ?? throw new ArgumentException("Unable to deserialize workflow definition!");
 
     public string ToJson() => JsonSerializer.Serialize(this, JsonSettings.JsonOptions);
-    public static WorkflowDefinition FromJson(string json) =>
-        JsonSerializer.Deserialize<WorkflowDefinition>(json, JsonSettings.JsonOptions)
+    public static WorkflowSpec FromJson(string json) =>
+        JsonSerializer.Deserialize<WorkflowSpec>(json, JsonSettings.JsonOptions)
         ?? throw new ArgumentException("Unable to deserialize workflow definition!");
 
 }
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
-[JsonDerivedType(typeof(PromptStep), typeDiscriminator: nameof(StepType.Prompt))]
-[JsonDerivedType(typeof(TaskStep), typeDiscriminator: nameof(StepType.Task))]
-[JsonDerivedType(typeof(PassStep), typeDiscriminator: nameof(StepType.Pass))]
-public abstract class AbstractStep {
+[JsonDerivedType(typeof(PromptStepSpec), typeDiscriminator: nameof(StepType.Prompt))]
+[JsonDerivedType(typeof(TaskStepSpec), typeDiscriminator: nameof(StepType.Task))]
+[JsonDerivedType(typeof(PassStepSpec), typeDiscriminator: nameof(StepType.Pass))]
+public abstract class AbstractStepSpec {
     [JsonIgnore]
     public abstract StepType Type { get; }
     public Guid Id { get; init; } = Guid.NewGuid();
@@ -82,12 +82,12 @@ public abstract class AbstractStep {
     public abstract string? Next { get; set; }
     public abstract bool IsTerminal { get; }
 
-    public static AbstractStep FromJson(JsonNode json) =>
-        JsonSerializer.Deserialize<AbstractStep>(json, JsonSettings.JsonOptions)
+    public static AbstractStepSpec FromJson(JsonNode json) =>
+        JsonSerializer.Deserialize<AbstractStepSpec>(json, JsonSettings.JsonOptions)
         ?? throw new ArgumentException("Unable to deserialize workflow definition!");
 }
 
-public class TaskStep : AbstractStep {
+public class TaskStepSpec : AbstractStepSpec {
     [JsonIgnore]
     public override StepType Type { get; } = StepType.Task;
     public override string? Next { get; set; }
@@ -96,10 +96,10 @@ public class TaskStep : AbstractStep {
 
     public override bool IsTerminal => End;
 
-    public TaskStep() {}
+    public TaskStepSpec() {}
 }
 
-public class PassStep : AbstractStep {
+public class PassStepSpec : AbstractStepSpec {
     [JsonIgnore]
     public override StepType Type { get; } = StepType.Pass;
     public override string? Next { get; set; }
@@ -110,7 +110,7 @@ public class PassStep : AbstractStep {
     public override bool IsTerminal => End;
 }
 
-public class FailStep : AbstractStep {
+public class FailStepSpec : AbstractStepSpec {
     [JsonIgnore]
     public override StepType Type { get; } = StepType.Fail;
     public override string? Next { get; set; } = null;
@@ -118,22 +118,22 @@ public class FailStep : AbstractStep {
     public override bool IsTerminal => true;
 }
 
-public class PromptStep : AbstractStep {
+public class PromptStepSpec : AbstractStepSpec {
     [JsonIgnore]
     public override StepType Type { get; } = StepType.Prompt;
     public override string? Next { get; set; }
     public bool End { get; init; } = false;
-    public Dictionary<string, Prompt> Prompts { get; init; } = new();
+    public Dictionary<string, PromptSpec> Prompts { get; init; } = new();
 
     public override bool IsTerminal => End;
 }
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
-[JsonDerivedType(typeof(BooleanPrompt), typeDiscriminator: nameof(PromptType.Boolean))]
-[JsonDerivedType(typeof(TextPrompt), typeDiscriminator: nameof(PromptType.Text))]
-[JsonDerivedType(typeof(ApprovalPrompt), typeDiscriminator: nameof(PromptType.Approval))]
-[JsonDerivedType(typeof(AckPrompt), typeDiscriminator: nameof(PromptType.Ack))]
-public abstract class Prompt {
+[JsonDerivedType(typeof(BooleanPromptSpec), typeDiscriminator: nameof(PromptType.Boolean))]
+[JsonDerivedType(typeof(TextPromptSpec), typeDiscriminator: nameof(PromptType.Text))]
+[JsonDerivedType(typeof(ApprovalPromptSpec), typeDiscriminator: nameof(PromptType.Approval))]
+[JsonDerivedType(typeof(AckPromptSpec), typeDiscriminator: nameof(PromptType.Ack))]
+public abstract class PromptSpec {
     [JsonIgnore]
     public abstract PromptType
     Type { get; }
@@ -147,7 +147,7 @@ public abstract class Prompt {
     protected object? _default { get; set; }
 }
 
-public abstract class Prompt<TDefault> : Prompt {
+public abstract class PromptSpec<TDefault> : PromptSpec {
     public virtual TDefault?
     Default {
         get => (TDefault?)_default;
@@ -155,7 +155,7 @@ public abstract class Prompt<TDefault> : Prompt {
     }
 }
 
-public class BooleanPrompt : Prompt<bool?>, IPrompt<bool?> {
+public class BooleanPromptSpec : PromptSpec<bool?>, IPrompt<bool?> {
     [JsonIgnore]
     public override PromptType Type { get; } = PromptType.Boolean;
 
@@ -165,12 +165,12 @@ public class BooleanPrompt : Prompt<bool?>, IPrompt<bool?> {
     }
 }
 
-public class TextPrompt : Prompt<string?>, IPrompt<string?> {
+public class TextPromptSpec : PromptSpec<string?>, IPrompt<string?> {
     [JsonIgnore]
     public override PromptType Type { get; } = PromptType.Text;
 }
 
-public class ApprovalPrompt : Prompt<bool?>, IPrompt<bool?> {
+public class ApprovalPromptSpec : PromptSpec<bool?>, IPrompt<bool?> {
     [JsonIgnore]
     public override PromptType Type { get; } = PromptType.Approval;
 
@@ -180,7 +180,7 @@ public class ApprovalPrompt : Prompt<bool?>, IPrompt<bool?> {
     }
 }
 
-public class AckPrompt : Prompt<bool?>, IPrompt<bool?> {
+public class AckPromptSpec : PromptSpec<bool?>, IPrompt<bool?> {
     [JsonIgnore]
     public override PromptType Type { get; } = PromptType.Ack;
 

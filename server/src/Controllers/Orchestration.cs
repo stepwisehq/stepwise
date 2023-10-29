@@ -33,7 +33,7 @@ public class OrchestrationController : ControllerBase {
     private readonly UserManager<ApplicationUser> _userM;
     private readonly FileSystem _fs;
     private readonly OrchestrationService _orch;
-    private readonly IValidator<WorkflowDefinition> _wfValidator;
+    private readonly IValidator<WorkflowSpec> _wfValidator;
     private readonly IAuthorizationService _auth;
     private readonly TaskRegistry _taskRegistry;
 
@@ -42,7 +42,7 @@ public class OrchestrationController : ControllerBase {
     UserManager<ApplicationUser> userManager,
     IAuthorizationService authorizationService,
     ILogger<OrgsController> logger,
-    IValidator<WorkflowDefinition> wfValidator,
+    IValidator<WorkflowSpec> wfValidator,
     TaskRegistry taskRegistry,
     FileSystem fileSystem,
     HttpContextLinkGenerator linkGen,
@@ -100,7 +100,7 @@ public class OrchestrationController : ControllerBase {
 
         if (dbWorkflow is null) return NotFound($"Workflow {workflowId} not found.");
 
-        var definition = WorkflowDefinition.FromJson(dto.Definition);
+        var definition = WorkflowSpec.FromJson(dto.Definition);
         var validation = _wfValidator.Validate(definition);
 
         var workflow = new WorkflowRevision() {
@@ -126,7 +126,7 @@ public class OrchestrationController : ControllerBase {
 
         var userId = Guid.Parse(_userM.GetUserId(User)!);
 
-        var definition = WorkflowDefinition.FromJson(dto.Definition);
+        var definition = WorkflowSpec.FromJson(dto.Definition);
         var validation = _wfValidator.Validate(definition);
 
         var workflow = new Workflow() {
