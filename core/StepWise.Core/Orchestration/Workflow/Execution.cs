@@ -61,13 +61,11 @@ public class Execution : IHasInit {
         CurrentStepId = currentStepId;
     }
 
-    public Execution(int orgId, WorkflowRevision workflow) :
-        this(orgId, workflow, new List<BreakPoint>()) {}
-
-    public Execution(int orgId, WorkflowRevision workflow, List<BreakPoint> breakpoints) {
+    public Execution(int orgId, WorkflowRevision workflow, List<BreakPoint>? breakpoints = null, Dictionary<string, Guid>? userMap = null) {
+        userMap ??= new();
         OrgId = orgId;
         Workflow = workflow;
-        BreakPoints = breakpoints;
+        BreakPoints = breakpoints ?? new();
 
         var executionSteps = Workflow.Definition.Steps.Select(k => {
             var breakpoints = BreakPoints.FindAll(bp => bp.Step == k.Key);
@@ -294,7 +292,7 @@ public abstract class Step {
         if (oldResp.IsSatisfied) return;
 
         if (oldResp is AckPrompt ack && resp is AckResponse ackResp)
-            ack.Respond(ackResp);
+            ack.Respond(authorId);
         else
             throw new Exception("Uknown prompt/resp pair!");
     }
@@ -333,7 +331,6 @@ public class PassStep : Step {
     public PassStep(Guid id, int orgId, string key, List<BreakPoint> breakpoints, PassStepSpec step)
     : base(id, orgId, key, step, breakpoints) {}
 
-
     public override bool IsSatisfyingRequirements() => true;
 
     protected override (ExecutionCommand, string?) _Tick(AbstractStepSpec state) {
@@ -358,23 +355,24 @@ public class PromptStep : Step {
         StepStatus status
     ) : base(id, key, name, orgId, type, nextStepKey, status) {}
 
-    public PromptStep(Guid id, int orgId, string key, List<BreakPoint> breakpoints, PromptStepSpec step)
+    public PromptStep(Guid id, int orgId, string key, List<BreakPoint> breakpoints, PromptStepSpec step, Dictionary<string, Guid>? userMap = null)
         : base(id, orgId, key, step, breakpoints)
     {
-        var responses = step.Prompts.Select(k => {
+        userMap ??= new();
+        var prompts = step.Prompts.Select(k => {
             var key = k.Key;
             var statePrompt = k.Value;
             Prompt prompt = statePrompt switch {
                 // BooleanPromptSpec => new PromptBool() { Key = key, Name = statePrompt.Name, ExecutionStep = this},
                 // TextPromptSpec => new PromptText() { Key = key, Name = statePrompt.Name, ExecutionStep = this},
-                // ApprovalPromptSpec => new PromptApproval() { Key = key, Name = statePrompt.Name, ExecutionStep = this},
+                ApprovalPromptSpec spec => spec.Create(key, new()),
                 AckPromptSpec => new AckPrompt() { Key = key, Name = statePrompt.Name, ExecutionStep = this},
                 _ => throw new ArgumentException("Unsupported")
             };
             return prompt;
         }).ToList();
 
-        Prompts = responses;
+        Prompts = prompts;
     }
 
 
