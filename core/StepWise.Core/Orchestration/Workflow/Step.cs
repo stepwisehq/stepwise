@@ -89,15 +89,19 @@ public abstract class Step {
     }
 
     public void Respond(string key, Response resp, Guid authorId = new Guid()) {
-        var oldResp = Prompts.Find(r => r.Key == key)
+        var prompt = Prompts.Find(r => r.Key == key)
         ?? throw new Exception("Prompt not found!");
 
-        if (oldResp.IsSatisfied) return;
+        if (prompt.IsSatisfied) return;
 
-        if (oldResp is AckPrompt ack && resp is AckResponse ackResp)
-            ack.Respond(authorId);
-        else
-            throw new Exception("Uknown prompt/resp pair!");
+        switch ((prompt, resp)) {
+            case (AckPrompt ack, AckResponse ackResp):
+                ack.Respond(ackResp); break;
+            case (ApprovalPrompt approval, ApprovalResponse appResp):
+                approval.Respond(appResp); break;
+            default:
+                throw new Exception($"Unknown prompt and response pair!");
+        }
     }
 
     public void Respond(string key, object? value, bool replace = false) {

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
+using StepWise.Data.Models;
 using FluentResult = FluentValidation.Results.ValidationResult;
 
 namespace StepWise.Dto;
@@ -10,6 +11,13 @@ public record UserDto {
     UserName { get; init; }
     [Required]public required int
     OrgId { get; init; }
+
+    public static UserDto FromEntity(ApplicationUser user) {
+        return new UserDto() {
+            OrgId = user.OrgId,
+            UserName = user.UserName!,
+        };
+    }
 }
 
 public record AuthLoginDto {

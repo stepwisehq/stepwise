@@ -82,7 +82,7 @@ public class OrchestrationEntityConfiguration {
         ConfigureWorkflowRevision(builder.Entity<WorkflowRevision>());
         Configure(builder.Entity<Execution>());
         Configure(builder.Entity<Step>());
-        ConfigureBreakpoint(builder.Entity<BreakPoint>());
+        // ConfigureBreakpoint(builder.Entity<BreakPoint>());
         ConfigureExecutionResponse(builder);
     }
 }

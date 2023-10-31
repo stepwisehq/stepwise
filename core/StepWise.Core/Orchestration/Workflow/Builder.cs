@@ -38,7 +38,7 @@ public static class BuiilderExtensions {
             Prompt prompt = statePrompt switch {
                 // BooleanPromptSpec => new PromptBool() { Key = key, Name = statePrompt.Name, ExecutionStep = this},
                 // TextPromptSpec => new PromptText() { Key = key, Name = statePrompt.Name, ExecutionStep = this},
-                ApprovalPromptSpec spec => spec.Create(key, new()),
+                ApprovalPromptSpec spec => spec.Create(key, ctx),
                 AckPromptSpec => new AckPrompt() { Key = key, Name = statePrompt.Name },
                 _ => throw new ArgumentException("Unsupported")
             };

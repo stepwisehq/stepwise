@@ -1,6 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.Diagnostics;
-using System.Security.Cryptography;
 using System.Text.Json;
 
 using Microsoft.AspNetCore.Authorization;
@@ -13,13 +11,10 @@ using StepWise.Authorization;
 using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.OpenApi;
-using StepWise.IO;
 using StepWise.Orchestration;
 using StepWise.Orchestration.Tasks;
-using Json.Schema;
 using StepWise.Services.Storage;
 using StepWise.Services;
-using Npgsql;
 using System.Data.Common;
 using StepWise.Data.Interceptors;
 
@@ -159,10 +154,12 @@ public class OrchestrationController : ControllerBase {
 
         if (workflow is null) return NotFound($"Workflow {id} not found.");
 
-        Console.WriteLine(workflow.Dump());
+        var wfInfo = workflow.Definition.Info();
 
-        // var execution = new Execution(orgId, workflow);
-        var execution = workflow.Create();
+        var users = await _db.Users.Where(u => u.OrgId == orgId && wfInfo.Users.Contains(u.UserName!)).ToListAsync();
+        var execution = workflow.Create(new() {
+            UserMap = users.ToDictionary(u => u.UserName!, u => u.Id)
+        });
         execution.Run();
 
         _db.Add(execution);

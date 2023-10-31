@@ -32,13 +32,20 @@ public class ApprovalPrompt : Prompt {
     public List<ApprovalResponseRecord>
     Responses { get; init; } = new();
 
-    public void Respond(Guid authorId, bool decision) {
-        if (!Users.Contains(authorId))
+    public void Respond(ApprovalResponse resp) {
+        if (!Users.Contains(resp.AuthorId))
             throw new Exception("User is not in list of approvers!");
 
-        var resp = Responses.Find(r => r.AuthorId == authorId);
-        if (resp is not null) resp.Decision = decision;
-        else Responses.Add(new ApprovalResponseRecord {AuthorId = authorId, Decision = decision});
+        var existingResp = Responses.Find(r => r.AuthorId == resp.AuthorId);
+        if (existingResp is not null) existingResp.Decision = resp.Decision;
+        else Responses.Add(new ApprovalResponseRecord {AuthorId = resp.AuthorId, Decision = resp.Decision});
+
+        var usersSatisfied = false;
+
+        if (Users.All(u => Responses.Any(r => r.Decision && r.AuthorId == u)))
+            usersSatisfied = true;
+        
+        IsSatisfied = usersSatisfied;
     }
 }
 
@@ -48,25 +55,25 @@ public class AckPrompt : Prompt {
     public List<AckResponseRecord>
     Responses { get; init; } = new();
 
-    public void Respond(Guid authorId) {
+    public void Respond(AckResponse resp) {
         if (Responses.Count > 0)
             throw new Exception("Multiple responses not supported!");
         else {
-            var resp = new AckResponseRecord {
-                AuthorId = authorId,
+            var respRecord = new AckResponseRecord {
+                AuthorId = resp.AuthorId,
             };
-            this.Responses.Add(resp);
+            Responses.Add(respRecord);
             IsSatisfied = true;
         }
     }
 }
 
 
-public record Response {}
+public record Response(Guid AuthorId) {}
 
-public record AckResponse : Response {}
+public record AckResponse(Guid AuthorId) : Response(AuthorId) {}
 
-public record ApprovalResponse(bool Decision) : Response;
+public record ApprovalResponse(Guid AuthorId, bool Decision) : Response(AuthorId);
 
 
 public enum ResponseType {
@@ -75,6 +82,8 @@ public enum ResponseType {
 }
 
 public abstract class ResponseRecord {
+    public Guid
+    Id { get; init; }
     public abstract ResponseType
     Type { get; }
     public Prompt?

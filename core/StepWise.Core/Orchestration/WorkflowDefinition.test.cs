@@ -80,6 +80,30 @@ public class WorkflowTest
     }
 
     [Fact]
+    public void WorkflowInfoListsUsersAndGroups() {
+        var definition = new WorkflowSpec() {
+            StartAt = "Foo1",
+            Steps = {
+                ["Foo1"] = new PromptStepSpec {
+                    Next = "Foo2",
+                    Prompts = {
+                        ["Approval"] = new ApprovalPromptSpec {
+                            Users = { "foo@bar.com" }
+                        }
+                    }
+                },
+                ["Foo2"] = new PromptStepSpec {
+                    End = true
+                }
+            },
+        };
+
+        var info = definition.Info();
+
+        info.Users.Should().Contain("foo@bar.com");
+    }
+
+    [Fact]
     public void WorkflowValidation() {
         var workflow = WorkflowSpec.FromJson(Json);
         Out.WriteLine(workflow.Dump());

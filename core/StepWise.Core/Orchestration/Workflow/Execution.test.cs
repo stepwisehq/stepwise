@@ -36,9 +36,6 @@ public class ExecutionTest
         };
 
         var execution = workflow.Create();
-
-        Out.WriteLine(execution.Dump());
-
         execution.Run();
 
         execution.CurrentStep!.Key.Should().Be("Foo3");
@@ -46,81 +43,73 @@ public class ExecutionTest
         execution.Status.Should().Be(ExecutionStatus.Succeeded);
     }
 
-    // [Fact]
-    // public void HoldsWhenAckPromptsAreNotSatisfied() {
-    //     var workflow = new WorkflowRevision() {
-    //         OrgId = 0,
-    //         AuthorId = Guid.NewGuid(),
-    //         Definition = new() {
-    //             StartAt = "Foo1",
-    //             Steps = new() {
-    //                 ["Foo1"] = new PromptStepSpec() {
-    //                     Next = "Foo2",
-    //                     Prompts = new() {
-    //                         ["Stuff"] = new AckPromptSpec() {}
-    //                     }
-    //                 },
-    //                 ["Foo2"] = new PassStepSpec() {
-    //                     End = true
-    //                 }
-    //             },
-    //         }
-    //     };
+    [Fact]
+    public void HoldsWhenAckPromptsAreNotSatisfied() {
+        var workflow = new WorkflowRevision() {
+            OrgId = 0,
+            AuthorId = Guid.NewGuid(),
+            Definition = new() {
+                StartAt = "Foo1",
+                Steps = new() {
+                    ["Foo1"] = new PromptStepSpec() {
+                        Next = "Foo2",
+                        Prompts = new() {
+                            ["Stuff"] = new AckPromptSpec() {}
+                        }
+                    },
+                    ["Foo2"] = new PassStepSpec() {
+                        End = true
+                    }
+                },
+            }
+        };
 
-    //     // var execution = new Execution(
-    //     //     orgId: 0,
-    //     //     workflow: workflow
-    //     // );
+        var execution = workflow.Create();
 
-    //     var execution = workflow.Create();
+        execution.Run();
+        execution.CurrentStep!.Key.Should().Be("Foo1");
+        var state = execution.ExecutionStepsByKey["Foo1"];
+        state.Status.Should().Be(StepStatus.Running);
+        execution.Respond("Foo1", "Stuff", new AckResponse(Guid.Empty)).Run();
+        execution.CurrentStep!.Key.Should().Be("Foo2");
+    }
 
-    //     execution.Run();
-    //     execution.CurrentStep!.Key.Should().Be("Foo1");
-    //     var state = execution.ExecutionStepsByKey["Foo1"];
-    //     state.Status.Should().Be(StepStatus.Running);
-    //     execution.Respond("Foo1", "Stuff", new AckResponse()).Run();
-    //     execution.CurrentStep!.Key.Should().Be("Foo2");
-    // }
+        [Fact]
+    public void HoldsWhenApprovalPromptsAreNotSatisfied() {
+        var userId = Guid.NewGuid();
 
-    // [Fact]
-    // public void HoldsWhenPromptsAreNotSatisfied() {
-    //     var workflow = new WorkflowRevision() {
-    //         OrgId = 0,
-    //         AuthorId = Guid.NewGuid(),
-    //         Definition = new() {
-    //             StartAt = "Foo1",
-    //             Steps = new() {
-    //                 ["Foo1"] = new PromptStepSpec() {
-    //                     Next = "Foo2",
-    //                     Prompts = new() {
-    //                         ["Stuff"] = new BooleanPromptSpec() { },
-    //                         ["Stuff2"] = new TextPromptSpec() { }
-    //                     }
-    //                 },
-    //                 ["Foo2"] = new PromptStepSpec() {
-    //                     Next = "Foo3"
-    //                 },
-    //                 ["Foo3"] = new PromptStepSpec() {
-    //                     End = true
-    //                 }
-    //             },
-    //         }
-    //     };
+        var workflow = new WorkflowRevision() {
+            OrgId = 0,
+            AuthorId = Guid.NewGuid(),
+            Definition = new() {
+                StartAt = "Foo1",
+                Steps = new() {
+                    ["Foo1"] = new PromptStepSpec() {
+                        Next = "Foo2",
+                        Prompts = new() {
+                            ["Stuff"] = new ApprovalPromptSpec() {
+                                Users = { "foo@bar.com" }
+                            }
+                        }
+                    },
+                    ["Foo2"] = new PassStepSpec() {
+                        End = true
+                    }
+                },
+            }
+        };
 
-    //     var execution = new Execution(
-    //         orgId: 0,
-    //         workflow: workflow
-    //     );
+        var execution = workflow.Create(new() {
+            UserMap = { ["foo@bar.com"] = userId }
+        });
 
-    //     execution.Run();
-    //     execution.CurrentStep!.Key.Should().Be("Foo1");
-    //     var state = execution.ExecutionStepsByKey["Foo1"];
-    //     state.Status.Should().Be(StepStatus.Running);
-    //     execution.Respond("Foo1", "Stuff", true).Run();
-    //     execution.CurrentStep!.Key.Should().Be("Foo1");
-    //     execution.Respond("Foo1", "Stuff2", "Hello World!").Run();
-    //     execution.CurrentStep!.Key.Should().Be("Foo3");
-    // }
+        execution.Run();
+        execution.CurrentStep!.Key.Should().Be("Foo1");
+        var state = execution.ExecutionStepsByKey["Foo1"];
+        state.Status.Should().Be(StepStatus.Running);
+        execution.Respond("Foo1", "Stuff", new ApprovalResponse(userId, true), userId).Run();
+        execution.CurrentStep!.Key.Should().Be("Foo2");
+    }
 
     // [Fact]
     // public void BasicExecutionDtoTest() {

@@ -187,3 +187,28 @@ public class AckPromptSpec : PromptSpec<bool?>, IPrompt<bool?> {
         init => _default = value;
     }
 }
+
+
+public static class WorkFlowExtensions {
+    public static WorkflowInfo Info(this WorkflowSpec wf) {
+        var info = new WorkflowInfo();
+
+        foreach (var step in wf.Steps.Values) {
+            if (step is PromptStepSpec stepSpec) {
+                foreach (var prompt in stepSpec.Prompts.Values) {
+                    if (prompt is ApprovalPromptSpec approval) {
+                        info.Users.AddRange(approval.Users);
+                        info.Groups.AddRange(approval.Groups);
+                    }
+                }
+            }
+        }
+        return info;
+    }
+}
+
+
+public record WorkflowInfo {
+    public List<string> Users { get; init; } = new();
+    public List<string> Groups { get; init; } = new();
+}
