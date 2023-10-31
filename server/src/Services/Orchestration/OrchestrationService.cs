@@ -33,7 +33,8 @@ public class OrchestrationService {
 
         Console.WriteLine(workflow.Dump());
 
-        var execution = new Execution(orgId, workflow);
+        // var execution = new Execution(orgId, workflow);
+        var execution = workflow.Create();
         execution.Run();
 
         _db.Add(execution);

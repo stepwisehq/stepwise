@@ -1,5 +1,3 @@
-using CommandLine;
-
 namespace StepWise.Orchestration;
 
 
@@ -13,9 +11,9 @@ public abstract class Prompt {
     public string?
     Name { get; init; }
     public Guid
-    ExecutionStepId { get; init; }
+    StepId { get; init; }
     public Step?
-    ExecutionStep { get; init; }
+    Step { get; set; }
     public virtual bool
     IsSatisfied { get; protected set; }
 }
@@ -23,48 +21,6 @@ public abstract class Prompt {
 public abstract class Prompt<TValue>: Prompt {
     public abstract TValue? Value { get; set; }
 }
-
-// public class PromptBool : Prompt<bool?> {
-//     public override PromptType
-//     Type => PromptType.Boolean;
-//     public override bool? Value { get; set; }
-
-//     public override void SetValue(object? value) {
-//         if (value is not bool b) throw new ArgumentException("Value must be bool");
-//         Value = b;
-//         IsSatisfied = true;
-//     }
-
-//     public override object? GetValue() => Value;
-// }
-
-// public class PromptText : Prompt<string?> {
-//     public override PromptType
-//     Type => PromptType.Text;
-//     public override string? Value { get; set; }
-
-//     public override void SetValue(object? value) {
-//         if (value is not string s) throw new ArgumentException("Value must be bool");
-//         Value = s;
-//         IsSatisfied = true;
-//     }
-
-//     public override object? GetValue() => Value;
-// }
-
-// public class PromptNumber : Prompt<double?> {
-//     public override PromptType
-//     Type => PromptType.Number;
-//     public override double? Value { get; set; }
-
-//     public override void SetValue(object? value) {
-//         if (value is not double s) throw new ArgumentException("Value must be double");
-//         Value = s;
-//         IsSatisfied = true;
-//     }
-
-//     public override object? GetValue() => Value;
-// }
 
 public class ApprovalPrompt : Prompt {
     public override PromptType
@@ -142,9 +98,9 @@ public class ApprovalResponseRecord : ResponseRecord {
 }
 
 public static class PromptExtensions {
-    public static ApprovalPrompt Create(this ApprovalPromptSpec spec, string key, Dictionary<string, Guid> userMap) {
-        var users = spec.Users.Select(u => userMap[u]).ToList();
-        var groups = spec.Groups.Select(g => userMap[g]).ToList();
+    public static ApprovalPrompt Create(this ApprovalPromptSpec spec, string key, BuildContext ctx) {
+        var users = spec.Users.Select(u => ctx.UserMap[u]).ToList();
+        var groups = spec.Groups.Select(g => ctx.GroupMap[g]).ToList();
 
         return new() {
             Key = key,

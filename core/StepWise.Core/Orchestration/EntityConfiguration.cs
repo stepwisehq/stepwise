@@ -33,11 +33,11 @@ public class OrchestrationEntityConfiguration {
         builder.HasDiscriminator<StepType>("step_type")
             .HasValue<PromptStep>(StepType.Prompt)
             .HasValue<TaskStep>(StepType.Task);
-        builder
-            .HasMany(e => e.BreakPoints)
-            .WithOne()
-            .HasPrincipalKey("ExecutionId", "Id")
-            .HasForeignKey("ExecutionId", "ExecutionStateId");
+        // builder
+        //     .HasMany(e => e.BreakPoints)
+        //     .WithOne()
+        //     .HasPrincipalKey("ExecutionId", "Id")
+        //     .HasForeignKey("ExecutionId", "ExecutionStateId");
     }
 
     private void ConfigureBreakpoint(EntityTypeBuilder<BreakPoint> builder) {
@@ -47,7 +47,7 @@ public class OrchestrationEntityConfiguration {
 
     private void ConfigureExecutionResponse(ModelBuilder builder) {
         builder.Entity<Prompt>()
-            .HasIndex(p => new { p.ExecutionStepId, p.Key }).IsUnique();
+            .HasIndex(p => new { p.StepId, p.Key }).IsUnique();
         builder.Entity<Prompt>()
             .ToTable("workflow_execution_prompts")
             .HasDiscriminator<PromptType>("prompt_type")
