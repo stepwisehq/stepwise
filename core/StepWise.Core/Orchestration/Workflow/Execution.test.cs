@@ -110,10 +110,12 @@ public class ExecutionTest
             }
         };
 
-        var execution = new Execution(
-            orgId: 0,
-            workflow: workflow
-        );
+        // var execution = new Execution(
+        //     orgId: 0,
+        //     workflow: workflow
+        // );
+
+        var execution = workflow.Create();
 
         execution.Run();
         execution.CurrentStep!.Key.Should().Be("Foo1");

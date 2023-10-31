@@ -61,8 +61,12 @@ public class Execution : IHasInit {
         CurrentStepId = currentStepId;
     }
 
-    public Execution(int orgId, WorkflowRevision workflow, List<BreakPoint>? breakpoints = null, Dictionary<string, Guid>? userMap = null) {
-        userMap ??= new();
+    public Execution(WorkflowRevision workflow) {
+        OrgId = workflow.OrgId;
+        Workflow = workflow;
+    }
+
+    public Execution(int orgId, WorkflowRevision workflow, List<BreakPoint>? breakpoints = null) {
         OrgId = orgId;
         Workflow = workflow;
         BreakPoints = breakpoints ?? new();
