@@ -22,7 +22,9 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {
     render: () => {
 
-        const [tagItems, setTagItems] = useState<Array<{id: string, name: string}>>([{id: 'foo@bar.com', name: 'foo@bar.com'}])
+        const [tagItems, setTagItems] = useState<Array<{id: string, name: string}>>(
+            [{id: 'foo@bar.com', name: 'foo@bar.com'},{id: 'a@bar.com', name: 'a@bar.com'},{id: 'c@bar.com', name: 'c@bar.com'}]
+        )
 
         const options = useListData({
             initialItems: [

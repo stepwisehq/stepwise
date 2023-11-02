@@ -54,7 +54,9 @@ export function SwTagField<T extends ItemBase>(
     console.log(disabledKeys)
 
     return <>
-        <ComboBox {...props} menuTrigger='manual'
+        <ComboBox 
+            {...props} menuTrigger='manual'
+            className='border p-4 overflow-hidden min-w-0 w-full'
             items={items.items}
             selectedKey={null}
             disabledKeys={disabledKeys}
@@ -66,13 +68,13 @@ export function SwTagField<T extends ItemBase>(
         >
             <ABC inputValue={inputValue} selectedKey={selectedKey} />
             <Label>{label}</Label>
-            <div className="flex items-center relative">
-                <TagGroup onRemove={keys => list.remove(...keys)} aria-label='foo'>
-                    <TagList items={list.items} className='flex gap-2'>
+            <TagGroup onRemove={keys => list.remove(...keys)} aria-label='foo' className='w-full overflow-hidden min-w-0'>
+                    <TagList items={list.items} className='flex gap-2 w-full overflow-hidden min-w-0 flex-wrap'>
                         {children[0]}
                     </TagList>
-                </TagGroup>
-                <Input/>
+            </TagGroup>
+            <div className="flex items-center relative">
+                <SwInput/>
                 <SwButton className="absolute right-1"><IconSearch size={20}/></SwButton>
             </div>
             {description && <Text slot="description">{description}</Text>}
