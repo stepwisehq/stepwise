@@ -1,16 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
-import { SearchItem, TagField } from './TagField'
+import { SearchItem, SwTagField } from './TagField'
 import { Item, Tag } from 'react-aria-components'
 import { Key, useEffect, useState } from 'react'
-import { useListState } from 'react-stately'
+import { useListData, useListState } from 'react-stately'
+import { SwButton } from '..'
+import { SwIcon } from '../Icon/Icon'
+import { IconX } from '@tabler/icons-react'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
     title: 'Components/Input/TagField',
-    component: TagField,
+    component: SwTagField,
     tags: ['autodocs'],
-} satisfies Meta<typeof TagField >
+} satisfies Meta<typeof SwTagField >
 
 export default meta
 type Story = StoryObj<typeof meta>
@@ -19,13 +22,13 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {
     render: () => {
 
-        const [input, setInput] = useState("")
-        const [selectedKey, setSelectedKey] = useState(null)
-        const [tagItems, setTagItems] = useState<Array<{id: Key, name: string}>>([])
+        const [tagItems, setTagItems] = useState<Array<{id: string, name: string}>>([{id: 'foo@bar.com', name: 'foo@bar.com'}])
 
-        const options = [
-            {name: 'foo@bar.co'}, {name: 'baz@bar.co'}
-        ]
+        const options = useListData({
+            initialItems: [
+                {id: 'foo@bar.com', name: 'foo@bar.com'}, {id: 'baz@bar.com', name: 'baz@bar.com'}
+            ]
+        })
 
         useEffect(() => {
             console.log(tagItems)
@@ -33,30 +36,29 @@ export const Default: Story = {
 
         const onSelectionChange = (key: Key) => {
             console.log('Change', key)
-            // setTimeout(() => setInput(""), 500)
-            // setSelectedKey(key)
-            // setTimeout(() => {setInput(""); setSelectedKey(null)}, 500)
             if (!key) return
             if (tagItems.find(i => i.id == key)) return
-            setTagItems(prev => [...prev, {id: key, name: key as string}])
+            setTagItems(prev => [...prev, {id: key.toString(), name: key as string}])
         }
 
-        return <TagField
+        return <SwTagField
             items={options}
-            tagItems={tagItems}
-            disabledKeys={tagItems.map(t => t.id)}
-            // comboItems={options}
-            onInputChange={(value) => {console.log('Input', value); setInput(value)}}
+            // tagItems={tagItems}
+            defaultTagItems={tagItems}
+            // disabledKeys={tagItems.map(t => t.id)}
+            onInputChange={(value) => {console.log('Input', value)}}
             onSelectionChange={onSelectionChange}
-            // selectedKey={selectedKey}
             allowsCustomValue={false}
         >
         {items => <Tag className={({isDisabled}) => `${isDisabled && 'text'}`}>
-            {({isDisabled}) => items.id}
+            <div className='flex items-center border rounded-full pl-2 pr-1'>
+                {items.name}
+                <SwButton size="xs" variant='icon' slot="remove"><SwIcon icon={IconX}/></SwButton>
+            </div>
         </Tag>}
-        {item => <SearchItem id={item.name} className={({isDisabled}) => `${isDisabled && 'text-slate-300'}`}>
+        {item => <SearchItem id={item.id} className={({isDisabled}) => `${isDisabled && 'text-slate-300'}`}>
             {({isDisabled}) => <div className={`${isDisabled && 'text-slate-300'}`}>{item.name}</div>}
         </SearchItem>}
-    </TagField>
+    </SwTagField>
     }
 }
