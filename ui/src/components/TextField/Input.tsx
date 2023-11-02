@@ -1,4 +1,5 @@
 import clsx from "clsx"
+import { ForwardedRef, forwardRef } from "react"
 import { Input, InputProps } from "react-aria-components"
 
 const Styles = {
@@ -9,11 +10,11 @@ const Styles = {
 }
 
 
-export interface SWInputProps extends InputProps {
+export interface SWInputProps extends InputProps, React.RefAttributes<HTMLInputElement> {
     withIcon?: boolean
 }
 
-export const SwInput= ({className, withIcon, ...props}: SWInputProps) => (
+export const SwInput = forwardRef(({className, withIcon, ...props}: SWInputProps, ref: ForwardedRef<HTMLInputElement>) => (
     <Input
         className={({isFocusVisible}) => clsx(
             isFocusVisible ? Styles.focusRing : Styles.focus,
@@ -25,5 +26,6 @@ export const SwInput= ({className, withIcon, ...props}: SWInputProps) => (
             className)
         }
         {...props}
+        ref={ref}
     />
-)
+))

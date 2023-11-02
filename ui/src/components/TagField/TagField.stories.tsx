@@ -53,8 +53,8 @@ export const Default: Story = {
             allowsCustomValue={false}
         >
         {items => <Tag className={({isDisabled}) => `${isDisabled && 'text'}`}>
-            <div className='flex items-center border rounded-full pl-2 pr-1'>
-                {items.name}
+            <div className='inline-flex items-center border-2 border-slate-800 rounded-full pl-2 pr-1'>
+                <div>{items.name}</div>
                 <SwButton size="xs" variant='icon' slot="remove"><SwIcon icon={IconX}/></SwButton>
             </div>
         </Tag>}

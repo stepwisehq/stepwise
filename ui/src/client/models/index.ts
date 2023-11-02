@@ -72,7 +72,7 @@ export interface ExecutionStepDto {
   key: string;
   name?: string;
   orgId: number;
-  status: ExecutionStepStatus;
+  status: StepStatus;
   /** Dictionary of <ExecutionPromptDto> */
   prompts: { [propertyName: string]: ExecutionPromptDto };
   startedAt?: Date;
@@ -91,7 +91,7 @@ export interface ExecutionPromptDto {
 
 export interface IBreakPoint {
   state?: string;
-  status?: ExecutionStepStatus;
+  status?: StepStatus;
 }
 
 export interface ResponseCreateDto {
@@ -223,8 +223,8 @@ export enum KnownExecutionStatus {
  */
 export type ExecutionStatus = string;
 
-/** Known values of {@link ExecutionStepStatus} that the service accepts. */
-export enum KnownExecutionStepStatus {
+/** Known values of {@link StepStatus} that the service accepts. */
+export enum KnownStepStatus {
   /** Pending */
   Pending = "Pending",
   /** Running */
@@ -236,8 +236,8 @@ export enum KnownExecutionStepStatus {
 }
 
 /**
- * Defines values for ExecutionStepStatus. \
- * {@link KnownExecutionStepStatus} can be used interchangeably with ExecutionStepStatus,
+ * Defines values for StepStatus. \
+ * {@link KnownStepStatus} can be used interchangeably with StepStatus,
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
  * **Pending** \
@@ -245,7 +245,7 @@ export enum KnownExecutionStepStatus {
  * **Succeeded** \
  * **Failed**
  */
-export type ExecutionStepStatus = string;
+export type StepStatus = string;
 
 /** Known values of {@link PromptType} that the service accepts. */
 export enum KnownPromptType {
@@ -582,6 +582,14 @@ export interface RunbookSearchOptionalParams
 
 /** Contains response data for the runbookSearch operation. */
 export type RunbookSearchResponse = RunbookFtsDto[];
+
+/** Optional parameters. */
+export interface UserListOptionalParams extends coreClient.OperationOptions {
+  query?: string;
+}
+
+/** Contains response data for the userList operation. */
+export type UserListResponse = UserDto[];
 
 /** Optional parameters. */
 export interface WorkspaceListOptionalParams

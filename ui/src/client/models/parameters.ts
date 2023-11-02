@@ -321,6 +321,16 @@ export const search: OperationQueryParameter = {
   }
 };
 
+export const query: OperationQueryParameter = {
+  parameterPath: ["options", "query"],
+  mapper: {
+    serializedName: "query",
+    type: {
+      name: "String"
+    }
+  }
+};
+
 export const org: OperationURLParameter = {
   parameterPath: "org",
   mapper: {

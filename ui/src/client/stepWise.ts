@@ -80,6 +80,8 @@ import {
   RunbookPublishResponse,
   RunbookSearchOptionalParams,
   RunbookSearchResponse,
+  UserListOptionalParams,
+  UserListResponse,
   WorkspaceListOptionalParams,
   WorkspaceListResponse,
   WorkspaceGetOptionalParams,
@@ -724,6 +726,17 @@ export class StepWise extends coreClient.ServiceClient {
       { orgId, search, options },
       runbookSearchOperationSpec
     );
+  }
+
+  /**
+   * @param orgId
+   * @param options The options parameters.
+   */
+  userList(
+    orgId: number,
+    options?: UserListOptionalParams
+  ): Promise<UserListResponse> {
+    return this.sendOperationRequest({ orgId, options }, userListOperationSpec);
   }
 
   /**
@@ -1433,6 +1446,24 @@ const runbookSearchOperationSpec: coreClient.OperationSpec = {
     }
   },
   queryParameters: [Parameters.search],
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
+  headerParameters: [Parameters.accept],
+  serializer
+};
+const userListOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/users",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: {
+        type: {
+          name: "Sequence",
+          element: { type: { name: "Composite", className: "UserDto" } }
+        }
+      }
+    }
+  },
+  queryParameters: [Parameters.query],
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
   headerParameters: [Parameters.accept],
   serializer
