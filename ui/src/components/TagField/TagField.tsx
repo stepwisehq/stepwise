@@ -83,9 +83,11 @@ export function SwTagField<T extends ItemBase>(
                 {description && <Text slot="description">{description}</Text>}
                 {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
                 <SwPopover>
-                    <ListBox>
-                    {items.items.length == 0 ? <></> : children[1] }
-                    </ListBox>
+                    <div className='max-h-[inherit] sw-scroller--slim'>
+                        <ListBox className="h-full overflow-y-auto">
+                        {items.items.length == 0 ? <></> : children[1] }
+                        </ListBox>
+                    </div>
                 </SwPopover>
             </ComboBox>
             <SwButton variant='icon' onPress={() => list.remove(...list.items.map(i => i.id))}><SwIcon icon={IconX}/></SwButton>

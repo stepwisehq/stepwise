@@ -2,7 +2,7 @@
     box-shadow: 0px 0px 5px rgba(0 0 0 / 0.1), 0px 14px 28px rgba(0 0 0 / 0.15);
     border-radius: 6px;
     outline: none;
-    @apply p-2 bg-stone-100;
+    @apply bg-stone-100 overflow-hidden;
 
     .react-aria-OverlayArrow svg {
         display: block;

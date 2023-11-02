@@ -8,6 +8,7 @@ import { RunbookStore } from "./Runbook.js"
 import { TaskStore } from "./Tasks.js"
 import { ThemeStore } from "./Theme.js"
 import { UploadStore } from "./Upload.js"
+import { UserStore } from "./UserStore.js"
 import { UtilityBar } from "./UtilityBar.js"
 import { WorkflowStore } from "./Workflow.js"
 import { WorkspaceCtx } from "./WorkspaceCtx.js"
@@ -30,6 +31,7 @@ export class RootStore {
     auth: AuthStore
     orgs: OrgStore
     utilityBar: UtilityBar
+    users: UserStore
 
     constructor(readonly sw: StepWise) {
         this.theme = this.register(new ThemeStore)
@@ -44,6 +46,7 @@ export class RootStore {
         this.orgCtx = this.register(new OrgCtx(this.auth, this.orgs))
         this.workspaceCtx = this.register(new WorkspaceCtx(this.orgCtx, this.runbooks, this.workflows))
         this.utilityBar = this.register(new UtilityBar)
+        this.users = this.register(new UserStore(this.sw))
     }
 
     init() {

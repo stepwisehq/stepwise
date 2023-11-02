@@ -1,5 +1,6 @@
 import { withThemeByClassName } from "@storybook/addon-styling";
 import '../src/main.css'
+import '../src/components/styles/global.css'
 
 export const parameters = {
   backgrounds: {

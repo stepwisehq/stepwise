@@ -1,14 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
-import { UserTagField } from './UserTagField'
+import { UserData, UserTagFieldView } from './UserTagField'
+import { useListData } from 'react-stately'
 
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
     title: 'Widgets/UserTagField',
-    component: UserTagField,
+    component: UserTagFieldView,
     tags: ['autodocs'],
-} satisfies Meta<typeof UserTagField >
+} satisfies Meta<typeof UserTagFieldView >
 
 export default meta
 type Story = StoryObj<typeof meta>
@@ -16,6 +17,19 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
     render: () => {
-        return <UserTagField/>
+
+        const users: Array<UserData> = []
+
+        for (let i = 0; i < 20; i++) {
+            users.push({
+                id: `${i}@bar.com`,
+                name: `${i}@bar.com`,
+                orgId: 0
+            })
+        }
+
+        const listData = useListData({initialItems: users})
+
+        return <UserTagFieldView list={listData}/>
     }
 }

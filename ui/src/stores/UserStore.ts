@@ -1,4 +1,5 @@
 import { StepWise } from "@/client"
+import { createUseStore } from "./util"
 
 
 export class UserStore {
@@ -8,3 +9,5 @@ export class UserStore {
         return await this.sw.userList(orgId, {query})
     }
 }
+
+export const [UserCtx, useUserCtx] = createUseStore(UserStore)

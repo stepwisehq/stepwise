@@ -3,11 +3,13 @@ import { SwIcon } from "@/components/Icon/Icon"
 import { SwTagField } from "@/components/TagField/TagField"
 import { IconX } from "@tabler/icons-react"
 import { Item, ItemProps, Tag } from "react-aria-components"
-import { useAsyncList } from "react-stately"
+import { ListData, useAsyncList } from "react-stately"
 
+
+export type UserData = {id: string, name: string, orgId: number}
 
 export function UserTagField() {
-    const list = useAsyncList<{id: string, name: string, orgId: number}>({
+    const list = useAsyncList<UserData>({
         async load({filterText}) {
             // const results = await runbooks.search(orgCtx!.orgId!, filterText || "")
 
@@ -22,6 +24,12 @@ export function UserTagField() {
         }
     })
 
+    return <>
+        <UserTagFieldView list={list}/>
+    </>
+}
+
+export function UserTagFieldView({list}: {list: ListData<UserData>}) {
     return <>
         <SwTagField items={list} onInputChange={value => list.setFilterText(value)}>
             {items => <Tag className={({isDisabled}) => `${isDisabled && 'text'}`}>
