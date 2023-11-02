@@ -75,16 +75,10 @@ public record AckResponse(Guid AuthorId) : Response(AuthorId) {}
 
 public record ApprovalResponse(Guid AuthorId, bool Decision) : Response(AuthorId);
 
-
-public enum ResponseType {
-    Ack,
-    Approval
-}
-
 public abstract class ResponseRecord {
     public Guid
     Id { get; init; }
-    public abstract ResponseType
+    public abstract PromptType
     Type { get; }
     public Prompt?
     Prompt { get; set; }
@@ -95,13 +89,13 @@ public abstract class ResponseRecord {
 }
 
 public class AckResponseRecord : ResponseRecord {
-    public override ResponseType
-    Type { get; } = ResponseType.Ack;
+    public override PromptType
+    Type { get; } = PromptType.Ack;
 }
 
 public class ApprovalResponseRecord : ResponseRecord {
-    public override ResponseType
-    Type { get; } = ResponseType.Approval;
+    public override PromptType
+    Type { get; } = PromptType.Approval;
     public bool
     Decision { get; set; }
 }

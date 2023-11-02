@@ -11,6 +11,7 @@ public class OrchestrationEntityConfiguration {
     }
 
     private void ConfigureWorkflowRevision(EntityTypeBuilder<WorkflowRevision> builder) {
+        builder.ToTable("wf_revisions");
         builder.HasKey(w => new { w.WorkflowId, w.Revision });
         builder.Property(w => w.Definition)
             .HasColumnType("json")
@@ -20,14 +21,14 @@ public class OrchestrationEntityConfiguration {
     }
 
     private void Configure(EntityTypeBuilder<Execution> builder) {
-        builder.ToTable("workflow_executions");
+        builder.ToTable("wf_executions");
         builder.Property(e => e.Id).ValueGeneratedNever();
         builder.Ignore(e => e.CurrentStep);
         builder.Ignore(e => e.ExecutionStepsByKey);
     }
 
     private void Configure(EntityTypeBuilder<Step> builder) {
-        builder.ToTable("workflow_execution_steps");
+        builder.ToTable("wf_steps");
         builder.HasIndex(e => new { e.ExecutionId, e.Key }).IsUnique();
         builder.Property(e => e.Id).ValueGeneratedNever();
         builder.HasDiscriminator<StepType>("step_type")
@@ -40,34 +41,26 @@ public class OrchestrationEntityConfiguration {
         //     .HasForeignKey("ExecutionId", "ExecutionStateId");
     }
 
-    private void ConfigureBreakpoint(EntityTypeBuilder<BreakPoint> builder) {
-        builder.ToTable("workflow_breakpoints");
-        builder.HasKey("ExecutionId", "Step", "Status");
+    private void Configure(EntityTypeBuilder<ResponseRecord> builder) {
+        builder.ToTable("wf_responses");
+        builder.HasDiscriminator<PromptType>("response_type")
+            .HasValue<AckResponseRecord>(PromptType.Ack)
+            .HasValue<ApprovalResponseRecord>(PromptType.Approval);
     }
+
+    // private void ConfigureBreakpoint(EntityTypeBuilder<BreakPoint> builder) {
+    //     builder.ToTable("workflow_breakpoints");
+    //     builder.HasKey("ExecutionId", "Step", "Status");
+    // }
 
     private void ConfigureExecutionResponse(ModelBuilder builder) {
         builder.Entity<Prompt>()
             .HasIndex(p => new { p.StepId, p.Key }).IsUnique();
         builder.Entity<Prompt>()
-            .ToTable("workflow_execution_prompts")
+            .ToTable("wf_prompts")
             .HasDiscriminator<PromptType>("prompt_type")
-            .HasValue<AckPrompt>(PromptType.Ack);
-            // .HasValue<PromptApproval>(PromptType.Approval)
-            // .HasValue<PromptBool>(PromptType.Boolean)
-            // .HasValue<PromptText>(PromptType.Text)
-            // .HasValue<PromptNumber>(PromptType.Number);
-
-        // builder.Entity<PromptBool>()
-        //     .Property(e => e.Value)
-        //     .HasColumnName("bool_value");
-
-        // builder.Entity<PromptText>()
-        //     .Property(e => e.Value)
-        //     .HasColumnName("text_value");
-
-        // builder.Entity<PromptNumber>()
-        //     .Property(e => e.Value)
-        //     .HasColumnName("number_value");
+            .HasValue<AckPrompt>(PromptType.Ack)
+            .HasValue<ApprovalPrompt>(PromptType.Approval);
     }
 
 
@@ -82,6 +75,7 @@ public class OrchestrationEntityConfiguration {
         ConfigureWorkflowRevision(builder.Entity<WorkflowRevision>());
         Configure(builder.Entity<Execution>());
         Configure(builder.Entity<Step>());
+        Configure(builder.Entity<ResponseRecord>());
         // ConfigureBreakpoint(builder.Entity<BreakPoint>());
         ConfigureExecutionResponse(builder);
     }

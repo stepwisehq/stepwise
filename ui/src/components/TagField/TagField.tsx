@@ -53,44 +53,46 @@ export function SwTagField<T extends ItemBase>(
     const ref = useRef<HTMLInputElement>(null)
 
     return <>
-        <div 
-            className='border py-2 rounded overflow-hidden min-w-0 w-full flex items-center'
-            onClick={() => ref.current?.focus()}
-        >
-            <SwIcon className='m-2' size={15} icon={IconSearch}/>
-            <ComboBox
-                className='flex-grow'
-                {...props} menuTrigger='manual'
-                items={items.items}
-                selectedKey={null}
-                disabledKeys={disabledKeys}
-                onSelectionChange={(key) => {setInputValue(""); setSelectedKey(key); _onSelectionChange(key); onSelectionChange?.(key)}}
-                onInputChange={(value) => {onInputChange?.(value); setInputValue(value)}}
-                inputValue={inputValue}
-                // @ts-ignore
-                allowsEmptyCollection={true}
+        <div>
+            <Label>{label}</Label>
+            <div
+                className='border py-2 rounded overflow-hidden min-w-0 w-full flex items-center'
+                onClick={() => ref.current?.focus()}
             >
-                <ABC inputValue={inputValue} selectedKey={selectedKey} />
-                <Label>{label}</Label>
-                <TagGroup onRemove={keys => list.remove(...keys)} aria-label='foo' className='w-full overflow-hidden min-w-0'>
-                        <TagList items={list.items} className='flex gap-2 w-full overflow-hidden min-w-0 flex-wrap'>
-                            {children[0]}
-                        </TagList>
-                </TagGroup>
-                <div className={`flex items-center relative ${list.items.length && 'mt-2'}`}>
-                    <SwInput ref={ref} />
-                </div>
-                {description && <Text slot="description">{description}</Text>}
-                {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
-                <SwPopover>
-                    <div className='max-h-[inherit] sw-scroller--slim'>
-                        <ListBox className="h-full overflow-y-auto">
-                        {items.items.length == 0 ? <></> : children[1] }
-                        </ListBox>
+                <SwIcon className='m-2' size={15} icon={IconSearch}/>
+                <ComboBox
+                    className='flex-grow'
+                    {...props} menuTrigger='manual'
+                    items={items.items}
+                    selectedKey={null}
+                    disabledKeys={disabledKeys}
+                    onSelectionChange={(key) => {setInputValue(""); setSelectedKey(key); _onSelectionChange(key); onSelectionChange?.(key)}}
+                    onInputChange={(value) => {onInputChange?.(value); setInputValue(value)}}
+                    inputValue={inputValue}
+                    // @ts-ignore
+                    allowsEmptyCollection={true}
+                >
+                    <ABC inputValue={inputValue} selectedKey={selectedKey} />
+                    <TagGroup onRemove={keys => list.remove(...keys)} aria-label='foo' className='w-full overflow-hidden min-w-0'>
+                            <TagList items={list.items} className='flex gap-2 w-full overflow-hidden min-w-0 flex-wrap'>
+                                {children[0]}
+                            </TagList>
+                    </TagGroup>
+                    <div className={`flex items-center relative ${list.items.length && 'mt-2'}`}>
+                        <SwInput ref={ref} />
                     </div>
-                </SwPopover>
-            </ComboBox>
-            <SwButton variant='icon' onPress={() => list.remove(...list.items.map(i => i.id))}><SwIcon icon={IconX}/></SwButton>
+                    {description && <Text slot="description">{description}</Text>}
+                    {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
+                    <SwPopover>
+                        <div className='max-h-[inherit] sw-scroller--slim'>
+                            <ListBox className="h-full overflow-y-auto">
+                            {items.items.length == 0 ? <></> : children[1] }
+                            </ListBox>
+                        </div>
+                    </SwPopover>
+                </ComboBox>
+                <SwButton variant='icon' onPress={() => list.remove(...list.items.map(i => i.id))}><SwIcon icon={IconX}/></SwButton>
+            </div>
         </div>
     </>
 }

@@ -44,6 +44,7 @@ export const Default: Story = {
         }
 
         return <SwTagField
+            label='Tag Field'
             items={options}
             // tagItems={tagItems}
             defaultTagItems={tagItems}

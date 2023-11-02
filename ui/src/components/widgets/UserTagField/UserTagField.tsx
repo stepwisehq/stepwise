@@ -1,7 +1,10 @@
 import { SwButton } from "@/components"
 import { SwIcon } from "@/components/Icon/Icon"
 import { SwTagField } from "@/components/TagField/TagField"
+import { OrgContext } from "@/contexts"
+import { useUserCtx } from "@/stores/UserStore"
 import { IconX } from "@tabler/icons-react"
+import { useContext } from "react"
 import { Item, ItemProps, Tag } from "react-aria-components"
 import { ListData, useAsyncList } from "react-stately"
 
@@ -9,11 +12,12 @@ import { ListData, useAsyncList } from "react-stately"
 export type UserData = {id: string, name: string, orgId: number}
 
 export function UserTagField() {
+    const orgCtx = useContext(OrgContext)
+    const users = useUserCtx()
+
     const list = useAsyncList<UserData>({
         async load({filterText}) {
-            // const results = await runbooks.search(orgCtx!.orgId!, filterText || "")
-
-            const results = [{userName: 'foo@bar.com', orgId: 0}]
+            const results = await users.search(orgCtx!.orgId!, filterText || "")
 
             const items = results.map(r => ({
                 id: r.userName,
