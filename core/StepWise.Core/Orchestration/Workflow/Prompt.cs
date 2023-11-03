@@ -1,6 +1,8 @@
 namespace StepWise.Orchestration;
 
 
+public interface IResponseRecord {}
+
 public abstract class Prompt {
     public Guid
     Id { get; init; }
@@ -60,6 +62,7 @@ public class AckPrompt : Prompt {
             throw new Exception("Multiple responses not supported!");
         else {
             var respRecord = new AckResponseRecord {
+                Prompt = this,
                 AuthorId = resp.AuthorId,
             };
             Responses.Add(respRecord);
@@ -86,6 +89,9 @@ public abstract class ResponseRecord {
     PromptId { get; init; }
     public Guid
     AuthorId { get; init; }
+
+    public Guid? StepId { get => Prompt?.Step?.Id; set {} }
+    public Guid? ExecutionId { get => Prompt?.Step?.Execution?.Id; set {} }
 }
 
 public class AckResponseRecord : ResponseRecord {

@@ -14,7 +14,6 @@ import { observer } from "mobx-react-lite"
 import { Key, useContext, useEffect, useState } from "react"
 import { Dialog, Heading, Separator } from "react-aria-components"
 import {LogoIcon} from "@/components/Logo/LogoIcon"
-import { SwToggleButton } from "@/components/ToggleButton"
 import { RunbookSearch } from "@/components/widgets/RunbookSearch"
 
 
@@ -69,16 +68,18 @@ const UserMenu = observer(() => {
     return (<SwMenuTrigger>
         <SwButton variant="icon" ><SwAvatar/></SwButton>
         <SwPopover>
-            <SwMenu onAction={handleSelect}>
-                <MenuItem id="login" >
-                    <Icon icon={IconLogin}/>
-                    <SwText slot="label">Login</SwText>
-                </MenuItem>
-                <MenuItem id="logout" >
-                    <Icon icon={IconLogout}/>
-                    <SwText slot="label">Logout</SwText>
-                </MenuItem>
-            </SwMenu>
+            <div className="p-2">
+                <SwMenu onAction={handleSelect}>
+                    <MenuItem id="login" >
+                        <Icon icon={IconLogin}/>
+                        <SwText slot="label">Login</SwText>
+                    </MenuItem>
+                    <MenuItem id="logout" >
+                        <Icon icon={IconLogout}/>
+                        <SwText slot="label">Logout</SwText>
+                    </MenuItem>
+                </SwMenu>
+            </div>
         </SwPopover>
         {isLoginOpen && <LoginModal isOpen={isLoginOpen} close={() => setIsLoginOpen(false)}/>}
     </SwMenuTrigger>)

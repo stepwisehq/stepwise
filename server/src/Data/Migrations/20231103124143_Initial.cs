@@ -966,9 +966,9 @@ namespace StepWise.Data.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_execution_responses", x => x.id);
+                    table.PrimaryKey("pk_execution_prompts", x => x.id);
                     table.ForeignKey(
-                        name: "fk_execution_responses_execution_steps_step_id",
+                        name: "fk_execution_prompts_execution_steps_step_id",
                         column: x => x.step_id,
                         principalTable: "wf_steps",
                         principalColumn: "id",
@@ -982,6 +982,8 @@ namespace StepWise.Data.Migrations
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     prompt_id = table.Column<Guid>(type: "uuid", nullable: false),
                     author_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    step_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    execution_id = table.Column<Guid>(type: "uuid", nullable: true),
                     response_type = table.Column<PromptType>(type: "prompt_type", nullable: false),
                     ack_prompt_id = table.Column<Guid>(type: "uuid", nullable: true),
                     decision = table.Column<bool>(type: "boolean", nullable: true),
@@ -989,9 +991,9 @@ namespace StepWise.Data.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_wf_responses", x => x.id);
+                    table.PrimaryKey("pk_execution_responses", x => x.id);
                     table.ForeignKey(
-                        name: "fk_wf_responses_execution_responses_prompt_id",
+                        name: "fk_execution_responses_execution_prompts_prompt_id",
                         column: x => x.prompt_id,
                         principalTable: "wf_prompts",
                         principalColumn: "id",
@@ -1295,6 +1297,11 @@ namespace StepWise.Data.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "ix_execution_responses_prompt_id",
+                table: "wf_responses",
+                column: "prompt_id");
+
+            migrationBuilder.CreateIndex(
                 name: "ix_wf_responses_ack_prompt_id",
                 table: "wf_responses",
                 column: "ack_prompt_id");
@@ -1303,11 +1310,6 @@ namespace StepWise.Data.Migrations
                 name: "ix_wf_responses_approval_prompt_id",
                 table: "wf_responses",
                 column: "approval_prompt_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_wf_responses_prompt_id",
-                table: "wf_responses",
-                column: "prompt_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_workflow_revisions_org_id",

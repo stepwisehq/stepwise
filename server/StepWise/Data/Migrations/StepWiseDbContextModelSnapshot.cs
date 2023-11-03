@@ -1526,7 +1526,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnName("prompt_type");
 
                     b.HasKey("Id")
-                        .HasName("pk_execution_responses");
+                        .HasName("pk_execution_prompts");
 
                     b.HasIndex("StepId", "Key")
                         .IsUnique()
@@ -1550,19 +1550,27 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("author_id");
 
+                    b.Property<Guid?>("ExecutionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("execution_id");
+
                     b.Property<Guid>("PromptId")
                         .HasColumnType("uuid")
                         .HasColumnName("prompt_id");
+
+                    b.Property<Guid?>("StepId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("step_id");
 
                     b.Property<PromptType>("response_type")
                         .HasColumnType("prompt_type")
                         .HasColumnName("response_type");
 
                     b.HasKey("Id")
-                        .HasName("pk_wf_responses");
+                        .HasName("pk_execution_responses");
 
                     b.HasIndex("PromptId")
-                        .HasDatabaseName("ix_wf_responses_prompt_id");
+                        .HasDatabaseName("ix_execution_responses_prompt_id");
 
                     b.ToTable("wf_responses", (string)null);
 
@@ -2231,7 +2239,7 @@ namespace StepWise.Data.Migrations
                         .HasForeignKey("StepId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_execution_responses_execution_steps_step_id");
+                        .HasConstraintName("fk_execution_prompts_execution_steps_step_id");
 
                     b.Navigation("Step");
                 });
@@ -2243,7 +2251,7 @@ namespace StepWise.Data.Migrations
                         .HasForeignKey("PromptId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_wf_responses_execution_responses_prompt_id");
+                        .HasConstraintName("fk_execution_responses_execution_prompts_prompt_id");
 
                     b.Navigation("Prompt");
                 });

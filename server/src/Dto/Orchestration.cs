@@ -91,4 +91,12 @@ public static class EntityDtoExtensions {
 
         return dto;
     }
+
+    public static AckResponse ToResponse(this AckResponseDto dto, Guid authorId) {
+        return new AckResponse(authorId);
+    }
+
+    public static ApprovalResponse ToResponse(this ApprovalResponseDto dto, Guid authorId) {
+        return new ApprovalResponse(authorId, dto.Descision);
+    }
 }

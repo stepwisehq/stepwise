@@ -12,7 +12,7 @@ export const ThemePicker = observer(() => {
     }
 
     return (
-        <div>
+        <div className="p-2">
             <Select label="Theme" selectedKey={theme.userPreference} onSelectionChange={onChange}>
                 <Item id="system">System</Item>
                 <Item id="light">Light</Item>

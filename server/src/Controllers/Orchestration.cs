@@ -179,6 +179,7 @@ public class OrchestrationController : ControllerBase {
             .ThenInclude(e => e.Prompts)
             .Where(e => e.Id == id)
             .FirstOrDefaultAsync();
+        await _db.ExecutionResponses.Where(e => e.ExecutionId == id).LoadAsync();
 
         if (execution is null) return NotFound($"Execution {id} not found.");
 
@@ -197,8 +198,9 @@ public class OrchestrationController : ControllerBase {
             .ThenInclude(e => e.Prompts)
             .Where(e => e.Id == executionId)
             .FirstAsync();
+        await _db.ExecutionResponses.Where(e => e.ExecutionId == executionId).LoadAsync();
         execution.Init();
-        Console.WriteLine(execution.Dump());
+        
 
         execution.Respond(dto.Step, dto.Prompt, dto.GetValue());
         execution.Run();
@@ -213,21 +215,36 @@ public class OrchestrationController : ControllerBase {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authResult.Succeeded) return Forbid();
 
+        var userId = Guid.Parse(_userM.GetUserId(User));
+
         var execution = await _db.Executions
             .Include(e => e.Workflow)
             .Include(e => e.ExecutionSteps)
             .ThenInclude(e => e.Prompts)
+            // .ThenInclude(p => p.AllResponses)
+            // .ThenInclude(p => (p as AckPrompt).Responses)
+            // .Include(e => e.ExecutionSteps)
+            // .ThenInclude(e => e.Prompts)
+            // .ThenInclude(p => (p as ApprovalPrompt).Responses)
+            // .Include(e => e.ExecutionSteps)
             .Where(e => e.Id == executionId)
             .FirstAsync();
         execution.Init();
         Console.WriteLine(execution.Dump());
 
         foreach (var resp in dto.Prompts) {
-            execution.Respond(dto.Step, resp.Key, resp.Value);
+            switch (resp) {
+                case AckResponseDto ackResp:
+                    execution.Respond(dto.Step, resp.Key, ackResp.ToResponse(userId)); break;
+                case ApprovalResponseDto approvalResp:
+                    execution.Respond(dto.Step, resp.Key, approvalResp.ToResponse(userId)); break;
+            }
         }
 
         execution.Run();
 
+        Console.WriteLine(execution.Dump());
+        Console.WriteLine(_db.ChangeTracker.DebugView.ShortView);
         await _db.SaveChangesAsync();
 
         return true;

@@ -72,6 +72,8 @@ public class StepWiseDbContext :
     public DbSet<Step>
     ExecutionSteps { get; set; } = null!;
     public DbSet<Prompt>
+    ExecutionPrompts { get; set; } = null!;
+    public DbSet<ResponseRecord>
     ExecutionResponses { get; set; } = null!;
     public DbSet<ExecutionAttachment>
     ExecutionAttachments { get; set; } = null!;
