@@ -24,6 +24,8 @@ import { useRootStore } from '@/hooks/useStores'
 import { useExecutionAttachmentStore } from '@/stores/AttachmentStore'
 import { StepName } from '@/editor/nodes/step-block/component/StepName'
 import { PromptStepSetting } from './stepSettings/PromptStepSettings'
+import { SwIcon } from '@/components/Icon/Icon'
+import { IconFingerprint, IconHandClick, TablerIconsProps } from '@tabler/icons-react'
 
 
 
@@ -162,24 +164,25 @@ const StepSettings = observer(({step}: StepSettingProps) => {
     return (
         <div className='h-full sw-scroller--slim p-2'>
             <StepName name={vm.displayName} />
-            <LegacyTextField
+            {/* <LegacyTextField
                 label="Type"
                 value={vm.displayType}
                 isDisabled={true}
-            />
+            /> */}
 
-            {/* <Select
-                label="Step Type"
-                selectedKey={vm.type}
+            <Select
+                label="Type"
+                selectedKey="Ack"
                 onSelectionChange={(e) => {
                     const newStep = step.toType(e as StepType)
                     setVm(newStep)
                     setIsDirty(true)
                 }}
             >
-                <Item id={StepType.Task}>{StepType.Task}</Item>
-                <Item id={StepType.Prompt}>{StepType.Prompt}</Item>
-            </Select> */}
+                {/* <Item id={StepType.Task}>{StepType.Task}</Item> */}
+                <StepSelectItem id="Ack" label="Confirmation" icon={IconHandClick}/>
+                <StepSelectItem id="Approval" label="Approval" icon={IconHandClick}/>
+            </Select>
 
             <ConcreteStepSettings
                 readonly={workspaceCtx.mode != WorkspaceMode.Write}
@@ -193,7 +196,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                 reset={reset}
             />
 
-            {execution && <div className="w-full h-96">
+            {/* {execution && <div className="w-full h-96">
                 <StepAttachments step={step} />
                 <FileUploader
                     mediaTypes={[...ImageTypes, MediaType.Gzip]}
@@ -222,9 +225,9 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                         }}
                     }
                 />
-            </div>}
+            </div>} */}
 
-            {step instanceof PromptStep && workspaceCtx.mode == WorkspaceMode.Execute && Array.from(step.prompts.entries()).map( ([key, prompt]) => (<>
+            {/* {step instanceof PromptStep && workspaceCtx.mode == WorkspaceMode.Execute && Array.from(step.prompts.entries()).map( ([key, prompt]) => (<>
                 <div className="text-lg font-semibold">Prompts</div>
                 <div className="rounded border border-black p-2">
                     <SwTextField
@@ -243,7 +246,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                         <SwText>Reply</SwText>
                     </SwButton>}
                 </div>
-            </>))}
+            </>))} */}
         </div>
     )
 })
@@ -323,8 +326,8 @@ export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
             }}
         >
             <SplitGroup>
-                <div>{isDirty && <SwButton type="submit">Save</SwButton>}</div>
                 <div>{isDirty && <SwButton onPress={() => reset()}>Reset</SwButton>}</div>
+                <div>{isDirty && <SwButton type="submit">Save</SwButton>}</div>
             </SplitGroup>
         </SchemaForm>
     </>
@@ -378,4 +381,17 @@ function humanByteSize(size: number) {
         unit++
     }
     return `${size.toFixed(2)} ${units[unit]}`
+}
+
+
+interface StepSelectItemProps {
+    id: string
+    label: string
+    icon: (props: TablerIconsProps) => React.ReactElement
+}
+
+function StepSelectItem({id, label, icon}: StepSelectItemProps) {
+    return <>
+        <Item id={id}><div className='flex items-center'><SwIcon icon={icon}/>{label}</div></Item>
+    </>
 }

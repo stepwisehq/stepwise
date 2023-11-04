@@ -53,8 +53,8 @@ export const PromptStepSetting = observer(({step, onSubmit, reset, isDirty, setI
             }}
         >
             <SplitGroup>
-                <div>{isDirty && <SwButton type="submit">Save</SwButton>}</div>
                 <div>{isDirty && <SwButton onPress={() => reset()}>Reset</SwButton>}</div>
+                <div>{isDirty && <SwButton type="submit">Save</SwButton>}</div>
             </SplitGroup>
         </SchemaForm>
 

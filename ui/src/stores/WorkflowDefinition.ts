@@ -5,6 +5,7 @@ import { v4 as uuidv4 } from "uuid"
 import { ExecutionDto, ExecutionAttachmentDto, WorkflowDto, WorkflowRef, ExecutionStepDto } from "@/client"
 import { WorkflowChange, WorkflowEvent } from './Workflow'
 import { EvtHandler } from '@/util/events'
+import { TablerIconsProps } from '@tabler/icons-react'
 
 export interface IWorkflowDefinition {
     startAt: string,
@@ -465,12 +466,12 @@ export class PromptStep extends AbstractStep {
 
     @computed get displayType() {
         switch (this.flavor) {
-            case PromptStepFlavor.Ack:
-                return 'Confirmation'
-            case PromptStepFlavor.Approval:
-                return 'Approval'
-            default:
-                return 'Unknown'
+        case PromptStepFlavor.Ack:
+            return 'Confirmation'
+        case PromptStepFlavor.Approval:
+            return 'Approval'
+        default:
+            return 'Unknown'
         }
     }
 
@@ -665,3 +666,13 @@ export interface TextResponse extends IResp {
     type: PromptType.Text
     value: string
 }
+
+
+export interface StepDescriptor {
+    id: string
+    label: string
+    icon: (props: TablerIconsProps) => React.ReactElement
+    create: () => Step
+    convert: (source: Step) => Step
+}
+

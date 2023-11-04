@@ -13,7 +13,6 @@ import { WorkspaceCtx } from "@/stores/WorkspaceCtx"
 import { RJSFSchema, UiSchema } from "@rjsf/utils"
 import validator from '@rjsf/validator-ajv8'
 import { IconCursorText, IconDots, IconPencil, IconTrash } from "@tabler/icons-react"
-import clsx from "clsx"
 import { observer } from "mobx-react-lite"
 import { createViewModel } from "mobx-utils"
 import { Key, useContext, useState } from "react"
@@ -49,20 +48,22 @@ export const RunbookItemMenu = observer(({runbook, workspace, isHidden = false, 
     <SwMenuTrigger {...otherProps}>
         <SwButton isQuiet isHidden={isHidden}><Icon icon={IconDots}/></SwButton>
         <SwPopover>
-            <SwMenu autoFocus={true} onAction={handleSelect}>
-                <MenuItem id="rename">
-                    <Icon icon={IconCursorText}/>
-                    <SwText slot="label">Rename</SwText>
-                </MenuItem>
-                {canCreateChild && <MenuItem id="create">
-                    <Icon icon={IconPencil}/>
-                    <SwText slot="label">Create Child</SwText>
-                </MenuItem>}
-                <MenuItem id="delete" data-danger="true">
-                    <Icon icon={IconTrash}/>
-                    <SwText slot="label">Delete</SwText>
-                </MenuItem>
-            </SwMenu>
+            <div className="p-2">
+                <SwMenu autoFocus={true} onAction={handleSelect}>
+                    <MenuItem id="rename">
+                        <Icon icon={IconCursorText}/>
+                        <SwText slot="label">Rename</SwText>
+                    </MenuItem>
+                    {canCreateChild && <MenuItem id="create">
+                        <Icon icon={IconPencil}/>
+                        <SwText slot="label">Create Child</SwText>
+                    </MenuItem>}
+                    <MenuItem id="delete" data-danger="true">
+                        <Icon icon={IconTrash}/>
+                        <SwText slot="label">Delete</SwText>
+                    </MenuItem>
+                </SwMenu>
+            </div>
         </SwPopover>
         {isEditOpen && <RunbookEditModal isOpen={isEditOpen} runbook={runbook} close={() => setIsEditOpen(false)}/>}
         {isDeleteOpen && <RunbookDeleteModal isOpen={isDeleteOpen} runbook={runbook} close={() => setIsDeleteOpen(false)}/>}
