@@ -2,7 +2,7 @@ import type { ButtonProps as AriaButtonProps } from 'react-aria-components'
 
 
 export interface SwButtonProps extends Omit<AriaButtonProps, "style"> {
-    variant?: 'cta' | 'primary' | 'secondary' | 'link' | 'icon'
+    variant?: 'cta' | 'primary' | 'secondary' | 'negative' | 'link' | 'icon'
 
     style?: 'fill' | 'outline'
 

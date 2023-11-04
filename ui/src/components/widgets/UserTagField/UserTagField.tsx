@@ -44,7 +44,7 @@ export function UserTagFieldView<T extends SwTagFieldItemBase>({items, onChange,
     return <>
         <SwTagField label="Users" items={items.items} tagItems={tagItems} onChange={onChange} onInputChange={value => items.setFilterText(value)}>
             {items => <Tag textValue={items.name} className={({isDisabled}) => `${isDisabled && 'text'}`}>
-                <div className='flex items-center border rounded-full pl-2 pr-1'>
+                <div className='flex items-center pl-2 pr-1 rounded-full border-[2px] border-gray-500'>
                     {items.name}
                     <SwButton size="xs" variant='icon' slot="remove"><SwIcon icon={IconX}/></SwButton>
                 </div>

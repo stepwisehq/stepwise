@@ -35,6 +35,10 @@ export const BaseButtonStyles = {
             fill: 'bg-gray-200 hover:bg-gray-300 text-gray-900 border-gray-200 hover:border-gray-300 dark:bg-gray-700 dark:hover:bg-gray-800 dark:text-gray-200 dark:border-gray-700 focus:ring-gray-300',
             outline: 'border-gray-800 hover:border-gray-800 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700',
         },
+        negative: {
+            fill: 'bg-red-600 hover:bg-red-800 text-white border-red-600 hover:border-red-800 dark:bg-gray-700 dark:hover:bg-gray-800 dark:text-gray-200 dark:border-gray-700 focus:ring-gray-300',
+            outline: 'border-gray-800 hover:border-gray-800 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700',
+        },
         icon: {
             fill: 'border-transparent p-0',
             outline: ''
@@ -48,6 +52,7 @@ export const BaseButtonStyles = {
         cta: 'cursor-not-allowed bg-indigo-800 border-indigo-800 text-indigo-300 hover:bg-indigo-800',
         primary: 'cursor-not-allowed bg-indigo-800 border-indigo-800 text-indigo-300 hover:bg-indigo-800',
         secondary: 'cursor-not-allowed bg-gray-100 text-gray-500 border-gray-100 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-800 ',
+        negative: 'cursor-not-allowed bg-gray-100 text-gray-500 border-gray-100 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-800 ',
         icon: 'cursor-not-allowed p-0',
         link: 'cursor-not-allowed text-gray-400 dark:text-gray-400 dark:hover:text-gray-400 hover:no-underline',
     },

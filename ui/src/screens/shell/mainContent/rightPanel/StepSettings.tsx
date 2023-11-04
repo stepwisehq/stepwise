@@ -1,32 +1,21 @@
-import {diff} from 'deep-diff'
-import {merge, cloneDeep } from 'lodash-es'
-import { runInAction, toJS } from 'mobx'
 import { observer } from "mobx-react-lite"
 import { useContext, useEffect, useState } from "react"
-import validator from '@rjsf/validator-ajv8'
-import { ArrayFieldTemplateItemType, ArrayFieldTitleProps, ObjectFieldTemplateProps, RJSFSchema, UiSchema, titleId } from "@rjsf/utils"
+import { ArrayFieldTitleProps, ObjectFieldTemplateProps, RJSFSchema, UiSchema, titleId } from "@rjsf/utils"
 
 import { WorkspaceContext } from "@/contexts"
-import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { useTaskStore } from '@/stores/Tasks'
 import { useWorkflowStore } from '@/stores/Workflow'
-import { AbstractStep, TaskStep, StepType, PromptStep, PromptType, StepStatus, Step, PromptStepFlavor } from "@/stores/WorkflowDefinition"
-import { SplitGroup } from "../../../../components/SplitGroup/SplitGroup"
-import { SwButton } from "../../../../components/Button/Button"
-import { LegacyTextField } from "../../../../components/Input/TextField"
+import { AbstractStep, TaskStep, StepType, PromptStep, PromptType, Step, PromptStepFlavor } from "@/stores/WorkflowDefinition"
 import { Item, Select } from '../../../../components/Select/Select'
-import { SwTextField } from '../../../../components/TextField/TextField'
-import { SwText } from '../../../../components/Text/Text'
-import { FileUploader, ImageTypes, MediaType } from '../../../../components/FileUploader/FileUploader'
-import { StepWiseUpload, UploadStore } from '@/stores/Upload'
-import { useRootStore } from '@/hooks/useStores'
+import { UploadStore } from '@/stores/Upload'
 import { useExecutionAttachmentStore } from '@/stores/AttachmentStore'
 import { StepName } from '@/editor/nodes/step-block/component/StepName'
 import { PromptStepSetting } from './stepSettings/PromptStepSettings'
 import { SwIcon } from '@/components/Icon/Icon'
-import { IconFingerprint, IconHandClick, TablerIconsProps } from '@tabler/icons-react'
+import { IconHandClick, TablerIconsProps } from '@tabler/icons-react'
 import { ApprovalStepSetting } from './stepSettings/ApprovalStepSettings'
+import { TaskStepSettings } from './stepSettings/TaskStepSettings'
 
 
 
@@ -137,13 +126,11 @@ interface StepSettingProps extends React.PropsWithoutRef<{}> {
 
 
 const StepSettings = observer(({step}: StepSettingProps) => {
-    const rootStore = useRootStore()
     const workflows = useWorkflowStore()
     const workspaceCtx = useContext(WorkspaceContext)!
     const readOnly = [WorkspaceMode.Execute, WorkspaceMode.Read].includes(workspaceCtx.mode)
 
     const workflow = step.workflow!
-    const execution = workspaceCtx.activeRunbookExecution
 
     const [isDirty, setIsDirty] = useState(false)
     const [originalStep, setOriginalStep] = useState(step.toDefinition())
@@ -151,6 +138,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
 
     const [uploads] = useState(() => new UploadStore() )
 
+    /** Clone the step to create an edit view model */
     useEffect(() => {
         setOriginalStep(step.toDefinition())
         setVm(AbstractStep.FromSpec(step.key, step.toDefinition(), workflow))
@@ -167,12 +155,6 @@ const StepSettings = observer(({step}: StepSettingProps) => {
     return (
         <div className='h-full sw-scroller--slim p-2'>
             <StepName name={vm.displayName} />
-            {/* <LegacyTextField
-                label="Type"
-                value={vm.displayType}
-                isDisabled={true}
-            /> */}
-
             <Select
                 label="Type"
                 selectedKey={stepType(vm)}
@@ -257,7 +239,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
 
 export interface ConcreteStepSettingsProps extends React.PropsWithoutRef<{}> {
     readonly: boolean
-    step: AbstractStep
+    step: Step
     onSubmit: (data: AbstractStep) => void
     isDirty: boolean
     setIsDirty: (isDirty: boolean) => void
@@ -266,76 +248,10 @@ export interface ConcreteStepSettingsProps extends React.PropsWithoutRef<{}> {
 
 export const ConcreteStepSettings = observer((props: ConcreteStepSettingsProps) => {
     const {step, ...otherProps} = props
-    console.log("Concrete step", step)
-    if (stepType(step) == 'Approval') return <ApprovalStepSetting {...otherProps} step={step}/>
+    if (step instanceof PromptStep && stepType(step) == 'Approval') return <ApprovalStepSetting {...otherProps} step={step}/>
     else if (step instanceof PromptStep) return <PromptStepSetting {...otherProps} step={step}/>
     else if (step instanceof TaskStep) return <TaskStepSettings {...otherProps} step={step} />
     else throw new Error("Unknown step type")
-})
-
-
-
-interface TaskStepSettingsProps extends Omit<ConcreteStepSettingsProps, 'step'> {
-    step: TaskStep
-}
-
-export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
-    const {step, onSubmit, isDirty, setIsDirty, reset, readonly} = props
-    const tasks = useTaskStore()
-
-    console.log("Task settings for", step)
-
-    const task = tasks.tasks.find(t => t.name == step.task)
-
-    if (!task) return <></>
-
-    const stepSchema = merge(cloneDeep(StepSchema),
-        {
-            properties: {
-                parameters: task.inputSchema,
-                prompts: cloneDeep(PromptSchema)
-            }
-        })
-
-    console.log("Step schema", stepSchema)
-
-    const formData = {
-        name: step.name,
-        comment: step.comment,
-        parameters: cloneDeep(toJS(step.parameters)),
-    }
-
-    console.log("Form data", formData)
-
-    return <>
-        <SchemaForm
-            schema={stepSchema}
-            uiSchema={StepUiSchema}
-            formData={formData}
-            validator={validator}
-            liveOmit={true}
-            omitExtraData={true}
-            readonly={readonly}
-            onChange={(e, id) => {
-                if (!id) return
-                console.log(id)
-                console.time("Update")
-                const diffs = diff(formData, e.formData)
-                updateTaskStep(step, e.formData)
-                if (diffs) setIsDirty(true)
-                console.timeEnd("Update")
-            }}
-            onSubmit={({formData}) => {
-                onSubmit(step)
-                setIsDirty(false)
-            }}
-        >
-            <SplitGroup>
-                <div>{isDirty && <SwButton onPress={() => reset()}>Reset</SwButton>}</div>
-                <div>{isDirty && <SwButton type="submit">Save</SwButton>}</div>
-            </SplitGroup>
-        </SchemaForm>
-    </>
 })
 
 const StepAttachments = observer(({step}: {step: AbstractStep}) => {
@@ -353,30 +269,6 @@ const StepAttachments = observer(({step}: {step: AbstractStep}) => {
         {attachments.byStepId.get(step.id)?.map(a => <div>{a.file.fileName} {humanByteSize(a.file.size)}</div>)}
     </>
 })
-
-function updateTaskStep(step: AbstractStep, data: any) {
-    console.log("Update task")
-    runInAction(() => {
-        step.name = data.name
-        step.comment = data.comment
-
-        if (step instanceof TaskStep)
-            step.parameters = data.parameters
-
-        // for (const [key, prompt] of step.prompts.entries()) {
-        //     if (!data.prompts.some((p: any) => p.name == key))
-        //         step.prompts.delete(key)
-        // }
-
-        // for (const dataPrompt of data.prompts) {
-        //     console.log("Updating prompts", step, dataPrompt)
-        //     dataPrompt.type ??= PromptType.Approval
-        //     dataPrompt.name ??= `Prompt-${step.prompts.size}`
-        //     step.addPrompt(dataPrompt.name, dataPrompt)
-        // }
-    })
-}
-
 
 function humanByteSize(size: number) {
     const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']
@@ -417,7 +309,7 @@ function convertStep(step: Step, type: string) {
     if (type == 'Approval') {
         def.type = StepType.Prompt
         def.prompts = {
-            ack: {
+            approve: {
                 type: PromptType.Approval,
                 key: 'approval',
             }

@@ -67,7 +67,7 @@ export function SwTagField<T extends SwTagFieldItemBase>(
         <div>
             <Label>{label}</Label>
             <div
-                className='border py-2 rounded overflow-hidden min-w-0 w-full flex items-center'
+                className='border py-2 rounded-md overflow-hidden min-w-0 w-full flex items-center ring-1 ring-inset ring-gray-400'
                 onClick={() => ref.current?.focus()}
             >
                 <SwIcon className='m-2' size={15} icon={IconSearch}/>

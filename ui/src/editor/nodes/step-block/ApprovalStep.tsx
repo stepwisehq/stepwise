@@ -73,7 +73,7 @@ const RejectButton = observer(({step, active, onPress}: ApproveButtonProps) => {
     const icon = complete ? IconCheckbox : IconSquare
 
     const variant = active ?
-        complete ? 'cta' : 'primary'
+        complete ? 'secondary' : 'negative'
         : 'secondary'
 
     const style = active ? 'fill' : 'outline'
