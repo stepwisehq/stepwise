@@ -5,7 +5,7 @@ import { v4 as uuidv4 } from "uuid"
 import { ExecutionDto, ExecutionAttachmentDto, WorkflowDto, WorkflowRef, ExecutionStepDto } from "@/client"
 import { WorkflowChange, WorkflowEvent } from './Workflow'
 import { EvtHandler } from '@/util/events'
-import { TablerIconsProps } from '@tabler/icons-react'
+import { IconHandClick, TablerIconsProps } from '@tabler/icons-react'
 
 export interface IWorkflowDefinition {
     startAt: string,
@@ -85,7 +85,7 @@ export class Workflow {
 
     @observable accessor attachments: Array<ExecutionAttachmentDto> = []
 
-    @observable accessor selectedStep: Nullable<AbstractStep> = null
+    @observable accessor selectedStep: Nullable<Step> = null
 
     @observable accessor state: Nullable<WorkflowState> = null
 
@@ -142,6 +142,7 @@ export class Workflow {
     }
 
     @action updateFromDefinition(spec: IWorkflowDefinition) {
+        console.log('update')
         // Remove deleted steps
         for (const step of this.stepList) {
             if (! (step.key in spec.steps)) {
@@ -173,7 +174,6 @@ export class Workflow {
             step.next = next
             next.previous = step
         }
-
         this.startAt = this.steps.get(spec.startAt)!
         this.validate()
     }
@@ -321,8 +321,9 @@ export class Workflow {
 export type Step = PromptStep | TaskStep
 
 export abstract class AbstractStep {
-    abstract type: StepType
+    // abstract type: StepType
     abstract displayType: string
+    @observable accessor localRev = 0
     @observable accessor id: string = uuidv4()
     @observable accessor key!: string
     @observable accessor status: Nullable<StepStatus> = null
@@ -354,6 +355,7 @@ export abstract class AbstractStep {
     }
 
     @action updateFromSpec(spec: Partial<IStep>) {
+        this.localRev++
         spec.type && (this.type = spec.type)
         spec.name !== undefined && (this.name = spec.name)
         spec.status && (this.status = spec.status)
@@ -568,7 +570,7 @@ export class Prompt {
     static FromDefinitionSpec(key: string, spec: IPrompt) {
         switch (spec.type) {
         case PromptType.Ack:
-            return new BoolPrompt(key, spec)
+            return new AckPrompt(key, spec)
         case PromptType.Approval:
             return new Prompt(key, spec)
         default:
@@ -632,6 +634,22 @@ export class AckPrompt extends Prompt {
     }
 }
 
+export class ApprovalPrompt extends Prompt {
+    constructor(key: string, spec: Partial<IBoolPrompt>) {
+        super(key, spec)
+        if (spec) this.updateFromSpec(spec)
+    }
+
+    @action updateFromSpec(spec: Partial<IBoolPrompt>): void {
+        super.updateFromSpec(spec)
+    }
+
+    toDefinition(): IBoolPrompt {
+        const def = super.toDefinition() as IBoolPrompt
+        return def
+    }
+}
+
 
 export interface WorkflowChangedEvt extends CustomEvent<WorkflowChange> {}
 
@@ -666,13 +684,3 @@ export interface TextResponse extends IResp {
     type: PromptType.Text
     value: string
 }
-
-
-export interface StepDescriptor {
-    id: string
-    label: string
-    icon: (props: TablerIconsProps) => React.ReactElement
-    create: () => Step
-    convert: (source: Step) => Step
-}
-

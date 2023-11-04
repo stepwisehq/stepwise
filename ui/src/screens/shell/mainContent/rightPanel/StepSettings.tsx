@@ -11,7 +11,7 @@ import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { useTaskStore } from '@/stores/Tasks'
 import { useWorkflowStore } from '@/stores/Workflow'
-import { AbstractStep, TaskStep, StepType, PromptStep, PromptType, StepStatus } from "@/stores/WorkflowDefinition"
+import { AbstractStep, TaskStep, StepType, PromptStep, PromptType, StepStatus, Step, PromptStepFlavor } from "@/stores/WorkflowDefinition"
 import { SplitGroup } from "../../../../components/SplitGroup/SplitGroup"
 import { SwButton } from "../../../../components/Button/Button"
 import { LegacyTextField } from "../../../../components/Input/TextField"
@@ -131,7 +131,7 @@ export const WorkflowStepSettings = observer(() => {
 
 
 interface StepSettingProps extends React.PropsWithoutRef<{}> {
-    step: AbstractStep
+    step: Step
 }
 
 
@@ -154,7 +154,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
         setOriginalStep(step.toDefinition())
         setVm(AbstractStep.FromSpec(step.key, step.toDefinition(), workflow))
         setIsDirty(false)
-    }, [step])
+    }, [step, step.localRev])
 
     const reset = () => {
         setVm(AbstractStep.FromSpec(step.key, originalStep, workflow))
@@ -172,15 +172,16 @@ const StepSettings = observer(({step}: StepSettingProps) => {
 
             <Select
                 label="Type"
-                selectedKey="Ack"
+                selectedKey={stepType(vm)}
                 onSelectionChange={(e) => {
-                    const newStep = step.toType(e as StepType)
+                    // const newStep = step.toType(e as StepType)
+                    const newStep = convertStep(step, e as string)
                     setVm(newStep)
                     setIsDirty(true)
                 }}
             >
                 {/* <Item id={StepType.Task}>{StepType.Task}</Item> */}
-                <StepSelectItem id="Ack" label="Confirmation" icon={IconHandClick}/>
+                <StepSelectItem id="Confirmation" label="Confirmation" icon={IconHandClick}/>
                 <StepSelectItem id="Approval" label="Approval" icon={IconHandClick}/>
             </Select>
 
@@ -394,4 +395,44 @@ function StepSelectItem({id, label, icon}: StepSelectItemProps) {
     return <>
         <Item id={id}><div className='flex items-center'><SwIcon icon={icon}/>{label}</div></Item>
     </>
+}
+
+function convertStep(step: Step, type: string) {
+    const def = step.toDefinition()
+
+    if (type == 'Confirmation') {
+        def.type = StepType.Prompt
+        def.prompts = {
+            ack: {
+                type: PromptType.Ack,
+                key: 'ack'
+            }
+        }
+    }
+
+    if (type == 'Approval') {
+        def.type = StepType.Prompt
+        def.prompts = {
+            ack: {
+                type: PromptType.Approval,
+                key: 'approval',
+            }
+        }
+    }
+
+    const newStep = AbstractStep.FromSpec(step.key, def)
+    console.log('Converted')
+    return newStep
+}
+
+function stepType(step: Step) {
+    if (step instanceof PromptStep) {
+        switch (step.flavor) {
+        case PromptStepFlavor.Ack:
+            return 'Confirmation'
+        case PromptStepFlavor.Approval:
+            return 'Approval'
+        }
+    }
+    throw new Error("Unknown step type.")
 }
