@@ -21,6 +21,7 @@ interface MyComboBoxProps<T extends ItemBase>
     extends Omit<ComboBoxProps<T>, 'children' | 'items'> {
     items: ListData<T>
     // tagItems: Iterable<P>
+    onChange?: (items: T[]) => void
     defaultTagItems?: Iterable<T>
     label?: string;
     description?: string | null;
@@ -29,7 +30,7 @@ interface MyComboBoxProps<T extends ItemBase>
 }
 
 export function SwTagField<T extends ItemBase>(
-    { label, description, errorMessage, children, onSelectionChange, onInputChange, items, defaultTagItems = [], ...props }: MyComboBoxProps<T>
+    { label, description, errorMessage, children, onChange, onSelectionChange, onInputChange, items, defaultTagItems = [], ...props }: MyComboBoxProps<T>
 ) {
 
     const [selectedKey, setSelectedKey] = useState<Nullable<Key>>(null)
@@ -42,9 +43,16 @@ export function SwTagField<T extends ItemBase>(
     const _onSelectionChange = (key: Key) => {
         if (key) {
             const item = items.getItem(key)
-            console.log('Key', item)
-            item && list.append(item)
+            const tag = list.getItem(key)
+            if (!item || tag) return
+            list.append(item)
+            onChange?.([...list.items, item])
         }
+    }
+
+    const _onRemove = (keys: Set<Key>) => {
+        list.remove(...keys)
+        onChange?.(list.items.filter(i => !keys.has(i.id) ))
     }
 
     const disabledKeys = list.items.map(t => t.id)
@@ -91,7 +99,7 @@ export function SwTagField<T extends ItemBase>(
                         </div>
                     </SwPopover>
                 </ComboBox>
-                <SwButton variant='icon' onPress={() => list.remove(...list.items.map(i => i.id))}><SwIcon icon={IconX}/></SwButton>
+                <SwButton variant='icon' onPress={() => _onRemove(new Set(list.items.map(i => i.id)))}><SwIcon icon={IconX}/></SwButton>
             </div>
         </div>
     </>

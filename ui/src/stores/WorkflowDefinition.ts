@@ -277,12 +277,13 @@ export class Workflow {
 
     @action replaceStep(step: AbstractStep, newStep: AbstractStep) {
         console.log("replace")
+        if (this.selectedStep?.id === step.id) this.selectedStep = newStep
         step.replace(newStep)
         this.removeStep(step)
         if (!newStep.previous) this.startAt = newStep
         this.steps.set(newStep.key, newStep)
         this.stepsById.set(newStep.id, newStep)
-        if (this.selectedStep === step) this.selectedStep = newStep
+        
         this.validate()
         this.eventTarget.dispatchEvent(new CustomEvent(WorkflowEvent.Changed, {detail: {
             workflow: this,

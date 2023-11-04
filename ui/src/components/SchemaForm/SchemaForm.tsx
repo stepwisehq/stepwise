@@ -4,7 +4,8 @@ import {
     FieldTemplateProps,
     SubmitButtonProps,
     getSubmitButtonOptions,
-    IconButtonProps} from '@rjsf/utils'
+    IconButtonProps,
+    WidgetProps} from '@rjsf/utils'
 import { FormProps, ThemeProps, withTheme } from '@rjsf/core'
 
 import { SwTextField as TextField } from '../TextField/TextField'
@@ -15,6 +16,9 @@ import { SwCheckbox } from '../Checkbox/Checkbox'
 
 import "./SchemaForm.css"
 import { Item, Select } from '../Select/Select'
+import { SwTagField } from '../TagField/TagField'
+import { useListData } from 'react-stately'
+import { Tag } from 'react-aria-components'
 
 const templates: Partial<TemplatesType> = {
     BaseInputTemplate: (props: BaseInputTemplateProps) => {
@@ -86,6 +90,28 @@ const templates: Partial<TemplatesType> = {
 const theme: ThemeProps = {
     templates: templates,
     widgets: {
+        TagFieldWidget: (props: WidgetProps) => {
+
+            const items = useListData({initialItems: [{id: "foo", name: "foo"}]})
+
+            console.log('value', props.value)
+
+            return <SwTagField onChange={(data) => {console.log('data', data); props.onChange(data) }} defaultTagItems={props.value} items={items} >
+                {item => <Tag id={item.id}><div>{item.name}</div></Tag>}
+                {item => <Item id={item.id}>{item.name}</Item>}
+            </SwTagField>
+        },
+        UserTagFieldWidget: (props: WidgetProps) => {
+
+            const items = useListData({initialItems: [{id: "foo", name: "foo"}]})
+
+            console.log('value', props.value)
+
+            return <SwTagField onChange={(data) => {console.log('data', data); props.onChange(data) }} defaultTagItems={props.value} items={items} >
+                {item => <Tag id={item.id}><div>{item.name}</div></Tag>}
+                {item => <Item id={item.id}>{item.name}</Item>}
+            </SwTagField>
+        },
         CheckboxWidget: (props) => {
             const { label, value, onChange } = props
             console.log("Checkbox", props)

@@ -48,6 +48,16 @@ export const BasicForm = {
                     title: "Color",
                     type: "string",
                     enum: [ "Red", "Green", "Blue" ]
+                },
+                tags: {
+                    type: "array",
+                    items: {
+                        type: "object",
+                        properties: {
+                            id: { type: "string" },
+                            name: { type: "string" }
+                        }
+                    }
                 }
             }}
 
@@ -55,13 +65,16 @@ export const BasicForm = {
             password: {
                 "ui:widget": "password"
             },
+            tags: {
+                "ui:widget": "TagFieldWidget"
+            },
             "ui:submitButtonOptions": {
                 submitText: "Login"
             }
         }
 
         return (
-        <SchemaForm schema={schema} uiSchema={uiSchema} validator={validator} />
+        <SchemaForm schema={schema} uiSchema={uiSchema} validator={validator} onChange={console.log} />
         )
     }
 }
