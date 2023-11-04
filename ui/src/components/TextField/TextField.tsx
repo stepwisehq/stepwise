@@ -8,13 +8,6 @@ import { Icon } from "../Icon"
 import { TablerIconsProps } from "@tabler/icons-react"
 import { SwInput } from "./Input"
 
-const Styles = {
-    focusRing: 'ring-gray-300 dark:ring-gray-800 ring-4 shadow-outline',
-    focus: 'focus:ring-gray-300 focus:dark:ring-gray-800 focus:ring-2',
-    border: 'border border-gray-400 rounded',
-    transition: 'transition ease-in-out duration-150'
-}
-
 export interface SwTextFieldProps extends TextFieldProps {
     label?: string
     description?: string
