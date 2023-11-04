@@ -96,7 +96,7 @@ export function SwTagField<T extends SwTagFieldItemBase>(
                     {description && <Text slot="description">{description}</Text>}
                     {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
                     <SwPopover>
-                        <div className='max-h-[inherit] sw-scroller--slim'>
+                        <div className='max-h-[inherit] p-1 sw-scroller--slim'>
                             <ListBox className="h-full overflow-y-auto">
                             {items.length == 0 ? <></> : children[1] }
                             </ListBox>

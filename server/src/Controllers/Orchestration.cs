@@ -229,6 +229,7 @@ public class OrchestrationController : ControllerBase {
             // .Include(e => e.ExecutionSteps)
             .Where(e => e.Id == executionId)
             .FirstAsync();
+        await _db.ExecutionResponses.Where(e => e.ExecutionId == executionId).LoadAsync();
         execution.Init();
         Console.WriteLine(execution.Dump());
 

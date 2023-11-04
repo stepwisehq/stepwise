@@ -35,6 +35,8 @@ public class ApprovalPrompt : Prompt {
     Responses { get; init; } = new();
 
     public void Respond(ApprovalResponse resp) {
+        if (Step?.Status != StepStatus.Running)
+            throw new Exception("Step must be running to response!");
         if (!Users.Contains(resp.AuthorId))
             throw new Exception("User is not in list of approvers!");
 

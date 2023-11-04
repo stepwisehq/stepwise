@@ -25,6 +25,8 @@ interface Props extends React.PropsWithChildren<AriaButtonProps> {
 export const WorkflowStepInfo = observer(({mode, step, selected = false, ...props}: Props) => {
     const displayExecStatus = WorkspaceMode.Execute == mode
 
+    console.log('step info mode', mode)
+
     return (
         <div className="flex items-center w-full">
             <SplitGroup>

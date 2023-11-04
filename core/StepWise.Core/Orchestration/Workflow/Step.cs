@@ -92,7 +92,7 @@ public abstract class Step {
         var prompt = Prompts.Find(r => r.Key == key)
         ?? throw new Exception("Prompt not found!");
 
-        if (prompt.IsSatisfied) return;
+        // if (prompt.IsSatisfied) return;
 
         switch ((prompt, resp)) {
             case (AckPrompt ack, AckResponse ackResp):

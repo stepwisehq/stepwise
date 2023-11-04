@@ -5,6 +5,7 @@ import { AbstractStep } from "@/stores/WorkflowDefinition"
 import { useRef } from "react"
 import { IconDragDrop, IconUsers } from "@tabler/icons-react"
 import { WorkflowStepInfo } from "../../../../components/Workflow/StepInfo"
+import { useWorkspaceCtx } from "@/contexts"
 
 const Styles = {
     focus: 'focus:ring-gray-300 dark:focus:ring-gray-800 focus:ring-4',
@@ -20,6 +21,7 @@ interface Props extends React.PropsWithChildren<AriaButtonProps> {
 }
 
 export const WorkflowStepEntry = observer(({step, selected = false, edit = false, ...props}: Props) => {
+    const workspaceCtx = useWorkspaceCtx()
     const preview = useRef(null)
     let ref = useRef<HTMLDivElement>(null)
     let { dropProps, isDropTarget } = useDrop({
@@ -65,7 +67,7 @@ export const WorkflowStepEntry = observer(({step, selected = false, edit = false
             {...mergeProps(buttonProps, focusProps, dropProps)}
             ref={ref}
         >
-            <WorkflowStepInfo step={step}/>
+            <WorkflowStepInfo step={step} mode={workspaceCtx.mode}/>
             {edit && <div
                 className="hover:cursor-grab outline-none"
                 // {...buttonDragProps}
