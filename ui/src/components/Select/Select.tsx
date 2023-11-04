@@ -27,14 +27,16 @@ export function Select<T extends object>(
             <Label className="block text-gray-700 text-sm font-bold mb-2">{label}</Label>
             <SwButton>
                 <SelectValue />
-                <span aria-hidden="true">▼</span>
+                <span aria-hidden="true" className='pr-1'>▼</span>
             </SwButton>
             {description && <Text slot="description">{description}</Text>}
             {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
             <SwPopover>
-                <ListBox>
-                    {children as any}
-                </ListBox>
+                <div className='p-1'>
+                    <ListBox>
+                        {children as any}
+                    </ListBox>
+                </div>
             </SwPopover>
         </AriaSelect>
     )

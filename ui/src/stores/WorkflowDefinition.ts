@@ -680,7 +680,7 @@ export interface BulkResponse {
 }
 
 
-export type Response = AckResponse | TextResponse
+export type Response = AckResponse | ApprovalResponse | TextResponse
 
 
 export interface IResp {
@@ -690,6 +690,11 @@ export interface IResp {
 
 export interface AckResponse extends IResp {
     type: PromptType.Ack
+    value: boolean
+}
+
+export interface ApprovalResponse extends IResp {
+    type: PromptType.Approval
     value: boolean
 }
 

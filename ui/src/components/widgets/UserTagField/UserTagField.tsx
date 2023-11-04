@@ -6,7 +6,7 @@ import { useUserCtx } from "@/stores/UserStore"
 import { IconX } from "@tabler/icons-react"
 import { useContext } from "react"
 import { Item, ItemProps, Tag } from "react-aria-components"
-import { AsyncListData, ListData, useAsyncList } from "react-stately"
+import { AsyncListData, useAsyncList } from "react-stately"
 
 
 export type UserData = {id: string, name: string, orgId: number}

@@ -9,6 +9,7 @@ import { computed } from 'mobx'
 import { useButton, usePress } from 'react-aria'
 import { SwButton } from '@/components'
 import { AckStep } from './AckStep'
+import { ApprovalStep } from './ApprovalStep'
 
 
 function renderStep(workflow: Workflow, step: AbstractStep) {
@@ -67,6 +68,7 @@ export const Component =  observer((props: NodeViewProps) => {
                 <NodeViewContent className="prose p-2"/>
             </div>
             {step && step instanceof PromptStep && step.flavor == PromptStepFlavor.Ack && <AckStep step={step}/>}
+            {step && step instanceof PromptStep && step.flavor == PromptStepFlavor.Approval && <ApprovalStep step={step}/>}
         </NodeViewWrapper>
     )
 })

@@ -33,8 +33,12 @@ public class OrchestrationService {
 
         Console.WriteLine(workflow.Dump());
 
-        // var execution = new Execution(orgId, workflow);
-        var execution = workflow.Create();
+        var wfInfo = workflow.Definition.Info();
+        var users = await _db.Users.Where(u => u.OrgId == orgId && wfInfo.Users.Contains(u.UserName!)).ToListAsync();
+
+        var execution = workflow.Create(new() {
+            UserMap = users.ToDictionary(u => u.UserName!, u => u.Id)
+        });
         execution.Run();
 
         _db.Add(execution);

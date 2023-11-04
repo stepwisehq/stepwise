@@ -97,6 +97,6 @@ public static class EntityDtoExtensions {
     }
 
     public static ApprovalResponse ToResponse(this ApprovalResponseDto dto, Guid authorId) {
-        return new ApprovalResponse(authorId, dto.Descision);
+        return new ApprovalResponse(authorId, dto.Value!.Value);
     }
 }

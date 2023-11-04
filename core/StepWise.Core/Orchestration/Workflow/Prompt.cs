@@ -40,7 +40,7 @@ public class ApprovalPrompt : Prompt {
 
         var existingResp = Responses.Find(r => r.AuthorId == resp.AuthorId);
         if (existingResp is not null) existingResp.Decision = resp.Decision;
-        else Responses.Add(new ApprovalResponseRecord {AuthorId = resp.AuthorId, Decision = resp.Decision});
+        else Responses.Add(new ApprovalResponseRecord {AuthorId = resp.AuthorId, Decision = resp.Decision, Prompt = this});
 
         var usersSatisfied = false;
 

@@ -1,0 +1,127 @@
+-[ RECORD 1 ]+---------------------------------------
+id           | 74775336-2c8f-454e-995a-7e695003cc5b
+key          | ack
+name         | 
+step_id      | 123543eb-5fc6-46ea-8bd5-9e0451e3e5f5
+is_satisfied | t
+prompt_type  | ack
+users        | 
+groups       | 
+-[ RECORD 2 ]+---------------------------------------
+id           | 886fa390-083c-4cd7-a04d-8ddf2e87d8dd
+key          | ack
+name         | 
+step_id      | e187e352-4f12-4ffb-b418-f052a9aa2e84
+is_satisfied | t
+prompt_type  | ack
+users        | 
+groups       | 
+-[ RECORD 3 ]+---------------------------------------
+id           | f82daaab-0c64-4943-bf69-2df06f154e9e
+key          | ack
+name         | 
+step_id      | c0f8562f-a15b-4a71-b105-e9c9f218a048
+is_satisfied | t
+prompt_type  | ack
+users        | 
+groups       | 
+-[ RECORD 4 ]+---------------------------------------
+id           | ad66f57c-0a67-4c71-bfba-e431a4fe03f9
+key          | ack
+name         | 
+step_id      | 6d1a7e5c-a87e-4f10-b8fb-e50f69808b32
+is_satisfied | t
+prompt_type  | ack
+users        | 
+groups       | 
+-[ RECORD 5 ]+---------------------------------------
+id           | c9aaeec2-1acf-49d1-812f-ea45905fa115
+key          | ack
+name         | 
+step_id      | c8785a2d-8eeb-431f-a1c3-89ad1486bde3
+is_satisfied | t
+prompt_type  | ack
+users        | 
+groups       | 
+-[ RECORD 6 ]+---------------------------------------
+id           | 95421ccc-dda2-4be5-a1c3-0d0e3469036c
+key          | ack
+name         | 
+step_id      | 08cbf14f-b960-41ba-a12d-6f9faadcb5eb
+is_satisfied | t
+prompt_type  | ack
+users        | 
+groups       | 
+-[ RECORD 7 ]+---------------------------------------
+id           | 016737da-8196-43b1-8e8d-4715b61c1d82
+key          | ack
+name         | 
+step_id      | 9beb6048-36bd-46d1-8dad-cbd97b6d8d0e
+is_satisfied | t
+prompt_type  | ack
+users        | 
+groups       | 
+-[ RECORD 8 ]+---------------------------------------
+id           | b169ede5-2b81-4d82-9f9a-61629c80f8bc
+key          | ack
+name         | 
+step_id      | 61f68ee8-cde3-4001-bda1-33bac35ffd94
+is_satisfied | t
+prompt_type  | ack
+users        | 
+groups       | 
+-[ RECORD 9 ]+---------------------------------------
+id           | 05fe9e3d-9dd4-490f-aa1a-6d06c825b593
+key          | ack
+name         | 
+step_id      | 1b709f50-4065-438f-81e2-04070a4fd781
+is_satisfied | f
+prompt_type  | ack
+users        | 
+groups       | 
+-[ RECORD 10 ]---------------------------------------
+id           | 256dc0e9-0c46-4e88-a8f2-310eb95b352d
+key          | ack
+name         | 
+step_id      | 7bd18055-0235-42d1-bab2-2b9467e8273a
+is_satisfied | f
+prompt_type  | ack
+users        | 
+groups       | 
+-[ RECORD 11 ]---------------------------------------
+id           | 64f47e7e-4e37-403b-af8c-1d4bbf4a99c7
+key          | ack
+name         | 
+step_id      | 75b9cfb6-d663-484a-82ae-6b0575fc8e05
+is_satisfied | t
+prompt_type  | ack
+users        | 
+groups       | 
+-[ RECORD 12 ]---------------------------------------
+id           | 551f3778-e645-4c77-9c97-5aa13f7c00e6
+key          | ack
+name         | 
+step_id      | 2c1bc7e0-fa47-49bb-abcd-a66b44b2f703
+is_satisfied | t
+prompt_type  | ack
+users        | 
+groups       | 
+-[ RECORD 13 ]---------------------------------------
+id           | 8dedd8fa-1a71-44c3-9802-8d63b65e67c8
+key          | ack
+name         | 
+step_id      | 0d4bbb75-2cf2-4b77-844d-11c092ef5ec8
+is_satisfied | f
+prompt_type  | ack
+users        | 
+groups       | 
+-[ RECORD 14 ]---------------------------------------
+id           | aebed807-e801-4909-82cf-eb6fdc00a42e
+key          | ack
+name         | 
+step_id      | f62e6bbb-3f89-49ab-a069-750e203be081
+is_satisfied | f
+prompt_type  | approval
+users        | {4219db89-cea9-4090-9f3a-91879d6817f3}
+groups       | {}
+

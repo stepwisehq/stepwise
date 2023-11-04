@@ -3,8 +3,8 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using ProtoBuf;
 
-using StepWise.Orchestration;
 
+using StepWise.Orchestration;
 
 namespace StepWise.Dto;
 
@@ -159,14 +159,17 @@ public record BulkResponseCreateDto
 public abstract record ResponseDto {
     [Required]public abstract PromptType Type { get; }
     [Required]public required string Key { get; init; }
+    protected object? _value;
+    public virtual object? Value { get => _value; init => _value = value; }
 }
 
 public record AckResponseDto : ResponseDto
 {
     public override PromptType Type { get; } = PromptType.Ack;
+    public new bool? Value { get => (bool?)_value; init => _value = value; }
 }
 
 public record ApprovalResponseDto : ResponseDto {
-    public override PromptType Type { get; } = PromptType.Ack;
-    public bool Descision { get; init; }
+    public override PromptType Type { get; } = PromptType.Approval;
+    public new bool? Value { get => (bool?)_value; init => _value = value; }
 }

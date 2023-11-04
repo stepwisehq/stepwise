@@ -155,8 +155,8 @@ public class OrchestrationController : ControllerBase {
         if (workflow is null) return NotFound($"Workflow {id} not found.");
 
         var wfInfo = workflow.Definition.Info();
-
         var users = await _db.Users.Where(u => u.OrgId == orgId && wfInfo.Users.Contains(u.UserName!)).ToListAsync();
+
         var execution = workflow.Create(new() {
             UserMap = users.ToDictionary(u => u.UserName!, u => u.Id)
         });
