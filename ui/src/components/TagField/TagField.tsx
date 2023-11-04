@@ -12,51 +12,54 @@ import { SwInput } from '../TextField/Input'
 import '@/components/Select/Select.css'
 import { SwIcon } from '../Icon/Icon'
 
-interface ItemBase {
+export interface SwTagFieldItemBase {
     id: string
     name: string
 }
 
-interface MyComboBoxProps<T extends ItemBase>
+export interface SwTagFieldProps<T extends SwTagFieldItemBase>
     extends Omit<ComboBoxProps<T>, 'children' | 'items'> {
-    items: ListData<T>
-    // tagItems: Iterable<P>
+    items: T[]
+    tagItems: T[]
     onChange?: (items: T[]) => void
-    defaultTagItems?: Iterable<T>
+    onAdd?: (keys: Set<Key>) => void
+    onRemove?: (keys: Set<Key>) => void
     label?: string;
     description?: string | null;
     errorMessage?: string | null;
     children: [((item: T) => React.ReactNode), ((item: T) => React.ReactNode)];
 }
 
-export function SwTagField<T extends ItemBase>(
-    { label, description, errorMessage, children, onChange, onSelectionChange, onInputChange, items, defaultTagItems = [], ...props }: MyComboBoxProps<T>
+export function SwTagField<T extends SwTagFieldItemBase>(
+    { label, description, errorMessage, children, onChange, onSelectionChange, onInputChange, items, tagItems, ...props }: SwTagFieldProps<T>
 ) {
 
     const [selectedKey, setSelectedKey] = useState<Nullable<Key>>(null)
     const [inputValue, setInputValue] = useState("")
 
-    let list = useListData<T>({
-        initialItems: [...defaultTagItems]
-    })
+    // let list = useListData<T>({
+    //     initialItems: [...defaultTagItems]
+    // })
 
     const _onSelectionChange = (key: Key) => {
         if (key) {
-            const item = items.getItem(key)
-            const tag = list.getItem(key)
+            if (!key) return
+            const item = items.find(i => i.id == key)
+            const tag = tagItems.find(i => i.id == key)
             if (!item || tag) return
-            list.append(item)
-            onChange?.([...list.items, item])
+            tagItems.push(item)
+            onChange?.([...tagItems])
         }
     }
 
     const _onRemove = (keys: Set<Key>) => {
-        list.remove(...keys)
-        onChange?.(list.items.filter(i => !keys.has(i.id) ))
+        for (let i = tagItems.length - 1; i >= 0; i--) {
+            if (keys.has(tagItems[i].id)) tagItems.splice(i, 1)
+        }
+        onChange?.([...tagItems])
     }
 
-    const disabledKeys = list.items.map(t => t.id)
-    console.log(disabledKeys)
+    const disabledKeys = tagItems.map(t => t.id)
 
     const ref = useRef<HTMLInputElement>(null)
 
@@ -69,9 +72,10 @@ export function SwTagField<T extends ItemBase>(
             >
                 <SwIcon className='m-2' size={15} icon={IconSearch}/>
                 <ComboBox
+                    aria-labelledby='foo'
                     className='flex-grow'
                     {...props} menuTrigger='manual'
-                    items={items.items}
+                    items={items}
                     selectedKey={null}
                     disabledKeys={disabledKeys}
                     onSelectionChange={(key) => {setInputValue(""); setSelectedKey(key); _onSelectionChange(key); onSelectionChange?.(key)}}
@@ -81,12 +85,12 @@ export function SwTagField<T extends ItemBase>(
                     allowsEmptyCollection={true}
                 >
                     <ABC inputValue={inputValue} selectedKey={selectedKey} />
-                    <TagGroup onRemove={keys => list.remove(...keys)} aria-label='foo' className='w-full overflow-hidden min-w-0'>
-                            <TagList items={list.items} className='flex gap-2 w-full overflow-hidden min-w-0 flex-wrap'>
+                    <TagGroup onRemove={_onRemove} aria-label='foo' className='w-full overflow-hidden min-w-0'>
+                            <TagList items={tagItems} className='flex gap-2 w-full overflow-hidden min-w-0 flex-wrap'>
                                 {children[0]}
                             </TagList>
                     </TagGroup>
-                    <div className={`flex items-center relative ${list.items.length && 'mt-2'}`}>
+                    <div className={`flex items-center relative ${tagItems.length && 'mt-2'}`}>
                         <SwInput ref={ref} />
                     </div>
                     {description && <Text slot="description">{description}</Text>}
@@ -94,12 +98,12 @@ export function SwTagField<T extends ItemBase>(
                     <SwPopover>
                         <div className='max-h-[inherit] sw-scroller--slim'>
                             <ListBox className="h-full overflow-y-auto">
-                            {items.items.length == 0 ? <></> : children[1] }
+                            {items.length == 0 ? <></> : children[1] }
                             </ListBox>
                         </div>
                     </SwPopover>
                 </ComboBox>
-                <SwButton variant='icon' onPress={() => _onRemove(new Set(list.items.map(i => i.id)))}><SwIcon icon={IconX}/></SwButton>
+                <SwButton variant='icon' onPress={() => _onRemove(new Set(tagItems.map(i => i.id)))}><SwIcon icon={IconX}/></SwButton>
             </div>
         </div>
     </>

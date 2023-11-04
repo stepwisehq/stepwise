@@ -573,7 +573,7 @@ export class Prompt {
         case PromptType.Ack:
             return new AckPrompt(key, spec)
         case PromptType.Approval:
-            return new Prompt(key, spec)
+            return new ApprovalPrompt(key, spec)
         default:
             throw new Error(`Unknown prompt type ${spec.type}`)
         }
@@ -635,18 +635,30 @@ export class AckPrompt extends Prompt {
     }
 }
 
+export interface IApprovalPrompt extends IPrompt {
+    users: Array<string>
+    groups: Array<string>
+}
+
 export class ApprovalPrompt extends Prompt {
+    @observable accessor users: string[] = []
+    @observable accessor groups: string[] = []
+
     constructor(key: string, spec: Partial<IBoolPrompt>) {
         super(key, spec)
         if (spec) this.updateFromSpec(spec)
     }
 
-    @action updateFromSpec(spec: Partial<IBoolPrompt>): void {
+    @action updateFromSpec(spec: Partial<IApprovalPrompt>): void {
         super.updateFromSpec(spec)
+        spec.users && (this.users = spec.users)
+        spec.groups && (this.groups = spec.groups)
     }
 
-    toDefinition(): IBoolPrompt {
-        const def = super.toDefinition() as IBoolPrompt
+    toDefinition(): IApprovalPrompt {
+        const def = super.toDefinition() as IApprovalPrompt
+        def.users = this.users.slice()
+        def.groups = this.groups.slice()
         return def
     }
 }

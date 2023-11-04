@@ -1,17 +1,20 @@
 import { SwButton } from "@/components"
 import { SwIcon } from "@/components/Icon/Icon"
-import { SwTagField } from "@/components/TagField/TagField"
+import { SwTagField, SwTagFieldItemBase, SwTagFieldProps } from "@/components/TagField/TagField"
 import { OrgContext } from "@/contexts"
 import { useUserCtx } from "@/stores/UserStore"
 import { IconX } from "@tabler/icons-react"
 import { useContext } from "react"
 import { Item, ItemProps, Tag } from "react-aria-components"
-import { ListData, useAsyncList } from "react-stately"
+import { AsyncListData, ListData, useAsyncList } from "react-stately"
 
 
 export type UserData = {id: string, name: string, orgId: number}
 
-export function UserTagField() {
+
+export interface UserTagFieldProps<T extends SwTagFieldItemBase> extends Omit<SwTagFieldProps<T>, 'children' | 'items'> {}
+
+export function UserTagField(props: UserTagFieldProps<UserData>) {
     const orgCtx = useContext(OrgContext)
     const users = useUserCtx()
 
@@ -29,20 +32,24 @@ export function UserTagField() {
     })
 
     return <>
-        <UserTagFieldView list={list}/>
+        <UserTagFieldView items={list} onInputChange={list.setFilterText} {...props} />
     </>
 }
 
-export function UserTagFieldView({list}: {list: ListData<UserData>}) {
+export interface UserTagFieldViewProps<T extends SwTagFieldItemBase> extends Omit<SwTagFieldProps<T>, 'children' | 'items'> {
+    items: AsyncListData<T>
+}
+
+export function UserTagFieldView<T extends SwTagFieldItemBase>({items, onChange, onInputChange, tagItems}: UserTagFieldViewProps<T>) {
     return <>
-        <SwTagField items={list} onInputChange={value => list.setFilterText(value)}>
-            {items => <Tag className={({isDisabled}) => `${isDisabled && 'text'}`}>
+        <SwTagField label="Users" items={items.items} tagItems={tagItems} onChange={onChange} onInputChange={value => items.setFilterText(value)}>
+            {items => <Tag textValue={items.name} className={({isDisabled}) => `${isDisabled && 'text'}`}>
                 <div className='flex items-center border rounded-full pl-2 pr-1'>
                     {items.name}
                     <SwButton size="xs" variant='icon' slot="remove"><SwIcon icon={IconX}/></SwButton>
                 </div>
             </Tag>}
-            {item => <SearchItem id={item.id} className={({isDisabled}) => `${isDisabled && 'text-slate-300'}`}>
+            {item => <SearchItem textValue={item.id} id={item.id} className={({isDisabled}) => `${isDisabled && 'text-slate-300'}`}>
                 {({isDisabled}) => <div className={`${isDisabled && 'text-slate-300'}`}>{item.name}</div>}
             </SearchItem>}
         </SwTagField>

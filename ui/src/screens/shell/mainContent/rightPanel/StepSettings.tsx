@@ -26,6 +26,7 @@ import { StepName } from '@/editor/nodes/step-block/component/StepName'
 import { PromptStepSetting } from './stepSettings/PromptStepSettings'
 import { SwIcon } from '@/components/Icon/Icon'
 import { IconFingerprint, IconHandClick, TablerIconsProps } from '@tabler/icons-react'
+import { ApprovalStepSetting } from './stepSettings/ApprovalStepSettings'
 
 
 
@@ -157,7 +158,9 @@ const StepSettings = observer(({step}: StepSettingProps) => {
     }, [step, step.localRev])
 
     const reset = () => {
-        setVm(AbstractStep.FromSpec(step.key, originalStep, workflow))
+        const resetStep = AbstractStep.FromSpec(step.key, originalStep, workflow)
+        setVm(resetStep)
+        console.log('reset step', resetStep)
         setIsDirty(false)
     }
 
@@ -264,7 +267,8 @@ export interface ConcreteStepSettingsProps extends React.PropsWithoutRef<{}> {
 export const ConcreteStepSettings = observer((props: ConcreteStepSettingsProps) => {
     const {step, ...otherProps} = props
     console.log("Concrete step", step)
-    if (step instanceof PromptStep) return <PromptStepSetting {...otherProps} step={step}/>
+    if (stepType(step) == 'Approval') return <ApprovalStepSetting {...otherProps} step={step}/>
+    else if (step instanceof PromptStep) return <PromptStepSetting {...otherProps} step={step}/>
     else if (step instanceof TaskStep) return <TaskStepSettings {...otherProps} step={step} />
     else throw new Error("Unknown step type")
 })
@@ -425,7 +429,7 @@ function convertStep(step: Step, type: string) {
     return newStep
 }
 
-function stepType(step: Step) {
+function stepType(step: AbstractStep) {
     if (step instanceof PromptStep) {
         switch (step.flavor) {
         case PromptStepFlavor.Ack:
