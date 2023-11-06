@@ -30,7 +30,7 @@ public static class ContextUtils {
                 var valType = val.GetValue<object>();
                 if (valType is string || (valType is JsonElement element && element.ValueKind is JsonValueKind.String))
                     return RenderMaybePath(valType.ToString()!, input);
-                else return JsonSerializer.Deserialize<JsonValue>(val);
+                else return val.Copy();
             default:
                 throw new Exception("Uh oh");
         }
@@ -40,12 +40,12 @@ public static class ContextUtils {
         if (IsJsonPath(maybePath)) {
             var path = JsonPath.Parse(maybePath);
             var result = path.Evaluate(input);
-            if (result.Matches?.Count == 1)
-                return JsonSerializer.Deserialize<JsonNode>(result.Matches[0].Value);
-            if (result.Matches?.Count > 1) {
+            if (result.Matches is { Count: 1})
+                return result.Matches[0].Value?.Copy();
+            if (result.Matches is { Count: > 1}) {
                 var arr = new JsonArray();
                 foreach ( var match in result.Matches) {
-                    arr.Add(JsonSerializer.Deserialize<JsonNode>(match.Value));
+                    arr.Add(match);
                 }
                 return arr;
             }
