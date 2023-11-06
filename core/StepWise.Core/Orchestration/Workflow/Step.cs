@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+
 namespace StepWise.Orchestration;
 
 
@@ -71,15 +73,15 @@ public abstract class Step {
         Prompts.Count == 0 || Prompts.All(r => r.IsSatisfied);
 
     public abstract bool IsSatisfyingRequirements();
-    protected abstract (ExecutionCommand, string?) _Tick(AbstractStepSpec spec);
+    // protected abstract (ExecutionCommand, string?) _Tick(AbstractStepSpec spec);
 
-    public (ExecutionCommand, string?) Tick(AbstractStepSpec state) {
+    protected (ExecutionCommand, string?) _Tick(AbstractStepSpec step) {
         if (Status == StepStatus.Pending) {
             Status = StepStatus.Running;
             StartedAt = DateTime.UtcNow;
         }
 
-        return _Tick(state);
+        return (ExecutionCommand.Continue, null);
     }
 
     public void Respond(Guid responseId, object? value, bool replace = false) {
@@ -120,6 +122,12 @@ public abstract class Step {
 }
 
 public class PassStep : Step {
+    // public string InputPath { get; init; } = "$";
+    // public JsonObject? Parameters { get; init; }
+    // public JsonObject? Return { get; init; }
+    // public string ReturnPath { get; init; } = "$";
+    // public string OutputPath { get; init; } = "$";
+
     // Entity Framework constructor
     private PassStep(
         Guid id,
@@ -136,10 +144,11 @@ public class PassStep : Step {
 
     public override bool IsSatisfyingRequirements() => true;
 
-    protected override (ExecutionCommand, string?) _Tick(AbstractStepSpec state) {
+    public (ExecutionCommand, string?) Tick(PassStepSpec spec) {
+        _Tick(spec);
         if (IsSatisfyingRequirements()) {
             End(StepStatus.Succeeded);
-            var command = state.IsTerminal ? ExecutionCommand.Succeed : ExecutionCommand.Continue;
+            var command = spec.IsTerminal ? ExecutionCommand.Succeed : ExecutionCommand.Continue;
             return (command, NextStepKey);
         }
         else return (ExecutionCommand.Hold, null);
@@ -147,6 +156,12 @@ public class PassStep : Step {
 }
 
 public class PromptStep : Step {
+    // public string InputPath { get; init; } = "$";
+    // public JsonObject? Parameters { get; init; }
+    // public JsonObject? Return { get; init; }
+    // public string ReturnPath { get; init; } = "$";
+    // public string OutputPath { get; init; } = "$";
+
     // Entity Framework constructor
     private PromptStep(
         Guid id,
@@ -168,10 +183,12 @@ public class PromptStep : Step {
     public override bool IsSatisfyingRequirements() =>
         IsSatisfyingPrompts();
 
-    protected override (ExecutionCommand, string?) _Tick(AbstractStepSpec state) {
+    public (ExecutionCommand, string?) Tick(PromptStepSpec spec) {
+        _Tick(spec);
+
         if (IsSatisfyingRequirements()) {
             End(StepStatus.Succeeded);
-            var command = state.IsTerminal ? ExecutionCommand.Succeed : ExecutionCommand.Continue;
+            var command = spec.IsTerminal ? ExecutionCommand.Succeed : ExecutionCommand.Continue;
             return (command, NextStepKey);
         }
         else return (ExecutionCommand.Hold, null);
@@ -197,10 +214,11 @@ public class TaskStep : Step {
     public override bool IsSatisfyingRequirements() =>
         IsSatisfyingPrompts() && IsComplete;
 
-    protected override (ExecutionCommand, string?) _Tick(AbstractStepSpec state) {
+    public (ExecutionCommand, string?) Tick(TaskStepSpec spec) {
+        _Tick(spec);
         if (IsSatisfyingRequirements()) {
             End(StepStatus.Succeeded);
-            var command = state.IsTerminal ? ExecutionCommand.Succeed : ExecutionCommand.Continue;
+            var command = spec.IsTerminal ? ExecutionCommand.Succeed : ExecutionCommand.Continue;
             return (command, NextStepKey);
         }
         else return (ExecutionCommand.Hold, null);

@@ -83,14 +83,19 @@ public class Execution : IHasInit {
     }
 
     public bool Tick() {
-        if (!Workflow.Definition.Steps.TryGetValue(CurrentStep!.Key, out var state))
+        if (!Workflow.Definition.Steps.TryGetValue(CurrentStep!.Key, out var spec))
             throw new Exception($"State {CurrentStep} not found in state definition!");
 
-        if (!ExecutionStepsByKey.TryGetValue(CurrentStep!.Key, out var ex)) {
+        if (!ExecutionStepsByKey.TryGetValue(CurrentStep!.Key, out var step)) {
             throw new Exception($"ExecutionState missing for {CurrentStep}!");
         }
 
-        var result = ex.Tick(state);
+        var result = (step, spec) switch {
+            (PassStep passStep, PassStepSpec passSpec) => passStep.Tick(passSpec),
+            (PromptStep promptStep, PromptStepSpec promptSpec) => promptStep.Tick(promptSpec),
+            (TaskStep taskStep, TaskStepSpec taskSpec) => taskStep.Tick(taskSpec),
+            _ => throw new Exception($"Could not tick {step.Type} step with {spec.Type} spec.")
+        };
 
         return result switch {
             (ExecutionCommand.Continue, not null) => Continue(result.Item2),

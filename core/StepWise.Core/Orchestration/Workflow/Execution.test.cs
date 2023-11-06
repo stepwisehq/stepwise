@@ -74,7 +74,7 @@ public class ExecutionTest
         execution.CurrentStep!.Key.Should().Be("Foo2");
     }
 
-        [Fact]
+    [Fact]
     public void HoldsWhenApprovalPromptsAreNotSatisfied() {
         var userId = Guid.NewGuid();
 

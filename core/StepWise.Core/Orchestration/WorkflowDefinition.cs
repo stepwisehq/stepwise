@@ -105,7 +105,11 @@ public class PassStepSpec : AbstractStepSpec {
     public override string? Next { get; set; }
     public bool End { get; init; } = false;
 
-    public JsonElement? Result { get; init; }
+    public string InputPath { get; init; } = "$";
+    public JsonObject? Parameters { get; init; }
+    public JsonObject? Return { get; init; }
+    public string ReturnPath { get; init; } = "$";
+    public string OutputPath { get; init; } = "$";
 
     public override bool IsTerminal => End;
 }
@@ -124,6 +128,12 @@ public class PromptStepSpec : AbstractStepSpec {
     public override string? Next { get; set; }
     public bool End { get; init; } = false;
     public Dictionary<string, PromptSpec> Prompts { get; init; } = new();
+
+    public string InputPath { get; init; } = "$";
+    public JsonObject? Parameters { get; init; }
+    public JsonObject? Return { get; init; }
+    public string ReturnPath { get; init; } = "$";
+    public string OutputPath { get; init; } = "$";
 
     public override bool IsTerminal => End;
 }
