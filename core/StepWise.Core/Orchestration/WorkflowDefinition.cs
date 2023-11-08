@@ -1,7 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
-
+using BenchmarkDotNet.Attributes;
+using Json.Path;
 using StepWise.Data.Models;
 
 namespace StepWise.Orchestration;
@@ -69,6 +70,17 @@ public class WorkflowSpec {
 
 }
 
+public interface IInputRenderer {
+    public string InputPath { get; init; }
+    public JsonObject? Parameters { get; init; }
+}
+
+public interface IOutputRenderer {
+    public JsonObject? Return { get; init; }
+    public string ReturnPath { get; init; }
+    public string OutputPath { get; init; }
+}
+
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(PromptStepSpec), typeDiscriminator: nameof(StepType.Prompt))]
 [JsonDerivedType(typeof(TaskStepSpec), typeDiscriminator: nameof(StepType.Task))]
@@ -99,7 +111,7 @@ public class TaskStepSpec : AbstractStepSpec {
     public TaskStepSpec() {}
 }
 
-public class PassStepSpec : AbstractStepSpec {
+public class PassStepSpec : AbstractStepSpec, IInputRenderer, IOutputRenderer {
     [JsonIgnore]
     public override StepType Type { get; } = StepType.Pass;
     public override string? Next { get; set; }
@@ -107,6 +119,7 @@ public class PassStepSpec : AbstractStepSpec {
 
     public string InputPath { get; init; } = "$";
     public JsonObject? Parameters { get; init; }
+    public JsonNode? Result { get; init; }
     public JsonObject? Return { get; init; }
     public string ReturnPath { get; init; } = "$";
     public string OutputPath { get; init; } = "$";
@@ -191,11 +204,6 @@ public class ApprovalPromptSpec : PromptSpec<bool?>, IPrompt<bool?> {
 public class AckPromptSpec : PromptSpec<bool?>, IPrompt<bool?> {
     [JsonIgnore]
     public override PromptType Type { get; } = PromptType.Ack;
-
-    bool? IPrompt<bool?>.Default {
-        get => (bool?)_default;
-        init => _default = value;
-    }
 }
 
 
@@ -221,4 +229,35 @@ public static class WorkFlowExtensions {
 public record WorkflowInfo {
     public List<string> Users { get; init; } = new();
     public List<string> Groups { get; init; } = new();
+}
+
+
+public static class AbstractStepSpecExtensions {
+    public static JsonNode? RenderInput(this AbstractStepSpec spec, JsonNode? input) {
+        if (spec is not IInputRenderer iSpec) return input;
+
+        var renderer = new ContextRenderer {
+            InputPath = JsonPath.Parse(iSpec.InputPath),
+            Parameters = iSpec.Parameters
+        };
+
+        return renderer.RenderInput(input);
+    }
+
+    public static JsonNode? RenderOutput(this AbstractStepSpec spec, JsonNode? input, JsonNode? output) {
+        if (spec is not IOutputRenderer oSpec) return output;
+
+        if (spec is PassStepSpec passSpec) {
+            input = passSpec.Parameters ?? input;
+            output = passSpec.Result ?? input;
+        }
+
+        var renderer = new ContextRenderer {
+            Return = oSpec.Return,
+            ReturnPath = JsonPath.Parse(oSpec.ReturnPath),
+            OutputPath = JsonPath.Parse(oSpec.OutputPath)
+        };
+
+        return renderer.RenderOutput(input, output);
+    }
 }

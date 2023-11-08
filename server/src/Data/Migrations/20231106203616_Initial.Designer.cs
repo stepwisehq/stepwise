@@ -16,7 +16,7 @@ using StepWise.Orchestration;
 namespace StepWise.Data.Migrations
 {
     [DbContext(typeof(StepWiseDbContext))]
-    [Migration("20231106193028_Initial")]
+    [Migration("20231106203616_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -477,7 +477,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnName("ref");
 
                     b.Property<JsonElement>("Steps")
-                        .HasColumnType("jsonb")
+                        .HasColumnType("json")
                         .HasColumnName("steps");
 
                     b.HasKey("DocId", "Version")
@@ -513,7 +513,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnName("created_at");
 
                     b.Property<JsonElement>("DocJson")
-                        .HasColumnType("jsonb")
+                        .HasColumnType("json")
                         .HasColumnName("doc_json");
 
                     b.Property<bool>("IsPublished")
@@ -1500,6 +1500,38 @@ namespace StepWise.Data.Migrations
                     b.ToTable("wf_executions", (string)null);
                 });
 
+            modelBuilder.Entity("StepWise.Orchestration.ExecutionData", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<JsonElement>("Data")
+                        .HasColumnType("json")
+                        .HasColumnName("data");
+
+                    b.Property<Guid>("ExecutionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("execution_id");
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.Property<Guid>("StepId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("step_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_execution_data");
+
+                    b.HasIndex("ExecutionId")
+                        .HasDatabaseName("ix_execution_data_execution_id");
+
+                    b.ToTable("wf_data", (string)null);
+                });
+
             modelBuilder.Entity("StepWise.Orchestration.Prompt", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2235,6 +2267,18 @@ namespace StepWise.Data.Migrations
                     b.Navigation("Workflow");
                 });
 
+            modelBuilder.Entity("StepWise.Orchestration.ExecutionData", b =>
+                {
+                    b.HasOne("StepWise.Orchestration.Execution", "Execution")
+                        .WithMany("Data")
+                        .HasForeignKey("ExecutionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_execution_data_executions_execution_id");
+
+                    b.Navigation("Execution");
+                });
+
             modelBuilder.Entity("StepWise.Orchestration.Prompt", b =>
                 {
                     b.HasOne("StepWise.Orchestration.Step", "Step")
@@ -2262,7 +2306,7 @@ namespace StepWise.Data.Migrations
             modelBuilder.Entity("StepWise.Orchestration.Step", b =>
                 {
                     b.HasOne("StepWise.Orchestration.Execution", "Execution")
-                        .WithMany("ExecutionSteps")
+                        .WithMany("Steps")
                         .HasForeignKey("ExecutionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
@@ -2362,7 +2406,9 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Orchestration.Execution", b =>
                 {
-                    b.Navigation("ExecutionSteps");
+                    b.Navigation("Data");
+
+                    b.Navigation("Steps");
                 });
 
             modelBuilder.Entity("StepWise.Orchestration.Step", b =>

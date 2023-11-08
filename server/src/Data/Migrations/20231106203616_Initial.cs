@@ -629,7 +629,7 @@ namespace StepWise.Data.Migrations
                     doc_id = table.Column<Guid>(type: "uuid", nullable: false),
                     author_id = table.Column<Guid>(type: "uuid", nullable: false),
                     @ref = table.Column<string>(name: "ref", type: "text", nullable: false),
-                    steps = table.Column<JsonElement>(type: "jsonb", nullable: false),
+                    steps = table.Column<JsonElement>(type: "json", nullable: false),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
@@ -656,7 +656,7 @@ namespace StepWise.Data.Migrations
                     doc_id = table.Column<Guid>(type: "uuid", nullable: false),
                     version = table.Column<int>(type: "integer", nullable: false),
                     is_published = table.Column<bool>(type: "boolean", nullable: false),
-                    doc_json = table.Column<JsonElement>(type: "jsonb", nullable: false),
+                    doc_json = table.Column<JsonElement>(type: "json", nullable: false),
                     contributor_ids = table.Column<List<Guid>>(type: "uuid[]", nullable: false),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
@@ -733,6 +733,27 @@ namespace StepWise.Data.Migrations
                         name: "fk_runbooks_workspaces_workspace_id",
                         column: x => x.workspace_id,
                         principalTable: "workspaces",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "wf_data",
+                columns: table => new
+                {
+                    id = table.Column<Guid>(type: "uuid", nullable: false),
+                    org_id = table.Column<int>(type: "integer", nullable: false),
+                    execution_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    step_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    data = table.Column<JsonElement>(type: "json", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_execution_data", x => x.id);
+                    table.ForeignKey(
+                        name: "fk_execution_data_executions_execution_id",
+                        column: x => x.execution_id,
+                        principalTable: "wf_executions",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -1286,6 +1307,11 @@ namespace StepWise.Data.Migrations
                 column: "workspace_id");
 
             migrationBuilder.CreateIndex(
+                name: "ix_execution_data_execution_id",
+                table: "wf_data",
+                column: "execution_id");
+
+            migrationBuilder.CreateIndex(
                 name: "ix_wf_executions_workflow_id_workflow_revision",
                 table: "wf_executions",
                 columns: new[] { "workflow_id", "workflow_revision" });
@@ -1427,6 +1453,9 @@ namespace StepWise.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "stepwise_system");
+
+            migrationBuilder.DropTable(
+                name: "wf_data");
 
             migrationBuilder.DropTable(
                 name: "wf_responses");

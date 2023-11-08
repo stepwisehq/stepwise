@@ -7,13 +7,14 @@ using Json.Pointer;
 
 namespace StepWise.Orchestration;
 
-public class WorkflowState {
+public class ExecutionData {
+    public Guid Id { get; init; }
     public int OrgId { get; init; }
     public Execution? Execution { get; init; }
     public Guid ExecutionId { get; init; }
     public Guid StepId { get; init; }
 
-    public JsonObject State { get; init; }
+    public JsonElement Data { get; init; }
 }
 
 public record WorkflowContext {

@@ -175,7 +175,7 @@ public class OrchestrationController : ControllerBase {
 
         var execution = await _db.Executions
             .Include(e => e.Workflow)
-            .Include(e => e.ExecutionSteps)
+            .Include(e => e.Steps)
             .ThenInclude(e => e.Prompts)
             .Where(e => e.Id == id)
             .FirstOrDefaultAsync();
@@ -194,7 +194,7 @@ public class OrchestrationController : ControllerBase {
 
         var execution = await _db.Executions
             .Include(e => e.Workflow)
-            .Include(e => e.ExecutionSteps)
+            .Include(e => e.Steps)
             .ThenInclude(e => e.Prompts)
             .Where(e => e.Id == executionId)
             .FirstAsync();
@@ -219,14 +219,8 @@ public class OrchestrationController : ControllerBase {
 
         var execution = await _db.Executions
             .Include(e => e.Workflow)
-            .Include(e => e.ExecutionSteps)
+            .Include(e => e.Steps)
             .ThenInclude(e => e.Prompts)
-            // .ThenInclude(p => p.AllResponses)
-            // .ThenInclude(p => (p as AckPrompt).Responses)
-            // .Include(e => e.ExecutionSteps)
-            // .ThenInclude(e => e.Prompts)
-            // .ThenInclude(p => (p as ApprovalPrompt).Responses)
-            // .Include(e => e.ExecutionSteps)
             .Where(e => e.Id == executionId)
             .FirstAsync();
         await _db.ExecutionResponses.Where(e => e.ExecutionId == executionId).LoadAsync();

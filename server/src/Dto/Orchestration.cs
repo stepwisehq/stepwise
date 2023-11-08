@@ -54,7 +54,7 @@ public static class EntityDtoExtensions {
             FinishedAt = execution.FinishedAt
         };
 
-        execution.ExecutionSteps.ForEach(e => {
+        execution.Steps.ForEach(e => {
             dto.Steps[e.Key] = e.ToDto();
         });
 

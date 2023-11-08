@@ -1,3 +1,4 @@
+using BenchmarkDotNet.Toolchains.Roslyn;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -24,7 +25,7 @@ public class OrchestrationEntityConfiguration {
         builder.ToTable("wf_executions");
         builder.Property(e => e.Id).ValueGeneratedNever();
         builder.Ignore(e => e.CurrentStep);
-        builder.Ignore(e => e.ExecutionStepsByKey);
+        builder.Ignore(e => e.StepsByKey);
     }
 
     private void Configure(EntityTypeBuilder<Step> builder) {
@@ -78,5 +79,9 @@ public class OrchestrationEntityConfiguration {
         Configure(builder.Entity<ResponseRecord>());
         // ConfigureBreakpoint(builder.Entity<BreakPoint>());
         ConfigureExecutionResponse(builder);
+        builder.Entity<ExecutionData>()
+            .ToTable("wf_data")
+            .Property(d => d.Data)
+                .HasColumnType("json");
     }
 }

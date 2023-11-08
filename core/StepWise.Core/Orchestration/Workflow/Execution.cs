@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using StepWise.Data.Models.Interceptors;
 
 namespace StepWise.Orchestration;
@@ -10,6 +12,21 @@ public enum ExecutionCommand {
     Succeed = 3,
     Fail = 4,
 }
+
+
+public record Command {
+    public static Continue Continue(string next, JsonNode? result) => new Continue(next, result);
+    public static Hold Hold() => new Hold();
+    public static Error Error() => new Error();
+    public static Succeed Succeed(JsonNode? output) => new Succeed(output);
+    public static Fail Fail() => new Fail();
+}
+
+public record Continue(string Next, JsonNode? output) : Command {}
+public record Hold : Command {}
+public record Error : Command {}
+public record Succeed(JsonNode? output) : Command {}
+public record Fail : Command {}
 
 public class BreakPoint {
     public required string Step { get; init; }
@@ -30,9 +47,14 @@ public class Execution : IHasInit {
     public Guid
     CurrentStepId { get; private set; }
     public List<Step>
-    ExecutionSteps { get; init; } = new();
+    Steps { get; init; } = new();
     public Dictionary<string, Step>
-    ExecutionStepsByKey { get; } = new();
+    StepsByKey { get; } = new();
+
+    public List<ExecutionData>
+    Data { get; init; } = new();
+    public ExecutionData?
+    Output { get; set; }
 
     public DateTime
     CreatedAt { get; set; } = DateTime.UtcNow;
@@ -67,15 +89,16 @@ public class Execution : IHasInit {
     public Execution(WorkflowRevision workflow, List<Step> steps) {
         OrgId = workflow.OrgId;
         Workflow = workflow;
-        ExecutionSteps = steps;
+        Steps = steps;
+        CurrentStep = Steps.Find(s => s.Key == Workflow.Definition.StartAt);
         Init();
     }
 
     public void Init() {
-        Console.WriteLine("We are initing");
-        Console.Write(ExecutionSteps.Count);
-        ExecutionSteps.ForEach(s => ExecutionStepsByKey[s.Key] = s);
-        CurrentStep = ExecutionSteps.Find(s => s.Key == Workflow.Definition.StartAt);
+        Steps.ForEach(s => {
+            StepsByKey[s.Key] = s;
+            s.Spec = Workflow.Definition.Steps[s.Key];
+        });
     }
 
     public void Run() {
@@ -86,47 +109,52 @@ public class Execution : IHasInit {
         if (!Workflow.Definition.Steps.TryGetValue(CurrentStep!.Key, out var spec))
             throw new Exception($"State {CurrentStep} not found in state definition!");
 
-        if (!ExecutionStepsByKey.TryGetValue(CurrentStep!.Key, out var step)) {
+        if (!StepsByKey.TryGetValue(CurrentStep!.Key, out var step)) {
             throw new Exception($"ExecutionState missing for {CurrentStep}!");
         }
 
+        var stepData = Data.Find(d => d.StepId == step.Id);
+        JsonNode? input = stepData?.Data is null ? null : JsonSerializer.Deserialize<JsonNode?>(stepData.Data);
+
+        input = spec.RenderInput(input);
+
         var result = (step, spec) switch {
-            (PassStep passStep, PassStepSpec passSpec) => passStep.Tick(passSpec),
-            (PromptStep promptStep, PromptStepSpec promptSpec) => promptStep.Tick(promptSpec),
-            (TaskStep taskStep, TaskStepSpec taskSpec) => taskStep.Tick(taskSpec),
+            (PassStep passStep, PassStepSpec passSpec) => passStep.Tick(input),
+            (PromptStep promptStep, PromptStepSpec promptSpec) => promptStep.Tick(input),
+            (TaskStep taskStep, TaskStepSpec taskSpec) => taskStep.Tick(input),
             _ => throw new Exception($"Could not tick {step.Type} step with {spec.Type} spec.")
         };
 
         return result switch {
-            (ExecutionCommand.Continue, not null) => Continue(result.Item2),
-            (ExecutionCommand.Hold, _) => Hold(),
-            (ExecutionCommand.Succeed, _) => Succeed(),
-            (ExecutionCommand.Error, _) => Error(),
-            (ExecutionCommand.Fail, _) => Fail(),
+            Continue cont => _Continue(cont),
+            Hold => _Hold(),
+            Succeed succ => _Succeed(succ),
+            Error => _Error(),
+            Fail => _Fail(),
             _ => throw new Exception($"Unsupported state {result}")
         };
     }
 
     public void Respond(Guid stateId, Guid responseId, object value) {
-        var exState = ExecutionSteps.Find(e => e.Id == stateId)
+        var exState = Steps.Find(e => e.Id == stateId)
         ?? throw new Exception($"State with Id {stateId} not found!");
         exState.Respond(responseId, value);
     }
 
     public Execution Respond(string state, string key, Response resp, Guid authorId = new Guid()) {
-        if (!ExecutionStepsByKey.TryGetValue(state, out var exState)) throw new Exception($"State {state} not found!");
+        if (!StepsByKey.TryGetValue(state, out var exState)) throw new Exception($"State {state} not found!");
         exState.Respond(key, resp, authorId);
         return this;
     }
 
     public Execution Respond(string state, string key, object? value) {
-        if (!ExecutionStepsByKey.TryGetValue(state, out var exState)) throw new Exception($"State {state} not found!");
+        if (!StepsByKey.TryGetValue(state, out var exState)) throw new Exception($"State {state} not found!");
         exState.Respond(key, value);
         return this;
     }
 
     public Execution CompleteTask(string state) {
-        if (!ExecutionStepsByKey.TryGetValue(state, out var exState)) throw new Exception($"State {state} not found!");
+        if (!StepsByKey.TryGetValue(state, out var exState)) throw new Exception($"State {state} not found!");
 
         if (exState is TaskStep task) {
             task.Complete();
@@ -135,27 +163,41 @@ public class Execution : IHasInit {
         return this;
     }
 
-    private bool Continue(string next) {
-        CurrentStep = ExecutionSteps.Find(s => s.Key == next);
+    private bool _Continue(Continue cont) {
+        CurrentStep = Steps.Find(s => s.Key == cont.Next);
+        var inputElm = JsonSerializer.Deserialize<JsonElement>(cont.output);
+        var data = new ExecutionData {
+            Data = inputElm,
+            Execution = this,
+            StepId = CurrentStep.Id
+        };
+        Data.Add(data);
         return true;
     }
 
-    private static bool Hold() => false;
+    private static bool _Hold() => false;
 
-    private bool Succeed() {
+    private bool _Succeed(Succeed succeed) {
+        var outputElm = JsonSerializer.Deserialize<JsonElement>(succeed.output);
+        var outputData = new ExecutionData {
+            Execution = this,
+            Data = outputElm
+        };
+
         Status = ExecutionStatus.Succeeded;
         FinishedAt = DateTime.UtcNow;
         Duration = FinishedAt - StartedAt;
+        Output = outputData;
         return false;
     }
 
-    private bool Error() {
+    private bool _Error() {
         Status = ExecutionStatus.Failed;
         Duration = FinishedAt - StartedAt;
         return false;
     }
 
-    private bool Fail() {
+    private bool _Fail() {
         Status = ExecutionStatus.Failed;
         Duration = FinishedAt - StartedAt;
         return false;

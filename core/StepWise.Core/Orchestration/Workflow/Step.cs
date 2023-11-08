@@ -9,7 +9,7 @@ public abstract class Step {
     public StepType
     Type { get; private set; }
     public string
-    Key { get; protected set; }
+    Key { get; init; }
     public string?
     Name { get; protected set; }
     public int
@@ -33,27 +33,11 @@ public abstract class Step {
     public TimeSpan?
     Duration { get; set; }
 
-    private AbstractStepSpec?
-    _spec { get; set; }
+    public AbstractStepSpec
+    Spec { get; set; } = null!;
 
     // Entity Framework constructor
-    protected Step(
-        Guid id,
-        string key,
-        string name,
-        int orgId,
-        StepType type,
-        string? nextStepKey,
-        StepStatus status)
-    {
-        Id = id;
-        Key = key;
-        Name = name;
-        OrgId = orgId;
-        Type = type;
-        NextStepKey = nextStepKey;
-        Status = status;
-    }
+    protected Step(string key) { Key = key; }
 
     public Step(Guid id, int orgId, string key, AbstractStepSpec spec)
         : this(orgId, key, spec)
@@ -65,7 +49,7 @@ public abstract class Step {
         OrgId = orgId;
         Key = key;
         Type = spec.Type;
-        _spec = spec;
+        Spec = spec;
         NextStepKey = spec.Next;
     }
 
@@ -75,7 +59,7 @@ public abstract class Step {
     public abstract bool IsSatisfyingRequirements();
     // protected abstract (ExecutionCommand, string?) _Tick(AbstractStepSpec spec);
 
-    protected (ExecutionCommand, string?) _Tick(AbstractStepSpec step) {
+    protected (ExecutionCommand, string?) _Tick() {
         if (Status == StepStatus.Pending) {
             Status = StepStatus.Running;
             StartedAt = DateTime.UtcNow;
@@ -122,56 +106,32 @@ public abstract class Step {
 }
 
 public class PassStep : Step {
-    // public string InputPath { get; init; } = "$";
-    // public JsonObject? Parameters { get; init; }
-    // public JsonObject? Return { get; init; }
-    // public string ReturnPath { get; init; } = "$";
-    // public string OutputPath { get; init; } = "$";
-
     // Entity Framework constructor
-    private PassStep(
-        Guid id,
-        string key,
-        string name,
-        int orgId,
-        StepType type,
-        string? nextStepKey,
-        StepStatus status
-    ) : base(id, key, name, orgId, type, nextStepKey, status) {}
+    private PassStep(string key) : base(key) {}
 
     public PassStep(Guid id, int orgId, string key, PassStepSpec step)
     : base(id, orgId, key, step) {}
 
     public override bool IsSatisfyingRequirements() => true;
 
-    public (ExecutionCommand, string?) Tick(PassStepSpec spec) {
-        _Tick(spec);
+    public Command Tick(JsonNode? input) {
+        input = Spec.RenderInput(input);
         if (IsSatisfyingRequirements()) {
             End(StepStatus.Succeeded);
-            var command = spec.IsTerminal ? ExecutionCommand.Succeed : ExecutionCommand.Continue;
-            return (command, NextStepKey);
+            var output = Spec.RenderOutput(input, input);
+            Command command = Spec.IsTerminal ? Command.Succeed(output) : Command.Continue(NextStepKey, output);
+            return command;
         }
-        else return (ExecutionCommand.Hold, null);
+        else return Command.Hold();
     }
 }
 
 public class PromptStep : Step {
-    // public string InputPath { get; init; } = "$";
-    // public JsonObject? Parameters { get; init; }
-    // public JsonObject? Return { get; init; }
-    // public string ReturnPath { get; init; } = "$";
-    // public string OutputPath { get; init; } = "$";
+    public List<ResponseRecord>
+    Responses { get; init; } = new();
 
     // Entity Framework constructor
-    private PromptStep(
-        Guid id,
-        string key,
-        string name,
-        int orgId,
-        StepType type,
-        string? nextStepKey,
-        StepStatus status
-    ) : base(id, key, name, orgId, type, nextStepKey, status) {}
+    private PromptStep(string key) : base(key) {}
 
     public PromptStep(Guid id, int orgId, string key, PromptStepSpec spec, List<Prompt> prompts)
         : base(id, orgId, key, spec)
@@ -183,30 +143,29 @@ public class PromptStep : Step {
     public override bool IsSatisfyingRequirements() =>
         IsSatisfyingPrompts();
 
-    public (ExecutionCommand, string?) Tick(PromptStepSpec spec) {
-        _Tick(spec);
-
+    public Command Tick(JsonNode? input) {
+        _Tick();
         if (IsSatisfyingRequirements()) {
             End(StepStatus.Succeeded);
-            var command = spec.IsTerminal ? ExecutionCommand.Succeed : ExecutionCommand.Continue;
-            return (command, NextStepKey);
+
+            var result = new JsonObject();
+
+            foreach (var prompt in Prompts) {
+                result[prompt.Key] = prompt.GetResult();
+            }
+
+            var output = Spec.RenderOutput(input, result);
+            Command command = Spec.IsTerminal ? Command.Succeed(output) : Command.Continue(NextStepKey, output);
+            return command;
         }
-        else return (ExecutionCommand.Hold, null);
+        else return Command.Hold();
     }
 }
 
 public class TaskStep : Step {
     public bool IsComplete { get; private set; }
     // Entity Framework constructor
-    private TaskStep(
-        Guid id,
-        string key,
-        string name,
-        int orgId,
-        StepType type,
-        string? nextStepKey,
-        StepStatus status
-    ) : base(id, key, name, orgId, type, nextStepKey, status) {}
+    private TaskStep(string key) : base(key) {}
 
     public TaskStep(Guid id, int orgId, string key, TaskStepSpec spec)
         : base(id, orgId, key, spec) {}
@@ -214,14 +173,15 @@ public class TaskStep : Step {
     public override bool IsSatisfyingRequirements() =>
         IsSatisfyingPrompts() && IsComplete;
 
-    public (ExecutionCommand, string?) Tick(TaskStepSpec spec) {
-        _Tick(spec);
+    public Command Tick(JsonNode? input) {
+        _Tick();
         if (IsSatisfyingRequirements()) {
             End(StepStatus.Succeeded);
-            var command = spec.IsTerminal ? ExecutionCommand.Succeed : ExecutionCommand.Continue;
-            return (command, NextStepKey);
+             var output = Spec.RenderOutput(input, null);
+            Command command = Spec.IsTerminal ? Command.Succeed(output) : Command.Continue(NextStepKey, input);
+            return command;
         }
-        else return (ExecutionCommand.Hold, null);
+        else return Command.Hold();
     }
 
     public void Complete() {

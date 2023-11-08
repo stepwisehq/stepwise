@@ -39,7 +39,7 @@ public class ExecutionTest
         execution.Run();
 
         execution.CurrentStep!.Key.Should().Be("Foo3");
-        execution.ExecutionSteps.ForEach(s => s.Status.Should().Be(StepStatus.Succeeded));
+        execution.Steps.ForEach(s => s.Status.Should().Be(StepStatus.Succeeded));
         execution.Status.Should().Be(ExecutionStatus.Succeeded);
     }
 
@@ -68,7 +68,7 @@ public class ExecutionTest
 
         execution.Run();
         execution.CurrentStep!.Key.Should().Be("Foo1");
-        var state = execution.ExecutionStepsByKey["Foo1"];
+        var state = execution.StepsByKey["Foo1"];
         state.Status.Should().Be(StepStatus.Running);
         execution.Respond("Foo1", "Stuff", new AckResponse(Guid.Empty)).Run();
         execution.CurrentStep!.Key.Should().Be("Foo2");
@@ -105,9 +105,40 @@ public class ExecutionTest
 
         execution.Run();
         execution.CurrentStep!.Key.Should().Be("Foo1");
-        var state = execution.ExecutionStepsByKey["Foo1"];
+        var state = execution.StepsByKey["Foo1"];
         state.Status.Should().Be(StepStatus.Running);
         execution.Respond("Foo1", "Stuff", new ApprovalResponse(userId, true), userId).Run();
+        execution.CurrentStep!.Key.Should().Be("Foo2");
+    }
+
+    [Fact]
+    public void PassesData() {
+        var userId = Guid.NewGuid();
+
+        var workflow = new WorkflowRevision() {
+            OrgId = 0,
+            AuthorId = Guid.NewGuid(),
+            Definition = new() {
+                StartAt = "Foo1",
+                Steps = new() {
+                    ["Foo1"] = new PassStepSpec() {
+                        Next = "Foo2",
+                        Parameters = new() {
+                            ["Foo"] = "bar"
+                        }
+                    },
+                    ["Foo2"] = new PassStepSpec() {
+                        Result = "buzz",
+                        ReturnPath = "$.fizz",
+                        End = true
+                    }
+                },
+            }
+        };
+
+        var execution = workflow.Create();
+
+        execution.Run();
         execution.CurrentStep!.Key.Should().Be("Foo2");
     }
 

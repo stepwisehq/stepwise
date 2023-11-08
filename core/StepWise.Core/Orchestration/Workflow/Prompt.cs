@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+
 namespace StepWise.Orchestration;
 
 
@@ -18,6 +20,16 @@ public abstract class Prompt {
     Step { get; set; }
     public virtual bool
     IsSatisfied { get; protected set; }
+
+
+    public virtual JsonObject GetResult() {
+        var result = new JsonObject {
+            ["type"] = Type.ToString(),
+            ["responses"] = new JsonArray(),
+        };
+
+        return result;
+    }
 }
 
 public abstract class Prompt<TValue>: Prompt {
@@ -51,6 +63,20 @@ public class ApprovalPrompt : Prompt {
         
         IsSatisfied = usersSatisfied;
     }
+
+    public override JsonObject GetResult() {
+        var result = base.GetResult();
+        var responses = result["responses"]!.AsArray();
+
+        foreach (var resp in Responses) {
+            responses.Add(new JsonObject {
+                ["authorId"] = resp.AuthorId,
+                ["value"] = resp.Decision
+            });
+        }
+
+        return result;
+    }
 }
 
 public class AckPrompt : Prompt {
@@ -70,6 +96,19 @@ public class AckPrompt : Prompt {
             Responses.Add(respRecord);
             IsSatisfied = true;
         }
+    }
+
+    public override JsonObject GetResult() {
+        var result = base.GetResult();
+        var responses = result["responses"]!.AsArray();
+
+        foreach (var resp in Responses) {
+            responses.Add(new JsonObject {
+                ["authorId"] = resp.AuthorId,
+            });
+        }
+
+        return result;
     }
 }
 
@@ -92,6 +131,8 @@ public abstract class ResponseRecord {
     public Guid
     AuthorId { get; init; }
 
+    public abstract JsonNode GetOutput();
+
     public Guid? StepId { get => Prompt?.Step?.Id; set {} }
     public Guid? ExecutionId { get => Prompt?.Step?.Execution?.Id; set {} }
 }
@@ -99,6 +140,11 @@ public abstract class ResponseRecord {
 public class AckResponseRecord : ResponseRecord {
     public override PromptType
     Type { get; } = PromptType.Ack;
+
+    public override JsonNode GetOutput() =>
+        new JsonObject() {
+            ["authorId"] = AuthorId,
+        };
 }
 
 public class ApprovalResponseRecord : ResponseRecord {
@@ -106,6 +152,12 @@ public class ApprovalResponseRecord : ResponseRecord {
     Type { get; } = PromptType.Approval;
     public bool
     Decision { get; set; }
+
+    public override JsonNode GetOutput() =>
+        new JsonObject() {
+            ["authorId"] = AuthorId,
+            ["value"] = Decision
+        };
 }
 
 public static class PromptExtensions {

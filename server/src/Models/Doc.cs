@@ -87,8 +87,11 @@ public class DocSnapshot : ITemporal {
     Version { get; init; }
     public bool
     IsPublished { get; set; }
+
+    [Column(TypeName="json")]
     public required JsonElement
     DocJson { get; init; }
+
     public List<Guid>
     ContributorIds { get; init; } = new();
 
@@ -111,7 +114,7 @@ public class DocCommit : ICommit {
     public required string
     Ref { get; init; }
 
-    [Column(TypeName="jsonb")]
+    [Column(TypeName="json")]
     public JsonElement
     Steps { get; init; }
 
