@@ -42,10 +42,13 @@ public class Execution : IHasInit {
     Status { get; private set; } = ExecutionStatus.Running;
     public WorkflowRevision
     Workflow { get; init; } = null!;
+
     public Step?
-    CurrentStep { get; private set; }
-    public Guid
+    CurrentStep { get => _currentStep; private set { CurrentStepId = value?.Id; _currentStep = value; } }
+    private Step? _currentStep;
+    public Guid?
     CurrentStepId { get; private set; }
+
     public List<Step>
     Steps { get; init; } = new();
     public Dictionary<string, Step>
@@ -53,8 +56,6 @@ public class Execution : IHasInit {
 
     public List<ExecutionData>
     Data { get; init; } = new();
-    public ExecutionData?
-    Output { get; set; }
 
     public DateTime
     CreatedAt { get; set; } = DateTime.UtcNow;
@@ -72,13 +73,11 @@ public class Execution : IHasInit {
     private Execution(
         Guid id,
         int orgId,
-        ExecutionStatus status,
-        Guid currentStepId)
+        ExecutionStatus status)
     {
         Id = id;
         OrgId = orgId;
         Status = status;
-        CurrentStepId = currentStepId;
     }
 
     public Execution(WorkflowRevision workflow) {
@@ -99,6 +98,7 @@ public class Execution : IHasInit {
             StepsByKey[s.Key] = s;
             s.Spec = Workflow.Definition.Steps[s.Key];
         });
+        CurrentStep = Steps.Find(s => s.Id == CurrentStepId);
     }
 
     public void Run() {
@@ -113,7 +113,7 @@ public class Execution : IHasInit {
             throw new Exception($"ExecutionState missing for {CurrentStep}!");
         }
 
-        var stepData = Data.Find(d => d.StepId == step.Id);
+        var stepData = Data.Find(d => d.InputStepId == step.Id);
         JsonNode? input = stepData?.Data is null ? null : JsonSerializer.Deserialize<JsonNode?>(stepData.Data);
 
         input = spec.RenderInput(input);
@@ -141,9 +141,9 @@ public class Execution : IHasInit {
         exState.Respond(responseId, value);
     }
 
-    public Execution Respond(string state, string key, Response resp, Guid authorId = new Guid()) {
-        if (!StepsByKey.TryGetValue(state, out var exState)) throw new Exception($"State {state} not found!");
-        exState.Respond(key, resp, authorId);
+    public Execution Respond(Response resp) {
+        if (!StepsByKey.TryGetValue(resp.StepKey, out var exState)) throw new Exception($"State {resp.StepKey} not found!");
+        exState.Respond(resp);
         return this;
     }
 
@@ -164,12 +164,14 @@ public class Execution : IHasInit {
     }
 
     private bool _Continue(Continue cont) {
+        var outputId = CurrentStep?.Id;
         CurrentStep = Steps.Find(s => s.Key == cont.Next);
         var inputElm = JsonSerializer.Deserialize<JsonElement>(cont.output);
         var data = new ExecutionData {
             Data = inputElm,
             Execution = this,
-            StepId = CurrentStep.Id
+            OutputStepId = outputId,
+            InputStepId = CurrentStep.Id
         };
         Data.Add(data);
         return true;
@@ -183,11 +185,11 @@ public class Execution : IHasInit {
             Execution = this,
             Data = outputElm
         };
+        Data.Add(outputData);
 
         Status = ExecutionStatus.Succeeded;
         FinishedAt = DateTime.UtcNow;
         Duration = FinishedAt - StartedAt;
-        Output = outputData;
         return false;
     }
 

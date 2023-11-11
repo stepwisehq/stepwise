@@ -603,7 +603,7 @@ namespace StepWise.Data.Migrations
                     status = table.Column<ExecutionStatus>(type: "execution_status", nullable: false),
                     workflow_id = table.Column<Guid>(type: "uuid", nullable: false),
                     workflow_revision = table.Column<int>(type: "integer", nullable: false),
-                    current_step_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    current_step_id = table.Column<Guid>(type: "uuid", nullable: true),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     started_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
@@ -744,7 +744,8 @@ namespace StepWise.Data.Migrations
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
                     execution_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    step_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    input_step_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    output_step_id = table.Column<Guid>(type: "uuid", nullable: true),
                     data = table.Column<JsonElement>(type: "json", nullable: false)
                 },
                 constraints: table =>
@@ -1005,6 +1006,7 @@ namespace StepWise.Data.Migrations
                     author_id = table.Column<Guid>(type: "uuid", nullable: false),
                     step_id = table.Column<Guid>(type: "uuid", nullable: true),
                     execution_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    prompt_step_id = table.Column<Guid>(type: "uuid", nullable: true),
                     response_type = table.Column<PromptType>(type: "prompt_type", nullable: false),
                     ack_prompt_id = table.Column<Guid>(type: "uuid", nullable: true),
                     decision = table.Column<bool>(type: "boolean", nullable: true),
@@ -1028,6 +1030,11 @@ namespace StepWise.Data.Migrations
                         name: "fk_wf_responses_wf_prompts_approval_prompt_id",
                         column: x => x.approval_prompt_id,
                         principalTable: "wf_prompts",
+                        principalColumn: "id");
+                    table.ForeignKey(
+                        name: "fk_wf_responses_wf_steps_prompt_step_id",
+                        column: x => x.prompt_step_id,
+                        principalTable: "wf_steps",
                         principalColumn: "id");
                 });
 
@@ -1336,6 +1343,11 @@ namespace StepWise.Data.Migrations
                 name: "ix_wf_responses_approval_prompt_id",
                 table: "wf_responses",
                 column: "approval_prompt_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_wf_responses_prompt_step_id",
+                table: "wf_responses",
+                column: "prompt_step_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_workflow_revisions_org_id",

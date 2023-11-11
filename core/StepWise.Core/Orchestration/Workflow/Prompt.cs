@@ -113,11 +113,11 @@ public class AckPrompt : Prompt {
 }
 
 
-public record Response(Guid AuthorId) {}
+public record Response(Guid AuthorId, string StepKey, string PromptKey) {}
 
-public record AckResponse(Guid AuthorId) : Response(AuthorId) {}
+public record AckResponse(Guid AuthorId, string stepKey, string promptKey) : Response(AuthorId, stepKey, promptKey) {}
 
-public record ApprovalResponse(Guid AuthorId, bool Decision) : Response(AuthorId);
+public record ApprovalResponse(Guid AuthorId, string stepKey, string promptKey, bool Decision) : Response(AuthorId, stepKey, promptKey);
 
 public abstract class ResponseRecord {
     public Guid

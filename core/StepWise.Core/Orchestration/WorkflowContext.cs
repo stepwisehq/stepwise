@@ -8,11 +8,12 @@ using Json.Pointer;
 namespace StepWise.Orchestration;
 
 public class ExecutionData {
-    public Guid Id { get; init; }
     public int OrgId { get; init; }
+    public Guid Id { get; init; }
     public Execution? Execution { get; init; }
     public Guid ExecutionId { get; init; }
-    public Guid StepId { get; init; }
+    public Guid? InputStepId { get; init; }
+    public Guid? OutputStepId { get; init; }
 
     public JsonElement Data { get; init; }
 }

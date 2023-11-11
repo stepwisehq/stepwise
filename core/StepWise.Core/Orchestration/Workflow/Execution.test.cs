@@ -70,7 +70,7 @@ public class ExecutionTest
         execution.CurrentStep!.Key.Should().Be("Foo1");
         var state = execution.StepsByKey["Foo1"];
         state.Status.Should().Be(StepStatus.Running);
-        execution.Respond("Foo1", "Stuff", new AckResponse(Guid.Empty)).Run();
+        execution.Respond(new AckResponse(Guid.Empty, "Foo1", "Stuff")).Run();
         execution.CurrentStep!.Key.Should().Be("Foo2");
     }
 
@@ -107,7 +107,7 @@ public class ExecutionTest
         execution.CurrentStep!.Key.Should().Be("Foo1");
         var state = execution.StepsByKey["Foo1"];
         state.Status.Should().Be(StepStatus.Running);
-        execution.Respond("Foo1", "Stuff", new ApprovalResponse(userId, true), userId).Run();
+        execution.Respond(new ApprovalResponse(userId, "Foo1", "Stuff", true)).Run();
         execution.CurrentStep!.Key.Should().Be("Foo2");
     }
 

@@ -74,8 +74,8 @@ public abstract class Step {
         Respond(response.Key, value);
     }
 
-    public void Respond(string key, Response resp, Guid authorId = new Guid()) {
-        var prompt = Prompts.Find(r => r.Key == key)
+    public void Respond(Response resp) {
+        var prompt = Prompts.Find(r => r.Key == resp.PromptKey)
         ?? throw new Exception("Prompt not found!");
 
         // if (prompt.IsSatisfied) return;

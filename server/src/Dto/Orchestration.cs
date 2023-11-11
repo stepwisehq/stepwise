@@ -92,11 +92,26 @@ public static class EntityDtoExtensions {
         return dto;
     }
 
-    public static AckResponse ToResponse(this AckResponseDto dto, Guid authorId) {
-        return new AckResponse(authorId);
+    public static List<Response> ToResponses(this BulkResponseCreateDto dto, Guid authorId) {
+        var responses = new List<Response>();
+
+        foreach (var prompt in dto.Prompts) {
+            Response response = prompt switch {
+                AckResponseDto ackResp => ackResp.ToResponse(authorId, dto.Step, prompt.Key),
+                ApprovalResponseDto approval => approval.ToResponse(authorId, dto.Step, prompt.Key),
+                _ => throw new Exception("Uknown type")
+            };
+            responses.Add(response);
+        }
+
+        return responses;
     }
 
-    public static ApprovalResponse ToResponse(this ApprovalResponseDto dto, Guid authorId) {
-        return new ApprovalResponse(authorId, dto.Value!.Value);
+    public static AckResponse ToResponse(this AckResponseDto dto, Guid authorId, string stepKey, string promptKey) {
+        return new AckResponse(authorId, stepKey, promptKey);
+    }
+
+    public static ApprovalResponse ToResponse(this ApprovalResponseDto dto, Guid authorId, string stepKey, string promptKey) {
+        return new ApprovalResponse(authorId, stepKey, promptKey, dto.Value!.Value);
     }
 }

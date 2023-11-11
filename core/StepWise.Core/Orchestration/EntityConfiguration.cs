@@ -26,12 +26,17 @@ public class OrchestrationEntityConfiguration {
         builder.Property(e => e.Id).ValueGeneratedNever();
         builder.Ignore(e => e.CurrentStep);
         builder.Ignore(e => e.StepsByKey);
+        // builder
+        //     .HasOne(e => e.Output)
+        //     .WithOne()
+        //     .HasForeignKey<Execution>(e => e.OutputId);
     }
 
     private void Configure(EntityTypeBuilder<Step> builder) {
         builder.ToTable("wf_steps");
         builder.HasIndex(e => new { e.ExecutionId, e.Key }).IsUnique();
         builder.Property(e => e.Id).ValueGeneratedNever();
+        builder.Ignore(e => e.Spec);
         builder.HasDiscriminator<StepType>("step_type")
             .HasValue<PromptStep>(StepType.Prompt)
             .HasValue<TaskStep>(StepType.Task);

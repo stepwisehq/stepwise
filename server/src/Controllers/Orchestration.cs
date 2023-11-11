@@ -217,30 +217,32 @@ public class OrchestrationController : ControllerBase {
 
         var userId = Guid.Parse(_userM.GetUserId(User));
 
-        var execution = await _db.Executions
-            .Include(e => e.Workflow)
-            .Include(e => e.Steps)
-            .ThenInclude(e => e.Prompts)
-            .Where(e => e.Id == executionId)
-            .FirstAsync();
-        await _db.ExecutionResponses.Where(e => e.ExecutionId == executionId).LoadAsync();
-        execution.Init();
-        Console.WriteLine(execution.Dump());
+        await _orch.Respond(orgId, executionId, dto.ToResponses(userId));
 
-        foreach (var resp in dto.Prompts) {
-            switch (resp) {
-                case AckResponseDto ackResp:
-                    execution.Respond(dto.Step, resp.Key, ackResp.ToResponse(userId)); break;
-                case ApprovalResponseDto approvalResp:
-                    execution.Respond(dto.Step, resp.Key, approvalResp.ToResponse(userId)); break;
-            }
-        }
+        // var execution = await _db.Executions
+        //     .Include(e => e.Workflow)
+        //     .Include(e => e.Steps)
+        //     .ThenInclude(e => e.Prompts)
+        //     .Where(e => e.Id == executionId)
+        //     .FirstAsync();
+        // await _db.ExecutionResponses.Where(e => e.ExecutionId == executionId).LoadAsync();
+        // execution.Init();
+        // Console.WriteLine(execution.Dump());
 
-        execution.Run();
+        // foreach (var resp in dto.Prompts) {
+        //     switch (resp) {
+        //         case AckResponseDto ackResp:
+        //             execution.Respond(dto.Step, resp.Key, ackResp.ToResponse(userId)); break;
+        //         case ApprovalResponseDto approvalResp:
+        //             execution.Respond(dto.Step, resp.Key, approvalResp.ToResponse(userId)); break;
+        //     }
+        // }
 
-        Console.WriteLine(execution.Dump());
-        Console.WriteLine(_db.ChangeTracker.DebugView.ShortView);
-        await _db.SaveChangesAsync();
+        // execution.Run();
+
+        // Console.WriteLine(execution.Dump());
+        // Console.WriteLine(_db.ChangeTracker.DebugView.ShortView);
+        // await _db.SaveChangesAsync();
 
         return true;
     }

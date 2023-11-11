@@ -1452,7 +1452,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
-                    b.Property<Guid>("CurrentStepId")
+                    b.Property<Guid?>("CurrentStepId")
                         .HasColumnType("uuid")
                         .HasColumnName("current_step_id");
 
@@ -1512,13 +1512,17 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("execution_id");
 
+                    b.Property<Guid?>("InputStepId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("input_step_id");
+
                     b.Property<int>("OrgId")
                         .HasColumnType("integer")
                         .HasColumnName("org_id");
 
-                    b.Property<Guid>("StepId")
+                    b.Property<Guid?>("OutputStepId")
                         .HasColumnType("uuid")
-                        .HasColumnName("step_id");
+                        .HasColumnName("output_step_id");
 
                     b.HasKey("Id")
                         .HasName("pk_execution_data");
@@ -1590,6 +1594,10 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("prompt_id");
 
+                    b.Property<Guid?>("PromptStepId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("prompt_step_id");
+
                     b.Property<Guid?>("StepId")
                         .HasColumnType("uuid")
                         .HasColumnName("step_id");
@@ -1603,6 +1611,9 @@ namespace StepWise.Data.Migrations
 
                     b.HasIndex("PromptId")
                         .HasDatabaseName("ix_execution_responses_prompt_id");
+
+                    b.HasIndex("PromptStepId")
+                        .HasDatabaseName("ix_wf_responses_prompt_step_id");
 
                     b.ToTable("wf_responses", (string)null);
 
@@ -2297,6 +2308,11 @@ namespace StepWise.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_execution_responses_execution_prompts_prompt_id");
 
+                    b.HasOne("StepWise.Orchestration.PromptStep", null)
+                        .WithMany("Responses")
+                        .HasForeignKey("PromptStepId")
+                        .HasConstraintName("fk_wf_responses_wf_steps_prompt_step_id");
+
                     b.Navigation("Prompt");
                 });
 
@@ -2424,6 +2440,11 @@ namespace StepWise.Data.Migrations
                 });
 
             modelBuilder.Entity("StepWise.Orchestration.ApprovalPrompt", b =>
+                {
+                    b.Navigation("Responses");
+                });
+
+            modelBuilder.Entity("StepWise.Orchestration.PromptStep", b =>
                 {
                     b.Navigation("Responses");
                 });

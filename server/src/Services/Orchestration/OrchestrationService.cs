@@ -109,4 +109,37 @@ public class OrchestrationService {
 
         return workflow;
     }
+
+    public async Task Respond(int orgId, Guid executionId, List<Response> responses) {
+        await using var tx = await _db.Database.UseExistingOrNewTransaction();
+
+        var execution = await _LoadForUpdate(orgId, executionId);
+        foreach (var response in responses) {
+            execution.Respond(response);
+        }
+        execution.Tick();
+        await _db.SaveChangesAsync();
+
+        await (tx?.CommitAsync() ?? Task.CompletedTask);
+    }
+
+    private async Task<Execution> _LoadForUpdate(int orgId, Guid executionId) {
+        await _db.Executions
+            .Where(e => e.Id == executionId)
+            .Select(e => e.Id)
+            .TagWith(UpdateTags.ForUpdate)
+            .FirstAsync();
+
+        var execution = await _db.Executions
+            .Include(e => e.Workflow)
+            .Include(e => e.Steps)
+            .ThenInclude(e => e.Prompts)
+            .Where(e => e.Id == executionId)
+            .FirstAsync();
+
+        await _db.ExecutionResponses.Where(e => e.ExecutionId == executionId).LoadAsync();
+        execution.Init();
+
+        return execution;
+    }
 }
