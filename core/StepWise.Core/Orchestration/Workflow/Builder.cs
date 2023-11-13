@@ -12,6 +12,7 @@ public static class BuiilderExtensions {
                     orgId: ctx.OrgId,
                     id: Guid.NewGuid(),
                     key: k.Key,
+                    task: task.Task,
                     spec: task
                 ),
                 PassStepSpec pass => new PassStep(

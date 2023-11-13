@@ -135,10 +135,24 @@ public class Execution : IHasInit {
         };
     }
 
+    public bool Stop() {
+        Steps.ForEach(s => s.Stop());
+        return _Error();
+    }
+
     public void Respond(Guid stateId, Guid responseId, object value) {
-        var exState = Steps.Find(e => e.Id == stateId)
+        var step = Steps.Find(e => e.Id == stateId)
         ?? throw new Exception($"State with Id {stateId} not found!");
-        exState.Respond(responseId, value);
+        step.Respond(responseId, value);
+    }
+
+    public Execution TaskSucceed(string stepKey, ITaskResult result) {
+        if (!StepsByKey.TryGetValue(stepKey, out var step)) throw new Exception($"State {stepKey} not found!");
+        if (step is not TaskStep task) throw new Exception($"Step {stepKey} is not a task!");
+
+        task.Succeed(result);
+
+        return this;
     }
 
     public Execution Respond(Response resp) {
@@ -195,12 +209,14 @@ public class Execution : IHasInit {
 
     private bool _Error() {
         Status = ExecutionStatus.Failed;
+        FinishedAt = DateTime.UtcNow;
         Duration = FinishedAt - StartedAt;
         return false;
     }
 
     private bool _Fail() {
         Status = ExecutionStatus.Failed;
+        FinishedAt = DateTime.UtcNow;
         Duration = FinishedAt - StartedAt;
         return false;
     }

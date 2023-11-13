@@ -1,7 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
-using BenchmarkDotNet.Attributes;
 using Json.Path;
 using StepWise.Data.Models;
 
@@ -99,16 +98,21 @@ public abstract class AbstractStepSpec {
         ?? throw new ArgumentException("Unable to deserialize workflow definition!");
 }
 
-public class TaskStepSpec : AbstractStepSpec {
+public class TaskStepSpec : AbstractStepSpec, IInputRenderer, IOutputRenderer {
     [JsonIgnore]
     public override StepType Type { get; } = StepType.Task;
+    public required string Task { get; init; }
     public override string? Next { get; set; }
     public bool End { get; init; } = false;
+
+    public string InputPath { get; init; } = "$";
     public JsonObject? Parameters { get; init; }
+    public JsonNode? Result { get; init; }
+    public JsonObject? Return { get; init; }
+    public string ReturnPath { get; init; } = "$";
+    public string OutputPath { get; init; } = "$";
 
     public override bool IsTerminal => End;
-
-    public TaskStepSpec() {}
 }
 
 public class PassStepSpec : AbstractStepSpec, IInputRenderer, IOutputRenderer {

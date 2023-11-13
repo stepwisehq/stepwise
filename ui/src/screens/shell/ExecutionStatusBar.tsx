@@ -6,16 +6,18 @@ import { observer } from "mobx-react-lite"
 import { useEffect, useState } from "react"
 import { ProgressBar } from 'react-aria-components'
 
-import './ProgressBar.css'
 import { SwButton } from '@/components'
-import { IconArrowLeft } from '@tabler/icons-react'
+import { IconArrowLeft, IconX } from '@tabler/icons-react'
 import { SwIcon } from '@/components/Icon/Icon'
 import { SwText } from '@/components/Text/Text'
 import { useWorkspaceCtx } from '@/contexts'
 import { useNavigate } from 'react-router-dom'
+import { useWorkflowStore } from '@/stores/Workflow'
+import './ProgressBar.css'
 
 export const ExecutionStatusBar = observer(({execution}: {execution: Workflow}) => {
     const workspaceCtx = useWorkspaceCtx()
+    const workflows = useWorkflowStore()
     const runbook = workspaceCtx.activeRunbook!
     const navigate = useNavigate()
     const state = execution.state
@@ -31,7 +33,13 @@ export const ExecutionStatusBar = observer(({execution}: {execution: Workflow}) 
                     <SwText>Exit Execution</SwText>
                 </SwButton>
             </div>
-            <div>
+            <div className='flex items-center gap-2'>
+                {execution.state?.status == ExecutionStatus.Running && <SwButton variant="negative" onPress={() => {
+                    workflows.stop(execution)
+                }}>
+                    <SwIcon icon={IconX}/>
+                    <SwText>Stop</SwText>
+                </SwButton>}
                 <DurationDisplay state={execution.state!}/>
             </div>
         </SplitGroup>

@@ -115,7 +115,7 @@ public class OrchestrationController : ControllerBase {
     }
 
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows", Name = "WorkflowCreate")]
-    public async Task<ActionResult<bool>> PostStateMachine(int orgId, [Required]WorkflowCreateDto dto) {
+    public async Task<ActionResult<bool>> CreateWorkflow(int orgId, [Required]WorkflowCreateDto dto) {
         var authRes = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authRes.Succeeded) return Forbid();
 
@@ -166,6 +166,18 @@ public class OrchestrationController : ControllerBase {
         await _db.SaveChangesAsync();
 
         return execution.ToDto();
+    }
+
+    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:Guid}/stop", Name = "ExecutionStop")]
+    public async Task<ActionResult<bool>> StopExecution(int orgId, Guid executionId) {
+        var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
+        if (!authResult.Succeeded) return Forbid();
+
+        var userId = Guid.Parse(_userM.GetUserId(User));
+
+        await _orch.Stop(orgId, executionId);
+
+        return true;
     }
 
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{id:guid}", Name = "ExecutionGet")]

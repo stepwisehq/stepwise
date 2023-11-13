@@ -80,7 +80,12 @@ public class OrchestrationEntityConfiguration {
         ConfigureWorkflow(builder.Entity<Workflow>());
         ConfigureWorkflowRevision(builder.Entity<WorkflowRevision>());
         Configure(builder.Entity<Execution>());
+
         Configure(builder.Entity<Step>());
+        builder.Entity<TaskStep>()
+            .Property(s => s.Parameters)
+            .HasColumnType("json");
+
         Configure(builder.Entity<ResponseRecord>());
         // ConfigureBreakpoint(builder.Entity<BreakPoint>());
         ConfigureExecutionResponse(builder);

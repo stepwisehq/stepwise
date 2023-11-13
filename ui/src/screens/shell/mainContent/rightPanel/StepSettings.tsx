@@ -6,14 +6,14 @@ import { WorkspaceContext } from "@/contexts"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { useTaskStore } from '@/stores/Tasks'
 import { useWorkflowStore } from '@/stores/Workflow'
-import { AbstractStep, TaskStep, StepType, PromptStep, PromptType, Step, PromptStepFlavor } from "@/stores/WorkflowDefinition"
+import { AbstractStep, TaskStep, StepType, PromptStep, PromptType, Step, PromptStepFlavor, ITaskStep } from "@/stores/WorkflowDefinition"
 import { Item, Select } from '../../../../components/Select/Select'
 import { UploadStore } from '@/stores/Upload'
 import { useExecutionAttachmentStore } from '@/stores/AttachmentStore'
 import { StepName } from '@/editor/nodes/step-block/component/StepName'
 import { PromptStepSetting } from './stepSettings/PromptStepSettings'
 import { SwIcon } from '@/components/Icon/Icon'
-import { IconHandClick, TablerIconsProps } from '@tabler/icons-react'
+import { IconHandClick, IconWebhook, TablerIconsProps } from '@tabler/icons-react'
 import { ApprovalStepSetting } from './stepSettings/ApprovalStepSettings'
 import { TaskStepSettings } from './stepSettings/TaskStepSettings'
 
@@ -168,6 +168,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                 {/* <Item id={StepType.Task}>{StepType.Task}</Item> */}
                 <StepSelectItem id="Confirmation" label="Confirmation" icon={IconHandClick}/>
                 <StepSelectItem id="Approval" label="Approval" icon={IconHandClick}/>
+                <StepSelectItem id="HttpReq" label="HTTP Request" icon={IconWebhook}/>
             </Select>
 
             <ConcreteStepSettings
@@ -316,6 +317,13 @@ function convertStep(step: Step, type: string) {
         }
     }
 
+    if (type == 'HttpReq') {
+        def.type = StepType.Task
+        def.prompts = {}
+        const taskDef = def as ITaskStep
+        taskDef.task = 'HttpReq'
+    }
+
     const newStep = AbstractStep.FromSpec(step.key, def)
     console.log('Converted')
     return newStep
@@ -329,6 +337,9 @@ function stepType(step: AbstractStep) {
         case PromptStepFlavor.Approval:
             return 'Approval'
         }
+    }
+    if (step instanceof TaskStep) {
+        return step.task
     }
     throw new Error("Unknown step type.")
 }

@@ -14,6 +14,8 @@ using StepWise.Data.Extensions;
 using NpgsqlTypes;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using StepWise.Data.Models.Intefaces;
+using System.Text.Json.Nodes;
+using StepWise.Data.Converters;
 
 namespace StepWise.Data.Models;
 
@@ -106,6 +108,13 @@ public class StepWiseDbContext :
     public StepWiseDbContext(DbContextOptions<StepWiseDbContext> options) : base(options) {
         ChangeTracker.StateChanged += UpdateTimestamps;
         ChangeTracker.Tracked += UpdateTimestamps;
+    }
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) {
+        configurationBuilder
+            .Properties<JsonNode>()
+            .HaveColumnType("json")
+            .HaveConversion<JsonNodeConverter>();
     }
 
     protected override void OnModelCreating(ModelBuilder builder) {

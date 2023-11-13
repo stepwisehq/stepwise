@@ -59,6 +59,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressModelS
 builder.Services.AddCodeFirstGrpc();
 
 // Add StepWise services
+builder.Services.AddRunner();
 builder.Services.AddStepWisePlugins();
 builder.Services.AddScoped<PgBlobStorage>();
 builder.Services.AddScoped<DocService>();
@@ -302,6 +303,10 @@ using (var serviceScope = app.Services.CreateScope()) {
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     // app.UseHsts();
 }
+
+// TODO: Move this into the hosted background service?
+var monitorLoop = app.Services.GetRequiredService<MonitorLoop>();
+monitorLoop.StartMonitorLoop();
 
 // app.UseHttpsRedirection();
 

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace StepWise.Orchestration;
@@ -90,6 +91,10 @@ public abstract class Step {
         }
     }
 
+    public virtual void Stop() {
+        if (Status is StepStatus.Running) Status = StepStatus.Failed;
+    }
+
     public void Respond(string key, object? value, bool replace = false) {
         var oldResp = Prompts.Find(r => r.Key == key)
         ?? throw new Exception("Prompt not found!");
@@ -163,25 +168,36 @@ public class PromptStep : Step {
 }
 
 public class TaskStep : Step {
+    public string Task { get; init; }
+    public JsonNode? Parameters { get; private set; }
+    public JsonNode? TaskOutput { get; private set; }
     public bool IsComplete { get; private set; }
     // Entity Framework constructor
-    private TaskStep(string key) : base(key) {}
+    private TaskStep(string key, string task) : base(key) { Task = task; }
 
-    public TaskStep(Guid id, int orgId, string key, TaskStepSpec spec)
-        : base(id, orgId, key, spec) {}
+    public TaskStep(Guid id, int orgId, string key, string task, TaskStepSpec spec)
+        : base(id, orgId, key, spec) { Task = task; }
 
     public override bool IsSatisfyingRequirements() =>
         IsSatisfyingPrompts() && IsComplete;
+
+    public void Succeed(ITaskResult result) {
+        TaskOutput = result.Data;
+        IsComplete = true;
+    }
 
     public Command Tick(JsonNode? input) {
         _Tick();
         if (IsSatisfyingRequirements()) {
             End(StepStatus.Succeeded);
-             var output = Spec.RenderOutput(input, null);
-            Command command = Spec.IsTerminal ? Command.Succeed(output) : Command.Continue(NextStepKey, input);
+            var result = Spec.RenderOutput(input, TaskOutput);
+            Command command = Spec.IsTerminal ? Command.Succeed(TaskOutput) : Command.Continue(NextStepKey, result);
             return command;
         }
-        else return Command.Hold();
+        else {
+            Parameters = Spec.RenderInput(input);
+            return Command.Hold();
+        }
     }
 
     public void Complete() {

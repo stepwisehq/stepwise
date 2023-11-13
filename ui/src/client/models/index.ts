@@ -424,6 +424,16 @@ export interface ExecutionCreateOptionalParams
 export type ExecutionCreateResponse = ExecutionDto;
 
 /** Optional parameters. */
+export interface ExecutionStopOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the executionStop operation. */
+export type ExecutionStopResponse = {
+  /** The parsed response body. */
+  body: boolean;
+};
+
+/** Optional parameters. */
 export interface ExecutionGetOptionalParams
   extends coreClient.OperationOptions {}
 

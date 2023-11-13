@@ -6,6 +6,11 @@ using Microsoft.Extensions.Logging;
 
 namespace StepWise.Orchestration.Tasks;
 
+
+static class JsonOptions {
+    public static JsonSerializerOptions Default = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+}
+
 public class HttpReqPlugin : IPlugin {
     private static readonly PluginDescriptor _descriptor = new ("HttpReq", "task");
     public PluginDescriptor Descriptor => _descriptor;
@@ -22,8 +27,8 @@ public class HttpReqParams {
     public bool CaptureBody { get; init; }
     [Title("Capture Data")]
     public bool CaptureData { get; init; }
-    [Title("Match Regexes")]
-    public List<string> Match { get; init; } = new();
+    // [Title("Match Regexes")]
+    // public List<string> Match { get; init; } = new();
 
     public static JsonSchema Schema() {
         var builder = new JsonSchemaBuilder();
@@ -38,17 +43,20 @@ public class HttpReqOutput {
 
 public class HttpReq : ITask {
     private readonly ILogger<HttpReq> _logger;
-    private readonly HttpClient _client;
+    // private readonly HttpClient _client;
 
-    public HttpReq(ILogger<HttpReq> logger, HttpClient client) {
+    public HttpReq(ILogger<HttpReq> logger) {
         _logger = logger;
-        _client = client;
+        // _client = client;
     }
 
-    public async Task<TaskResult> Execute(TaskContext ctx) {
+    public async Task<ITaskResult> Execute(TaskContext ctx) {
         _logger.LogInformation("HttpReq [{TaskId}] starting", ctx.TaskId);
-        var props = ctx.Props.Deserialize<HttpReqParams>()!;
-        var resp = await _client.GetAsync(props.Url);
+        var props = JsonSerializer.Deserialize<HttpReqParams>(ctx.Props, JsonOptions.Default);
+
+        var client = new HttpClient();
+
+        var resp = await client.GetAsync(props.Url);
         _logger.LogInformation("HttpReq finished {Url} {Status}", props.Url, resp.StatusCode);
 
         var body = props.CaptureBody ? await resp.Content.ReadAsStringAsync() : null;
@@ -57,12 +65,12 @@ public class HttpReq : ITask {
             _ => null
         } : null;
 
-        return new() {
+        return new TaskResult {
             Success = true,
-            Data = JsonSerializer.SerializeToElement(new HttpReqOutput() {
+            Data = JsonSerializer.SerializeToNode(new HttpReqOutput() {
                 ResponseBody = body,
                 ResponseData = data
-            })
+            }, JsonOptions.Default)
         };
     }
 }

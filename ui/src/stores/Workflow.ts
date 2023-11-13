@@ -90,6 +90,14 @@ export class WorkflowStore {
         return await this.attachments.createAttachment(file, wf.orgId, wf.state!.executionId!, null, opts)
     }
 
+    async stop(wf: Workflow) {
+        const executionId = wf.state?.executionId!
+        await this.sw.executionStop(wf.orgId, executionId)
+        const executionDto = await this.sw.executionGet(wf.orgId, executionId)
+        console.log(executionDto)
+        wf.updateFromExecutionDto(executionDto)
+    }
+
     async createStepAttachment(step: AbstractStep, file: File, opts?: OperationRequestOptions) {
         const wf = step.workflow!
         return await this.attachments.createAttachment(file, wf.orgId, wf.state!.executionId!, step.id, opts)
@@ -134,7 +142,7 @@ export class WorkflowStore {
     async bulkResponse(wf: Workflow, resp: BulkResponse) {
         const executionId = wf.state?.executionId!
         await this.sw.executionResponseBulkCreate(wf.orgId, wf.state?.executionId!, resp)
-        const executionDto = await this.sw.executionGet(1, executionId)
+        const executionDto = await this.sw.executionGet(wf.orgId, executionId)
         console.log(executionDto)
         wf.updateFromExecutionDto(executionDto)
     }

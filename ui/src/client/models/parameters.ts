@@ -241,11 +241,6 @@ export const id: OperationURLParameter = {
   }
 };
 
-export const body3: OperationParameter = {
-  parameterPath: "body",
-  mapper: ResponseCreateDtoMapper
-};
-
 export const executionId: OperationURLParameter = {
   parameterPath: "executionId",
   mapper: {
@@ -255,6 +250,11 @@ export const executionId: OperationURLParameter = {
       name: "Uuid"
     }
   }
+};
+
+export const body3: OperationParameter = {
+  parameterPath: "body",
+  mapper: ResponseCreateDtoMapper
 };
 
 export const body4: OperationParameter = {

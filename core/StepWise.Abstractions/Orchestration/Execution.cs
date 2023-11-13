@@ -15,6 +15,7 @@ public enum StepStatus {
     Running = 1,
     Succeeded = 2,
     Failed = 3,
+    Aborted = 4,
 }
 
 public static class StepStatusExtensions {

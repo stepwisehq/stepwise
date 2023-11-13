@@ -33,6 +33,8 @@ import {
   WorkflowCreateResponse,
   ExecutionCreateOptionalParams,
   ExecutionCreateResponse,
+  ExecutionStopOptionalParams,
+  ExecutionStopResponse,
   ExecutionGetOptionalParams,
   ExecutionGetResponse,
   ResponseCreateDto,
@@ -347,6 +349,22 @@ export class StepWise extends coreClient.ServiceClient {
     return this.sendOperationRequest(
       { orgId, id, options },
       executionCreateOperationSpec
+    );
+  }
+
+  /**
+   * @param orgId
+   * @param executionId
+   * @param options The options parameters.
+   */
+  executionStop(
+    orgId: number,
+    executionId: string,
+    options?: ExecutionStopOptionalParams
+  ): Promise<ExecutionStopResponse> {
+    return this.sendOperationRequest(
+      { orgId, executionId, options },
+      executionStopOperationSpec
     );
   }
 
@@ -1031,6 +1049,23 @@ const executionCreateOperationSpec: coreClient.OperationSpec = {
     Parameters.apiVersion,
     Parameters.orgId,
     Parameters.id
+  ],
+  headerParameters: [Parameters.accept],
+  serializer
+};
+const executionStopOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/stop",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: { type: { name: "Boolean" } }
+    }
+  },
+  urlParameters: [
+    Parameters.$host,
+    Parameters.apiVersion,
+    Parameters.orgId,
+    Parameters.executionId
   ],
   headerParameters: [Parameters.accept],
   serializer

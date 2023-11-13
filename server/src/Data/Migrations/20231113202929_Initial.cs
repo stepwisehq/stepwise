@@ -19,7 +19,7 @@ namespace StepWise.Data.Migrations
             migrationBuilder.AlterDatabase()
                 .Annotation("Npgsql:Enum:execution_status", "running,succeeded,failed,timed_out,aborted")
                 .Annotation("Npgsql:Enum:prompt_type", "boolean,text,doc,number,date,file,approval,ack")
-                .Annotation("Npgsql:Enum:step_status", "pending,running,succeeded,failed")
+                .Annotation("Npgsql:Enum:step_status", "pending,running,succeeded,failed,aborted")
                 .Annotation("Npgsql:Enum:step_type", "task,prompt,pass,success,fail")
                 .Annotation("Npgsql:PostgresExtension:btree_gin", ",,")
                 .Annotation("Npgsql:PostgresExtension:citext", ",,")
@@ -776,6 +776,9 @@ namespace StepWise.Data.Migrations
                     finished_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     duration = table.Column<TimeSpan>(type: "interval", nullable: true),
                     step_type = table.Column<StepType>(type: "step_type", nullable: false),
+                    task = table.Column<string>(type: "text", nullable: true),
+                    parameters = table.Column<string>(type: "json", nullable: true),
+                    task_output = table.Column<string>(type: "json", nullable: true),
                     is_complete = table.Column<bool>(type: "boolean", nullable: true)
                 },
                 constraints: table =>

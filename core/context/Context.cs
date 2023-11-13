@@ -7,8 +7,6 @@ using Json.Path;
 namespace StepWise.Context;
 
 
-
-
 public static class ContextUtils {
 
 

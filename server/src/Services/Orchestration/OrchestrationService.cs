@@ -31,7 +31,7 @@ public class OrchestrationService {
 
         if (workflow is null) throw new Exception($"Workflow {workflowId} not found.");
 
-        Console.WriteLine(workflow.Dump());
+        // Console.WriteLine(workflow.Dump());
 
         var wfInfo = workflow.Definition.Info();
         var users = await _db.Users.Where(u => u.OrgId == orgId && wfInfo.Users.Contains(u.UserName!)).ToListAsync();
@@ -117,7 +117,28 @@ public class OrchestrationService {
         foreach (var response in responses) {
             execution.Respond(response);
         }
-        execution.Tick();
+        execution.Run();
+        await _db.SaveChangesAsync();
+
+        await (tx?.CommitAsync() ?? Task.CompletedTask);
+    }
+
+    public async Task TaskSucceed(int orgId, Guid executionId, string stepKey, ITaskResult result) {
+        await using var tx = await _db.Database.UseExistingOrNewTransaction();
+
+        var execution = await _LoadForUpdate(orgId, executionId);
+        execution.TaskSucceed(stepKey, result);
+        execution.Run();
+        await _db.SaveChangesAsync();
+
+        await (tx?.CommitAsync() ?? Task.CompletedTask);
+    }
+
+    public async Task Stop(int orgId, Guid executionId) {
+        await using var tx = await _db.Database.UseExistingOrNewTransaction();
+
+        var execution = await _LoadForUpdate(orgId, executionId);
+        execution.Stop();
         await _db.SaveChangesAsync();
 
         await (tx?.CommitAsync() ?? Task.CompletedTask);
