@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using Json.Schema;
 using Json.Schema.Generation;
 using Microsoft.Extensions.Logging;
@@ -8,7 +9,9 @@ namespace StepWise.Orchestration.Tasks;
 
 
 static class JsonOptions {
-    public static JsonSerializerOptions Default = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+    public static JsonSerializerOptions Default = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, Converters = {
+        new JsonStringEnumConverter()
+    }};
 }
 
 public class HttpReqPlugin : IPlugin {
@@ -20,7 +23,20 @@ public class HttpReqPlugin : IPlugin {
     }
 }
 
+
+public enum HttpReqMethod {
+    GET,
+    POST,
+    PUT,
+    DELETE,
+    HEAD,
+    OPTIONS,
+    TRACE,
+}
+
 public class HttpReqParams {
+    [Title("Method"), Default("GET")]
+    public required HttpReqMethod Method { get; init; }
     [Title("Target URL")]
     public required string Url { get; init; }
     [Title("Capture Body")]
@@ -64,6 +80,12 @@ public class HttpReq : ITask {
             "application/json" => JsonNode.Parse(await resp.Content.ReadAsStringAsync()),
             _ => null
         } : null;
+
+        // var req = new HttpRequestMessage {
+        //     Method = new HttpMethod(props.Method.ToString()),
+        //     RequestUri = new Uri(props.Url),
+        // };
+        // await client.SendAsync(req);
 
         return new TaskResult {
             Success = true,

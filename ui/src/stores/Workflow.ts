@@ -147,6 +147,13 @@ export class WorkflowStore {
         wf.updateFromExecutionDto(executionDto)
     }
 
+    async refreshWorkflow(wf: Workflow) {
+        const executionId = wf?.state?.executionId
+        if (!executionId) return
+        const executionDto = await this.sw.executionGet(1, executionId)
+        wf.updateFromExecutionDto(executionDto)
+    }
+
     getByRef(ref: WorkflowRef): Nullable<Workflow> {
         if (ref.revision == 0) {
             let wf: Nullable<Workflow> = null

@@ -3,13 +3,14 @@ import { NodeViewWrapper, NodeViewProps, NodeViewContent } from '@tiptap/react'
 import { observer } from 'mobx-react-lite'
 import clsx from 'clsx'
 import { RootContext, WorkspaceContext } from '@/contexts'
-import { PromptStep, PromptStepFlavor, AbstractStep, Workflow } from '@/stores/WorkflowDefinition'
+import { PromptStep, PromptStepFlavor, AbstractStep, Workflow, TaskStep } from '@/stores/WorkflowDefinition'
 import { WorkflowStepInfo } from '@/components/Workflow/StepInfo'
 import { computed } from 'mobx'
 import { useButton, usePress } from 'react-aria'
 import { SwButton } from '@/components'
 import { AckStep } from './AckStep'
 import { ApprovalStep } from './ApprovalStep'
+import { TaskStep as TaskStepDisplay } from './TaskStep'
 
 
 function renderStep(workflow: Workflow, step: AbstractStep) {
@@ -69,6 +70,7 @@ export const Component =  observer((props: NodeViewProps) => {
             </div>
             {step && step instanceof PromptStep && step.flavor == PromptStepFlavor.Ack && <AckStep step={step}/>}
             {step && step instanceof PromptStep && step.flavor == PromptStepFlavor.Approval && <ApprovalStep step={step}/>}
+            {step && step instanceof TaskStep && <TaskStepDisplay step={step}/>}
         </NodeViewWrapper>
     )
 })

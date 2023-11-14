@@ -91,9 +91,11 @@ export function SwComboBox<T extends object>(props: SwComboBoxProps<T>) {
       {description && <Text slot="description">{description}</Text>}
       {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
       <SwPopover>
-            <ListBox className="w-80">
-                {[...props.items!].length == 0 ? <PlaceHolder/> : children }
-            </ListBox>
+            <div className='p-2'>
+                <ListBox className="w-80">
+                    {[...props.items!].length == 0 ? <PlaceHolder/> : children }
+                </ListBox>
+            </div>
       </SwPopover>
     </AriaComboBox>
     )

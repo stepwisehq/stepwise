@@ -43,14 +43,14 @@ export const WorkflowStepInfo = observer(({mode, step, selected = false, ...prop
                     </div>
                 </div>
                 <div>
-                    {displayExecStatus && <ExecStatus step={step} />}
+                    {displayExecStatus && <StepStatusIcon step={step} />}
                 </div>
             </SplitGroup>
         </div>
     )
 })
 
-const ExecStatus = observer(({step}: {step: AbstractStep}) => {
+export const StepStatusIcon = observer(({step}: {step: AbstractStep}) => {
     return <>
         {step.status == StepStatus.Running && <div>
             <IconProgress className="text-green-600"/>

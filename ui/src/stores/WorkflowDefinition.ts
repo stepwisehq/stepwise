@@ -145,7 +145,7 @@ export class Workflow {
         console.log('update')
         // Remove deleted steps
         for (const step of this.stepList) {
-            if (! (step.key in spec.steps)) {
+            if (! (step.key in spec.steps) || step.type !== spec.steps[step.key].type) {
                 this._removeStep(step)
                 this.steps.delete(step.key)
                 this.stepsById.delete(step.id)
@@ -323,7 +323,7 @@ export class Workflow {
 export type Step = PromptStep | TaskStep
 
 export abstract class AbstractStep {
-    // abstract type: StepType
+    abstract type: StepType
     abstract displayType: string
     @observable accessor localRev = 0
     @observable accessor id: string = uuidv4()

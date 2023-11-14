@@ -7,6 +7,7 @@ import { WorkspaceCtx } from "@/stores/WorkspaceCtx"
 import { IStep, IWorkflowDefinition, Workflow } from "@/stores/WorkflowDefinition"
 import { EditorState, Plugin, PluginKey, SelectionRange } from "prosemirror-state"
 import { cloneDeep } from "lodash-es"
+import { toJS } from "mobx"
 
 export interface WorkflowSyncOpts {
     workspaceCtx: WorkspaceCtx
@@ -117,10 +118,10 @@ function syncDocToWorkflow(workflow: Workflow, steps: NodeStep[]) {
         wfSteps[i].next = wfSteps[i+1].key
     }
 
-    console.log("Sync")
+    console.log("Sync", wfDef)
 
     workflow.updateFromDefinition(wfDef)
-    console.log('Updated wf', workflow)
+    console.log('Updated wf', toJS(workflow.toDefinition()))
 }
 
 function syncWorkflowToDocTx(node: EditorState, change: WorkflowChange) {

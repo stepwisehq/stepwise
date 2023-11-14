@@ -1,7 +1,7 @@
 import { action, computed, observable, runInAction } from "mobx"
 import { Runbook, RunbookExecution, RunbookStore } from "./Runbook"
 import { WorkflowStore } from "./Workflow"
-import { Workflow } from "./WorkflowDefinition"
+import { ExecutionStatus, Workflow } from "./WorkflowDefinition"
 import { OrgCtx } from "./OrgCtx"
 import { Doc, IDoc } from "./DocStore"
 import { StepWiseEditor } from "./StepWiseEditor"
@@ -55,6 +55,7 @@ export class WorkspaceCtx {
         this.orgCtx = orgCtx
         this.runbooks = runbooks
         this.workflows = workflows
+        this.workflowRefresh()
     }
 
     @computed get orgId() {
@@ -147,5 +148,16 @@ export class WorkspaceCtx {
     onDidChangeMode(fn: ModeChangedEvtHandler): () => void {
         this.eventTarget.addEventListener(WorkspaceEvent.ModeChanged, fn)
         return () => this.eventTarget.removeEventListener(WorkspaceEvent.ModeChanged, fn)
+    }
+
+    async workflowRefresh() {
+        while (true) {
+            await new Promise((res, _) => setTimeout(res, 1000))
+            console.log("refreshing")
+            if (this.mode != WorkspaceMode.Execute) continue
+            const wf = this.activeWorkflow
+            if (!wf || wf?.state?.status != ExecutionStatus.Running) continue
+            await this.workflows.refreshWorkflow(wf)
+        }
     }
 }

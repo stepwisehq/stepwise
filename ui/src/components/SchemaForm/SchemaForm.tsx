@@ -144,7 +144,7 @@ const theme: ThemeProps = {
                     enumOptions.map(({ value, label }, i: number) => {
                         const disabled: boolean = Array.isArray(enumDisabled) && enumDisabled.indexOf(value) !== -1
                         return (
-                        <Item id={i}>
+                        <Item key={value} id={value}>
                         {label}
                         </Item>
                         )
