@@ -11,16 +11,10 @@ using FluentValidation;
 
 namespace StepWise.Services;
 
-public class OrchestrationService {
-    private readonly StepWiseDbContext _db;
-    private readonly FileSystem _fs;
-    private readonly IValidator<WorkflowSpec> _wfValidator;
-
-    public OrchestrationService(StepWiseDbContext db, FileSystem fs, IValidator<WorkflowSpec> wfValidator) {
-        _db = db;
-        _fs = fs;
-        _wfValidator = wfValidator;
-    }
+public class OrchestrationService(StepWiseDbContext db, FileSystem fs, IValidator<WorkflowSpec> wfValidator) {
+    private readonly StepWiseDbContext _db = db;
+    private readonly FileSystem _fs = fs;
+    private readonly IValidator<WorkflowSpec> _wfValidator = wfValidator;
 
     public async Task<Execution> CreateExecution(int orgId, Guid workflowId) {
         var workflow = await _db.WorkflowRevisions
