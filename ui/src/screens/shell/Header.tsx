@@ -23,7 +23,7 @@ export const Header = observer(() => {
                         <div className="flex justify-between items-center h-full">
                             <span className='text-2xl font-extrabold space-x-2 min-w-max'>
                                 <LogoIcon/>
-                                <span className="font-bold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-purple-700 to-pink-600">{orgCtx.org?.name ?? ""}</span>
+                                <span className="font-bold tracking-wide text-indigo-600">{orgCtx.org?.name ?? ""}</span>
                             </span>
                             <div className="flex items-center shrink-0 h-full w-[350px]">
                                 <RunbookSearch/>
