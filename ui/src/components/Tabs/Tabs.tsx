@@ -21,7 +21,7 @@ export const BaseTabsStyles = {
     variant: {
         primary: {
             tabs: 'sw-primary sw-aria-tabs',
-            tabList: 'sw-primary sw-aria-tab-list flex',
+            tabList: 'sw-primary sw-aria-tab-list flex px-4',
             tab: 'sw-primary sw-aria-tab',
             tabPanels: 'sw-primary sw-aria-tab-panels bg-yellow-500',
             tabPanel: 'sw-primary sw-aria-tab-panel h-full overflow-hidden w-full',
