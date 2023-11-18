@@ -6,6 +6,7 @@ import { PromptStep, PromptType, StepStatus } from "@/stores/WorkflowDefinition"
 import { IconBox, IconCheck, IconCheckbox, IconSquare } from "@tabler/icons-react"
 import { observer } from "mobx-react-lite"
 import { StepName } from "./component/StepName"
+import { StepEditButton } from "./component/StepEditButton"
 import { useWorkspaceCtx } from "@/contexts"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 
@@ -36,7 +37,11 @@ export const AckStep = observer(({step}: AckStepProps) => {
     return <>
         <div contentEditable={false} className='bg-slate-200 flex items-center p-2 justify-between'>
             <StepName name={step.displayName} />
-            <AckButton onPress={onSubmit} step={step} active={workspaceCtx.mode == WorkspaceMode.Execute}/>
+            <div className="flex space-x-4">
+                <StepEditButton step={step} />
+                <AckButton onPress={onSubmit} step={step} active={workspaceCtx.mode == WorkspaceMode.Execute}/>
+            </div>
+          
         </div>
     </>
 })
