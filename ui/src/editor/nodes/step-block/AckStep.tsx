@@ -1,3 +1,4 @@
+import { useContext } from "react"
 import { SwButton } from "@/components"
 import { SwIcon } from "@/components/Icon/Icon"
 import { SwText } from "@/components/Text/Text"
@@ -10,6 +11,7 @@ import { StepEditButton } from "./component/StepEditButton"
 import { useWorkspaceCtx } from "@/contexts"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 
+import { WorkspaceContext } from "../../../contexts.js"
 
 export interface AckStepProps {
     step: PromptStep
@@ -54,6 +56,7 @@ interface AckButtonProps {
 }
 
 const AckButton = observer(({step, active, onPress}: AckButtonProps) => {
+    const workspaceCtx = useContext(WorkspaceContext)!
     const complete = active && step.status == StepStatus.Succeeded
 
     const label = complete ? 'Completed' : 'Complete'
@@ -65,5 +68,8 @@ const AckButton = observer(({step, active, onPress}: AckButtonProps) => {
 
     const style = active ? 'fill' : 'outline'
 
-    return <SwButton onPress={onPress} size="sm" style={style} variant={variant}><SwText>{label}</SwText><SwIcon icon={icon}/></SwButton>
+    if(workspaceCtx.mode == 'Read' || workspaceCtx.mode == 'Execute'){
+        return <SwButton onPress={onPress} size="sm" style={style} variant={variant}><SwText>{label}</SwText><SwIcon icon={icon}/></SwButton>
+    }
+    
 })
