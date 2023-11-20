@@ -44,7 +44,7 @@ public class RunbooksController : ControllerBase {
 
     [SwaggerOperation(Summary = "List Runbooks by Org")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks", Name = "RunbookListByOrg")]
-    public async Task<ActionResult<IEnumerable<RunbookDto>>> ListRunbooksByOrg(int orgId) {
+    public async Task<ActionResult<IEnumerable<RunbookDto>>> ListByOrg(int orgId) {
         Console.WriteLine("Checking auth");
         Console.WriteLine(User.Dump());
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), RunbookOperations.List);
@@ -55,7 +55,7 @@ public class RunbooksController : ControllerBase {
 
     [SwaggerOperation(Summary = "List Runbooks by Org and Workspace")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/{workspaceId:int}/runbooks", Name = "RunbookListByOrgAndWorkspace")]
-    public async Task<ActionResult<IEnumerable<RunbookDto>>> ListRunbooksByOrgAndWorkspace(int orgId, int workspaceId) {
+    public async Task<ActionResult<IEnumerable<RunbookDto>>> ListByOrgAndWorkspace(int orgId, int workspaceId) {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), RunbookOperations.List);
         if (!authResult.Succeeded) return Forbid();
 
@@ -70,7 +70,7 @@ public class RunbooksController : ControllerBase {
 
     [SwaggerOperation(Summary = "Get Runbook by Id")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/{runbookId:Guid}", Name = "RunbookGet")]
-    public async Task<ActionResult<RunbookDto>> GetRunbook(int orgId, Guid runbookId) {
+    public async Task<ActionResult<RunbookDto>> Get(int orgId, Guid runbookId) {
         var runbook = await _db.Runbooks.FindAsync(runbookId);
         if (runbook == null) return NotFound();
 
@@ -82,7 +82,7 @@ public class RunbooksController : ControllerBase {
 
     [SwaggerOperation(Summary = "Update Runbook")]
     [HttpPut("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/{runbookId:Guid}", Name = "RunbookUpdate")]
-    public async Task<ActionResult<RunbookDto>> UpdateRunbook(int orgId, Guid runbookId, [Required]RunbookUpdateDto dto) {
+    public async Task<ActionResult<RunbookDto>> Update(int orgId, Guid runbookId, [Required]RunbookUpdateDto dto) {
         var dbRunbook = await _db.Runbooks.FindAsync(runbookId);
         if (dbRunbook == null) return NotFound();
 
@@ -109,7 +109,7 @@ public class RunbooksController : ControllerBase {
     [SwaggerOperation(Summary = "Create Runbook in Org and Workspace")]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/{workspaceId:int}/[controller]", Name = "RunbookCreate")]
     [ProducesResponseType(typeof(RunbookDto), 201)]
-    public async Task<ActionResult<RunbookDto>> CreateRunbook(int orgId, int workspaceId, [Required]RunbookCreateDto dto) {
+    public async Task<ActionResult<RunbookDto>> Create(int orgId, int workspaceId, [Required]RunbookCreateDto dto) {
         Console.WriteLine(User.Dump());
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), RunbookOperations.Create);
         if (!authResult.Succeeded) return Forbid();
@@ -170,7 +170,7 @@ public class RunbooksController : ControllerBase {
 
     [SwaggerOperation(Summary = "Delete Runbook")]
     [HttpDelete("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/{runbookId:Guid}", Name = "RunbookDelete")]
-    public async Task<IActionResult> DeleteRunbook(int orgId, Guid runbookId) {
+    public async Task<IActionResult> Delete(int orgId, Guid runbookId) {
         var dbRunbook = await _db.Runbooks.FindAsync(runbookId);
         if (dbRunbook == null) return NotFound();
 
@@ -185,7 +185,7 @@ public class RunbooksController : ControllerBase {
 
     [SwaggerOperation(Summary = "Get ancestor path for runbook.")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/{runbookId:Guid}/path", Name = "RunbookPath")]
-    public async Task<object> GetRunbookPath(int orgId, Guid runbookId) {
+    public async Task<object> GetPath(int orgId, Guid runbookId) {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), RunbookOperations.List);
         if (!authResult.Succeeded) return Forbid();
         return await _db.Runbooks.Ancestors(runbookId);
@@ -193,7 +193,7 @@ public class RunbooksController : ControllerBase {
 
     [SwaggerOperation(Summary = "Move Runbook")]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/{runbookId:Guid}/move", Name = "RunbookMove")]
-    public async Task<ActionResult<RunbookDto>> MoveRunbook(int orgId, Guid runbookId, [Required]RunbookMoveDto dto) {
+    public async Task<ActionResult<RunbookDto>> Move(int orgId, Guid runbookId, [Required]RunbookMoveDto dto) {
         var dbRunbook = await _db.Runbooks.FindAsync(runbookId);
         if (dbRunbook is null) return NotFound();
 
@@ -241,7 +241,7 @@ public class RunbooksController : ControllerBase {
 
     [SwaggerOperation(Summary = "Execute Runbook")]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/{runbookId:Guid}/execute", Name = "RunbookExecute")]
-    public async Task<ActionResult<RunbookExecutionDto>> ExecuteRunbook(int orgId, Guid runbookId) {
+    public async Task<ActionResult<RunbookExecutionDto>> Execute(int orgId, Guid runbookId) {
         var dbRunbook = await _db.Runbooks.FindAsync(runbookId);
         if (dbRunbook is null) return NotFound();
 
@@ -359,9 +359,6 @@ public class RunbooksController : ControllerBase {
     [SwaggerOperation(Summary = "Search Runbooks")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/search", Name = "RunbookSearch")]
     public async Task<ActionResult<List<RunbookFtsDto>>> SearchRunbook(int orgId, [Required, FromQuery]string search) {
-        var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), RunbookOperations.List);
-        if (!authResult.Succeeded) return Forbid();
-
         if (string.IsNullOrEmpty(search)) return new List<RunbookFtsDto>();
 
         var results = await _runbooks.Search(orgId, search);
@@ -372,5 +369,4 @@ public class RunbooksController : ControllerBase {
     private bool RunbookExists(Guid id) {
         return _db.Runbooks.Any(e => e.Id == id);
     }
-
 }

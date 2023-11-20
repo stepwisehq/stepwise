@@ -1,6 +1,8 @@
 namespace StepWise.Security;
 
-public static class ClaimTypes {
-    public const string NameIdentifier = $"StepWise.NameIdentifier";
-    public const string OrgIdentifier = "org";
+public static class SWClaimTypes {
+    public const string Id = "sub";
+    public const string UserName = "username";
+    public const string Email = "email";
+    public const string Org = "org";
 }

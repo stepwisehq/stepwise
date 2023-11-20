@@ -33,7 +33,7 @@ public class DocListHandler : AuthorizationHandler<DocOperationRequirement, OrgK
         if (context.User == null || orgKey.Id == null)
             return Task.CompletedTask;
 
-        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, orgKey.Id.ToString() ?? ""))
+        if (context.User.HasClaim(SWClaimTypes.Org, orgKey.Id.ToString() ?? ""))
             context.Succeed(requirement);
 
         return Task.CompletedTask;
@@ -49,7 +49,7 @@ public class DocCreateHandler : AuthorizationHandler<DocListRequirement, OrgKey>
         if (context.User == null || orgKey == null)
             return Task.CompletedTask;
 
-        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, orgKey.Id.ToString() ?? ""))
+        if (context.User.HasClaim(SWClaimTypes.Org, orgKey.Id.ToString() ?? ""))
             context.Succeed(requirement);
 
         return Task.CompletedTask;
@@ -74,7 +74,7 @@ public class DocAuthorizationHandler : AuthorizationHandler<DocOperationRequirem
             return Task.CompletedTask;
         }
 
-        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, resource.OrgId.ToString())) {
+        if (context.User.HasClaim(SWClaimTypes.Org, resource.OrgId.ToString())) {
             context.Succeed(requirement);
         }
 

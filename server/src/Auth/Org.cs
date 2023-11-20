@@ -34,7 +34,7 @@ public class OrgListHandler : AuthorizationHandler<OrgOperationRequirement, OrgK
         if (context.User == null || orgKey.Id == null)
             return Task.CompletedTask;
 
-        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, orgKey.Id.ToString() ?? ""))
+        if (context.User.HasClaim(SWClaimTypes.Org, orgKey.Id.ToString() ?? ""))
             context.Succeed(requirement);
 
         return Task.CompletedTask;
@@ -50,7 +50,7 @@ public class OrgCreateHandler : AuthorizationHandler<OrgCreateRequirement, OrgKe
         if (context.User == null || orgKey.Id == null)
             return Task.CompletedTask;
 
-        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, orgKey.Id.ToString() ?? ""))
+        if (context.User.HasClaim(SWClaimTypes.Org, orgKey.Id.ToString() ?? ""))
             context.Succeed(requirement);
 
         return Task.CompletedTask;
@@ -75,7 +75,7 @@ public class OrgAuthorizationHandler : AuthorizationHandler<OrgOperationRequirem
             return Task.CompletedTask;
         }
 
-        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, orgKey.Id.ToString() ?? "")) {
+        if (context.User.HasClaim(SWClaimTypes.Org, orgKey.Id.ToString() ?? "")) {
             context.Succeed(requirement);
         }
 

@@ -1,23 +1,23 @@
 
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using NpgsqlTypes;
+using StepWise.Authorization;
 using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.Prose.Model;
+using StepWise.Server;
 
 namespace StepWise.Services;
 
-public class RunbookService {
-    private readonly DocService _docs;
-    private readonly OrchestrationService _orch;
-    private readonly StepWiseDbContext _db;
-
-    public RunbookService(DocService docs, StepWiseDbContext db, OrchestrationService orch) {
-        _docs = docs;
-        _orch = orch;
-        _db = db;
-    }
+public class RunbookService(IUserAccesor user, IAuthorizationService auth, DocService docs, StepWiseDbContext db, OrchestrationService orch) {
+    private readonly IAuthorizationService _auth = auth;
+    private ClaimsPrincipal User => user.User;
+    private readonly DocService _docs = docs;
+    private readonly OrchestrationService _orch = orch;
+    private readonly StepWiseDbContext _db = db;
 
     public async Task<RunbookExecution> Execute(Runbook runbook) {
         var doc = await _docs.GetPublishedDoc(runbook.DocId);
@@ -87,6 +87,11 @@ public class RunbookService {
     }
 
     public async Task<List<RunbookFtsDto>> Search(int org, string search) {
+        if (string.IsNullOrEmpty(search)) return new List<RunbookFtsDto>();
+
+        var authResult = await _auth.AuthorizeAsync(User, new OrgKey(org), RunbookOperations.List);
+        if (!authResult.Succeeded) throw new Exception("Unauthorized");
+
         if (string.IsNullOrEmpty(search)) return new List<RunbookFtsDto>();
 
         try {

@@ -17,6 +17,7 @@ using Npgsql;
 using Quartz;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
+using StepWise.Server;
 using StepWise.Extensibility;
 using StepWise.AspNetCore.Extensions;
 using StepWise.Grpc.Services;
@@ -37,6 +38,7 @@ using StepWise.FluentValidation;
 using StepWise.Services;
 using Json.Schema;
 using Asp.Versioning;
+using StepWise.Security;
 
 
 #if (DEBUG)
@@ -66,6 +68,7 @@ builder.Services.AddScoped<DocService>();
 builder.Services.AddScoped<RunbookService>();
 builder.Services.AddScoped<OrchestrationService>();
 builder.Services.AddScoped<OrganizationService>();
+builder.Services.AddScoped<IUserAccesor, UserAccessor>();
 builder.Services.AddTransient<IMailService, MailKitMailService>();
 builder.Services.AddScoped<FileSystem>();
 builder.Services.AddScoped<HttpContextLinkGenerator>();
@@ -164,6 +167,9 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options => {
         options.Password.RequireUppercase = false;
         options.Password.RequireNonAlphanumeric = false;
         options.Password.RequiredUniqueChars = 0;
+        options.ClaimsIdentity.UserIdClaimType = SWClaimTypes.Id;
+        options.ClaimsIdentity.UserNameClaimType = SWClaimTypes.UserName;
+        options.ClaimsIdentity.EmailClaimType = SWClaimTypes.Email;
     })
     .AddEntityFrameworkStores<StepWiseDbContext>()
     .AddDefaultTokenProviders()

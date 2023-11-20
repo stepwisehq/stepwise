@@ -33,7 +33,7 @@ public class RunbookListHandler : AuthorizationHandler<RunbookListRequirement, O
         if (context.User == null || orgKey.Id == null)
             return Task.CompletedTask;
 
-        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, orgKey.Id.ToString() ?? ""))
+        if (context.User.HasClaim(SWClaimTypes.Org, orgKey.Id.ToString() ?? ""))
             context.Succeed(requirement);
 
         return Task.CompletedTask;
@@ -49,7 +49,7 @@ public class RunbookCreateHandler : AuthorizationHandler<RunbookCreateRequiremen
         if (context.User == null || orgKey.Id == null)
             return Task.CompletedTask;
 
-        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, orgKey.Id.ToString() ?? ""))
+        if (context.User.HasClaim(SWClaimTypes.Org, orgKey.Id.ToString() ?? ""))
             context.Succeed(requirement);
 
         return Task.CompletedTask;
@@ -74,7 +74,7 @@ public class RunbookAuthorizationHandler : AuthorizationHandler<RunbookOperation
             return Task.CompletedTask;
         }
 
-        if (context.User.HasClaim(ClaimTypes.OrgIdentifier, resource.OrgId.ToString())) {
+        if (context.User.HasClaim(SWClaimTypes.Org, resource.OrgId.ToString())) {
             context.Succeed(requirement);
         }
 
