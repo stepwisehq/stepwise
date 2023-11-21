@@ -36,6 +36,7 @@ option = {
         top: 90,
         left: 'center',
         right: 30,
+        bottom: 3,
         cellSize: ['auto', 'auto'],
         dayLabel: {
             show: true,

@@ -6,7 +6,7 @@ export const ActivityContent = () =>
 
 
 
-    <div className="grow grid grid-cols-4 grid-rows-4">
+    <div className="grow min-h-0 grid grid-cols-4 grid-rows-4">
         <WorkflowMonthly/>
         <WorkflowHistory/>
     </div>
