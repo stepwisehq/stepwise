@@ -1,4 +1,5 @@
 import { StepWise } from "../client/stepWise.js"
+import { AppStore, IAppRouter } from "./AppStore.js"
 import { ExecutionAttachmentStore } from "./AttachmentStore.js"
 import { AuthStore } from "./AuthStore.js"
 import { DocStore } from "./DocStore.js"
@@ -16,9 +17,12 @@ import { WorkspaceCtx } from "./WorkspaceCtx.js"
 
 type TypeMap<T extends Newable<T>> = Map<T, InstanceType<T>>
 
+
+
 export class RootStore {
     typeMap: TypeMap<any> = new Map()
 
+    app: AppStore
     orgCtx: OrgCtx
     theme: ThemeStore
     docs: DocStore
@@ -33,7 +37,8 @@ export class RootStore {
     utilityBar: UtilityBar
     users: UserStore
 
-    constructor(readonly sw: StepWise) {
+    constructor(readonly sw: StepWise, router: IAppRouter) {
+        this.app = this.register(new AppStore(this.sw, router))
         this.theme = this.register(new ThemeStore)
         this.docs = this.register(new DocStore(this.sw))
         this.auth = this.register(new AuthStore(this.sw))

@@ -14,10 +14,14 @@ import { Key, useContext, useEffect, useState } from "react"
 import { Dialog, Heading, Separator } from "react-aria-components"
 import {LogoIcon} from "@/components/Logo/LogoIcon"
 import { RunbookSearch } from "@/components/widgets/RunbookSearch"
+import { SwToggleButton } from "@/components"
+import { useAppStore } from "@/stores/AppStore"
 
 
 export const Header = observer(() => {
     const orgCtx = useContext(OrgContext)!
+    const app = useAppStore()
+
     return (
                 <div className="h-14 bg-gray-50 flex-shrink-0 px-4 border-b border-gray-300 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white">
                         <div className="flex justify-between items-center h-full">
@@ -29,8 +33,8 @@ export const Header = observer(() => {
                                 <RunbookSearch/>
                             </div>
                             <div className="flex gap-4 items-center shrink">
-                                {/* <SwToggleButton isQuiet isSelected isDisabled>Runbooks</SwToggleButton> */}
-                                {/* <SwToggleButton isQuiet isDisabled>Activity</SwToggleButton> */}
+                                <SwToggleButton isQuiet isSelected={app.screen == 'runbook'} onPress={() => app.navigateToRunbooks()}>Runbooks</SwToggleButton>
+                                <SwToggleButton isQuiet isSelected={app.screen == 'activity'} onPress={() => app.navigateToActivity()}>Activity</SwToggleButton>
                                 {/* <SwToggleButton isQuiet isDisabled>Vault</SwToggleButton>
                                 <SwToggleButton isQuiet isDisabled>Integrations</SwToggleButton> */}
                                 {/* <SwToggleButton isQuiet isDisabled>Settings</SwToggleButton> */}

@@ -1,9 +1,11 @@
 using System.ComponentModel.DataAnnotations;
+using LinqToDB;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StepWise.Authorization;
 using StepWise.Data.Models;
 using StepWise.Dto;
+using StepWise.Orchestration;
 
 namespace StepWise.Controllers;
 
@@ -34,5 +36,22 @@ public class OrgsController : ControllerBase {
         if (org is null) return NotFound();
 
         return Ok(OrgDto.FromEntity(org));
+    }
+
+    [AllowAnonymous]
+    [HttpGet("{orgId}/status", Name = "OrgGetStatus")]
+    public async Task<ActionResult<OrgStatusDto>> GetStatus([Required]int orgId) {
+        var promptCount = await _db.ExecutionSteps.Where(s => s.OrgId == orgId && s.Status == StepStatus.Running && s.Type == StepType.Prompt).CountAsync();
+        var runningExecutionCount = await _db.Executions.Where(s => s.OrgId == orgId &&  s.Status == ExecutionStatus.Running).CountAsync();
+        var completedExecutions = await _db.Executions.Where(s => s.OrgId == orgId &&  s.FinishedAt != null).Select(s => new { s.Status }).ToListAsync();
+
+        var failedCount = completedExecutions.Where(e => e.Status == ExecutionStatus.Failed).Count();
+        var succeededCount = completedExecutions.Where(e => e.Status == ExecutionStatus.Succeeded).Count();
+
+        return Ok(new OrgStatusDto {
+            CompletedExecutions = completedExecutions.Count(),
+            RunningExecutions = runningExecutionCount,
+            PendingPromps = promptCount,
+        });
     }
 }

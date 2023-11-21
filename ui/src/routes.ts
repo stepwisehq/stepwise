@@ -32,6 +32,8 @@ export const enum RoutePath {
     AuthConfirmEmail = "/auth/confirm-email",
     AuthResetPassword = "/auth/reset-password",
     AuthForgotPassword = "/auth/forgot-password",
+    WorkspaceActivity = "/:org/:workspace/activity",
+    WorkspaceRunbooks = "/:org/:workspace",
 }
 
 

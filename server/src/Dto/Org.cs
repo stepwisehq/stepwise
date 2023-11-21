@@ -33,3 +33,10 @@ public record OrgCreateDto {
     [Required]public required string
     EmailDomain { get; init; }
 }
+
+
+public record OrgStatusDto {
+    [Required]public int CompletedExecutions { get; init; }
+    [Required]public int RunningExecutions { get; init; }
+    [Required]public int PendingPromps { get; init; }
+}

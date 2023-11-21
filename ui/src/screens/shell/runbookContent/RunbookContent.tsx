@@ -12,9 +12,9 @@ import { ContextBar } from './ContextBar'
 import { LeftPanel } from "./leftPanel/LeftPanel"
 import { RightPanel } from "./rightPanel/RightPanel"
 
-import './MainContent.css'
+import './RunbookContent.css'
 
-export const MainContent = observer(() => {
+export const RunbookContent = observer(() => {
     const workspaceCtx = useContext(WorkspaceContext)!
     const workflow = workspaceCtx.activeWorkflow
 
@@ -61,4 +61,4 @@ export const MainContent = observer(() => {
         </div>
     )
 })
-MainContent.displayName = 'MainContent'
+RunbookContent.displayName = 'MainContent'

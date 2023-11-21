@@ -51,12 +51,16 @@ const router = createBrowserRouter([
         path: RoutePath.Execution,
         element: <Wrapper routePath={RoutePath.Execution}/>
     },
+    {
+        path: RoutePath.WorkspaceActivity,
+        element: <Wrapper routePath={RoutePath.WorkspaceActivity}/>
+    },
 ])
 
 router.subscribe((state) => console.log('Router', state))
 
 const client = new StepWise(location.origin, {allowInsecureConnection: true})
-const rootStore = new RootStore(client)
+const rootStore = new RootStore(client, router)
 const orgCtx = new OrgCtx(rootStore.auth, rootStore.orgs)
 
 rootStore.auth.onDidLogout(({detail: evt}) => {
