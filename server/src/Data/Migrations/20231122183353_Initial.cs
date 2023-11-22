@@ -931,7 +931,7 @@ namespace StepWise.Data.Migrations
                     file_id = table.Column<Guid>(type: "uuid", nullable: false),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    discriminator = table.Column<string>(type: "text", nullable: false),
+                    discriminator = table.Column<string>(type: "character varying(21)", maxLength: 21, nullable: false),
                     doc_id = table.Column<Guid>(type: "uuid", nullable: true),
                     execution_id = table.Column<Guid>(type: "uuid", nullable: true),
                     step_id = table.Column<Guid>(type: "uuid", nullable: true)

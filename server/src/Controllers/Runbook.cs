@@ -165,7 +165,7 @@ public class RunbooksController : ControllerBase {
         await _db.SaveChangesAsync();
         await tx.CommitAsync();
 
-        return CreatedAtAction("GetRunbook", new { orgId = orgId, runbookId = runbook.Id}, RunbookDto.FromEntity(runbook));
+        return CreatedAtAction(nameof(Get), new { orgId = orgId, runbookId = runbook.Id}, RunbookDto.FromEntity(runbook));
     }
 
     [SwaggerOperation(Summary = "Delete Runbook")]
