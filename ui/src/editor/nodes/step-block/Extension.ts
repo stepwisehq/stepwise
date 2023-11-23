@@ -17,7 +17,7 @@ declare module '@tiptap/core' {
         swStep: {
             /** Toggle alert. */
             toggleSwStep: () => ReturnType,
-            createSwStep: (id: string) => ReturnType,
+            createSwStep: (id: string, key: string) => ReturnType,
             setSwStepData: (step: IStep) => ReturnType,
         }
     }
@@ -55,6 +55,7 @@ export const Step = Node.create({
 
                 if (parent.type === state.schema.nodes[this.name]) {
                     if(!empty) return false
+
                     const start = state.doc.resolve($from.start(1))
                     const end = state.doc.resolve($from.end(1))
 
@@ -65,13 +66,14 @@ export const Step = Node.create({
                 }
 
                 console.log('Wrap it')
-                return commands.createSwStep(v4())
+                const key = parent.textContent.split(' ').slice(0, 5).join(' ')
+                return commands.createSwStep(v4(), key)
             },
 
-            createSwStep: (id: string) => ({commands}: CommandProps) => {
+            createSwStep: (id: string, key: string) => ({commands}: CommandProps) => {
                 const step = {
                     type: StepType.Prompt,
-                    key: id.split('-')[0],
+                    key: key,
                     name: null,
                     id: id,
                     end: false,
