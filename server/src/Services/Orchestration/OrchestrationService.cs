@@ -8,12 +8,16 @@ using StepWise.Services.Storage;
 using System.IO.Pipelines;
 using StepWise.Data.Interceptors;
 using FluentValidation;
+using System.Text.Json.Nodes;
+using NuGet.Protocol;
+using StepWise.Json.Extensions;
 
 namespace StepWise.Services;
 
-public class OrchestrationService(StepWiseDbContext db, FileSystem fs, IValidator<WorkflowSpec> wfValidator) {
+public class OrchestrationService(StepWiseDbContext db, JobService jobs, FileSystem fs, IValidator<WorkflowSpec> wfValidator) {
     private readonly StepWiseDbContext _db = db;
     private readonly FileSystem _fs = fs;
+    private readonly JobService _jobs = jobs;
     private readonly IValidator<WorkflowSpec> _wfValidator = wfValidator;
 
     public async Task<Execution> CreateExecution(int orgId, Guid workflowId) {
@@ -117,13 +121,16 @@ public class OrchestrationService(StepWiseDbContext db, FileSystem fs, IValidato
         await (tx?.CommitAsync() ?? Task.CompletedTask);
     }
 
-    public async Task TaskSucceed(int orgId, Guid executionId, string stepKey, ITaskResult result) {
+    public async Task TaskSucceed(int orgId, Guid executionId, string stepKey, Guid token, ITaskResult result) {
         await using var tx = await _db.Database.UseExistingOrNewTransaction();
 
         var execution = await _LoadForUpdate(orgId, executionId);
+        
+        var task = execution.Steps.First(s => s.Key == stepKey) ?? throw new Exception("Unable to locate task!");
         execution.TaskSucceed(stepKey, result);
         execution.Run();
         await _db.SaveChangesAsync();
+        await _jobs.Delete(orgId, task.Id.ToString(), token);
 
         await (tx?.CommitAsync() ?? Task.CompletedTask);
     }
@@ -133,9 +140,36 @@ public class OrchestrationService(StepWiseDbContext db, FileSystem fs, IValidato
 
         var execution = await _LoadForUpdate(orgId, executionId);
         execution.Stop();
-        await _db.SaveChangesAsync();
 
+        var taskIds = execution.Steps.Where(s => s is TaskStep).Select(s => s.Id).ToList();
+        await _db.Jobs.Where(j => taskIds.Contains(j.Id)).ExecuteDeleteAsync();
+
+        await _db.SaveChangesAsync();
         await (tx?.CommitAsync() ?? Task.CompletedTask);
+    }
+
+    public async Task<List<TaskWorkload>> GetTasks(int orgId, Guid clientId, int limit = 1) {
+        await using var tx = await _db.Database.UseExistingOrNewTransaction();
+        
+        var jobs = await _jobs.Checkout(orgId, clientId, limit);
+        await (tx?.CommitAsync() ?? Task.CompletedTask);
+
+        List<Guid> stepKeys = jobs.Select(j => Guid.Parse(j.Key)).ToList();
+        var s = await _db.ExecutionSteps.Join(_db.ExecutionData, e => e.Id, d => d.InputStepId, (s, d) => new {Input = d, Step = s}).ToListAsync();
+
+        List<TaskWorkload> workloads = [];
+
+        foreach (var job in jobs) {
+            var taskInfo = s.First(s => s.Step.Id == Guid.Parse(job.Key));
+            if (taskInfo is null) continue;
+            workloads.Add(new() {
+                Spec = (TaskStepSpec)taskInfo.Step.Spec,
+                Input = taskInfo.Input?.Data.ToJsonNode(),
+                Token = job.Reservation
+            });
+        }
+
+        return workloads;
     }
 
     private async Task<Execution> _LoadForUpdate(int orgId, Guid executionId) {
@@ -146,6 +180,7 @@ public class OrchestrationService(StepWiseDbContext db, FileSystem fs, IValidato
             .FirstAsync();
 
         var execution = await _db.Executions
+            .Include(e => e.Data)
             .Include(e => e.Workflow)
             .Include(e => e.Steps)
             .ThenInclude(e => e.Prompts)
@@ -157,4 +192,10 @@ public class OrchestrationService(StepWiseDbContext db, FileSystem fs, IValidato
 
         return execution;
     }
+}
+
+public record TaskWorkload {
+    public JsonNode? Input { get; init; }
+    public required Guid Token { get; init; }
+    public required TaskStepSpec Spec { get; init; }
 }

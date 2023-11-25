@@ -96,6 +96,8 @@ public abstract class AbstractStepSpec {
     public static AbstractStepSpec FromJson(JsonNode json) =>
         JsonSerializer.Deserialize<AbstractStepSpec>(json, JsonSettings.JsonOptions)
         ?? throw new ArgumentException("Unable to deserialize workflow definition!");
+
+    public string ToJson() => JsonSerializer.Serialize(this, JsonSettings.JsonOptions);
 }
 
 public class TaskStepSpec : AbstractStepSpec, IInputRenderer, IOutputRenderer {

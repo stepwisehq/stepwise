@@ -36,7 +36,10 @@ public class OrchestrationEntityConfiguration {
         builder.ToTable("wf_steps");
         builder.HasIndex(e => new { e.ExecutionId, e.Key }).IsUnique();
         builder.Property(e => e.Id).ValueGeneratedNever();
-        builder.Ignore(e => e.Spec);
+        builder.Property(e => e.Spec).HasConversion(
+            s => s.ToJson(),
+            s => AbstractStepSpec.FromJson(s)
+        );
         builder.HasDiscriminator<StepType>("step_type")
             .HasValue<PromptStep>(StepType.Prompt)
             .HasValue<TaskStep>(StepType.Task);

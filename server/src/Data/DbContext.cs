@@ -79,6 +79,11 @@ public class StepWiseDbContext :
     ExecutionResponses { get; set; } = null!;
     public DbSet<ExecutionAttachment>
     ExecutionAttachments { get; set; } = null!;
+    public DbSet<ExecutionData>
+    ExecutionData { get; set; } = null!;
+
+    public DbSet<Job>
+    Jobs { get; set; } = null!;
 
     public DbSet<JobDetail>
     QuartzJobDetails { get; set; } = null!;

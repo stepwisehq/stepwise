@@ -101,11 +101,13 @@ public class Execution : IHasInit {
         CurrentStep = Steps.Find(s => s.Id == CurrentStepId);
     }
 
-    public void Run() {
-        while (Tick()) {}
+    public RunReport Run() {
+        var report = new RunReport();
+        while (Tick(report)) {}
+        return report;
     }
 
-    public bool Tick() {
+    public bool Tick(RunReport report) {
         if (!Workflow.Definition.Steps.TryGetValue(CurrentStep!.Key, out var spec))
             throw new Exception($"State {CurrentStep} not found in state definition!");
 
@@ -220,4 +222,8 @@ public class Execution : IHasInit {
         Duration = FinishedAt - StartedAt;
         return false;
     }
+}
+
+public record RunReport {
+    public List<TaskStep> ScheduledTasks { get; init; } = [];
 }

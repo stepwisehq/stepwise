@@ -60,13 +60,11 @@ export const Step = Node.create({
                     const end = state.doc.resolve($from.end(1))
 
                     const range = new NodeRange(start, end, 1)
-                    console.log('range', range)
                     dispatch?.(tr.lift(range, 0))
                     return true
                 }
 
-                console.log('Wrap it')
-                const key = parent.textContent.split(' ').slice(0, 5).join(' ')
+                const key = parent.textContent.split(' ').slice(0, 10).join(' ').slice(0, 64)
                 return commands.createSwStep(v4(), key)
             },
 
@@ -101,7 +99,6 @@ export const Step = Node.create({
     },
 
     renderHTML({ HTMLAttributes }) {
-        console.log('Render opts', this.options)
         const {id, step} = HTMLAttributes
         return ['sw-step', {[Attr.id]: id, [Attr.step]: JSON.stringify(step)}, 0]
     },

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace StepWise.Json.Extensions;
@@ -29,5 +30,9 @@ public static class JsonExtensions {
             }
         }
         return node;
+    }
+
+    public static JsonNode? ToJsonNode(this JsonElement element) {
+        return JsonSerializer.SerializeToNode(element);
     }
 }

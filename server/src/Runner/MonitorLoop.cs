@@ -41,6 +41,7 @@ public class MonitorLoop
             await using var scope = _services.CreateAsyncScope();
             var _db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
             var _orch = scope.ServiceProvider.GetRequiredService<OrchestrationService>();
+            var _jobs = scope.ServiceProvider.GetRequiredService<JobService>();
             var steps = await _db.ExecutionSteps.Where(s => s.Status == StepStatus.Running && s.Type == StepType.Task).ToListAsync();
             foreach (var step in steps) {
                 try {

@@ -63,6 +63,7 @@ builder.Services.AddCodeFirstGrpc();
 // Add StepWise services
 builder.Services.AddRunner();
 builder.Services.AddStepWisePlugins();
+builder.Services.AddScoped<JobService>();
 builder.Services.AddScoped<PgBlobStorage>();
 builder.Services.AddScoped<DocService>();
 builder.Services.AddScoped<RunbookService>();
