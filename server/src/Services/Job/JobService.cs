@@ -25,7 +25,6 @@ public class JobService(IUserAccesor user, IAuthorizationService auth, StepWiseD
     }
 
     public async Task<List<Job>> Checkout(int orgId, int limit = 1) {
-        // var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), JobOperations.Read);
         var nextVisibleAt = DateTime.UtcNow.AddSeconds(30);
 
         await using var tx = await _db.Database.UseExistingOrNewTransaction();
@@ -45,13 +44,13 @@ public class JobService(IUserAccesor user, IAuthorizationService auth, StepWiseD
     }
 
     public async Task Delete(int orgId, string key) {
-        var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), JobOperations.Delete);
+        // var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), JobOperations.Delete);
 
         await _db.Jobs.Where(j => j.OrgId == orgId && j.Key == key).ExecuteDeleteAsync();
     }
 
     public async Task ChangeVisibility(int orgId, Guid jobId) {
-        var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), JobOperations.Update);
+        // var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), JobOperations.Update);
         var nextVisibleAt = DateTime.UtcNow.AddSeconds(30);
 
         await using var tx = await _db.Database.UseExistingOrNewTransaction();

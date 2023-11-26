@@ -172,6 +172,7 @@ public class OrchestrationService(StepWiseDbContext db, JobService jobs, FileSys
             if (taskInfo.Step is not TaskStep task) continue;
             task.Token = job.Reservation;
             workloads.Add(new() {
+                ExecutionId = task.ExecutionId,
                 Spec = (TaskStepSpec)task.Spec,
                 Input = taskInfo.Input?.Data.ToJsonNode(),
                 Token = job.Reservation
@@ -217,6 +218,7 @@ public class OrchestrationService(StepWiseDbContext db, JobService jobs, FileSys
 }
 
 public record TaskWorkload {
+    public required Guid ExecutionId { get; init; }
     public JsonNode? Input { get; init; }
     public required Guid Token { get; init; }
     public required TaskStepSpec Spec { get; init; }

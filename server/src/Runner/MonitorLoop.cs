@@ -47,7 +47,26 @@ public class MonitorLoop
 
             try {
                 var taskWorkloads = await _orch.GetTasks(1);
-            } catch {}
+                if (taskWorkloads is { Count: 0}) continue;
+
+                var work = taskWorkloads[0];
+                var spec = work.Spec;
+                var input = work.Input;
+
+                var props = spec.RenderInput(input);
+
+                _logger.LogInformation($"Picked up task");
+                var task = _tasks.Create(spec.Task, _services);
+
+                var result = await task.Execute(new() {
+                    Props = props,
+                    TaskId = work.Token
+                });
+
+                await _orch.TaskSucceed(1, work.ExecutionId, work.Token, result);
+            } catch (Exception e) {
+                _logger.LogError(e.StackTrace);
+            }
 
             // foreach (var work in taskWorkloads) {
             //     try {
