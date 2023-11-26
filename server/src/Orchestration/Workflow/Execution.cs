@@ -69,6 +69,9 @@ public class Execution : IHasInit {
     public TimeSpan?
     Duration { get; set; }
 
+    private RunReport
+    _report { get; set; } = new();
+
     // Entity Framework constructor
     private Execution(
         Guid id,
@@ -102,12 +105,11 @@ public class Execution : IHasInit {
     }
 
     public RunReport Run() {
-        var report = new RunReport();
-        while (Tick(report)) {}
-        return report;
+        while (Tick()) {}
+        return _report;
     }
 
-    public bool Tick(RunReport report) {
+    public bool Tick() {
         if (!Workflow.Definition.Steps.TryGetValue(CurrentStep!.Key, out var spec))
             throw new Exception($"State {CurrentStep} not found in state definition!");
 
@@ -181,7 +183,12 @@ public class Execution : IHasInit {
 
     private bool _Continue(Continue cont) {
         var outputId = CurrentStep?.Id;
-        CurrentStep = Steps.Find(s => s.Key == cont.Next);
+        var nextStep = Steps.Find(s => s.Key == cont.Next);
+
+        if (CurrentStep is TaskStep currTask) _report.CompletedTasks.Add(currTask);
+        if (nextStep is TaskStep nextTask) _report.ScheduledTasks.Add(nextTask);
+
+        CurrentStep = nextStep;
         var inputElm = JsonSerializer.Deserialize<JsonElement>(cont.output);
         var data = new ExecutionData {
             Data = inputElm,
@@ -226,4 +233,5 @@ public class Execution : IHasInit {
 
 public record RunReport {
     public List<TaskStep> ScheduledTasks { get; init; } = [];
+    public List<TaskStep> CompletedTasks { get; init; } = [];
 }

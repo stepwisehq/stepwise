@@ -85,9 +85,6 @@ public class OrchestrationEntityConfiguration {
         Configure(builder.Entity<Execution>());
 
         Configure(builder.Entity<Step>());
-        builder.Entity<TaskStep>()
-            .Property(s => s.Parameters)
-            .HasColumnType("json");
 
         Configure(builder.Entity<ResponseRecord>());
         // ConfigureBreakpoint(builder.Entity<BreakPoint>());

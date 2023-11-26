@@ -16,7 +16,7 @@ using StepWise.Orchestration;
 namespace StepWise.Data.Migrations
 {
     [DbContext(typeof(StepWiseDbContext))]
-    [Migration("20231122183353_Initial")]
+    [Migration("20231126081623_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -577,6 +577,41 @@ namespace StepWise.Data.Migrations
                         .HasName("pk_item_containers");
 
                     b.ToTable("item_containers", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.Job", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("key");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.Property<Guid>("Reservation")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reservation");
+
+                    b.Property<DateTime>("VisibleAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("visible_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_jobs");
+
+                    b.ToTable("jobs", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.LargeObjectBlob", b =>
@@ -1665,6 +1700,11 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("org_id");
 
+                    b.Property<string>("Spec")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("spec");
+
                     b.Property<DateTime?>("StartedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("started_at");
@@ -1885,10 +1925,6 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_complete");
 
-                    b.Property<string>("Parameters")
-                        .HasColumnType("json")
-                        .HasColumnName("parameters");
-
                     b.Property<string>("Task")
                         .IsRequired()
                         .HasColumnType("text")
@@ -1897,6 +1933,10 @@ namespace StepWise.Data.Migrations
                     b.Property<string>("TaskOutput")
                         .HasColumnType("json")
                         .HasColumnName("task_output");
+
+                    b.Property<Guid?>("Token")
+                        .HasColumnType("uuid")
+                        .HasColumnName("token");
 
                     b.HasDiscriminator().HasValue(StepType.Task);
                 });

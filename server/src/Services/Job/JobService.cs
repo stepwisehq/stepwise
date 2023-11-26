@@ -9,11 +9,9 @@ using StepWise.Server;
 
 namespace StepWise.Services;
 
-public class JobService(IUserAccesor user, IAuthorizationService auth, DocService docs, StepWiseDbContext db, OrchestrationService orch) {
+public class JobService(IUserAccesor user, IAuthorizationService auth, StepWiseDbContext db) {
     private readonly IAuthorizationService _auth = auth;
     private ClaimsPrincipal User => user.User;
-    private readonly DocService _docs = docs;
-    private readonly OrchestrationService _orch = orch;
     private readonly StepWiseDbContext _db = db;
 
 
@@ -26,19 +24,19 @@ public class JobService(IUserAccesor user, IAuthorizationService auth, DocServic
         await _db.SaveChangesAsync();
     }
 
-    public async Task<List<Job>> Checkout(int orgId, Guid reservation, int limit = 1) {
-        var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), JobOperations.Read);
+    public async Task<List<Job>> Checkout(int orgId, int limit = 1) {
+        // var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), JobOperations.Read);
         var nextVisibleAt = DateTime.UtcNow.AddSeconds(30);
 
         await using var tx = await _db.Database.UseExistingOrNewTransaction();
 
         var jobs = await _db.Jobs
             .Where(j => 
-                j.OrgId == orgId && j.VisibleAt >= DateTime.UtcNow)
+                j.OrgId == orgId && j.VisibleAt <= DateTime.UtcNow)
             .TagWith(UpdateTags.ForUpdateSkipLocked)
             .Take(limit)
             .ToListAsync();
-        jobs.ForEach(j => { j.Reservation = reservation; j.VisibleAt = nextVisibleAt; });
+        jobs.ForEach(j => { j.Reservation = Guid.NewGuid(); j.VisibleAt = nextVisibleAt; });
 
         await _db.SaveChangesAsync();
         await (tx?.CommitAsync() ?? Task.CompletedTask);
@@ -46,11 +44,10 @@ public class JobService(IUserAccesor user, IAuthorizationService auth, DocServic
         return jobs;
     }
 
-    public async Task Delete(int orgId, string key, Guid reservation) {
+    public async Task Delete(int orgId, string key) {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), JobOperations.Delete);
-        var nextVisibleAt = DateTime.UtcNow.AddMinutes(10);
 
-        await _db.Jobs.Where(j => j.OrgId == orgId && j.Key == key && j.Reservation == reservation).ExecuteDeleteAsync();
+        await _db.Jobs.Where(j => j.OrgId == orgId && j.Key == key).ExecuteDeleteAsync();
     }
 
     public async Task ChangeVisibility(int orgId, Guid jobId) {
@@ -64,7 +61,7 @@ public class JobService(IUserAccesor user, IAuthorizationService auth, DocServic
             .TagWith(UpdateTags.ForUpdateSkipLocked)
             .SingleAsync();
         
-        job.VisibleAt = DateTime.UtcNow.AddMinutes(10);
+        job.VisibleAt = nextVisibleAt;
         await _db.SaveChangesAsync();
         await (tx?.CommitAsync() ?? Task.CompletedTask);
     }

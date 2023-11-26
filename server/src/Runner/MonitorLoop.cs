@@ -1,4 +1,5 @@
 using LinqToDB;
+using LinqToDB.Tools;
 using StepWise.Data.Models;
 using StepWise.Orchestration;
 using StepWise.Orchestration.Tasks;
@@ -11,6 +12,7 @@ public class MonitorLoop
     private readonly CancellationToken _cancellationToken;
     private readonly IServiceProvider _services;
     private readonly TaskRegistry _tasks;
+    private readonly Guid _clientId = Guid.NewGuid();
 
     public MonitorLoop(IBackgroundTaskQueue taskQueue,
         ILogger<MonitorLoop> logger,
@@ -42,24 +44,30 @@ public class MonitorLoop
             var _db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
             var _orch = scope.ServiceProvider.GetRequiredService<OrchestrationService>();
             var _jobs = scope.ServiceProvider.GetRequiredService<JobService>();
-            var steps = await _db.ExecutionSteps.Where(s => s.Status == StepStatus.Running && s.Type == StepType.Task).ToListAsync();
-            foreach (var step in steps) {
-                try {
-                    if (step is not TaskStep taskStep) continue;
-                    Console.WriteLine($"Running task {taskStep.Task}");
-                    var task = _tasks.Create(taskStep.Task, _services);
 
-                    var result = await task.Execute(new() {
-                        Props = taskStep.Parameters,
-                        TaskId = taskStep.Id 
-                    });
+            try {
+                var taskWorkloads = await _orch.GetTasks(1);
+            } catch {}
 
-                    await _orch.TaskSucceed(step.OrgId, step.ExecutionId, step.Key, result);
-                }
-                catch (Exception e) {
-                    _logger.LogError(e.ToString());
-                }
-            }
+            // foreach (var work in taskWorkloads) {
+            //     try {
+            //         var spec = work.Spec;
+
+            //         var task = _tasks.Create(spec.Task, _services);
+
+            //         var parameters = spec.RenderInput(work.Input);
+
+            //         var result = await task.Execute(new() {
+            //             Props = parameters,
+            //             TaskId = work.Token
+            //         });
+
+            //         await _orch.TaskSucceed(1, step.ExecutionId, spec., result);
+            //     }
+            //     catch (Exception e) {
+            //         _logger.LogError(e.ToString());
+            //     }
+            // }
         }
     }
 

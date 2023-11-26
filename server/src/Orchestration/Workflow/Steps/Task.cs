@@ -5,7 +5,7 @@ namespace StepWise.Orchestration;
 
 public class TaskStep : Step {
     public string Task { get; init; }
-    public JsonNode? Parameters { get; private set; }
+    public Guid? Token { get; set; }
     public JsonNode? TaskOutput { get; private set; }
     public bool IsComplete { get; private set; }
     // Entity Framework constructor
@@ -31,7 +31,6 @@ public class TaskStep : Step {
             return command;
         }
         else {
-            Parameters = Spec.RenderInput(input);
             return Command.Hold();
         }
     }

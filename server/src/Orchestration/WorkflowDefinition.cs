@@ -93,6 +93,10 @@ public abstract class AbstractStepSpec {
     public abstract string? Next { get; set; }
     public abstract bool IsTerminal { get; }
 
+    public static AbstractStepSpec FromJson(string json) =>
+        JsonSerializer.Deserialize<AbstractStepSpec>(json, JsonSettings.JsonOptions)
+        ?? throw new ArgumentException("Unable to deserialize workflow definition!");
+
     public static AbstractStepSpec FromJson(JsonNode json) =>
         JsonSerializer.Deserialize<AbstractStepSpec>(json, JsonSettings.JsonOptions)
         ?? throw new ArgumentException("Unable to deserialize workflow definition!");

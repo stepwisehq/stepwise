@@ -79,6 +79,22 @@ namespace StepWise.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "jobs",
+                columns: table => new
+                {
+                    id = table.Column<Guid>(type: "uuid", nullable: false),
+                    org_id = table.Column<int>(type: "integer", nullable: false),
+                    key = table.Column<string>(type: "text", nullable: false),
+                    kind = table.Column<string>(type: "text", nullable: false),
+                    reservation = table.Column<Guid>(type: "uuid", nullable: false),
+                    visible_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_jobs", x => x.id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "orgs",
                 columns: table => new
                 {
@@ -746,7 +762,7 @@ namespace StepWise.Data.Migrations
                     execution_id = table.Column<Guid>(type: "uuid", nullable: false),
                     input_step_id = table.Column<Guid>(type: "uuid", nullable: true),
                     output_step_id = table.Column<Guid>(type: "uuid", nullable: true),
-                    data = table.Column<JsonElement>(type: "json", nullable: false)
+                    data = table.Column<JsonElement>(type: "jsonb", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -775,9 +791,10 @@ namespace StepWise.Data.Migrations
                     started_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     finished_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     duration = table.Column<TimeSpan>(type: "interval", nullable: true),
+                    spec = table.Column<string>(type: "text", nullable: false),
                     step_type = table.Column<StepType>(type: "step_type", nullable: false),
                     task = table.Column<string>(type: "text", nullable: true),
-                    parameters = table.Column<string>(type: "json", nullable: true),
+                    token = table.Column<Guid>(type: "uuid", nullable: true),
                     task_output = table.Column<string>(type: "json", nullable: true),
                     is_complete = table.Column<bool>(type: "boolean", nullable: true)
                 },
@@ -1420,6 +1437,9 @@ namespace StepWise.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "fts_rewrites");
+
+            migrationBuilder.DropTable(
+                name: "jobs");
 
             migrationBuilder.DropTable(
                 name: "large_objects");

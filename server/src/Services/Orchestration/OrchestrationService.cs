@@ -37,7 +37,9 @@ public class OrchestrationService(StepWiseDbContext db, JobService jobs, FileSys
         var execution = workflow.Create(new() {
             UserMap = users.ToDictionary(u => u.UserName!, u => u.Id)
         });
-        execution.Run();
+        
+        var report = execution.Run();
+        await _Schedule(orgId, report);
 
         _db.Add(execution);
         await _db.SaveChangesAsync();
@@ -115,22 +117,26 @@ public class OrchestrationService(StepWiseDbContext db, JobService jobs, FileSys
         foreach (var response in responses) {
             execution.Respond(response);
         }
-        execution.Run();
-        await _db.SaveChangesAsync();
+
+        var report = execution.Run();
+        await _Schedule(orgId, report);
 
         await (tx?.CommitAsync() ?? Task.CompletedTask);
     }
 
-    public async Task TaskSucceed(int orgId, Guid executionId, string stepKey, Guid token, ITaskResult result) {
+    public async Task TaskSucceed(int orgId, Guid executionId, Guid token, ITaskResult result) {
         await using var tx = await _db.Database.UseExistingOrNewTransaction();
 
         var execution = await _LoadForUpdate(orgId, executionId);
         
-        var task = execution.Steps.First(s => s.Key == stepKey) ?? throw new Exception("Unable to locate task!");
-        execution.TaskSucceed(stepKey, result);
-        execution.Run();
+        var task = execution.Steps.First(s => s is TaskStep && (s as TaskStep)!.Token == token) ?? throw new Exception("Unable to locate task!");
+        execution.TaskSucceed(task.Key, result);
+
+        var report = execution.Run();
+        await _Schedule(orgId, report);
+
         await _db.SaveChangesAsync();
-        await _jobs.Delete(orgId, task.Id.ToString(), token);
+        await _jobs.Delete(orgId, task.Id.ToString());
 
         await (tx?.CommitAsync() ?? Task.CompletedTask);
     }
@@ -142,17 +148,18 @@ public class OrchestrationService(StepWiseDbContext db, JobService jobs, FileSys
         execution.Stop();
 
         var taskIds = execution.Steps.Where(s => s is TaskStep).Select(s => s.Id).ToList();
-        await _db.Jobs.Where(j => taskIds.Contains(j.Id)).ExecuteDeleteAsync();
+        foreach (var id in taskIds) {
+            await _jobs.Delete(orgId, id.ToString());
+        }
 
         await _db.SaveChangesAsync();
         await (tx?.CommitAsync() ?? Task.CompletedTask);
     }
 
-    public async Task<List<TaskWorkload>> GetTasks(int orgId, Guid clientId, int limit = 1) {
+    public async Task<List<TaskWorkload>> GetTasks(int orgId, int limit = 1) {
         await using var tx = await _db.Database.UseExistingOrNewTransaction();
-        
-        var jobs = await _jobs.Checkout(orgId, clientId, limit);
-        await (tx?.CommitAsync() ?? Task.CompletedTask);
+
+        var jobs = await _jobs.Checkout(orgId, limit);
 
         List<Guid> stepKeys = jobs.Select(j => Guid.Parse(j.Key)).ToList();
         var s = await _db.ExecutionSteps.Join(_db.ExecutionData, e => e.Id, d => d.InputStepId, (s, d) => new {Input = d, Step = s}).ToListAsync();
@@ -162,14 +169,29 @@ public class OrchestrationService(StepWiseDbContext db, JobService jobs, FileSys
         foreach (var job in jobs) {
             var taskInfo = s.First(s => s.Step.Id == Guid.Parse(job.Key));
             if (taskInfo is null) continue;
+            if (taskInfo.Step is not TaskStep task) continue;
+            task.Token = job.Reservation;
             workloads.Add(new() {
-                Spec = (TaskStepSpec)taskInfo.Step.Spec,
+                Spec = (TaskStepSpec)task.Spec,
                 Input = taskInfo.Input?.Data.ToJsonNode(),
                 Token = job.Reservation
             });
         }
 
+        await _db.SaveChangesAsync();
+        await (tx?.CommitAsync() ?? Task.CompletedTask);
+
         return workloads;
+    }
+
+    private async Task _Schedule(int orgId, RunReport report) {
+        foreach (var completed in report.CompletedTasks) {
+            await _jobs.Delete(orgId, completed.Id.ToString());
+        }
+
+        foreach (var newTask in report.ScheduledTasks) {
+            await _jobs.Schedule(orgId, "task", newTask.Id.ToString());
+        }
     }
 
     private async Task<Execution> _LoadForUpdate(int orgId, Guid executionId) {
