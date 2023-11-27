@@ -63,13 +63,15 @@ builder.Services.AddCodeFirstGrpc();
 // Add StepWise services
 builder.Services.AddRunner();
 builder.Services.AddStepWisePlugins();
+builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<JobService>();
 builder.Services.AddScoped<PgBlobStorage>();
 builder.Services.AddScoped<DocService>();
 builder.Services.AddScoped<RunbookService>();
 builder.Services.AddScoped<OrchestrationService>();
 builder.Services.AddScoped<OrganizationService>();
-builder.Services.AddScoped<IUserAccesor, UserAccessor>();
+builder.Services.AddScoped<IUserAccessor>(x => x.GetRequiredService<UserAccessor>());
+builder.Services.AddScoped<UserAccessor>();
 builder.Services.AddTransient<IMailService, MailKitMailService>();
 builder.Services.AddScoped<FileSystem>();
 builder.Services.AddScoped<HttpContextLinkGenerator>();

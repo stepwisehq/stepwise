@@ -43,6 +43,9 @@ public class Execution : IHasInit {
     public WorkflowRevision
     Workflow { get; init; } = null!;
 
+    public Guid
+    AuthorId { get; init; }
+
     public Step?
     CurrentStep { get => _currentStep; private set { CurrentStepId = value?.Id; _currentStep = value; } }
     private Step? _currentStep;

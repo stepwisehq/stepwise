@@ -1,8 +1,7 @@
-using LinqToDB;
-using LinqToDB.Tools;
 using StepWise.Data.Models;
 using StepWise.Orchestration;
 using StepWise.Orchestration.Tasks;
+using StepWise.Server;
 using StepWise.Services;
 
 public class MonitorLoop
@@ -12,7 +11,6 @@ public class MonitorLoop
     private readonly CancellationToken _cancellationToken;
     private readonly IServiceProvider _services;
     private readonly TaskRegistry _tasks;
-    private readonly Guid _clientId = Guid.NewGuid();
 
     public MonitorLoop(IBackgroundTaskQueue taskQueue,
         ILogger<MonitorLoop> logger,
@@ -39,91 +37,40 @@ public class MonitorLoop
     {
         while (!_cancellationToken.IsCancellationRequested)
         {
-            await Task.Delay(5000);
+            await Task.Delay(1000);
             await using var scope = _services.CreateAsyncScope();
+
             var _db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
             var _orch = scope.ServiceProvider.GetRequiredService<OrchestrationService>();
-            var _jobs = scope.ServiceProvider.GetRequiredService<JobService>();
+            var _auth = scope.ServiceProvider.GetRequiredService<AuthService>();
+            var _user = scope.ServiceProvider.GetRequiredService<UserAccessor>();
 
             try {
                 var taskWorkloads = await _orch.GetTasks(1);
                 if (taskWorkloads is { Count: 0}) continue;
 
                 var work = taskWorkloads[0];
-                var spec = work.Spec;
+                var exec = work.Execution;
+                var step = work.TaskStep;
+                var spec = (TaskStepSpec)step.Spec;
                 var input = work.Input;
 
-                var props = spec.RenderInput(input);
+                var claims = await _auth.GetClaimsPrincipalFor(exec.AuthorId);
+                _user.SetUser(claims);
 
-                _logger.LogInformation($"Picked up task");
+
                 var task = _tasks.Create(spec.Task, _services);
-
+                var props = spec.RenderInput(input);
                 var result = await task.Execute(new() {
                     Props = props,
                     TaskId = work.Token
                 });
 
-                await _orch.TaskSucceed(1, work.ExecutionId, work.Token, result);
+
+                await _orch.TaskSucceed(1, exec.Id, work.Token, result);
             } catch (Exception e) {
                 _logger.LogError(e.StackTrace);
             }
-
-            // foreach (var work in taskWorkloads) {
-            //     try {
-            //         var spec = work.Spec;
-
-            //         var task = _tasks.Create(spec.Task, _services);
-
-            //         var parameters = spec.RenderInput(work.Input);
-
-            //         var result = await task.Execute(new() {
-            //             Props = parameters,
-            //             TaskId = work.Token
-            //         });
-
-            //         await _orch.TaskSucceed(1, step.ExecutionId, spec., result);
-            //     }
-            //     catch (Exception e) {
-            //         _logger.LogError(e.ToString());
-            //     }
-            // }
-        }
-    }
-
-    private async ValueTask BuildWorkItem(CancellationToken token)
-    {
-        // Simulate three 5-second tasks to complete
-        // for each enqueued work item
-
-        int delayLoop = 0;
-        var guid = Guid.NewGuid().ToString();
-
-        _logger.LogInformation("Queued Background Task {Guid} is starting.", guid);
-
-        while (!token.IsCancellationRequested && delayLoop < 3)
-        {
-            try
-            {
-                await Task.Delay(TimeSpan.FromSeconds(5), token);
-            }
-            catch (OperationCanceledException)
-            {
-                // Prevent throwing if the Delay is cancelled
-            }
-
-            delayLoop++;
-
-            _logger.LogInformation("Queued Background Task {Guid} is running. " 
-                                   + "{DelayLoop}/3", guid, delayLoop);
-        }
-
-        if (delayLoop == 3)
-        {
-            _logger.LogInformation("Queued Background Task {Guid} is complete.", guid);
-        }
-        else
-        {
-            _logger.LogInformation("Queued Background Task {Guid} was cancelled.", guid);
         }
     }
 }

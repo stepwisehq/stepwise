@@ -9,12 +9,14 @@ using System.IO.Pipelines;
 using StepWise.Data.Interceptors;
 using FluentValidation;
 using System.Text.Json.Nodes;
-using NuGet.Protocol;
 using StepWise.Json.Extensions;
+using System.Security.Claims;
+using StepWise.Server;
 
 namespace StepWise.Services;
 
-public class OrchestrationService(StepWiseDbContext db, JobService jobs, FileSystem fs, IValidator<WorkflowSpec> wfValidator) {
+public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobService jobs, FileSystem fs, IValidator<WorkflowSpec> wfValidator) {
+    private ClaimsPrincipal User => user.User;
     private readonly StepWiseDbContext _db = db;
     private readonly FileSystem _fs = fs;
     private readonly JobService _jobs = jobs;
@@ -35,6 +37,7 @@ public class OrchestrationService(StepWiseDbContext db, JobService jobs, FileSys
         var users = await _db.Users.Where(u => u.OrgId == orgId && wfInfo.Users.Contains(u.UserName!)).ToListAsync();
 
         var execution = workflow.Create(new() {
+            AuthorId = User.GetId(),
             UserMap = users.ToDictionary(u => u.UserName!, u => u.Id)
         });
         
@@ -162,7 +165,10 @@ public class OrchestrationService(StepWiseDbContext db, JobService jobs, FileSys
         var jobs = await _jobs.Checkout(orgId, limit);
 
         List<Guid> stepKeys = jobs.Select(j => Guid.Parse(j.Key)).ToList();
-        var s = await _db.ExecutionSteps.Join(_db.ExecutionData, e => e.Id, d => d.InputStepId, (s, d) => new {Input = d, Step = s}).ToListAsync();
+        var s = await _db.ExecutionSteps
+            .Join(_db.ExecutionData, e => e.Id, d => d.InputStepId, (s, d) => new {Input = d, Step = s})
+            .Join(_db.Executions, e => e.Step.ExecutionId, e => e.Id, (s, Execution) => new { s.Input, s.Step, Execution})
+            .ToListAsync();
 
         List<TaskWorkload> workloads = [];
 
@@ -172,8 +178,8 @@ public class OrchestrationService(StepWiseDbContext db, JobService jobs, FileSys
             if (taskInfo.Step is not TaskStep task) continue;
             task.Token = job.Reservation;
             workloads.Add(new() {
-                ExecutionId = task.ExecutionId,
-                Spec = (TaskStepSpec)task.Spec,
+                Execution = taskInfo.Execution,
+                TaskStep = task,
                 Input = taskInfo.Input?.Data.ToJsonNode(),
                 Token = job.Reservation
             });
@@ -218,8 +224,8 @@ public class OrchestrationService(StepWiseDbContext db, JobService jobs, FileSys
 }
 
 public record TaskWorkload {
-    public required Guid ExecutionId { get; init; }
     public JsonNode? Input { get; init; }
     public required Guid Token { get; init; }
-    public required TaskStepSpec Spec { get; init; }
+    public required Execution Execution { get; init; }
+    public required TaskStep TaskStep { get; init; }
 }

@@ -27,7 +27,9 @@ public static class BuiilderExtensions {
             return step;
         }).ToList();
 
-        var execution = new Execution(rev, executionSteps);
+        var execution = new Execution(rev, executionSteps) {
+            AuthorId = ctx.AuthorId
+        };
         return execution;
     }
 
@@ -60,6 +62,7 @@ public static class BuiilderExtensions {
 
 public record BuildContext {
     public int OrgId { get; init; } = 0;
+    public Guid AuthorId { get; init; }
     public Dictionary<string, Guid> UserMap { get; init; } = new();
     public Dictionary<string, Guid> GroupMap { get; init; } = new();
 }

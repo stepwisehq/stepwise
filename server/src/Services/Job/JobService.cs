@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
-using StepWise.Authorization;
 using StepWise.Data.Extensions;
 using StepWise.Data.Interceptors;
 using StepWise.Data.Models;
@@ -9,7 +8,7 @@ using StepWise.Server;
 
 namespace StepWise.Services;
 
-public class JobService(IUserAccesor user, IAuthorizationService auth, StepWiseDbContext db) {
+public class JobService(IUserAccessor user, IAuthorizationService auth, StepWiseDbContext db) {
     private readonly IAuthorizationService _auth = auth;
     private ClaimsPrincipal User => user.User;
     private readonly StepWiseDbContext _db = db;
@@ -45,6 +44,7 @@ public class JobService(IUserAccesor user, IAuthorizationService auth, StepWiseD
 
     public async Task Delete(int orgId, string key) {
         // var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), JobOperations.Delete);
+        // if (!authResult.Succeeded) throw new Exception("Unauthorized!");
 
         await _db.Jobs.Where(j => j.OrgId == orgId && j.Key == key).ExecuteDeleteAsync();
     }

@@ -619,6 +619,7 @@ namespace StepWise.Data.Migrations
                     status = table.Column<ExecutionStatus>(type: "execution_status", nullable: false),
                     workflow_id = table.Column<Guid>(type: "uuid", nullable: false),
                     workflow_revision = table.Column<int>(type: "integer", nullable: false),
+                    author_id = table.Column<Guid>(type: "uuid", nullable: false),
                     current_step_id = table.Column<Guid>(type: "uuid", nullable: true),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),

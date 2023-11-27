@@ -12,7 +12,7 @@ using StepWise.Server;
 
 namespace StepWise.Services;
 
-public class RunbookService(IUserAccesor user, IAuthorizationService auth, DocService docs, StepWiseDbContext db, OrchestrationService orch) {
+public class RunbookService(IUserAccessor user, IAuthorizationService auth, DocService docs, StepWiseDbContext db, OrchestrationService orch) {
     private readonly IAuthorizationService _auth = auth;
     private ClaimsPrincipal User => user.User;
     private readonly DocService _docs = docs;

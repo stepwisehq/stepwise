@@ -8,6 +8,8 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <PublishReadyToRun>true</PublishReadyToRun>
     <SelfContained>false</SelfContained>
+    <EnableSdkContainerSupport>true</EnableSdkContainerSupport>
+    <ContainerImageName>sw-runner</ContainerImageName>
   </PropertyGroup>
 
   <ItemGroup>

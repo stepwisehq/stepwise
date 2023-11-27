@@ -63,23 +63,28 @@ public class TaskRunner : BackgroundService
         //     await Task.Delay(1000, stoppingToken);
         // }
 
-        await using var scope = _services.CreateAsyncScope();
-        var task = _tasks.Create("HttpReq", scope.ServiceProvider);
+        // await using var scope = _services.CreateAsyncScope();
+        // var task = _tasks.Create("HttpReq", scope.ServiceProvider);
 
+        // var props = new HttpReqParams {
+        //     Url = "https://jsonplaceholder.typicode.com/todos/1",
+        //     CaptureData = true
+        // };
 
-        var props = new HttpReqParams {
-            Url = "https://jsonplaceholder.typicode.com/todos/1",
-            CaptureData = true
-        };
+        // var ctx = new TaskContext {
+        //     TaskId = Guid.NewGuid(),
+        //     Props = JsonSerializer.SerializeToElement(props)
+        // };
 
-        var ctx = new TaskContext {
-            TaskId = Guid.NewGuid(),
-            Props = JsonSerializer.SerializeToElement(props)
-        };
+        // var res = await task.Execute(ctx);
 
-        var res = await task.Execute(ctx);
+        // _logger.LogInformation("Result: @{Res}", res);
 
-        _logger.LogInformation("Result: @{Res}", res);
+        var client = new HttpClient();
+
+        var res = await client.GetAsync("http://localhost:5000");
+
+        Console.WriteLine(await res.Content.ReadAsStringAsync());
 
         _app.StopApplication();
     }
