@@ -3,6 +3,10 @@ using Xunit.Abstractions;
 using FluentAssertions;
 
 using StepWise.Dto;
+using StepWise.Grpc.Services;
+using ProtoBuf.Grpc;
+using ProtoBuf.Grpc.Server;
+
 
 
 namespace StepWise.Orchestration.Test;
@@ -13,8 +17,15 @@ public class DockerExecutorTest(ITestOutputHelper @out)
 
     [Fact]
     public async void BasicExecutionTest() {
-        var builder = WebApplication.CreateBuilder();
+        Directory.SetCurrentDirectory("../../../");
+        var dir = Directory.GetCurrentDirectory();
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions {
+            EnvironmentName = "Test"
+        });
+        builder.Services.AddCodeFirstGrpc();
+
         var app = builder.Build();
+        app.MapGrpcService<TestRunnerService>();
 
         app.MapGet("/", () => "Hello World!");
 
@@ -25,4 +36,11 @@ public class DockerExecutorTest(ITestOutputHelper @out)
         var output = await executor.Execute();
         await app.StopAsync();
     }
+}
+
+public class TestRunnerService : IRunnerService {
+    public async Task SendTaskSuccess(CallContext context = default) {
+        Console.WriteLine("Foo");
+    }
+    public async Task SendTaskFailure(CallContext context = default) {}
 }

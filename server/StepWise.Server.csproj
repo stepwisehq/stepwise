@@ -52,9 +52,7 @@
     <PackageReference Include="System.CommandLine" Version="2.0.0-beta4.22272.1" />
     <PackageReference Include="StepWise.ProseMirror" Version="0.1.1" />
     <ProjectReference Include="../prose/prose.csproj" />
-    <ProjectReference Include="../core/StepWise.Abstractions/StepWise.Abstractions.csproj" />
-    <ProjectReference Include="../core/StepWise.Core/StepWise.Core.csproj" />
-    <ProjectReference Include="../core/tasks/StepWise.Tasks.csproj" />
+    <ProjectReference Include="../core/StepWise.Core.csproj" />
   </ItemGroup>
 
   <!-- Do not include design-time assemblies in release builds. -->

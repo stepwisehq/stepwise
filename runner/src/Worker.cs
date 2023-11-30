@@ -48,44 +48,58 @@ public class TaskRunner : BackgroundService
         _logger.LogInformation("Loading plugins");
         await _pluginLoader.LoadPluginsAsync();
         _logger.LogInformation($"TaskRunner started for job {_opts.JobKey}");
-        // using var channel = GrpcChannel.ForAddress("http://localhost:5000");
-        // var client = channel.CreateGrpcService<IWorkflowService>();
 
-        // var executions = await client.ListExecutions(new() {OrgId = 1});
+        try {
+            var httpClientHandler = new HttpClientHandler {
+                // Return `true` to allow certificates that are untrusted/invalid
+                ServerCertificateCustomValidationCallback =
+                HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+            };
+            var httpClient = new HttpClient(httpClientHandler);
+            using var channel = GrpcChannel.ForAddress("https://localhost:5000", new GrpcChannelOptions {
+                HttpClient = httpClient
+            });
+            var runnerClient = channel.CreateGrpcService<IRunnerService>();
 
-        // _logger.LogInformation("GRPC");
+            await runnerClient.SendTaskSuccess();
 
-        // _logger.LogInformation(executions.Dump());
+            // var executions = await client.ListExecutions(new() {OrgId = 1});
 
-        // while (!stoppingToken.IsCancellationRequested)
-        // {
-        //     _logger.LogInformation("Worker running at: {time}", DateTimeOffset.Now);
-        //     await Task.Delay(1000, stoppingToken);
-        // }
+            // _logger.LogInformation("GRPC");
 
-        // await using var scope = _services.CreateAsyncScope();
-        // var task = _tasks.Create("HttpReq", scope.ServiceProvider);
+            // _logger.LogInformation(executions.Dump());
 
-        // var props = new HttpReqParams {
-        //     Url = "https://jsonplaceholder.typicode.com/todos/1",
-        //     CaptureData = true
-        // };
+            // while (!stoppingToken.IsCancellationRequested)
+            // {
+            //     _logger.LogInformation("Worker running at: {time}", DateTimeOffset.Now);
+            //     await Task.Delay(1000, stoppingToken);
+            // }
 
-        // var ctx = new TaskContext {
-        //     TaskId = Guid.NewGuid(),
-        //     Props = JsonSerializer.SerializeToElement(props)
-        // };
+            // await using var scope = _services.CreateAsyncScope();
+            // var task = _tasks.Create("HttpReq", scope.ServiceProvider);
 
-        // var res = await task.Execute(ctx);
+            // var props = new HttpReqParams {
+            //     Url = "https://jsonplaceholder.typicode.com/todos/1",
+            //     CaptureData = true
+            // };
 
-        // _logger.LogInformation("Result: @{Res}", res);
+            // var ctx = new TaskContext {
+            //     TaskId = Guid.NewGuid(),
+            //     Props = JsonSerializer.SerializeToElement(props)
+            // };
 
-        var client = new HttpClient();
+            // var res = await task.Execute(ctx);
 
-        var res = await client.GetAsync("http://localhost:5000");
+            // _logger.LogInformation("Result: @{Res}", res);
 
-        Console.WriteLine(await res.Content.ReadAsStringAsync());
+            // var client = new HttpClient();
 
-        _app.StopApplication();
+            // var res = await client.GetAsync("https://localhost:5000");
+
+            // Console.WriteLine(await res.Content.ReadAsStringAsync());
+        } catch (Exception e) {
+            _logger.LogError($"{e.Message}\n\n{e.StackTrace}");
+        }
+        finally {        _app.StopApplication(); }
     }
 }

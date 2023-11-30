@@ -47,6 +47,8 @@ var IsDebugBuild = true;
     var IsDebugBuild = false;
 #endif
 
+Console.WriteLine(Directory.GetCurrentDirectory());
+
 var builder = WebApplication.CreateBuilder(args);
 // builder.Host.UseSerilog();
 
@@ -341,6 +343,7 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapGrpcService<WorkflowService>();
+app.MapGrpcService<RunnerService>();
 app.MapHub<DocHub>("/hub/doc");
 
 app.UseStaticFiles();

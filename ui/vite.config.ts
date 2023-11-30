@@ -1,10 +1,10 @@
-import { defineConfig } from 'vite'
+import { FSWatcher, Plugin, defineConfig } from 'vite'
 import react from '@vitejs/plugin-react-swc'
-import { visualizer } from "rollup-plugin-visualizer";
+import { visualizer } from "rollup-plugin-visualizer"
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react({ tsDecorators: true,plugins: [["@swc/plugin-styled-components", {}]] }), visualizer()],
+  plugins: [react({ tsDecorators: true, plugins: [["@swc/plugin-styled-components", {}]] }), visualizer()],
   build: {
     target: 'esnext',
     manifest: true,
@@ -15,18 +15,23 @@ export default defineConfig({
   },
   server: {
     port: 5001,
-    host: "0.0.0.0",
+    host: "stepwise.local",
+    origin: 'https://stepwise.local:5001',
+    https: {
+      cert: '../stepwise.local.crt',
+      key: '../stepwise.local.key'
+    },
     proxy: {
       '/api': {
-        target: 'http://localhost:5000',
+        target: 'https://localhost:5000',
         xfwd: true,
       },
       '/f/': {
-        target: 'http://localhost:5000',
+        target: 'https://localhost:5000',
         xfwd: true,
       },
       '/hub': {
-        target: 'http://localhost:5000',
+        target: 'https://localhost:5000',
         ws: true,
         xfwd: true,
       }
