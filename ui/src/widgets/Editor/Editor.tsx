@@ -40,7 +40,7 @@ import { MetaData } from '@/editor/nodes/meta/Extension'
 export type Id = string
 
 export interface EditorProps {
-    doc?: IDoc
+    doc?: Nullable<IDoc>
     layout?: 'doc' | 'blog'
 }
 

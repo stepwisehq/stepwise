@@ -24,7 +24,7 @@
     <PackageReference Include="Serilog.Sinks.Console" Version="4.1.0" />
     <ProjectReference Include="../core/StepWise.Abstractions/StepWise.Abstractions.csproj" />
     <!-- <ProjectReference Include="../server/StepWise.Server.csproj" /> -->
-    <ProjectReference Include="../core/tasks/StepWise.Tasks.csproj" />
+    <ProjectReference Include="../core/StepWise.Core.csproj" />
   </ItemGroup>
 
 </Project>

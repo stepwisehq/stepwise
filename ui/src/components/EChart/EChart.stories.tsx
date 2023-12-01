@@ -1,8 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
 import { EChart } from './EChart'
-import { UploadStore } from '@/stores/Upload'
-import { StepWise } from '@/client'
 import { useLayoutEffect } from 'react'
 import { ThemeCtx, ThemeStore } from '@/stores/Theme'
 
@@ -36,8 +34,8 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Default : Story = {
-    render: (args) => {
+export const Default = {
+    render: (args: any) => {
         return <EChart {...args}/>
     }
 }

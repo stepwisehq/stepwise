@@ -57,6 +57,7 @@ option = {
         label: {
             show: true,
             formatter: function (params) {
+                // @ts-ignore
                 var d = echarts.number.parseDate(params.value[0])
                 return `${d.getDate()}`
             },

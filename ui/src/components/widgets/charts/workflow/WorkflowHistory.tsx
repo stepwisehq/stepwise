@@ -77,7 +77,7 @@ option = {
     },
     title: title,
     singleAxis: singleAxis,
-    series: series
+    // series: series
 }
 
 export interface WorkflowHistoryProps {

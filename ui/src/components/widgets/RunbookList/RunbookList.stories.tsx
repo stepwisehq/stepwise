@@ -10,17 +10,17 @@ import { RootStore } from '@/stores/Root'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
 import { StepWise } from '@/client'
 import { OrgCtx } from '@/stores/OrgCtx'
-import { MemoryRouter, Route, RouterProvider, Routes, createBrowserRouter } from 'react-router-dom'
+import { MemoryRouter, Route, RouterProvider, Routes, createBrowserRouter, createMemoryRouter } from 'react-router-dom'
 
 
-const rootStore = new RootStore(new StepWise('http://localhost:5001', {allowInsecureConnection: true}))
+const rootStore = new RootStore(new StepWise('http://localhost:5001', {allowInsecureConnection: true}), createMemoryRouter([]))
 const orgCtx = new OrgCtx(rootStore.auth, rootStore.orgs)
 orgCtx.orgId = 1
 rootStore.workspaceCtx.setMode(WorkspaceMode.Write)
 
 rootStore.runbooks.add(
-    {orgId: 1, workspaceId: 1, id: '1', name: 'Foo', docId: "1", workflow: {id: 'foo', revision: 1}},
-    {orgId: 1, workspaceId: 1, id: '2', name: 'Bar', docId: "2", workflow: {id: 'bar', revision: 1}},
+    {orgId: 1, parentId: null, workspaceId: 1, id: '1', name: 'Foo', docId: "1", workflowRef: {id: 'foo', revision: 1}},
+    {orgId: 1, parentId: null, workspaceId: 1, id: '2', name: 'Bar', docId: "2", workflowRef: {id: 'bar', revision: 1}},
 )
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction

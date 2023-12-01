@@ -120,6 +120,8 @@ export class WorkspaceCtx {
     }
 
     async loadActiveRunbookExecution(executionId: string) {
+        if (this.orgId == null) throw new Error(`Unable to load Runbook for null org`)
+
         const runbookExecution = await this.runbooks.loadRunbookExecution(this.orgCtx.orgId!, executionId)
         const runbook = await this.runbooks.loadById(this.orgId, runbookExecution.runbookId)
         const wf = await this.workflows.load(runbook.orgId, runbookExecution.workflowRef.id, runbookExecution.workflowRef.revision)
@@ -130,6 +132,8 @@ export class WorkspaceCtx {
     }
 
     async loadActiveRunbook(id: string, mode = WorkspaceMode.Read) {
+        if (this.orgId == null) throw new Error(`Unable to load Runbook for null org`)
+
         const runbook = await this.runbooks.loadById(this.orgId, id)
         this.setActiveRunbook(runbook, mode)
         await this.workflows.load(runbook.orgId, runbook.workflowRef.id)

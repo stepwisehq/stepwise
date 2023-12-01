@@ -7,11 +7,12 @@ import { AbstractStep, Workflow } from '@/stores/WorkflowDefinition'
 import { WorkflowStepInfo } from '@/components/Workflow/StepInfo'
 import { computed } from 'mobx'
 import { useButton, usePress } from 'react-aria'
+import { WorkspaceMode } from '@/stores/WorkspaceCtx'
 
 
 function renderStep(workflow: Workflow, step: AbstractStep) {
     return (<>
-        {step ? <WorkflowStepInfo step={step} variant='chip' /> : renderPlaceholder()}
+        {step ? <WorkflowStepInfo mode={WorkspaceMode.Read} step={step} variant='chip' /> : renderPlaceholder()}
     </>
     )}
 
@@ -31,7 +32,7 @@ export const Component =  observer((props: NodeViewProps) => {
     const workflow = workflows.byRef.get(workflows.refToKey(runbook.workflowRef))
 
     const stepId = props.node.attrs['step-id']
-    const step = workflow?.stepsById.get(stepId)
+    const step = workflow?.stepsById.get(stepId) ?? null
 
     const selected = computed( () => workflow?.selectedStep === step).get()
 

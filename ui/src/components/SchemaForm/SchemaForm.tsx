@@ -90,28 +90,28 @@ const templates: Partial<TemplatesType> = {
 const theme: ThemeProps = {
     templates: templates,
     widgets: {
-        TagFieldWidget: (props: WidgetProps) => {
+        // TagFieldWidget: (props: WidgetProps) => {
 
-            const items = useListData({initialItems: [{id: "foo", name: "foo"}]})
+        //     const items = useListData({initialItems: [{id: "foo", name: "foo"}]})
 
-            console.log('value', props.value)
+        //     console.log('value', props.value)
 
-            return <SwTagField onChange={(data) => {console.log('data', data); props.onChange(data) }} defaultTagItems={props.value} items={items} >
-                {item => <Tag id={item.id}><div>{item.name}</div></Tag>}
-                {item => <Item id={item.id}>{item.name}</Item>}
-            </SwTagField>
-        },
-        UserTagFieldWidget: (props: WidgetProps) => {
+        //     return <SwTagField onChange={(data) => {console.log('data', data); props.onChange(data) }} items={items.items} >
+        //         {item => <Tag id={item.id}><div>{item.name}</div></Tag>}
+        //         {item => <Item id={item.id}>{item.name}</Item>}
+        //     </SwTagField>
+        // },
+        // UserTagFieldWidget: (props: WidgetProps) => {
 
-            const items = useListData({initialItems: [{id: "foo", name: "foo"}]})
+        //     const items = useListData({initialItems: [{id: "foo", name: "foo"}]})
 
-            console.log('value', props.value)
+        //     console.log('value', props.value)
 
-            return <SwTagField onChange={(data) => {console.log('data', data); props.onChange(data) }} defaultTagItems={props.value} items={items} >
-                {item => <Tag id={item.id}><div>{item.name}</div></Tag>}
-                {item => <Item id={item.id}>{item.name}</Item>}
-            </SwTagField>
-        },
+        //     return <SwTagField onChange={(data) => {console.log('data', data); props.onChange(data) }} items={items.items} >
+        //         {item => <Tag id={item.id}><div>{item.name}</div></Tag>}
+        //         {item => <Item id={item.id}>{item.name}</Item>}
+        //     </SwTagField>
+        // },
         CheckboxWidget: (props) => {
             const { label, value, onChange } = props
             console.log("Checkbox", props)

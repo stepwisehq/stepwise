@@ -1,6 +1,5 @@
-import { SwButton } from "@/components/Button"
 import { observer } from "mobx-react-lite"
-import { useContext, useEffect } from "react"
+import { useContext } from "react"
 import { RootContext, WorkspaceContext } from "../../../../contexts.js"
 import { WorkflowStepEntry } from "./WorkflowStep.js"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx.js"

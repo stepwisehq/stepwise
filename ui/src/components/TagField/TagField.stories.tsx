@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { SearchItem, SwTagField } from './TagField'
 import { Item, Tag } from 'react-aria-components'
 import { Key, useEffect, useState } from 'react'
-import { useListData, useListState } from 'react-stately'
+import { useListData } from 'react-stately'
 import { SwButton } from '..'
 import { SwIcon } from '../Icon/Icon'
 import { IconX } from '@tabler/icons-react'
@@ -13,13 +13,13 @@ const meta = {
     title: 'Components/Input/TagField',
     component: SwTagField,
     tags: ['autodocs'],
-} satisfies Meta<typeof SwTagField >
+} satisfies Meta<typeof SwTagField>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
 
-export const Default: Story = {
+export const Default = {
     render: () => {
 
         const [tagItems, setTagItems] = useState<Array<{id: string, name: string}>>(
@@ -45,23 +45,23 @@ export const Default: Story = {
 
         return <SwTagField
             label='Tag Field'
-            items={options}
-            // tagItems={tagItems}
-            defaultTagItems={tagItems}
+            items={options.items}
+            tagItems={tagItems}
+            // defaultTagItems={tagItems}
             // disabledKeys={tagItems.map(t => t.id)}
             onInputChange={(value) => {console.log('Input', value)}}
             onSelectionChange={onSelectionChange}
             allowsCustomValue={false}
         >
-        {items => <Tag className={({isDisabled}) => `${isDisabled && 'text'}`}>
-            <div className='inline-flex items-center border-2 border-slate-800 rounded-full pl-2 pr-1'>
-                <div>{items.name}</div>
-                <SwButton size="xs" variant='icon' slot="remove"><SwIcon icon={IconX}/></SwButton>
-            </div>
-        </Tag>}
-        {item => <SearchItem id={item.id} className={({isDisabled}) => `${isDisabled && 'text-slate-300'}`}>
-            {({isDisabled}) => <div className={`${isDisabled && 'text-slate-300'}`}>{item.name}</div>}
-        </SearchItem>}
-    </SwTagField>
+            {items => <Tag className={({isDisabled}) => `${isDisabled && 'text'}`}>
+                <div className='inline-flex items-center border-2 border-slate-800 rounded-full pl-2 pr-1'>
+                    <div>{items.name}</div>
+                    <SwButton size="xs" variant='icon' slot="remove"><SwIcon icon={IconX}/></SwButton>
+                </div>
+            </Tag>}
+            {item => <SearchItem id={item.id} className={({isDisabled}) => `${isDisabled && 'text-slate-300'}`}>
+                {({isDisabled}) => <div className={`${isDisabled && 'text-slate-300'}`}>{item.name}</div>}
+            </SearchItem>}
+        </SwTagField>
     }
 }

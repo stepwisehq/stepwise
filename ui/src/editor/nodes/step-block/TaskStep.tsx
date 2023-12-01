@@ -2,7 +2,7 @@ import { SwButton } from "@/components"
 import { SwIcon } from "@/components/Icon/Icon"
 import { SwText } from "@/components/Text/Text"
 import { useWorkflowStore } from "@/stores/Workflow"
-import { AbstractStep, ExecutionStatus, PromptStep, PromptType, Step, StepStatus } from "@/stores/WorkflowDefinition"
+import { AbstractStep, TaskStep as WfTaskStep } from "@/stores/WorkflowDefinition"
 import { IconBox, IconCheck, IconCheckbox, IconSquare } from "@tabler/icons-react"
 import { observer } from "mobx-react-lite"
 import { StepName } from "./component/StepName"
@@ -12,7 +12,7 @@ import { StepStatusIcon } from "@/components/Workflow/StepInfo"
 
 
 export interface TaskStepProps {
-    step: PromptStep
+    step: WfTaskStep
 }
 
 export const TaskStep = observer(({step}: TaskStepProps) => {

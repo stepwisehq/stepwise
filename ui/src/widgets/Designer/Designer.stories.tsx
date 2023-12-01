@@ -6,9 +6,10 @@ import { RootStore } from '@/stores/Root'
 import { StepWise } from '@/client'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
 import { StepType, Workflow } from '@/stores/WorkflowDefinition'
+import { createMemoryRouter } from 'react-router-dom'
 
 
-const rootStore = new RootStore(new StepWise('localhost'))
+const rootStore = new RootStore(new StepWise('localhost'), createMemoryRouter([]))
 rootStore.workspaceCtx.setMode(WorkspaceMode.Write)
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
@@ -56,12 +57,16 @@ const wf = Workflow.FromDefinition('Foo', 0, {id: "abcd", revision: 0}, {
     steps: {
         "Start": {
             type: StepType.Prompt,
+            key: 'Start',
+            name: "Start",
             next: "Step2",
             comment: "First step",
             end: false
         },
         "Step2": {
             type: StepType.Prompt,
+            key: 'Step2',
+            name: 'Step2',
             comment: "Final step",
             end: true
         }

@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { LoginWidget } from '.'
-import { useState } from 'react'
 import { RootContext } from '@/contexts'
 import { RootStore } from '@/stores/Root'
 import { StepWise } from '@/client'
+import { createMemoryRouter } from 'react-router-dom'
 
 
-const rootStore = new RootStore(new StepWise('localhost'))
+const rootStore = new RootStore(new StepWise('localhost'), createMemoryRouter([]))
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {

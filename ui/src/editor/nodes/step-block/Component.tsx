@@ -13,12 +13,6 @@ import { ApprovalStep } from './ApprovalStep'
 import { TaskStep as TaskStepDisplay } from './TaskStep'
 
 
-function renderStep(workflow: Workflow, step: AbstractStep) {
-    return (<>
-        {step ? <WorkflowStepInfo step={step} variant='chip' /> : renderPlaceholder()}
-    </>
-    )}
-
 function renderPlaceholder() {return(
     <div className="h-20">
         Oops.

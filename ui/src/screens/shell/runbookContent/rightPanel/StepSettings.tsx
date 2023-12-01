@@ -241,7 +241,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
 export interface ConcreteStepSettingsProps extends React.PropsWithoutRef<{}> {
     readonly: boolean
     step: Step
-    onSubmit: (data: AbstractStep) => void
+    onSubmit: (data: Step) => void
     isDirty: boolean
     setIsDirty: (isDirty: boolean) => void
     reset: () => void

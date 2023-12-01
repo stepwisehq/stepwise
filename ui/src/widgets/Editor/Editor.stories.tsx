@@ -5,9 +5,12 @@ import { RootContext, WorkspaceContext } from '@/contexts'
 import { RootStore } from '@/stores/Root'
 import { StepWise } from '@/client'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
+import { MemoryRouter, createMemoryRouter } from 'react-router-dom'
 
 
-const rootStore = new RootStore(new StepWise('localhost'))
+const router = createMemoryRouter([])
+
+const rootStore = new RootStore(new StepWise('localhost'), router)
 rootStore.workspaceCtx.setMode(WorkspaceMode.Write)
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction

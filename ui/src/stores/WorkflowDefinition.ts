@@ -78,9 +78,9 @@ export interface StepState {
 export class Workflow {
     @observable accessor name: string
     @observable accessor orgId: number
-    @observable accessor startAt: Nullable<AbstractStep> = null
-    @observable accessor steps: Map<string, AbstractStep> = new Map<string, AbstractStep>()
-    @observable accessor stepsById = new Map<string, AbstractStep>()
+    @observable accessor startAt: Nullable<Step> = null
+    @observable accessor steps: Map<string, Step> = new Map<string, Step>()
+    @observable accessor stepsById = new Map<string, Step>()
     @observable accessor ref!: WorkflowRef
 
     @observable accessor attachments: Array<ExecutionAttachmentDto> = []
@@ -105,7 +105,7 @@ export class Workflow {
     @computed get stepList() {
         let curStep = this.startAt
         if (!curStep) return []
-        const orderedSteps: AbstractStep[] = [curStep!]
+        const orderedSteps: Step[] = [curStep!]
         while (curStep = curStep?.next) {
             orderedSteps.push(curStep)
         }
@@ -155,7 +155,7 @@ export class Workflow {
         // Update and add new steps
         for (const [k, v] of Object.entries(spec.steps)) {
             if (this.steps.has(k)) {
-                this.steps.get(k)?.updateFromSpec(v)
+                (<AbstractStep> this.steps.get(k))?.updateFromSpec(v)
             } else {
                 const step = AbstractStep.FromSpec(k, v, this)
                 this.steps.set(k, step)
@@ -269,13 +269,13 @@ export class Workflow {
         return def
     }
 
-    @action insertAfter(step: AbstractStep, next: AbstractStep) {
+    @action insertAfter(step: Step, next: Step) {
         step.addNext(next)
         if (!step.previous) this.startAt = step
         this.validate()
     }
 
-    @action replaceStep(step: AbstractStep, newStep: AbstractStep) {
+    @action replaceStep(step: AbstractStep, newStep: Step) {
         console.log("replace")
         newStep.workflow = step.workflow
         if (this.selectedStep?.id === step.id) this.selectedStep = newStep
@@ -292,10 +292,10 @@ export class Workflow {
         }}))
     }
 
-    @action updateStep(step: AbstractStep, newStep: AbstractStep) {
+    @action updateStep(step: Step, newStep: Step) {
         const key = step.key
-        step.key = newStep.key
-        step.updateFromSpec(newStep.toDefinition())
+        step.key = newStep.key;
+        (<AbstractStep> step).updateFromSpec(newStep.toDefinition())
         if (key !== newStep.key) {
             this.steps.delete(key)
             this.steps.set(step.key, step)
@@ -331,8 +331,8 @@ export abstract class AbstractStep {
     @observable accessor status: Nullable<StepStatus> = null
     @observable accessor name: Nullable<string> = null
     @observable accessor comment: Nullable<string> = null
-    @observable accessor previous: Nullable<AbstractStep> = null
-    @observable accessor next: Nullable<AbstractStep> = null
+    @observable accessor previous: Nullable<Step> = null
+    @observable accessor next: Nullable<Step> = null
 
     @observable accessor attachments: Array<ExecutionAttachmentDto> = []
 
@@ -415,7 +415,7 @@ export abstract class AbstractStep {
     }
 
     /** Replace this step in the graph */
-    @action replace(step: AbstractStep) {
+    @action replace(step: Step) {
         this.addNext(step)
         this.unlink()
     }
@@ -428,7 +428,8 @@ export abstract class AbstractStep {
         this.next = this.previous = null
     }
 
-    @action addNext(next: AbstractStep) {
+    @action addNext(next: Step) {
+        // @ts-ignore
         if (this === next) return
 
         next.unlink()
@@ -436,10 +437,8 @@ export abstract class AbstractStep {
         next.next = this.next
         this.next && (this.next.previous = next)
         this.next = next
-        next.previous = this
+        next.previous = this as any as Step
     }
-
-
 }
 
 export enum PromptStepFlavor {

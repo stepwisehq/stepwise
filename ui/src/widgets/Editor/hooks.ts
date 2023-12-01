@@ -17,7 +17,7 @@ import { WorkspaceContext } from '@/contexts'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
 
 
-export const useStepWiseEditor = (doc?: IDoc, options: Partial<EditorOptions> = {}, deps: DependencyList = []) => {
+export const useStepWiseEditor = (doc?: Nullable<IDoc>, options: Partial<EditorOptions> = {}, deps: DependencyList = []) => {
     // const [editor, setEditor] = useState<StepWiseEditor | null>(null)
     const workspaceCtx = useContext(WorkspaceContext)!
     // @ts-ignore
