@@ -40,7 +40,7 @@ export interface UserTagFieldViewProps<T extends SwTagFieldItemBase> extends Omi
     items: AsyncListData<T>
 }
 
-export function UserTagFieldView<T extends SwTagFieldItemBase>({items, onChange, onInputChange, tagItems}: UserTagFieldViewProps<T>) {
+export function UserTagFieldView<T extends SwTagFieldItemBase>({items, onChange, tagItems}: UserTagFieldViewProps<T>) {
     return <>
         <SwTagField label="Users" items={items.items} tagItems={tagItems} onChange={onChange} onInputChange={value => items.setFilterText(value)}>
             {items => <Tag textValue={items.name} className={({isDisabled}) => `${isDisabled && 'text'}`}>

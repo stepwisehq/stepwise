@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 
 import { UserData, UserTagFieldView } from './UserTagField'
 import { useAsyncList, useListData } from 'react-stately'
+import { useState } from 'react'
 
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
@@ -17,7 +18,6 @@ type Story = StoryObj<typeof meta>
 
 export const Default = {
     render: () => {
-
         const users: Array<UserData> = []
 
         for (let i = 0; i < 20; i++) {
@@ -34,6 +34,8 @@ export const Default = {
             }
         })
 
-        return <UserTagFieldView items={list} tagItems={[]} />
+        const [selected, setSelected] = useState<UserData[]>([])
+
+        return <UserTagFieldView items={list} tagItems={selected} onChange={setSelected} />
     }
 }
