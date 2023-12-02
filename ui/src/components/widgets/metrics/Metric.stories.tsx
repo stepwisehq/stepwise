@@ -25,7 +25,11 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Default = {
+export const Default: Story = {
+    args: {
+        value: 5,
+        label: 'Count of Something'
+    },
     render: (args: any) => {
         return <div className="w-52 h-52">
             <Metric {...args}/>
