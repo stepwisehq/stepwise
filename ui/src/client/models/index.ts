@@ -129,11 +129,33 @@ export interface ExecutionAttachmentDto {
   stepId: string;
 }
 
+export interface ExecutionReportDto {
+  id?: string;
+  status?: ExecutionStatus;
+  startedAt?: Date;
+  finishedAt?: Date;
+  steps?: StepReportDto[];
+}
+
+export interface StepReportDto {
+  key?: string;
+  status?: StepStatus;
+  startedAt?: Date;
+  finishedAt?: Date;
+  duration?: number;
+}
+
 export interface OrgDto {
   id: number;
   name: string;
   key: string;
   emailDomain: string;
+}
+
+export interface OrgStatusDto {
+  completedExecutions: number;
+  runningExecutions: number;
+  pendingPromps: number;
 }
 
 export interface RunbookDto {
@@ -232,7 +254,9 @@ export enum KnownStepStatus {
   /** Succeeded */
   Succeeded = "Succeeded",
   /** Failed */
-  Failed = "Failed"
+  Failed = "Failed",
+  /** Aborted */
+  Aborted = "Aborted"
 }
 
 /**
@@ -243,7 +267,8 @@ export enum KnownStepStatus {
  * **Pending** \
  * **Running** \
  * **Succeeded** \
- * **Failed**
+ * **Failed** \
+ * **Aborted**
  */
 export type StepStatus = string;
 
@@ -501,10 +526,24 @@ export interface ExecutionStepAttachmentListOptionalParams
 export type ExecutionStepAttachmentListResponse = ExecutionAttachmentDto[];
 
 /** Optional parameters. */
+export interface WorkflowHistoryGetOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the workflowHistoryGet operation. */
+export type WorkflowHistoryGetResponse = ExecutionReportDto[];
+
+/** Optional parameters. */
 export interface OrgGetByIdOptionalParams extends coreClient.OperationOptions {}
 
 /** Contains response data for the orgGetById operation. */
 export type OrgGetByIdResponse = OrgDto;
+
+/** Optional parameters. */
+export interface OrgGetStatusOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the orgGetStatus operation. */
+export type OrgGetStatusResponse = OrgStatusDto;
 
 /** Optional parameters. */
 export interface RunbookListByOrgOptionalParams

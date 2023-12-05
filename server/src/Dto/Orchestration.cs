@@ -30,6 +30,49 @@ public record ExecutionAttachmentDto : AttachmentDto {
     }
 }
 
+public record ExecutionReportDto {
+    public required Guid Id { get; init; }
+    public required ExecutionStatus Status { get; init; }
+    public DateTime? StartedAt { get; init; }
+    public DateTime? FinishedAt { get; init; }
+    public double? Duration;
+    public List<StepReportDto> Steps { get; init; } = [];
+}
+
+public record StepReportDto {
+    public required string Key { get; init; }
+    public required StepStatus Status { get; init; }
+    public DateTime? StartedAt { get; init; }
+    public DateTime? FinishedAt { get; init; }
+    public double? Duration { get; init; }
+}
+
+public static partial class ExecutionExtensions {
+    public static ExecutionReportDto ToReport(this Execution e) {
+        var steps = e.Steps.Select(s => s.ToReport()).ToList();
+        var report = new ExecutionReportDto {
+            Id = e.Id,
+            Status = e.Status,
+            StartedAt = e.StartedAt,
+            FinishedAt = e.FinishedAt,
+            Duration = e.Duration?.TotalMilliseconds,
+            Steps = steps
+        };
+        return report;
+    }
+
+    public static StepReportDto ToReport(this Step s) {
+        var report = new StepReportDto {
+            Key = s.Key,
+            Status = s.Status,
+            StartedAt = s.StartedAt,
+            FinishedAt = s.FinishedAt,
+            Duration = s.Duration?.TotalMilliseconds,
+        };
+        return report;
+    }
+}
+
 public static class EntityDtoExtensions {
     public static WorkflowDto ToDto(this WorkflowRevision entity) {
         return new WorkflowDto {

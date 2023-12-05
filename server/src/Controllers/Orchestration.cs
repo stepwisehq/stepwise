@@ -212,7 +212,7 @@ public class OrchestrationController : ControllerBase {
             .FirstAsync();
         await _db.ExecutionResponses.Where(e => e.ExecutionId == executionId).LoadAsync();
         execution.Init();
-        
+
 
         execution.Respond(dto.Step, dto.Prompt, dto.GetValue());
         execution.Run();
@@ -343,6 +343,24 @@ public class OrchestrationController : ControllerBase {
 
             return ExecutionAttachmentDto.FromEntity(a, downloadUrl);
         }).ToList();
+    }
+
+    [AllowAnonymous]
+    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{workflowId:Guid}/timings", Name="WorkflowHistoryGet")]
+    public async Task<ActionResult<List<ExecutionReportDto>>> GetWorkflowHistory(int orgId, Guid workflowId) {
+        // var authRes = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
+        // if (!authRes.Succeeded) return Forbid();
+
+        var executions = await _db.Executions
+            .Where(e => e.OrgId == orgId && e.Workflow.WorkflowId == workflowId && e.FinishedAt != null)
+            .Include(e => e.Steps)
+            .OrderByDescending(e => e.StartedAt)
+            .Take(5)
+            .ToListAsync();
+
+        var reports = executions.Select(e => e.ToReport()).ToList();
+
+        return reports;
     }
 
     private async Task<ActionResult<ExecutionAttachmentDto>> _CreateStepAttachment(int orgId, FileCreateDto dto, Guid executionId, Guid? stepId = null) {

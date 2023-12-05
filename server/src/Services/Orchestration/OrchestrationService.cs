@@ -40,7 +40,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
             AuthorId = User.GetId(),
             UserMap = users.ToDictionary(u => u.UserName!, u => u.Id)
         });
-        
+
         var report = execution.Run();
         await _Schedule(orgId, report);
 
@@ -123,6 +123,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
 
         var report = execution.Run();
         await _Schedule(orgId, report);
+        await _db.SaveChangesAsync();
 
         await (tx?.CommitAsync() ?? Task.CompletedTask);
     }
@@ -131,7 +132,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         await using var tx = await _db.Database.UseExistingOrNewTransaction();
 
         var execution = await _LoadForUpdate(orgId, executionId);
-        
+
         var task = execution.Steps.First(s => s is TaskStep && (s as TaskStep)!.Token == token) ?? throw new Exception("Unable to locate task!");
         execution.TaskSucceed(task.Key, result);
 

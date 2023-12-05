@@ -22,7 +22,7 @@ export const EChart = observer(({option}: EChartProps) => {
         console.log(ref.current)
         eChartRef.current = echarts.init(ref.current!, theme.theme == Theme.dark ? 'dark' : 'light')
         eChartRef.current.setOption(option)
-    }, [theme.theme])
+    }, [theme.theme, option])
 
     return <div className="h-full w-full overflow-hidden" ref={ref} />
 })

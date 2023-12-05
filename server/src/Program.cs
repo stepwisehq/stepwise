@@ -39,6 +39,7 @@ using StepWise.Services;
 using Json.Schema;
 using Asp.Versioning;
 using StepWise.Security;
+using StepWise.Server.Data.Extensions;
 
 
 #if (DEBUG)
@@ -115,11 +116,7 @@ var connStringBuilder = new NpgsqlConnectionStringBuilder(connectionString) {
 };
 
 var dbDataSource = new NpgsqlDataSourceBuilder(connStringBuilder.ToString());
-    dbDataSource
-    .MapEnum<PromptType>()
-    .MapEnum<ExecutionStatus>()
-    .MapEnum<StepStatus>()
-    .MapEnum<StepType>();
+dbDataSource.MapStepWiseEnums();
 
 
 builder.Services.AddDbContextPool<StepWiseDbContext>(options =>

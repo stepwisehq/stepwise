@@ -1,5 +1,5 @@
 ```yaml
-input-file: http://localhost:5000/swagger/1/swagger.json
+input-file: https://localhost:5000/swagger/1/swagger.json
 title: StepWise
 typescript:
     generate-metadata: false

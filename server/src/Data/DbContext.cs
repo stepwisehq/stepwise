@@ -16,6 +16,9 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using StepWise.Data.Models.Intefaces;
 using System.Text.Json.Nodes;
 using StepWise.Data.Converters;
+using Npgsql;
+using StepWise.Server.Data.Extensions;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;
 
 namespace StepWise.Data.Models;
 
@@ -26,6 +29,7 @@ public class StepWiseDbContext :
         IRankableDbContext<ItemContainer>
     {
     private static readonly InitInterceptor _initInterceptor = new ();
+    internal bool InsideLINQPad => AppDomain.CurrentDomain.FriendlyName.StartsWith("LINQPad");
 
     public DbSet<StepWiseSystem>
     SWSystem { get; set; } = null!;
@@ -120,6 +124,14 @@ public class StepWiseDbContext :
             .Properties<JsonNode>()
             .HaveColumnType("json")
             .HaveConversion<JsonNodeConverter>();
+    }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) {
+        if (InsideLINQPad) {
+            optionsBuilder.UseSnakeCaseNamingConvention();
+            optionsBuilder.EnableSensitiveDataLogging (true);
+            NpgsqlConnection.GlobalTypeMapper.MapStepWiseEnums();
+        }
     }
 
     protected override void OnModelCreating(ModelBuilder builder) {

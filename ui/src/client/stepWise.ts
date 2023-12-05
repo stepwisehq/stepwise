@@ -53,8 +53,12 @@ import {
   ExecutionStepAttachmentCreateResponse,
   ExecutionStepAttachmentListOptionalParams,
   ExecutionStepAttachmentListResponse,
+  WorkflowHistoryGetOptionalParams,
+  WorkflowHistoryGetResponse,
   OrgGetByIdOptionalParams,
   OrgGetByIdResponse,
+  OrgGetStatusOptionalParams,
+  OrgGetStatusResponse,
   RunbookListByOrgOptionalParams,
   RunbookListByOrgResponse,
   RunbookListByOrgAndWorkspaceOptionalParams,
@@ -509,6 +513,22 @@ export class StepWise extends coreClient.ServiceClient {
 
   /**
    * @param orgId
+   * @param workflowId
+   * @param options The options parameters.
+   */
+  workflowHistoryGet(
+    orgId: number,
+    workflowId: string,
+    options?: WorkflowHistoryGetOptionalParams
+  ): Promise<WorkflowHistoryGetResponse> {
+    return this.sendOperationRequest(
+      { orgId, workflowId, options },
+      workflowHistoryGetOperationSpec
+    );
+  }
+
+  /**
+   * @param orgId
    * @param options The options parameters.
    */
   orgGetById(
@@ -518,6 +538,20 @@ export class StepWise extends coreClient.ServiceClient {
     return this.sendOperationRequest(
       { orgId, options },
       orgGetByIdOperationSpec
+    );
+  }
+
+  /**
+   * @param orgId
+   * @param options The options parameters.
+   */
+  orgGetStatus(
+    orgId: number,
+    options?: OrgGetStatusOptionalParams
+  ): Promise<OrgGetStatusResponse> {
+    return this.sendOperationRequest(
+      { orgId, options },
+      orgGetStatusOperationSpec
     );
   }
 
@@ -1243,12 +1277,48 @@ const executionStepAttachmentListOperationSpec: coreClient.OperationSpec = {
   headerParameters: [Parameters.accept],
   serializer
 };
+const workflowHistoryGetOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/workflows/{workflowId}/timings",
+  httpMethod: "GET",
+  responses: {
+    200: {
+      bodyMapper: {
+        type: {
+          name: "Sequence",
+          element: {
+            type: { name: "Composite", className: "ExecutionReportDto" }
+          }
+        }
+      }
+    }
+  },
+  urlParameters: [
+    Parameters.$host,
+    Parameters.apiVersion,
+    Parameters.orgId,
+    Parameters.workflowId
+  ],
+  headerParameters: [Parameters.accept],
+  serializer
+};
 const orgGetByIdOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}",
   httpMethod: "GET",
   responses: {
     200: {
       bodyMapper: Mappers.OrgDto
+    }
+  },
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
+  headerParameters: [Parameters.accept],
+  serializer
+};
+const orgGetStatusOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/status",
+  httpMethod: "GET",
+  responses: {
+    200: {
+      bodyMapper: Mappers.OrgStatusDto
     }
   },
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],

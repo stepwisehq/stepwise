@@ -728,6 +728,97 @@ export const ExecutionAttachmentDto: coreClient.CompositeMapper = {
   }
 };
 
+export const ExecutionReportDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "ExecutionReportDto",
+    modelProperties: {
+      id: {
+        serializedName: "id",
+        type: {
+          name: "Uuid"
+        }
+      },
+      status: {
+        serializedName: "status",
+        type: {
+          name: "String"
+        }
+      },
+      startedAt: {
+        serializedName: "startedAt",
+        nullable: true,
+        type: {
+          name: "DateTime"
+        }
+      },
+      finishedAt: {
+        serializedName: "finishedAt",
+        nullable: true,
+        type: {
+          name: "DateTime"
+        }
+      },
+      steps: {
+        serializedName: "steps",
+        nullable: true,
+        type: {
+          name: "Sequence",
+          element: {
+            type: {
+              name: "Composite",
+              className: "StepReportDto"
+            }
+          }
+        }
+      }
+    }
+  }
+};
+
+export const StepReportDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "StepReportDto",
+    modelProperties: {
+      key: {
+        serializedName: "key",
+        nullable: true,
+        type: {
+          name: "String"
+        }
+      },
+      status: {
+        serializedName: "status",
+        type: {
+          name: "String"
+        }
+      },
+      startedAt: {
+        serializedName: "startedAt",
+        nullable: true,
+        type: {
+          name: "DateTime"
+        }
+      },
+      finishedAt: {
+        serializedName: "finishedAt",
+        nullable: true,
+        type: {
+          name: "DateTime"
+        }
+      },
+      duration: {
+        serializedName: "duration",
+        nullable: true,
+        type: {
+          name: "Number"
+        }
+      }
+    }
+  }
+};
+
 export const OrgDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
@@ -768,6 +859,36 @@ export const OrgDto: coreClient.CompositeMapper = {
         required: true,
         type: {
           name: "String"
+        }
+      }
+    }
+  }
+};
+
+export const OrgStatusDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "OrgStatusDto",
+    modelProperties: {
+      completedExecutions: {
+        serializedName: "completedExecutions",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
+      runningExecutions: {
+        serializedName: "runningExecutions",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
+      pendingPromps: {
+        serializedName: "pendingPromps",
+        required: true,
+        type: {
+          name: "Number"
         }
       }
     }
