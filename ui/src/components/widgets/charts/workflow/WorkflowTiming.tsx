@@ -1,7 +1,7 @@
 import { EChart } from "@/components/EChart/EChart"
 import { EChartsOption } from 'echarts'
 import { ExecutionReportDto, StepReportDto } from '@/client/models'
-import { DateTime, Duration } from 'luxon'
+import { Duration } from 'luxon'
 import humanizeDuration from 'humanize-duration'
 
 
@@ -38,9 +38,6 @@ let option = {
         top: 'center',
         feature: {
             mark: { show: true },
-            // dataView: { show: true, readOnly: false },
-            // magicType: { show: true, type: ['line', 'bar', 'stack'] },
-            // restore: { show: true },
             saveAsImage: { show: true }
         }
     },
@@ -75,8 +72,8 @@ export const WorkflowTiming = ({report}: WorkflowTimingProps) => {
 
     console.log(report)
 
-    const stepKeys = dataToXaxis(report ?? [])
-    const series = dataToSeries(report ?? [], stepKeys)
+    const stepKeys = reportToKeys(report ?? [])
+    const series = reportToSeries(report ?? [], stepKeys)
     // @ts-ignore
     option.xAxis[0].data = stepKeys
     option.series = series
@@ -87,26 +84,17 @@ export const WorkflowTiming = ({report}: WorkflowTimingProps) => {
         return `<b>#${value.name}</b> ${ex?.startedAt?.toLocaleString()}`
     }
 
-    // const {data, series} = reportToDataSet(report ?? [])
-
-    // console.log(data, series)
-
-    // option.dataset!.source = data
-    // option.series = series
-
     option = {...option}
 
     return <EChart option={option}/>
 }
 
 
-function dataToXaxis(data: ExecutionReportDto[]): string[] {
-    const axis = [] as string[]
-
+function reportToKeys(report: ExecutionReportDto[]): string[] {
     const seen = new Set<string>()
     const steps = [] as StepReportDto[]
 
-    data.forEach(e => {
+    report.forEach(e => {
         e.steps?.forEach(s => {
             if (seen.has(s.key!))
                 return
@@ -124,19 +112,17 @@ function dataToXaxis(data: ExecutionReportDto[]): string[] {
     return labels
 }
 
-function dataToSeries(data: ExecutionReportDto[], stepkeys: string[]) {
+function reportToSeries(report: ExecutionReportDto[], stepkeys: string[]) {
     const series = [] as any[]
 
-    data.sort((a, b) => a.startedAt! < b.startedAt! ? 1 : -1)
+    report.sort((a, b) => a.startedAt! < b.startedAt! ? 1 : -1)
 
-    for (const ex of data) {
+    for (const ex of report) {
         const stepMap = new Map<string, StepReportDto>()
         ex.steps?.forEach(s => stepMap.set(s.key!, s))
 
         const data = [] as Nullable<number>[]
         stepkeys.forEach(k => data.push(stepMap.get(k)?.duration ?? null))
-
-        const dateTime = DateTime.fromJSDate(ex.startedAt!)
 
         series.push({
             name: `${ex.id?.split('-')[0]}`,
@@ -152,34 +138,4 @@ function dataToSeries(data: ExecutionReportDto[], stepkeys: string[]) {
     console.log("Series", series)
 
     return series
-}
-
-function reportToDataSet(report: ExecutionReportDto[]) {
-    const data = [] as any[]
-    const series = [] as any[]
-    data.sort((a, b) => a.startedAt! < b.startedAt! ? 1 : -1)
-
-    let maxSteps = 0
-
-    for (const ex of report) {
-        const row = {} as any
-        row.execution = ex.id
-
-        console.log(ex.steps?.length)
-
-        ex.steps?.sort((a, b) => a.startedAt! > b.startedAt! ? 1 : -1)
-        ex.steps?.forEach(s => row[s.key!] = s.duration ?? null)
-
-        if (ex.steps?.length! > maxSteps)
-            maxSteps = ex.steps!.length
-
-        data.push(row)
-    }
-
-    console.log('Max steps', maxSteps)
-
-    for (let x = 0;x < maxSteps;x++)
-        series.push({type: 'bar'})
-
-    return {data, series}
 }

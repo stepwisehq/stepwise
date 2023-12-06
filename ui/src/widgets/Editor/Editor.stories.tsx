@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { Editor } from '.'
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect } from 'react'
 import { RootContext, WorkspaceContext } from '@/contexts'
 import { RootStore } from '@/stores/Root'
 import { StepWise } from '@/client'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
-import { MemoryRouter, createMemoryRouter } from 'react-router-dom'
+import { createMemoryRouter } from 'react-router-dom'
 
 
-const router = createMemoryRouter([])
+const router = createMemoryRouter([{}])
 
 const rootStore = new RootStore(new StepWise('localhost'), router)
 rootStore.workspaceCtx.setMode(WorkspaceMode.Write)
