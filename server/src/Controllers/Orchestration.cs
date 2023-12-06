@@ -355,7 +355,7 @@ public class OrchestrationController : ControllerBase {
             .Where(e => e.OrgId == orgId && e.Workflow.WorkflowId == workflowId && e.FinishedAt != null)
             .Include(e => e.Steps)
             .OrderByDescending(e => e.StartedAt)
-            .Take(5)
+            .Take(10)
             .ToListAsync();
 
         var reports = executions.Select(e => e.ToReport()).ToList();

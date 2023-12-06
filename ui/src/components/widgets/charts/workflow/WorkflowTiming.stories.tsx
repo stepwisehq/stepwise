@@ -36,17 +36,19 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Default : Story = {
-    render: (args) => {
+export const Default = {
+    render: (args: any) => {
         const client = new StepWise("https://stepwise.local:5000")
 
         const [data, setData] = useState<Nullable<ExecutionReportDto[]>>(null)
 
-        useEffect(async () => {
-            const data = await client.workflowHistoryGet(1, '9d984484-b837-4f25-bc77-3d360520dce6')
-            setData(data)
+        useEffect(() => {
+            (async () => {
+                const data = await client.workflowHistoryGet(1, '9d984484-b837-4f25-bc77-3d360520dce6')
+                setData(data)
+            })()
         },[])
 
-        return <WorkflowTiming {...args} data={data}/>
+        return <WorkflowTiming {...args} report={data}/>
     }
 }

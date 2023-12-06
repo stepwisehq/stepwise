@@ -10,7 +10,7 @@ const config: StorybookConfig = {
     "@storybook/addon-essentials",
     "@storybook/addon-interactions",
     {
-      name: "@storybook/addon-styling",
+      name: "@storybook/addon-themes",
       options: {
         postCss: true,
       },

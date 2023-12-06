@@ -19,9 +19,9 @@ export const EChart = observer(({option}: EChartProps) => {
     useResizeObserver({ref, onResize: () => {eChartRef.current?.resize()}})
 
     useLayoutEffect(() => {
-        console.log(ref.current)
         eChartRef.current = echarts.init(ref.current!, theme.theme == Theme.dark ? 'dark' : 'light')
         eChartRef.current.setOption(option)
+        return () => echarts.dispose(ref.current!)
     }, [theme.theme, option])
 
     return <div className="h-full w-full overflow-hidden" ref={ref} />

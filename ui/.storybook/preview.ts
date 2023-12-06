@@ -1,6 +1,7 @@
-import { withThemeByClassName } from "@storybook/addon-styling";
+import { withThemeByClassName } from "@storybook/addon-themes";
 import '../src/main.css'
 import '../src/components/styles/global.css'
+import { withStepWiseTheme } from "./ThemeDecorator";
 
 export const parameters = {
   backgrounds: {
@@ -16,6 +17,7 @@ export const parameters = {
 }
 
 export const decorators = [
+  withStepWiseTheme(),
   withThemeByClassName({
     themes: {
       light: "",

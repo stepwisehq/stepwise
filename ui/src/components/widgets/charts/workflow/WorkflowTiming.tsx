@@ -1,131 +1,35 @@
-import {
-    // The series option types are defined with the SeriesOption suffix
-    ScatterSeriesOption,
-} from 'echarts/charts'
-import type {
-    // The component option types are defined with the ComponentOption suffix
-    TitleComponentOption,
-    SingleAxisComponentOption
-} from 'echarts/components'
-
 import { EChart } from "@/components/EChart/EChart"
 import { EChartsOption } from 'echarts'
 import { ExecutionReportDto, StepReportDto } from '@/client/models'
-import { StepWise } from '@/client'
-import { s } from 'vitest/dist/reporters-2ff87305.js'
 import { DateTime, Duration } from 'luxon'
+import humanizeDuration from 'humanize-duration'
 
 
-var app: any = {}
-var option: EChartsOption
-
-const posList = [
-    'left',
-    'right',
-    'top',
-    'bottom',
-    'inside',
-    'insideTop',
-    'insideLeft',
-    'insideRight',
-    'insideBottom',
-    'insideTopLeft',
-    'insideTopRight',
-    'insideBottomLeft',
-    'insideBottomRight'
-] as const
-
-app.configParameters = {
-    rotate: {
-        min: -90,
-        max: 90
+let option = {
+    aria: {
+        show: true,
+        decal: {show: true}
     },
-    align: {
-        options: {
-            left: 'left',
-            center: 'center',
-            right: 'right'
-        }
+    title: {
+        text: "Workflow Step Timings",
     },
-    verticalAlign: {
-        options: {
-            top: 'top',
-            middle: 'middle',
-            bottom: 'bottom'
-        }
-    },
-    position: {
-        options: posList.reduce(function (map, pos) {
-            map[pos] = pos
-            return map
-        }, {} as Record<string, string>)
-    },
-    distance: {
-        min: 0,
-        max: 100
-    }
-}
-
-var app: any = {}
-app.config = {
-    rotate: 90,
-    align: 'left',
-    verticalAlign: 'middle',
-    position: 'insideBottom',
-    distance: 15,
-    onChange: function () {
-        const labelOption: BarLabelOption = {
-            rotate: app.config.rotate as BarLabelOption['rotate'],
-            align: app.config.align as BarLabelOption['align'],
-            verticalAlign: app.config
-                .verticalAlign as BarLabelOption['verticalAlign'],
-            position: app.config.position as BarLabelOption['position'],
-            distance: app.config.distance as BarLabelOption['distance']
-        }
-        myChart.setOption<echarts.EChartsOption>({
-            series: [
-                {
-                    label: labelOption
-                },
-                {
-                    label: labelOption
-                },
-                {
-                    label: labelOption
-                },
-                {
-                    label: labelOption
-                }
-            ]
-        })
-    }
-}
-
-type BarLabelOption = NonNullable<echarts.BarSeriesOption['label']>
-
-const labelOption: BarLabelOption = {
-    show: false,
-    position: app.config.position as BarLabelOption['position'],
-    distance: app.config.distance as BarLabelOption['distance'],
-    align: app.config.align as BarLabelOption['align'],
-    verticalAlign: app.config.verticalAlign as BarLabelOption['verticalAlign'],
-    rotate: app.config.rotate as BarLabelOption['rotate'],
-    formatter: '{c}  {name|{a}}',
-    fontSize: 16,
-    rich: {
-        name: {}
-    }
-}
-
-option = {
     tooltip: {
-        trigger: 'axis',
+        trigger: 'item',
         axisPointer: {
-            type: 'shadow'
-        }
+            type: 'shadow',
+        },
+        valueFormatter(value) {
+            return humanizeDuration(Number(value), {maxDecimalPoints: 2})
+        },
     },
     legend: {
-        data: ['one', 'two']
+        top: 30,
+        tooltip: {
+            show: true,
+        },
+        formatter(value) {
+            return `#${value}`
+        }
     },
     toolbox: {
         show: true,
@@ -134,17 +38,19 @@ option = {
         top: 'center',
         feature: {
             mark: { show: true },
-            dataView: { show: true, readOnly: false },
-            magicType: { show: true, type: ['line', 'bar', 'stack'] },
-            restore: { show: true },
+            // dataView: { show: true, readOnly: false },
+            // magicType: { show: true, type: ['line', 'bar', 'stack'] },
+            // restore: { show: true },
             saveAsImage: { show: true }
         }
+    },
+    dataset: {
+        source: []
     },
     xAxis: [
         {
             type: 'category',
             axisTick: { show: false },
-            data: ['One', 'Two', '2014', '2015', '2016', "foo", "bar", "baz"]
         }
     ],
     yAxis: [
@@ -158,59 +64,35 @@ option = {
             }
         }
     ],
-    series: [
-        {
-            name: 'Forest',
-            type: 'bar',
-            barGap: 0,
-            // label: labelOption,
-            emphasis: {
-                focus: 'series'
-            },
-            data: [320, 332, 301, 334, 390]
-        },
-        {
-            name: 'Steppe',
-            type: 'bar',
-            label: labelOption,
-            emphasis: {
-                focus: 'series'
-            },
-            data: [220, 182, 191, 234, 290]
-        },
-        {
-            name: 'Desert',
-            type: 'bar',
-            label: labelOption,
-            emphasis: {
-                focus: 'series'
-            },
-            data: [150, 232, 201, 154, 190]
-        },
-        {
-            name: 'Wetland',
-            type: 'bar',
-            label: labelOption,
-            emphasis: {
-                focus: 'series'
-            },
-            data: [98, 77, 101, 99, 40]
-        }
-    ]
-}
+    series: []
+} as EChartsOption
 
 export interface WorkflowTimingProps {
-    data: ExecutionReportDto[]
+    report: ExecutionReportDto[]
 }
 
-export const WorkflowTiming = ({data}: WorkflowTimingProps) => {
+export const WorkflowTiming = ({report}: WorkflowTimingProps) => {
 
-    console.log(data)
+    console.log(report)
 
-    const stepKeys = dataToXaxis(data ?? [])
-    const series = dataToSeries(data ?? [], stepKeys)
+    const stepKeys = dataToXaxis(report ?? [])
+    const series = dataToSeries(report ?? [], stepKeys)
+    // @ts-ignore
     option.xAxis[0].data = stepKeys
     option.series = series
+
+    // @ts-ignore
+    option!.legend!.tooltip!.formatter = (value) => {
+        const ex = report.find(e => e.id?.split('-')[0] == value.name)
+        return `<b>#${value.name}</b> ${ex?.startedAt?.toLocaleString()}`
+    }
+
+    // const {data, series} = reportToDataSet(report ?? [])
+
+    // console.log(data, series)
+
+    // option.dataset!.source = data
+    // option.series = series
 
     option = {...option}
 
@@ -257,10 +139,9 @@ function dataToSeries(data: ExecutionReportDto[], stepkeys: string[]) {
         const dateTime = DateTime.fromJSDate(ex.startedAt!)
 
         series.push({
-            name: ex.startedAt?.toISOString(),
+            name: `${ex.id?.split('-')[0]}`,
             type: 'bar',
-            barGap: 0,
-            label: labelOption,
+            barGap: 0.1,
             emphasis: {
                 focus: 'series'
             },
@@ -271,4 +152,34 @@ function dataToSeries(data: ExecutionReportDto[], stepkeys: string[]) {
     console.log("Series", series)
 
     return series
+}
+
+function reportToDataSet(report: ExecutionReportDto[]) {
+    const data = [] as any[]
+    const series = [] as any[]
+    data.sort((a, b) => a.startedAt! < b.startedAt! ? 1 : -1)
+
+    let maxSteps = 0
+
+    for (const ex of report) {
+        const row = {} as any
+        row.execution = ex.id
+
+        console.log(ex.steps?.length)
+
+        ex.steps?.sort((a, b) => a.startedAt! > b.startedAt! ? 1 : -1)
+        ex.steps?.forEach(s => row[s.key!] = s.duration ?? null)
+
+        if (ex.steps?.length! > maxSteps)
+            maxSteps = ex.steps!.length
+
+        data.push(row)
+    }
+
+    console.log('Max steps', maxSteps)
+
+    for (let x = 0;x < maxSteps;x++)
+        series.push({type: 'bar'})
+
+    return {data, series}
 }
