@@ -1,10 +1,9 @@
 import clsx from "clsx"
-import { Ref, forwardRef, memo, useEffect, useMemo, useRef, useState } from "react"
-import { MoveResult, Orientation, PositionProps, useDrag, useMove } from "react-aria"
+import { Ref, forwardRef, useEffect, useMemo, useRef, useState } from "react"
+import { useMove } from "react-aria"
 import { DOMAttributes } from '@react-types/shared'
 import { Axis } from "../types"
 import { SizeAxis } from "@react-types/overlays"
-import { number } from "echarts/core"
 
 
 export interface PanelProps extends React.PropsWithChildren<{}> {
@@ -46,6 +45,7 @@ export function SwPanel({id, children, ...props}: PanelProps) {
             if (axis == "left") xRef.current -= xDist
             if (axis == "right") xRef.current += xDist
             localStorage.setItem(userPrefsKey, JSON.stringify(userPrefs))
+            ref.current!.style.flexBasis = `${xRef.current}px`
             setX(xRef.current)
         },
         onMoveStart() {
