@@ -12,10 +12,12 @@ installing NodeJS
 * [Autorest](https://github.com/Azure/autorest/blob/main/docs/install/readme.md)
 for generating the TypeScript client
 * Docker and Compose
+* [mkcert](https://github.com/FiloSottile/mkcert)
 
 ### Setup steps
 
 From `./`:
+* Run `mkcert -key-file stepwise.local.key -cert-file stepwise.local.crt stepwise.local localhost 127.0.0.1`
 * Run `pnpm install`
 * `dotnet restore` from the project root.
 
