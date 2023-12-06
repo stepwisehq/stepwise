@@ -3,6 +3,10 @@ import { EChartsOption } from 'echarts'
 import { ExecutionReportDto, StepReportDto } from '@/client/models'
 import { Duration } from 'luxon'
 import humanizeDuration from 'humanize-duration'
+import { useWorkspaceCtx } from "@/contexts"
+import { useEffect, useState } from "react"
+import { useRootStore } from "@/hooks/useStores"
+import { observer } from "mobx-react-lite"
 
 
 let option = {
@@ -11,7 +15,11 @@ let option = {
         decal: {show: true}
     },
     title: {
-        text: "Workflow Step Timings",
+        text: "Step Duration",
+    },
+    grid: {
+        top: 85,
+        bottom: 50
     },
     tooltip: {
         trigger: 'item',
@@ -48,6 +56,12 @@ let option = {
         {
             type: 'category',
             axisTick: { show: false },
+            axisLabel: {
+                interval: 0,
+                overflow: 'break',
+                hideOverlap: true,
+                width: 80
+            }
         }
     ],
     yAxis: [
@@ -65,13 +79,30 @@ let option = {
 } as EChartsOption
 
 export interface WorkflowTimingProps {
-    report: ExecutionReportDto[]
+    report: Nullable<ExecutionReportDto[]>
 }
 
-export const WorkflowTiming = ({report}: WorkflowTimingProps) => {
+export const WorkflowTiming = observer(() => {
+    const workspaceCtx = useWorkspaceCtx()
+    const rootStore = useRootStore()
+    const workflow = workspaceCtx.activeWorkflow
 
-    console.log(report)
+    const [data, setData] = useState<Nullable<ExecutionReportDto[]>>(null)
 
+    useEffect(() => {
+        if (!workflow) return
+        (async () => {
+            const data = await rootStore.sw.workflowHistoryGet(workflow!.orgId, workflow!.ref.id)
+            setData(data)
+        })()
+    },[workflow])
+
+    return <WorkflowTimingContent report={data}/>
+})
+
+
+export const WorkflowTimingContent = ({report}: WorkflowTimingProps) => {
+    report ??= []
     const stepKeys = reportToKeys(report ?? [])
     const series = reportToSeries(report ?? [], stepKeys)
     // @ts-ignore
@@ -80,7 +111,7 @@ export const WorkflowTiming = ({report}: WorkflowTimingProps) => {
 
     // @ts-ignore
     option!.legend!.tooltip!.formatter = (value) => {
-        const ex = report.find(e => e.id?.split('-')[0] == value.name)
+        const ex = report!.find(e => e.id?.split('-')[0] == value.name)
         return `<b>#${value.name}</b> ${ex?.startedAt?.toLocaleString()}`
     }
 

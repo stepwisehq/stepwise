@@ -7,6 +7,9 @@
 //     export const IconBold: any
 // }
 
+declare module 'echarts/extension/dataTool' {
+    export const prepareBoxplotData: any
+}
 
 declare type Newable<T> = { new (...args: any[]): T; }
 

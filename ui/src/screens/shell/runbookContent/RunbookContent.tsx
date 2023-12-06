@@ -13,6 +13,7 @@ import { LeftPanel } from "./leftPanel/LeftPanel"
 import { RightPanel } from "./rightPanel/RightPanel"
 
 import './RunbookContent.css'
+import { Insights } from "./Insights"
 
 export const RunbookContent = observer(() => {
     const workspaceCtx = useContext(WorkspaceContext)!
@@ -40,6 +41,7 @@ export const RunbookContent = observer(() => {
                 <div className="h-full min-h-0">
                     {workspaceCtx.view == RunbookView.Runbook && <Editor doc={workspaceCtx.activeDoc}/>}
                     {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
+                    {workspaceCtx.view == RunbookView.Insights && <Insights/>}
                 </div>
             </div>
             <SwPanel

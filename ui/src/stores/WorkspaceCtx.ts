@@ -16,6 +16,7 @@ export enum WorkspaceMode {
 export enum RunbookView {
     Workflow = "Workflow",
     Runbook = "Runbook",
+    Insights = "Insights"
 }
 
 export enum WorkspaceEvent {

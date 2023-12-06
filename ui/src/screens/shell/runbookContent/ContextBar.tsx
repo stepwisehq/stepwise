@@ -28,21 +28,21 @@ export const ContextBar = observer(() => {
                     {shouldShowViewTabs ?
                         <SwTabs
                             disabledKeys={['output']}
-                            onSelectionChange={(e: any) => workspaceCtx.setRunbookView(e == 'runbook' ? RunbookView.Runbook : RunbookView.Workflow)}
+                            onSelectionChange={(e: any) => workspaceCtx.setRunbookView(e)}
                         >
                             <SwTabList aria-label="Runbook View" >
-                                <SwTab id="runbook">
+                                <SwTab id="Runbook">
                                     <Icon icon={IconBook}/>
                                     <div>Runbook</div>
                                 </SwTab>
-                                <SwTab id="workflow">
+                                <SwTab id="Workflow">
                                     <Icon icon={IconListCheck}/>
                                     <div>Workflow</div>
                                 </SwTab>
-                                {/* <SwTab id="output">
+                                <SwTab id="Insights">
                                     <Icon icon={IconListDetails}/>
-                                    <div>Output</div>
-                                </SwTab> */}
+                                    <div>Insights</div>
+                                </SwTab>
                             </SwTabList>
                         </SwTabs> :
                     <></>}

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
-import { WorkflowTiming } from './WorkflowTiming'
+import { WorkflowTimingContent } from './WorkflowTiming'
 import { UploadStore } from '@/stores/Upload'
 import { ExecutionReportDto, StepWise } from '@/client'
 import { useEffect, useLayoutEffect, useState } from 'react'
@@ -10,7 +10,7 @@ import { ThemeCtx, ThemeStore } from '@/stores/Theme'
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
     title: 'Widgets/Charts/WorkflowTiming',
-    component: WorkflowTiming,
+    component: WorkflowTimingContent,
     tags: ['autodocs'],
     parameters: {
         layout: 'fullscreen'
@@ -31,7 +31,7 @@ const meta = {
 
             return <div className="h-screen w-screen overflow-hidden"><Story/></div>}
     ]
-} satisfies Meta<typeof WorkflowTiming>
+} satisfies Meta<typeof WorkflowTimingContent>
 
 export default meta
 type Story = StoryObj<typeof meta>
@@ -49,6 +49,6 @@ export const Default = {
             })()
         },[])
 
-        return <WorkflowTiming {...args} report={data}/>
+        return <WorkflowTimingContent {...args} report={data}/>
     }
 }

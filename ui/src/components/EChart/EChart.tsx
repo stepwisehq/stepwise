@@ -19,7 +19,7 @@ export const EChart = observer(({option}: EChartProps) => {
     useResizeObserver({ref, onResize: () => {eChartRef.current?.resize()}})
 
     useLayoutEffect(() => {
-        eChartRef.current = echarts.init(ref.current!, theme.theme == Theme.dark ? 'dark' : 'light')
+        eChartRef.current = echarts.init(ref.current!, theme.theme == Theme.dark ? 'dark' : 'light', {useCoarsePointer: true})
         eChartRef.current.setOption(option)
         return () => echarts.dispose(ref.current!)
     }, [theme.theme, option])
