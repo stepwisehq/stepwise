@@ -8,7 +8,7 @@ export const BaseButtonStyles = {
     size: {
         xs: 'text-xs py-0.2',
         sm: 'text-xs py-0.5',
-        md: 'text-xs h-8',
+        md: 'text-xs h-8 min-w-[32px]',
         lg: 'text-base px-3 py-1',
     },
     main: 'inline-flex max-w-fit items-center text-gray-900 font-medium text-center dark:text-gray-400 relative',

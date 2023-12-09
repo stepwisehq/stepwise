@@ -1,30 +1,32 @@
+import { observer } from "mobx-react-lite"
+
 import { SwActionButton } from "@/components/ActionButton"
 import { SwButton } from "@/components/Button"
 import { SwTab, SwTabList, SwTabs } from "@/components/Tabs/Tabs"
 import { Icon } from "@/components/Icon"
-import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
 import { SwText } from "@/components/Text/Text"
-import { OrgContext, WorkspaceContext } from "@/contexts"
-import { RunbookView, WorkspaceCtx, WorkspaceMode } from "@/stores/WorkspaceCtx"
-import { IconBook, IconCircleCheck, IconEdit, IconExternalLink, IconListCheck, IconListDetails, IconPlayerPlay, IconSettings } from "@tabler/icons-react"
-import { observer } from "mobx-react-lite"
-import { useContext } from "react"
+import { useWorkspaceCtx } from "@/contexts"
+import { WorkspaceCtx, WorkspaceMode } from "@/stores/WorkspaceCtx"
+import { IconBook, IconEdit, IconListCheck, IconListDetails, IconLogin, IconPlayerPlay } from "@tabler/icons-react"
 import { SwIcon } from "@/components/Icon/Icon"
+import { TriGroup } from "@/components/TriGroup/TriGroup"
 
 
 export const ContextBar = observer(() => {
-    const orgCtx = useContext(OrgContext)!
-    const workspaceCtx = useContext(WorkspaceContext)!
+    const workspaceCtx = useWorkspaceCtx()
 
     const shouldShowViewTabs = !!workspaceCtx.activeRunbook
     const shouldShowReadControls = workspaceCtx.mode == WorkspaceMode.Read && workspaceCtx.activeRunbook
     const shouldShowWriteControls = workspaceCtx.mode == WorkspaceMode.Write && workspaceCtx.activeRunbook
 
     return (
-        <div className="flex items-center justify-between px-4 h-12 border-b border-gray-300 grow-0 shrink-0 bg-gray-50 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white" >
-            <SplitGroup>
-                <div className="flex items-center gap-20 h-full">
-
+        <div className="px-4 h-12 border-b border-gray-300 grow-0 shrink-0 bg-gray-50 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white" >
+            <TriGroup>
+                <div>
+                    {shouldShowReadControls ? leftReadControls(workspaceCtx) : <></>}
+                    {shouldShowWriteControls ? leftWriteControls(workspaceCtx) : <></>}
+                </div>
+                <div className="flex justify-around items-center gap-20 h-full min-w-fit">
                     {shouldShowViewTabs ?
                         <SwTabs
                             disabledKeys={['output']}
@@ -47,49 +49,54 @@ export const ContextBar = observer(() => {
                         </SwTabs> :
                     <></>}
                 </div>
-                <div>
-                    {shouldShowReadControls ? readControls(workspaceCtx) : <></>}
-                    {shouldShowWriteControls ? writeControls(workspaceCtx) : <></>}
+                <div className="flex items-center justify-end h-full">
+                    {shouldShowReadControls ? rightReadControls(workspaceCtx) : <></>}
+                    {shouldShowWriteControls ? rightWriteControls(workspaceCtx) : <></>}
                 </div>
-            </SplitGroup>
+            </TriGroup>
           </div>
     )
 })
 ContextBar.displayName = 'ContextBar'
 
-function writeControls(workspace: WorkspaceCtx) {return (
+function leftWriteControls(workspace: WorkspaceCtx) {return (
     <div className="flex gap-2">
-        {/* <SwActionButton isQuiet>
-            <IconSettings className="h-5 w-5 m-1" />
-        </SwActionButton> */}
-        <SwButton isQuiet onPress={() => workspace.setMode(WorkspaceMode.Read)}>
-            <SwText className='mr-3 only:ml-3'>Close</SwText>
+        <SwButton isQuiet style="outline" onPress={() => workspace.setMode(WorkspaceMode.Read)}>
+            <SwIcon icon={IconLogin}/>
+            <SwText className='mr-3 only:ml-3'>Exit</SwText>
         </SwButton>
+    </div>
+)}
+
+function leftReadControls(workspace: WorkspaceCtx) {
+    return (
+        <div className="flex gap-2">
+            <SwButton isQuiet onPress={() => workspace.setMode(WorkspaceMode.Write)}>
+                <Icon icon={IconEdit}/>
+                <SwText>Edit</SwText>
+            </SwButton>
+        </div>
+    )
+}
+
+function rightWriteControls(workspace: WorkspaceCtx) {return (
+    <div className="flex gap-2">
         <SwButton variant="cta" onPress={() => workspace.publishActiveRunbook()}>
-            <SwIcon icon={IconCircleCheck}/>
+            <SwIcon icon={IconLogin}/>
             <SwText className='mr-3 only:ml-3'>Publish</SwText>
         </SwButton>
     </div>
 )}
 
-function readControls(workspace: WorkspaceCtx) {
+function rightReadControls(workspace: WorkspaceCtx) {
     const workflow = workspace.activeWorkflow
 
     return (
     <div className="flex gap-2">
-        <SwActionButton isQuiet onPress={() => workspace.setMode(WorkspaceMode.Write)}>
-            <Icon icon={IconEdit}/>
-        </SwActionButton>
-        {/* <SwActionButton isQuiet>
-            <Icon icon={IconSettings}/>
-        </SwActionButton>
-        <SwActionButton isQuiet>
-            <SwText>Share</SwText>
-            <Icon icon={IconExternalLink}/>
-        </SwActionButton> */}
         <SwButton variant="primary" onPress={() => workflow && workspace.executeRunbook(workspace.activeRunbook!)}>
             <SwIcon icon={IconPlayerPlay}/>
             <SwText>Run</SwText>
         </SwButton>
     </div>
-    )}
+    )
+}

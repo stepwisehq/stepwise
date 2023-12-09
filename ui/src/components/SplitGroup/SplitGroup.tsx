@@ -3,8 +3,8 @@ import { ReactElement } from "react"
 
 
 interface Props {
-  className?: string
-  children: [ReactElement, ReactElement]
+    className?: string
+    children: [ReactElement, ReactElement]
 }
 
 export const SplitGroup = ({children, className}: Props) => {

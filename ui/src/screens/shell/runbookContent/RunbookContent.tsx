@@ -1,8 +1,8 @@
 import { observer } from "mobx-react-lite"
-import { useContext } from "react"
+import { PropsWithChildren, useContext } from "react"
 
 import { SwPanel } from "@/components/Panel/Panel"
-import { WorkspaceContext } from "@/contexts"
+import { WorkspaceContext, useWorkspaceCtx } from "@/contexts"
 import { RunbookView, WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { Editor } from "@/widgets/Editor"
 import { Designer } from "@/widgets/Designer"
@@ -17,50 +17,87 @@ import { Insights } from "./Insights"
 
 export const RunbookContent = observer(() => {
     const workspaceCtx = useContext(WorkspaceContext)!
-    const workflow = workspaceCtx.activeWorkflow
 
-    return (
+    if (workspaceCtx.mode == WorkspaceMode.Write) return <>
+        <ContextBar/>
         <div  style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
+            <RunbookLeftContent/>
+            <RunbookCenterPanel>
+                <RunbookCenterContent/>
+            </RunbookCenterPanel>
+            <RunbookRightContent/>
+        </div>
+    </>
 
-            <div
-                className="bg-gray-50 w-[20%] min-w-[320px] flex-none dark:bg-zinc-900 border-r border-gray-300 dark:border-zinc-700"
-            >
-                <LeftPanel/>
-            </div>
-            <div
-                id="main-content-center"
-                className="h-full"
-                style={{width: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, flexGrow: 1, overflow: 'hidden', minWidth: '600px', flexBasis: 0}}
-            >
+    else return (
+        <div  style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
+            <RunbookLeftContent/>
+            <RunbookCenterPanel>
                 <ContextBar/>
-                {workspaceCtx.mode == WorkspaceMode.Execute && workspaceCtx?.activeWorkflow?.state && <>
-                    <div className="shrink-0 min-h-0 flex flex-col">
-                        <ExecutionStatusBar execution={workspaceCtx.activeWorkflow!} />
-                    </div>
-                </>}
-                <div className="h-full min-h-0">
-                    {workspaceCtx.view == RunbookView.Runbook && <Editor doc={workspaceCtx.activeDoc}/>}
-                    {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
-                    {workspaceCtx.view == RunbookView.Insights && <Insights/>}
-                </div>
-            </div>
-            <SwPanel
-                id="main-panel-right"
-                className="
-                    grow-1
-                    shrink-1
-                    min-w-[300px]
-                    dark:bg-zinc-900
-                    border-l
-                    border-gray-300
-                    bg-gray-50
-                    dark:border-zinc-700"
-                initX={400}
-                axis="left"
-            >
-                <RightPanel/>
-            </SwPanel>
+                <RunbookCenterContent/>
+            </RunbookCenterPanel>
+            <RunbookRightContent/>
         </div>
     )
 })
 RunbookContent.displayName = 'MainContent'
+
+const RunbookLeftContent = observer(() => {
+    return (
+        <div
+            className="bg-gray-50 w-[20%] min-w-[320px] flex-none dark:bg-zinc-900 border-r border-gray-300 dark:border-zinc-700"
+        >
+            <LeftPanel/>
+        </div>
+    )
+})
+
+const RunbookCenterPanel = observer(({children}: PropsWithChildren) => {
+    return (
+        <div
+            id="main-content-center"
+            className="h-full"
+            style={{width: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, flexGrow: 1, overflow: 'hidden', minWidth: '600px', flexBasis: 0}}
+        >
+            {children}
+        </div>
+    )
+})
+
+const RunbookCenterContent = observer(() => {
+    const workspaceCtx = useWorkspaceCtx()
+    const workflow = workspaceCtx.activeWorkflow
+    return <>
+        {workspaceCtx.mode == WorkspaceMode.Execute && workspaceCtx?.activeWorkflow?.state && <>
+            <div className="shrink-0 min-h-0 flex flex-col">
+                <ExecutionStatusBar execution={workspaceCtx.activeWorkflow!} />
+            </div>
+        </>}
+        <div className="h-full min-h-0">
+            {workspaceCtx.view == RunbookView.Runbook && <Editor doc={workspaceCtx.activeDoc}/>}
+            {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
+            {workspaceCtx.view == RunbookView.Insights && <Insights/>}
+        </div>
+    </>
+})
+
+const RunbookRightContent = observer(() => {
+    return (
+        <SwPanel
+            id="main-panel-right"
+            className="
+                grow-1
+                shrink-1
+                min-w-[300px]
+                dark:bg-zinc-900
+                border-l
+                border-gray-300
+                bg-gray-50
+                dark:border-zinc-700"
+            initX={400}
+            axis="left"
+        >
+            <RightPanel/>
+        </SwPanel>
+    )
+})
