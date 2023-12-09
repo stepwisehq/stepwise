@@ -15,8 +15,6 @@ export default defineConfig({
   },
   server: {
     port: 5001,
-    host: "stepwise.local",
-    origin: 'https://stepwise.local:5001',
     https: {
       cert: '../stepwise.local.crt',
       key: '../stepwise.local.key'
