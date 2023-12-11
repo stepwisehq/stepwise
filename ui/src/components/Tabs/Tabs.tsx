@@ -129,13 +129,11 @@ export const SwTabStacked = (props: TabStackedProps) => {
             )
         }
         {...props}>
-            <div className='flex flex-col'>
-                <div className="sw-aria-tab__indicator-elem">
-                    Upper
+            <div className='flex flex-col flex justify-center'>
+                <div className="sw-aria-tab__indicator-elem pb-2 flex justify-center font-semibold">
                     {children[0]}
                 </div>
-                <div>
-                    Lower
+                <div className='pt-2 text-5xl font-semibold flex justify-center'>
                     {children[1]}
                 </div>
             </div>

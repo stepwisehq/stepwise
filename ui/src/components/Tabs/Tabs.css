@@ -23,7 +23,6 @@
   }
 }
 .sw-aria-tabs[data-orientation="vertical"]{
-
   @apply flex-row;
   .sw-aria-tab-list{
     @apply flex-col;

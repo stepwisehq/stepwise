@@ -71,17 +71,28 @@ export const JustTabs = {
     ),
 }
 
-export const StackedTabs = {
-    render: () => (
-        <SwTabs aria-label="History of Ancient Rome">
-            <SwTabList>
+export const StackedTabs: Story = {
+    args: {
+        variant: 'primary',
+        size: 'md',
+        orientation: 'horizontal'
+    },
+    render: (args) => (
+        <SwTabs aria-label="History of Ancient Rome" {...args}>
+            <SwTabList {...args}>
                 <SwTabStacked id="FoR">
-                    <Icon icon={IconBook} />
-                    <SwText className='text-xl'>Founding of Rome</SwText>
+                    <SwText className=''>Average Execution</SwText>
+                    <SwText className=''>11m 03s</SwText>
                 </SwTabStacked>
                 {/* <Tab id="FoR">Founding of Rome</Tab> */}
-                <SwTab id="MaR"><SwText>Monarchy and Republic</SwText></SwTab>
-                <SwTab id="Emp"><SwText>Empire</SwText></SwTab>
+                <SwTabStacked id="MaR">
+                    <SwText>Total This Month</SwText>
+                    <SwText>12k</SwText>
+                </SwTabStacked>
+                <SwTabStacked id="Emp">
+                    <SwText>Runbooks Create</SwText>
+                    <SwText>35</SwText>
+                </SwTabStacked>
             </SwTabList>
             <SwTabPanel id="FoR">Arma virumque cano, Troiae qui primus ab oris.</SwTabPanel>
             <SwTabPanel id="MaR">Senatus Populusque Romanus.</SwTabPanel>
