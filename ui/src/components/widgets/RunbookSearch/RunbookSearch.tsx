@@ -85,8 +85,8 @@ export function SwComboBox<T extends object>(props: SwComboBoxProps<T>) {
     >
       <Label>{label}</Label>
       <div className="flex items-center relative">
-        <SwInput/>
-        <SwButton className="absolute right-1"><IconSearch size={20}/></SwButton>
+        <SwInput withIcon={true} />
+        <SwButton className="absolute left-2"><IconSearch size={20}/></SwButton>
       </div>
       {description && <Text slot="description">{description}</Text>}
       {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
