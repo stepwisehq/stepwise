@@ -8,6 +8,7 @@ import clsx from 'clsx'
 
 import { TabsProps, TabProps, TabListProps, TabPanelProps } from './Props'
 import './Tabs.css'
+import { ReactElement } from 'react'
 
 export const BaseTabsStyles = {
     outline: 'outline-none focus:outline-none',
@@ -35,7 +36,7 @@ export const BaseTabsStyles = {
         },
         compact: {
             tabs: 'sw-compact sw-aria-tabs',
-            tabList: 'sw-compact sw-aria-tab-list flex justify-start ',
+            tabList: 'sw-compact sw-aria-tab-list flex justify-start',
             tab: 'sw-compact sw-aria-tab  cursor-pointer dark:text-gray-200 no-underline hover:no-underline transition duration-150 ease-out hover:ease-in',
             tabPanels: 'sw-compact sw-aria-tab-panels bg-yellow-500',
             tabPanel: 'sw-compact sw-aria-tab-panel h-full overflow-hidden',
@@ -96,6 +97,7 @@ export const SwTab = (props: TabProps) => {
         className={({isFocusVisible}) =>
             clsx(
                 "sw-aria-tabs",
+                "sw-aria-tab__indicator-elem",
                 BaseTabsStyles.outline,
                 isFocusVisible && BaseTabsStyles.focus,
                 BaseTabsStyles.variant[variant].tab,
@@ -104,6 +106,40 @@ export const SwTab = (props: TabProps) => {
         }
         {...props}
     />
+}
+
+export interface TabStackedProps extends Omit<TabProps, 'children'> {
+    children: [ReactElement, ReactElement]
+}
+
+export const SwTabStacked = (props: TabStackedProps) => {
+    const {
+        variant = 'primary',
+        size = 'md',
+        children,
+    } = props
+    return <AriaTab
+        className={({isFocusVisible}) =>
+            clsx(
+                "sw-aria-tabs",
+                BaseTabsStyles.outline,
+                isFocusVisible && BaseTabsStyles.focus,
+                BaseTabsStyles.variant[variant].tab,
+                BaseTabsStyles.size[size],
+            )
+        }
+        {...props}>
+            <div className='flex flex-col'>
+                <div className="sw-aria-tab__indicator-elem">
+                    Upper
+                    {children[0]}
+                </div>
+                <div>
+                    Lower
+                    {children[1]}
+                </div>
+            </div>
+        </AriaTab>
 }
 
 export const SwTabPanel = (props: TabPanelProps) => {
