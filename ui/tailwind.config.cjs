@@ -39,6 +39,9 @@ module.exports = {
 
     },
     extend: {
+      boxShadow: {
+        'center': '0 0 12px rgba(0, 0, 0, 0.09)',
+      },
       fontFamily: {
         sans: ['Inter var', ...defaultTheme.fontFamily.sans],
       },

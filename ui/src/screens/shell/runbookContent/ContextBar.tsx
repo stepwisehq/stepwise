@@ -20,7 +20,9 @@ export const ContextBar = observer(() => {
     const shouldShowWriteControls = workspaceCtx.mode == WorkspaceMode.Write && workspaceCtx.activeRunbook
 
     return (
-        <div className="px-4 h-12 border-b border-gray-300 grow-0 shrink-0 bg-neutral-100 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white" >
+        <div
+        className={`px-4 h-12 border-b border-gray-300 grow-0 shrink-0 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white ${workspaceCtx.mode == WorkspaceMode.Write ? 'bg-neutral-800 text-white' : 'bg-neutral-100'}`}
+        >
             <TriGroup>
                 <div>
                     {shouldShowReadControls ? leftReadControls(workspaceCtx) : <></>}
@@ -29,19 +31,20 @@ export const ContextBar = observer(() => {
                 <div className="flex justify-around items-center gap-20 h-full min-w-fit">
                     {shouldShowViewTabs ?
                         <SwTabs
+                            size="sm"
                             disabledKeys={['output']}
                             onSelectionChange={(e: any) => workspaceCtx.setRunbookView(e)}
                         >
                             <SwTabList aria-label="Runbook View" >
-                                <SwTab id="Runbook">
+                                <SwTab size="sm" id="Runbook">
                                     <Icon icon={IconBook}/>
                                     <div>Runbook</div>
                                 </SwTab>
-                                <SwTab id="Workflow">
+                                <SwTab size="sm" id="Workflow">
                                     <Icon icon={IconListCheck}/>
                                     <div>Workflow</div>
                                 </SwTab>
-                                <SwTab id="Insights">
+                                <SwTab size="sm" id="Insights">
                                     <Icon icon={IconListDetails}/>
                                     <div>Insights</div>
                                 </SwTab>

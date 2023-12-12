@@ -54,3 +54,9 @@ html.dark body{
     @apply mt-2 mb-4 border-0;
     border-top-width: 0;
 }
+.react-renderer[draggable="true"] .drag-component {
+  @apply cursor-grabbing !important;
+}
+.react-renderer .drag-component {
+  @apply cursor-grab !important;
+}
