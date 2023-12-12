@@ -24,7 +24,7 @@ export const SwInput = forwardRef(({className, withIcon, ...props}: SWInputProps
             Styles.transition,
             "relative bg-white dark:bg-zinc-800 dark:text-gray-200 appearance-none w-full text-gray-700 leading-tight",
             "form-input bg-transparent py-1 w-full outline-none rounded",
-            withIcon ? "px-8" : "px-4",
+            withIcon ? "px-10" : "px-4",
             className)
         }
         {...props}

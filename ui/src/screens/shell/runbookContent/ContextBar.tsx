@@ -20,7 +20,7 @@ export const ContextBar = observer(() => {
     const shouldShowWriteControls = workspaceCtx.mode == WorkspaceMode.Write && workspaceCtx.activeRunbook
 
     return (
-        <div className="px-4 h-12 border-b border-gray-300 grow-0 shrink-0 bg-gray-50 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white" >
+        <div className="px-4 h-12 border-b border-gray-300 grow-0 shrink-0 bg-neutral-100 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white" >
             <TriGroup>
                 <div>
                     {shouldShowReadControls ? leftReadControls(workspaceCtx) : <></>}
