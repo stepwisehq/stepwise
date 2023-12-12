@@ -18,13 +18,31 @@ export interface TaskStepProps {
 export const TaskStep = observer(({step}: TaskStepProps) => {
     const workspaceCtx = useWorkspaceCtx()
     const workflows = useWorkflowStore()
+    const workflow = workspaceCtx.activeWorkflow
+    console.log('wooooooooof')
+    console.log(step.displayType)
 
-    return <>
-        <div contentEditable={false} className='bg-slate-200 flex items-center p-2 justify-between'>
-            <StepName name={step.displayName} />
-            {workspaceCtx.mode == WorkspaceMode.Execute && <TaskIcon step={step} /> }
-        </div>
-    </>
+    if(workspaceCtx.mode == WorkspaceMode.Write){
+        return (
+            <div contentEditable={false} className='bg-slate-200 flex items-center p-2 justify-between'>
+                    <StepName name={step.displayName} />
+                     {workspaceCtx.mode == WorkspaceMode.Execute && <TaskIcon step={step} /> }
+                <SwButton onPress={() => {workflow.selectedStep = step}} size="sm" style='secondary' variant="secondary">
+           
+                <SwText>edit</SwText>
+              
+            </SwButton>
+            </div>
+           
+        )
+    } else {
+        return (
+            <div contentEditable={false} className='bg-slate-200 flex items-center p-2 justify-between'>
+                <StepName name={step.displayName} />
+                {workspaceCtx.mode == WorkspaceMode.Execute && <TaskIcon step={step} /> }
+            </div>
+        )
+    }
 })
 
 

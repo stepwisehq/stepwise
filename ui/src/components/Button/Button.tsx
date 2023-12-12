@@ -15,7 +15,7 @@ export const BaseButtonStyles = {
     },
     size: {
         xs: 'text-xs py-0.2 px-0.5 rounded',
-        sm: 'text-xs py-0.5 rounded h-[1.5rem] min-w-[1.5rem]',
+        sm: 'text-xs py-0.5 rounded h-full min-w-[1.5rem]',
         md: 'text-sm py-1 rounded h-[2rem] min-w-[2rem]',
         lg: 'text-base py-2 px-3 rounded',
     },

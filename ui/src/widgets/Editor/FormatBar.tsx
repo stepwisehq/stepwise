@@ -14,7 +14,7 @@ export const FormatBar = observer(() => {
 
     return (
         <div className={clsx("w-full flex p-1 gap-x-6 items-center", !editor?.isEditable && "hidden")}>
-            <div className={clsx("w-full flex gap-x-6 sw-scroller--slim")}>
+            <div className={clsx("w-full flex gap-x-3 sw-scroller--slim")}>
                 <div className="flex gap-x-0.5">
                     <Bold/>
                     <Italic/>
