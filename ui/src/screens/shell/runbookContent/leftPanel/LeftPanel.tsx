@@ -9,46 +9,41 @@ import { RunbookList } from "@/components/widgets/RunbookList/RunbookList"
 import { WorkflowStepList } from "./WorkflowStepList"
 import { IconBook2, IconListDetails, IconPlus } from "@tabler/icons-react"
 import { SwIcon } from "@/components/Icon/Icon"
+import { WorkspaceMode } from '@/stores/WorkspaceCtx'
 
 
 export const LeftPanel = observer(() => {
     const workspaceCtx = useWorkspaceCtx()
     const orgCtx = useContext(OrgContext)!
 
-    return <>
-        <AriaTabs variant="compact" orientation="vertical">
-            <div className="dark:bg-zinc-800 border-r border-gray-300 dark:border-gray-700 bg-gray-50">
-                <AriaTabList variant="compact">
-                    {tabsToInclude(!!workspaceCtx.activeRunbook)}
-                </AriaTabList>
+    if (workspaceCtx.mode == WorkspaceMode.Write) 
+    return (
+        <WorkflowStepList/>
+    )
+    else return (
+        <div className="flex flex-col h-full">
+            <div className=" p-2 px-3 flex flex-row justify-between items-center">
+                <div className="tracking-widest font-medium dark:text-zinc-200">RUNBOOKS</div>
+                <SwTooltipTrigger>
+                    <SwButton variant="link" onPress={() => {
+                        console.log("Creating runbook for org", orgCtx.orgId)
+                        workspaceCtx.createRunbook(orgCtx.orgId!)
+                    }}>
+                        <div className="w-8 h-6 flex items-center justify-center">
+                            <IconPlus/>
+                        </div>
 
+                    </SwButton>
+                    <SwTooltip placement="bottom">Create Runbook</SwTooltip>
+                </SwTooltipTrigger>
             </div>
-            <SwTabPanel id="RbL">
-                <div className="flex flex-col h-full">
-                    <div className=" p-2 px-3 flex flex-row justify-between items-center">
-                        <div className="tracking-widest font-medium dark:text-zinc-200">RUNBOOKS</div>
-                        <SwTooltipTrigger>
-                            <SwButton variant="link" onPress={() => {
-                                console.log("Creating runbook for org", orgCtx.orgId)
-                                workspaceCtx.createRunbook(orgCtx.orgId!)
-                            }}>
-                                <div className="w-8 h-6 flex items-center justify-center">
-                                    <IconPlus/>
-                                </div>
-
-                            </SwButton>
-                            <SwTooltip placement="bottom">Create Runbook</SwTooltip>
-                        </SwTooltipTrigger>
-                    </div>
-                    <RunbookList/>
-                </div>
-            </SwTabPanel>
-            <SwTabPanel id="WfS">
-                <WorkflowStepList/>
-            </SwTabPanel>
-
-        </AriaTabs>
-    </>
+            <RunbookList/>
+        </div>
+    )
+       
+               
+        
+   
 })
 
 function tabsToInclude(runbookSelected: boolean) {
