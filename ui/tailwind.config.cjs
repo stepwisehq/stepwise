@@ -14,6 +14,30 @@ module.exports = {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
+    fontSize: {
+      xs: '0.878rem',
+      sm: '0.937rem',
+      base: '1rem',
+      lg: '1.067rem',
+      xl: '1.138rem',
+      '2xl': '1.215rem',
+      '3xl': '1.296rem',
+      '4xl': '1.383rem',
+      '5xl': '1.476rem',
+      '6xl': '1.573rem',
+      
+      // xs: ['12.3px', '1.6'],
+      // sm: ['13.12px', '1.6'],
+      // base: ['14px', '1.6'],
+      // lg: ['14.94px', '1.6'],
+      // xl: ['15.94px', '1.6'],
+      // '2xl': ['17.01px', '1.6'],
+      // '3xl': ['18.15px', '1.6'],
+      // '4xl': ['19.36px', '1.6'],
+      // '5xl': ['20.66px', '1.6'],
+      // '6xl': ['22.12px', '1.6'],
+
+    },
     extend: {
       fontFamily: {
         sans: ['Inter var', ...defaultTheme.fontFamily.sans],
