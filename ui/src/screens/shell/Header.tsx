@@ -23,13 +23,13 @@ export const Header = observer(() => {
     const app = useAppStore()
 
     return (
-                <div className="h-12 bg-gray-50 flex-shrink-0 px-4 border-b border-gray-300 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white">
+                <div className="h-12 bg-neutral-100 flex-shrink-0 px-4 border-b border-gray-300 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white">
                         <div className="flex justify-between items-center h-full">
                             <span className='text-2xl font-extrabold space-x-2 block flex-none'>
                                 <LogoIcon/>
                                 <span className="uppercase font-medium text-gray-800 dark:text-gray-300 tracking-tightest text-lg">{orgCtx.org?.name ?? ""}</span>
                             </span>
-                            <div className="flex items-center shrink-0 h-full flex-grow px-16">
+                            <div className="flex items-center shrink-0 h-full flex-grow px-16 max-w-[800px]">
                                 <RunbookSearch/>
                             </div>
                             <div className="flex gap-2 items-center flex-none">
