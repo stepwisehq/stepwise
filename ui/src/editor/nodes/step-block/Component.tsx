@@ -54,7 +54,7 @@ export const Component =  observer((props: NodeViewProps) => {
     return (
         <NodeViewWrapper
             draggable={true}
-            className={clsx("drag-component shadow-center hover:shadow-xl focus:cursor-grabbing transition duration-75 ease-out hover:ease-in border border-gray-300 border rounded-md overflow-hidden -mx-2", props.selected && 'border-blue-400')}
+            className={clsx("drag-component hover:shadow-xl focus:cursor-grabbing transition duration-75 ease-out hover:ease-in border border-gray-300 border rounded-md overflow-hidden -mx-2", props.selected && 'border-blue-400')}
             data-drag-handle
         >
             <div ref={ref}>
