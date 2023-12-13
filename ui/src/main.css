@@ -5,9 +5,7 @@
 body {
   @apply overflow-hidden;
 }
-html {
-  font-size: 14px
-}
+
 html.dark body{
   @apply !bg-black;
 }
