@@ -1,5 +1,12 @@
 const defaultTheme = require('tailwindcss/defaultTheme')
 
+const round = (num) =>
+  num
+    .toFixed(7)
+    .replace(/(\.[0-9]+?)0+$/, '$1')
+    .replace(/\.0$/, '')
+const em = (px, base) => `${round(px / base)}em`
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: 'class',
@@ -20,15 +27,18 @@ module.exports = {
             '--tw-prose-code-bg': theme('colors.slate[200]'),
             lineHeight: 1.25,
             h1: {
-              marginBottom: '0.4em'
+              marginTop: '1em',
+              marginBottom: '0.4em',
+              fontSize: em(32, 16),
+              fontWeight: 700
             },
             h2: {
-              marginTop: '1.25em',
+              marginTop: '1em',
               marginBottom: '0.7em'
             },
             p: {
-              marginTop: '0',
-              marginBottom: '0'
+              marginTop: 0,
+              marginBottom: 0,
             },
             // "p + p": {
             //   marginTop: "1.5em"

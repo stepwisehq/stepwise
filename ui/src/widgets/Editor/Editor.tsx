@@ -9,7 +9,6 @@ import './Editor.css'
 
 import Highlight from '@tiptap/extension-highlight'
 import { Image } from './plugins/Image'
-import StarterKit from '@tiptap/starter-kit'
 import Underline from '@tiptap/extension-underline'
 import TextAlign from '@tiptap/extension-text-align'
 import Superscript from '@tiptap/extension-superscript'
@@ -56,7 +55,8 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
         editorProps: {
             attributes: {
                 class: 'prose prose-doc max-w-none dark:prose-invert'
-            }
+            },
+            handlePaste(view, evt, slice) { console.log('paste', slice) }
         },
         editable: true,
         extensions: [
@@ -72,8 +72,7 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
             Highlight,
             Alert,
             WorkflowSync.configure({workspaceCtx}),
-            Step,
-            Table.configure({
+            Table.extend({group: 'top'}).configure({
                 resizable: false,
             }),
             TableRow,
@@ -81,6 +80,7 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
             TableCell,
             TextAlign.configure({ types: ['heading', 'paragraph'] }),
             WorkflowStepExt,
+            Step,
         ],
 
         content: doc?.content

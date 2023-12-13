@@ -10,6 +10,9 @@
             },
             "parseDOM": [
                 {
+                    "tag": "br"
+                },
+                {
                     "tag": "p"
                 }
             ]
@@ -216,29 +219,10 @@
                 }
             ]
         },
-        "swStep": {
-            "content": "block+",
-            "group": "top",
-            "selectable": true,
-            "draggable": true,
-            "attrs": {
-                "id": {
-                    "default": null
-                },
-                "step": {
-                    "default": null
-                }
-            },
-            "parseDOM": [
-                {
-                    "tag": "sw-step"
-                }
-            ]
-        },
         "table": {
             "tableRole": "table",
             "content": "tableRow+",
-            "group": "block",
+            "group": "top",
             "isolating": true,
             "parseDOM": [
                 {
@@ -309,6 +293,25 @@
             "parseDOM": [
                 {
                     "tag": "stepwise-step"
+                }
+            ]
+        },
+        "swStep": {
+            "content": "block+",
+            "group": "top",
+            "selectable": true,
+            "draggable": true,
+            "attrs": {
+                "id": {
+                    "default": null
+                },
+                "step": {
+                    "default": null
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "sw-step"
                 }
             ]
         }

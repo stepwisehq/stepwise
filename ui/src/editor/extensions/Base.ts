@@ -10,13 +10,16 @@ import { Gapcursor } from '@tiptap/extension-gapcursor'
 import { HardBreak, HardBreakOptions } from '@tiptap/extension-hard-break'
 import { Heading, HeadingOptions } from '@tiptap/extension-heading'
 import { History, HistoryOptions } from '@tiptap/extension-history'
-import { HorizontalRule, HorizontalRuleOptions } from '@tiptap/extension-horizontal-rule'
+import { HorizontalRuleOptions } from '@tiptap/extension-horizontal-rule'
 import { Italic, ItalicOptions } from '@tiptap/extension-italic'
 import { ListItem, ListItemOptions } from '@tiptap/extension-list-item'
 import { OrderedList, OrderedListOptions } from '@tiptap/extension-ordered-list'
 import { Paragraph, ParagraphOptions } from '@tiptap/extension-paragraph'
 import { Strike, StrikeOptions } from '@tiptap/extension-strike'
 import { Text } from '@tiptap/extension-text'
+
+
+const VALID_BR_CONTAINERS = ['SPAN', 'PARAGRAPH', null]
 
 export interface BaseOptions {
     blockquote: Partial<BlockquoteOptions> | false,
@@ -48,7 +51,7 @@ export const Base = Extension.create<BaseOptions>({
         if (this.options.blockquote !== false) {
             extensions.push(Blockquote.extend({
                 content: 'paragraph+',
-                group: 'block top'
+                group: 'block top',
             }).configure(this.options?.blockquote))
         }
 
@@ -89,7 +92,14 @@ export const Base = Extension.create<BaseOptions>({
         }
 
         if (this.options.hardBreak !== false) {
-            extensions.push(HardBreak.configure(this.options?.hardBreak))
+            extensions.push(HardBreak.extend({
+                parseHTML: () => [{
+                    tag: 'br',
+                    getAttrs(node) {
+                        return VALID_BR_CONTAINERS.includes((<HTMLElement>node).parentNode?.nodeName ?? null) && null
+                    },
+                }],
+            }).configure(this.options?.hardBreak))
         }
 
         if (this.options.heading !== false) {
@@ -127,7 +137,18 @@ export const Base = Extension.create<BaseOptions>({
         if (this.options.paragraph !== false) {
             extensions.push(Paragraph.extend({
                 content: 'inline*',
-                group: 'block top'
+                group: 'block top',
+                parseHTML: () => ([{
+                    tag: 'br',
+                    getAttrs(node) {
+                        const elm = node as HTMLElement
+                        return !VALID_BR_CONTAINERS.includes(elm.parentNode?.nodeName ?? null) && {
+                            textAlign: elm.style.textAlign || 'left'
+                        }
+                    }
+                }, {
+                    tag: 'p'
+                }])
             }).configure(this.options?.paragraph))
         }
 

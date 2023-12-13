@@ -5,9 +5,9 @@
 
     /* Center the content via calculated padding so entire space is same element
     Ensures clicks anywhere in the space will focus the editor */
-    padding-left: max(2.5rem, calc( ((100% - 40rem) / 2) + .5rem ));
-    padding-right: max(1.5rem, calc( ((100% - 40rem) / 2) - .5rem ));
-    min-width: 44rem;
+    padding-left: max(2.5rem, calc( ((100% - 45rem) / 2) + .5rem ));
+    padding-right: max(1.5rem, calc( ((100% - 45rem) / 2) - .5rem ));
+    min-width: 49rem;
 }
 
 .mantine-TypographyStylesProvider-root {
@@ -21,7 +21,7 @@
 
 .sw-editor__header {
     @apply h-8 bg-slate-100 dark:bg-zinc-800;
-    min-width: 44rem;
+    min-width: 49rem;
 }
 
 .sw-editor__scroller {
