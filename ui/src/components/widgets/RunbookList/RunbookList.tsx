@@ -1,7 +1,7 @@
 import { observer } from "mobx-react-lite"
 import { useContext, useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { IconDragDrop } from "@tabler/icons-react"
+import { IconGripVertical } from "@tabler/icons-react"
 
 import { OrgContext, RootContext, WorkspaceContext } from "../../../contexts.js"
 import { SwButton } from "@/components/Button"
@@ -144,7 +144,7 @@ export const RunbookList = observer(() => {
                     const displayMenu = props.isHovered || menuOpen
                     return (<>
                     <SwButton variant="icon" slot="drag">
-                        <IconDragDrop size={15}/>
+                        <IconGripVertical size={15}/>
                     </SwButton>
                     <span className="truncate text-sm" title={item.name}>{item.name}</span>
                     <RunbookItemMenu isHidden={!displayMenu} isOpen={menuOpen} onOpenChange={setMenuOpen} runbook={item.runbook} workspace={workspaceCtx}/>

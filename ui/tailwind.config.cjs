@@ -15,16 +15,17 @@ module.exports = {
   ],
   theme: {
     fontSize: {
-     '6xl': '1.29rem',
-     '5xl': '1.21rem',
-     '4xl': '1.14rem',
-     '3xl': '1.07rem',
-     '2xl': '1.0rem',
-     xl: '0.94rem',
-     lg: '0.88rem',
-     base:'0.82rem',
-     sm: '0.77rem',
-     xs: '0.70rem',
+    '6xl': '1.37rem',
+     '5xl': '1.29rem',
+     '4xl': '1.21rem',
+     '3xl': '1.14rem',
+     '2xl': '1.07rem',
+     'xl': '1.0rem',
+     lg: '0.94rem',
+     base: '0.88rem',
+     sm:'0.82rem',
+     xs: '0.77rem',
+     
 
 
       // xs: '0.878rem',
