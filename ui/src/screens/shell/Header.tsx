@@ -23,7 +23,7 @@ export const Header = observer(() => {
     const app = useAppStore()
 
     return (
-                <div className="h-12 bg-neutral-100 flex-shrink-0 px-4 border-b border-gray-300 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white">
+                <div className="h-12 bg-neutral-100 flex-shrink-0 px-3 border-b border-gray-300 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white">
                         <div className="flex justify-between items-center h-full">
                             <span className='text-2xl font-extrabold space-x-2 block flex-none'>
                                 <LogoIcon/>
@@ -32,7 +32,7 @@ export const Header = observer(() => {
                             <div className="flex items-center shrink-0 h-full flex-grow px-16 max-w-[800px]">
                                 <RunbookSearch/>
                             </div>
-                            <div className="flex gap-2 items-center flex-none">
+                            <div className="flex gap-2 items-center ">
                                 <SwToggleButton isQuiet isSelected={app.screen == 'runbook'} onPress={() => app.navigateToRunbooks()}>Runbooks</SwToggleButton>
                                 <SwToggleButton isQuiet isSelected={app.screen == 'activity'} onPress={() => app.navigateToActivity()}>Activity</SwToggleButton>
                                 {/* <SwToggleButton isQuiet isDisabled>Vault</SwToggleButton>

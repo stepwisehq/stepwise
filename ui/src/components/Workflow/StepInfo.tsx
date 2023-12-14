@@ -5,6 +5,8 @@ import { IconCircleDotted, IconProgress, IconProgressCheck, IconUsers } from "@t
 import { SplitGroup } from "../SplitGroup/SplitGroup"
 import clsx from "clsx"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
+import { StepIcon } from "./StepIcon"
+import { Step } from "prosemirror-transform"
 
 const Styles = {
     focus: 'focus:ring-gray-300 dark:focus:ring-gray-800 focus:ring-4',
@@ -26,20 +28,19 @@ export const WorkflowStepInfo = observer(({mode, step, selected = false, ...prop
     const displayExecStatus = WorkspaceMode.Execute == mode
 
     console.log('step info mode', mode)
+    console.log('the step', step)
 
     return (
         <div className="flex items-center w-full">
             <SplitGroup>
-                <div className="flex items-center">
-                    <div className={clsx(
-                        "bg-orange-400 p-2.5 mr-1 flex items-center",
-                        Styles.border[props.varianxt ?? 'default'],
-                    )}>
-                        {step.displayType}
-                        <IconUsers className="text-white" size={20}/>
-                    </div>
+                <div className="flex items-start">
+
+                        
+                    <StepIcon iconType={step.displayType} />
+                      
+            
                     <div className="flex flex-col">
-                        <span className={"font-semibold"}>{`${step.displayName}`}</span>
+                        <span className={"font-semibold leading-5"}>{`${step.displayName}`}</span>
                         <span className="text-sm">{`${step.comment || ''}`}</span>
                     </div>
                 </div>

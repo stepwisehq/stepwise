@@ -23,14 +23,14 @@ export const LeftPanel = observer(() => {
     else return (
         <div className="flex flex-col h-full">
             <div className=" p-2 px-3 flex flex-row justify-between items-center">
-                <div className="tracking-widest font-medium dark:text-zinc-200">RUNBOOKS</div>
+                <div className="tracking-wide text-3xl font-medium dark:text-zinc-200">Runbooks</div>
                 <SwTooltipTrigger>
                     <SwButton variant="link" onPress={() => {
                         console.log("Creating runbook for org", orgCtx.orgId)
                         workspaceCtx.createRunbook(orgCtx.orgId!)
                     }}>
-                        <div className="w-8 h-6 flex items-center justify-center">
-                            <IconPlus/>
+                        <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center">
+                            <IconPlus size="18"/>
                         </div>
 
                     </SwButton>

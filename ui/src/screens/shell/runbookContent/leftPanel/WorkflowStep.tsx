@@ -10,7 +10,7 @@ import { useWorkspaceCtx } from "@/contexts"
 const Styles = {
     focus: 'focus:ring-gray-300 dark:focus:ring-gray-800 focus:ring-4',
     dropTarget: 'after:ring-green-300 after:dark:ring-green-800 after:ring-2 after:absolute after:left-0 after:right-0 after:-bottom-1',
-    selected: 'ring-blue-300 dark:ring-gray-800 ring-2',
+    selected: 'ring-indigo-600 dark:ring-indigo-800 ring-2',
 }
 
 interface Props extends React.PropsWithChildren<AriaButtonProps> {
