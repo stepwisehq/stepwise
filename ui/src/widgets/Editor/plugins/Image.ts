@@ -68,6 +68,7 @@ export const Image = Node.create<ImageOptions>({
                     ? 'img[src]'
                     : 'img[src]:not([src^="data:"])',
                 getAttrs: (dom) => {
+                    console.log('Get img attrs', dom)
                     if (typeof dom == "string") return {}
 
                     const id = dom.getAttribute('id')

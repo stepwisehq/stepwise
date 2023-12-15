@@ -7,6 +7,7 @@ public enum StepType {
     Pass = 2,
     Success = 3,
     Fail = 4,
+    Group = 5,
 }
 
 public enum PromptMode {

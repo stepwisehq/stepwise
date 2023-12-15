@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useLayoutEffect, useMemo } from 'react'
-import { NodeViewWrapper, NodeViewProps, NodeViewContent } from '@tiptap/react'
+import { NodeViewWrapper, NodeViewProps, NodeViewContent, useEditor } from '@tiptap/react'
 import { observer } from 'mobx-react-lite'
 import clsx from 'clsx'
 import { RootContext, WorkspaceContext } from '@/contexts'
@@ -11,6 +11,9 @@ import { SwButton } from '@/components'
 import { AckStep } from './AckStep'
 import { ApprovalStep } from './ApprovalStep'
 import { TaskStep as TaskStepDisplay } from './TaskStep'
+import { useStepWiseEditor } from '@/widgets/Editor/hooks'
+import { StepWiseEditorContext } from '@/widgets/Editor/context'
+import { WorkspaceMode } from '@/stores/WorkspaceCtx'
 
 
 function renderPlaceholder() {return(
@@ -22,28 +25,21 @@ function renderPlaceholder() {return(
 export const Component =  observer((props: NodeViewProps) => {
     const ref = React.useRef<HTMLDivElement>(null)
 
-    console.log(props.node.attrs)
+    const editor = useContext(StepWiseEditorContext)
 
-
-    // const rootStore = useContext(RootContext)!
     const workspaceCtx = useContext(WorkspaceContext)!
-    // const {runbooks, workflows} = rootStore
-
-    const runbook = workspaceCtx.activeRunbook!
     const workflow = workspaceCtx.activeWorkflow
-    // console.log('Runbook', runbook)
-    // const workflow = workflows.workflowsByRef.get(workflows.refToKey(runbook.workflowRef))
 
     const stepId = props.node.attrs['id']
     const step = workflow?.stepsById.get(stepId)
 
-    // const selected = computed( () => workflow?.selectedStep === step).get()
+    const stepSelected = computed( () => workflow?.selectedStep === step).get()
 
-    // useEffect(() => {
-    //     if (props.selected) {
-    //         workflow && (workflow.selectedStep = step)
-    //     }
-    // }, [props.selected])
+    useEffect(() => {
+        if (props.selected) {
+            workflow && (workflow.selectedStep = step ?? null)
+        }
+    }, [props.selected])
 
     useLayoutEffect(() => {
         const section = ref.current!.querySelector('section')!
@@ -51,10 +47,21 @@ export const Component =  observer((props: NodeViewProps) => {
         section.classList.add('prose-doc')
     }, [])
 
+    const selectNode = () => {
+        const pos = props.getPos()
+        editor?.tipTap.chain().setNodeSelection(pos).run()
+    }
+
     return (
         <NodeViewWrapper
             draggable={true}
-            className={clsx("drag-component hover:shadow-xl focus:cursor-grabbing transition duration-75 ease-out hover:ease-in border border-gray-300 border rounded-md overflow-hidden -mx-2", props.selected && 'border-blue-400')}
+            onClick={workspaceCtx.mode == WorkspaceMode.Read ? selectNode : () => {} }
+            className={
+                clsx(
+                    "hover:shadow-xl transition duration-75 ease-out hover:ease-in border rounded-md overflow-hidden -mx-2",
+                    stepSelected ? 'ring-blue-400 ring-2' : 'border-gray-300'
+                )
+            }
             data-drag-handle
         >
             <div ref={ref}>
@@ -62,9 +69,11 @@ export const Component =  observer((props: NodeViewProps) => {
                 {/* <div className="h-2 bg-slate-100" contentEditable={false}></div> */}
                 <NodeViewContent className="prose p-2"/>
             </div>
-            {step && step instanceof PromptStep && step.flavor == PromptStepFlavor.Ack && <AckStep step={step}/>}
-            {step && step instanceof PromptStep && step.flavor == PromptStepFlavor.Approval && <ApprovalStep step={step}/>}
-            {step && step instanceof TaskStep && <TaskStepDisplay step={step}/>}
+            <div onClick={selectNode} className='drag-component'>
+                {step && step instanceof PromptStep && step.flavor == PromptStepFlavor.Ack && <AckStep step={step}/>}
+                {step && step instanceof PromptStep && step.flavor == PromptStepFlavor.Approval && <ApprovalStep step={step}/>}
+                {step && step instanceof TaskStep && <TaskStepDisplay step={step}/>}
+            </div>
         </NodeViewWrapper>
     )
 })

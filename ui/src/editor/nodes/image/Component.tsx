@@ -10,7 +10,7 @@ export const Component =  observer((props: NodeViewProps) => {
     const {isEditable} = props.editor
 
     const id =  props.node.attrs.id
-    const src = props.extension.options.genLink(id)
+    const src = id ? props.extension.options.genLink(id) : props.node.attrs.src
     const alt = props.node.attrs.alt || ''
     const width = props.node.attrs.width || 100
 

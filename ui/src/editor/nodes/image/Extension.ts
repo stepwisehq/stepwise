@@ -42,13 +42,9 @@ export const ImageExt = Node.create<ImageOptions>({
         }
     },
 
-    inline() {
-        return this.options.inline
-    },
+    inline: () => true,
 
-    group() {
-        return this.options.inline ? 'inline' : 'top'
-    },
+    group: () => 'inline',
 
     draggable: true,
 
@@ -116,6 +112,6 @@ export const ImageExt = Node.create<ImageOptions>({
     },
 
     addNodeView() {
-        return ReactNodeViewRenderer(Component, {className: 'my-4'})
+        return ReactNodeViewRenderer(Component, {className: 'inline-block'})
     },
 })
