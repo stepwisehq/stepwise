@@ -84,6 +84,6 @@ export const Alert = Node.create<AlertOptions>({
     },
 
     addNodeView() {
-        return ReactNodeViewRenderer(Component)
+        return ReactNodeViewRenderer(Component, {className: 'my-4'})
     }
 })
