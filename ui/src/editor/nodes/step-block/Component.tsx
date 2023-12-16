@@ -45,6 +45,8 @@ export const Component =  observer((props: NodeViewProps) => {
         const section = ref.current!.querySelector('section')!
         section.classList.add('prose')
         section.classList.add('prose-doc')
+        section.classList.add('max-w-none')
+        section.classList.add('dark:prose-invert')
     }, [])
 
     const selectNode = () => {
@@ -58,7 +60,7 @@ export const Component =  observer((props: NodeViewProps) => {
             onClick={workspaceCtx.mode == WorkspaceMode.Read ? selectNode : () => {} }
             className={
                 clsx(
-                    "hover:shadow-xl transition duration-75 ease-out hover:ease-in border rounded-md overflow-hidden -mx-2",
+                    "hover:shadow-xl transition duration-75 ease-out hover:ease-in border rounded-md overflow-hidden box-content",
                     stepSelected ? 'ring-blue-400 ring-2' : 'border-gray-300'
                 )
             }
@@ -67,7 +69,7 @@ export const Component =  observer((props: NodeViewProps) => {
             <div ref={ref}>
                 {/* {workflow && step ? renderStep(workflow, step) : renderPlaceholder()} */}
                 {/* <div className="h-2 bg-slate-100" contentEditable={false}></div> */}
-                <NodeViewContent className="prose p-2"/>
+                <NodeViewContent className="max-w-none px-4 py-2"/>
             </div>
             <div onClick={selectNode} className='drag-component'>
                 {step && step instanceof PromptStep && step.flavor == PromptStepFlavor.Ack && <AckStep step={step}/>}

@@ -1,4 +1,4 @@
-import { useContext } from 'react'
+import { useContext, useState } from 'react'
 
 import DOMPurify from 'dompurify'
 import parse from 'html-react-parser'
@@ -30,6 +30,21 @@ interface SearchResult {
     id: string
     name: string,
     preview: string
+}
+
+export function RunbookSearchBar(props: RunbookSearchProps) {
+    const [isOpen, setIsOpen] = useState(false)
+
+    return <div>
+            <div className="flex items-center relative cursor-pointer rounded border border-gray-300 dark:border-gray-900 h-8 bg-white" onClick={() => setIsOpen(true)}>
+                <SwButton className="absolute left-2"><IconSearch size={20}/></SwButton>
+            </div>
+            <SwPopover isOpen={isOpen} onOpenChange={setIsOpen}>
+                <div className='p-2'>
+                    <RunbookSearch {...props} />
+                </div>
+            </SwPopover>
+    </div>
 }
 
 export function RunbookSearch(props: RunbookSearchProps) {
@@ -90,13 +105,13 @@ export function SwComboBox<T extends object>(props: SwComboBoxProps<T>) {
       </div>
       {description && <Text slot="description">{description}</Text>}
       {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
-      <SwPopover>
+      {/* <SwPopover> */}
             <div className='p-2'>
                 <ListBox className="w-80">
                     {[...props.items!].length == 0 ? <PlaceHolder/> : children }
                 </ListBox>
             </div>
-      </SwPopover>
+      {/* </SwPopover> */}
     </AriaComboBox>
     )
 }

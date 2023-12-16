@@ -104,6 +104,6 @@ export const Step = Node.create({
     },
 
     addNodeView: () => (props) => {
-        return ReactNodeViewRenderer(Component, {className: 'my-4', contentDOMElementTag: 'section', attrs: {[Attr.id]: props.node.attrs.id}})(props)
+        return ReactNodeViewRenderer(Component, {className: 'my-4 -mx-4', contentDOMElementTag: 'section', attrs: {[Attr.id]: props.node.attrs.id}})(props)
     },
 })
