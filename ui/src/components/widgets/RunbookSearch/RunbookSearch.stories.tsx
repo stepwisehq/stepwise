@@ -14,7 +14,7 @@ type Story = StoryObj<typeof meta>
 
 
 export const Default: Story = {
-    render: () => <RunbookSearchComboBox items={[
+    render: () => <RunbookSearchBar items={[
         { id: '0', name: "Promirror Collab Performance", preview: "And this is the exact issue people hit early on with <b>prosemirror</b>-collab performance"}
     ]}/>
 }

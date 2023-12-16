@@ -1,6 +1,7 @@
 import { PopoverProps as AriaPopoverProps, Popover as AriaPopover } from 'react-aria-components'
 
 import './Popover.css'
+import clsx from 'clsx'
 
 export interface PopoverProps extends Omit<AriaPopoverProps, 'children'>, React.RefAttributes<HTMLElement> {
     children?: React.ReactNode
@@ -8,6 +9,7 @@ export interface PopoverProps extends Omit<AriaPopoverProps, 'children'>, React.
 
 export function SwPopover({children, ...props}: PopoverProps) {
     props.offset ||= 0
+    props.className = clsx(props.className, 'react-aria-Popover')
     return (
     <AriaPopover {...props}>
       {/* <OverlayArrow>

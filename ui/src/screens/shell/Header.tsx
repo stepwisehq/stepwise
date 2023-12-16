@@ -13,7 +13,7 @@ import { observer } from "mobx-react-lite"
 import { Key, useContext, useEffect, useState } from "react"
 import { Dialog, Heading, Separator } from "react-aria-components"
 import {LogoIcon} from "@/components/Logo/LogoIcon"
-import { RunbookSearch } from "@/components/widgets/RunbookSearch"
+import { RunbookSearch, RunbookSearchBar } from "@/components/widgets/RunbookSearch"
 import { SwToggleButton } from "@/components"
 import { useAppStore } from "@/stores/AppStore"
 
@@ -30,7 +30,7 @@ export const Header = observer(() => {
                                 <span className="uppercase font-medium text-gray-800 dark:text-gray-300 tracking-tightest text-lg">{orgCtx.org?.name ?? ""}</span>
                             </span>
                             <div className="flex items-center shrink-0 h-full flex-grow px-16 max-w-[800px]">
-                                <RunbookSearch/>
+                                <RunbookSearchBar/>
                             </div>
                             <div className="flex gap-2 items-center ">
                                 <SwToggleButton isQuiet isSelected={app.screen == 'runbook'} onPress={() => app.navigateToRunbooks()}>Runbooks</SwToggleButton>

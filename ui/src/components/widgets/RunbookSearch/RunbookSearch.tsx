@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react'
+import { useContext, useRef, useState } from 'react'
 
 import DOMPurify from 'dompurify'
 import parse from 'html-react-parser'
@@ -15,6 +15,10 @@ import { SwInput } from '../../TextField/Input'
 
 import '@/components/Select/Select.css'
 import { useNavigate } from 'react-router-dom'
+
+import '../../Select/Select.css'
+import { useButton } from 'react-aria'
+import { useResizeObserver } from '@react-spectrum/utils'
 
 type RunbookSearchProps = ComboBoxProps<SearchResult>
 
@@ -35,13 +39,25 @@ interface SearchResult {
 export function RunbookSearchBar(props: RunbookSearchProps) {
     const [isOpen, setIsOpen] = useState(false)
 
-    return <div>
-            <div className="flex items-center relative cursor-pointer rounded border border-gray-300 dark:border-gray-900 h-8 bg-white" onClick={() => setIsOpen(true)}>
-                <SwButton className="absolute left-2"><IconSearch size={20}/></SwButton>
+    const triggerRef = useRef<HTMLDivElement>(null)
+    const menuRef = useRef<HTMLDivElement>(null)
+    const width = useRef(0)
+
+    useResizeObserver({ref: triggerRef, onResize: () => {
+        width.current = triggerRef.current?.getBoundingClientRect().width ?? 0
+        const menu = menuRef.current
+        requestAnimationFrame(() => {
+            menu && (menu.style.width = `${width.current + 6}px`)
+        })
+    }})
+
+    return <div className='relative w-full'>
+            <div ref={triggerRef} className="flex items-center relative cursor-pointer rounded border border-gray-300 dark:border-gray-900 h-6 bg-white" onClick={() => setIsOpen(true)}>
+                <SwButton className="absolute left-2 text-slate-600"><IconSearch size={16}/></SwButton>
             </div>
-            <SwPopover isOpen={isOpen} onOpenChange={setIsOpen}>
-                <div className='p-2'>
-                    <RunbookSearch {...props} />
+            <SwPopover offset={-35} triggerRef={triggerRef} isOpen={isOpen} onOpenChange={setIsOpen}>
+                <div ref={menuRef} className='p-2'>
+                    <RunbookSearch/>
                 </div>
             </SwPopover>
     </div>
@@ -91,6 +107,8 @@ export function RunbookSearchComboBox(props: ComboBoxProps<SearchResult>) {
 export function SwComboBox<T extends object>(props: SwComboBoxProps<T>) {
     const { label, description, errorMessage, children, ...otherProps } = props
 
+    console.log('Combo', [...props.items!].length)
+
     return (
     <AriaComboBox
         style={{width: '100%'}}
@@ -100,14 +118,13 @@ export function SwComboBox<T extends object>(props: SwComboBoxProps<T>) {
     >
       <Label>{label}</Label>
       <div className="flex items-center relative">
-        <SwInput withIcon={true} />
-        <SwButton className="absolute left-2"><IconSearch size={20}/></SwButton>
+        <SwInput autoFocus={true} placeholder='Search for Runbooks by title and content' />
       </div>
       {description && <Text slot="description">{description}</Text>}
       {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
       {/* <SwPopover> */}
             <div className='p-2'>
-                <ListBox className="w-80">
+                <ListBox className="">
                     {[...props.items!].length == 0 ? <PlaceHolder/> : children }
                 </ListBox>
             </div>
