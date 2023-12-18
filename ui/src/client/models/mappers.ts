@@ -1115,6 +1115,20 @@ export const RunbookFtsDto: coreClient.CompositeMapper = {
     name: "Composite",
     className: "RunbookFtsDto",
     modelProperties: {
+      orgId: {
+        serializedName: "orgId",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
+      workspaceId: {
+        serializedName: "workspaceId",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
       name: {
         constraints: {
           MinLength: 1

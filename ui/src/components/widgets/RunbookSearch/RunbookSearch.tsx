@@ -32,7 +32,9 @@ interface SwComboBoxProps<T extends object>
 
 interface SearchResult {
     id: string
-    name: string,
+    orgId: number
+    workspaceId: number
+    name: string
     preview: string
 }
 
@@ -75,6 +77,8 @@ export function RunbookSearch(props: RunbookSearchProps) {
             const results = await runbooks.search(orgCtx!.orgId!, filterText || "")
             const items = results.map(r => ({
                 id: r.runbookId,
+                orgId: r.orgId,
+                workspaceId: r.workspaceId,
                 name: r.name,
                 preview: r.text
             }))
@@ -89,8 +93,11 @@ export function RunbookSearch(props: RunbookSearchProps) {
             inputValue={list.filterText}
             onInputChange={list.setFilterText}
             onSelectionChange={item => {
-                workspaceCtx.loadActiveRunbook(item as string)
-                navigate(`/${orgCtx?.orgId}/2/${item}`)
+                if (!item) return
+                const runbook = list.getItem(item)
+                workspaceCtx.loadActiveRunbook(runbook.id)
+                list.setFilterText('')
+                navigate(`/${runbook.orgId}/${runbook.workspaceId}/${item}`)
             }}
         />
     )

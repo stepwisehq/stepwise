@@ -105,6 +105,10 @@ public record RunbookExecutionDto {
 }
 
 public record RunbookFtsDto {
+    [Required] public required int
+    OrgId { get; init; }
+    [Required] public required int
+    WorkspaceId { get; init; }
     [Required]public required string
     Name { get; init; }
     [Required]public required Guid
@@ -114,6 +118,8 @@ public record RunbookFtsDto {
 
     public static RunbookFtsDto FromEntity(RunbookFts fts) {
         return new RunbookFtsDto {
+            OrgId = fts.OrgId,
+            WorkspaceId = fts.WorkspaceId,
             Name = fts.Name,
             RunbookId = fts.RunbookId,
             Text = fts.DocString

@@ -7,7 +7,7 @@ import { Icon } from "@/components/Icon"
 import { SwText } from "@/components/Text/Text"
 import { useWorkspaceCtx } from "@/contexts"
 import { WorkspaceCtx, WorkspaceMode } from "@/stores/WorkspaceCtx"
-import { IconBook, IconEdit, IconListCheck, IconListDetails, IconLogin, IconPlayerPlay } from "@tabler/icons-react"
+import { IconBook, IconChartBar, IconEdit, IconListCheck, IconListDetails, IconLogin, IconPlayerPlay } from "@tabler/icons-react"
 import { SwIcon } from "@/components/Icon/Icon"
 import { TriGroup } from "@/components/TriGroup/TriGroup"
 
@@ -21,8 +21,7 @@ export const ContextBar = observer(() => {
 
     return (
         <div
-        className={`px-4 h-12 border-b border-gray-300 grow-0 shrink-0 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white ${workspaceCtx.mode == WorkspaceMode.Write ? 'bg-neutral-800 text-white' : 'bg-neutral-100'}`}
-        >
+            className={`px-4 h-12 border-b border-gray-300 grow-0 shrink-0 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white ${workspaceCtx.mode == WorkspaceMode.Write ? 'bg-neutral-800 text-white' : 'bg-neutral-100'}`}>
             <TriGroup>
                 <div>
                     {shouldShowReadControls ? leftReadControls(workspaceCtx) : <></>}
@@ -45,8 +44,12 @@ export const ContextBar = observer(() => {
                                     <div>Workflow</div>
                                 </SwTab>
                                 <SwTab size="sm" id="Insights">
-                                    <Icon icon={IconListDetails}/>
+                                    <Icon icon={IconChartBar}/>
                                     <div>Insights</div>
+                                </SwTab>
+                                <SwTab size="sm" id="Summary">
+                                    <Icon icon={IconListDetails}/>
+                                    <div>Summary</div>
                                 </SwTab>
                             </SwTabList>
                         </SwTabs> :

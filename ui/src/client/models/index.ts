@@ -197,6 +197,8 @@ export interface RunbookExecutionDto {
 }
 
 export interface RunbookFtsDto {
+  orgId: number;
+  workspaceId: number;
   name: string;
   runbookId: string;
   text: string;

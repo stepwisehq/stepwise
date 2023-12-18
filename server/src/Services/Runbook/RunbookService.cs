@@ -108,6 +108,8 @@ public class RunbookService(IUserAccessor user, IAuthorizationService auth, DocS
                 from r in _db.RunbookFts
                 where r.OrgId == org && r.SearchVector.Matches(tsquery)
                 select new RunbookFtsDto {
+                    OrgId = r.OrgId,
+                    WorkspaceId = r.WorkspaceId,
                     Name = r.Name,
                     RunbookId = r.RunbookId,
                     Text = tsquery.GetResultHeadline(r.DocString),
