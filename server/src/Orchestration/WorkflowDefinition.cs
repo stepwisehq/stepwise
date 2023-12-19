@@ -161,6 +161,20 @@ public class PromptStepSpec : AbstractStepSpec {
     public override bool IsTerminal => End;
 }
 
+public class GroupStepSpec : AbstractStepSpec {
+    [JsonIgnore]
+    public override StepType Type { get; } = StepType.Group;
+    public override string? Next { get; set; }
+    public bool End { get; init; } = false;
+
+    public required string?
+    StartAt { get; set; }
+    public Dictionary<string, AbstractStepSpec>
+    Steps { get; init; } = new();
+
+    public override bool IsTerminal => End;
+}
+
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
 [JsonDerivedType(typeof(BooleanPromptSpec), typeDiscriminator: nameof(PromptType.Boolean))]
 [JsonDerivedType(typeof(TextPromptSpec), typeDiscriminator: nameof(PromptType.Text))]

@@ -51,6 +51,7 @@ public class OrchestrationEntityConfiguration {
 
     private void Configure(EntityTypeBuilder<ResponseRecord> builder) {
         builder.ToTable("wf_responses");
+        builder.Property(r => r.CreatedAt).HasDefaultValueSql("now()");
         builder.HasDiscriminator<PromptType>("response_type")
             .HasValue<AckResponseRecord>(PromptType.Ack)
             .HasValue<ApprovalResponseRecord>(PromptType.Approval);

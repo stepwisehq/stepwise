@@ -40,6 +40,20 @@ export const UserDto: coreClient.CompositeMapper = {
     name: "Composite",
     className: "UserDto",
     modelProperties: {
+      orgId: {
+        serializedName: "orgId",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
+      id: {
+        serializedName: "id",
+        required: true,
+        type: {
+          name: "Uuid"
+        }
+      },
       userName: {
         constraints: {
           MinLength: 1
@@ -48,13 +62,6 @@ export const UserDto: coreClient.CompositeMapper = {
         required: true,
         type: {
           name: "String"
-        }
-      },
-      orgId: {
-        serializedName: "orgId",
-        required: true,
-        type: {
-          name: "Number"
         }
       }
     }
@@ -321,13 +328,6 @@ export const ExecutionDto: coreClient.CompositeMapper = {
     name: "Composite",
     className: "ExecutionDto",
     modelProperties: {
-      id: {
-        serializedName: "id",
-        required: true,
-        type: {
-          name: "Uuid"
-        }
-      },
       orgId: {
         serializedName: "orgId",
         required: true,
@@ -335,11 +335,25 @@ export const ExecutionDto: coreClient.CompositeMapper = {
           name: "Number"
         }
       },
+      id: {
+        serializedName: "id",
+        required: true,
+        type: {
+          name: "Uuid"
+        }
+      },
       status: {
         serializedName: "status",
         required: true,
         type: {
           name: "String"
+        }
+      },
+      author: {
+        serializedName: "author",
+        type: {
+          name: "Composite",
+          className: "AuthorDto"
         }
       },
       workflow: {
@@ -377,6 +391,13 @@ export const ExecutionDto: coreClient.CompositeMapper = {
           }
         }
       },
+      createdAt: {
+        serializedName: "createdAt",
+        required: true,
+        type: {
+          name: "DateTime"
+        }
+      },
       startedAt: {
         serializedName: "startedAt",
         nullable: true,
@@ -389,6 +410,39 @@ export const ExecutionDto: coreClient.CompositeMapper = {
         nullable: true,
         type: {
           name: "DateTime"
+        }
+      }
+    }
+  }
+};
+
+export const AuthorDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "AuthorDto",
+    modelProperties: {
+      orgId: {
+        serializedName: "orgId",
+        required: true,
+        type: {
+          name: "Number"
+        }
+      },
+      id: {
+        serializedName: "id",
+        required: true,
+        type: {
+          name: "Uuid"
+        }
+      },
+      login: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "login",
+        required: true,
+        type: {
+          name: "String"
         }
       }
     }
@@ -473,19 +527,24 @@ export const ExecutionPromptDto: coreClient.CompositeMapper = {
     modelProperties: {
       id: {
         serializedName: "id",
+        required: true,
         type: {
           name: "Uuid"
         }
       },
       type: {
         serializedName: "type",
+        required: true,
         type: {
           name: "String"
         }
       },
       key: {
+        constraints: {
+          MinLength: 1
+        },
         serializedName: "key",
-        nullable: true,
+        required: true,
         type: {
           name: "String"
         }
@@ -499,6 +558,7 @@ export const ExecutionPromptDto: coreClient.CompositeMapper = {
       },
       isSatisfied: {
         serializedName: "isSatisfied",
+        required: true,
         type: {
           name: "Boolean"
         }
@@ -508,6 +568,56 @@ export const ExecutionPromptDto: coreClient.CompositeMapper = {
         nullable: true,
         type: {
           name: "any"
+        }
+      },
+      responses: {
+        serializedName: "responses",
+        required: true,
+        type: {
+          name: "Sequence",
+          element: {
+            type: {
+              name: "Composite",
+              className: "ResponseRecordDto"
+            }
+          }
+        }
+      }
+    }
+  }
+};
+
+export const ResponseRecordDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "ResponseRecordDto",
+    modelProperties: {
+      type: {
+        serializedName: "type",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      author: {
+        serializedName: "author",
+        type: {
+          name: "Composite",
+          className: "AuthorDto"
+        }
+      },
+      value: {
+        serializedName: "value",
+        required: true,
+        type: {
+          name: "any"
+        }
+      },
+      createdAt: {
+        serializedName: "createdAt",
+        required: true,
+        type: {
+          name: "DateTime"
         }
       }
     }

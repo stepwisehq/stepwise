@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using StepWise.Data.Models;
 
 namespace StepWise.Orchestration;
 
@@ -22,6 +23,8 @@ public abstract class Prompt {
     IsSatisfied { get; protected set; }
 
 
+    public abstract IEnumerable<ResponseRecord> GetResponses();
+
     public virtual JsonObject GetResult() {
         var result = new JsonObject {
             ["type"] = Type.ToString(),
@@ -38,13 +41,16 @@ public abstract class Prompt<TValue>: Prompt {
 
 public class ApprovalPrompt : Prompt {
     public override PromptType
-    Type => PromptType.Boolean;
+    Type => PromptType.Approval;
 
     public List<Guid> Users { get; set; } = new();
     public List<Guid> Groups { get; set; } = new();
 
     public List<ApprovalResponseRecord>
     Responses { get; init; } = new();
+
+
+    public override List<ApprovalResponseRecord> GetResponses() => Responses;
 
     public void Respond(ApprovalResponse resp) {
         if (Step?.Status != StepStatus.Running)
@@ -60,7 +66,7 @@ public class ApprovalPrompt : Prompt {
 
         if (Users.All(u => Responses.Any(r => r.Decision && r.AuthorId == u)))
             usersSatisfied = true;
-        
+
         IsSatisfied = usersSatisfied;
     }
 
@@ -84,6 +90,8 @@ public class AckPrompt : Prompt {
     Type => PromptType.Ack;
     public List<AckResponseRecord>
     Responses { get; init; } = new();
+
+    public override List<AckResponseRecord> GetResponses() => Responses;
 
     public void Respond(AckResponse resp) {
         if (Responses.Count > 0)
@@ -128,8 +136,16 @@ public abstract class ResponseRecord {
     Prompt { get; set; }
     public Guid
     PromptId { get; init; }
+    public ApplicationUser?
+    Author { get; init; }
     public Guid
     AuthorId { get; init; }
+
+    public DateTime
+    CreatedAt { get; } = DateTime.UtcNow;
+    public DateTime?
+    UpdatedAt { get; set; }
+
 
     public abstract JsonNode GetOutput();
 

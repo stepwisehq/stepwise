@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using StepWise.Data.Models;
 using StepWise.Data.Models.Interceptors;
 
 namespace StepWise.Orchestration;
@@ -43,6 +44,8 @@ public class Execution : IHasInit {
     public WorkflowRevision
     Workflow { get; init; } = null!;
 
+    public ApplicationUser?
+    Author { get; init; }
     public Guid
     AuthorId { get; init; }
 

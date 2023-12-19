@@ -13,6 +13,7 @@ using StepWise.Dto;
 using StepWise.OpenApi;
 using StepWise.Orchestration;
 using StepWise.Orchestration.Tasks;
+using StepWise.Orchestration.Dto;
 using StepWise.Services.Storage;
 using StepWise.Services;
 using System.Data.Common;
@@ -186,12 +187,16 @@ public class OrchestrationController : ControllerBase {
         if (!authResult.Succeeded) return Forbid();
 
         var execution = await _db.Executions
+            .Include(e => e.Author)
             .Include(e => e.Workflow)
             .Include(e => e.Steps)
             .ThenInclude(e => e.Prompts)
             .Where(e => e.Id == id)
             .FirstOrDefaultAsync();
-        await _db.ExecutionResponses.Where(e => e.ExecutionId == id).LoadAsync();
+        await _db.ExecutionResponses.
+            Where(e => e.ExecutionId == id)
+            .Include(e => e.Author)
+            .LoadAsync();
 
         if (execution is null) return NotFound($"Execution {id} not found.");
 

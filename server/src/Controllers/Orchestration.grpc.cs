@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 using StepWise.Dto;
+using StepWise.Orchestration.Dto;
 using StepWise.Authorization;
 using StepWise.Data.Models;
 using StepWise.OpenApi;

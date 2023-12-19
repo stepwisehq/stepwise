@@ -27,7 +27,7 @@ namespace StepWise.Data.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "execution_status", new[] { "running", "succeeded", "failed", "timed_out", "aborted" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "prompt_type", new[] { "boolean", "text", "doc", "number", "date", "file", "approval", "ack" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "step_status", new[] { "pending", "running", "succeeded", "failed", "aborted" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "step_type", new[] { "task", "prompt", "pass", "success", "fail" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "step_type", new[] { "task", "prompt", "pass", "success", "fail", "group" });
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "btree_gin");
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "citext");
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
@@ -1531,6 +1531,9 @@ namespace StepWise.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_executions");
 
+                    b.HasIndex("AuthorId")
+                        .HasDatabaseName("ix_executions_author_id");
+
                     b.HasIndex("WorkflowId", "WorkflowRevision")
                         .HasDatabaseName("ix_wf_executions_workflow_id_workflow_revision");
 
@@ -1626,6 +1629,12 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("author_id");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
                     b.Property<Guid?>("ExecutionId")
                         .HasColumnType("uuid")
                         .HasColumnName("execution_id");
@@ -1642,12 +1651,19 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("step_id");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
                     b.Property<PromptType>("response_type")
                         .HasColumnType("prompt_type")
                         .HasColumnName("response_type");
 
                     b.HasKey("Id")
                         .HasName("pk_execution_responses");
+
+                    b.HasIndex("AuthorId")
+                        .HasDatabaseName("ix_execution_responses_author_id");
 
                     b.HasIndex("PromptId")
                         .HasDatabaseName("ix_execution_responses_prompt_id");
@@ -2323,12 +2339,21 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Orchestration.Execution", b =>
                 {
+                    b.HasOne("StepWise.Data.Models.ApplicationUser", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_executions_users_author_id");
+
                     b.HasOne("StepWise.Orchestration.WorkflowRevision", "Workflow")
                         .WithMany()
                         .HasForeignKey("WorkflowId", "WorkflowRevision")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_executions_workflow_revisions_workflow_temp_id");
+
+                    b.Navigation("Author");
 
                     b.Navigation("Workflow");
                 });
@@ -2359,6 +2384,13 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Orchestration.ResponseRecord", b =>
                 {
+                    b.HasOne("StepWise.Data.Models.ApplicationUser", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_execution_responses_asp_net_users_author_id");
+
                     b.HasOne("StepWise.Orchestration.Prompt", "Prompt")
                         .WithMany()
                         .HasForeignKey("PromptId")
@@ -2370,6 +2402,8 @@ namespace StepWise.Data.Migrations
                         .WithMany("Responses")
                         .HasForeignKey("PromptStepId")
                         .HasConstraintName("fk_wf_responses_wf_steps_prompt_step_id");
+
+                    b.Navigation("Author");
 
                     b.Navigation("Prompt");
                 });

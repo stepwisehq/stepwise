@@ -2,19 +2,23 @@ using System.ComponentModel.DataAnnotations;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using StepWise.Data.Models;
+using StepWise.Orchestration.Dto;
 using FluentResult = FluentValidation.Results.ValidationResult;
 
 namespace StepWise.Dto;
 
 public record UserDto {
-    [Required]public required string
-    UserName { get; init; }
     [Required]public required int
     OrgId { get; init; }
+    [Required]public required Guid
+    Id { get; init; }
+    [Required]public required string
+    UserName { get; init; }
 
     public static UserDto FromEntity(ApplicationUser user) {
         return new UserDto() {
             OrgId = user.OrgId,
+            Id = user.Id,
             UserName = user.UserName!,
         };
     }
@@ -47,5 +51,15 @@ public class AuthRegisterDtoValidator : AbstractValidator<AuthRegisterDto> {
             .EmailAddress()
             .WithMessage("Email is not valid.");
         RuleFor(x => x.Password).MinimumLength(8);
+    }
+}
+
+public static partial class ApplicationUserExtensions {
+    public static AuthorDto ToAuthorDto(this ApplicationUser user) {
+        return new() {
+            OrgId = user.OrgId,
+            Id = user.Id,
+            Login = user.UserName!
+        };
     }
 }

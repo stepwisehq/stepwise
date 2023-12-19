@@ -1,0 +1,70 @@
+import { SwBadge } from "@/components/Badge/Badge"
+import { SwIcon } from "@/components/Icon/Icon"
+import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
+import { SwText } from "@/components/Text/Text"
+import { useWorkspaceCtx } from "@/contexts"
+import { Execution } from "@/stores/Execution"
+import { RunbookExecution } from "@/stores/Runbook"
+import { ExecutionStatus, WorkflowState } from "@/stores/WorkflowDefinition"
+import { IconBolt, IconCircleCheck, IconCircleX, IconProgress } from "@tabler/icons-react"
+import humanizeDuration from "humanize-duration"
+import { observer } from "mobx-react-lite"
+
+
+export const Summary = observer(() => {
+    const workspaceCtx = useWorkspaceCtx()
+    const runbookEx = workspaceCtx.activeRunbookExecution
+    const workflow = workspaceCtx.activeWorkflow
+    const wfState = workflow?.state
+
+    if (!workflow || !wfState || !runbookEx) return <></>
+
+    return <div className="flex flex-col py-4 px-2 gap-4">
+        <SplitGroup>
+            <div className="flex gap-2 text-5xl items-center">
+                <SwIcon icon={IconBolt}/>
+                Execution
+            </div>
+            <div>
+                <StatusBadge status={wfState.status}/>
+            </div>
+        </SplitGroup>
+        <QuickRef state={wfState} runbookEx={runbookEx}/>
+    </div>
+})
+
+
+const StatusBadge = ({status}: {status: ExecutionStatus}) => {
+    const [variant, icon] =
+        status == ExecutionStatus.Succeeded ? ['positive', IconCircleCheck]
+        : status == ExecutionStatus.Failed ? ['negative', IconCircleX]
+        : status == ExecutionStatus.Running ? ['info', IconProgress]
+        : ['neutral', IconProgress]
+
+    // @ts-ignore
+    return <SwBadge variant={variant}>
+        <SwIcon icon={icon} />
+        <SwText>{status}</SwText>
+    </SwBadge>
+}
+
+const QuickRef = ({state, runbookEx}: {state: WorkflowState, runbookEx: RunbookExecution}) => {
+
+    const duration = (state.startedAt && state.finishedAt) ?
+        `${humanizeDuration((state.finishedAt.getTime() - state.startedAt.getTime()), {maxDecimalPoints: 0, largest: 2, delimiter: ' '})}`
+        : '-- --'
+
+    return <div className="flex gap-8 bg-gray-100 rounded rounded-md p-4">
+        <QuickRefItem label="Duration" data={duration} />
+        <QuickRefItem label="Trigger" data={"Manual"} />
+        <QuickRefItem label="Id" data={`#${runbookEx.id.split('-')[0].slice(0, 6)}`} />
+        <QuickRefItem label="Author" data={`@${state.author.userName}`} />
+    </div>
+}
+
+const QuickRefItem = ({label, data}: {label: string, data: string}) => (
+    <div className="flex flex-col items-center text-center">
+        <span className="">{label}</span>
+        <span className="text-5xl font-bold">{data}</span>
+    </div>
+)

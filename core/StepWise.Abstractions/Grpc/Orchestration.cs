@@ -2,7 +2,7 @@ using System.ServiceModel;
 
 using ProtoBuf.Grpc;
 
-using StepWise.Dto;
+using StepWise.Orchestration.Dto;
 
 
 namespace StepWise.Grpc.Services;

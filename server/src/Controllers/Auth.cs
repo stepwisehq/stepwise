@@ -75,6 +75,7 @@ public class AuthController : ControllerBase {
         if (!result.Succeeded) return Unauthorized(false);
 
         var resp = new UserDto {
+            Id = user.Id,
             UserName = user.UserName!,
             OrgId = user.OrgId,
         };

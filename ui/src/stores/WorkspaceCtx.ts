@@ -16,7 +16,8 @@ export enum WorkspaceMode {
 export enum RunbookView {
     Workflow = "Workflow",
     Runbook = "Runbook",
-    Insights = "Insights"
+    Insights = "Insights",
+    Summary = "Summary"
 }
 
 export enum WorkspaceEvent {
@@ -120,7 +121,7 @@ export class WorkspaceCtx {
         this.setMode(WorkspaceMode.Read)
     }
 
-    async loadActiveRunbookExecution(executionId: string) {
+    @action async loadActiveRunbookExecution(executionId: string) {
         if (this.orgId == null) throw new Error(`Unable to load Runbook for null org`)
 
         const runbookExecution = await this.runbooks.loadRunbookExecution(this.orgCtx.orgId!, executionId)

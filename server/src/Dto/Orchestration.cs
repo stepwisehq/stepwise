@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
+using DotNext.Collections.Generic;
 using StepWise.Data.Models;
 using StepWise.Orchestration;
+using StepWise.Orchestration.Dto;
 
 namespace StepWise.Dto;
 
@@ -93,6 +95,8 @@ public static class EntityDtoExtensions {
             Status = execution.Status,
             Workflow = new WorkflowRef { Id = execution.Workflow.WorkflowId, Revision = execution.Workflow.Revision },
             CurrentStep = execution.CurrentStep?.Name,
+            Author = execution.Author.ToAuthorDto(),
+            CreatedAt = execution.CreatedAt,
             StartedAt = execution.StartedAt,
             FinishedAt = execution.FinishedAt
         };
@@ -132,8 +136,23 @@ public static class EntityDtoExtensions {
             // Value = entity.GetValue()
         };
 
+        entity.GetResponses().ForEach(r => dto.Responses.Add(r.ToDto()));
+
         return dto;
     }
+
+    public static ResponseRecordDto ToDto(this ResponseRecord resp) => EntityDtoExtensions.ToDto((dynamic) resp);
+
+    public static AckResponseRecordDto ToDto(this AckResponseRecord resp) => new() {
+        Author = resp.Author.ToAuthorDto(),
+        CreatedAt = resp.CreatedAt
+    };
+
+    public static ApprovalResponseRecordDto ToDto(this ApprovalResponseRecord resp) => new() {
+        Author = resp.Author.ToAuthorDto(),
+        Value = resp.Decision,
+        CreatedAt = resp.CreatedAt
+    };
 
     public static List<Response> ToResponses(this BulkResponseCreateDto dto, Guid authorId) {
         var responses = new List<Response>();

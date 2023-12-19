@@ -8,8 +8,9 @@ export interface AuthLoginDto {
 }
 
 export interface UserDto {
-  userName: string;
   orgId: number;
+  id: string;
+  userName: string;
 }
 
 export interface ErrorDto {
@@ -55,16 +56,24 @@ export interface WorkflowCreateDto {
 }
 
 export interface ExecutionDto {
-  id: string;
   orgId: number;
+  id: string;
   status: ExecutionStatus;
+  author: AuthorDto;
   workflow: WorkflowRef;
   currentStep?: string;
   /** Dictionary of <ExecutionStepDto> */
   steps: { [propertyName: string]: ExecutionStepDto };
   breakPoints: IBreakPoint[];
+  createdAt: Date;
   startedAt?: Date;
   finishedAt?: Date;
+}
+
+export interface AuthorDto {
+  orgId: number;
+  id: string;
+  login: string;
 }
 
 export interface ExecutionStepDto {
@@ -80,13 +89,22 @@ export interface ExecutionStepDto {
 }
 
 export interface ExecutionPromptDto {
-  id?: string;
-  type?: PromptType;
-  key?: string;
+  id: string;
+  type: PromptType;
+  key: string;
   name?: string;
-  isSatisfied?: boolean;
+  isSatisfied: boolean;
   /** Anything */
   value?: any;
+  responses: ResponseRecordDto[];
+}
+
+export interface ResponseRecordDto {
+  type: PromptType;
+  author: AuthorDto;
+  /** Anything */
+  value: any;
+  createdAt: Date;
 }
 
 export interface IBreakPoint {

@@ -6,6 +6,7 @@ import { ExecutionDto, ExecutionAttachmentDto, WorkflowDto, WorkflowRef, Executi
 import { WorkflowChange, WorkflowEvent } from './Workflow'
 import { EvtHandler } from '@/util/events'
 import { IconHandClick, TablerIconsProps } from '@tabler/icons-react'
+import { IUser, User } from './AuthStore'
 
 export interface IWorkflowDefinition {
     startAt: string,
@@ -60,8 +61,10 @@ export interface ITaskStep extends IBaseStep {
 }
 
 export interface WorkflowState {
+    author: IUser
     executionId: string
     status: ExecutionStatus
+    createdAt: Date
     startedAt?: Date
     finishedAt?: Date
     attachments: Array<ExecutionAttachmentDto>
@@ -231,8 +234,13 @@ export class Workflow {
 
     @action updateFromExecutionDto(dto: ExecutionDto) {
         this.state = {
+            author: {
+                orgId: dto.author.orgId,
+                userName: dto.author.login
+            },
             executionId: dto.id,
             status: dto.status as ExecutionStatus,
+            createdAt: dto.createdAt,
             startedAt: dto.startedAt,
             finishedAt: dto.finishedAt,
             attachments: []
@@ -251,6 +259,17 @@ export class Workflow {
                 startedAt: v.startedAt,
                 finishedAt: v.finishedAt,
                 attachments: []
+            }
+
+            if (step instanceof PromptStep) {
+                for (const [pK, pV] of Object.entries(v.prompts)) {
+                    const prompt = step.prompts.get(pK)
+                    if (!prompt) continue
+                    prompt.state = {
+                        isSatisfied: pV.isSatisfied,
+                        responses: pV.responses as any
+                    }
+                }
             }
         }
         this.selectedStep = this.stepList.find(s => s.status === StepStatus.Running) ?? null
@@ -553,6 +572,8 @@ export class Prompt {
     @observable accessor name: Nullable<string> = null
     @observable accessor comment: Nullable<string> = null
 
+    @observable accessor state: Nullable<PromptState> = null
+
 
     constructor(key: string, spec?: Partial<IPrompt>) {
         this.key = key
@@ -617,6 +638,7 @@ export class BoolPrompt extends Prompt {
 
 export class AckPrompt extends Prompt {
     @observable accessor default: boolean = false
+    @observable accessor state: Nullable<AckPromptState> = null
 
     constructor(key: string, spec: Partial<IBoolPrompt>) {
         super(key, spec)
@@ -643,6 +665,7 @@ export interface IApprovalPrompt extends IPrompt {
 export class ApprovalPrompt extends Prompt {
     @observable accessor users: string[] = []
     @observable accessor groups: string[] = []
+    @observable accessor state: Nullable<ApprovalPromptState> = null
 
     constructor(key: string, spec: Partial<IBoolPrompt>) {
         super(key, spec)
@@ -701,4 +724,43 @@ export interface ApprovalResponse extends IResp {
 export interface TextResponse extends IResp {
     type: PromptType.Text
     value: string
+}
+
+
+
+export type ResponseRec = AckResponseRec | ApprovalResponseRec | TextResponseRec
+
+
+export interface IRespRec {
+    type: PromptType
+    author: IUser
+    value: any
+    createdAt: Date
+}
+
+export interface AckResponseRec extends IRespRec {
+    type: PromptType.Ack
+}
+
+export interface ApprovalResponseRec extends IRespRec {
+    type: PromptType.Approval
+    value: boolean
+}
+
+export interface TextResponseRec extends IRespRec {
+    type: PromptType.Text
+    value: string
+}
+
+export interface PromptState {
+    isSatisfied: boolean
+    responses: IRespRec[]
+}
+
+export interface AckPromptState extends PromptState {
+    responses: AckResponseRec[]
+}
+
+export interface ApprovalPromptState extends PromptState {
+    responses: AckResponseRec[]
 }

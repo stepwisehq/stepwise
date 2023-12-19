@@ -14,6 +14,7 @@ import { RightPanel } from "./rightPanel/RightPanel"
 
 import './RunbookContent.css'
 import { Insights } from "./Insights"
+import { Summary } from "./Summary"
 
 export const RunbookContent = observer(() => {
     const workspaceCtx = useContext(WorkspaceContext)!
@@ -77,6 +78,7 @@ const RunbookCenterContent = observer(() => {
             {workspaceCtx.view == RunbookView.Runbook && <Editor doc={workspaceCtx.activeDoc}/>}
             {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
             {workspaceCtx.view == RunbookView.Insights && <Insights/>}
+            {workspaceCtx.view == RunbookView.Summary && <Summary/>}
         </div>
     </>
 })

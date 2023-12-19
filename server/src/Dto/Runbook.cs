@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 using StepWise.Data.Models;
 using StepWise.Orchestration;
+using StepWise.Orchestration.Dto;
 
 namespace StepWise.Dto;
 

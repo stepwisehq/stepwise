@@ -3,10 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using ProtoBuf;
 
-
-using StepWise.Orchestration;
-
-namespace StepWise.Dto;
+namespace StepWise.Orchestration.Dto;
 
 public record WorkflowCreateDto {
     [Required] public required string?
@@ -69,14 +66,24 @@ public record WorkflowRef {
     Revision { get; init; }
 }
 
+
+[ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]
+public record AuthorDto {
+    [Required] public required int OrgId { get; init; }
+    [Required] public Guid Id { get; init; }
+    [Required] public required string Login { get; init; }
+}
+
 [ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]
 public record ExecutionDto {
-    [Required] public Guid
-    Id { get; init; }
     [Required] public int
     OrgId { get; init; }
+    [Required] public Guid
+    Id { get; init; }
     [Required] public ExecutionStatus
     Status { get; init; } = ExecutionStatus.Running;
+    [Required] public required AuthorDto
+    Author { get; init; }
     [Required] public required WorkflowRef
     Workflow { get; init; }
     public string?
@@ -86,6 +93,8 @@ public record ExecutionDto {
     [Required] public List<IBreakPoint>
     BreakPoints { get; init; } = new();
 
+    [Required] public required DateTime
+    CreatedAt { get; init; }
     public DateTime?
     StartedAt { get; init; }
     public DateTime?
@@ -113,18 +122,47 @@ public record ExecutionStepDto {
 }
 
 public record ExecutionPromptDto {
-    public Guid
+    [Required] public Guid
     Id { get; init; }
-    public PromptType
+    [Required] public PromptType
     Type { get; init; }
-    public required string
+    [Required] public required string
     Key { get; init; }
     public string?
     Name { get; init; }
-    public bool
+    [Required] public bool
     IsSatisfied { get; init; }
     public object?
     Value { get; init; }
+
+    [Required] public List<ResponseRecordDto>
+    Responses { get; init; } = [];
+}
+
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "type", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
+[JsonDerivedType(typeof(AckResponseRecordDto), typeDiscriminator: nameof(PromptType.Ack))]
+[JsonDerivedType(typeof(ApprovalResponseRecordDto), typeDiscriminator: nameof(PromptType.Approval))]
+public abstract record ResponseRecordDto {
+    [Required, JsonIgnore] public abstract PromptType Type { get; }
+    [Required] public required AuthorDto
+    Author { get; init; }
+
+    protected object? _value;
+    [Required] public virtual object? Value { get => _value; init => _value = value; }
+
+    [Required] public required DateTime
+    CreatedAt { get; init; }
+}
+
+public record AckResponseRecordDto : ResponseRecordDto
+{
+    public override PromptType Type { get; } = PromptType.Ack;
+    public new bool? Value { get => (bool?)_value; init => _value = value; }
+}
+
+public record ApprovalResponseRecordDto : ResponseRecordDto {
+    public override PromptType Type { get; } = PromptType.Approval;
+    public new bool? Value { get => (bool?)_value; init => _value = value; }
 }
 
 [ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]
@@ -157,7 +195,7 @@ public record BulkResponseCreateDto
 [JsonDerivedType(typeof(AckResponseDto), typeDiscriminator: nameof(PromptType.Ack))]
 [JsonDerivedType(typeof(ApprovalResponseDto), typeDiscriminator: nameof(PromptType.Approval))]
 public abstract record ResponseDto {
-    [Required]public abstract PromptType Type { get; }
+    [Required, JsonIgnore]public abstract PromptType Type { get; }
     [Required]public required string Key { get; init; }
     protected object? _value;
     public virtual object? Value { get => _value; init => _value = value; }
