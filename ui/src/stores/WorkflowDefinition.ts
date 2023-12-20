@@ -267,8 +267,13 @@ export class Workflow {
                     if (!prompt) continue
                     prompt.state = {
                         isSatisfied: pV.isSatisfied,
-                        responses: pV.responses as any
+                        responses: pV.responses.map(r => ({
+                            author: {userName: r.author.login, id: r.author.id, orgId: r.author.orgId},
+                            createdAt: r.createdAt,
+                            value: r.value
+                        })) as any
                     }
+                    console.log(prompt.state)
                 }
             }
         }
@@ -754,7 +759,7 @@ export interface TextResponseRec extends IRespRec {
 
 export interface PromptState {
     isSatisfied: boolean
-    responses: IRespRec[]
+    responses: ResponseRec[]
 }
 
 export interface AckPromptState extends PromptState {
