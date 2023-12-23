@@ -54,7 +54,7 @@ export function RunbookSearchBar(props: RunbookSearchProps) {
     }})
 
     return <div className='relative w-full'>
-            <div ref={triggerRef} className="flex items-center relative cursor-pointer rounded border border-gray-300 dark:border-gray-900 h-6 bg-white" onClick={() => setIsOpen(true)}>
+            <div ref={triggerRef} className="flex items-center relative cursor-pointer rounded-lg border border-gray-300 dark:border-gray-900 h-8 bg-white" onClick={() => setIsOpen(true)}>
                 <SwButton className="absolute left-2 text-slate-600"><IconSearch size={16}/></SwButton>
             </div>
             <SwPopover offset={-35} triggerRef={triggerRef} isOpen={isOpen} onOpenChange={setIsOpen}>
@@ -147,7 +147,7 @@ const PlaceHolder = () => {
 export function SearchItem({item, ...props}: {item: SearchResult}) {
     return (
     <AriaItem
-        className={({ isFocused, isSelected }) => `my-item ${isFocused ? 'focused' : ''} ${isSelected ? 'selected' : ''}`}
+        className={({ isFocused, isSelected }) => `my-item cursor-pointer ${isFocused ? 'focused' : ''} ${isSelected ? 'selected' : ''}`}
         key={item.id}
         {...props}
     >

@@ -9,7 +9,7 @@ import { StepName } from "./component/StepName"
 import { useWorkspaceCtx } from "@/contexts"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { StepStatusIcon } from "@/components/Workflow/StepInfo"
-
+import { StepIcon } from "@/components/Workflow/StepIcon"
 
 export interface TaskStepProps {
     step: WfTaskStep
@@ -19,13 +19,14 @@ export const TaskStep = observer(({step}: TaskStepProps) => {
     const workspaceCtx = useWorkspaceCtx()
     const workflows = useWorkflowStore()
     const workflow = workspaceCtx.activeWorkflow
-    console.log('wooooooooof')
-    console.log(step.displayType)
 
     if(workspaceCtx.mode == WorkspaceMode.Write){
         return (
             <div contentEditable={false} className='bg-slate-200 flex items-center p-2 justify-between'>
+                <div className="flex justify-start items-center space-x-1 bg-neutral-50 rounded pr-2">
+                    <StepIcon iconType={step.displayType} size="sm"/>
                     <StepName name={step.displayName} />
+                </div>
                      {workspaceCtx.mode == WorkspaceMode.Execute && <TaskIcon step={step} /> }
                 <SwButton onPress={() => {workflow.selectedStep = step}} size="sm" style='secondary' variant="secondary">
            
@@ -38,7 +39,10 @@ export const TaskStep = observer(({step}: TaskStepProps) => {
     } else {
         return (
             <div contentEditable={false} className='bg-slate-200 flex items-center p-2 justify-between'>
-                <StepName name={step.displayName} />
+                <div className="flex justify-start items-center space-x-1 bg-neutral-50 rounded pr-2">
+                    <StepIcon iconType={step.displayType} size="sm"/>
+                    <StepName name={step.displayName} />
+                </div>
                 {workspaceCtx.mode == WorkspaceMode.Execute && <TaskIcon step={step} /> }
             </div>
         )

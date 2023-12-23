@@ -8,7 +8,7 @@ import { observer } from "mobx-react-lite"
 import { StepName } from "./component/StepName"
 import { useWorkspaceCtx } from "@/contexts"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
-
+import { StepIcon } from "@/components/Workflow/StepIcon"
 
 export interface AckStepProps {
     step: PromptStep
@@ -35,7 +35,11 @@ export const ApprovalStep = observer(({step}: AckStepProps) => {
 
     return <>
         <div contentEditable={false} className='bg-slate-200 flex items-center p-2 justify-between'>
-            <StepName name={step.displayName} />
+            <div className="flex justify-start items-center space-x-1 bg-neutral-50 rounded pr-2">
+                
+                <StepIcon iconType={step.displayType} size="sm"/>
+                <StepName name={step.displayName} />
+            </div>
             <div className="flex gap-2">
                 <RejectButton onPress={onSubmit} step={step} active={workspaceCtx.mode == WorkspaceMode.Execute}/>
                 <ApproveButton onPress={onSubmit} step={step} active={workspaceCtx.mode == WorkspaceMode.Execute}/>

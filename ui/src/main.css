@@ -58,3 +58,16 @@ html.dark body{
 .react-renderer .drag-component {
   @apply cursor-grab !important;
 }
+.invert-tabs{
+  .sw-aria-tab.sw-primary {
+    @apply text-white transition duration-75 ease-out hover:ease-in;
+    @apply hover:bg-neutral-700 !important;
+  }
+}
+
+.invert-buttons{
+  .sw-Button{
+    @apply text-white;
+    @apply hover:bg-neutral-700 !important;
+  }
+}

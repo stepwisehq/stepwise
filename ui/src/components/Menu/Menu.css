@@ -84,12 +84,14 @@
 .my-item {
         @apply p-1 outline-none text-xs;
         border-radius: 6px;
-        cursor: default;
+
         position: relative;
 
         &[data-focused=true] {
             @apply bg-stone-50;
         }
+        @apply cursor-pointer;
+
 }
 
 @media (forced-colors: active) {
