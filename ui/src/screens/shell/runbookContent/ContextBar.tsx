@@ -21,7 +21,7 @@ export const ContextBar = observer(() => {
 
     return (
         <div
-            className={`px-4 h-12 border-b border-gray-300 grow-0 shrink-0 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white ${workspaceCtx.mode == WorkspaceMode.Write ? 'bg-neutral-800 text-white' : 'bg-neutral-100'}`}>
+            className={`px-4 h-12 border-b border-gray-300 grow-0 shrink-0 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white ${workspaceCtx.mode == WorkspaceMode.Write ? 'bg-neutral-800 invert-tabs invert-buttons' : 'bg-neutral-100'}`}>
             <TriGroup>
                 <div>
                     {shouldShowReadControls ? leftReadControls(workspaceCtx) : <></>}

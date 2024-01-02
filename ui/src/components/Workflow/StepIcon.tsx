@@ -1,14 +1,27 @@
 import { SwIcon } from "@/components/Icon/Icon"
-import {  IconWebhook, IconUsers } from "@tabler/icons-react"
+import {  IconWebhook, IconUsers, IconChecks } from "@tabler/icons-react"
+import clsx from 'clsx'
 
 interface StepIconProps{
-    iconType: string
+    iconType: 'Confirmation' | 'Task' | 'Approval',
+    size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'
 }
 
+const BaseIconStyles = {
+  size: {
+      xs: 'w-4 h-4',
+      sm: 'w-6 h-6',
+      md: 'w-8 h-8',
+      lg: 'w-12 h-12',
+      xl: 'w-16 h-16',
+      xxl: 'w-24 h-24',
+      xxxl: 'w-32 h-32',
+  }
+}
 const iconMap = {
     'Confirmation': {
-        icon: IconUsers,
-        color: '#E0891C',
+        icon: IconChecks,
+        color: '#289217',
     },
     'Task': {
         icon: IconWebhook,
@@ -20,10 +33,17 @@ const iconMap = {
     },
 }
 
-export const StepIcon = ({ iconType }: StepIconProps) => {
+export const StepIcon = ( props: StepIconProps) => {
+    const {
+        iconType = 'Task',
+        size = 'md',
+        ...otherProps
+    } = props
     return (
-    <div className="flex-none rounded h-8 w-8  mr-3 justify-center flex items-center " style={{ backgroundColor: iconMap[iconType].color }}>
-     <SwIcon icon={iconMap[iconType].icon} className="text-white"  size={20}/>
+    <div className={clsx( BaseIconStyles.size[size], "flex-none rounded justify-center flex items-center" )}
+    
+     style={{ backgroundColor: iconMap[iconType].color }}>
+     <SwIcon icon={iconMap[iconType].icon} className="text-white w-full h-full p-1" />
     </div>
     )
 
