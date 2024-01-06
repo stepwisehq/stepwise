@@ -15,23 +15,6 @@ import {
   WorkspaceCreateDto as WorkspaceCreateDtoMapper
 } from "../models/mappers";
 
-export const contentType: OperationParameter = {
-  parameterPath: ["options", "contentType"],
-  mapper: {
-    defaultValue: "application/json",
-    isConstant: true,
-    serializedName: "Content-Type",
-    type: {
-      name: "String"
-    }
-  }
-};
-
-export const body: OperationParameter = {
-  parameterPath: "body",
-  mapper: AuthLoginDtoMapper
-};
-
 export const accept: OperationParameter = {
   parameterPath: "accept",
   mapper: {
@@ -62,6 +45,33 @@ export const apiVersion: OperationURLParameter = {
     defaultValue: "1",
     serializedName: "apiVersion",
     required: true,
+    type: {
+      name: "String"
+    }
+  }
+};
+
+export const contentType: OperationParameter = {
+  parameterPath: ["options", "contentType"],
+  mapper: {
+    defaultValue: "application/json",
+    isConstant: true,
+    serializedName: "Content-Type",
+    type: {
+      name: "String"
+    }
+  }
+};
+
+export const body: OperationParameter = {
+  parameterPath: "body",
+  mapper: AuthLoginDtoMapper
+};
+
+export const returnUrl: OperationQueryParameter = {
+  parameterPath: ["options", "returnUrl"],
+  mapper: {
+    serializedName: "returnUrl",
     type: {
       name: "String"
     }

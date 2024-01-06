@@ -18,6 +18,7 @@ using Quartz;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
 using StepWise.Server;
+using StepWise.Server.Security;
 using StepWise.Extensibility;
 using StepWise.AspNetCore.Extensions;
 using StepWise.Grpc.Services;
@@ -39,7 +40,8 @@ using StepWise.Services;
 using Json.Schema;
 using Asp.Versioning;
 using StepWise.Security;
-using StepWise.Server.Data.Extensions;
+using Microsoft.AspNetCore.Authentication.Google;
+using Microsoft.AspNetCore.Authentication;
 
 
 #if (DEBUG)
@@ -48,16 +50,16 @@ var IsDebugBuild = true;
     var IsDebugBuild = false;
 #endif
 
-Console.WriteLine(Directory.GetCurrentDirectory());
-
 var builder = WebApplication.CreateBuilder(args);
 // builder.Host.UseSerilog();
 
 // Set our envar configuration prefix to STEPWISE_
 builder.Configuration.AddEnvironmentVariables(prefix: "SW_");
+var config = builder.Configuration.Get<StepWiseOptions>();
 
 // Add services to the container.
 builder.Services.Configure<StepWiseOptions>(builder.Configuration);
+builder.Services.Configure<AuthOptions>(builder.Configuration.GetSection("Auth"));
 builder.Services.Configure<MailOptions>(builder.Configuration.GetSection("Mail"));
 builder.Services.Configure<RouteOptions>(options => options.LowercaseUrls = true);
 builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressModelStateInvalidFilter = true);
@@ -116,7 +118,11 @@ var connStringBuilder = new NpgsqlConnectionStringBuilder(connectionString) {
 };
 
 var dbDataSource = new NpgsqlDataSourceBuilder(connStringBuilder.ToString());
-dbDataSource.MapStepWiseEnums();
+    dbDataSource
+    .MapEnum<PromptType>()
+    .MapEnum<ExecutionStatus>()
+    .MapEnum<StepStatus>()
+    .MapEnum<StepType>();
 
 
 builder.Services.AddDbContextPool<StepWiseDbContext>(options =>
@@ -177,23 +183,35 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options => {
     .AddDefaultTokenProviders()
     .AddSignInManager();
 
-builder.Services.AddAuthentication().AddCookie("StepWise.Anonymous", options => {
-    options.Cookie.Name = "AUTH_ANON";
-    options.Events.OnRedirectToAccessDenied = context => {
-             context.Response.StatusCode = 403;
-             return Task.CompletedTask;
-    };
-    options.Events.OnRedirectToLogin = context => {
-             context.Response.StatusCode = 401;
-             return Task.CompletedTask;
-    };
-});
+var authBuilder = builder.Services.AddAuthentication()
+    .AddCookie("StepWise.Anonymous", options => {
+        options.Cookie.Name = "AUTH_ANON";
+        options.Events.OnRedirectToAccessDenied = context => {
+                context.Response.StatusCode = 403;
+                return Task.CompletedTask;
+        };
+        options.Events.OnRedirectToLogin = context => {
+                context.Response.StatusCode = 401;
+                return Task.CompletedTask;
+        };
+    });
+
+var googleAuth = config?.Auth.Google;
+if (googleAuth is not null) {
+    authBuilder.AddOAuth<GoogleOptions, StepWiseGoogleHandler>(GoogleDefaults.AuthenticationScheme, "Google", opts => {
+        opts.ClientId = googleAuth.ClientId;
+        opts.ClientSecret = googleAuth.ClientSecret;
+        opts.CallbackPath = "/api/v1/auth/signin-google";
+        opts.ClaimActions.MapAll();
+    });
+}
 
 builder.Services.AddStepWiseAuthorization();
 builder.Services.AddStepWiseOrchestration();
 
 builder.Services.ConfigureApplicationCookie(options =>{
     // options.ExpireTimeSpan = TimeSpan.FromMinutes(1);
+    // options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     options.Cookie.Name = "AUTH";
     // options.ForwardDefaultSelector = ctx => ctx.Request.Cookies["AUTH_ANON"] != null ? "StepWise.Anonymous" : null;
     options.Events.OnRedirectToAccessDenied = context => {
@@ -288,7 +306,7 @@ using (var serviceScope = app.Services.CreateScope()) {
     await pluginLoader.LoadPluginsAsync();
 
     var dbContext = services.GetRequiredService<StepWiseDbContext>();
-    var config = services.GetRequiredService<IOptions<StepWiseOptions>>().Value;
+    // var config = services.GetRequiredService<IOptions<StepWiseOptions>>().Value;
 
     if (config.Data.AutoMigrate) {
         var migrations = dbContext.Database.GetPendingMigrations().ToList();
@@ -296,6 +314,8 @@ using (var serviceScope = app.Services.CreateScope()) {
             Console.WriteLine("Migrating DB");
             await dbContext.Database.MigrateAsync();
             var conn = (NpgsqlConnection)dbContext.Database.GetDbConnection();
+            conn.Open();
+            // Reload types so extensions, enums, and other new types are detected
             conn.ReloadTypes();
         }
         await Initializer.FirstRun(dbContext);
@@ -312,7 +332,7 @@ using (var serviceScope = app.Services.CreateScope()) {
 
 // TODO: Move this into the hosted background service?
 var monitorLoop = app.Services.GetRequiredService<MonitorLoop>();
-monitorLoop.StartMonitorLoop();
+// monitorLoop.StartMonitorLoop();
 
 // app.UseHttpsRedirection();
 
@@ -340,7 +360,6 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapGrpcService<WorkflowService>();
-app.MapGrpcService<RunnerService>();
 app.MapHub<DocHub>("/hub/doc");
 
 app.UseStaticFiles();

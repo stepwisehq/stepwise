@@ -7,6 +7,15 @@ using FluentResult = FluentValidation.Results.ValidationResult;
 
 namespace StepWise.Dto;
 
+public record AuthInfoDto {
+    [Required]public List<AuthMethodDto> Methods { get; set; } = [];
+}
+
+public record AuthMethodDto {
+    [Required]public required string Provider { get; set; }
+    public string? Entry { get; set; }
+}
+
 public record UserDto {
     [Required]public required int
     OrgId { get; init; }

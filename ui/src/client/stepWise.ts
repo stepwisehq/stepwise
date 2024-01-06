@@ -3,11 +3,15 @@ import * as Parameters from "./models/parameters";
 import * as Mappers from "./models/mappers";
 import {
   StepWiseOptionalParams,
+  AuthGetOptionalParams,
+  AuthGetResponse,
   AuthLoginDto,
   AuthLoginOptionalParams,
   AuthLoginResponse,
   AuthLogoutOptionalParams,
   AuthLogoutResponse,
+  AuthLoginExternalOptionalParams,
+  AuthRemoteCallbackOptionalParams,
   AuthRegisterDto,
   AuthRegisterOptionalParams,
   AuthRegisterResponse,
@@ -142,6 +146,11 @@ export class StepWise extends coreClient.ServiceClient {
     this.apiVersion = options.apiVersion || "1";
   }
 
+  /** @param options The options parameters. */
+  authGet(options?: AuthGetOptionalParams): Promise<AuthGetResponse> {
+    return this.sendOperationRequest({ options }, authGetOperationSpec);
+  }
+
   /**
    * @param body
    * @param options The options parameters.
@@ -156,6 +165,24 @@ export class StepWise extends coreClient.ServiceClient {
   /** @param options The options parameters. */
   authLogout(options?: AuthLogoutOptionalParams): Promise<AuthLogoutResponse> {
     return this.sendOperationRequest({ options }, authLogoutOperationSpec);
+  }
+
+  /** @param options The options parameters. */
+  authLoginExternal(options?: AuthLoginExternalOptionalParams): Promise<void> {
+    return this.sendOperationRequest(
+      { options },
+      authLoginExternalOperationSpec
+    );
+  }
+
+  /** @param options The options parameters. */
+  authRemoteCallback(
+    options?: AuthRemoteCallbackOptionalParams
+  ): Promise<void> {
+    return this.sendOperationRequest(
+      { options },
+      authRemoteCallbackOperationSpec
+    );
   }
 
   /**
@@ -856,6 +883,18 @@ export class StepWise extends coreClient.ServiceClient {
 // Operation Specifications
 const serializer = coreClient.createSerializer(Mappers, /* isXml */ false);
 
+const authGetOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/auth",
+  httpMethod: "GET",
+  responses: {
+    200: {
+      bodyMapper: Mappers.AuthInfoDto
+    }
+  },
+  urlParameters: [Parameters.$host, Parameters.apiVersion],
+  headerParameters: [Parameters.accept],
+  serializer
+};
 const authLoginOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/auth/login",
   httpMethod: "POST",
@@ -872,7 +911,7 @@ const authLoginOperationSpec: coreClient.OperationSpec = {
   },
   requestBody: Parameters.body,
   urlParameters: [Parameters.$host, Parameters.apiVersion],
-  headerParameters: [Parameters.contentType, Parameters.accept],
+  headerParameters: [Parameters.accept, Parameters.contentType],
   mediaType: "json",
   serializer
 };
@@ -888,6 +927,22 @@ const authLogoutOperationSpec: coreClient.OperationSpec = {
   headerParameters: [Parameters.accept],
   serializer
 };
+const authLoginExternalOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/auth/login-external",
+  httpMethod: "GET",
+  responses: { 200: {} },
+  queryParameters: [Parameters.returnUrl],
+  urlParameters: [Parameters.$host, Parameters.apiVersion],
+  serializer
+};
+const authRemoteCallbackOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/auth/external-callback",
+  httpMethod: "GET",
+  responses: { 200: {} },
+  queryParameters: [Parameters.returnUrl],
+  urlParameters: [Parameters.$host, Parameters.apiVersion],
+  serializer
+};
 const authRegisterOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/auth/registration",
   httpMethod: "POST",
@@ -901,7 +956,7 @@ const authRegisterOperationSpec: coreClient.OperationSpec = {
   },
   requestBody: Parameters.body1,
   urlParameters: [Parameters.$host, Parameters.apiVersion],
-  headerParameters: [Parameters.contentType, Parameters.accept],
+  headerParameters: [Parameters.accept, Parameters.contentType],
   mediaType: "json",
   serializer
 };
@@ -1052,7 +1107,7 @@ const workflowUpdateOperationSpec: coreClient.OperationSpec = {
     Parameters.orgId,
     Parameters.workflowId
   ],
-  headerParameters: [Parameters.contentType, Parameters.accept],
+  headerParameters: [Parameters.accept, Parameters.contentType],
   mediaType: "json",
   serializer
 };
@@ -1066,7 +1121,7 @@ const workflowCreateOperationSpec: coreClient.OperationSpec = {
   },
   requestBody: Parameters.body2,
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
-  headerParameters: [Parameters.contentType, Parameters.accept],
+  headerParameters: [Parameters.accept, Parameters.contentType],
   mediaType: "json",
   serializer
 };
@@ -1136,7 +1191,7 @@ const executionResponseCreateOperationSpec: coreClient.OperationSpec = {
     Parameters.orgId,
     Parameters.executionId
   ],
-  headerParameters: [Parameters.contentType, Parameters.accept],
+  headerParameters: [Parameters.accept, Parameters.contentType],
   mediaType: "json",
   serializer
 };
@@ -1156,7 +1211,7 @@ const executionResponseBulkCreateOperationSpec: coreClient.OperationSpec = {
     Parameters.orgId,
     Parameters.executionId
   ],
-  headerParameters: [Parameters.contentType, Parameters.accept],
+  headerParameters: [Parameters.accept, Parameters.contentType],
   mediaType: "json",
   serializer
 };
@@ -1379,7 +1434,7 @@ const runbookCreateOperationSpec: coreClient.OperationSpec = {
     Parameters.orgId,
     Parameters.workspaceId
   ],
-  headerParameters: [Parameters.contentType, Parameters.accept],
+  headerParameters: [Parameters.accept, Parameters.contentType],
   mediaType: "json",
   serializer
 };
@@ -1415,7 +1470,7 @@ const runbookUpdateOperationSpec: coreClient.OperationSpec = {
     Parameters.orgId,
     Parameters.runbookId
   ],
-  headerParameters: [Parameters.contentType, Parameters.accept],
+  headerParameters: [Parameters.accept, Parameters.contentType],
   mediaType: "json",
   serializer
 };
@@ -1458,7 +1513,7 @@ const runbookMoveOperationSpec: coreClient.OperationSpec = {
     Parameters.orgId,
     Parameters.runbookId
   ],
-  headerParameters: [Parameters.contentType, Parameters.accept],
+  headerParameters: [Parameters.accept, Parameters.contentType],
   mediaType: "json",
   serializer
 };
@@ -1630,7 +1685,7 @@ const workspaceCreateOperationSpec: coreClient.OperationSpec = {
   },
   requestBody: Parameters.body9,
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
-  headerParameters: [Parameters.contentType, Parameters.accept],
+  headerParameters: [Parameters.accept, Parameters.contentType],
   mediaType: "json",
   serializer
 };

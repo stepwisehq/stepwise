@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace StepWise.Security;
+namespace StepWise.Server.Security;
 
 
 public class AnonAuthenticationOptions : AuthenticationSchemeOptions {};

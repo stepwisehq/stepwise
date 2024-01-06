@@ -2,16 +2,16 @@
 .sw-scroller {
     overflow-y: auto;
     overflow-x: auto;
- 
+
 
     &::-webkit-scrollbar {
         min-height: 18px;
         max-width: 10px;
-   
+
     }
 
     &::-webkit-scrollbar-thumb {
-        background-color: rgba(0, 0, 0, 0);
+        @apply bg-black/30;
         border: 2px solid transparent;
         border-radius: 5px;
         background-clip: content-box;
@@ -22,14 +22,21 @@
     }
 }
 
-    .sw-scroller:hover {
-        &::-webkit-scrollbar-thumb {
+.sw-scrollbar--quiet {
+    &::-webkit-scrollbar-thumb {
+        background-color: rgba(0, 0, 0, 0);
+        border: 2px solid transparent;
+        border-radius: 5px;
+        background-clip: content-box;
+    }
 
+    &:hover {
+        &::-webkit-scrollbar-thumb {
             @apply bg-black/30;
             @apply transition-all ease-in duration-150;
         }
     }
-
+}
 
 .sw-scroller--slim {
     overflow-y: auto;

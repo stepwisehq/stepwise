@@ -19,18 +19,20 @@ export const Summary = observer(() => {
 
     if (!workflow || !wfState || !runbookEx) return <></>
 
-    return <div className="flex flex-col py-4 px-2 gap-4">
-        <SplitGroup>
-            <div className="flex gap-2 text-5xl items-center">
-                <SwIcon icon={IconBolt}/>
-                Execution
-            </div>
-            <div>
-                <StatusBadge status={wfState.status}/>
-            </div>
-        </SplitGroup>
-        <QuickRef state={wfState} runbookEx={runbookEx}/>
-        <Steps workflow={workflow}/>
+    return  <div className="sw-scroller h-full">
+        <div className="flex flex-col py-4 px-2 gap-4">
+            <SplitGroup>
+                <div className="flex gap-2 text-5xl items-center">
+                    <SwIcon icon={IconBolt}/>
+                    Execution
+                </div>
+                <div>
+                    <StatusBadge status={wfState.status}/>
+                </div>
+            </SplitGroup>
+            <QuickRef state={wfState} runbookEx={runbookEx}/>
+            <Steps workflow={workflow}/>
+        </div>
     </div>
 })
 

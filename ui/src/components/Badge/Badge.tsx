@@ -1,6 +1,5 @@
 import React, { PropsWithChildren } from "react"
 import clsx from "clsx"
-import { BaseButtonStyles } from "../Button"
 import { SlotProvider } from "@react-spectrum/utils"
 import { SwText } from "../Text/Text"
 
@@ -37,7 +36,7 @@ export const SwBadge = ({children, variant = 'positive'}: SwBadgeProps) => {
                 "inline-flex align-middle items-center",
                 "text-[0.875rem]",
                 "rounded rounded-full",
-                "h-7",
+                "h-[1.625rem]",
                 SwBadgeStyles.variant[variant]
             )}
         >

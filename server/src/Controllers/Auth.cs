@@ -16,8 +16,14 @@ using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using StepWise.Services;
 using Quartz;
+using Microsoft.AspNetCore.Authentication.Google;
+using Microsoft.AspNetCore.Http.Extensions;
+using Microsoft.Extensions.Options;
+using StepWise.Configuration.Options;
+using Asp.Versioning;
 
 namespace StepWise.Controllers;
+
 
 [AllowAnonymous]
 [Route("api/v{apiVersion:apiVersion}/[controller]")]
@@ -33,6 +39,7 @@ public class AuthController : ControllerBase {
     private readonly HttpContextLinkGenerator _linkGen;
     private readonly ISchedulerFactory _schedulerFactory;
     private readonly ILogger<AuthController> _logger;
+    private readonly AuthOptions _options;
 
     public AuthController(
         StepWiseDbContext db,
@@ -43,7 +50,8 @@ public class AuthController : ControllerBase {
         IMailService mail,
         OrganizationService orgs,
         ISchedulerFactory schedulerFactory,
-        HttpContextLinkGenerator linkGen)
+        HttpContextLinkGenerator linkGen,
+        IOptions<AuthOptions> options)
     {
         _db = db;
         _signInManager = signInManager;
@@ -55,6 +63,19 @@ public class AuthController : ControllerBase {
         _schedulerFactory = schedulerFactory;
         _linkGen = linkGen;
         _logger = logger;
+        _options = options.Value;
+    }
+
+    [AllowAnonymous]
+    [HttpGet(Name = "AuthGet")]
+    public async Task<ActionResult<AuthInfoDto>> GetAuth([FromServices]ApiVersion apiVersion) {
+        var authInfo = new AuthInfoDto();
+
+        authInfo.Methods.Add(new() { Provider = "Password"});
+        if (_options.Google is not null)
+            authInfo.Methods.Add(new() { Provider = "Google", Entry = $"{Request.Scheme}://{Request.Host}/api/v1/auth/login-external"});
+
+        return Ok(authInfo);
     }
 
     [AllowAnonymous]
@@ -87,6 +108,52 @@ public class AuthController : ControllerBase {
     public async Task<ActionResult<bool>> PostLogout() {
         await _signInManager.SignOutAsync();
         return Ok(true);
+    }
+
+    [AllowAnonymous]
+    [HttpPost("login-external", Name = "AuthLoginExternal")]
+    public async Task<ActionResult> PostLoginExternal(string? returnUrl = null) {
+        // Request a redirect to the external login provider.
+        var redirectUrl = _linkGen.GetUriByAction(action: nameof(GetExternalCallback), values: new {returnUrl});
+        var properties = _signInManager.ConfigureExternalAuthenticationProperties(GoogleDefaults.AuthenticationScheme, redirectUrl);
+        return new ChallengeResult(GoogleDefaults.AuthenticationScheme, properties);
+    }
+
+    [HttpGet("external-callback", Name = "AuthRemoteCallback")]
+    public async Task<ActionResult> GetExternalCallback(string? returnUrl = null) {
+        returnUrl = returnUrl ?? Url.Content("~/");
+        var info = await _signInManager.GetExternalLoginInfoAsync();
+        var result = await _signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);
+        if (result.Succeeded)
+        {
+            _logger.LogInformation("{Name} logged in with {LoginProvider} provider.", info.Principal.Identity.Name, info.LoginProvider);
+            return LocalRedirect(returnUrl);
+        }
+        if (result.IsLockedOut)
+        {
+            return RedirectToPage("./Lockout");
+        }
+        else
+        {
+            var email = info.Principal.FindFirst("email")?.Value;
+            var dbUser = await _userManager.FindByEmailAsync(email);
+            if (dbUser is not null) {
+                await _userManager.AddLoginAsync(dbUser, info);
+                return Redirect(Request.GetEncodedUrl());
+            }
+            return Redirect(Request.GetEncodedUrl());
+            // If the user does not have an account, then ask the user to create an account.
+            // ReturnUrl = returnUrl;
+            // ProviderDisplayName = info.ProviderDisplayName;
+            // if (info.Principal.HasClaim(c => c.Type == ClaimTypes.Email))
+            // {
+            //     Input = new InputModel
+            //     {
+            //         Email = info.Principal.FindFirstValue(ClaimTypes.Email)
+            //     };
+            // }
+            // return Page();
+        }
     }
 
     [HttpPost("registration", Name = "AuthRegister")]
