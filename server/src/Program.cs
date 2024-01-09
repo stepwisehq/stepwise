@@ -1,7 +1,8 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Microsoft.OpenApi.Models;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
@@ -10,38 +11,36 @@ using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Microsoft.OpenApi.Models;
 
-using ProtoBuf.Grpc.Server;
-
+using Asp.Versioning;
+using FluentValidation;
+using Json.Schema;
 using Npgsql;
+using ProtoBuf.Grpc.Server;
 using Quartz;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
+using StepWise.AspNetCore.Extensions;
+using StepWise.Authorization;
+using StepWise.Configuration.Options;
+using StepWise.Data.Interceptors;
+using StepWise.Data.Models;
+using StepWise.Dto;
+using StepWise.Extensibility;
+using StepWise.FluentValidation;
+using StepWise.Grpc.Services;
+using StepWise.Hubs;
+using StepWise.Jobs;
+using StepWise.OpenApi;
+using StepWise.Orchestration;
+using StepWise.Prose;
+using StepWise.Security;
 using StepWise.Server;
 using StepWise.Server.Security;
-using StepWise.Extensibility;
-using StepWise.AspNetCore.Extensions;
-using StepWise.Grpc.Services;
-using StepWise.OpenApi;
-using StepWise.Prose;
-using StepWise.Configuration.Options;
-using StepWise.Data.Models;
-using StepWise.Authorization;
-using StepWise.Data.Interceptors;
-using StepWise.Jobs;
-using StepWise.Hubs;
-using StepWise.Orchestration;
+using StepWise.Services;
 using StepWise.Services.Mail;
 using StepWise.Services.Storage;
-using StepWise.Dto;
-using FluentValidation;
-using StepWise.FluentValidation;
-using StepWise.Services;
-using Json.Schema;
-using Asp.Versioning;
-using StepWise.Security;
-using Microsoft.AspNetCore.Authentication.Google;
-using Microsoft.AspNetCore.Authentication;
 
 
 #if (DEBUG)
@@ -254,14 +253,12 @@ builder.Services.ConfigureApplicationCookie(options =>{
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy(name: "Any",
-                      policy  =>
-                      {
-                          policy
-                            .AllowAnyOrigin()
-                            .AllowAnyHeader()
-                            .AllowAnyMethod();
-                      });
+    options.AddPolicy(name: "Any", policy  => {
+        policy
+        .AllowAnyOrigin()
+        .AllowAnyHeader()
+        .AllowAnyMethod();
+    });
 });
 
 builder.Services.AddTransient<IConfigureOptions<SwaggerGenOptions>, ConfigureSwaggerOptions>();
