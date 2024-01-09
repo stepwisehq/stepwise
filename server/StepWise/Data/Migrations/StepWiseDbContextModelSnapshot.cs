@@ -1461,19 +1461,16 @@ namespace StepWise.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_workspaces");
 
-                    b.HasIndex("Key")
-                        .IsUnique()
-                        .HasDatabaseName("ix_workspaces_key");
-
-                    b.HasIndex("Name")
-                        .IsUnique()
-                        .HasDatabaseName("ix_workspaces_name");
-
-                    b.HasIndex("OrgId")
-                        .HasDatabaseName("ix_workspaces_org_id");
-
                     b.HasIndex("RunbookContainerId")
                         .HasDatabaseName("ix_workspaces_runbook_container_id");
+
+                    b.HasIndex("OrgId", "Key")
+                        .IsUnique()
+                        .HasDatabaseName("ix_workspaces_org_id_key");
+
+                    b.HasIndex("OrgId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_workspaces_org_id_name");
 
                     b.ToTable("workspaces", (string)null);
                 });

@@ -35,6 +35,7 @@ public class MonitorLoop
 
     private async ValueTask MonitorAsync()
     {
+        _logger.LogInformation("Starting monitor loop");
         while (!_cancellationToken.IsCancellationRequested)
         {
             await Task.Delay(1000);
@@ -72,5 +73,6 @@ public class MonitorLoop
                 _logger.LogError(e.StackTrace);
             }
         }
+        _logger.LogInformation("Exiting monitor loop");
     }
 }

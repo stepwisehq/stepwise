@@ -1,6 +1,15 @@
 import * as coreClient from "@azure/core-client";
 import * as coreRestPipeline from "@azure/core-rest-pipeline";
 
+export interface AuthInfoDto {
+  methods: AuthMethodDto[];
+}
+
+export interface AuthMethodDto {
+  provider: string;
+  entry?: string;
+}
+
 export interface AuthLoginDto {
   userName: string;
   password: string;
@@ -100,7 +109,6 @@ export interface ExecutionPromptDto {
 }
 
 export interface ResponseRecordDto {
-  type: PromptType;
   author: AuthorDto;
   /** Anything */
   value: any;
@@ -125,7 +133,6 @@ export interface BulkResponseCreateDto {
 }
 
 export interface ResponseDto {
-  type: PromptType;
   key: string;
   /** Anything */
   value?: any;
@@ -350,6 +357,12 @@ export enum KnownRunbookMoveOp {
 export type RunbookMoveOp = string;
 
 /** Optional parameters. */
+export interface AuthGetOptionalParams extends coreClient.OperationOptions {}
+
+/** Contains response data for the authGet operation. */
+export type AuthGetResponse = AuthInfoDto;
+
+/** Optional parameters. */
 export interface AuthLoginOptionalParams extends coreClient.OperationOptions {}
 
 /** Contains response data for the authLogin operation. */
@@ -363,6 +376,18 @@ export type AuthLogoutResponse = {
   /** The parsed response body. */
   body: boolean;
 };
+
+/** Optional parameters. */
+export interface AuthLoginExternalOptionalParams
+  extends coreClient.OperationOptions {
+  returnUrl?: string;
+}
+
+/** Optional parameters. */
+export interface AuthRemoteCallbackOptionalParams
+  extends coreClient.OperationOptions {
+  returnUrl?: string;
+}
 
 /** Optional parameters. */
 export interface AuthRegisterOptionalParams

@@ -1,21 +1,25 @@
-using System.Text;
+using Asp.Versioning;
+using FluentValidation;
+using Microsoft.AspNetCore.Authentication.Google;
+using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.WebUtilities;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using MimeKit;
 using Scriban;
+using System.ComponentModel.DataAnnotations;
+using System.Text;
+using Quartz;
 
+using StepWise.Configuration.Options;
 using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.Services.Mail;
-using FluentValidation;
-using System.ComponentModel.DataAnnotations;
-using System.Security.Claims;
 using StepWise.Services;
-using Quartz;
+
 
 namespace StepWise.Controllers;
 
@@ -24,6 +28,7 @@ namespace StepWise.Controllers;
 [ApiController]
 public class AuthController : ControllerBase {
     private readonly StepWiseDbContext _db;
+    private readonly AuthService _auth;
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IUserStore<ApplicationUser> _userStore;
@@ -33,9 +38,11 @@ public class AuthController : ControllerBase {
     private readonly HttpContextLinkGenerator _linkGen;
     private readonly ISchedulerFactory _schedulerFactory;
     private readonly ILogger<AuthController> _logger;
+    private readonly AuthOptions _options;
 
     public AuthController(
         StepWiseDbContext db,
+        AuthService auth,
         SignInManager<ApplicationUser> signInManager,
         UserManager<ApplicationUser> userManager,
         IUserStore<ApplicationUser> userStore,
@@ -43,9 +50,11 @@ public class AuthController : ControllerBase {
         IMailService mail,
         OrganizationService orgs,
         ISchedulerFactory schedulerFactory,
-        HttpContextLinkGenerator linkGen)
+        HttpContextLinkGenerator linkGen,
+        IOptions<AuthOptions> options)
     {
         _db = db;
+        _auth = auth;
         _signInManager = signInManager;
         _userManager = userManager;
         _userStore = userStore;
@@ -55,6 +64,19 @@ public class AuthController : ControllerBase {
         _schedulerFactory = schedulerFactory;
         _linkGen = linkGen;
         _logger = logger;
+        _options = options.Value;
+    }
+
+    [AllowAnonymous]
+    [HttpGet(Name = "AuthGet")]
+    public async Task<ActionResult<AuthInfoDto>> GetAuth([FromServices]ApiVersion apiVersion) {
+        var authInfo = new AuthInfoDto();
+
+        authInfo.Methods.Add(new() { Provider = "Password"});
+        if (_options.Google is not null)
+            authInfo.Methods.Add(new() { Provider = "Google", Entry = $"{Request.Scheme}://{Request.Host}/api/v1/auth/login-external?provider=Google"});
+
+        return Ok(authInfo);
     }
 
     [AllowAnonymous]
@@ -89,6 +111,41 @@ public class AuthController : ControllerBase {
         return Ok(true);
     }
 
+    [AllowAnonymous]
+    [HttpPost("login-external", Name = "AuthLoginExternal")]
+    public ActionResult PostLoginExternal([FromQuery]string? provider, [FromQuery]string? returnUrl = null) {
+        // Request a redirect to the external login provider.
+        var redirectUrl = _linkGen.GetUriByAction(action: nameof(GetExternalCallback), values: new {returnUrl});
+        var properties = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
+        return new ChallengeResult(GoogleDefaults.AuthenticationScheme, properties);
+    }
+
+    [HttpGet("external-callback", Name = "AuthRemoteCallback")]
+    public async Task<ActionResult> GetExternalCallback(string? returnUrl = null) {
+        returnUrl = returnUrl ?? Url.Content("~/");
+        var info = await _signInManager.GetExternalLoginInfoAsync();
+        var result = await _signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);
+        if (result.Succeeded)
+        {
+            _logger.LogInformation("{Name} logged in with {LoginProvider} provider.", info.Principal.Identity.Name, info.LoginProvider);
+            return LocalRedirect(returnUrl);
+        }
+        if (result.IsLockedOut)
+        {
+            return RedirectToPage("./Lockout");
+        }
+        else
+        {
+            var email = info.Principal.FindFirst("email")?.Value;
+            var dbUser = await _userManager.FindByEmailAsync(email);
+            if (dbUser is not null) {
+                await _userManager.AddLoginAsync(dbUser, info);
+                return Redirect(Request.GetEncodedUrl());
+            }
+            return Redirect("/auth/register");
+        }
+    }
+
     [HttpPost("registration", Name = "AuthRegister")]
     [ProducesResponseType(typeof(bool), 201)]
     [ProducesDefaultResponseType(typeof(ErrorDto))]
@@ -106,84 +163,7 @@ public class AuthController : ControllerBase {
             });
         }
 
-        var emailAddress = MailboxAddress.Parse(dto.Email);
-
-        var dbOrg = await _db.Orgs.Where(o => o.EmailDomain == emailAddress.Domain).FirstOrDefaultAsync();
-
-        await using var tx = await _db.Database.BeginTransactionAsync();
-
-        dbOrg ??= await _orgs.CreateOrg(new OrgCreateDto {
-            Name = emailAddress.Domain,
-            Key = emailAddress.Domain.Split(".")[0],
-            EmailDomain = emailAddress.Domain,
-        });
-
-        var returnUrl = Url.Content("~/");
-        var user = CreateUser();
-
-        user.OrgId = dbOrg.Id;
-
-        var claims = new[] { new Claim("org", user.OrgId.ToString()) };
-
-        await _userStore.SetUserNameAsync(user, dto.Email, CancellationToken.None);
-        await _emailStore.SetEmailAsync(user, dto.Email, CancellationToken.None);
-        var result = await _userManager.CreateAsync(user, dto.Password);
-        await _userManager.AddClaimsAsync(user, claims);
-
-        if (result.Succeeded) {
-            await tx.CommitAsync();
-
-            var userId = await _userManager.GetUserIdAsync(user);
-            var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-
-
-            code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-
-            var callbackUrl = $"{Request.Scheme}://{Request.Host}/auth/confirm-email?userId={userId}&code={code}";
-
-            var bodyTemplate = Template.Parse(@"
-                <p>Click the following link to confirm your email address: <a href='{{callback_url}}'>{{callback_url}}</a></p>
-                <p>Thanks,</p>
-                <p>StepWise</p>
-            ");
-            var bodyText = bodyTemplate.Render(new {
-                CallbackUrl = callbackUrl
-            });
-
-            var mail = new MimeMessage();
-            mail.From.Add(new MailboxAddress("StepWise", "notifications@stepwisehq.com"));
-            mail.ReplyTo.Add(new MailboxAddress("StepWise", "reply@reply.stepwisehq.com"));
-            mail.To.Add(new MailboxAddress("User", dto.Email));
-            mail.Body = new TextPart("html") {
-                Text = bodyText
-            };
-            mail.Subject = "New user";
-
-            await _mail.Send(mail, new CancellationToken());
-
-            return new ObjectResult(true) {
-                StatusCode = 201,
-            };
-        } else {
-            var error = new ErrorDto {
-                Message = "Registration failed",
-                Code = "RegistrationFailed",
-            };
-
-            foreach (var err in result.Errors) {
-                var property = "";
-
-                if (err.Code == "DuplicateUserName")
-                    property = "email";
-
-                error.Errors.Add(new ValidationErrorDto {
-                    Property = property,
-                    Message = err.Description,
-                    Code = err.Code,
-                });
-            }
-            return UnprocessableEntity(error);
-        }
+        return await _auth.RegisterUser(dto.Email, dto.Password, $"{Request.Scheme}://{Request.Host}", Url.Content("~/"));
     }
 
     [HttpGet("registration/confirmation", Name = "AuthEmailConfirm")]

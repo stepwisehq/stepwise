@@ -6,6 +6,8 @@ public record StepWiseOptions
     Data { get; set; } = new();
     public MailOptions
     Mail { get; set; } = new();
+    public AuthOptions
+    Auth { get; set; } = new();
 }
 
 public record StepWiseDataOptions {
@@ -50,3 +52,15 @@ public record SmtpOptions {
     public string?
     Password { get; set; }
 }
+
+public record AuthOptions {
+    public GoogleAuthOptions?
+    Google { get; set; }
+}
+
+public record OpenIdConnectOptions {
+    public required string ClientId { get; set; }
+    public required string ClientSecret { get; set; }
+}
+
+public record GoogleAuthOptions : OpenIdConnectOptions {}

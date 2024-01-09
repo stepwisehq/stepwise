@@ -1,5 +1,53 @@
 import * as coreClient from "@azure/core-client";
 
+export const AuthInfoDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "AuthInfoDto",
+    modelProperties: {
+      methods: {
+        serializedName: "methods",
+        required: true,
+        type: {
+          name: "Sequence",
+          element: {
+            type: {
+              name: "Composite",
+              className: "AuthMethodDto"
+            }
+          }
+        }
+      }
+    }
+  }
+};
+
+export const AuthMethodDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "AuthMethodDto",
+    modelProperties: {
+      provider: {
+        constraints: {
+          MinLength: 1
+        },
+        serializedName: "provider",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
+      entry: {
+        serializedName: "entry",
+        nullable: true,
+        type: {
+          name: "String"
+        }
+      }
+    }
+  }
+};
+
 export const AuthLoginDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
@@ -592,13 +640,6 @@ export const ResponseRecordDto: coreClient.CompositeMapper = {
     name: "Composite",
     className: "ResponseRecordDto",
     modelProperties: {
-      type: {
-        serializedName: "type",
-        required: true,
-        type: {
-          name: "String"
-        }
-      },
       author: {
         serializedName: "author",
         type: {
@@ -719,13 +760,6 @@ export const ResponseDto: coreClient.CompositeMapper = {
     name: "Composite",
     className: "ResponseDto",
     modelProperties: {
-      type: {
-        serializedName: "type",
-        required: true,
-        type: {
-          name: "String"
-        }
-      },
       key: {
         constraints: {
           MinLength: 1

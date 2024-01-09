@@ -32,7 +32,6 @@ export const Sizes: Story = {
     ),
 }
 
-
 const AligmentSheet = (args: SwButtonProps) => (
     <div className="flex gap-2">
         <div className="flex flex-col gap-1">

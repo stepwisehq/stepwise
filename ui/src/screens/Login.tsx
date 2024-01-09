@@ -3,11 +3,30 @@ import { useNavigate, useSearchParams } from "react-router-dom"
 import { Logo } from "@/components/Logo"
 import { IconBulbFilled } from "@tabler/icons-react"
 import { Link, RouterLink } from "@/components/Link"
+import { GoogleLogo } from "@/components/icons/GoogleLogo"
+import { SwIcon } from "@/components/Icon/Icon"
+import { SwButton } from "@/components"
+import { SwText } from "@/components/Text/Text"
+import { useEffect, useState } from "react"
+import { AuthInfoDto } from "@/client"
+import { useRootStore } from "@/hooks/useStores"
 
 
 export const LoginScreen = () => {
     const [params, _] = useSearchParams()
     const navigate = useNavigate()
+    const root = useRootStore()
+
+    const [auth, setAuth] = useState<Nullable<AuthInfoDto>>(null)
+
+    const getAuthMethods = async () => {
+        const authInfo = await root.sw.authGet()
+        setAuth(authInfo)
+    }
+
+    useEffect(() => {
+        getAuthMethods()
+    }, [])
 
     const continueTo = () => {
         const returnUrl = params.get('returnUrl')
@@ -18,6 +37,8 @@ export const LoginScreen = () => {
         }
     }
 
+    const googleAuth = auth?.methods.find(m => m.provider == 'Google')
+
     return (
 
         <div className="flex items-center px-3 w-screen h-screen justify-around radial-top-right  bg-gradient-to-r from-indigo-500/60 via-purple-400/60 to-pink-400/60 dark:from-indigo-900 dark:via-purple-900 dark:to-pink-900">
@@ -25,8 +46,12 @@ export const LoginScreen = () => {
             <div className="col-span-6 p-8 flex items-center">
                 <div>
                     <Logo />
-                            <div className="my-6 text-4xl font-medium text-indigo-800 dark:text-indigo-500 leading-6">Login</div>
-                            <div className="mt-6 text-gray-600 dark:text-zinc-100"><span className="text-black bg-yellow-300 py-1 px-2 font-bold">Log In</span> to your account or <Link className="underline"><RouterLink to="/auth/register">Register</RouterLink></Link> for a new one.</div>
+                    <div className="my-6 text-4xl font-medium text-indigo-800 dark:text-indigo-500 leading-6">Login</div>
+                    <div className="mt-6 mb-6 text-gray-600 dark:text-zinc-100"><span className="text-black bg-yellow-300 py-1 px-2 font-bold">Log In</span> to your account or <Link className="underline"><RouterLink to="/auth/register">Register</RouterLink></Link> for a new one.</div>
+                    {googleAuth && <form action={googleAuth.entry!} method="POST">
+                        <SwButton type="submit"><SwIcon icon={GoogleLogo}/><SwText>Continue with Google</SwText></SwButton>
+                    </form>}
+                    <div className="my-4">or</div>
                     <div className="mt-4 w-72">
                         <LoginWidget onLogin={continueTo}/>
                     </div>

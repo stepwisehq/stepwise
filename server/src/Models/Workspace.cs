@@ -5,8 +5,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace StepWise.Data.Models;
 
-[Index(nameof(Name), IsUnique = true)]
-[Index(nameof(Key), IsUnique = true)]
+[Index(nameof(OrgId), nameof(Name), IsUnique = true)]
+[Index(nameof(OrgId), nameof(Key), IsUnique = true)]
 public class Workspace {
     public int
     Id { get; init; }
