@@ -19,7 +19,7 @@ export const RightPanel = observer(() => {
 
     return <>
         <AriaTabs onSelectionChange={() => {}}>
-            <div className="flex items-center justify-between px-4">
+            <div className="flex items-center justify-between px-4 bg-neutral-50 border-b border-neutral-200">
                 <AriaTabList aria-label="Right Bar">
                     <SwTab id="options">Options</SwTab>
                     <SwTab id="activity">Activity</SwTab>
