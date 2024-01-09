@@ -14,6 +14,7 @@ import { useWorkspaceCtx } from '@/contexts'
 import { useNavigate } from 'react-router-dom'
 import { useWorkflowStore } from '@/stores/Workflow'
 import './ProgressBar.css'
+import { IconProgress, IconProgressCheck, IconProgressX } from "@tabler/icons-react"
 
 export const ExecutionStatusBar = observer(({execution}: {execution: Workflow}) => {
     const workspaceCtx = useWorkspaceCtx()
@@ -34,6 +35,18 @@ export const ExecutionStatusBar = observer(({execution}: {execution: Workflow}) 
                 </SwButton>
             </div>
             <div className='flex items-center gap-2'>
+                <div className={`h-full flex justify-start font-medium rounded-full px-3 py-1 ${execution.state?.status == 'Succeeded' ? 'bg-green-700 text-white' : execution.state?.status == 'Failed' ? 'bg-red-600 text-white' : execution.state?.status == 'Running' ? 'bg-amber-500 text-white' : ''}`}>
+                {execution.state?.status == ExecutionStatus.Running&& <div>
+                    <IconProgress className=" mr-2 bg-amber-600 text-amber-100 rounded-full animate-spin"/>
+                </div>}
+                {execution.state?.status == ExecutionStatus.Succeeded && <div>
+                    <IconProgressCheck className=" mr-2 bg-white text-green-600 rounded-full"/>
+                </div>}
+                {execution.state?.status == ExecutionStatus.Failed && <div>
+                    <IconProgressX className=" mr-2 bg-white text-red-600 rounded-full"/>
+                </div>}
+                    {execution.state?.status}
+                </div>
                 {execution.state?.status == ExecutionStatus.Running && <SwButton variant="negative" onPress={() => {
                     workflows.stop(execution)
                 }}>
@@ -43,9 +56,11 @@ export const ExecutionStatusBar = observer(({execution}: {execution: Workflow}) 
                 <DurationDisplay state={execution.state!}/>
             </div>
         </SplitGroup>
+      
         <ProgressBar aria-label='Execution duration..' isIndeterminate={state?.status == ExecutionStatus.Running}>
             <div className="bar">
-                <div className="fill" style={{width: '100%'}} />
+                <div className={`h-full ${execution.state?.status == 'Succeeded' ? 'bg-green-700' : execution.state?.status == 'Failed' ? 'bg-red-600' : execution.state?.status == 'Running' ? 'fill' : ''}`} style={{width: '100%'}} />
+         
             </div>
         </ProgressBar>
     </>
@@ -61,7 +76,7 @@ const DurationDisplay = observer( ({state}: {state: WorkflowState}) => {
 
     const duration = friendlyDuration(state!)
 
-    return <div><div>{duration}</div><div>Duration</div></div>
+    return <div className="text-center"><div className="font-mono text-xl">{duration}</div><div class="text-sm font-neutral-800">Duration</div></div>
 })
 
 
