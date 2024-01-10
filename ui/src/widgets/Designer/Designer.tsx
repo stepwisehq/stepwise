@@ -27,6 +27,7 @@ export const Designer = observer(({workflow}: DesignerProps) => {
 
     const nodeTypes = useMemo(() => ({ step: StepNode }), [])
     const onConnect = useCallback((params: any) => setEdges((eds) => addEdge(params, eds)), [setEdges])
+    const defaultViewport = { x: 300, y: 100, zoom: 1 };
 
     useEffect(() => {
         setNodes(wfNodes)
@@ -35,13 +36,15 @@ export const Designer = observer(({workflow}: DesignerProps) => {
 
     return (
     <ReactFlow
+        defaultViewport={defaultViewport}
         nodeTypes={nodeTypes}
         nodes={nodes}
         edges={edges}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
-        fitView={true}
+        
+
     >
       <MiniMap />
       <Controls />

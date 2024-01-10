@@ -153,8 +153,8 @@ const StepSettings = observer(({step}: StepSettingProps) => {
     }
 
     return (
-        <div className='h-full sw-scroller--slim p-2'>
-            <StepName name={vm.displayName} />
+        <div className='h-full sw-scroller--slim p-3'>
+            <StepName name={vm.displayName}  size="xxl"/>
             <Select
                 label="Type"
                 selectedKey={stepType(vm)}

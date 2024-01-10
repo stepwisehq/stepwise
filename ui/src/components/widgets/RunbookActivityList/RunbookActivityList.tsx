@@ -40,23 +40,23 @@ export const RunbookActivityList = ({executions}: {executions: RunbookExecution[
 const ActivityRow = ({execution}: {execution: RunbookExecution}) => {
     const { executionStatus, id } = execution
 
-    return <Item id={id} className="sw-activitylist-item">
+    return <Item id={id} className="sw-activitylist-item bg-white">
         <SplitGroup>
             <div>
                 <div>
-                    <pre><span>#{id.substring(0, 6)}</span></pre>
+                    <pre><span className="text-sm font-bold font-mono">#{id.substring(0, 6)}</span></pre>
                 </div>
                 <div>{execution.createdAt.toLocaleString()}</div>
             </div>
             <div className="ml-auto">
                 {executionStatus == ExecutionStatus.Running && <div>
-                    <IconProgress className="text-green-600"/>
+                    <IconProgress className="text-amber-600 bg-amber-100 rounded-full animate-spin"/>
                 </div>}
                 {executionStatus == ExecutionStatus.Succeeded && <div>
-                    <IconProgressCheck className="text-green-600"/>
+                    <IconProgressCheck className="text-white bg-green-700 rounded-full"/>
                 </div>}
                 {executionStatus == ExecutionStatus.Failed && <div>
-                    <IconProgressX className="text-red-600"/>
+                    <IconProgressX className="text-white bg-red-600 rounded-full"/>
                 </div>}
             </div>
         </SplitGroup>
