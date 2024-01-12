@@ -760,6 +760,13 @@ export const ResponseDto: coreClient.CompositeMapper = {
     name: "Composite",
     className: "ResponseDto",
     modelProperties: {
+      type: {
+        serializedName: "type",
+        required: true,
+        type: {
+          name: "String"
+        }
+      },
       key: {
         constraints: {
           MinLength: 1

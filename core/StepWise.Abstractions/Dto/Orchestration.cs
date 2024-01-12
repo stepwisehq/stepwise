@@ -195,7 +195,7 @@ public record BulkResponseCreateDto
 [JsonDerivedType(typeof(AckResponseDto), typeDiscriminator: nameof(PromptType.Ack))]
 [JsonDerivedType(typeof(ApprovalResponseDto), typeDiscriminator: nameof(PromptType.Approval))]
 public abstract record ResponseDto {
-    [Required, JsonIgnore]public abstract PromptType Type { get; }
+    [Required]public abstract PromptType Type { get; }
     [Required]public required string Key { get; init; }
     protected object? _value;
     public virtual object? Value { get => _value; init => _value = value; }
@@ -203,11 +203,11 @@ public abstract record ResponseDto {
 
 public record AckResponseDto : ResponseDto
 {
-    public override PromptType Type { get; } = PromptType.Ack;
+    [JsonIgnore]public override PromptType Type { get; } = PromptType.Ack;
     public new bool? Value { get => (bool?)_value; init => _value = value; }
 }
 
 public record ApprovalResponseDto : ResponseDto {
-    public override PromptType Type { get; } = PromptType.Approval;
+    [JsonIgnore]public override PromptType Type { get; } = PromptType.Approval;
     public new bool? Value { get => (bool?)_value; init => _value = value; }
 }

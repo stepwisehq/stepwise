@@ -133,6 +133,7 @@ export interface BulkResponseCreateDto {
 }
 
 export interface ResponseDto {
+  type: PromptType;
   key: string;
   /** Anything */
   value?: any;
@@ -380,6 +381,7 @@ export type AuthLogoutResponse = {
 /** Optional parameters. */
 export interface AuthLoginExternalOptionalParams
   extends coreClient.OperationOptions {
+  provider?: string;
   returnUrl?: string;
 }
 

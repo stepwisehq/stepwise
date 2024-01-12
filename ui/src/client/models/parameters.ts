@@ -68,6 +68,16 @@ export const body: OperationParameter = {
   mapper: AuthLoginDtoMapper
 };
 
+export const provider: OperationQueryParameter = {
+  parameterPath: ["options", "provider"],
+  mapper: {
+    serializedName: "provider",
+    type: {
+      name: "String"
+    }
+  }
+};
+
 export const returnUrl: OperationQueryParameter = {
   parameterPath: ["options", "returnUrl"],
   mapper: {

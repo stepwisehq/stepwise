@@ -929,9 +929,9 @@ const authLogoutOperationSpec: coreClient.OperationSpec = {
 };
 const authLoginExternalOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/auth/login-external",
-  httpMethod: "GET",
+  httpMethod: "POST",
   responses: { 200: {} },
-  queryParameters: [Parameters.returnUrl],
+  queryParameters: [Parameters.provider, Parameters.returnUrl],
   urlParameters: [Parameters.$host, Parameters.apiVersion],
   serializer
 };
