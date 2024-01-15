@@ -20,7 +20,7 @@ namespace StepWise.Data.Migrations
                 .Annotation("Npgsql:Enum:execution_status", "running,succeeded,failed,timed_out,aborted")
                 .Annotation("Npgsql:Enum:prompt_type", "boolean,text,doc,number,date,file,approval,ack")
                 .Annotation("Npgsql:Enum:step_status", "pending,running,succeeded,failed,aborted")
-                .Annotation("Npgsql:Enum:step_type", "task,prompt,pass,success,fail")
+                .Annotation("Npgsql:Enum:step_type", "task,prompt,pass,success,fail,group")
                 .Annotation("Npgsql:PostgresExtension:btree_gin", ",,")
                 .Annotation("Npgsql:PostgresExtension:citext", ",,")
                 .Annotation("Npgsql:PostgresExtension:pg_trgm", ",,");
@@ -631,6 +631,12 @@ namespace StepWise.Data.Migrations
                 {
                     table.PrimaryKey("pk_executions", x => x.id);
                     table.ForeignKey(
+                        name: "fk_executions_users_author_id",
+                        column: x => x.author_id,
+                        principalTable: "asp_net_users",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
                         name: "fk_executions_workflow_revisions_workflow_temp_id",
                         columns: x => new { x.workflow_id, x.workflow_revision },
                         principalTable: "wf_revisions",
@@ -763,7 +769,7 @@ namespace StepWise.Data.Migrations
                     execution_id = table.Column<Guid>(type: "uuid", nullable: false),
                     input_step_id = table.Column<Guid>(type: "uuid", nullable: true),
                     output_step_id = table.Column<Guid>(type: "uuid", nullable: true),
-                    data = table.Column<JsonElement>(type: "jsonb", nullable: false)
+                    data = table.Column<JsonElement>(type: "json", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -1025,6 +1031,8 @@ namespace StepWise.Data.Migrations
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     prompt_id = table.Column<Guid>(type: "uuid", nullable: false),
                     author_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     step_id = table.Column<Guid>(type: "uuid", nullable: true),
                     execution_id = table.Column<Guid>(type: "uuid", nullable: true),
                     prompt_step_id = table.Column<Guid>(type: "uuid", nullable: true),
@@ -1036,6 +1044,12 @@ namespace StepWise.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("pk_execution_responses", x => x.id);
+                    table.ForeignKey(
+                        name: "fk_execution_responses_asp_net_users_author_id",
+                        column: x => x.author_id,
+                        principalTable: "asp_net_users",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "fk_execution_responses_execution_prompts_prompt_id",
                         column: x => x.prompt_id,
@@ -1340,6 +1354,11 @@ namespace StepWise.Data.Migrations
                 column: "execution_id");
 
             migrationBuilder.CreateIndex(
+                name: "ix_executions_author_id",
+                table: "wf_executions",
+                column: "author_id");
+
+            migrationBuilder.CreateIndex(
                 name: "ix_wf_executions_workflow_id_workflow_revision",
                 table: "wf_executions",
                 columns: new[] { "workflow_id", "workflow_revision" });
@@ -1349,6 +1368,11 @@ namespace StepWise.Data.Migrations
                 table: "wf_prompts",
                 columns: new[] { "step_id", "key" },
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "ix_execution_responses_author_id",
+                table: "wf_responses",
+                column: "author_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_execution_responses_prompt_id",
@@ -1387,21 +1411,16 @@ namespace StepWise.Data.Migrations
                 column: "org_id");
 
             migrationBuilder.CreateIndex(
-                name: "ix_workspaces_key",
+                name: "ix_workspaces_org_id_key",
                 table: "workspaces",
-                column: "key",
+                columns: new[] { "org_id", "key" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "ix_workspaces_name",
+                name: "ix_workspaces_org_id_name",
                 table: "workspaces",
-                column: "name",
+                columns: new[] { "org_id", "name" },
                 unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "ix_workspaces_org_id",
-                table: "workspaces",
-                column: "org_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_workspaces_runbook_container_id",
@@ -1518,9 +1537,6 @@ namespace StepWise.Data.Migrations
                 name: "wf_steps");
 
             migrationBuilder.DropTable(
-                name: "asp_net_users");
-
-            migrationBuilder.DropTable(
                 name: "workspaces");
 
             migrationBuilder.DropTable(
@@ -1528,6 +1544,9 @@ namespace StepWise.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "item_containers");
+
+            migrationBuilder.DropTable(
+                name: "asp_net_users");
 
             migrationBuilder.DropTable(
                 name: "wf_revisions");

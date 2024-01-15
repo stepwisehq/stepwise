@@ -92,6 +92,6 @@ public class OrchestrationEntityConfiguration {
         builder.Entity<ExecutionData>()
             .ToTable("wf_data")
             .Property(d => d.Data)
-                .HasColumnType("json");
+            .HasColumnType("json");
     }
 }
