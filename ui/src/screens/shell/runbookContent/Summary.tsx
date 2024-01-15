@@ -20,7 +20,7 @@ export const Summary = observer(() => {
     if (!workflow || !wfState || !runbookEx) return <></>
 
     return  <div className="sw-scroller h-full">
-        <div className="flex flex-col py-4 px-2 gap-4">
+        <div className="flex flex-col py-4 px-2 gap-4 max-w-5xl mx-auto">
             <SplitGroup>
                 <div className="flex gap-2 text-5xl items-center">
                     <SwIcon icon={IconBolt}/>

@@ -51,5 +51,20 @@ const ActivityTab = observer(() => {
         runbooks.loadRunbookExecutions(runbook!)
     }, [runbook])
 
-    return <div className="h-full sw-scroller--slim"><RunbookActivityList executions={runbook?.executions || []}/></div>
+    if(runbook?.executions.length > 0){
+       return (
+        <div className="h-full sw-scroller--slim">
+            <RunbookActivityList executions={runbook?.executions || []}/>
+        </div> 
+       )
+    } else {
+        return (
+            <div className="my-12 text-center">
+                <img src="/images/svg/pencilpointer.svg" className="mx-auto" />
+                <div className="font-bold mt-3">No Runbooks have been executed</div>
+                <div className="mt-1">Run this runbook to get started</div>
+            </div>
+        )
+    }
+    
 })
