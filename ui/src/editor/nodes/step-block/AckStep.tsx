@@ -35,11 +35,11 @@ export const AckStep = observer(({step}: AckStepProps) => {
     return <>
         <div contentEditable={false} className='bg-slate-200 flex items-center p-2 justify-between'>
             <div className="flex justify-start items-center space-x-1 bg-neutral-50 rounded pr-2">
-                
+
                 <StepIcon iconType={step.displayType} size="sm"/>
                 <StepName name={step.displayName} />
             </div>
-   
+
             <AckButton onPress={onSubmit} step={step} active={workspaceCtx.mode == WorkspaceMode.Execute}/>
         </div>
     </>
@@ -69,7 +69,7 @@ const AckButton = observer(({step, active, onPress}: AckButtonProps) => {
 
     if(workspaceCtx.mode == WorkspaceMode.Write){
         return (
-            <SwButton onPress={() => {workflow.selectedStep = step}} size="sm" style='secondary' variant={variant}>
+            <SwButton onPress={() => {workflow!.selectedStep = step}} size="sm" variant={variant}>
                 <SwText>edit</SwText>
             </SwButton>
         )

@@ -348,7 +348,7 @@ export type Step = PromptStep | TaskStep
 
 export abstract class AbstractStep {
     abstract type: StepType
-    abstract displayType: string
+    abstract displayType: StepDisplayType
     @observable accessor localRev = 0
     @observable accessor id: string = uuidv4()
     @observable accessor key!: string
@@ -534,7 +534,7 @@ export class PromptStep extends AbstractStep {
 
 export class TaskStep extends AbstractStep {
     type = StepType.Task
-    displayType: string = 'Task'
+    displayType: StepDisplayType = 'Task'
     @observable accessor task: string = "HttpReq"
     @observable accessor parameters: any = {}
 
@@ -556,6 +556,10 @@ export class TaskStep extends AbstractStep {
         return {type: StepType.Task, task: this.task, parameters: cloneDeep(this.parameters), ...def}
     }
 }
+
+/** UI specific step type depending on step configuration.
+ * ie a prompt step with only an approval prompt will have an "Approval" display type. */
+export type StepDisplayType = 'Task' | 'Approval' | 'Confirmation' | 'Unknown'
 
 export enum PromptType {
     Approval = "Approval",

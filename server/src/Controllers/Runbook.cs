@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -6,16 +7,16 @@ using Microsoft.EntityFrameworkCore;
 using Swashbuckle.AspNetCore.Annotations;
 
 using StepWise.Authorization;
-using StepWise.Data.Models;
 using StepWise.Data.Extensions;
+using StepWise.Data.Models;
 using StepWise.Dto;
-using StepWise.Orchestration;
-using StepWise.Services;
-using StepWise.Prose.Model;
 using StepWise.Json.Extensions;
-using System.Text.Json.Nodes;
+using StepWise.Orchestration;
+using StepWise.Prose.Model;
+using StepWise.Services;
 
-namespace StepWise.Controllers;
+
+namespace StepWise.Server.Controllers;
 
 [Route("api/v{apiVersion:apiVersion}/[controller]")]
 [ApiController]
@@ -45,8 +46,6 @@ public class RunbooksController : ControllerBase {
     [SwaggerOperation(Summary = "List Runbooks by Org")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks", Name = "RunbookListByOrg")]
     public async Task<ActionResult<IEnumerable<RunbookDto>>> ListByOrg(int orgId) {
-        Console.WriteLine("Checking auth");
-        Console.WriteLine(User.Dump());
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), RunbookOperations.List);
         if (!authResult.Succeeded) return Forbid();
 
@@ -110,7 +109,6 @@ public class RunbooksController : ControllerBase {
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/{workspaceId:int}/[controller]", Name = "RunbookCreate")]
     [ProducesResponseType(typeof(RunbookDto), 201)]
     public async Task<ActionResult<RunbookDto>> Create(int orgId, int workspaceId, [Required]RunbookCreateDto dto) {
-        Console.WriteLine(User.Dump());
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), RunbookOperations.Create);
         if (!authResult.Succeeded) return Forbid();
 

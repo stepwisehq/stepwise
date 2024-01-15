@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using PolyJson;
 using ProtoBuf;
 
 namespace StepWise.Orchestration.Dto;
@@ -139,9 +140,9 @@ public record ExecutionPromptDto {
     Responses { get; init; } = [];
 }
 
-[JsonPolymorphic(TypeDiscriminatorPropertyName = "type", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
-[JsonDerivedType(typeof(AckResponseRecordDto), typeDiscriminator: nameof(PromptType.Ack))]
-[JsonDerivedType(typeof(ApprovalResponseRecordDto), typeDiscriminator: nameof(PromptType.Approval))]
+[PolyJsonConverter("type")]
+[PolyJsonConverter.SubType(typeof(AckResponseRecordDto), nameof(PromptType.Ack))]
+[PolyJsonConverter.SubType(typeof(ApprovalResponseRecordDto), nameof(PromptType.Approval))]
 public abstract record ResponseRecordDto {
     [Required, JsonIgnore] public abstract PromptType Type { get; }
     [Required] public required AuthorDto
@@ -191,9 +192,9 @@ public record BulkResponseCreateDto
 }
 
 
-[JsonPolymorphic(TypeDiscriminatorPropertyName = "type", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
-[JsonDerivedType(typeof(AckResponseDto), typeDiscriminator: nameof(PromptType.Ack))]
-[JsonDerivedType(typeof(ApprovalResponseDto), typeDiscriminator: nameof(PromptType.Approval))]
+[PolyJsonConverter("type")]
+[PolyJsonConverter.SubType(typeof(AckResponseDto), nameof(PromptType.Ack))]
+[PolyJsonConverter.SubType(typeof(ApprovalResponseDto), nameof(PromptType.Approval))]
 public abstract record ResponseDto {
     [Required]public abstract PromptType Type { get; }
     [Required]public required string Key { get; init; }
@@ -203,11 +204,11 @@ public abstract record ResponseDto {
 
 public record AckResponseDto : ResponseDto
 {
-    [JsonIgnore]public override PromptType Type { get; } = PromptType.Ack;
+    public override PromptType Type { get; } = PromptType.Ack;
     public new bool? Value { get => (bool?)_value; init => _value = value; }
 }
 
 public record ApprovalResponseDto : ResponseDto {
-    [JsonIgnore]public override PromptType Type { get; } = PromptType.Approval;
+    public override PromptType Type { get; } = PromptType.Approval;
     public new bool? Value { get => (bool?)_value; init => _value = value; }
 }

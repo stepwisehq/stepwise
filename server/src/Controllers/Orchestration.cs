@@ -19,7 +19,7 @@ using StepWise.Services;
 using System.Data.Common;
 using StepWise.Data.Interceptors;
 
-namespace StepWise.Controllers;
+namespace StepWise.Server.Controllers;
 
 [ApiController]
 public class OrchestrationController : ControllerBase {
@@ -233,33 +233,7 @@ public class OrchestrationController : ControllerBase {
         if (!authResult.Succeeded) return Forbid();
 
         var userId = Guid.Parse(_userM.GetUserId(User));
-
         await _orch.Respond(orgId, executionId, dto.ToResponses(userId));
-
-        // var execution = await _db.Executions
-        //     .Include(e => e.Workflow)
-        //     .Include(e => e.Steps)
-        //     .ThenInclude(e => e.Prompts)
-        //     .Where(e => e.Id == executionId)
-        //     .FirstAsync();
-        // await _db.ExecutionResponses.Where(e => e.ExecutionId == executionId).LoadAsync();
-        // execution.Init();
-        // Console.WriteLine(execution.Dump());
-
-        // foreach (var resp in dto.Prompts) {
-        //     switch (resp) {
-        //         case AckResponseDto ackResp:
-        //             execution.Respond(dto.Step, resp.Key, ackResp.ToResponse(userId)); break;
-        //         case ApprovalResponseDto approvalResp:
-        //             execution.Respond(dto.Step, resp.Key, approvalResp.ToResponse(userId)); break;
-        //     }
-        // }
-
-        // execution.Run();
-
-        // Console.WriteLine(execution.Dump());
-        // Console.WriteLine(_db.ChangeTracker.DebugView.ShortView);
-        // await _db.SaveChangesAsync();
 
         return true;
     }
@@ -283,6 +257,8 @@ public class OrchestrationController : ControllerBase {
         [FromRoute][Required]Guid executionId,
         [FromHeader]FileCreateDto dto)
     {
+        var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
+        if (!authResult.Succeeded) return Forbid();
         return await _CreateStepAttachment(orgId, dto, executionId, null);
     }
 
@@ -294,6 +270,8 @@ public class OrchestrationController : ControllerBase {
         [FromRoute][Required]Guid stepId,
         [FromHeader]FileCreateDto dto)
     {
+        var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
+        if (!authResult.Succeeded) return Forbid();
         return await _CreateStepAttachment(orgId, dto, executionId, stepId);
     }
 
@@ -350,11 +328,10 @@ public class OrchestrationController : ControllerBase {
         }).ToList();
     }
 
-    [AllowAnonymous]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{workflowId:Guid}/timings", Name="WorkflowHistoryGet")]
     public async Task<ActionResult<List<ExecutionReportDto>>> GetWorkflowHistory(int orgId, Guid workflowId) {
-        // var authRes = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
-        // if (!authRes.Succeeded) return Forbid();
+        var authRes = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
+        if (!authRes.Succeeded) return Forbid();
 
         var executions = await _db.Executions
             .Where(e => e.OrgId == orgId && e.Workflow.WorkflowId == workflowId && e.FinishedAt != null)

@@ -2,12 +2,15 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
+using LinqToDB;
+
+using StepWise.Authorization;
 using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.Services.Storage;
-using LinqToDB;
 
-namespace StepWise.Controllers;
+
+namespace StepWise.Server.Controllers;
 
 [Route("api/v{apiVersion:apiVersion}/[controller]")]
 [ApiController]
@@ -34,9 +37,11 @@ public class UsersController : ControllerBase {
         _linkGen = linkGen;
     }
 
-    [AllowAnonymous]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/users", Name = "UserList")]
     public async Task<ActionResult<List<UserDto>>> ListOrgUsers(int orgId, [FromQuery]string? query) {
+        var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
+        if (!authResult.Succeeded) return Forbid();
+
         var dbUsers = await _db.Users.Where(u => u.OrgId == orgId && u.Email!.StartsWith(query)).ToListAsync();
         return dbUsers.Select(u => UserDto.FromEntity(u)).ToList();
     }

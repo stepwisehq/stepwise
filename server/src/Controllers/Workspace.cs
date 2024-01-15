@@ -7,7 +7,9 @@ using Swashbuckle.AspNetCore.Annotations;
 using StepWise.Authorization;
 using StepWise.Data.Models;
 using StepWise.Dto;
-namespace StepWise.Controllers;
+
+
+namespace StepWise.Server.Controllers;
 
 [Route("api/v{apiVersion:apiVersion}/[controller]")]
 [ApiController]

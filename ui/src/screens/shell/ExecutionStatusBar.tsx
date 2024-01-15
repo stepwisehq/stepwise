@@ -56,11 +56,11 @@ export const ExecutionStatusBar = observer(({execution}: {execution: Workflow}) 
                 <DurationDisplay state={execution.state!}/>
             </div>
         </SplitGroup>
-      
+
         <ProgressBar aria-label='Execution duration..' isIndeterminate={state?.status == ExecutionStatus.Running}>
             <div className="bar">
                 <div className={`h-full ${execution.state?.status == 'Succeeded' ? 'bg-green-700' : execution.state?.status == 'Failed' ? 'bg-red-600' : execution.state?.status == 'Running' ? 'fill' : ''}`} style={{width: '100%'}} />
-         
+
             </div>
         </ProgressBar>
     </>
@@ -76,7 +76,7 @@ const DurationDisplay = observer( ({state}: {state: WorkflowState}) => {
 
     const duration = friendlyDuration(state!)
 
-    return <div className="text-center"><div className="font-mono text-xl">{duration}</div><div class="text-sm font-neutral-800">Duration</div></div>
+    return <div className="text-center"><div className="font-mono text-xl">{duration}</div><div className="text-sm font-neutral-800">Duration</div></div>
 })
 
 

@@ -11,7 +11,8 @@ using StepWise.OpenApi;
 using StepWise.Services;
 using StepWise.Services.Storage;
 
-namespace StepWise.Controllers;
+
+namespace StepWise.Server.Controllers;
 
 [Route("api/v{apiVersion:apiVersion}/[controller]")]
 [ApiController]

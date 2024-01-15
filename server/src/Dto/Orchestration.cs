@@ -133,7 +133,6 @@ public static class EntityDtoExtensions {
             Name = entity.Name,
             Type = entity.Type,
             IsSatisfied = entity.IsSatisfied,
-            // Value = entity.GetValue()
         };
 
         entity.GetResponses().ForEach(r => dto.Responses.Add(r.ToDto()));

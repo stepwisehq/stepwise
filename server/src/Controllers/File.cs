@@ -1,18 +1,15 @@
-using System.ComponentModel.DataAnnotations;
-using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-
 
 using StepWise.Authorization;
 using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.OpenApi;
-using StepWise.IO;
 using StepWise.Services.Storage;
 
-namespace StepWise.Controllers;
+
+namespace StepWise.Server.Controllers;
 
 [Route("api/v{apiVersion:apiVersion}/[controller]")]
 [ApiController]

@@ -13,8 +13,8 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 
-export const Default: Story = {
-    render: () => <RunbookSearchBar items={[
-        { id: '0', name: "Promirror Collab Performance", preview: "And this is the exact issue people hit early on with <b>prosemirror</b>-collab performance"}
-    ]}/>
-}
+// export const Default: Story = {
+//     render: () => <RunbookSearchBar items={[
+//         { id: '0', name: "Promirror Collab Performance", preview: "And this is the exact issue people hit early on with <b>prosemirror</b>-collab performance"}
+//     ]}/>
+// }

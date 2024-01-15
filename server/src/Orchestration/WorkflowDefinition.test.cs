@@ -17,7 +17,7 @@ public class WorkflowTest
     public static string Json = """
         {
             "startAt": "Foo1",
-            "states": {
+            "steps": {
                 "Foo1": {
                     "type": "Prompt",
                     "next": null,

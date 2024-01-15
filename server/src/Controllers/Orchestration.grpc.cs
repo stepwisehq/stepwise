@@ -13,8 +13,9 @@ using StepWise.Data.Models;
 using StepWise.OpenApi;
 using StepWise.IO;
 using StepWise.Orchestration;
+using StepWise.Grpc.Services;
 
-namespace StepWise.Grpc.Services;
+namespace StepWise.Server.Grpc.Services;
 
 public class WorkflowService : IWorkflowService {
     private readonly ILogger<WorkflowService> _logger;

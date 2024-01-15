@@ -1,22 +1,23 @@
 import { SwIcon } from "@/components/Icon/Icon"
+import { StepDisplayType } from "@/stores/WorkflowDefinition"
 import {  IconWebhook, IconUsers, IconChecks } from "@tabler/icons-react"
 import clsx from 'clsx'
 
 interface StepIconProps{
-    iconType: 'Confirmation' | 'Task' | 'Approval',
+    iconType: StepDisplayType,
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'
 }
 
 const BaseIconStyles = {
-  size: {
-      xs: 'w-4 h-4',
-      sm: 'w-6 h-6',
-      md: 'w-8 h-8',
-      lg: 'w-12 h-12',
-      xl: 'w-16 h-16',
-      xxl: 'w-24 h-24',
-      xxxl: 'w-32 h-32',
-  }
+    size: {
+        xs: 'w-4 h-4',
+        sm: 'w-6 h-6',
+        md: 'w-8 h-8',
+        lg: 'w-12 h-12',
+        xl: 'w-16 h-16',
+        xxl: 'w-24 h-24',
+        xxxl: 'w-32 h-32',
+    }
 }
 const iconMap = {
     'Confirmation': {
@@ -31,6 +32,10 @@ const iconMap = {
         icon: IconUsers,
         color: '#E0891C',
     },
+    'Unknown': {
+        icon: IconUsers,
+        color: '#E0891C',
+    },
 }
 
 export const StepIcon = ( props: StepIconProps) => {
@@ -41,8 +46,8 @@ export const StepIcon = ( props: StepIconProps) => {
     } = props
     return (
     <div className={clsx( BaseIconStyles.size[size], "flex-none rounded justify-center flex items-center" )}
-    
-     style={{ backgroundColor: iconMap[iconType].color }}>
+
+        style={{ backgroundColor: iconMap[iconType].color }}>
      <SwIcon icon={iconMap[iconType].icon} className="text-white w-full h-full p-1" />
     </div>
     )

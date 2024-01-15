@@ -21,7 +21,7 @@ using StepWise.Services.Mail;
 using StepWise.Services;
 
 
-namespace StepWise.Controllers;
+namespace StepWise.Server.Controllers;
 
 [AllowAnonymous]
 [Route("api/v{apiVersion:apiVersion}/[controller]")]

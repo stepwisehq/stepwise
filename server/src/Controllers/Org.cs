@@ -7,7 +7,7 @@ using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.Orchestration;
 
-namespace StepWise.Controllers;
+namespace StepWise.Server.Controllers;
 
 [Route("api/v{apiVersion:apiVersion}/[controller]")]
 [ApiController]
@@ -38,9 +38,11 @@ public class OrgsController : ControllerBase {
         return Ok(OrgDto.FromEntity(org));
     }
 
-    [AllowAnonymous]
     [HttpGet("{orgId}/status", Name = "OrgGetStatus")]
     public async Task<ActionResult<OrgStatusDto>> GetStatus([Required]int orgId) {
+        var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
+        if (!authResult.Succeeded) return Forbid();
+
         var promptCount = await _db.ExecutionSteps.Where(s => s.OrgId == orgId && s.Status == StepStatus.Running && s.Type == StepType.Prompt).CountAsync();
         var runningExecutionCount = await _db.Executions.Where(s => s.OrgId == orgId &&  s.Status == ExecutionStatus.Running).CountAsync();
         var completedExecutions = await _db.Executions.Where(s => s.OrgId == orgId &&  s.FinishedAt != null).Select(s => new { s.Status }).ToListAsync();

@@ -27,14 +27,14 @@ export const TaskStep = observer(({step}: TaskStepProps) => {
                     <StepIcon iconType={step.displayType} size="sm"/>
                     <StepName name={step.displayName} />
                 </div>
-                     {workspaceCtx.mode == WorkspaceMode.Execute && <TaskIcon step={step} /> }
-                <SwButton onPress={() => {workflow.selectedStep = step}} size="sm" style='secondary' variant="secondary">
-           
+                    <TaskIcon step={step} />
+                <SwButton onPress={() => {workflow!.selectedStep = step}} size="sm" variant="secondary">
+
                 <SwText>edit</SwText>
-              
+
             </SwButton>
             </div>
-           
+
         )
     } else {
         return (

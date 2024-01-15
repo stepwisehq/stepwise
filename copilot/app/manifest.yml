@@ -72,6 +72,10 @@ secrets:
     secretsmanager: '${COPILOT_APPLICATION_NAME}/${COPILOT_ENVIRONMENT_NAME}/smtp:username::'
   SW_Mail__Smtp__Password:
     secretsmanager: '${COPILOT_APPLICATION_NAME}/${COPILOT_ENVIRONMENT_NAME}/smtp:password::'
+  SW_Auth__Google__ClientId:
+    secretsmanager: '${COPILOT_APPLICATION_NAME}/${COPILOT_ENVIRONMENT_NAME}/auth-google:clientId::'
+  SW_Auth__Google__ClientSecret:
+    secretsmanager: '${COPILOT_APPLICATION_NAME}/${COPILOT_ENVIRONMENT_NAME}/auth-google:clientSecret::'
 
 # You can override any of the values defined above by environment.
 #environments:
