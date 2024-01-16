@@ -27,7 +27,7 @@ http:
 image:
   # Docker build arguments. For additional overrides: https://aws.github.io/copilot-cli/docs/manifest/lb-web-service/#image-build
   # build: server/Dockerfile
-  location: 305527289111.dkr.ecr.us-east-2.amazonaws.com/stepwise/app@sha256:1025cd77dd61f655dc38545da5d8ba2ad2baa1ea304b1e83e03dcaf8df872383
+  location: 305527289111.dkr.ecr.us-east-2.amazonaws.com/stepwise/app@sha256:0d81bb727047ece8b974a804652b5b1695750c1cfa3f6fee1df29691c20790cf
   # Port exposed through your container to route traffic to it.
   port: 5000
 
@@ -73,9 +73,9 @@ secrets:
   SW_Mail__Smtp__Password:
     secretsmanager: '${COPILOT_APPLICATION_NAME}/${COPILOT_ENVIRONMENT_NAME}/smtp:password::'
   SW_Auth__Google__ClientId:
-    secretsmanager: '${COPILOT_APPLICATION_NAME}/${COPILOT_ENVIRONMENT_NAME}/auth-google:clientId::'
+    secretsmanager: '${COPILOT_APPLICATION_NAME}/${COPILOT_ENVIRONMENT_NAME}/gauth:clientId::'
   SW_Auth__Google__ClientSecret:
-    secretsmanager: '${COPILOT_APPLICATION_NAME}/${COPILOT_ENVIRONMENT_NAME}/auth-google:clientSecret::'
+    secretsmanager: '${COPILOT_APPLICATION_NAME}/${COPILOT_ENVIRONMENT_NAME}/gauth:clientSecret::'
 
 # You can override any of the values defined above by environment.
 #environments:

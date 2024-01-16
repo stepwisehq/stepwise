@@ -41,6 +41,7 @@ using StepWise.Server.Security;
 using StepWise.Services;
 using StepWise.Services.Mail;
 using StepWise.Services.Storage;
+using Microsoft.AspNetCore.HttpOverrides;
 
 
 #if (DEBUG)
@@ -251,6 +252,12 @@ builder.Services.ConfigureApplicationCookie(options =>{
     };
 });
 
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders =
+        ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+});
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(name: "Any", policy  => {
@@ -275,8 +282,8 @@ var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment() || IsDebugBuild) {
-    app.UseForwardedHeaders();
     app.UseDeveloperExceptionPage();
+    app.UseForwardedHeaders();
     app.UseMigrationsEndPoint();
     // app.UseHttpLogging();
 
@@ -294,6 +301,8 @@ if (app.Environment.IsDevelopment() || IsDebugBuild) {
             options.SwaggerEndpoint( url, name );
         }
     } );
+} else {
+    app.UseForwardedHeaders();
 }
 
 using (var serviceScope = app.Services.CreateScope()) {

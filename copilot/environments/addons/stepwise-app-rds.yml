@@ -24,6 +24,10 @@ Parameters:
     Type: String
     Description: The IDs of the public subnets in which to create the Aurora Serverless v2 cluster.
     Default: ""
+  ArtifactKeyARN:
+    Type: String
+    Description: The KMS key ARN
+    Default: ""
 
 Mappings:
   stepwiseapprdsEnvScalingConfigurationMap:
@@ -120,6 +124,7 @@ Resources:
       'aws:copilot:description': 'The stepwiseapprds Aurora Serverless v2 database cluster'
     Type: 'AWS::RDS::DBCluster'
     Properties:
+      EnableIAMDatabaseAuthentication: true
       MasterUsername:
         !Join [ "",  [ '{{resolve:secretsmanager:', !Ref stepwiseapprdsAuroraSecret, ":SecretString:username}}" ]]
       MasterUserPassword:
