@@ -6,7 +6,7 @@ import { useWorkspaceCtx } from "@/contexts"
 import { Execution } from "@/stores/Execution"
 import { RunbookExecution } from "@/stores/Runbook"
 import { ExecutionStatus, Prompt, PromptStep, Response, ResponseRec, Step, StepState, StepType, Workflow, WorkflowState } from "@/stores/WorkflowDefinition"
-import { IconBolt, IconCircleCheck, IconCircleX, IconProgress } from "@tabler/icons-react"
+import { IconCheck, IconClock, IconKey, IconCircleCheck, IconCircleX, IconProgress, IconProgressCheck, IconProgressX } from "@tabler/icons-react"
 import humanizeDuration from "humanize-duration"
 import { observer } from "mobx-react-lite"
 
@@ -19,17 +19,9 @@ export const Summary = observer(() => {
 
     if (!workflow || !wfState || !runbookEx) return <></>
 
-    return  <div className="sw-scroller h-full">
+    return  <div className="sw-scroller h-full xl:max-w-4xl 2xl:max-w-5xl 3xl:max-w-6xl mx-auto">
         <div className="flex flex-col py-4 px-2 gap-4 max-w-5xl mx-auto">
-            <SplitGroup>
-                <div className="flex gap-2 text-5xl items-center">
-                    <SwIcon icon={IconBolt}/>
-                    Execution
-                </div>
-                <div>
-                    <StatusBadge status={wfState.status}/>
-                </div>
-            </SplitGroup>
+          
             <QuickRef state={wfState} runbookEx={runbookEx}/>
             <Steps workflow={workflow}/>
         </div>
@@ -57,7 +49,7 @@ const QuickRef = ({state, runbookEx}: {state: WorkflowState, runbookEx: RunbookE
         `${humanizeDuration((state.finishedAt.getTime() - state.startedAt.getTime()), {maxDecimalPoints: 0, largest: 2, delimiter: ' '})}`
         : '-- --'
 
-    return <div className="flex gap-8 bg-gray-100 rounded rounded-md p-4">
+    return <div className="grid grid-cols-4 gap-2 rounded-md py-4">
         <QuickRefItem label="Duration" data={duration} />
         <QuickRefItem label="Trigger" data={"Manual"} />
         <QuickRefItem label="Id" data={`#${runbookEx.id.split('-')[0].slice(0, 6)}`} />
@@ -66,25 +58,44 @@ const QuickRef = ({state, runbookEx}: {state: WorkflowState, runbookEx: RunbookE
 }
 
 const QuickRefItem = ({label, data}: {label: string, data: string}) => (
-    <div className="flex flex-col items-center text-center">
-        <span className="">{label}</span>
-        <span className="text-5xl font-bold">{data}</span>
+    <div className="flex flex-col items-center text-center bg-gray-100 rounded-xl p-3 ">
+        <div className="uppercase tracking-wide text-xs  text-gray-500">{label}</div>
+        <div className="text-2xl font-bold text-ellipsis overflow-hidden max-w-[100px] xl:max-w-[160px]">{data}</div>
     </div>
 )
 
 const Steps = ({workflow}: {workflow: Workflow}) => {
     return <div className="flex flex-col gap-2">
-        {workflow.stepList.map(s => <StepItem step={s}/>)}
+        {workflow.stepList.map((s, index) => <StepItem step={s} index={index}/>)}
     </div>
 }
 
 
-const StepItem = ({step}: {step: Step}) => {
-    return <div className="border border-slate-500 p-2 rounded">
-        {step.key}
-        <div className="ml-2">
-            {step instanceof PromptStep && Array.from(step.prompts.values()).map(p => <PromptItem prompt={p}/>)}
+const StepItem = ({step, index}: {step: Step, index: number}) => {
+    const duration = (step.startedAt && step.finishedAt) ?
+    `${humanizeDuration((step.finishedAt.getTime() - step.startedAt.getTime()), {maxDecimalPoints: 0, largest: 2, delimiter: ' '})}`
+    : '-- --'
+    return <div className="border border-neutral-300 p-4 rounded-lg flex flex-row justify-between space-x-4">
+        <div className="flex justify-start items-start">
+            <div className="h-6 w-6 bg-black text-white rounded-full flex items-center justify-center mr-3">{index+1}</div>
+                <div className="">
+                    <div className="text-3xl -mt-1">{step.displayName}</div>
+                    <div className="text-sm text-neutral-500">{step.comment}</div>
+                    <div className="mt-3 text-xs">
+                        <span className="font-mono bg-amber-50 text-amber-700 rounded-full px-2 py-1">
+                            <IconClock size="15" className="-mt-[.6px] mr-1 inline-block"/>
+                            {duration}
+                        </span>
+                        <span className="font-mono bg-cyan-50 text-cyan-700 rounded-full px-2 py-1">
+                            <IconKey size="15" className="-mt-[.6px] mr-1 inline-block"/>
+                            {step.id}
+                        </span>
+                    </div>
+            </div>
         </div>
+        
+        <StatusBadge status={step.status}/>
+        
     </div>
 }
 
