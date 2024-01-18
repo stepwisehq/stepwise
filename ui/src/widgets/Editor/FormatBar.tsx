@@ -37,9 +37,9 @@ export const FormatBar = observer(() => {
                     <AlignTextCenter/>
                     <AlignTextRight/>
                 </div>
-                {/* <div className="flex gap-x-0.5">
+                 <div className="flex gap-x-0.5">
                     <Embed/>
-                </div> */}
+                </div> 
                 <div className="flex gap-x-0.5">
                     <Table/>
                     <AddRowAfter/>
