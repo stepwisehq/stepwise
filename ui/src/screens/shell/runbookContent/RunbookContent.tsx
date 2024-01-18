@@ -46,7 +46,7 @@ RunbookContent.displayName = 'MainContent'
 const RunbookLeftContent = observer(() => {
     return (
         <div
-            className="bg-neutral-100 w-[300px] flex-none dark:bg-zinc-900 border-r border-gray-300 dark:border-zinc-700"
+            className="bg-neutral-100 lg:w-[200px] xl:w-[250px] 2xl:w-[300px] flex-none dark:bg-zinc-900 border-r border-gray-300 dark:border-zinc-700"
         >
             <LeftPanel/>
         </div>
