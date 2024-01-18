@@ -22,7 +22,7 @@ export const Component =  observer((props: NodeViewProps) => {
             data-drag-handle
         >
             <SwButton className="absolute top-0 left-0" onPress={() => setKey(key + 1)}>Refresh</SwButton>
-            <iframe key={key} ref={ref} className="w-full aspect-video" src={src} sandbox="allow-scripts allow-same-origin"/>
+            <iframe key={key} ref={ref} className="w-[780px] h-[300px]" src={src} sandbox="allow-scripts allow-same-origin"/>
         </NodeViewWrapper>
     )
 })
