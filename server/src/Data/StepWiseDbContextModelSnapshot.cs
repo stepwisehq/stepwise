@@ -243,6 +243,10 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("email_confirmed");
 
+                    b.Property<bool>("IsSysAdmin")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_sys_admin");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean")
                         .HasColumnName("lockout_enabled");
@@ -261,7 +265,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("character varying(256)")
                         .HasColumnName("normalized_user_name");
 
-                    b.Property<int>("OrgId")
+                    b.Property<int?>("OrgId")
                         .HasColumnType("integer")
                         .HasColumnName("org_id");
 
@@ -1419,6 +1423,29 @@ namespace StepWise.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("StepWise.Data.Models.UserOrgMembership", b =>
+                {
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_primary");
+
+                    b.HasKey("OrgId", "UserId")
+                        .HasName("pk_user_org_memberships");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_user_org_memberships_user_id");
+
+                    b.ToTable("user_org_memberships", (string)null);
+                });
+
             modelBuilder.Entity("StepWise.Data.Models.Workspace", b =>
                 {
                     b.Property<int>("Id")
@@ -2017,8 +2044,6 @@ namespace StepWise.Data.Migrations
                     b.HasOne("StepWise.Data.Models.Organization", "Org")
                         .WithMany()
                         .HasForeignKey("OrgId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
                         .HasConstraintName("fk_asp_net_users_orgs_org_id");
 
                     b.Navigation("Org");
@@ -2313,6 +2338,27 @@ namespace StepWise.Data.Migrations
                     b.Navigation("Workflow");
                 });
 
+            modelBuilder.Entity("StepWise.Data.Models.UserOrgMembership", b =>
+                {
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
+                        .WithMany()
+                        .HasForeignKey("OrgId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_org_memberships_orgs_org_id");
+
+                    b.HasOne("StepWise.Data.Models.ApplicationUser", "User")
+                        .WithMany("OrgMemberships")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_org_memberships_users_user_id");
+
+                    b.Navigation("Org");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("StepWise.Data.Models.Workspace", b =>
                 {
                     b.HasOne("StepWise.Data.Models.Organization", "Org")
@@ -2495,6 +2541,11 @@ namespace StepWise.Data.Migrations
                         .WithMany("Responses")
                         .HasForeignKey("ApprovalPromptId")
                         .HasConstraintName("fk_wf_responses_wf_prompts_approval_prompt_id");
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.ApplicationUser", b =>
+                {
+                    b.Navigation("OrgMemberships");
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.Doc", b =>

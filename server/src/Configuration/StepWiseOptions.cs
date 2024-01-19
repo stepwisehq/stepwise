@@ -54,6 +54,8 @@ public record SmtpOptions {
 }
 
 public record AuthOptions {
+    public bool
+    AutoCreateUserOrg { get; set; } = false;
     public GoogleAuthOptions?
     Google { get; set; }
 }

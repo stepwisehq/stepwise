@@ -1,0 +1,132 @@
+@page "/users"
+@rendermode InteractiveServer
+
+@using System.Text.RegularExpressions
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.EntityFrameworkCore
+@using StepWise.Services
+@using StepWise.Data.Models
+
+@inherits OwningComponentBase<StepWiseDbContext>
+@inject IServiceProvider _services
+@inject NavigationManager Navigation
+@inject IHttpContextAccessor HttpContext
+
+<MyMudProviders />
+
+<PageTitle>Users</PageTitle>
+
+<MudDataGrid Items="@_users" Elevation="0" QuickFilter="@_quickFilter">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">Users</MudText>
+        <MudSpacer />
+        <MudTextField @bind-Value="_searchString" Placeholder="Search" Adornment="Adornment.Start" Immediate="true"
+            AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0"></MudTextField>
+    </ToolBarContent>
+    <Columns>
+        <PropertyColumn Property="o => o.Email"/>
+        <PropertyColumn Property="o => o.EmailConfirmed"/>
+        <TemplateColumn CellClass="d-flex justify-end align-center">
+            <CellTemplate>
+                <MudStack Row>
+                    <MudButton
+                        Variant="Variant.Filled"
+                        StartIcon="@Icons.Material.Filled.Edit"
+                        Size="Size.Small"
+                        OnClick="@((_) => Navigation.NavigateTo($"users/{context.Item.Id}/edit"))">
+                            Edit
+                        </MudButton>
+                </MudStack>
+            </CellTemplate>
+        </TemplateColumn>
+    </Columns>
+</MudDataGrid>
+
+<EditForm Model="@model" OnValidSubmit="OnValidSubmit" Elevation="0">
+<DataAnnotationsValidator/>
+<MudGrid Elevation="0">
+    <MudItem xs="12" sm="7">
+        <MudCard>
+            <MudCardContent>
+                <MudTextField Label="Username/email"
+                              @bind-Value="model.Email" For="@(() => model.Email)"/>
+                <MudTextField Label="Password" Class="mt-3" HelperText="Short key for URL slugs"
+                              @bind-Value="model.Password" For="@(() => model.Password)" InputType="InputType.Password"/>
+            </MudCardContent>
+            <MudCardActions>
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Class="ml-auto">Create</MudButton>
+            </MudCardActions>
+        </MudCard>
+    </MudItem>
+    <MudItem xs="12" sm="5">
+        <MudPaper Class="pa-4 mud-height-full">
+            <MudText Typo="Typo.subtitle2">Validation Summary</MudText>
+            @if (success)
+            {
+                <MudText Color="Color.Success">Success</MudText>
+            }
+            else
+            {
+                <MudText Color="@Color.Error">
+                    <ValidationSummary />
+                </MudText>
+            }
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12">
+        <MudText Typo="Typo.body2" Align="Align.Center">
+            Fill out the form correctly to see the success message.
+        </MudText>
+    </MudItem>
+</MudGrid>
+</EditForm>
+
+@code {
+    RegisterUserForm model = new ();
+    private string _searchString;
+    bool success;
+    string[] errors = { };
+
+    private List<ApplicationUser> _users { get; set; } = [];
+
+    protected override async Task OnInitializedAsync() {
+        await Load();
+    }
+
+    private async Task OnValidSubmit(EditContext context)
+    {
+        success = true;
+        var users = _services.GetRequiredService<AuthService>();
+
+        var req = HttpContext.HttpContext!.Request;
+
+        await users.RegisterUser(model.Email, model.Password, $"{req.Scheme}://{req.Host}", "/");
+        model = new();
+        await Load();
+        StateHasChanged();
+    }
+
+    private async Task Load() {
+        _users = await Service.Users.ToListAsync();
+    }
+
+    private Func<ApplicationUser, bool> _quickFilter => x =>
+    {
+        if (string.IsNullOrWhiteSpace(_searchString))
+            return true;
+
+        if (x.Email.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        return false;
+    };
+
+    public class RegisterUserForm
+    {
+        [Required, EmailAddress]
+        public string? Email { get; set; }
+
+        [Required]
+        public string? Password { get; set; }
+    }
+}

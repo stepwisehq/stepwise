@@ -1,0 +1,88 @@
+@page "/users/{userId:guid}/edit"
+@rendermode InteractiveServer
+
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.EntityFrameworkCore;
+@using StepWise.Data.Models
+
+@inherits OwningComponentBase<StepWiseDbContext>
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<PageTitle>Edit User @UserId </PageTitle>
+
+<h1>Edit User @UserId </h1>
+
+@if (User is null) return;
+
+<div class="d-flex flex-column gap-4">
+    <EditForm Model="User">
+    <MudCard Elevation="2">
+        <MudCardContent>
+            <h2>User Details</h2>
+
+            <MudTextField Label="Email" HelperText="Make it good"
+                                @bind-Value="User.UserName"/>
+        </MudCardContent>
+        <MudCardActions>
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Class="ml-auto">Save</MudButton>
+        </MudCardActions>
+    </MudCard>
+    </EditForm>
+
+    <MudCard Elevation="2">
+        <MudCardHeader>
+            <CardHeaderContent><h2>Org Memberships</h2></CardHeaderContent>
+            <CardHeaderActions>
+                <MudFab Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Size="Size.Small" @onclick="() => IsAddMembershipVisible = true"/>
+            </CardHeaderActions>
+        </MudCardHeader>
+        <MudCardContent>
+            <MudDataGrid Items="User.OrgMemberships" Elevation="0">
+                <Columns>
+                    <PropertyColumn Property="o => o.OrgId"/>
+                    <PropertyColumn Property="o => o.IsPrimary"/>
+                </Columns>
+            </MudDataGrid>
+        </MudCardContent>
+    </MudCard>
+</div>
+
+<MudDialog @bind-IsVisible="IsAddMembershipVisible">
+    <DialogContent>
+        <EditForm Model="MembershipModel" OnValidSubmit="AddMembership">
+            <DataAnnotationsValidator/>
+            <MudTextField Label="Org ID" @bind-Value="MembershipModel.OrgId" For="@(() => MembershipModel.OrgId)" />
+            <MudCheckBox Label="Is Primary" @bind-Value="MembershipModel.IsPrimary" For="() => MembershipModel.IsPrimary" />
+            <MudButton OnClick="() => {MembershipModel = new(); IsAddMembershipVisible = false;}">Cancel</MudButton>
+            <MudButton Color="Color.Primary" ButtonType="ButtonType.Submit">Ok</MudButton>
+        </EditForm>
+    </DialogContent>
+</MudDialog>
+
+@code {
+    [Parameter]
+    public Guid UserId { get; set; }
+
+    private ApplicationUser? User { get; set; }
+    private EditContext? UserEditContext;
+
+    private bool IsAddMembershipVisible = false;
+    private Membership MembershipModel { get; set; } = new();
+
+    protected override async Task OnInitializedAsync() {
+        User = await Service.Users.Where(u => u.Id == UserId).Include(u => u.OrgMemberships).FirstOrDefaultAsync();
+        if (User is null) return;
+        UserEditContext = new(User);
+    }
+
+    private async Task AddMembership() {
+        User?.OrgMemberships.Add(new() { OrgId = MembershipModel.OrgId!.Value, IsPrimary = MembershipModel.IsPrimary!.Value });
+        await Service.SaveChangesAsync();
+    }
+
+    public record Membership {
+        [Required]public int? OrgId { get; set; }
+        [Required]public bool? IsPrimary { get; set; }
+    }
+}

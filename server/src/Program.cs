@@ -42,7 +42,10 @@ using StepWise.Services;
 using StepWise.Services.Mail;
 using StepWise.Services.Storage;
 using Microsoft.AspNetCore.HttpOverrides;
-
+using StepWise.Server.src.Admin;
+using MudBlazor.Services;
+using StepWise.Server.Auth;
+using StepWise.Server.Auth;
 
 #if (DEBUG)
 var IsDebugBuild = true;
@@ -64,6 +67,8 @@ builder.Services.Configure<MailOptions>(builder.Configuration.GetSection("Mail")
 builder.Services.Configure<RouteOptions>(options => options.LowercaseUrls = true);
 builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressModelStateInvalidFilter = true);
 builder.Services.AddCodeFirstGrpc();
+builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+builder.Services.AddMudServices();
 
 // Add StepWise services
 builder.Services.AddRunner();
@@ -178,10 +183,13 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options => {
         options.ClaimsIdentity.UserIdClaimType = SWClaimTypes.Id;
         options.ClaimsIdentity.UserNameClaimType = SWClaimTypes.UserName;
         options.ClaimsIdentity.EmailClaimType = SWClaimTypes.Email;
+        options.ClaimsIdentity.RoleClaimType = SWClaimTypes.Role;
     })
     .AddEntityFrameworkStores<StepWiseDbContext>()
     .AddDefaultTokenProviders()
     .AddSignInManager();
+builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, SwUserClaimsPrincipalFactory>();
+
 
 var authBuilder = builder.Services.AddAuthentication()
     .AddCookie("StepWise.Anonymous", options => {
@@ -280,6 +288,18 @@ builder.Services.AddSwaggerGen(o => {
 
 var app = builder.Build();
 
+app.UseStaticFiles();
+
+app.Map("/admin", blazor => {
+    blazor.UseRouting();
+    blazor.UseStaticFiles();
+    blazor.UseAntiforgery();
+    blazor.UseAuthentication();
+    blazor.UseAuthorization();
+    blazor.UseBlazorFrameworkFiles("/admin");
+    blazor.UseEndpoints(e => e.MapRazorComponents<Admin>().AddInteractiveServerRenderMode());
+});
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment() || IsDebugBuild) {
     app.UseDeveloperExceptionPage();
@@ -342,7 +362,7 @@ var monitorLoop = app.Services.GetRequiredService<MonitorLoop>();
 
 // app.UseHttpsRedirection();
 
-
+app.UseRouting();
 app.UseCors("Any");
 app.UseAuthentication();
 // app.Use(async (ctx, next) => {
@@ -368,7 +388,7 @@ app.MapControllers();
 app.MapGrpcService<WorkflowService>();
 app.MapHub<DocHub>("/hub/doc");
 
-app.UseStaticFiles();
+
 app.MapFallbackToFile("index.html");
 
 app.Run();

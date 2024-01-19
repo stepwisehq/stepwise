@@ -17,7 +17,7 @@ public record AuthMethodDto {
 }
 
 public record UserDto {
-    [Required]public required int
+    [Required]public int?
     OrgId { get; init; }
     [Required]public required Guid
     Id { get; init; }

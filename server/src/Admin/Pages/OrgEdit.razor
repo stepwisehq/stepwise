@@ -1,0 +1,11 @@
+@page "/orgs/{orgId:int}/edit"
+
+<PageTitle>Edit Org @OrgId </PageTitle>
+
+<h1>Edit Org @OrgId </h1>
+
+
+@code {
+    [Parameter]
+    public int OrgId { get; set; }
+}

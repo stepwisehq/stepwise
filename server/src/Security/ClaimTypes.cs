@@ -5,4 +5,5 @@ public static class SWClaimTypes {
     public const string UserName = "username";
     public const string Email = "email";
     public const string Org = "org";
+    public const string Role = "role";
 }

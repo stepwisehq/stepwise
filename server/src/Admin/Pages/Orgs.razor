@@ -1,0 +1,148 @@
+@page "/orgs"
+@rendermode InteractiveServer
+
+@using System.Text.RegularExpressions
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.EntityFrameworkCore
+@using StepWise.Services
+@using StepWise.Data.Models
+
+@inherits OwningComponentBase<StepWiseDbContext>
+@inject IServiceProvider _services
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+
+<MyMudProviders />
+
+<PageTitle>Orgs</PageTitle>
+
+<MudDataGrid Items="@_orgs" Elevation="0" QuickFilter="@_quickFilter">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">Organizations</MudText>
+        <MudSpacer />
+        <MudTextField @bind-Value="_searchString" Placeholder="Search" Adornment="Adornment.Start" Immediate="true"
+            AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0"></MudTextField>
+    </ToolBarContent>
+    <Columns>
+        <PropertyColumn Property="o => o.Id"/>
+        <PropertyColumn Property="o => o.Name"/>
+        <PropertyColumn Property="o => o.Key"/>
+        <PropertyColumn Property="o => o.EmailDomain"/>
+        <TemplateColumn CellClass="d-flex justify-end align-center">
+            <CellTemplate>
+                <MudStack Row>
+                    <MudButton
+                        Variant="Variant.Filled"
+                        StartIcon="@Icons.Material.Filled.Edit"
+                        Size="Size.Small"
+                        OnClick="@((_) => Navigation.NavigateTo($"orgs/{context.Item.Id}/edit"))">
+                            Edit
+                        </MudButton>
+                </MudStack>
+            </CellTemplate>
+        </TemplateColumn>
+    </Columns>
+</MudDataGrid>
+
+<EditForm Model="@model" OnValidSubmit="OnValidSubmit" Elevation="0">
+<DataAnnotationsValidator/>
+<MudGrid Elevation="0">
+    <MudItem xs="12" sm="7">
+        <MudCard>
+            <MudCardContent>
+                <MudTextField Label="Org name" HelperText="Make it good"
+                              @bind-Value="model.Name" For="@(() => model.Name)"/>
+                <MudTextField Label="Org key" Class="mt-3" HelperText="Short key for URL slugs"
+                              @bind-Value="model.Key" For="@(() => model.Key)"/>
+                <MudTextField Label="Org email domain" HelperText="For use in auto joining" Class="mt-3"
+                              @bind-Value="model.EmailDomain" For="@(() => model.EmailDomain)"/>
+            </MudCardContent>
+            <MudCardActions>
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Class="ml-auto">Create</MudButton>
+            </MudCardActions>
+        </MudCard>
+    </MudItem>
+    <MudItem xs="12" sm="5">
+        <MudPaper Class="pa-4 mud-height-full">
+            <MudText Typo="Typo.subtitle2">Validation Summary</MudText>
+            @if (success)
+            {
+                <MudText Color="Color.Success">Success</MudText>
+            }
+            else
+            {
+                <MudText Color="@Color.Error">
+                    <ValidationSummary />
+                </MudText>
+            }
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12">
+        <MudText Typo="Typo.body2" Align="Align.Center">
+            Fill out the form correctly to see the success message.
+        </MudText>
+    </MudItem>
+</MudGrid>
+</EditForm>
+
+@code {
+    RegisterAccountForm model = new();
+    private string _searchString = "";
+    bool success;
+    string[] errors = { };
+    private int currentCount = 0;
+
+    private List<Organization> _orgs { get; set; } = [];
+
+    protected override async Task OnInitializedAsync() {
+        await Load();
+    }
+
+    private async Task OnValidSubmit(EditContext context)
+    {
+        await using var scope = _services.CreateAsyncScope();
+        var orgs = scope.ServiceProvider.GetRequiredService<OrganizationService>();
+        await orgs.CreateOrg(new() {
+            Name = model.Name,
+            EmailDomain = model.EmailDomain,
+            Key = model.Key
+        });
+        success = true;
+        model = new();
+        await Load();
+        StateHasChanged();
+    }
+
+    private async Task Load() {
+        _orgs = await Service.Orgs.ToListAsync();
+
+    }
+
+    private Func<Organization, bool> _quickFilter => x =>
+    {
+        if (string.IsNullOrWhiteSpace(_searchString))
+            return true;
+
+        if (x.Name.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if (x.Key.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if (x.EmailDomain.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        return false;
+    };
+
+    public class RegisterAccountForm
+    {
+        [Required]
+        public string Name { get; set; }
+
+        [Required]
+        public string Key { get; set; }
+
+        public string? EmailDomain { get; set; }
+    }
+}

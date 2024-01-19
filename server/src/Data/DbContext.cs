@@ -39,6 +39,8 @@ public class StepWiseDbContext :
 
     public DbSet<Organization>
     Orgs { get; set; } = null!;
+    public DbSet<UserOrgMembership>
+    UserOrgMemberships { get; set; } = null!;
     public DbSet<Workspace>
     Workspaces { get; set; } = null!;
     public DbSet<Runbook>
@@ -140,6 +142,11 @@ public class StepWiseDbContext :
         builder.HasPostgresExtension("pg_trgm");
         base.OnModelCreating(builder);
         MigrateTablenamesToPostgres(builder);
+
+        builder.Entity<ApplicationUser>()
+            .HasMany(u => u.Orgs)
+            .WithMany()
+            .UsingEntity<UserOrgMembership>();
 
         builder.Entity<DocSnapshot>()
             .HasOne(s => s.Doc)

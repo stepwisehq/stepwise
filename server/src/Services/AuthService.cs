@@ -5,8 +5,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using MimeKit;
 using Scriban;
+using StepWise.Configuration.Options;
 using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.Services.Mail;
@@ -15,6 +17,7 @@ using StepWise.Services.Mail;
 namespace StepWise.Services;
 
 public class AuthService(
+    IOptions<AuthOptions> opts,
     StepWiseDbContext db,
     OrganizationService orgs,
     UserManager<ApplicationUser> userM,
@@ -22,6 +25,7 @@ public class AuthService(
     IUserStore<ApplicationUser> userStore,
     IMailService mail)
 {
+    private readonly AuthOptions opts = opts.Value;
     private readonly StepWiseDbContext _db = db;
     private readonly OrganizationService _orgs = orgs;
     private readonly UserManager<ApplicationUser> _userM = userM;
@@ -43,22 +47,25 @@ public class AuthService(
 
         await using var tx = await _db.Database.BeginTransactionAsync();
 
-        dbOrg ??= await _orgs.CreateOrg(new Dto.OrgCreateDto {
-            Name = emailAddress.Domain,
-            Key = emailAddress.Domain.Split(".")[0],
-            EmailDomain = emailAddress.Domain,
-        });
+        if (opts.AutoCreateUserOrg) {
+            dbOrg ??= await _orgs.CreateOrg(new Dto.OrgCreateDto {
+                Name = emailAddress.Domain,
+                Key = emailAddress.Domain.Split(".")[0],
+                EmailDomain = emailAddress.Domain,
+            });
+        }
 
         var user = CreateUser();
 
-        user.OrgId = dbOrg.Id;
-
-        var claims = new[] { new Claim("org", user.OrgId.ToString()) };
+        // Set primary org if we've found or created and org for the user.
+        if (dbOrg?.Id is not null) {
+            user.OrgId = dbOrg?.Id;
+            user.OrgMemberships.Add(new() {OrgId = dbOrg!.Id, IsPrimary = true });
+        }
 
         await _userS.SetUserNameAsync(user, email, CancellationToken.None);
         await _emailStore.SetEmailAsync(user, email, CancellationToken.None);
         var result = await _userM.CreateAsync(user, password);
-        await _userM.AddClaimsAsync(user, claims);
 
         if (result.Succeeded) {
             await tx.CommitAsync();

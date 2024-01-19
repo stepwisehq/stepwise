@@ -20,6 +20,15 @@ export default defineConfig({
       key: '../stepwise.local.key'
     },
     proxy: {
+      '/_framework': {
+        target: 'https://localhost:5000',
+        xfwd: true,
+      },
+      '/admin': {
+        target: 'https://localhost:5000',
+        ws: true,
+        xfwd: true,
+      },
       '/api': {
         target: 'https://localhost:5000',
         xfwd: true,
