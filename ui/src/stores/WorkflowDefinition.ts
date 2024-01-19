@@ -30,7 +30,8 @@ export enum ExecutionStatus {
 export enum StepStatus {
     Pending = "Pending",
     Running = "Running",
-    Succeeded = "Succeeded"
+    Succeeded = "Succeeded",
+    Failed = "Failed"
 }
 
 export type IStep = IPromptStep | ITaskStep | IPassStep

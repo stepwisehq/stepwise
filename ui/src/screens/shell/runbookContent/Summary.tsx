@@ -5,7 +5,7 @@ import { SwText } from "@/components/Text/Text"
 import { useWorkspaceCtx } from "@/contexts"
 import { Execution } from "@/stores/Execution"
 import { RunbookExecution } from "@/stores/Runbook"
-import { ExecutionStatus, Prompt, PromptStep, Response, ResponseRec, Step, StepState, StepType, Workflow, WorkflowState } from "@/stores/WorkflowDefinition"
+import { ExecutionStatus, Prompt, PromptStep, Response, ResponseRec, Step, StepState, StepStatus, StepType, Workflow, WorkflowState } from "@/stores/WorkflowDefinition"
 import { IconCheck, IconClock, IconKey, IconCircleCheck, IconCircleX, IconProgress, IconProgressCheck, IconProgressX } from "@tabler/icons-react"
 import humanizeDuration from "humanize-duration"
 import { observer } from "mobx-react-lite"
@@ -21,7 +21,7 @@ export const Summary = observer(() => {
 
     return  <div className="sw-scroller h-full xl:max-w-4xl 2xl:max-w-5xl 3xl:max-w-6xl mx-auto">
         <div className="flex flex-col py-4 px-2 gap-4 max-w-5xl mx-auto">
-          
+
             <QuickRef state={wfState} runbookEx={runbookEx}/>
             <Steps workflow={workflow}/>
         </div>
@@ -34,6 +34,20 @@ const StatusBadge = ({status}: {status: ExecutionStatus}) => {
         status == ExecutionStatus.Succeeded ? ['positive', IconCircleCheck]
         : status == ExecutionStatus.Failed ? ['negative', IconCircleX]
         : status == ExecutionStatus.Running ? ['info', IconProgress]
+        : ['neutral', IconProgress]
+
+    // @ts-ignore
+    return <SwBadge variant={variant}>
+        <SwIcon icon={icon} />
+        <SwText>{status}</SwText>
+    </SwBadge>
+}
+
+const StepStatusBadge = ({status}: {status: StepStatus}) => {
+    const [variant, icon] =
+        status == StepStatus.Succeeded ? ['positive', IconCircleCheck]
+        : status == StepStatus.Failed ? ['negative', IconCircleX]
+        : status == StepStatus.Running ? ['info', IconProgress]
         : ['neutral', IconProgress]
 
     // @ts-ignore
@@ -93,9 +107,9 @@ const StepItem = ({step, index}: {step: Step, index: number}) => {
                     </div>
             </div>
         </div>
-        
-        <StatusBadge status={step.status}/>
-        
+
+        <StepStatusBadge status={step.status!}/>
+
     </div>
 }
 

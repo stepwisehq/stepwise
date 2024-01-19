@@ -51,12 +51,12 @@ const ActivityTab = observer(() => {
         runbooks.loadRunbookExecutions(runbook!)
     }, [runbook])
 
-    if(runbook?.executions.length > 0){
-       return (
+    if(runbook?.executions?.length || 0 > 0){
+        return (
         <div className="h-full sw-scroller--slim">
             <RunbookActivityList executions={runbook?.executions || []}/>
-        </div> 
-       )
+        </div>
+        )
     } else {
         return (
             <div className="my-12 text-center">
@@ -66,5 +66,5 @@ const ActivityTab = observer(() => {
             </div>
         )
     }
-    
+
 })
