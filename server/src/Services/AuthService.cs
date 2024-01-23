@@ -43,7 +43,7 @@ public class AuthService(
     public async Task<IActionResult> RegisterUser(string email, string password, string callbackBase, string? returnUrl) {
         var emailAddress = MailboxAddress.Parse(email);
 
-        var dbOrg = await _db.Orgs.Where(o => o.EmailDomain == emailAddress.Domain).FirstOrDefaultAsync();
+        var dbOrg = await _db.Orgs.Where(o => o.EmailDomain == emailAddress.Domain && o.EmailDomain != null).FirstOrDefaultAsync();
 
         await using var tx = await _db.Database.BeginTransactionAsync();
 

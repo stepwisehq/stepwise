@@ -21,6 +21,6 @@ public class Organization {
     Key { get; init; }
 
     [Column(TypeName = "citext")]
-    public required string
+    public string?
     EmailDomain { get; init; }
 }

@@ -641,7 +641,6 @@ namespace StepWise.Data.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("EmailDomain")
-                        .IsRequired()
                         .HasColumnType("citext")
                         .HasColumnName("email_domain");
 
