@@ -1,5 +1,5 @@
 import { action, observable } from "mobx"
-import { AuthLoginEvt, AuthStore, User } from "./AuthStore"
+import { AuthLoginEvt, AuthStore } from "./AuthStore"
 import { Org, OrgStore } from "./OrgStore"
 
 export class OrgCtx {
@@ -24,5 +24,6 @@ export class OrgCtx {
     @action handleAuthLogin(evt: AuthLoginEvt) {
         this.orgId = evt.detail.orgId
         this._orgs.load(this.orgId).then(org => this.org = org)
+        this._orgs.loadUserOrgs()
     }
 }

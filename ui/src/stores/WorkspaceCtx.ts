@@ -62,7 +62,7 @@ export class WorkspaceCtx {
 
     @computed get orgId() {
         const orgId = this.orgCtx.orgId
-        if (orgId === undefined) throw new Error("No orgId set")
+        if (!orgId) throw new Error("No orgId set")
         return orgId
     }
 
@@ -76,8 +76,8 @@ export class WorkspaceCtx {
         }
     }
 
-    async createRunbook(orgId: number, parent?: Runbook, name?: string) {
-        const [runbook] = await this.runbooks.create(orgId, 1, name, parent)
+    async createRunbook(parent?: Runbook, name?: string) {
+        const [runbook] = await this.runbooks.create(this.orgId, 1, name, parent)
         this.workflows.load(runbook.orgId, runbook.workflowRef.id)
         this.setActiveRunbook(runbook, WorkspaceMode.Write)
     }
@@ -124,7 +124,7 @@ export class WorkspaceCtx {
     @action async loadActiveRunbookExecution(executionId: string) {
         if (this.orgId == null) throw new Error(`Unable to load Runbook for null org`)
 
-        const runbookExecution = await this.runbooks.loadRunbookExecution(this.orgCtx.orgId!, executionId)
+        const runbookExecution = await this.runbooks.loadRunbookExecution(this.orgId, executionId)
         const runbook = await this.runbooks.loadById(this.orgId, runbookExecution.runbookId)
         const wf = await this.workflows.load(runbook.orgId, runbookExecution.workflowRef.id, runbookExecution.workflowRef.revision)
         runInAction(() => {

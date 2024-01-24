@@ -237,7 +237,6 @@ builder.Services.ConfigureApplicationCookie(options =>{
     };
 
     options.Events.OnSignedIn = context => {
-        Console.WriteLine("OnSignedIn");
         var swAuth = JsonSerializer.Serialize(new {
             id = context.Principal?.Identity?.Name,
             org = int.Parse(context.Principal?.Claims?.FirstOrDefault(c => c.Type == "org")?.Value ?? "-1"),

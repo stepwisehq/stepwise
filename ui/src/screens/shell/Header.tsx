@@ -16,19 +16,23 @@ import {LogoIcon} from "@/components/Logo/LogoIcon"
 import { RunbookSearch, RunbookSearchBar } from "@/components/widgets/RunbookSearch"
 import { SwToggleButton } from "@/components"
 import { useAppStore } from "@/stores/AppStore"
+import { useOrgCtx } from "@/stores/OrgStore"
+import { Item, Select } from "@/components/Select/Select"
+import { useNavigate } from "react-router-dom"
 
 
 export const Header = observer(() => {
     const orgCtx = useContext(OrgContext)!
+    const orgs = useOrgCtx()
     const app = useAppStore()
 
     return (
                 <div className="h-12 bg-neutral-100 flex-shrink-0 px-3 border-b border-gray-300 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white">
                         <div className="flex justify-between items-center h-full">
-                            <span className='text-2xl font-extrabold space-x-2 block flex-none'>
+                            <div className='flex items-center text-2xl font-extrabold space-x-2 block flex-none'>
                                 <LogoIcon/>
-                                <span className="uppercase font-medium text-gray-800 dark:text-gray-300 tracking-tightest text-lg">{orgCtx.org?.name ?? ""}</span>
-                            </span>
+                                <OrgMenu/>
+                            </div>
                             <div className="flex items-center shrink-0 h-full flex-grow px-16 max-w-[800px]">
                                 <RunbookSearchBar/>
                             </div>
@@ -88,6 +92,26 @@ const UserMenu = observer(() => {
     </SwMenuTrigger>)
 })
 
+const OrgMenu = observer(() => {
+    const navigate = useNavigate()
+    const orgCtx = useContext(OrgContext)!
+    const orgs = useOrgCtx()
+
+    if (orgs.orgs.length <=1)
+        return <span className="uppercase font-medium text-gray-800 dark:text-gray-300 tracking-tightest text-lg">{orgCtx.org?.name ?? ""}</span>
+    else
+        return (
+            <Select
+                selectedKey={orgCtx.orgId?.toString()}
+                onSelectionChange={(key) => {
+                    if (!key) return
+                    navigate("/")
+                    orgCtx.orgId = Number.parseInt(key.toString())
+                }}>
+                {orgs.orgs.map(o => <Item id={o.id.toString()}>{o.name}</Item>)}
+            </Select>
+        )
+})
 
 interface LoginModalProps {
     isOpen: boolean

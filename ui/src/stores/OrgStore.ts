@@ -31,6 +31,12 @@ export class OrgStore {
         const org = await this.sw.orgGetById(id)
         return new Org(org)
     }
+
+    async loadUserOrgs() {
+        const orgs = await this.sw.userOrgList()
+        for (var org of orgs)
+            this.add(new Org(org))
+    }
 }
 export const [orgCtx, useOrgCtx] = createUseStore(OrgStore)
 

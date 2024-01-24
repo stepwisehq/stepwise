@@ -24,7 +24,7 @@ export function Select<T extends object>(
 ) {
     return (
         <AriaSelect {...props}>
-            <Label className="block text-gray-700 text-sm font-bold mb-2">{label}</Label>
+            {label && <Label className="block text-gray-700 text-sm font-bold mb-2">{label}</Label>}
             <SwButton>
                 <SelectValue />
                 <span aria-hidden="true" className='pr-1'>▼</span>

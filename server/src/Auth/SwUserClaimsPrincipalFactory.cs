@@ -20,7 +20,11 @@ public class SwUserClaimsPrincipalFactory(
         var principal = await base.CreateAsync(user);
         var claims = new List<Claim>();
 
+        var orgMemberships = await _db.UserOrgMemberships.Where(m => m.UserId == user.Id).ToListAsync();
+        claims.AddRange(orgMemberships.Select(m => new Claim(SWClaimTypes.Org, m.OrgId.ToString())).ToList());
+
         if (user.OrgId is not null) claims.Add(new(SWClaimTypes.Org, $"{user.OrgId}"));
+
         var orgs = await _db.UserOrgMemberships.Where(m => m.UserId == principal.GetId()).ToListAsync();
         claims.AddRange(orgs.Select(o => new Claim(SWClaimTypes.Org, $"{o.OrgId}")).ToList());
 

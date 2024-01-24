@@ -85,7 +85,15 @@ export class RunbookStore {
     @loggedMethod("Hey! ")
     async load(org: number) {
         const runbooks = await this.sw.runbookListByOrg(org)
-        this.add(...runbooks)
+        runInAction(() => {
+            this.clear()
+            this.add(...runbooks)
+        })
+    }
+
+    @action clear() {
+        this.runbooks = []
+        this.byId.clear()
     }
 
     async loadRunbookExecutions(runbook: Runbook) {
