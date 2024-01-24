@@ -688,6 +688,15 @@ export interface UserListOptionalParams extends coreClient.OperationOptions {
 export type UserListResponse = UserDto[];
 
 /** Optional parameters. */
+export interface UserOrgListOptionalParams extends coreClient.OperationOptions {
+  query?: string;
+  orgId?: number;
+}
+
+/** Contains response data for the userOrgList operation. */
+export type UserOrgListResponse = OrgDto[];
+
+/** Optional parameters. */
 export interface WorkspaceListOptionalParams
   extends coreClient.OperationOptions {}
 

@@ -40,7 +40,7 @@ export const RunbookItemMenu = observer(({runbook, workspace, isHidden = false, 
         }
 
         if (id == 'create') {
-            workspace.createRunbook(runbook.orgId, runbook)
+            workspace.createRunbook(runbook)
         }
     }
 

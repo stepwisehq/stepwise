@@ -16,18 +16,17 @@ export const LeftPanel = observer(() => {
     const workspaceCtx = useWorkspaceCtx()
     const orgCtx = useContext(OrgContext)!
 
-    if (workspaceCtx.mode == WorkspaceMode.Write) 
-    return (
-        <WorkflowStepList/>
-    )
+    if (workspaceCtx.mode == WorkspaceMode.Write)
+        return (
+            <WorkflowStepList/>
+        )
     else return (
         <div className="flex flex-col h-full">
             <div className=" p-2 px-3 flex flex-row justify-between items-center">
                 <div className="tracking-wide text-3xl font-medium dark:text-zinc-200">Runbooks</div>
                 <SwTooltipTrigger>
                     <SwButton variant="link" onPress={() => {
-                        console.log("Creating runbook for org", orgCtx.orgId)
-                        workspaceCtx.createRunbook(orgCtx.orgId!)
+                        workspaceCtx.createRunbook()
                     }}>
                         <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center">
                             <IconPlus size="18"/>
@@ -40,10 +39,10 @@ export const LeftPanel = observer(() => {
             <RunbookList/>
         </div>
     )
-       
-               
-        
-   
+
+
+
+
 })
 
 function tabsToInclude(runbookSelected: boolean) {

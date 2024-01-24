@@ -351,6 +351,16 @@ export const query: OperationQueryParameter = {
   }
 };
 
+export const orgId1: OperationQueryParameter = {
+  parameterPath: ["options", "orgId"],
+  mapper: {
+    serializedName: "orgId",
+    type: {
+      name: "Number"
+    }
+  }
+};
+
 export const org: OperationURLParameter = {
   parameterPath: "org",
   mapper: {

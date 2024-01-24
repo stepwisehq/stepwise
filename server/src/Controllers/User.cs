@@ -2,12 +2,11 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
-using LinqToDB;
-
 using StepWise.Authorization;
 using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.Services.Storage;
+using Microsoft.EntityFrameworkCore;
 
 
 namespace StepWise.Server.Controllers;
@@ -44,5 +43,12 @@ public class UsersController : ControllerBase {
 
         var dbUsers = await _db.Users.Where(u => u.OrgId == orgId && u.Email!.StartsWith(query)).ToListAsync();
         return dbUsers.Select(u => UserDto.FromEntity(u)).ToList();
+    }
+
+    [HttpPost("/api/v{apiVersion:apiVersion}/user/orgs", Name = "UserOrgList")]
+    public async Task<ActionResult<List<OrgDto>>> ListUserOrgs(int orgId, [FromQuery]string? query) {
+        var userId = User.GetId();
+        var dbUser = await _db.Users.Where(u => u.Id == userId).Include(u => u.Orgs).SingleAsync();
+        return dbUser.Orgs.Select(o => OrgDto.FromEntity(o)).ToList();
     }
 }
