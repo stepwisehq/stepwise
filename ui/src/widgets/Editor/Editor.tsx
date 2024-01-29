@@ -94,7 +94,7 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
             <div className='w-full h-full sw-editor__scroller'>
                 <div className="sw-editor__header"/>
                 <EditorContent editor={editor?.tipTap || null} className={clsx(
-                    'sw-editor',
+                    'sw-editor animate-fade',
                     'dark:text-zinc-100',
                 )}/>
             </div>

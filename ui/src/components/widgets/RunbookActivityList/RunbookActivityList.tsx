@@ -46,7 +46,7 @@ const ActivityRow = ({execution}: {execution: RunbookExecution}) => {
                 <div>
                     <pre><span className="text-sm font-bold font-mono">#{id.substring(0, 6)}</span></pre>
                 </div>
-                <div>{execution.createdAt.toLocaleString()}</div>
+                <div className="text-sm">{execution.createdAt.toLocaleString()}</div>
             </div>
             <div className="ml-auto">
                 {executionStatus == ExecutionStatus.Running && <div>
