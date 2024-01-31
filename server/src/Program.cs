@@ -82,6 +82,8 @@ builder.Services.AddScoped<OrchestrationService>();
 builder.Services.AddScoped<OrganizationService>();
 builder.Services.AddScoped<IUserAccessor>(x => x.GetRequiredService<UserAccessor>());
 builder.Services.AddScoped<UserAccessor>();
+builder.Services.AddScoped<IOrgAccessor>(x => x.GetRequiredService<OrgAccessor>());
+builder.Services.AddScoped<OrgAccessor>();
 builder.Services.AddTransient<IMailService, MailKitMailService>();
 builder.Services.AddScoped<FileSystem>();
 builder.Services.AddScoped<HttpContextLinkGenerator>();
@@ -281,6 +283,8 @@ builder.Services.AddSwaggerGen(o => {
     o.DocumentFilter<GlobalParameterDocumentFilter>();
     o.OperationFilter<SwaggerDefaultValues>();
     o.OperationFilter<BinaryPayloadFilter>();
+    o.DocumentFilter<OrgIdDocumentFilter>();
+    o.OperationFilter<OrgIdOperationFilter>();
     o.MapType<JsonSchema>(() => new OpenApiSchema { Type = "object" });
     o.EnableAnnotations();
 });
@@ -362,6 +366,16 @@ var monitorLoop = app.Services.GetRequiredService<MonitorLoop>();
 // app.UseHttpsRedirection();
 
 app.UseRouting();
+app.Use(async (context, next) => {
+    var org = context.RequestServices.GetRequiredService<OrgAccessor>();
+
+    var orgIdStr = context.Request.Headers["x-sw-org-id"].ToString();
+    if (!int.TryParse(orgIdStr, out var orgId)) orgId = -1;
+
+    org.Id = orgId;
+
+    await next.Invoke();
+});
 app.UseCors("Any");
 app.UseAuthentication();
 // app.Use(async (ctx, next) => {

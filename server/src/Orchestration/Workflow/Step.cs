@@ -19,6 +19,11 @@ public abstract class Step {
     public AbstractStepSpec
     Spec { get; set; } = null!;
 
+    // public List<Guid>
+    // ReferencedUsers { get; set; } = [];
+    // public List<Guid>
+    // ReferencedGroups { get; set; } = [];
+
     // Entity Framework constructor
     protected Step(string key) { Key = key; }
 

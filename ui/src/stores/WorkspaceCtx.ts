@@ -5,6 +5,7 @@ import { ExecutionStatus, Workflow } from "./WorkflowDefinition"
 import { OrgCtx } from "./OrgCtx"
 import { Doc, IDoc } from "./DocStore"
 import { StepWiseEditor } from "./StepWiseEditor"
+import { IAppRouter } from "./AppStore"
 
 
 export enum WorkspaceMode {
@@ -42,6 +43,7 @@ export class WorkspaceCtx {
     orgCtx: OrgCtx
     runbooks: RunbookStore
     workflows: WorkflowStore
+    router: IAppRouter
 
     @observable accessor mode: WorkspaceMode = WorkspaceMode.Read
     @observable accessor view: RunbookView = RunbookView.Runbook
@@ -52,11 +54,12 @@ export class WorkspaceCtx {
 
     private eventTarget: WorkspaceEventTarget = new WorkspaceEventTarget
 
-    constructor(orgCtx: OrgCtx, runbooks: RunbookStore, workflows: WorkflowStore) {
+    constructor(orgCtx: OrgCtx, runbooks: RunbookStore, workflows: WorkflowStore, router: IAppRouter) {
         // makeAutoObservable(this)
         this.orgCtx = orgCtx
         this.runbooks = runbooks
         this.workflows = workflows
+        this.router = router
         this.workflowRefresh()
     }
 
@@ -126,7 +129,7 @@ export class WorkspaceCtx {
 
         const runbookExecution = await this.runbooks.loadRunbookExecution(this.orgId, executionId)
         const runbook = await this.runbooks.loadById(this.orgId, runbookExecution.runbookId)
-        const wf = await this.workflows.load(runbook.orgId, runbookExecution.workflowRef.id, runbookExecution.workflowRef.revision)
+        await this.workflows.load(runbook.orgId, runbookExecution.workflowRef.id, runbookExecution.workflowRef.revision)
         runInAction(() => {
             this.setActiveRunbook(runbook, WorkspaceMode.Execute)
             this.setActiveRunbookExecution(runbookExecution)

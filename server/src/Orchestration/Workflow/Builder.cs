@@ -54,7 +54,10 @@ public static class BuiilderExtensions {
             key: key,
             spec: spec,
             prompts: prompts
-        );
+        ) {
+            // ReferencedGroups = prompts.SelectMany(p => p.Groups).Distinct().ToList(),
+            // ReferencedUsers = prompts.SelectMany(p => p.Users).Distinct().ToList()
+        };
 
         return step;
     }

@@ -49,6 +49,11 @@ public record StepReportDto {
     public double? Duration { get; init; }
 }
 
+public record StepActivityDto : ExecutionStepDto {
+    [Required] public required Guid RunbookExecutionId { get; init; }
+    [Required] public required string RunbookName { get; init; }
+}
+
 public static partial class ExecutionExtensions {
     public static ExecutionReportDto ToReport(this Execution e) {
         var steps = e.Steps.Select(s => s.ToReport()).ToList();
@@ -113,8 +118,10 @@ public static class EntityDtoExtensions {
             Id = step.Id,
             Key = step.Key,
             Name = step.Name,
+            Type = step.Type,
             OrgId = step.OrgId,
             Status = step.Status,
+            End = step.IsTerminal,
             StartedAt = step.StartedAt,
             FinishedAt = step.FinishedAt
         };
@@ -133,9 +140,33 @@ public static class EntityDtoExtensions {
             Name = entity.Name,
             Type = entity.Type,
             IsSatisfied = entity.IsSatisfied,
+            Users = entity.Users,
+            Groups = entity.Groups
         };
 
         entity.GetResponses().ForEach(r => dto.Responses.Add(r.ToDto()));
+
+        return dto;
+    }
+
+    public static StepActivityDto ToStepActivityDto(this Step step, Guid runbookExecutionId, string runbookName) {
+        var dto = new StepActivityDto {
+            RunbookName = runbookName,
+            RunbookExecutionId = runbookExecutionId,
+            Id = step.Id,
+            Key = step.Key,
+            Name = step.Name,
+            Type = step.Type,
+            OrgId = step.OrgId,
+            Status = step.Status,
+            End = step.IsTerminal,
+            StartedAt = step.StartedAt,
+            FinishedAt = step.FinishedAt
+        };
+
+        step.Prompts.ForEach(p => {
+            dto.Prompts[p.Key] = p.ToDto();
+        });
 
         return dto;
     }

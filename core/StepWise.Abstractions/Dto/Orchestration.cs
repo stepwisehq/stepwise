@@ -109,12 +109,16 @@ public record ExecutionStepDto {
     Key { get; init; }
     public string?
     Name { get; init; }
+    [Required] public required StepType
+    Type { get; init; }
     [Required] public int
     OrgId { get; init; }
     [Required] public StepStatus
     Status { get; init; } = StepStatus.Pending;
     [Required] public Dictionary<String, ExecutionPromptDto>
     Prompts { get; init; } = new();
+    [Required] public required bool
+    End { get; init; }
 
     public DateTime?
     StartedAt { get; init; }
@@ -135,6 +139,11 @@ public record ExecutionPromptDto {
     IsSatisfied { get; init; }
     public object?
     Value { get; init; }
+
+    [Required] public List<Guid>
+    Users { get; init; } = [];
+    [Required] public List<Guid>
+    Groups { get; init; } = [];
 
     [Required] public List<ResponseRecordDto>
     Responses { get; init; } = [];

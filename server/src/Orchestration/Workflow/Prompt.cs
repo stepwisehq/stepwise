@@ -22,6 +22,8 @@ public abstract class Prompt {
     public virtual bool
     IsSatisfied { get; protected set; }
 
+    public List<Guid> Users { get; set; } = [];
+    public List<Guid> Groups { get; set; } = [];
 
     public abstract IEnumerable<ResponseRecord> GetResponses();
 
@@ -43,11 +45,8 @@ public class ApprovalPrompt : Prompt {
     public override PromptType
     Type => PromptType.Approval;
 
-    public List<Guid> Users { get; set; } = new();
-    public List<Guid> Groups { get; set; } = new();
-
     public List<ApprovalResponseRecord>
-    Responses { get; init; } = new();
+    Responses { get; init; } = [];
 
 
     public override List<ApprovalResponseRecord> GetResponses() => Responses;
