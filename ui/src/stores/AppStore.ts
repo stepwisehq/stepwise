@@ -3,6 +3,7 @@ import { action, observable } from "mobx"
 import { createUseStore } from "./util"
 
 import { Router } from '@remix-run/router'
+import { OrgCtx } from "./OrgCtx"
 
 type Screen = 'runbook' | 'activity'
 
@@ -11,7 +12,7 @@ export interface IAppRouter extends Pick<Router, 'navigate'> {}
 export class AppStore {
     @observable accessor screen: Screen = 'runbook'
 
-    constructor(readonly sw: StepWise, readonly router: IAppRouter) {}
+    constructor(readonly sw: StepWise, readonly router: IAppRouter, readonly org: OrgCtx) {}
 
     @action setScreen(screen: Screen) {
         this.screen = screen
@@ -20,14 +21,14 @@ export class AppStore {
     @action navigateToActivity() {
         this.setScreen('activity')
         this.router.navigate({
-            pathname: '/1/1/activity',
+            pathname: `/${this.org.orgId}/1/activity`,
         })
     }
 
     @action navigateToRunbooks() {
         this.setScreen('runbook')
         this.router.navigate({
-            pathname: '/1/1',
+            pathname: `/${this.org.orgId}/1`,
         })
     }
 }

@@ -89,10 +89,12 @@ export interface ExecutionStepDto {
   id: string;
   key: string;
   name?: string;
+  type: StepType;
   orgId: number;
   status: StepStatus;
   /** Dictionary of <ExecutionPromptDto> */
   prompts: { [propertyName: string]: ExecutionPromptDto };
+  end: boolean;
   startedAt?: Date;
   finishedAt?: Date;
 }
@@ -105,6 +107,8 @@ export interface ExecutionPromptDto {
   isSatisfied: boolean;
   /** Anything */
   value?: any;
+  users: string[];
+  groups: string[];
   responses: ResponseRecordDto[];
 }
 
@@ -118,6 +122,22 @@ export interface ResponseRecordDto {
 export interface IBreakPoint {
   state?: string;
   status?: StepStatus;
+}
+
+export interface StepActivityDto {
+  id: string;
+  key: string;
+  name?: string;
+  type: StepType;
+  orgId: number;
+  status: StepStatus;
+  /** Dictionary of <ExecutionPromptDto> */
+  prompts: { [propertyName: string]: ExecutionPromptDto };
+  end: boolean;
+  startedAt?: Date;
+  finishedAt?: Date;
+  runbookExecutionId: string;
+  runbookName: string;
 }
 
 export interface ResponseCreateDto {
@@ -257,7 +277,7 @@ export enum KnownExecutionStatus {
   /** TimedOut */
   TimedOut = "TimedOut",
   /** Aborted */
-  Aborted = "Aborted"
+  Aborted = "Aborted",
 }
 
 /**
@@ -273,6 +293,36 @@ export enum KnownExecutionStatus {
  */
 export type ExecutionStatus = string;
 
+/** Known values of {@link StepType} that the service accepts. */
+export enum KnownStepType {
+  /** Task */
+  Task = "Task",
+  /** Prompt */
+  Prompt = "Prompt",
+  /** Pass */
+  Pass = "Pass",
+  /** Success */
+  Success = "Success",
+  /** Fail */
+  Fail = "Fail",
+  /** Group */
+  Group = "Group",
+}
+
+/**
+ * Defines values for StepType. \
+ * {@link KnownStepType} can be used interchangeably with StepType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Task** \
+ * **Prompt** \
+ * **Pass** \
+ * **Success** \
+ * **Fail** \
+ * **Group**
+ */
+export type StepType = string;
+
 /** Known values of {@link StepStatus} that the service accepts. */
 export enum KnownStepStatus {
   /** Pending */
@@ -284,7 +334,7 @@ export enum KnownStepStatus {
   /** Failed */
   Failed = "Failed",
   /** Aborted */
-  Aborted = "Aborted"
+  Aborted = "Aborted",
 }
 
 /**
@@ -317,7 +367,7 @@ export enum KnownPromptType {
   /** Approval */
   Approval = "Approval",
   /** Ack */
-  Ack = "Ack"
+  Ack = "Ack",
 }
 
 /**
@@ -343,7 +393,7 @@ export enum KnownRunbookMoveOp {
   /** InsertBefore */
   InsertBefore = "InsertBefore",
   /** InsertAfter */
-  InsertAfter = "InsertAfter"
+  InsertAfter = "InsertAfter",
 }
 
 /**
@@ -511,6 +561,20 @@ export interface ExecutionGetOptionalParams
 
 /** Contains response data for the executionGet operation. */
 export type ExecutionGetResponse = ExecutionDto;
+
+/** Optional parameters. */
+export interface ExecutionGetForUserOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the executionGetForUser operation. */
+export type ExecutionGetForUserResponse = ExecutionDto[];
+
+/** Optional parameters. */
+export interface StepActivityGetForUserOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the stepActivityGetForUser operation. */
+export type StepActivityGetForUserResponse = StepActivityDto[];
 
 /** Optional parameters. */
 export interface ExecutionResponseCreateOptionalParams

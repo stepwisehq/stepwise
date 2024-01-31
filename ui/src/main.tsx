@@ -21,8 +21,11 @@ import { RegistrationScreen } from './screens/auth/Registration'
 import { ConfirmEmailScreen } from './screens/auth/ConfirmEmail'
 import { ForgotPasswordScreen } from './screens/auth/ForgotPassword'
 import { ResetPasswordScreen } from './screens/auth/ResetPassword'
-import { IconSun } from '@tabler/icons-react'
+import { IconForms, IconSettingsSearch, IconSun } from '@tabler/icons-react'
 import { ThemePicker } from './components/widgets/utility/ThemePicker'
+import { autorun } from 'mobx'
+import { StepWiseClient } from './StepWise'
+import { Activity } from './components/widgets/utility/Activity'
 
 const router = createBrowserRouter([
     {
@@ -59,9 +62,12 @@ const router = createBrowserRouter([
 
 router.subscribe((state) => console.log('Router', state))
 
-const client = new StepWise(location.origin, {allowInsecureConnection: true})
+const client = new StepWiseClient(location.origin, 0, {allowInsecureConnection: true})
 const rootStore = new RootStore(client, router)
 const orgCtx = new OrgCtx(rootStore.auth, rootStore.orgs)
+autorun(() => {
+    client.xSwOrgId = orgCtx.orgId ?? 0
+})
 
 rootStore.auth.onDidLogout(({detail: evt}) => {
     router.navigate({
@@ -70,15 +76,26 @@ rootStore.auth.onDidLogout(({detail: evt}) => {
     })
 })
 rootStore.init()
-rootStore.utilityBar.addItems([{
-    type: 'widget',
-    id: 'Hello',
-    visible: true,
-    label: 'Foo',
-    group: 'left',
-    icon: IconSun,
-    widget: <ThemePicker/>
-}])
+rootStore.utilityBar.addItems([
+    {
+        type: 'widget',
+        id: 'Hello',
+        visible: true,
+        label: 'Foo',
+        group: 'left',
+        icon: IconSun,
+        widget: <ThemePicker/>
+    },
+    {
+        type: 'widget',
+        id: 'Activity',
+        visible: true,
+        label: 'Foo',
+        group: 'right',
+        icon: IconForms,
+        widget: <Activity/>
+    }
+])
 
 const container = document.getElementById('root')
 const root = createRoot(container!)

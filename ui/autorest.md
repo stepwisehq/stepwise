@@ -13,5 +13,5 @@ clear-output-folder: true
 ## Extension Version:
 ```yaml
 use:
-- '@autorest/typescript@6.0.12'
+- '@autorest/typescript@6.0.14'
 ```

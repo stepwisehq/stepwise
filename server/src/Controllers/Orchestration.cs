@@ -19,21 +19,11 @@ using StepWise.Services;
 using System.Data.Common;
 using StepWise.Data.Interceptors;
 
+
 namespace StepWise.Server.Controllers;
 
 [ApiController]
-public class OrchestrationController : ControllerBase {
-    private readonly ILogger<OrgsController> _logger;
-    private readonly HttpContextLinkGenerator _linkGen;
-    private readonly StepWiseDbContext _db;
-    private readonly UserManager<ApplicationUser> _userM;
-    private readonly FileSystem _fs;
-    private readonly OrchestrationService _orch;
-    private readonly IValidator<WorkflowSpec> _wfValidator;
-    private readonly IAuthorizationService _auth;
-    private readonly TaskRegistry _taskRegistry;
-
-    public OrchestrationController (
+public class OrchestrationController (
     StepWiseDbContext db,
     UserManager<ApplicationUser> userManager,
     IAuthorizationService authorizationService,
@@ -42,17 +32,21 @@ public class OrchestrationController : ControllerBase {
     TaskRegistry taskRegistry,
     FileSystem fileSystem,
     HttpContextLinkGenerator linkGen,
-    OrchestrationService orch) {
-        _db = db;
-        _fs = fileSystem;
-        _userM = userManager;
-        _auth = authorizationService;
-        _logger = logger;
-        _linkGen = linkGen;
-        _wfValidator = wfValidator;
-        _taskRegistry = taskRegistry;
-        _orch = orch;
-    }
+    OrchestrationService orch,
+    IOrgAccessor org) : ControllerBase
+{
+
+    private readonly ILogger<OrgsController> _logger = logger;
+    private readonly HttpContextLinkGenerator _linkGen = linkGen;
+    private readonly StepWiseDbContext _db = db;
+    private readonly UserManager<ApplicationUser> _userM = userManager;
+    private readonly FileSystem _fs = fileSystem;
+    private readonly OrchestrationService _orch = orch;
+    private readonly IOrgAccessor _org = org;
+    private readonly IValidator<WorkflowSpec> _wfValidator = wfValidator;
+    private readonly IAuthorizationService _auth = authorizationService;
+    private readonly TaskRegistry _taskRegistry = taskRegistry;
+
 
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{workflowId:Guid}", Name = "WorkflowGet")]
     public async Task<ActionResult<WorkflowDto>> GetStateMachine(int orgId, Guid workflowId, [FromQuery]int? revision) {
@@ -202,6 +196,39 @@ public class OrchestrationController : ControllerBase {
 
         var dto = execution.ToDto();
         return dto;
+    }
+
+    [HttpGet("/api/v{apiVersion:apiVersion}/executions/user", Name="ExecutionGetForUser")]
+    public async Task<ActionResult<List<ExecutionDto>>> GetExecutionsForUser() {
+        var orgId = _org.Id;
+        var authRes = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
+        if (!authRes.Succeeded) return Forbid();
+
+        var userId = User.GetId();
+        var executions = await _db.Executions.Where(e => e.AuthorId == userId).ToListAsync();
+
+        return executions.Select(e => e.ToDto()).ToList();
+    }
+
+    [HttpGet("/api/v{apiVersion:apiVersion}/steps/user", Name="StepActivityGetForUser")]
+    public async Task<ActionResult<List<StepActivityDto>>> GetStepActivityForUser() {
+        var orgId = _org.Id;
+        var authRes = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
+        if (!authRes.Succeeded) return Forbid();
+
+        var userId = User.GetId();
+
+        var activity = _db.ExecutionPrompts
+            .Where(
+                p => p.Users.Contains(userId) && !p.IsSatisfied && p.Step!.Status == StepStatus.Running)
+            .Include(p => p.Step)
+            .Join(_db.RunbookExecutions, p => p.Step!.ExecutionId, r => r.ExecutionId, (Prompt, Execution) => new {Prompt, Execution})
+            .Join(_db.Runbooks, a => a.Execution.RunbookId, r => r.Id, (a, Runbook) => new {a.Prompt, a.Execution, Runbook})
+            .ToList();
+
+        var stepsWithRunbookEx = activity.Select(p => new {p.Prompt.Step, p.Execution, p.Runbook}).DistinctBy(a => a.Step).ToList();
+
+        return stepsWithRunbookEx.Select(a => a.Step!.ToStepActivityDto(a.Execution.Id, a.Runbook.Name)).ToList();
     }
 
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:guid}/responses", Name = "ExecutionResponseCreate")]

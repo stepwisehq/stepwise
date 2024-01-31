@@ -41,6 +41,10 @@ import {
   ExecutionStopResponse,
   ExecutionGetOptionalParams,
   ExecutionGetResponse,
+  ExecutionGetForUserOptionalParams,
+  ExecutionGetForUserResponse,
+  StepActivityGetForUserOptionalParams,
+  StepActivityGetForUserResponse,
   ResponseCreateDto,
   ExecutionResponseCreateOptionalParams,
   ExecutionResponseCreateResponse,
@@ -101,21 +105,30 @@ import {
   WorkspaceUpdateOptionalParams,
   WorkspaceCreateDto,
   WorkspaceCreateOptionalParams,
-  WorkspaceCreateResponse
+  WorkspaceCreateResponse,
 } from "./models";
 
 export class StepWise extends coreClient.ServiceClient {
   $host: string;
   apiVersion: string;
+  xSwOrgId: number;
 
   /**
    * Initializes a new instance of the StepWise class.
    * @param $host server parameter
+   * @param xSwOrgId The Org ID
    * @param options The parameter options
    */
-  constructor($host: string, options?: StepWiseOptionalParams) {
+  constructor(
+    $host: string,
+    xSwOrgId: number,
+    options?: StepWiseOptionalParams,
+  ) {
     if ($host === undefined) {
       throw new Error("'$host' cannot be null");
+    }
+    if (xSwOrgId === undefined) {
+      throw new Error("'xSwOrgId' cannot be null");
     }
 
     // Initializing default values for options
@@ -123,7 +136,7 @@ export class StepWise extends coreClient.ServiceClient {
       options = {};
     }
     const defaults: StepWiseOptionalParams = {
-      requestContentType: "application/json; charset=utf-8"
+      requestContentType: "application/json; charset=utf-8",
     };
 
     const packageDetails = `azsdk-js-stepWise/1.0.0-beta.1`;
@@ -136,13 +149,14 @@ export class StepWise extends coreClient.ServiceClient {
       ...defaults,
       ...options,
       userAgentOptions: {
-        userAgentPrefix
+        userAgentPrefix,
       },
-      endpoint: options.endpoint ?? options.baseUri ?? "{$host}"
+      endpoint: options.endpoint ?? options.baseUri ?? "{$host}",
     };
     super(optionsWithDefaults);
     // Parameter assignments
     this.$host = $host;
+    this.xSwOrgId = xSwOrgId;
 
     // Assigning values to Constant parameters
     this.apiVersion = options.apiVersion || "1";
@@ -159,7 +173,7 @@ export class StepWise extends coreClient.ServiceClient {
    */
   authLogin(
     body: AuthLoginDto,
-    options?: AuthLoginOptionalParams
+    options?: AuthLoginOptionalParams,
   ): Promise<AuthLoginResponse> {
     return this.sendOperationRequest({ body, options }, authLoginOperationSpec);
   }
@@ -173,17 +187,17 @@ export class StepWise extends coreClient.ServiceClient {
   authLoginExternal(options?: AuthLoginExternalOptionalParams): Promise<void> {
     return this.sendOperationRequest(
       { options },
-      authLoginExternalOperationSpec
+      authLoginExternalOperationSpec,
     );
   }
 
   /** @param options The options parameters. */
   authRemoteCallback(
-    options?: AuthRemoteCallbackOptionalParams
+    options?: AuthRemoteCallbackOptionalParams,
   ): Promise<void> {
     return this.sendOperationRequest(
       { options },
-      authRemoteCallbackOperationSpec
+      authRemoteCallbackOperationSpec,
     );
   }
 
@@ -193,11 +207,11 @@ export class StepWise extends coreClient.ServiceClient {
    */
   authRegister(
     body: AuthRegisterDto,
-    options?: AuthRegisterOptionalParams
+    options?: AuthRegisterOptionalParams,
   ): Promise<AuthRegisterResponse> {
     return this.sendOperationRequest(
       { body, options },
-      authRegisterOperationSpec
+      authRegisterOperationSpec,
     );
   }
 
@@ -209,11 +223,11 @@ export class StepWise extends coreClient.ServiceClient {
   authEmailConfirm(
     userId: string,
     code: string,
-    options?: AuthEmailConfirmOptionalParams
+    options?: AuthEmailConfirmOptionalParams,
   ): Promise<AuthEmailConfirmResponse> {
     return this.sendOperationRequest(
       { userId, code, options },
-      authEmailConfirmOperationSpec
+      authEmailConfirmOperationSpec,
     );
   }
 
@@ -223,11 +237,11 @@ export class StepWise extends coreClient.ServiceClient {
    */
   authPasswordForgot(
     email: string,
-    options?: AuthPasswordForgotOptionalParams
+    options?: AuthPasswordForgotOptionalParams,
   ): Promise<AuthPasswordForgotResponse> {
     return this.sendOperationRequest(
       { email, options },
-      authPasswordForgotOperationSpec
+      authPasswordForgotOperationSpec,
     );
   }
 
@@ -241,11 +255,11 @@ export class StepWise extends coreClient.ServiceClient {
     email: string,
     code: string,
     password: string,
-    options?: AuthPasswordResetOptionalParams
+    options?: AuthPasswordResetOptionalParams,
   ): Promise<AuthPasswordResetResponse> {
     return this.sendOperationRequest(
       { email, code, password, options },
-      authPasswordResetOperationSpec
+      authPasswordResetOperationSpec,
     );
   }
 
@@ -257,11 +271,11 @@ export class StepWise extends coreClient.ServiceClient {
   docPublish(
     docId: string,
     orgId: number,
-    options?: DocPublishOptionalParams
+    options?: DocPublishOptionalParams,
   ): Promise<DocPublishResponse> {
     return this.sendOperationRequest(
       { docId, orgId, options },
-      docPublishOperationSpec
+      docPublishOperationSpec,
     );
   }
 
@@ -277,11 +291,11 @@ export class StepWise extends coreClient.ServiceClient {
     docId: string,
     contentType: string,
     contentLength: number,
-    options?: DocAttachmentCreateOptionalParams
+    options?: DocAttachmentCreateOptionalParams,
   ): Promise<DocAttachmentCreateResponse> {
     return this.sendOperationRequest(
       { orgId, docId, contentType, contentLength, options },
-      docAttachmentCreateOperationSpec
+      docAttachmentCreateOperationSpec,
     );
   }
 
@@ -293,11 +307,11 @@ export class StepWise extends coreClient.ServiceClient {
   fileGet(
     orgId: number,
     fileId: string,
-    options?: FileGetOptionalParams
+    options?: FileGetOptionalParams,
   ): Promise<void> {
     return this.sendOperationRequest(
       { orgId, fileId, options },
-      fileGetOperationSpec
+      fileGetOperationSpec,
     );
   }
 
@@ -311,11 +325,11 @@ export class StepWise extends coreClient.ServiceClient {
     orgId: number,
     contentType: string,
     contentLength: number,
-    options?: FileCreateInOrgOptionalParams
+    options?: FileCreateInOrgOptionalParams,
   ): Promise<FileCreateInOrgResponse> {
     return this.sendOperationRequest(
       { orgId, contentType, contentLength, options },
-      fileCreateInOrgOperationSpec
+      fileCreateInOrgOperationSpec,
     );
   }
 
@@ -327,11 +341,11 @@ export class StepWise extends coreClient.ServiceClient {
   workflowGet(
     orgId: number,
     workflowId: string,
-    options?: WorkflowGetOptionalParams
+    options?: WorkflowGetOptionalParams,
   ): Promise<WorkflowGetResponse> {
     return this.sendOperationRequest(
       { orgId, workflowId, options },
-      workflowGetOperationSpec
+      workflowGetOperationSpec,
     );
   }
 
@@ -345,11 +359,11 @@ export class StepWise extends coreClient.ServiceClient {
     orgId: number,
     workflowId: string,
     body: WorkflowCreateDto,
-    options?: WorkflowUpdateOptionalParams
+    options?: WorkflowUpdateOptionalParams,
   ): Promise<WorkflowUpdateResponse> {
     return this.sendOperationRequest(
       { orgId, workflowId, body, options },
-      workflowUpdateOperationSpec
+      workflowUpdateOperationSpec,
     );
   }
 
@@ -361,11 +375,11 @@ export class StepWise extends coreClient.ServiceClient {
   workflowCreate(
     orgId: number,
     body: WorkflowCreateDto,
-    options?: WorkflowCreateOptionalParams
+    options?: WorkflowCreateOptionalParams,
   ): Promise<WorkflowCreateResponse> {
     return this.sendOperationRequest(
       { orgId, body, options },
-      workflowCreateOperationSpec
+      workflowCreateOperationSpec,
     );
   }
 
@@ -377,11 +391,11 @@ export class StepWise extends coreClient.ServiceClient {
   executionCreate(
     orgId: number,
     id: string,
-    options?: ExecutionCreateOptionalParams
+    options?: ExecutionCreateOptionalParams,
   ): Promise<ExecutionCreateResponse> {
     return this.sendOperationRequest(
       { orgId, id, options },
-      executionCreateOperationSpec
+      executionCreateOperationSpec,
     );
   }
 
@@ -393,11 +407,11 @@ export class StepWise extends coreClient.ServiceClient {
   executionStop(
     orgId: number,
     executionId: string,
-    options?: ExecutionStopOptionalParams
+    options?: ExecutionStopOptionalParams,
   ): Promise<ExecutionStopResponse> {
     return this.sendOperationRequest(
       { orgId, executionId, options },
-      executionStopOperationSpec
+      executionStopOperationSpec,
     );
   }
 
@@ -409,11 +423,31 @@ export class StepWise extends coreClient.ServiceClient {
   executionGet(
     orgId: number,
     id: string,
-    options?: ExecutionGetOptionalParams
+    options?: ExecutionGetOptionalParams,
   ): Promise<ExecutionGetResponse> {
     return this.sendOperationRequest(
       { orgId, id, options },
-      executionGetOperationSpec
+      executionGetOperationSpec,
+    );
+  }
+
+  /** @param options The options parameters. */
+  executionGetForUser(
+    options?: ExecutionGetForUserOptionalParams,
+  ): Promise<ExecutionGetForUserResponse> {
+    return this.sendOperationRequest(
+      { options },
+      executionGetForUserOperationSpec,
+    );
+  }
+
+  /** @param options The options parameters. */
+  stepActivityGetForUser(
+    options?: StepActivityGetForUserOptionalParams,
+  ): Promise<StepActivityGetForUserResponse> {
+    return this.sendOperationRequest(
+      { options },
+      stepActivityGetForUserOperationSpec,
     );
   }
 
@@ -427,11 +461,11 @@ export class StepWise extends coreClient.ServiceClient {
     orgId: number,
     executionId: string,
     body: ResponseCreateDto,
-    options?: ExecutionResponseCreateOptionalParams
+    options?: ExecutionResponseCreateOptionalParams,
   ): Promise<ExecutionResponseCreateResponse> {
     return this.sendOperationRequest(
       { orgId, executionId, body, options },
-      executionResponseCreateOperationSpec
+      executionResponseCreateOperationSpec,
     );
   }
 
@@ -445,11 +479,11 @@ export class StepWise extends coreClient.ServiceClient {
     orgId: number,
     executionId: string,
     body: BulkResponseCreateDto,
-    options?: ExecutionResponseBulkCreateOptionalParams
+    options?: ExecutionResponseBulkCreateOptionalParams,
   ): Promise<ExecutionResponseBulkCreateResponse> {
     return this.sendOperationRequest(
       { orgId, executionId, body, options },
-      executionResponseBulkCreateOperationSpec
+      executionResponseBulkCreateOperationSpec,
     );
   }
 
@@ -459,7 +493,7 @@ export class StepWise extends coreClient.ServiceClient {
    */
   taskList(
     orgId: number,
-    options?: TaskListOptionalParams
+    options?: TaskListOptionalParams,
   ): Promise<TaskListResponse> {
     return this.sendOperationRequest({ orgId, options }, taskListOperationSpec);
   }
@@ -476,11 +510,11 @@ export class StepWise extends coreClient.ServiceClient {
     executionId: string,
     contentType: string,
     contentLength: number,
-    options?: ExecutionAttachmentCreateOptionalParams
+    options?: ExecutionAttachmentCreateOptionalParams,
   ): Promise<ExecutionAttachmentCreateResponse> {
     return this.sendOperationRequest(
       { orgId, executionId, contentType, contentLength, options },
-      executionAttachmentCreateOperationSpec
+      executionAttachmentCreateOperationSpec,
     );
   }
 
@@ -492,11 +526,11 @@ export class StepWise extends coreClient.ServiceClient {
   executionAttachmentList(
     orgId: number,
     executionId: string,
-    options?: ExecutionAttachmentListOptionalParams
+    options?: ExecutionAttachmentListOptionalParams,
   ): Promise<ExecutionAttachmentListResponse> {
     return this.sendOperationRequest(
       { orgId, executionId, options },
-      executionAttachmentListOperationSpec
+      executionAttachmentListOperationSpec,
     );
   }
 
@@ -514,11 +548,11 @@ export class StepWise extends coreClient.ServiceClient {
     stepId: string,
     contentType: string,
     contentLength: number,
-    options?: ExecutionStepAttachmentCreateOptionalParams
+    options?: ExecutionStepAttachmentCreateOptionalParams,
   ): Promise<ExecutionStepAttachmentCreateResponse> {
     return this.sendOperationRequest(
       { orgId, executionId, stepId, contentType, contentLength, options },
-      executionStepAttachmentCreateOperationSpec
+      executionStepAttachmentCreateOperationSpec,
     );
   }
 
@@ -532,11 +566,11 @@ export class StepWise extends coreClient.ServiceClient {
     orgId: number,
     executionId: string,
     stepId: string,
-    options?: ExecutionStepAttachmentListOptionalParams
+    options?: ExecutionStepAttachmentListOptionalParams,
   ): Promise<ExecutionStepAttachmentListResponse> {
     return this.sendOperationRequest(
       { orgId, executionId, stepId, options },
-      executionStepAttachmentListOperationSpec
+      executionStepAttachmentListOperationSpec,
     );
   }
 
@@ -548,11 +582,11 @@ export class StepWise extends coreClient.ServiceClient {
   workflowHistoryGet(
     orgId: number,
     workflowId: string,
-    options?: WorkflowHistoryGetOptionalParams
+    options?: WorkflowHistoryGetOptionalParams,
   ): Promise<WorkflowHistoryGetResponse> {
     return this.sendOperationRequest(
       { orgId, workflowId, options },
-      workflowHistoryGetOperationSpec
+      workflowHistoryGetOperationSpec,
     );
   }
 
@@ -562,11 +596,11 @@ export class StepWise extends coreClient.ServiceClient {
    */
   orgGetById(
     orgId: number,
-    options?: OrgGetByIdOptionalParams
+    options?: OrgGetByIdOptionalParams,
   ): Promise<OrgGetByIdResponse> {
     return this.sendOperationRequest(
       { orgId, options },
-      orgGetByIdOperationSpec
+      orgGetByIdOperationSpec,
     );
   }
 
@@ -576,11 +610,11 @@ export class StepWise extends coreClient.ServiceClient {
    */
   orgGetStatus(
     orgId: number,
-    options?: OrgGetStatusOptionalParams
+    options?: OrgGetStatusOptionalParams,
   ): Promise<OrgGetStatusResponse> {
     return this.sendOperationRequest(
       { orgId, options },
-      orgGetStatusOperationSpec
+      orgGetStatusOperationSpec,
     );
   }
 
@@ -591,11 +625,11 @@ export class StepWise extends coreClient.ServiceClient {
    */
   runbookListByOrg(
     orgId: number,
-    options?: RunbookListByOrgOptionalParams
+    options?: RunbookListByOrgOptionalParams,
   ): Promise<RunbookListByOrgResponse> {
     return this.sendOperationRequest(
       { orgId, options },
-      runbookListByOrgOperationSpec
+      runbookListByOrgOperationSpec,
     );
   }
 
@@ -608,11 +642,11 @@ export class StepWise extends coreClient.ServiceClient {
   runbookListByOrgAndWorkspace(
     orgId: number,
     workspaceId: number,
-    options?: RunbookListByOrgAndWorkspaceOptionalParams
+    options?: RunbookListByOrgAndWorkspaceOptionalParams,
   ): Promise<RunbookListByOrgAndWorkspaceResponse> {
     return this.sendOperationRequest(
       { orgId, workspaceId, options },
-      runbookListByOrgAndWorkspaceOperationSpec
+      runbookListByOrgAndWorkspaceOperationSpec,
     );
   }
 
@@ -627,11 +661,11 @@ export class StepWise extends coreClient.ServiceClient {
     orgId: number,
     workspaceId: number,
     body: RunbookCreateDto,
-    options?: RunbookCreateOptionalParams
+    options?: RunbookCreateOptionalParams,
   ): Promise<RunbookCreateResponse> {
     return this.sendOperationRequest(
       { orgId, workspaceId, body, options },
-      runbookCreateOperationSpec
+      runbookCreateOperationSpec,
     );
   }
 
@@ -644,11 +678,11 @@ export class StepWise extends coreClient.ServiceClient {
   runbookGet(
     orgId: number,
     runbookId: string,
-    options?: RunbookGetOptionalParams
+    options?: RunbookGetOptionalParams,
   ): Promise<RunbookGetResponse> {
     return this.sendOperationRequest(
       { orgId, runbookId, options },
-      runbookGetOperationSpec
+      runbookGetOperationSpec,
     );
   }
 
@@ -663,11 +697,11 @@ export class StepWise extends coreClient.ServiceClient {
     orgId: number,
     runbookId: string,
     body: RunbookUpdateDto,
-    options?: RunbookUpdateOptionalParams
+    options?: RunbookUpdateOptionalParams,
   ): Promise<RunbookUpdateResponse> {
     return this.sendOperationRequest(
       { orgId, runbookId, body, options },
-      runbookUpdateOperationSpec
+      runbookUpdateOperationSpec,
     );
   }
 
@@ -680,11 +714,11 @@ export class StepWise extends coreClient.ServiceClient {
   runbookDelete(
     orgId: number,
     runbookId: string,
-    options?: RunbookDeleteOptionalParams
+    options?: RunbookDeleteOptionalParams,
   ): Promise<void> {
     return this.sendOperationRequest(
       { orgId, runbookId, options },
-      runbookDeleteOperationSpec
+      runbookDeleteOperationSpec,
     );
   }
 
@@ -697,11 +731,11 @@ export class StepWise extends coreClient.ServiceClient {
   runbookPath(
     orgId: number,
     runbookId: string,
-    options?: RunbookPathOptionalParams
+    options?: RunbookPathOptionalParams,
   ): Promise<void> {
     return this.sendOperationRequest(
       { orgId, runbookId, options },
-      runbookPathOperationSpec
+      runbookPathOperationSpec,
     );
   }
 
@@ -716,11 +750,11 @@ export class StepWise extends coreClient.ServiceClient {
     orgId: number,
     runbookId: string,
     body: RunbookMoveDto,
-    options?: RunbookMoveOptionalParams
+    options?: RunbookMoveOptionalParams,
   ): Promise<RunbookMoveResponse> {
     return this.sendOperationRequest(
       { orgId, runbookId, body, options },
-      runbookMoveOperationSpec
+      runbookMoveOperationSpec,
     );
   }
 
@@ -733,11 +767,11 @@ export class StepWise extends coreClient.ServiceClient {
   runbookExecute(
     orgId: number,
     runbookId: string,
-    options?: RunbookExecuteOptionalParams
+    options?: RunbookExecuteOptionalParams,
   ): Promise<RunbookExecuteResponse> {
     return this.sendOperationRequest(
       { orgId, runbookId, options },
-      runbookExecuteOperationSpec
+      runbookExecuteOperationSpec,
     );
   }
 
@@ -750,11 +784,11 @@ export class StepWise extends coreClient.ServiceClient {
   runbookExecutionGet(
     orgId: number,
     runbookId: string,
-    options?: RunbookExecutionGetOptionalParams
+    options?: RunbookExecutionGetOptionalParams,
   ): Promise<RunbookExecutionGetResponse> {
     return this.sendOperationRequest(
       { orgId, runbookId, options },
-      runbookExecutionGetOperationSpec
+      runbookExecutionGetOperationSpec,
     );
   }
 
@@ -767,11 +801,11 @@ export class StepWise extends coreClient.ServiceClient {
   runbookExecutionList(
     orgId: number,
     runbookId: string,
-    options?: RunbookExecutionListOptionalParams
+    options?: RunbookExecutionListOptionalParams,
   ): Promise<RunbookExecutionListResponse> {
     return this.sendOperationRequest(
       { orgId, runbookId, options },
-      runbookExecutionListOperationSpec
+      runbookExecutionListOperationSpec,
     );
   }
 
@@ -784,11 +818,11 @@ export class StepWise extends coreClient.ServiceClient {
   runbookPublish(
     orgId: number,
     runbookId: string,
-    options?: RunbookPublishOptionalParams
+    options?: RunbookPublishOptionalParams,
   ): Promise<RunbookPublishResponse> {
     return this.sendOperationRequest(
       { orgId, runbookId, options },
-      runbookPublishOperationSpec
+      runbookPublishOperationSpec,
     );
   }
 
@@ -801,11 +835,11 @@ export class StepWise extends coreClient.ServiceClient {
   runbookSearch(
     orgId: number,
     search: string,
-    options?: RunbookSearchOptionalParams
+    options?: RunbookSearchOptionalParams,
   ): Promise<RunbookSearchResponse> {
     return this.sendOperationRequest(
       { orgId, search, options },
-      runbookSearchOperationSpec
+      runbookSearchOperationSpec,
     );
   }
 
@@ -815,14 +849,14 @@ export class StepWise extends coreClient.ServiceClient {
    */
   userList(
     orgId: number,
-    options?: UserListOptionalParams
+    options?: UserListOptionalParams,
   ): Promise<UserListResponse> {
     return this.sendOperationRequest({ orgId, options }, userListOperationSpec);
   }
 
   /** @param options The options parameters. */
   userOrgList(
-    options?: UserOrgListOptionalParams
+    options?: UserOrgListOptionalParams,
   ): Promise<UserOrgListResponse> {
     return this.sendOperationRequest({ options }, userOrgListOperationSpec);
   }
@@ -834,11 +868,11 @@ export class StepWise extends coreClient.ServiceClient {
    */
   workspaceList(
     org: number,
-    options?: WorkspaceListOptionalParams
+    options?: WorkspaceListOptionalParams,
   ): Promise<WorkspaceListResponse> {
     return this.sendOperationRequest(
       { org, options },
-      workspaceListOperationSpec
+      workspaceListOperationSpec,
     );
   }
 
@@ -849,11 +883,11 @@ export class StepWise extends coreClient.ServiceClient {
    */
   workspaceGet(
     workspaceId: number,
-    options?: WorkspaceGetOptionalParams
+    options?: WorkspaceGetOptionalParams,
   ): Promise<WorkspaceGetResponse> {
     return this.sendOperationRequest(
       { workspaceId, options },
-      workspaceGetOperationSpec
+      workspaceGetOperationSpec,
     );
   }
 
@@ -864,11 +898,11 @@ export class StepWise extends coreClient.ServiceClient {
    */
   workspaceUpdate(
     workspaceId: number,
-    options?: WorkspaceUpdateOptionalParams
+    options?: WorkspaceUpdateOptionalParams,
   ): Promise<void> {
     return this.sendOperationRequest(
       { workspaceId, options },
-      workspaceUpdateOperationSpec
+      workspaceUpdateOperationSpec,
     );
   }
 
@@ -881,11 +915,11 @@ export class StepWise extends coreClient.ServiceClient {
   workspaceCreate(
     orgId: number,
     body: WorkspaceCreateDto,
-    options?: WorkspaceCreateOptionalParams
+    options?: WorkspaceCreateOptionalParams,
   ): Promise<WorkspaceCreateResponse> {
     return this.sendOperationRequest(
       { orgId, body, options },
-      workspaceCreateOperationSpec
+      workspaceCreateOperationSpec,
     );
   }
 }
@@ -897,44 +931,48 @@ const authGetOperationSpec: coreClient.OperationSpec = {
   httpMethod: "GET",
   responses: {
     200: {
-      bodyMapper: Mappers.AuthInfoDto
-    }
+      bodyMapper: Mappers.AuthInfoDto,
+    },
   },
   urlParameters: [Parameters.$host, Parameters.apiVersion],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const authLoginOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/auth/login",
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: Mappers.UserDto
+      bodyMapper: Mappers.UserDto,
     },
     401: {
-      bodyMapper: { type: { name: "Boolean" } }
+      bodyMapper: { type: { name: "Boolean" } },
     },
     default: {
-      bodyMapper: Mappers.ErrorDto
-    }
+      bodyMapper: Mappers.ErrorDto,
+    },
   },
   requestBody: Parameters.body,
   urlParameters: [Parameters.$host, Parameters.apiVersion],
-  headerParameters: [Parameters.accept, Parameters.contentType],
+  headerParameters: [
+    Parameters.accept,
+    Parameters.xSwOrgId,
+    Parameters.contentType,
+  ],
   mediaType: "json",
-  serializer
+  serializer,
 };
 const authLogoutOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/auth/logout",
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: { type: { name: "Boolean" } }
-    }
+      bodyMapper: { type: { name: "Boolean" } },
+    },
   },
   urlParameters: [Parameters.$host, Parameters.apiVersion],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const authLoginExternalOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/auth/login-external",
@@ -942,7 +980,8 @@ const authLoginExternalOperationSpec: coreClient.OperationSpec = {
   responses: { 200: {} },
   queryParameters: [Parameters.provider, Parameters.returnUrl],
   urlParameters: [Parameters.$host, Parameters.apiVersion],
-  serializer
+  headerParameters: [Parameters.xSwOrgId],
+  serializer,
 };
 const authRemoteCallbackOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/auth/external-callback",
@@ -950,107 +989,113 @@ const authRemoteCallbackOperationSpec: coreClient.OperationSpec = {
   responses: { 200: {} },
   queryParameters: [Parameters.returnUrl],
   urlParameters: [Parameters.$host, Parameters.apiVersion],
-  serializer
+  headerParameters: [Parameters.xSwOrgId],
+  serializer,
 };
 const authRegisterOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/auth/registration",
   httpMethod: "POST",
   responses: {
     201: {
-      bodyMapper: { type: { name: "Boolean" } }
+      bodyMapper: { type: { name: "Boolean" } },
     },
     default: {
-      bodyMapper: Mappers.ErrorDto
-    }
+      bodyMapper: Mappers.ErrorDto,
+    },
   },
   requestBody: Parameters.body1,
   urlParameters: [Parameters.$host, Parameters.apiVersion],
-  headerParameters: [Parameters.accept, Parameters.contentType],
+  headerParameters: [
+    Parameters.accept,
+    Parameters.xSwOrgId,
+    Parameters.contentType,
+  ],
   mediaType: "json",
-  serializer
+  serializer,
 };
 const authEmailConfirmOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/auth/registration/confirmation",
   httpMethod: "GET",
   responses: {
     200: {
-      bodyMapper: { type: { name: "Boolean" } }
+      bodyMapper: { type: { name: "Boolean" } },
     },
     default: {
-      bodyMapper: Mappers.ErrorDto
-    }
+      bodyMapper: Mappers.ErrorDto,
+    },
   },
   queryParameters: [Parameters.userId, Parameters.code],
   urlParameters: [Parameters.$host, Parameters.apiVersion],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const authPasswordForgotOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/auth/password/forgot",
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: { type: { name: "Boolean" } }
-    }
+      bodyMapper: { type: { name: "Boolean" } },
+    },
   },
   queryParameters: [Parameters.email],
   urlParameters: [Parameters.$host, Parameters.apiVersion],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const authPasswordResetOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/auth/password/reset",
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: { type: { name: "Boolean" } }
-    }
+      bodyMapper: { type: { name: "Boolean" } },
+    },
   },
   queryParameters: [Parameters.code, Parameters.email, Parameters.password],
   urlParameters: [Parameters.$host, Parameters.apiVersion],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const docPublishOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/docs/{docId}/publication",
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: { type: { name: "Boolean" } }
-    }
+      bodyMapper: { type: { name: "Boolean" } },
+    },
   },
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.docId,
-    Parameters.orgId
+    Parameters.orgId,
   ],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const docAttachmentCreateOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/docs/{docId}/attachments",
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: Mappers.FileInfoDto
-    }
+      bodyMapper: Mappers.FileInfoDto,
+    },
   },
   requestBody: Parameters.data,
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.docId,
-    Parameters.orgId
+    Parameters.orgId,
   ],
   headerParameters: [
+    Parameters.xSwOrgId,
     Parameters.accept1,
     Parameters.contentType1,
     Parameters.contentLength,
-    Parameters.xSwFilename
+    Parameters.xSwFilename,
   ],
   mediaType: "binary",
-  serializer
+  serializer,
 };
 const fileGetOperationSpec: coreClient.OperationSpec = {
   path: "/f/{orgId}/{fileId}",
@@ -1060,169 +1105,222 @@ const fileGetOperationSpec: coreClient.OperationSpec = {
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.fileId
+    Parameters.fileId,
   ],
-  serializer
+  headerParameters: [Parameters.xSwOrgId],
+  serializer,
 };
 const fileCreateInOrgOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/files",
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: Mappers.FileInfoDto
-    }
+      bodyMapper: Mappers.FileInfoDto,
+    },
   },
   requestBody: Parameters.data,
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
   headerParameters: [
+    Parameters.xSwOrgId,
     Parameters.accept1,
     Parameters.contentType1,
     Parameters.contentLength,
-    Parameters.xSwFilename
+    Parameters.xSwFilename,
   ],
   mediaType: "binary",
-  serializer
+  serializer,
 };
 const workflowGetOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/workflows/{workflowId}",
   httpMethod: "GET",
   responses: {
     200: {
-      bodyMapper: Mappers.WorkflowDto
-    }
+      bodyMapper: Mappers.WorkflowDto,
+    },
   },
   queryParameters: [Parameters.revision],
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.workflowId
+    Parameters.workflowId,
   ],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const workflowUpdateOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/workflows/{workflowId}",
   httpMethod: "PUT",
   responses: {
     200: {
-      bodyMapper: Mappers.WorkflowDto
-    }
+      bodyMapper: Mappers.WorkflowDto,
+    },
   },
   requestBody: Parameters.body2,
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.workflowId
+    Parameters.workflowId,
   ],
-  headerParameters: [Parameters.accept, Parameters.contentType],
+  headerParameters: [
+    Parameters.accept,
+    Parameters.xSwOrgId,
+    Parameters.contentType,
+  ],
   mediaType: "json",
-  serializer
+  serializer,
 };
 const workflowCreateOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/workflows",
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: { type: { name: "Boolean" } }
-    }
+      bodyMapper: { type: { name: "Boolean" } },
+    },
   },
   requestBody: Parameters.body2,
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
-  headerParameters: [Parameters.accept, Parameters.contentType],
+  headerParameters: [
+    Parameters.accept,
+    Parameters.xSwOrgId,
+    Parameters.contentType,
+  ],
   mediaType: "json",
-  serializer
+  serializer,
 };
 const executionCreateOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/workflows/{id}/executions",
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: Mappers.ExecutionDto
-    }
+      bodyMapper: Mappers.ExecutionDto,
+    },
   },
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.id
+    Parameters.id,
   ],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const executionStopOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/stop",
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: { type: { name: "Boolean" } }
-    }
+      bodyMapper: { type: { name: "Boolean" } },
+    },
   },
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.executionId
+    Parameters.executionId,
   ],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const executionGetOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/executions/{id}",
   httpMethod: "GET",
   responses: {
     200: {
-      bodyMapper: Mappers.ExecutionDto
-    }
+      bodyMapper: Mappers.ExecutionDto,
+    },
   },
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.id
+    Parameters.id,
   ],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
+};
+const executionGetForUserOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/executions/user",
+  httpMethod: "GET",
+  responses: {
+    200: {
+      bodyMapper: {
+        type: {
+          name: "Sequence",
+          element: { type: { name: "Composite", className: "ExecutionDto" } },
+        },
+      },
+    },
+  },
+  urlParameters: [Parameters.$host, Parameters.apiVersion],
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
+};
+const stepActivityGetForUserOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/steps/user",
+  httpMethod: "GET",
+  responses: {
+    200: {
+      bodyMapper: {
+        type: {
+          name: "Sequence",
+          element: {
+            type: { name: "Composite", className: "StepActivityDto" },
+          },
+        },
+      },
+    },
+  },
+  urlParameters: [Parameters.$host, Parameters.apiVersion],
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const executionResponseCreateOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/responses",
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: { type: { name: "Boolean" } }
-    }
+      bodyMapper: { type: { name: "Boolean" } },
+    },
   },
   requestBody: Parameters.body3,
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.executionId
+    Parameters.executionId,
   ],
-  headerParameters: [Parameters.accept, Parameters.contentType],
+  headerParameters: [
+    Parameters.accept,
+    Parameters.xSwOrgId,
+    Parameters.contentType,
+  ],
   mediaType: "json",
-  serializer
+  serializer,
 };
 const executionResponseBulkCreateOperationSpec: coreClient.OperationSpec = {
-  path:
-    "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/responses-bulk",
+  path: "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/responses-bulk",
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: { type: { name: "Boolean" } }
-    }
+      bodyMapper: { type: { name: "Boolean" } },
+    },
   },
   requestBody: Parameters.body4,
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.executionId
+    Parameters.executionId,
   ],
-  headerParameters: [Parameters.accept, Parameters.contentType],
+  headerParameters: [
+    Parameters.accept,
+    Parameters.xSwOrgId,
+    Parameters.contentType,
+  ],
   mediaType: "json",
-  serializer
+  serializer,
 };
 const taskListOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/tasks",
@@ -1232,38 +1330,39 @@ const taskListOperationSpec: coreClient.OperationSpec = {
       bodyMapper: {
         type: {
           name: "Sequence",
-          element: { type: { name: "Composite", className: "TaskDto" } }
-        }
-      }
-    }
+          element: { type: { name: "Composite", className: "TaskDto" } },
+        },
+      },
+    },
   },
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const executionAttachmentCreateOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/attachments",
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: Mappers.ExecutionAttachmentDto
-    }
+      bodyMapper: Mappers.ExecutionAttachmentDto,
+    },
   },
   requestBody: Parameters.data,
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.executionId
+    Parameters.executionId,
   ],
   headerParameters: [
+    Parameters.xSwOrgId,
     Parameters.accept1,
     Parameters.contentType1,
     Parameters.contentLength,
-    Parameters.xSwFilename
+    Parameters.xSwFilename,
   ],
   mediaType: "binary",
-  serializer
+  serializer,
 };
 const executionAttachmentListOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/attachments",
@@ -1274,29 +1373,28 @@ const executionAttachmentListOperationSpec: coreClient.OperationSpec = {
         type: {
           name: "Sequence",
           element: {
-            type: { name: "Composite", className: "ExecutionAttachmentDto" }
-          }
-        }
-      }
-    }
+            type: { name: "Composite", className: "ExecutionAttachmentDto" },
+          },
+        },
+      },
+    },
   },
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.executionId
+    Parameters.executionId,
   ],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const executionStepAttachmentCreateOperationSpec: coreClient.OperationSpec = {
-  path:
-    "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/steps/{stepId}/attachments",
+  path: "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/steps/{stepId}/attachments",
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: Mappers.ExecutionAttachmentDto
-    }
+      bodyMapper: Mappers.ExecutionAttachmentDto,
+    },
   },
   requestBody: Parameters.data,
   urlParameters: [
@@ -1304,20 +1402,20 @@ const executionStepAttachmentCreateOperationSpec: coreClient.OperationSpec = {
     Parameters.apiVersion,
     Parameters.orgId,
     Parameters.executionId,
-    Parameters.stepId
+    Parameters.stepId,
   ],
   headerParameters: [
+    Parameters.xSwOrgId,
     Parameters.accept1,
     Parameters.contentType1,
     Parameters.contentLength,
-    Parameters.xSwFilename
+    Parameters.xSwFilename,
   ],
   mediaType: "binary",
-  serializer
+  serializer,
 };
 const executionStepAttachmentListOperationSpec: coreClient.OperationSpec = {
-  path:
-    "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/steps/{stepId}/attachments",
+  path: "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/steps/{stepId}/attachments",
   httpMethod: "GET",
   responses: {
     200: {
@@ -1325,21 +1423,21 @@ const executionStepAttachmentListOperationSpec: coreClient.OperationSpec = {
         type: {
           name: "Sequence",
           element: {
-            type: { name: "Composite", className: "ExecutionAttachmentDto" }
-          }
-        }
-      }
-    }
+            type: { name: "Composite", className: "ExecutionAttachmentDto" },
+          },
+        },
+      },
+    },
   },
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
     Parameters.executionId,
-    Parameters.stepId
+    Parameters.stepId,
   ],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const workflowHistoryGetOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/workflows/{workflowId}/timings",
@@ -1350,44 +1448,44 @@ const workflowHistoryGetOperationSpec: coreClient.OperationSpec = {
         type: {
           name: "Sequence",
           element: {
-            type: { name: "Composite", className: "ExecutionReportDto" }
-          }
-        }
-      }
-    }
+            type: { name: "Composite", className: "ExecutionReportDto" },
+          },
+        },
+      },
+    },
   },
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.workflowId
+    Parameters.workflowId,
   ],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const orgGetByIdOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}",
   httpMethod: "GET",
   responses: {
     200: {
-      bodyMapper: Mappers.OrgDto
-    }
+      bodyMapper: Mappers.OrgDto,
+    },
   },
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const orgGetStatusOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/status",
   httpMethod: "GET",
   responses: {
     200: {
-      bodyMapper: Mappers.OrgStatusDto
-    }
+      bodyMapper: Mappers.OrgStatusDto,
+    },
   },
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const runbookListByOrgOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/runbooks",
@@ -1397,14 +1495,14 @@ const runbookListByOrgOperationSpec: coreClient.OperationSpec = {
       bodyMapper: {
         type: {
           name: "Sequence",
-          element: { type: { name: "Composite", className: "RunbookDto" } }
-        }
-      }
-    }
+          element: { type: { name: "Composite", className: "RunbookDto" } },
+        },
+      },
+    },
   },
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const runbookListByOrgAndWorkspaceOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/{workspaceId}/runbooks",
@@ -1414,74 +1512,82 @@ const runbookListByOrgAndWorkspaceOperationSpec: coreClient.OperationSpec = {
       bodyMapper: {
         type: {
           name: "Sequence",
-          element: { type: { name: "Composite", className: "RunbookDto" } }
-        }
-      }
-    }
+          element: { type: { name: "Composite", className: "RunbookDto" } },
+        },
+      },
+    },
   },
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.workspaceId
+    Parameters.workspaceId,
   ],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const runbookCreateOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/{workspaceId}/runbooks",
   httpMethod: "POST",
   responses: {
     201: {
-      bodyMapper: Mappers.RunbookDto
-    }
+      bodyMapper: Mappers.RunbookDto,
+    },
   },
   requestBody: Parameters.body5,
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.workspaceId
+    Parameters.workspaceId,
   ],
-  headerParameters: [Parameters.accept, Parameters.contentType],
+  headerParameters: [
+    Parameters.accept,
+    Parameters.xSwOrgId,
+    Parameters.contentType,
+  ],
   mediaType: "json",
-  serializer
+  serializer,
 };
 const runbookGetOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}",
   httpMethod: "GET",
   responses: {
     200: {
-      bodyMapper: Mappers.RunbookDto
-    }
+      bodyMapper: Mappers.RunbookDto,
+    },
   },
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.runbookId
+    Parameters.runbookId,
   ],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const runbookUpdateOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}",
   httpMethod: "PUT",
   responses: {
     200: {
-      bodyMapper: Mappers.RunbookDto
-    }
+      bodyMapper: Mappers.RunbookDto,
+    },
   },
   requestBody: Parameters.body6,
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.runbookId
+    Parameters.runbookId,
   ],
-  headerParameters: [Parameters.accept, Parameters.contentType],
+  headerParameters: [
+    Parameters.accept,
+    Parameters.xSwOrgId,
+    Parameters.contentType,
+  ],
   mediaType: "json",
-  serializer
+  serializer,
 };
 const runbookDeleteOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}",
@@ -1491,9 +1597,10 @@ const runbookDeleteOperationSpec: coreClient.OperationSpec = {
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.runbookId
+    Parameters.runbookId,
   ],
-  serializer
+  headerParameters: [Parameters.xSwOrgId],
+  serializer,
 };
 const runbookPathOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}/path",
@@ -1503,62 +1610,67 @@ const runbookPathOperationSpec: coreClient.OperationSpec = {
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.runbookId
+    Parameters.runbookId,
   ],
-  serializer
+  headerParameters: [Parameters.xSwOrgId],
+  serializer,
 };
 const runbookMoveOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}/move",
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: Mappers.RunbookDto
-    }
+      bodyMapper: Mappers.RunbookDto,
+    },
   },
   requestBody: Parameters.body7,
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.runbookId
+    Parameters.runbookId,
   ],
-  headerParameters: [Parameters.accept, Parameters.contentType],
+  headerParameters: [
+    Parameters.accept,
+    Parameters.xSwOrgId,
+    Parameters.contentType,
+  ],
   mediaType: "json",
-  serializer
+  serializer,
 };
 const runbookExecuteOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}/execute",
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: Mappers.RunbookExecutionDto
-    }
+      bodyMapper: Mappers.RunbookExecutionDto,
+    },
   },
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.runbookId
+    Parameters.runbookId,
   ],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const runbookExecutionGetOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/runbook-executions/{runbookId}",
   httpMethod: "GET",
   responses: {
     200: {
-      bodyMapper: Mappers.RunbookExecutionDto
-    }
+      bodyMapper: Mappers.RunbookExecutionDto,
+    },
   },
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.runbookId
+    Parameters.runbookId,
   ],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const runbookExecutionListOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}/executions",
@@ -1569,37 +1681,37 @@ const runbookExecutionListOperationSpec: coreClient.OperationSpec = {
         type: {
           name: "Sequence",
           element: {
-            type: { name: "Composite", className: "RunbookExecutionDto" }
-          }
-        }
-      }
-    }
+            type: { name: "Composite", className: "RunbookExecutionDto" },
+          },
+        },
+      },
+    },
   },
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.runbookId
+    Parameters.runbookId,
   ],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const runbookPublishOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}/publish",
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: { type: { name: "Boolean" } }
-    }
+      bodyMapper: { type: { name: "Boolean" } },
+    },
   },
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.runbookId
+    Parameters.runbookId,
   ],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const runbookSearchOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/search",
@@ -1609,15 +1721,15 @@ const runbookSearchOperationSpec: coreClient.OperationSpec = {
       bodyMapper: {
         type: {
           name: "Sequence",
-          element: { type: { name: "Composite", className: "RunbookFtsDto" } }
-        }
-      }
-    }
+          element: { type: { name: "Composite", className: "RunbookFtsDto" } },
+        },
+      },
+    },
   },
   queryParameters: [Parameters.search],
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const userListOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/users",
@@ -1627,15 +1739,15 @@ const userListOperationSpec: coreClient.OperationSpec = {
       bodyMapper: {
         type: {
           name: "Sequence",
-          element: { type: { name: "Composite", className: "UserDto" } }
-        }
-      }
-    }
+          element: { type: { name: "Composite", className: "UserDto" } },
+        },
+      },
+    },
   },
   queryParameters: [Parameters.query],
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const userOrgListOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/user/orgs",
@@ -1645,15 +1757,15 @@ const userOrgListOperationSpec: coreClient.OperationSpec = {
       bodyMapper: {
         type: {
           name: "Sequence",
-          element: { type: { name: "Composite", className: "OrgDto" } }
-        }
-      }
-    }
+          element: { type: { name: "Composite", className: "OrgDto" } },
+        },
+      },
+    },
   },
   queryParameters: [Parameters.query, Parameters.orgId1],
   urlParameters: [Parameters.$host, Parameters.apiVersion],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const workspaceListOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{org}/workspaces",
@@ -1663,30 +1775,30 @@ const workspaceListOperationSpec: coreClient.OperationSpec = {
       bodyMapper: {
         type: {
           name: "Sequence",
-          element: { type: { name: "Composite", className: "WorkspaceDto" } }
-        }
-      }
-    }
+          element: { type: { name: "Composite", className: "WorkspaceDto" } },
+        },
+      },
+    },
   },
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.org],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const workspaceGetOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/workspaces/{workspaceId}",
   httpMethod: "GET",
   responses: {
     200: {
-      bodyMapper: Mappers.WorkspaceDto
-    }
+      bodyMapper: Mappers.WorkspaceDto,
+    },
   },
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
-    Parameters.workspaceId
+    Parameters.workspaceId,
   ],
-  headerParameters: [Parameters.accept],
-  serializer
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
 };
 const workspaceUpdateOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/workspaces/{workspaceId}",
@@ -1696,23 +1808,27 @@ const workspaceUpdateOperationSpec: coreClient.OperationSpec = {
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
-    Parameters.workspaceId
+    Parameters.workspaceId,
   ],
-  headerParameters: [Parameters.contentType],
+  headerParameters: [Parameters.xSwOrgId, Parameters.contentType],
   mediaType: "json",
-  serializer
+  serializer,
 };
 const workspaceCreateOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/workspaces",
   httpMethod: "POST",
   responses: {
     201: {
-      bodyMapper: Mappers.WorkspaceDto
-    }
+      bodyMapper: Mappers.WorkspaceDto,
+    },
   },
   requestBody: Parameters.body9,
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
-  headerParameters: [Parameters.accept, Parameters.contentType],
+  headerParameters: [
+    Parameters.accept,
+    Parameters.xSwOrgId,
+    Parameters.contentType,
+  ],
   mediaType: "json",
-  serializer
+  serializer,
 };

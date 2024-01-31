@@ -12,7 +12,7 @@ export class OrgCtx {
 
     constructor(
         auth: AuthStore,
-        orgs: OrgStore
+        orgs: OrgStore,
     ) {
         this._orgs = orgs
         if (auth.user)
