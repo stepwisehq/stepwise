@@ -20,12 +20,13 @@ export const ExecutionStatusBar = observer(({execution}: {execution: Workflow}) 
     const workspaceCtx = useWorkspaceCtx()
     const workflows = useWorkflowStore()
     const runbook = workspaceCtx.activeRunbook!
+    const runbookEx = workspaceCtx.activeRunbookExecution
     const navigate = useNavigate()
     const state = execution.state
 
     return <>
         <SplitGroup className="p-4">
-            <div>
+            <div className="flex items-center">
                 <SwButton onPress={() => {
                     workspaceCtx.setActiveRunbook(workspaceCtx.activeRunbook!)
                     navigate(`/${runbook.orgId}/${runbook.workspaceId}/${runbook.id}`)
@@ -33,9 +34,13 @@ export const ExecutionStatusBar = observer(({execution}: {execution: Workflow}) 
                     <SwIcon icon={IconArrowLeft}/>
                     <SwText>Exit Execution</SwText>
                 </SwButton>
+                <div className="flex flex-col ml-4">
+                    <div className="font-mono font-[500]">#{runbookEx?.id.split('-')[0]}</div>
+                    <div className="font-semibold">{execution.state?.author?.mentionName}</div>
+                </div>
             </div>
             <div className='flex items-center gap-2'>
-                
+
                 <div className={`h-full flex justify-start font-medium rounded-full px-3 py-1 ${execution.state?.status == 'Succeeded' ? 'bg-green-700 text-white' : execution.state?.status == 'Failed' ? 'bg-red-600 text-white' : execution.state?.status == 'Running' ? 'bg-amber-500 text-white' : ''}`}>
                 {execution.state?.status == ExecutionStatus.Running&& <div>
                     <IconProgress className=" mr-2 bg-amber-600 text-amber-100 rounded-full animate-spin"/>

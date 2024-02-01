@@ -35,7 +35,7 @@ export const SwBadge = ({children, variant = 'positive'}: SwBadgeProps) => {
                 "sw-Badge",
                 "inline-flex align-middle items-center",
                 "text-[0.875rem]",
-                "rounded rounded-full",
+                "rounded rounded",
                 "h-[1.625rem]",
                 SwBadgeStyles.variant[variant]
             )}

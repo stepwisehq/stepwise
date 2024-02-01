@@ -68,7 +68,7 @@ public static partial class ApplicationUserExtensions {
         return new() {
             OrgId = user.OrgId,
             Id = user.Id,
-            Login = user.UserName!
+            UserName = user.UserName!
         };
     }
 }

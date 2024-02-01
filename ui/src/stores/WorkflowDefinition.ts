@@ -6,7 +6,8 @@ import { ExecutionDto, ExecutionAttachmentDto, WorkflowDto, WorkflowRef, Executi
 import { WorkflowChange, WorkflowEvent } from './Workflow'
 import { EvtHandler } from '@/util/events'
 import { IconHandClick, TablerIconsProps } from '@tabler/icons-react'
-import { IUser, User } from './AuthStore'
+import { IUser, AuthUser } from './AuthStore'
+import { User } from './UserStore'
 
 export interface IWorkflowDefinition {
     startAt: string,
@@ -62,7 +63,7 @@ export interface ITaskStep extends IBaseStep {
 }
 
 export interface WorkflowState {
-    author: IUser
+    author: User
     executionId: string
     status: ExecutionStatus
     createdAt: Date
@@ -235,10 +236,7 @@ export class Workflow {
 
     @action updateFromExecutionDto(dto: ExecutionDto) {
         this.state = {
-            author: {
-                orgId: dto.author.orgId,
-                userName: dto.author.login
-            },
+            author: new User(dto.author),
             executionId: dto.id,
             status: dto.status as ExecutionStatus,
             createdAt: dto.createdAt,
@@ -269,7 +267,7 @@ export class Workflow {
                     prompt.state = {
                         isSatisfied: pV.isSatisfied,
                         responses: pV.responses.map(r => ({
-                            author: {userName: r.author.login, id: r.author.id, orgId: r.author.orgId},
+                            author: {userName: r.author.userName, id: r.author.id, orgId: r.author.orgId},
                             createdAt: r.createdAt,
                             value: r.value
                         })) as any

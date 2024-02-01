@@ -1,11 +1,11 @@
-import { action, makeAutoObservable, observable } from "mobx"
+import { action, computed, makeAutoObservable, observable } from "mobx"
 import { ErrorDto, StepWise } from "@/client"
 import { PipelineRequest, RestError, SendRequest } from "@azure/core-rest-pipeline"
 import { EvtHandler, EvtOptions } from "@/util/events"
 
 
 export class AuthStore {
-    @observable accessor user: Nullable<User> = null
+    @observable accessor user: Nullable<AuthUser> = null
 
     private eventTarget = new AuthEventTarget
 
@@ -15,7 +15,7 @@ export class AuthStore {
         const authCookie = parseAuthCookieOrg()
 
         if (authCookie) {
-            this.user = new User(this, {userName: authCookie.name, orgId: parseInt(authCookie.org)})
+            this.user = new AuthUser(this, {userName: authCookie.name, orgId: parseInt(authCookie.org)})
             this.eventTarget.dispatchEvent(new CustomEvent(AuthEvent.Login, {detail: this.user}))
         }
 
@@ -43,7 +43,7 @@ export class AuthStore {
         if (this.user)
             this.user.fromSpec(user)
         else
-            this.user = new User(this, user)
+            this.user = new AuthUser(this, user)
 
         this.eventTarget.dispatchEvent(new CustomEvent(AuthEvent.Login, {detail: user}))
     }
@@ -98,11 +98,16 @@ export interface IUser {
     orgId: number
 }
 
-export class User implements IUser {
+export class AuthUser implements IUser {
     private _store: AuthStore
 
     userName!: string
     orgId!: number
+
+    @computed get mentionName() {
+        const emailName = this.userName.split('@')[0]
+        return `@${emailName}`
+    }
 
     constructor(store: AuthStore, spec: IUser) {
         this._store = store
@@ -151,11 +156,11 @@ export enum AuthEvent {
 }
 
 export interface LogoutEvent {
-    user: User
+    user: AuthUser
     returnUrl?: string
 }
 
-export interface AuthLoginEvt extends CustomEvent<User> {}
+export interface AuthLoginEvt extends CustomEvent<AuthUser> {}
 export interface AuthLogoutEvt extends CustomEvent<LogoutEvent> {}
 
 

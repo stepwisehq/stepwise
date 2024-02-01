@@ -71,6 +71,9 @@ public record RunbookExecutionDto {
     [Required]public Guid
     RunbookId { get; init; }
 
+    [Required]public required AuthorDto
+    Author { get; init; }
+
     [Required]public Guid
     DocId { get; init; }
     [Required]public int
@@ -93,6 +96,7 @@ public record RunbookExecutionDto {
         return new RunbookExecutionDto {
             Id = ex.Id,
             OrgId = ex.OrgId,
+            Author = ex.Execution.Author!.ToAuthorDto(),
             RunbookId = ex.RunbookId,
             DocId = ex.DocId,
             DocVersion = ex.DocVersion,

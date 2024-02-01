@@ -1,12 +1,10 @@
 import { SwBadge } from "@/components/Badge/Badge"
 import { SwIcon } from "@/components/Icon/Icon"
-import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
 import { SwText } from "@/components/Text/Text"
 import { useWorkspaceCtx } from "@/contexts"
-import { Execution } from "@/stores/Execution"
 import { RunbookExecution } from "@/stores/Runbook"
-import { ExecutionStatus, Prompt, PromptStep, Response, ResponseRec, Step, StepState, StepStatus, StepType, Workflow, WorkflowState } from "@/stores/WorkflowDefinition"
-import { IconCheck, IconClock, IconKey, IconCircleCheck, IconCircleX, IconProgress, IconProgressCheck, IconProgressX } from "@tabler/icons-react"
+import { ExecutionStatus, Prompt, ResponseRec, Step, StepStatus, Workflow, WorkflowState } from "@/stores/WorkflowDefinition"
+import { IconClock, IconKey, IconCircleCheck, IconCircleX, IconProgress } from "@tabler/icons-react"
 import humanizeDuration from "humanize-duration"
 import { observer } from "mobx-react-lite"
 
@@ -67,7 +65,7 @@ const QuickRef = ({state, runbookEx}: {state: WorkflowState, runbookEx: RunbookE
         <QuickRefItem label="Duration" data={duration} />
         <QuickRefItem label="Trigger" data={"Manual"} />
         <QuickRefItem label="Id" data={`#${runbookEx.id.split('-')[0].slice(0, 6)}`} />
-        <QuickRefItem label="Author" data={`@${state.author.userName}`} />
+        <QuickRefItem label="Author" data={state.author.mentionName} />
     </div>
 }
 

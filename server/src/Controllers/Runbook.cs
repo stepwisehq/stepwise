@@ -259,6 +259,7 @@ public class RunbooksController : ControllerBase {
         var dbRunbookEx = await _db.RunbookExecutions
             .Where(e => e.Id == runbookId)
             .Include(e => e.Execution)
+            .ThenInclude(e => e.Author)
             .Select(e => RunbookExecutionDto.FromEntity(e))
             .FirstOrDefaultAsync();
         if (dbRunbookEx is null) return NotFound();
@@ -275,6 +276,7 @@ public class RunbooksController : ControllerBase {
         var executions = await _db.RunbookExecutions
             .Where(re => re.RunbookId == runbookId)
             .Include(re => re.Execution)
+            .ThenInclude(e => e.Author)
             .OrderByDescending(re => re.CreatedAt)
             .ToListAsync();
 

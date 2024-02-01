@@ -7,6 +7,8 @@ import { WorkflowLoadedEvt, WorkflowStore } from "./Workflow"
 import { Workflow } from "./WorkflowDefinition"
 import { createUseStore } from "./util"
 import { loggedMethod } from "@/util/logmethod"
+import { IUser, AuthUser } from "./AuthStore"
+import { User } from "./UserStore"
 
 export enum RunbookMoveOp {
     InsertInto = "InsertInto",
@@ -298,6 +300,7 @@ export class Runbook {
 export interface IRunbookExecution {
     id: string
     orgId: number
+    author: IUser
     runbookId: string
     executionStatus: ExecutionStatus
     docId: string
@@ -310,6 +313,7 @@ export interface IRunbookExecution {
 export class RunbookExecution {
     @observable accessor id!: string
     @observable accessor orgId!: number
+    @observable accessor author!: User
     @observable accessor runbookId!: string
     @observable accessor executionStatus!: ExecutionStatus
     @observable accessor workflowRef!: WorkflowRef
@@ -322,6 +326,7 @@ export class RunbookExecution {
 
     constructor(spec: IRunbookExecution) {
         this.fromSpec(spec)
+        this.author = new User(spec.author)
     }
 
     @action fromSpec(spec: IRunbookExecution) {

@@ -483,11 +483,11 @@ export const AuthorDto: coreClient.CompositeMapper = {
           name: "Uuid",
         },
       },
-      login: {
+      userName: {
         constraints: {
           MinLength: 1,
         },
-        serializedName: "login",
+        serializedName: "userName",
         required: true,
         type: {
           name: "String",
@@ -1346,6 +1346,13 @@ export const RunbookExecutionDto: coreClient.CompositeMapper = {
         required: true,
         type: {
           name: "Uuid",
+        },
+      },
+      author: {
+        serializedName: "author",
+        type: {
+          name: "Composite",
+          className: "AuthorDto",
         },
       },
       docId: {

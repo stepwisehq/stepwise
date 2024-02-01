@@ -37,7 +37,7 @@ export const RunbookActivityList = observer(({executions}: {executions: RunbookE
     </>
 })
 
-const ActivityRow = ({execution}: {execution: RunbookExecution}) => {
+const ActivityRow = observer(({execution}: {execution: RunbookExecution}) => {
     const { executionStatus, id } = execution
 
     return <Item id={id} className="sw-activitylist-item bg-white">
@@ -61,4 +61,4 @@ const ActivityRow = ({execution}: {execution: RunbookExecution}) => {
             </div>
         </SplitGroup>
     </Item>
-}
+})

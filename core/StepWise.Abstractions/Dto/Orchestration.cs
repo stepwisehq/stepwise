@@ -72,7 +72,7 @@ public record WorkflowRef {
 public record AuthorDto {
     [Required] public int? OrgId { get; init; }
     [Required] public Guid Id { get; init; }
-    [Required] public required string Login { get; init; }
+    [Required] public required string UserName { get; init; }
 }
 
 [ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]

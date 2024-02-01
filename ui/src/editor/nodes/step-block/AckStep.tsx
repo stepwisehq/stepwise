@@ -9,6 +9,7 @@ import { StepName } from "./component/StepName"
 import { useWorkspaceCtx } from "@/contexts"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { StepIcon } from "@/components/Workflow/StepIcon"
+import { SwBadge } from "@/components/Badge/Badge"
 
 export interface AckStepProps {
     step: PromptStep
@@ -17,6 +18,9 @@ export interface AckStepProps {
 export const AckStep = observer(({step}: AckStepProps) => {
     const workspaceCtx = useWorkspaceCtx()
     const workflows = useWorkflowStore()
+
+    const isRunning = step.status == StepStatus.Running
+    const isComplete = step.status == StepStatus.Succeeded
 
     const onSubmit = async () => {
         const prompt = Array.from(step.prompts.values())[0]
@@ -36,15 +40,24 @@ export const AckStep = observer(({step}: AckStepProps) => {
         <div contentEditable={false} className='bg-slate-200 flex items-center p-2 justify-between'>
             <div className="flex justify-start items-center space-x-1 bg-neutral-50 rounded pr-2">
 
-                <StepIcon iconType={step.displayType} size="sm"/>
+                <StepIcon iconType={step.displayType} size="sm" variant={isRunning ? 'loud' : 'quiet'}/>
                 <StepName name={step.displayName} />
             </div>
-
-            <AckButton onPress={onSubmit} step={step} active={workspaceCtx.mode == WorkspaceMode.Execute}/>
+            {workspaceCtx.mode == WorkspaceMode.Execute && <>
+                {isRunning && <AckButton onPress={onSubmit} step={step} active={workspaceCtx.mode == WorkspaceMode.Execute}/>}
+                {isComplete && <AckBadge/>}
+            </>}
         </div>
     </>
 })
 
+
+const AckBadge = () => {
+    return <SwBadge variant="neutral">
+        <SwIcon icon={IconCheckbox}/>
+        <SwText>Completed</SwText>
+    </SwBadge>
+}
 
 interface AckButtonProps {
     onPress: () => void
@@ -74,6 +87,6 @@ const AckButton = observer(({step, active, onPress}: AckButtonProps) => {
             </SwButton>
         )
     } else {
-        return (<SwButton onPress={onPress} size="sm" style={style} variant={variant}><SwText>{label}</SwText><SwIcon icon={icon}/></SwButton>)
+        return (<SwButton onPress={onPress} size="sm" style={style} variant={variant}><SwText>{label}</SwText></SwButton>)
     }
 })

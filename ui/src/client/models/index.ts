@@ -82,7 +82,7 @@ export interface ExecutionDto {
 export interface AuthorDto {
   orgId: number;
   id: string;
-  login: string;
+  userName: string;
 }
 
 export interface ExecutionStepDto {
@@ -233,6 +233,7 @@ export interface RunbookExecutionDto {
   id: string;
   orgId: number;
   runbookId: string;
+  author: AuthorDto;
   docId: string;
   docVersion: number;
   workflowRef: WorkflowRef;
