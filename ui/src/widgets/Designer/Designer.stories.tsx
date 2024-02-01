@@ -9,7 +9,7 @@ import { StepType, Workflow } from '@/stores/WorkflowDefinition'
 import { createMemoryRouter } from 'react-router-dom'
 
 
-const rootStore = new RootStore(new StepWise('localhost'), createMemoryRouter([]))
+const rootStore = new RootStore(new StepWise('localhost', 0), createMemoryRouter([]))
 rootStore.workspaceCtx.setMode(WorkspaceMode.Write)
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction

@@ -15,10 +15,12 @@ import { StepWise } from '@/client'
 import { WorkspaceEditor } from './StepWiseEditor'
 import { WorkspaceContext } from '@/contexts'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
+import { useRootStore } from '@/hooks/useStores'
 
 
 export const useStepWiseEditor = (doc?: Nullable<IDoc>, options: Partial<EditorOptions> = {}, deps: DependencyList = []) => {
     // const [editor, setEditor] = useState<StepWiseEditor | null>(null)
+    const sw = useRootStore().sw
     const workspaceCtx = useContext(WorkspaceContext)!
     // @ts-ignore
     window.ws = workspaceCtx
@@ -32,12 +34,11 @@ export const useStepWiseEditor = (doc?: Nullable<IDoc>, options: Partial<EditorO
         const instance = new WorkspaceEditor(workspaceCtx, options)
         console.log('Schema')
         console.log(instance.schema)
-        console.log(JSON.stringify(schemaToJson(instance.schema), null, 2))
+        console.log(JSON.stringify(schemaToJson(instance.schema), null, 4))
         instance.registerPlugin(collab())
         instance.registerPlugin(cache({container: new MobxContainer}))
         instance.registerPlugin(imageUpload({
             upload: async (file: File) => {
-                const sw = new StepWise(location.origin, {allowInsecureConnection: true})
                 const fileInfo = await sw.docAttachmentCreate(
                     doc.orgId, doc.id, file.type, file.size, {data: file, xSwFilename: `${nanoid()}-${file.name}`}
                 )

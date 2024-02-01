@@ -12,7 +12,7 @@ import { ExecutionStatus } from '@/stores/WorkflowDefinition'
 import { v4 } from 'uuid'
 
 
-const rootStore = new RootStore(new StepWise('http://localhost:5001', {allowInsecureConnection: true}), createMemoryRouter([]))
+const rootStore = new RootStore(new StepWise('http://localhost:5001', 0, {allowInsecureConnection: true}), createMemoryRouter([]))
 const orgCtx = new OrgCtx(rootStore.auth, rootStore.orgs)
 orgCtx.orgId = 1
 rootStore.workspaceCtx.setMode(WorkspaceMode.Write)

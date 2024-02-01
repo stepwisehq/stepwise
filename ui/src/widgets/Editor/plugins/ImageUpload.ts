@@ -33,8 +33,6 @@ export const imageUpload = (config: ImageUploadConfig) => new Plugin<DecorationS
             console.log('Plugin Paste!!!', evt, evt.clipboardData?.getData("text/html"))
             const items = evt.clipboardData?.items!
 
-            const sw = new StepWise("http://localhost:5000", {allowInsecureConnection: true})
-
             for (let i = 0; i < items?.length; i++) {
                 if (items[i].kind === 'file') {
                     console.log(items[i])

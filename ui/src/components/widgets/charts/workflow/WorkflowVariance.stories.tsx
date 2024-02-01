@@ -38,7 +38,7 @@ type Story = StoryObj<typeof meta>
 
 export const Default = {
     render: (args: any) => {
-        const client = new StepWise("https://stepwise.local:5000")
+        const client = new StepWise("https://stepwise.local:5000", 0)
 
         const [data, setData] = useState<Nullable<ExecutionReportDto[]>>(null)
 

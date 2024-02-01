@@ -162,8 +162,8 @@
             }
         },
         "swImage": {
-            "group": "top",
-            "inline": false,
+            "group": "inline",
+            "inline": true,
             "draggable": true,
             "attrs": {
                 "id": {

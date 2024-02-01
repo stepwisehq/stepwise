@@ -13,7 +13,7 @@ import { OrgCtx } from '@/stores/OrgCtx'
 import { MemoryRouter, Route, RouterProvider, Routes, createBrowserRouter, createMemoryRouter } from 'react-router-dom'
 
 
-const rootStore = new RootStore(new StepWise('http://localhost:5001', {allowInsecureConnection: true}), createMemoryRouter([]))
+const rootStore = new RootStore(new StepWise('http://localhost:5001', 0, {allowInsecureConnection: true}), createMemoryRouter([]))
 const orgCtx = new OrgCtx(rootStore.auth, rootStore.orgs)
 orgCtx.orgId = 1
 rootStore.workspaceCtx.setMode(WorkspaceMode.Write)
