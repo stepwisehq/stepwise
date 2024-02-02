@@ -34,7 +34,12 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         // Console.WriteLine(workflow.Dump());
 
         var wfInfo = workflow.Definition.Info();
-        var users = await _db.Users.Where(u => u.OrgId == orgId && wfInfo.Users.Contains(u.UserName!)).ToListAsync();
+        var users = await _db.Users
+            .Include(u => u.OrgMemberships)
+            .Where(
+                u => u.OrgMemberships.Any(m => m.OrgId == orgId)
+                && ( wfInfo.Users.Contains(u.UserName!)) || u.Id == User.GetId())
+            .ToListAsync();
 
         var execution = workflow.Create(new() {
             AuthorId = User.GetId(),
