@@ -15,7 +15,7 @@ import { SwButton } from '../Button/Button'
 import { SwCheckbox } from '../Checkbox/Checkbox'
 
 import "./SchemaForm.css"
-import { Item, Select } from '../Select/Select'
+import { SwSelectItem, Select } from '../Select/Select'
 import { SwTagField } from '../TagField/TagField'
 import { useListData } from 'react-stately'
 import { Tag } from 'react-aria-components'
@@ -144,9 +144,9 @@ const theme: ThemeProps = {
                     enumOptions.map(({ value, label }, i: number) => {
                         const disabled: boolean = Array.isArray(enumDisabled) && enumDisabled.indexOf(value) !== -1
                         return (
-                        <Item key={value} id={value}>
+                        <SwSelectItem key={value} id={value}>
                         {label}
-                        </Item>
+                        </SwSelectItem>
                         )
                     })}
                 </Select>

@@ -1,4 +1,4 @@
-import { GridList, Item } from "react-aria-components"
+import { GridList, ListBoxItem } from "react-aria-components"
 import { useNavigate } from "react-router-dom"
 
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
@@ -40,7 +40,7 @@ export const RunbookActivityList = observer(({executions}: {executions: RunbookE
 const ActivityRow = observer(({execution}: {execution: RunbookExecution}) => {
     const { executionStatus, id } = execution
 
-    return <Item id={id} className="sw-activitylist-item bg-white">
+    return <ListBoxItem id={id} className="sw-activitylist-item bg-white">
         <SplitGroup>
             <div>
                 <div>
@@ -60,5 +60,5 @@ const ActivityRow = observer(({execution}: {execution: RunbookExecution}) => {
                 </div>}
             </div>
         </SplitGroup>
-    </Item>
+    </ListBoxItem>
 })

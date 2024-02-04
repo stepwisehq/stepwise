@@ -2,7 +2,7 @@ import { SwAlertDialog } from "@/components/AlertDialog/AlertDialog"
 import { SwButton } from "@/components/Button"
 import { Dialog } from "@/components/Dialog/Dialog"
 import { Icon } from "@/components/Icon"
-import { SwMenu, MenuItem, SwMenuTrigger } from "@/components/Menu/Menu"
+import { SwMenu, SwMenuItem, SwMenuTrigger } from "@/components/Menu/Menu"
 import { Modal } from "@/components/Modal"
 import { SwPopover } from "@/components/Popover/Popover"
 import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
@@ -50,18 +50,18 @@ export const RunbookItemMenu = observer(({runbook, workspace, isHidden = false, 
         <SwPopover>
             <div className="p-2">
                 <SwMenu autoFocus={true} onAction={handleSelect}>
-                    <MenuItem id="rename">
+                    <SwMenuItem id="rename">
                         <Icon icon={IconCursorText}/>
                         <SwText slot="label">Rename</SwText>
-                    </MenuItem>
-                    {canCreateChild && <MenuItem id="create">
+                    </SwMenuItem>
+                    {canCreateChild && <SwMenuItem id="create">
                         <Icon icon={IconPencil}/>
                         <SwText slot="label">Create Child</SwText>
-                    </MenuItem>}
-                    <MenuItem id="delete" data-danger="true">
+                    </SwMenuItem>}
+                    <SwMenuItem id="delete" data-danger="true">
                         <Icon icon={IconTrash}/>
                         <SwText slot="label">Delete</SwText>
-                    </MenuItem>
+                    </SwMenuItem>
                 </SwMenu>
             </div>
         </SwPopover>
@@ -134,7 +134,7 @@ export const RunbookEditModal = observer(({isOpen, runbook, close}: RunbookActio
     return (
         <Modal isOpen={isOpen} isDismissable isKeyboardDismissDisabled onOpenChange={close}>
             <Dialog>
-                <Heading slot="heading">Rename</Heading>
+                <Heading slot="title">Rename</Heading>
                 <Separator slot="separator"/>
                 <SchemaForm
                     schema={schema}

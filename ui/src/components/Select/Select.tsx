@@ -1,10 +1,10 @@
 import {
-    ItemProps,
+    ListBoxItemProps,
     Label,
     Select as AriaSelect,
     SelectValue,
     SelectProps as AriaSelectProps,
-    Item as AriaItem } from 'react-aria-components'
+    ListBoxItem as AriaItem } from 'react-aria-components'
 import {ListBox, Text} from 'react-aria-components'
 import { SwButton } from '../Button/Button'
 import { SwPopover } from '../Popover/Popover'
@@ -42,7 +42,7 @@ export function Select<T extends object>(
     )
 }
 
-export function Item(props: ItemProps) {
+export function SwSelectItem(props: ListBoxItemProps) {
     return (
     <AriaItem
         {...props}

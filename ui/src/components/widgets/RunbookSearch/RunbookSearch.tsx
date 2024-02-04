@@ -3,7 +3,7 @@ import { useContext, useRef, useState } from 'react'
 import DOMPurify from 'dompurify'
 import parse from 'html-react-parser'
 import type {ComboBoxProps } from 'react-aria-components'
-import {Text, Item as AriaItem, ComboBox as AriaComboBox, ListBox, Label } from 'react-aria-components'
+import {Text, ListBoxItem as AriaItem, ComboBox as AriaComboBox, ListBox, Label } from 'react-aria-components'
 import { useAsyncList } from 'react-stately'
 import { IconChevronDown, IconSearch } from '@tabler/icons-react'
 

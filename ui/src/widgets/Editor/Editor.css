@@ -8,6 +8,14 @@
     padding-left: max(2.5rem, calc( ((100% - 45rem) / 2) + .5rem ));
     padding-right: max(1.5rem, calc( ((100% - 45rem) / 2) - .5rem ));
     min-width: 49rem;
+
+    ::selection {
+      @apply bg-blue-700 text-white;
+    }
+
+    .selected {
+      @apply bg-blue-700 text-white;
+    }
 }
 
 .mantine-TypographyStylesProvider-root {

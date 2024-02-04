@@ -5,7 +5,7 @@ import { OrgContext } from "@/contexts"
 import { useUserCtx } from "@/stores/UserStore"
 import { IconX } from "@tabler/icons-react"
 import { useContext } from "react"
-import { Item, ItemProps, Tag } from "react-aria-components"
+import { ListBoxItem, ListBoxItemProps, Tag } from "react-aria-components"
 import { AsyncListData, useAsyncList } from "react-stately"
 
 
@@ -56,9 +56,9 @@ export function UserTagFieldView<T extends SwTagFieldItemBase>({items, onChange,
     </>
 }
 
-function SearchItem(props: ItemProps) {
+function SearchItem(props: ListBoxItemProps) {
     return (
-    <Item
+    <ListBoxItem
         {...props}
         className={({ isFocused, isSelected }) =>
             `my-item ${isFocused ? 'focused' : ''} ${isSelected ? 'selected' : ''}`}

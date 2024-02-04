@@ -4,8 +4,8 @@ import { EditorState, Plugin, PluginKey } from "prosemirror-state"
 import '@/util/pm-extensions'
 
 export interface ICacheContainer {
-    activeMarks: Map<MarkType, boolean>
-    activeNodes: Map<NodeType, boolean>
+    activeMarkTypes: Map<MarkType, boolean>
+    selectedNodeTypes: Map<NodeType, boolean>
 
     containingNodes: Map<Node, boolean>
     containingNodeTypes: Map<NodeType, boolean>
@@ -27,11 +27,41 @@ export class CacheState {
 
     private _updateFromState(state: EditorState) {
         this.getActiveMarks(state)
+        this.getActiveNodes(state)
         this.getContainingNodes(state)
     }
 
+    getActiveNodes(state: EditorState) {
+        const {selectedNodeTypes: activeNodes} = this.obj
+        const {empty, ranges} = state.selection
+
+        const newActiveNodes = new Set<NodeType>()
+
+        if (empty) {
+            activeNodes.clear()
+        } else {
+            ranges.forEach((range) => {
+                let parentSeen = false
+                state.doc.nodesBetween(range.$from.pos, range.$to.pos, (node) => {
+                    if (parentSeen) newActiveNodes.add(node.type)
+
+                    if (range.$from.parent === node)
+                        return parentSeen = true
+                    else
+                        return
+                })
+            })
+        }
+
+        newActiveNodes.forEach( (node) => activeNodes.set(node, true))
+        activeNodes.forEach( (_, nodeType) => {
+            if (!newActiveNodes.has(nodeType)) activeNodes.delete(nodeType)
+        })
+        console.log('Active nodes', newActiveNodes)
+    }
+
     getActiveMarks(state: EditorState) {
-        const {activeMarks} = this.obj
+        const {activeMarkTypes: activeMarks} = this.obj
         const {$from, empty, ranges} = state.selection
 
         const newActiveMarks = new Set<MarkType>()

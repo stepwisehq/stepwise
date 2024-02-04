@@ -6,7 +6,7 @@
         border-top-width: 0;
     }
 
-    [slot=heading] {
+    [slot=title] {
         @apply text-lg font-semibold;
     }
 

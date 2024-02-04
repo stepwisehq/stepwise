@@ -7,7 +7,7 @@ import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { useTaskStore } from '@/stores/Tasks'
 import { useWorkflowStore } from '@/stores/Workflow'
 import { AbstractStep, TaskStep, StepType, PromptStep, PromptType, Step, PromptStepFlavor, ITaskStep } from "@/stores/WorkflowDefinition"
-import { Item, Select } from '../../../../components/Select/Select'
+import { SwSelectItem, Select } from '../../../../components/Select/Select'
 import { UploadStore } from '@/stores/Upload'
 import { useExecutionAttachmentStore } from '@/stores/AttachmentStore'
 import { StepName } from '@/editor/nodes/step-block/component/StepName'
@@ -290,7 +290,7 @@ interface StepSelectItemProps {
 
 function StepSelectItem({id, label, icon}: StepSelectItemProps) {
     return <>
-        <Item id={id}><div className='flex items-center pr-2'><SwIcon icon={icon}/><span className='pl-1'>{label}</span></div></Item>
+        <SwSelectItem id={id}><div className='flex items-center pr-2'><SwIcon icon={icon}/><span className='pl-1'>{label}</span></div></SwSelectItem>
     </>
 }
 

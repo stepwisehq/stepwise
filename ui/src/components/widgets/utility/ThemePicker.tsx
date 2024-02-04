@@ -1,5 +1,5 @@
 import { observer } from "mobx-react-lite"
-import { Select, Item } from "@/components/Select/Select"
+import { Select, SwSelectItem } from "@/components/Select/Select"
 import { useThemeCtx } from "@/stores/Theme"
 
 
@@ -14,9 +14,9 @@ export const ThemePicker = observer(() => {
     return (
         <div className="p-2">
             <Select label="Theme" selectedKey={theme.theme} onSelectionChange={onChange}>
-                <Item id="system"><span className="p-1">System</span></Item>
-                <Item id="light"><span className="p-1">Light</span></Item>
-                <Item id="dark"><span className="p-1">Dark</span></Item>
+                <SwSelectItem id="system"><span className="p-1">System</span></SwSelectItem>
+                <SwSelectItem id="light"><span className="p-1">Light</span></SwSelectItem>
+                <SwSelectItem id="dark"><span className="p-1">Dark</span></SwSelectItem>
             </Select>
         </div>
     )

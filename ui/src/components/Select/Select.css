@@ -25,11 +25,11 @@
         background: #e70073;
         color: white;
     }
-  }
+}
 
-  @media (forced-colors: active) {
+@media (forced-colors: active) {
     .my-item.focused {
         background: Highlight;
         color: HighlightText;
     }
-  }
+}

@@ -5,6 +5,7 @@ import clsx from "clsx"
 import { AlignTextCenter, AlignTextLeft, AlignTextRight, Bold, Code, CodeBlock, Embed, H1, H2, H3, Italic, BlockQuote, Strike, Alert, Table, AddRowAfter, AddColumnAfter, DeleteRow, DeleteColumn, MergeCells, HeaderRow, HeaderColumn, SplitCell } from "./controls"
 import { StepWiseEditorContext } from "./context"
 import { SwButton } from "@/components"
+import { Link } from "./controls/Link"
 
 
 export const FormatBar = observer(() => {
@@ -25,6 +26,7 @@ export const FormatBar = observer(() => {
                     <CodeBlock/>
                     <BlockQuote/>
                     <Alert/>
+                    <Link/>
                     {/* <Step/> */}
                 </div>
                 <div className="flex gap-x-0.5">
@@ -39,7 +41,7 @@ export const FormatBar = observer(() => {
                 </div>
                  <div className="flex gap-x-0.5">
                     <Embed/>
-                </div> 
+                </div>
                 <div className="flex gap-x-0.5">
                     <Table/>
                     <AddRowAfter/>
