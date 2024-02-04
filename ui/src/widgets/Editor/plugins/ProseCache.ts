@@ -4,8 +4,8 @@ import { EditorState, Plugin, PluginKey } from "prosemirror-state"
 import '@/util/pm-extensions'
 
 export interface ICacheContainer {
-    activeMarks: Map<MarkType, boolean>
-    activeNodes: Map<NodeType, boolean>
+    activeMarkTypes: Map<MarkType, boolean>
+    selectedNodeTypes: Map<NodeType, boolean>
 
     containingNodes: Map<Node, boolean>
     containingNodeTypes: Map<NodeType, boolean>
@@ -27,11 +27,40 @@ export class CacheState {
 
     private _updateFromState(state: EditorState) {
         this.getActiveMarks(state)
+        this.getActiveNodes(state)
         this.getContainingNodes(state)
     }
 
+    getActiveNodes(state: EditorState) {
+        const {selectedNodeTypes: activeNodes} = this.obj
+        const {empty, ranges} = state.selection
+
+        const newActiveNodes = new Set<NodeType>()
+
+        if (empty) {
+            activeNodes.clear()
+        } else {
+            ranges.forEach((range) => {
+                let parentSeen = false
+                state.doc.nodesBetween(range.$from.pos, range.$to.pos, (node) => {
+                    if (parentSeen) newActiveNodes.add(node.type)
+
+                    if (range.$from.parent === node)
+                        return parentSeen = true
+                    else
+                        return
+                })
+            })
+        }
+
+        newActiveNodes.forEach( (node) => activeNodes.set(node, true))
+        activeNodes.forEach( (_, nodeType) => {
+            if (!newActiveNodes.has(nodeType)) activeNodes.delete(nodeType)
+        })
+    }
+
     getActiveMarks(state: EditorState) {
-        const {activeMarks} = this.obj
+        const {activeMarkTypes: activeMarks} = this.obj
         const {$from, empty, ranges} = state.selection
 
         const newActiveMarks = new Set<MarkType>()
@@ -69,8 +98,6 @@ export class CacheState {
 
             $from.nodesAbove((node) => { foundNodes.add(node) })
             $to.nodesAbove((node) => { if(foundNodes.has(node)) rangeNodes.add(node) })
-            // visitNodesAbove($from, (node) => { foundNodes.add(node) })
-            // visitNodesAbove($to, (node) => { if(foundNodes.has(node)) rangeNodes.add(node) })
         }
 
         const { containingNodes, containingNodeTypes } = this.obj
@@ -93,24 +120,10 @@ export class CacheState {
             containingNodeTypes.set(nodeType, true)
         for (const [nodeType, _] of containingNodeTypes)
             if (!newContainingNodeTypes.has(nodeType)) containingNodeTypes.delete(nodeType)
-
-        console.log('Containing nodes', containingNodeTypes)
     }
 }
 
-function visitNodesAbove(pos: ResolvedPos, visitor: (node: Node) => void) {
-    let depth = pos.depth
-    let parent: Node | undefined
-    do {
-        parent = pos.node(depth)
-        console.log(depth, parent)
-        if (parent) visitor(parent)
-        depth--
-    } while (depth > 0 && parent)
-}
-
 export const cacheKey = new PluginKey<CacheState>("cache")
-
 
 export interface CacheConfig {
     container: ICacheContainer

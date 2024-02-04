@@ -4,8 +4,8 @@ import { observer, useLocalObservable } from 'mobx-react-lite'
 import {
     GridList,
     GridListProps as AriaGridListProps,
-    Item as AriaItem,
-    ItemRenderProps,
+    ListBoxItem as AriaItem,
+    ListBoxItemRenderProps,
     Selection
 } from 'react-aria-components'
 
@@ -26,7 +26,7 @@ export interface TreeGridListProps<T extends ListItem<T>> extends Omit<GridListP
     initialList: Array<ListItem<T>>
     nested?: boolean
     isExpanded?: boolean
-    children: (item: T, renderProps: ItemRenderProps) => ReactNode
+    children: (item: T, renderProps: ListBoxItemRenderProps) => ReactNode
 }
 
 interface TreeCtx {
@@ -75,8 +75,8 @@ const DndGridList = observer((props: TreeGridListProps<any>) => {
 interface ItemInnerProps {
     props: TreeGridListProps<any>
     item: any
-    children: (item: any, renderProps: ItemRenderProps) => ReactNode
-    renderProps: ItemRenderProps
+    children: (item: any, renderProps: ListBoxItemRenderProps) => ReactNode
+    renderProps: ListBoxItemRenderProps
 }
 
 const ItemInner = memo(({item, props, renderProps, children}: ItemInnerProps) => {

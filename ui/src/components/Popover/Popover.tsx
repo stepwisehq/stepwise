@@ -3,9 +3,7 @@ import { PopoverProps as AriaPopoverProps, Popover as AriaPopover } from 'react-
 import './Popover.css'
 import clsx from 'clsx'
 
-export interface PopoverProps extends Omit<AriaPopoverProps, 'children'>, React.RefAttributes<HTMLElement> {
-    children?: React.ReactNode
-}
+export interface PopoverProps extends AriaPopoverProps {}
 
 export function SwPopover({children, ...props}: PopoverProps) {
     props.offset ||= 0

@@ -6,6 +6,7 @@ import clsx from 'clsx'
 import { SwButtonProps } from './Props'
 import { SlotProvider } from '@react-spectrum/utils'
 import { SwText } from '../Text/Text'
+import { cn } from '@/util/cn'
 
 export const BaseButtonStyles = {
     outline: 'outline-none focus:outline-none',
@@ -81,6 +82,7 @@ export const SwButton = forwardRef((props: SwButtonProps, ref: ForwardedRef<HTML
         variant = 'secondary',
         style = 'fill',
         children,
+        className,
         ...otherProps
     } = props
 
@@ -89,17 +91,18 @@ export const SwButton = forwardRef((props: SwButtonProps, ref: ForwardedRef<HTML
     return (
         <AriaButton
             className={({isFocusVisible, isDisabled}) =>
-                clsx(
+                cn(
                     "sw-Button",
                     ...[BaseButtonStyles.outline, BaseButtonStyles.main],
                     BaseButtonStyles.size[size],
                     BaseButtonStyles.variant[variant][style],
                     BaseButtonStyles.style[style],
                     isFocusVisible && BaseButtonStyles.focus,
-              isQuiet ? BaseButtonStyles.border.quiet : BaseButtonStyles.border.loud,
-              isDisabled && BaseButtonStyles.disabled[variant],
-              !isDisabled && BaseButtonStyles.hover,
-              isHidden && "hidden"
+                    isQuiet ? BaseButtonStyles.border.quiet : BaseButtonStyles.border.loud,
+                    isDisabled && BaseButtonStyles.disabled[variant],
+                    !isDisabled && BaseButtonStyles.hover,
+                    isHidden && "hidden",
+                    className
                 )}
             {...otherProps}
             ref={ref}

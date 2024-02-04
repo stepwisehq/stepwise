@@ -1,6 +1,6 @@
 import {
-    Item,
-    ItemProps,
+    MenuItem,
+    MenuItemProps,
     Menu as AriaMenu,
     MenuProps,
     MenuTrigger as AriaMenuTrigger,
@@ -34,9 +34,9 @@ export const SwMenuButton = <T extends object>(
     )
 }
 
-export function MenuItem(props: ItemProps) {
+export function SwMenuItem(props: MenuItemProps) {
     return (
-    <Item
+    <MenuItem
         {...props}
     />
     )

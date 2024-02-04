@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
 import { SearchItem, SwTagField } from './TagField'
-import { Item, Tag } from 'react-aria-components'
+import { Tag } from 'react-aria-components'
 import { Key, useEffect, useState } from 'react'
 import { useListData } from 'react-stately'
 import { SwButton } from '..'

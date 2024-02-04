@@ -25,7 +25,7 @@ module.exports = {
      base: '0.88rem',
      sm:'0.82rem',
      xs: '0.77rem',
-     
+
 
 
       // xs: '0.878rem',
@@ -38,7 +38,7 @@ module.exports = {
       // '4xl': '1.383rem',
       // '5xl': '1.476rem',
       // '6xl': '1.573rem',
-      
+
       // xs: ['12.3px', '1.6'],
       // sm: ['13.12px', '1.6'],
       // base: ['14px', '1.6'],
@@ -65,6 +65,7 @@ module.exports = {
             '--tw-prose-bullets': theme('colors.slate[900]'),
             '--tw-prose-counters': theme('colors.slate[900]'),
             '--tw-prose-code-bg': theme('colors.slate[200]'),
+            '--tw-prose-links': theme('colors.blue[600]'),
             lineHeight: 1.25,
             h1: {
               marginTop: '1em',

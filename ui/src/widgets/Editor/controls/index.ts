@@ -6,28 +6,28 @@ import { computed, toJS } from "mobx"
 export const Bold = createControl({
     label: "Bold",
     icon: IconBold,
-    isActive: (editor) => editor?.proseCache.obj.activeMarks.has(editor.tipTap.schema.marks['bold']) || false,
+    isActive: (editor) => editor?.proseCache.obj.activeMarkTypes.has(editor.tipTap.schema.marks['bold']) || false,
     onChange: (editor) => { editor?.tipTap.chain().focus().toggleBold().run() }
 })
 
 export const Italic = createControl({
     label: "Italic",
     icon: IconItalic,
-    isActive: (editor) => editor?.proseCache.obj.activeMarks.has(editor.tipTap.schema.marks['italic']) || false,
+    isActive: (editor) => editor?.proseCache.obj.activeMarkTypes.has(editor.tipTap.schema.marks['italic']) || false,
     onChange: (editor) => { editor?.tipTap.chain().focus().toggleItalic().run() }
 })
 
 export const Strike = createControl({
     label: "Strike through",
     icon: IconStrikethrough,
-    isActive: (editor) => editor?.proseCache.obj.activeMarks.has(editor.tipTap.schema.marks['strike']) || false,
+    isActive: (editor) => editor?.proseCache.obj.activeMarkTypes.has(editor.tipTap.schema.marks['strike']) || false,
     onChange: (editor) => { editor?.tipTap.chain().focus().toggleStrike().run() }
 })
 
 export const Code = createControl({
     label: "Inline Code",
     icon: IconCodeDots,
-    isActive: (editor) => editor?.proseCache.obj.activeMarks.has(editor.tipTap.schema.marks['code']) || false,
+    isActive: (editor) => editor?.proseCache.obj.activeMarkTypes.has(editor.tipTap.schema.marks['code']) || false,
     onChange: (editor) => { editor?.tipTap.chain().focus().toggleCode().run() }
 })
 
@@ -119,9 +119,7 @@ export const Embed = createControl({
     icon: IconAppWindow,
     isDisabled: (editor) => {
         return computed(() => {
-            console.log("Facts", toJS(editor?.proseCache.obj.activeNodes))
-
-            if (editor?.proseCache.obj.activeNodes.has(editor.tipTap.schema.nodes['text']))
+            if (editor?.proseCache.obj.selectedNodeTypes.has(editor.tipTap.schema.nodes['text']))
                 return false
 
             return false

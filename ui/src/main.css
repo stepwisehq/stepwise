@@ -11,7 +11,7 @@ html.dark body{
 }
 
 .sw-aria-tab.primary[aria-selected="true"] {
-  
+
   @apply transition duration-150 ease-out;
 }
 .sw-aria-tab.primary[aria-selected="true"]:hover{
@@ -19,7 +19,7 @@ html.dark body{
 }
 
 .sw-aria-tab.secondary[aria-selected="true"] {
- 
+
   @apply transition duration-150 ease-out;
   @apply  bg-gray-200 text-gray-900 border-gray-200;
   @apply !no-underline;

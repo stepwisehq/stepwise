@@ -16,6 +16,7 @@ import { WorkspaceEditor } from './StepWiseEditor'
 import { WorkspaceContext } from '@/contexts'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
 import { useRootStore } from '@/hooks/useStores'
+import { selectionStylePlugin } from '@/editor/plugins/selectionStyle'
 
 
 export const useStepWiseEditor = (doc?: Nullable<IDoc>, options: Partial<EditorOptions> = {}, deps: DependencyList = []) => {
@@ -35,6 +36,7 @@ export const useStepWiseEditor = (doc?: Nullable<IDoc>, options: Partial<EditorO
         console.log('Schema')
         console.log(instance.schema)
         console.log(JSON.stringify(schemaToJson(instance.schema), null, 4))
+        instance.registerPlugin(selectionStylePlugin)
         instance.registerPlugin(collab())
         instance.registerPlugin(cache({container: new MobxContainer}))
         instance.registerPlugin(imageUpload({

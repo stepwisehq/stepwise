@@ -317,6 +317,28 @@
         }
     },
     "marks": {
+        "link": {
+            "inclusive": true,
+            "attrs": {
+                "href": {
+                    "default": null
+                },
+                "target": {
+                    "default": "_blank"
+                },
+                "rel": {
+                    "default": "noopener noreferrer nofollow"
+                },
+                "class": {
+                    "default": null
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "a[href]:not([href *= \"javascript:\" i])"
+                }
+            ]
+        },
         "bold": {
             "parseDOM": [
                 {

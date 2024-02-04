@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { useArgs } from '@storybook/client-api'
 
-import { SwMenu, SwMenuButton, MenuItem, SwMenuTrigger } from './Menu'
+import { SwMenu, SwMenuButton, SwMenuItem, SwMenuTrigger } from './Menu'
 import { SwButton } from '../Button/Button'
 import { Icon } from '../Icon'
 import { IconCursorText, IconEdit, IconTrash } from '@tabler/icons-react'
@@ -31,16 +31,16 @@ export const Default: Story = {
             <SwButton isQuiet><Icon icon={IconDots}/></SwButton>
             <SwPopover>
                 <SwMenu>
-                    <MenuItem id="cut">
+                    <SwMenuItem id="cut">
                         <Icon icon={IconCursorText}/>
                         <Text slot="label">Cut</Text>
-                    </MenuItem>
-                    <MenuItem id="delete">
+                    </SwMenuItem>
+                    <SwMenuItem id="delete">
                         <Icon icon={IconTrash}/>
                         <Text slot="label">Delete</Text>
-                    </MenuItem>
-                    <MenuItem id="copy">Copy</MenuItem>
-                    <MenuItem id="paste">Paste</MenuItem>
+                    </SwMenuItem>
+                    <SwMenuItem id="copy">Copy</SwMenuItem>
+                    <SwMenuItem id="paste">Paste</SwMenuItem>
                 </SwMenu>
             </SwPopover>
         </SwMenuTrigger>
@@ -53,26 +53,26 @@ export const IsOpen: Story = {
             <SwButton isQuiet><Icon icon={IconDots}/></SwButton>
             <SwPopover>
             <SwMenu>
-                <MenuItem id="copy" textValue='Copy'>
+                <SwMenuItem id="copy" textValue='Copy'>
                     <Text slot="label">Copy</Text>
                     <Text slot="description">Copy the selected text</Text>
                     <Keyboard>⌘C</Keyboard>
-                </MenuItem>
-                <MenuItem id="paste" textValue='Paste'>
+                </SwMenuItem>
+                <SwMenuItem id="paste" textValue='Paste'>
                     <Text slot="label">Paste</Text>
                     <Text slot="description">Paste the selected text</Text>
                     <Keyboard>⌘V</Keyboard>
-                </MenuItem>
-                <MenuItem id="rename" textValue='Rename'>
+                </SwMenuItem>
+                <SwMenuItem id="rename" textValue='Rename'>
                     <Icon icon={IconCursorText}/>
                     <Text slot="label">Rename</Text>
                     <Text slot="description">Paste the selected text here.</Text>
                     <Keyboard>⌘V</Keyboard>
-                </MenuItem>
-                <MenuItem id="move" textValue='Move'>
+                </SwMenuItem>
+                <SwMenuItem id="move" textValue='Move'>
                     <Icon icon={IconCursorText}/>
                     <Text slot="label">Move</Text>
-                </MenuItem>
+                </SwMenuItem>
             </SwMenu>
             </SwPopover>
         </SwMenuTrigger>

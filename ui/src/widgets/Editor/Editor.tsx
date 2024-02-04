@@ -8,6 +8,7 @@ import 'prosemirror-menu/style/menu.css'
 import './Editor.css'
 
 import Highlight from '@tiptap/extension-highlight'
+import Link from '@tiptap/extension-link'
 import Underline from '@tiptap/extension-underline'
 import TextAlign from '@tiptap/extension-text-align'
 import Superscript from '@tiptap/extension-superscript'
@@ -34,6 +35,7 @@ import { Step } from '@/editor/nodes/step-block/Extension'
 import { Base } from '@/editor/extensions/Base'
 import { WorkflowSync } from '@/editor/extensions/WorkflowSync'
 import { MetaData } from '@/editor/nodes/meta/Extension'
+
 
 export type Id = string
 
@@ -69,6 +71,7 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
             Superscript,
             SubScript,
             Highlight,
+            Link.configure({openOnClick: false}),
             Alert,
             WorkflowSync.configure({workspaceCtx}),
             Table.extend({group: 'top'}).configure({

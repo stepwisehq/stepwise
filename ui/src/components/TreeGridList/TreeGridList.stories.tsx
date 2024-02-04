@@ -5,7 +5,7 @@ import { SwButton } from '../Button/Button'
 import { Icon } from '../Icon'
 import { IconDots, IconDragDrop, IconInfoCircle } from '@tabler/icons-react'
 import { SwPopover } from '../Popover/Popover'
-import { SwMenu, MenuItem, SwMenuTrigger } from '../Menu/Menu'
+import { SwMenu, SwMenuItem, SwMenuTrigger } from '../Menu/Menu'
 import { memo } from 'react'
 import { useDragAndDrop } from 'react-aria-components'
 

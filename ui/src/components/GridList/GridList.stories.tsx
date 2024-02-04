@@ -5,7 +5,7 @@ import { SwButton } from '../Button/Button'
 import { Icon } from '../Icon'
 import { IconDots, IconInfoCircle } from '@tabler/icons-react'
 import { SwPopover } from '../Popover/Popover'
-import { SwMenu, MenuItem, SwMenuTrigger } from '../Menu/Menu'
+import { SwMenu, SwMenuItem, SwMenuTrigger } from '../Menu/Menu'
 import { memo } from 'react'
 
 
@@ -39,9 +39,9 @@ export const Default = {
                     <SwButton isQuiet><Icon icon={IconDots}/></SwButton>
                     <SwPopover>
                         <SwMenu>
-                            <MenuItem id="cut">Cut</MenuItem>
-                            <MenuItem id="copy">Copy</MenuItem>
-                            <MenuItem id="pate">Paste</MenuItem>
+                            <SwMenuItem id="cut">Cut</SwMenuItem>
+                            <SwMenuItem id="copy">Copy</SwMenuItem>
+                            <SwMenuItem id="pate">Paste</SwMenuItem>
                         </SwMenu>
                     </SwPopover>
                 </SwMenuTrigger>

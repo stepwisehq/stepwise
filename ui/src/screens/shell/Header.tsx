@@ -1,7 +1,7 @@
 import { SwButton } from "@/components/Button"
 import { SwAvatar } from "@/components/Avatar/Avatar"
 import { Icon } from "@/components/Icon"
-import { SwMenu, MenuItem, SwMenuTrigger } from "@/components/Menu/Menu"
+import { SwMenu, SwMenuItem, SwMenuTrigger } from "@/components/Menu/Menu"
 import { Modal } from "@/components/Modal"
 import { SwPopover } from "@/components/Popover/Popover"
 import { SwText } from "@/components/Text/Text"
@@ -17,7 +17,7 @@ import { RunbookSearch, RunbookSearchBar } from "@/components/widgets/RunbookSea
 import { SwToggleButton } from "@/components"
 import { useAppStore } from "@/stores/AppStore"
 import { useOrgCtx } from "@/stores/OrgStore"
-import { Item, Select } from "@/components/Select/Select"
+import { SwSelectItem, Select } from "@/components/Select/Select"
 import { useNavigate } from "react-router-dom"
 
 
@@ -77,14 +77,14 @@ const UserMenu = observer(() => {
         <SwPopover>
             <div className="p-2">
                 <SwMenu onAction={handleSelect}>
-                    <MenuItem id="login" >
+                    <SwMenuItem id="login" >
                         <Icon icon={IconLogin}/>
                         <SwText slot="label">Login</SwText>
-                    </MenuItem>
-                    <MenuItem id="logout" >
+                    </SwMenuItem>
+                    <SwMenuItem id="logout" >
                         <Icon icon={IconLogout}/>
                         <SwText slot="label">Logout</SwText>
-                    </MenuItem>
+                    </SwMenuItem>
                 </SwMenu>
             </div>
         </SwPopover>
@@ -108,7 +108,7 @@ const OrgMenu = observer(() => {
                     navigate("/")
                     orgCtx.orgId = Number.parseInt(key.toString())
                 }}>
-                {orgs.orgs.map(o => <Item id={o.id.toString()}>{o.name}</Item>)}
+                {orgs.orgs.map(o => <SwSelectItem id={o.id.toString()}>{o.name}</SwSelectItem>)}
             </Select>
         )
 })
@@ -120,7 +120,7 @@ interface LoginModalProps {
 
 const LoginModal = observer(({close, isOpen}: LoginModalProps) => {
     return (
-        <Modal isOpen={isOpen} isDismissable isKeyboardDismissDisabled onOpenChange={close}>
+        <Modal isOpen={isOpen} isDismissable onOpenChange={close}>
             <Dialog>
                 <Heading slot="heading">Login</Heading>
                 <Separator slot="separator"/>

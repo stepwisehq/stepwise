@@ -1,8 +1,7 @@
 import { Key, useContext, useEffect, useRef, useState } from 'react'
 
-import type { ItemProps } from 'react-aria-components'
-import {Text, Item as AriaItem, ListBox, Label, TagGroup, TagList, ComboBox, ComboBoxProps, Item, ComboBoxStateContext } from 'react-aria-components'
-import { ListData, useListData } from 'react-stately'
+import type { ListBoxItemProps } from 'react-aria-components'
+import {Text, ListBoxItem, ListBox, Label, TagGroup, TagList, ComboBox, ComboBoxProps, ComboBoxStateContext } from 'react-aria-components'
 import { IconSearch, IconX } from '@tabler/icons-react'
 
 import { SwPopover } from '../Popover/Popover'
@@ -109,9 +108,9 @@ export function SwTagField<T extends SwTagFieldItemBase>(
     </>
 }
 
-export function SearchItem(props: ItemProps) {
+export function SearchItem(props: ListBoxItemProps) {
     return (
-    <Item
+    <ListBoxItem
         {...props}
         className={({ isFocused, isSelected }) =>
             `my-item ${isFocused ? 'focused' : ''} ${isSelected ? 'selected' : ''}`}

@@ -1,5 +1,5 @@
 import clsx from "clsx"
-import React, { InputHTMLAttributes, LabelHTMLAttributes, ReactElement, ReactNode, RefObject, TextareaHTMLAttributes, useEffect, useRef } from "react"
+import React, { InputHTMLAttributes, LabelHTMLAttributes, ReactElement, ReactNode, Ref, RefObject, TextareaHTMLAttributes, forwardRef, useEffect, useRef } from "react"
 import { useFocusRing } from "react-aria"
 import { Input, InputContext, Label, Text, TextField, TextFieldProps } from "react-aria-components"
 
@@ -16,7 +16,7 @@ export interface SwTextFieldProps extends TextFieldProps {
     icon?: (props: TablerIconsProps) => React.ReactElement
 }
 
-export const SwTextField = (props: SwTextFieldProps) => {
+export const SwTextField = forwardRef((props: SwTextFieldProps, ref: Ref<HTMLInputElement>) => {
     const {
         label,
         description,
@@ -26,12 +26,12 @@ export const SwTextField = (props: SwTextFieldProps) => {
 
     return (
         <TextField {...otherProps}>
-            <InputInternals {...props}/>
+            <InputInternals {...props} ref={ref}/>
         </TextField>
     )
-}
+})
 
-function InputInternals(props: SwTextFieldProps) {
+const InputInternals = forwardRef((props: SwTextFieldProps, ref: Ref<HTMLInputElement>) => {
     const {
         label,
         description,
@@ -48,10 +48,10 @@ function InputInternals(props: SwTextFieldProps) {
         <div className={clsx(
             "textfield__input-wrapper relative flex items-center",
         )}>
-            <SwInput withIcon={!!icon} />
+            <SwInput withIcon={!!icon} ref={ref}/>
             {icon && <Icon className="absolute left-1 text-gray-500" icon={icon}/>}
         </div>
         {description && <Text slot="description">{description}</Text>}
         {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
     </>)
-}
+})
