@@ -44,7 +44,10 @@ export class HubClient {
         const modeStr = mode == DocMode.Read ? 'read' : 'write'
 
         this.hub = new SignalR.HubConnectionBuilder()
-            .withUrl(`${DocHubPath}?docId=${doc.id}&version=${doc.version}&mode=${modeStr}`)
+            .withUrl(`${DocHubPath}?docId=${doc.id}&version=${doc.version}&mode=${modeStr}`, {
+                transport: SignalR.HttpTransportType.WebSockets,
+                skipNegotiation: true
+            })
             .withAutomaticReconnect()
             .build()
 

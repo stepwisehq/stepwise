@@ -153,27 +153,27 @@ builder.Services.AddDataProtection()
 // builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 Console.WriteLine(connStringBuilder.ToString());
 // Add Quartz
-builder.Services.AddQuartz(q => {
-    q.UseMicrosoftDependencyInjectionJobFactory();
-    q.UsePersistentStore(options => {
-        options.UseJsonSerializer();
-        options.UsePostgres(connStringBuilder.ToString());
-    });
+// builder.Services.AddQuartz(q => {
+//     q.UseMicrosoftDependencyInjectionJobFactory();
+//     q.UsePersistentStore(options => {
+//         options.UseJsonSerializer();
+//         options.UsePostgres(connStringBuilder.ToString());
+//     });
 
-    var jobKey = new JobKey("SendEmailJob");
-    q.AddJob<Test>(opts => {
-        opts.WithIdentity(jobKey).StoreDurably();
-    });
+//     var jobKey = new JobKey("SendEmailJob");
+//     q.AddJob<Test>(opts => {
+//         opts.WithIdentity(jobKey).StoreDurably();
+//     });
 
-    q.AddTrigger(opts => opts
-        .ForJob(jobKey)
-        .WithIdentity("SendEmailJob-trigger"));
-         //This Cron interval can be described as "run every minute" (when second is zero)
-});
+//     q.AddTrigger(opts => opts
+//         .ForJob(jobKey)
+//         .WithIdentity("SendEmailJob-trigger"));
+//          //This Cron interval can be described as "run every minute" (when second is zero)
+// });
 
-builder.Services.AddQuartzServer(options => {
-    options.WaitForJobsToComplete = true;
-});
+// builder.Services.AddQuartzServer(options => {
+//     options.WaitForJobsToComplete = true;
+// });
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options => {
         options.SignIn.RequireConfirmedAccount = true;
