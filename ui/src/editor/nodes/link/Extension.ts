@@ -1,4 +1,4 @@
-import { mergeAttributes, Node } from '@tiptap/core'
+import { CommandProps, mergeAttributes, Node } from '@tiptap/core'
 import { Component } from './Component'
 import { ReactNodeViewRenderer } from '@tiptap/react'
 
@@ -10,12 +10,10 @@ declare module '@tiptap/core' {
     interface Commands<ReturnType> {
         swLink: {
             /** Toggle alert. */
-            toggleLink: (href: string) => ReturnType,
+            toggleSwLink: (href: string) => ReturnType,
         }
     }
 }
-
-export const inputRegex = /^!note\s$/
 
 export const Link = Node.create<AlertOptions>({
 
@@ -43,7 +41,7 @@ export const Link = Node.create<AlertOptions>({
 
     addCommands() {
         return {
-            toggleLink: (href: string) => ({ commands }) => {
+            toggleSwLink: (href: string) => ({ commands }: CommandProps) => {
                 console.log('Link goooooo!!!', href)
                 return commands.insertContent({type: this.name, attrs: {href}})
             },

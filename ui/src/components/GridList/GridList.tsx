@@ -1,4 +1,4 @@
-import {GridList as AriaGridlist, GridListProps as AriaGridListProps, Item as AriaItem} from 'react-aria-components'
+import {GridList as AriaGridlist, GridListProps as AriaGridListProps, GridListItem as AriaItem} from 'react-aria-components'
 
 
 export interface GridListProps<T> extends AriaGridListProps<T> {}

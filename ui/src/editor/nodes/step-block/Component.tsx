@@ -1,26 +1,16 @@
-import React, { useContext, useEffect, useLayoutEffect, useMemo } from 'react'
-import { NodeViewWrapper, NodeViewProps, NodeViewContent, useEditor } from '@tiptap/react'
+import React, { useContext, useEffect, useLayoutEffect } from 'react'
+import { NodeViewWrapper, NodeViewProps, NodeViewContent } from '@tiptap/react'
 import { observer } from 'mobx-react-lite'
 import clsx from 'clsx'
-import { RootContext, WorkspaceContext } from '@/contexts'
-import { PromptStep, PromptStepFlavor, AbstractStep, Workflow, TaskStep } from '@/stores/WorkflowDefinition'
-import { WorkflowStepInfo } from '@/components/Workflow/StepInfo'
+import { WorkspaceContext } from '@/contexts'
+import { PromptStep, PromptStepFlavor, TaskStep } from '@/stores/WorkflowDefinition'
 import { computed } from 'mobx'
-import { useButton, usePress } from 'react-aria'
-import { SwButton } from '@/components'
 import { AckStep } from './AckStep'
 import { ApprovalStep } from './ApprovalStep'
 import { TaskStep as TaskStepDisplay } from './TaskStep'
-import { useStepWiseEditor } from '@/widgets/Editor/hooks'
 import { StepWiseEditorContext } from '@/widgets/Editor/context'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
 
-
-function renderPlaceholder() {return(
-    <div className="h-20">
-        Oops.
-    </div>
-)}
 
 export const Component =  observer((props: NodeViewProps) => {
     const ref = React.useRef<HTMLDivElement>(null)
@@ -71,7 +61,7 @@ export const Component =  observer((props: NodeViewProps) => {
                 {/* <div className="h-2 bg-slate-100" contentEditable={false}></div> */}
                 <NodeViewContent className="max-w-none px-4 py-2"/>
             </div>
-            <div onClick={selectNode} className='drag-component'>
+            <div onClick={selectNode} className='drag-component' contentEditable={false}>
                 {step && step instanceof PromptStep && step.flavor == PromptStepFlavor.Ack && <AckStep step={step}/>}
                 {step && step instanceof PromptStep && step.flavor == PromptStepFlavor.Approval && <ApprovalStep step={step}/>}
                 {step && step instanceof TaskStep && <TaskStepDisplay step={step}/>}

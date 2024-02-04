@@ -24,10 +24,8 @@ export const Link = observer(() => {
     const editor = useContext(StepWiseEditorContext)
 
     const [isOpen, setIsOpen] = useState(false)
-
+    const [prevUrl, setPrevUrl] = useState("")
     const ref = useRef<HTMLButtonElement>(null)
-
-    // const active = isActive(editor || undefined)
 
     const isDisabled = !Array.from(editor?.proseCache.obj.selectedNodeTypes.keys() || []).every(n => n == editor?.tipTap.schema.nodes['text'])
     const isActive = editor?.proseCache.obj.activeMarkTypes.has(editor?.tipTap.schema.marks['link'])
@@ -37,25 +35,37 @@ export const Link = observer(() => {
     }
 
     const onSubmit = (url: string) => {
-        editor?.tipTap.chain().focus().toggleLink({href: url}).run(); setIsOpen(false)
+        if (!url)
+            editor?.tipTap.chain().focus().extendMarkRange('link').unsetLink().run()
+        else
+            editor?.tipTap.chain().focus().extendMarkRange('link').setLink({href: url}).run()
+        setIsOpen(false)
+    }
+
+    const onOpenChange = (value: boolean) => {
+        if (value) {
+            const url = editor?.tipTap.getAttributes('link').href ?? ""
+            setPrevUrl(url)
+        }
+        setIsOpen(value)
     }
 
     return (<>
         <SwTooltipTrigger>
-            <SwToggleButton isSelected={isActive} isDisabled={isDisabled} ref={ref} isQuiet onPress={() => setIsOpen(!isOpen)}>
+            <SwToggleButton isSelected={isActive} isDisabled={isDisabled} ref={ref} isQuiet onPress={() => onOpenChange(!isOpen)}>
                 <IconLink size={20} className="m-1" />
             </SwToggleButton>
             <SwTooltip>
                 "Link"
             </SwTooltip>
         </SwTooltipTrigger>
-        <SwPopover triggerRef={ref} isOpen={isOpen} onOpenChange={setIsOpen} >
-            <LinkForm onCancel={onCancel} onSubmit={onSubmit}/>
+        <SwPopover triggerRef={ref} isOpen={isOpen} onOpenChange={onOpenChange} >
+            <LinkForm prevUrl={prevUrl} onCancel={onCancel} onSubmit={onSubmit}/>
         </SwPopover>
     </>)
 })
 
-const LinkForm = ({onSubmit, onCancel}: {onSubmit: (url: string) => void, onCancel: () => void}) => {
+const LinkForm = ({prevUrl, onSubmit, onCancel}: {prevUrl: string, onSubmit: (url: string) => void, onCancel: () => void}) => {
     const url = useRef<HTMLInputElement>(null)
 
     return (
@@ -64,7 +74,7 @@ const LinkForm = ({onSubmit, onCancel}: {onSubmit: (url: string) => void, onCanc
                 e.preventDefault()
                 onSubmit(url.current?.value ?? '')
             }}>
-                <SwTextField label="Link Url" ref={url}/>
+                <SwTextField label="Link Url" defaultValue={prevUrl} ref={url}/>
                 <SplitGroup className="mt-2">
                     <div/>
                     <div>

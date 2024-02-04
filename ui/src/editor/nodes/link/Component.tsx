@@ -8,7 +8,6 @@ export const Component =  observer((props: NodeViewProps) => {
     return (
         <NodeViewWrapper className="inline-block">
             <a href={href}>
-                Foo
                 <NodeViewContent/>
             </a>
         </NodeViewWrapper>
