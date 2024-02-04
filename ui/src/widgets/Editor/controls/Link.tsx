@@ -79,7 +79,7 @@ const LinkForm = ({prevUrl, onSubmit, onCancel}: {prevUrl: string, onSubmit: (ur
                     <div/>
                     <div>
                         <SwButton size="sm" className="mr-2" onPress={onCancel}>Cancel</SwButton>
-                        <SwButton size="sm" type="submit" variant="primary">Create</SwButton>
+                        <SwButton size="sm" type="submit" variant="primary">Set</SwButton>
                     </div>
                 </SplitGroup>
             </Form>

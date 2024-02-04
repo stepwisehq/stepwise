@@ -67,7 +67,22 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
                 genLink: (id: string) => `${location.origin}/f/${workspaceCtx.orgId}/${id}`
             }),
             EmbedExt,
-            Underline,
+            Underline.extend({
+                parseHTML: () => ([
+                    {
+                        tag: 'u'
+                    },
+                    {
+                        tag: ':not(a)',
+                        priority: 100,
+                        consuming: false,
+                        getAttrs: (node) => {
+                            const elm = node as HTMLElement
+                            return elm.style.textDecoration.includes("underline") ? {} : false
+                        }
+                    }
+                ])
+            }),
             Superscript,
             SubScript,
             Highlight,
