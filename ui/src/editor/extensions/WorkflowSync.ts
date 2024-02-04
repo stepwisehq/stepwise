@@ -22,10 +22,9 @@ export const WorkflowSync = Extension.create<WorkflowSyncOpts>({
     onCreate() {
         this.options.workspaceCtx.workflows.onDidChange(({detail}) => {
             queueMicrotask(() => {
-                console.log("Sync to doc")
                 const tr = syncWorkflowToDocTx(this.editor.state, detail)
                 this.editor.view.dispatch(tr)
-            }) 
+            })
         })
     },
 
@@ -64,12 +63,11 @@ export const WorkflowSync = Extension.create<WorkflowSyncOpts>({
 
     addProseMirrorPlugins() {
         const workspaceCtx = this.options.workspaceCtx
-        
+
         return [
             new Plugin({
                 key: new PluginKey('WorkflowSync'),
                 appendTransaction(transactions, oldState, newState) {
-                    console.log("trans", transactions)
                     return null
                 }
             })
@@ -118,10 +116,7 @@ function syncDocToWorkflow(workflow: Workflow, steps: NodeStep[]) {
         wfSteps[i].next = wfSteps[i+1].key
     }
 
-    console.log("Sync", wfDef)
-
     workflow.updateFromDefinition(wfDef)
-    console.log('Updated wf', toJS(workflow.toDefinition()))
 }
 
 function syncWorkflowToDocTx(node: EditorState, change: WorkflowChange) {

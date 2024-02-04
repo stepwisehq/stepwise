@@ -162,7 +162,6 @@ export class WorkspaceCtx {
     async workflowRefresh() {
         while (true) {
             await new Promise((res, _) => setTimeout(res, 1000))
-            console.log("refreshing")
             if (this.mode != WorkspaceMode.Execute) continue
             const wf = this.activeWorkflow
             if (!wf || wf?.state?.status != ExecutionStatus.Running) continue

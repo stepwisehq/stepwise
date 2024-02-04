@@ -1,4 +1,4 @@
-import { FormEvent, useContext, useRef, useState } from "react"
+import { useContext, useRef, useState } from "react"
 import { StepWiseEditorContext } from "../context"
 import { observer } from "mobx-react-lite"
 import { Icon, IconLink } from "@tabler/icons-react"
@@ -9,7 +9,6 @@ import { SwPopover } from "@/components/Popover/Popover"
 import { SwButton, SwToggleButton } from "@/components"
 import { Dialog } from "@/components/Dialog/Dialog"
 import { SwTextField } from "@/components/TextField/TextField"
-import { SwInput } from "@/components/TextField/Input"
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
 
 
@@ -33,6 +32,14 @@ export const Link = observer(() => {
     const isDisabled = !Array.from(editor?.proseCache.obj.selectedNodeTypes.keys() || []).every(n => n == editor?.tipTap.schema.nodes['text'])
     const isActive = editor?.proseCache.obj.activeMarkTypes.has(editor?.tipTap.schema.marks['link'])
 
+    const onCancel = () => {
+        editor?.tipTap.chain().focus().run(); setIsOpen(false)
+    }
+
+    const onSubmit = (url: string) => {
+        editor?.tipTap.chain().focus().toggleLink({href: url}).run(); setIsOpen(false)
+    }
+
     return (<>
         <SwTooltipTrigger>
             <SwToggleButton isSelected={isActive} isDisabled={isDisabled} ref={ref} isQuiet onPress={() => setIsOpen(!isOpen)}>
@@ -42,8 +49,8 @@ export const Link = observer(() => {
                 "Link"
             </SwTooltip>
         </SwTooltipTrigger>
-        <SwPopover triggerRef={ref} isOpen={isOpen} onOpenChange={v => {console.log('Open change'); setIsOpen(v)}} >
-            <LinkForm onCancel={() => { editor?.tipTap.chain().focus().run(); setIsOpen(false)}} onSubmit={(url) => { editor?.tipTap.chain().focus().toggleLink({href: url}).run(); setIsOpen(false) }}/>
+        <SwPopover triggerRef={ref} isOpen={isOpen} onOpenChange={setIsOpen} >
+            <LinkForm onCancel={onCancel} onSubmit={onSubmit}/>
         </SwPopover>
     </>)
 })

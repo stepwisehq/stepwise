@@ -57,7 +57,6 @@ export class CacheState {
         activeNodes.forEach( (_, nodeType) => {
             if (!newActiveNodes.has(nodeType)) activeNodes.delete(nodeType)
         })
-        console.log('Active nodes', newActiveNodes)
     }
 
     getActiveMarks(state: EditorState) {
@@ -99,8 +98,6 @@ export class CacheState {
 
             $from.nodesAbove((node) => { foundNodes.add(node) })
             $to.nodesAbove((node) => { if(foundNodes.has(node)) rangeNodes.add(node) })
-            // visitNodesAbove($from, (node) => { foundNodes.add(node) })
-            // visitNodesAbove($to, (node) => { if(foundNodes.has(node)) rangeNodes.add(node) })
         }
 
         const { containingNodes, containingNodeTypes } = this.obj
@@ -123,24 +120,10 @@ export class CacheState {
             containingNodeTypes.set(nodeType, true)
         for (const [nodeType, _] of containingNodeTypes)
             if (!newContainingNodeTypes.has(nodeType)) containingNodeTypes.delete(nodeType)
-
-        console.log('Containing nodes', containingNodeTypes)
     }
 }
 
-function visitNodesAbove(pos: ResolvedPos, visitor: (node: Node) => void) {
-    let depth = pos.depth
-    let parent: Node | undefined
-    do {
-        parent = pos.node(depth)
-        console.log(depth, parent)
-        if (parent) visitor(parent)
-        depth--
-    } while (depth > 0 && parent)
-}
-
 export const cacheKey = new PluginKey<CacheState>("cache")
-
 
 export interface CacheConfig {
     container: ICacheContainer

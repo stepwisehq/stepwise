@@ -119,8 +119,6 @@ export const Embed = createControl({
     icon: IconAppWindow,
     isDisabled: (editor) => {
         return computed(() => {
-            console.log("Facts", toJS(editor?.proseCache.obj.selectedNodeTypes))
-
             if (editor?.proseCache.obj.selectedNodeTypes.has(editor.tipTap.schema.nodes['text']))
                 return false
 

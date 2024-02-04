@@ -147,7 +147,6 @@ export class Workflow {
     }
 
     @action updateFromDefinition(spec: IWorkflowDefinition) {
-        console.log('update')
         // Remove deleted steps
         for (const step of this.stepList) {
             if (! (step.key in spec.steps) || step.type !== spec.steps[step.key].type) {
@@ -272,7 +271,6 @@ export class Workflow {
                             value: r.value
                         })) as any
                     }
-                    console.log(prompt.state)
                 }
             }
         }
@@ -299,7 +297,6 @@ export class Workflow {
     }
 
     @action replaceStep(step: AbstractStep, newStep: Step) {
-        console.log("replace")
         newStep.workflow = step.workflow
         if (this.selectedStep?.id === step.id) this.selectedStep = newStep
         step.replace(newStep)

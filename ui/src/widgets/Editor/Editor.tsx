@@ -8,7 +8,6 @@ import 'prosemirror-menu/style/menu.css'
 import './Editor.css'
 
 import Highlight from '@tiptap/extension-highlight'
-// import { Link } from '@/editor/nodes/link/Extension'
 import Link from '@tiptap/extension-link'
 import Underline from '@tiptap/extension-underline'
 import TextAlign from '@tiptap/extension-text-align'
@@ -72,7 +71,6 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
             Superscript,
             SubScript,
             Highlight,
-            // Link,
             Link.configure({openOnClick: false}),
             Alert,
             WorkflowSync.configure({workspaceCtx}),

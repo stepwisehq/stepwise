@@ -7,8 +7,6 @@ import { IconInfoCircle, IconInfoTriangle } from '@tabler/icons-react'
 
 
 export const Component =  observer((props: NodeViewProps) => {
-    console.log(props)
-
     const type = props.node.attrs['type'] as 'note' | 'important' | 'warning'
 
     let color: string
@@ -30,7 +28,7 @@ export const Component =  observer((props: NodeViewProps) => {
         >
             <div className="px-5">
                 <span
-                    contentEditable="false"
+                    contentEditable={false}
                     className={`${color} mb-1 flex items-center gap-1.5`}
                 >
                     {type == 'note' &&
