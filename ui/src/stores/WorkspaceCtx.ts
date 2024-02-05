@@ -3,7 +3,7 @@ import { Runbook, RunbookExecution, RunbookStore } from "./Runbook"
 import { WorkflowStore } from "./Workflow"
 import { ExecutionStatus, Workflow } from "./WorkflowDefinition"
 import { OrgCtx } from "./OrgCtx"
-import { Doc, IDoc } from "./DocStore"
+import { Doc, DocStore, IDoc } from "./DocStore"
 import { StepWiseEditor } from "./StepWiseEditor"
 import { IAppRouter } from "./AppStore"
 
@@ -41,6 +41,7 @@ class WorkspaceEventTarget extends EventTarget {}
 
 export class WorkspaceCtx {
     orgCtx: OrgCtx
+    docs: DocStore
     runbooks: RunbookStore
     workflows: WorkflowStore
     router: IAppRouter
@@ -54,9 +55,9 @@ export class WorkspaceCtx {
 
     private eventTarget: WorkspaceEventTarget = new WorkspaceEventTarget
 
-    constructor(orgCtx: OrgCtx, runbooks: RunbookStore, workflows: WorkflowStore, router: IAppRouter) {
-        // makeAutoObservable(this)
+    constructor(orgCtx: OrgCtx, docs: DocStore, runbooks: RunbookStore, workflows: WorkflowStore, router: IAppRouter) {
         this.orgCtx = orgCtx
+        this.docs = docs
         this.runbooks = runbooks
         this.workflows = workflows
         this.router = router
@@ -94,6 +95,7 @@ export class WorkspaceCtx {
     }
 
     @action setActiveRunbook(runbook: Runbook, mode = WorkspaceMode.Read) {
+        this.docs.preLoad(runbook.doc)
         this.activeRunbook = runbook
         this.setActiveDoc(runbook.doc)
         this.setMode(mode)

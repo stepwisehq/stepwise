@@ -1,5 +1,5 @@
 import { observer } from "mobx-react-lite"
-import { PropsWithChildren, useContext } from "react"
+import { PropsWithChildren, useContext, useEffect, useMemo } from "react"
 
 import { SwPanel } from "@/components/Panel/Panel"
 import { WorkspaceContext, useWorkspaceCtx } from "@/contexts"
@@ -15,6 +15,7 @@ import { RightPanel } from "./rightPanel/RightPanel"
 import './RunbookContent.css'
 import { Insights } from "./Insights"
 import { Summary } from "./Summary"
+import { useDocStore } from "@/stores/DocStore"
 
 export const RunbookContent = observer(() => {
     const workspaceCtx = useContext(WorkspaceContext)!
@@ -67,7 +68,13 @@ const RunbookCenterPanel = observer(({children}: PropsWithChildren) => {
 
 const RunbookCenterContent = observer(() => {
     const workspaceCtx = useWorkspaceCtx()
+    const docs = useDocStore()
     const workflow = workspaceCtx.activeWorkflow
+
+    const activeDoc = workspaceCtx?.activeDoc
+
+    console.log('Render content')
+
     return <>
         {workspaceCtx.mode == WorkspaceMode.Execute && workspaceCtx?.activeWorkflow?.state && <>
             <div className="shrink-0 min-h-0 flex flex-col">
@@ -75,7 +82,7 @@ const RunbookCenterContent = observer(() => {
             </div>
         </>}
         <div className="h-full min-h-0">
-            {workspaceCtx.view == RunbookView.Runbook && <Editor doc={workspaceCtx.activeDoc}/>}
+            {workspaceCtx.view == RunbookView.Runbook && <Editor doc={docs.byId.get(activeDoc?.id ?? "")}/>}
             {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
             {workspaceCtx.view == RunbookView.Insights && <Insights/>}
             {workspaceCtx.view == RunbookView.Summary && <Summary/>}

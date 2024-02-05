@@ -37,7 +37,7 @@ export const useStepWiseEditor = (doc?: Nullable<IDoc>, options: Partial<EditorO
         console.log(instance.schema)
         console.log(JSON.stringify(schemaToJson(instance.schema), null, 4))
         instance.registerPlugin(selectionStylePlugin)
-        instance.registerPlugin(collab())
+        instance.registerPlugin(collab({version: doc.version}))
         instance.registerPlugin(cache({container: new MobxContainer}))
         instance.registerPlugin(imageUpload({
             upload: async (file: File) => {

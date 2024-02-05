@@ -236,6 +236,75 @@ export const AuthRegisterDto: coreClient.CompositeMapper = {
   },
 };
 
+export const DocMaterialDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "DocMaterialDto",
+    modelProperties: {
+      version: {
+        serializedName: "version",
+        required: true,
+        type: {
+          name: "Number",
+        },
+      },
+      baseDoc: {
+        serializedName: "baseDoc",
+        required: true,
+        type: {
+          name: "any",
+        },
+      },
+      commits: {
+        serializedName: "commits",
+        required: true,
+        type: {
+          name: "Sequence",
+          element: {
+            type: {
+              name: "Composite",
+              className: "ICommit",
+            },
+          },
+        },
+      },
+    },
+  },
+};
+
+export const ICommit: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "ICommit",
+    modelProperties: {
+      version: {
+        serializedName: "version",
+        required: true,
+        type: {
+          name: "Number",
+        },
+      },
+      ref: {
+        constraints: {
+          MinLength: 1,
+        },
+        serializedName: "ref",
+        required: true,
+        type: {
+          name: "String",
+        },
+      },
+      steps: {
+        serializedName: "steps",
+        required: true,
+        type: {
+          name: "any",
+        },
+      },
+    },
+  },
+};
+
 export const FileInfoDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
