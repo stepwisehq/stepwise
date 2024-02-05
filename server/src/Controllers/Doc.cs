@@ -61,9 +61,12 @@ public class DocsController : ControllerBase {
     }
 
     [HttpGet("/api/v{apiVersion:apiVersion}/docs/{docId:Guid}/material", Name="DocMaterialGet")]
-    public async Task<ActionResult<DocMaterialDto>> GetDocMaterial([Required]Guid docId) {
-        var material = await _docs.GetPublishedDoc(docId);
-        return DocMaterialDto.FromEntity(material);
+    public async Task<ActionResult<DocMaterialDto>> GetDocMaterial([Required]Guid docId, [FromQuery]int? version) {
+        var authRes = await _auth.AuthorizeAsync(User, new OrgKey(_org.Id), DocOperations.Read);
+        if (!authRes.Succeeded) return Forbid();
+
+        var doc = await _docs.GetDoc(docId, version ?? 0, true);
+        return DocMaterialDto.FromEntity(doc);
     }
 
     [FileUpload]

@@ -18,6 +18,7 @@ export const ContextBar = observer(() => {
     const shouldShowViewTabs = !!workspaceCtx.activeRunbook
     const shouldShowReadControls = workspaceCtx.mode == WorkspaceMode.Read && workspaceCtx.activeRunbook
     const shouldShowWriteControls = workspaceCtx.mode == WorkspaceMode.Write && workspaceCtx.activeRunbook
+    const shouldShowSummaryTab = workspaceCtx.mode == WorkspaceMode.Execute
 
     return (
         <div
@@ -47,10 +48,11 @@ export const ContextBar = observer(() => {
                                     <Icon icon={IconChartBar}/>
                                     <div>Insights</div>
                                 </SwTab>
+                                {shouldShowSummaryTab &&
                                 <SwTab size="sm" id="Summary">
                                     <Icon icon={IconListDetails}/>
                                     <div>Summary</div>
-                                </SwTab>
+                                </SwTab>}
                             </SwTabList>
                         </SwTabs> :
                     <></>}

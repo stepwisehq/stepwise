@@ -3,7 +3,7 @@ import { Runbook, RunbookExecution, RunbookStore } from "./Runbook"
 import { WorkflowStore } from "./Workflow"
 import { ExecutionStatus, Workflow } from "./WorkflowDefinition"
 import { OrgCtx } from "./OrgCtx"
-import { Doc, DocStore, IDoc } from "./DocStore"
+import { Doc, DocRef, DocStore } from "./DocStore"
 import { StepWiseEditor } from "./StepWiseEditor"
 import { IAppRouter } from "./AppStore"
 
@@ -62,6 +62,8 @@ export class WorkspaceCtx {
         this.workflows = workflows
         this.router = router
         this.workflowRefresh()
+        // @ts-ignore
+        window.workspace = this
     }
 
     @computed get orgId() {
@@ -90,12 +92,13 @@ export class WorkspaceCtx {
         this.editor = editor
     }
 
-    @action setActiveDoc(doc: IDoc) {
+    @action setActiveDoc(doc: DocRef) {
         this.activeDoc?.fromSpec(doc) ?? (this.activeDoc = new Doc(doc))
     }
 
     @action setActiveRunbook(runbook: Runbook, mode = WorkspaceMode.Read) {
         this.docs.preLoad(runbook.doc)
+        this.workflows.load(runbook.orgId, runbook.workflowRef.id)
         this.activeRunbook = runbook
         this.setActiveDoc(runbook.doc)
         this.setMode(mode)
@@ -103,6 +106,7 @@ export class WorkspaceCtx {
 
     @action setActiveRunbookExecution(execution: RunbookExecution) {
         this.activeRunbookExecution = execution
+        this.docs.preLoad(execution.doc)
         this.setActiveDoc(execution.doc)
         this.workflows.load(execution.orgId, execution.workflowRef.id, execution.workflowRef.revision).then(() => {
             this.workflows.loadExecution(execution.orgId, execution.executionId)

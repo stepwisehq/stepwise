@@ -1,7 +1,7 @@
-export function serial<TReturn, TArg extends string|number|null|undefined>(originalMethod: (...args: Array<TArg>) => Promise<TReturn>, context: ClassMethodDecoratorContext) {
+export function serial<TReturn, TArg extends Array<string|number|null|undefined>>(originalMethod: (...args: TArg) => Promise<TReturn>, context: ClassMethodDecoratorContext) {
     const SERIAL = Symbol("Serial")
 
-    function replacementMethod(this: any, ...args: Array<TArg>) {
+    function replacementMethod(this: any, ...args: TArg) {
         const promMap = this[SERIAL] as Map<string, Promise<TReturn>>
         const key = args.map(a => `${a}`).reduce((k, v) => `${k}${v}`, "")
         const prom = promMap.get(key)

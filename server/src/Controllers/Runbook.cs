@@ -14,6 +14,7 @@ using StepWise.Json.Extensions;
 using StepWise.Orchestration;
 using StepWise.Prose.Model;
 using StepWise.Services;
+using DotNext.Collections.Generic;
 
 
 namespace StepWise.Server.Controllers;
@@ -330,6 +331,8 @@ public class RunbooksController : ControllerBase {
             stepNames.Add(stepName);
             steps.Add(stepNode["key"].ToString(), step);
         }
+
+        steps.ForEach( (kv) => kv.Value.Next = null);
 
         for (int i = 0; i < stepNames.Count - 1; i++) {
             if (!steps.TryGetValue(stepNames[i], out var step)) continue;

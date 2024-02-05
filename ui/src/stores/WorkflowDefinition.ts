@@ -137,6 +137,7 @@ export class Workflow {
             if (!v.next) continue
             const next = wf.steps.get(v.next)
             if (!next) throw new Error(`Unable to find next step ${v.next}`)
+            // if (!next) continue
             step.next = next
             next.previous = step
         }

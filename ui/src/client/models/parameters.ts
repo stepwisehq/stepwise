@@ -170,6 +170,16 @@ export const orgId: OperationURLParameter = {
   },
 };
 
+export const version: OperationQueryParameter = {
+  parameterPath: ["options", "version"],
+  mapper: {
+    serializedName: "version",
+    type: {
+      name: "Number",
+    },
+  },
+};
+
 export const data: OperationParameter = {
   parameterPath: ["options", "data"],
   mapper: {

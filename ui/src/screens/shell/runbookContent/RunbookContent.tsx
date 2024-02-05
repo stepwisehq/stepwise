@@ -1,5 +1,5 @@
 import { observer } from "mobx-react-lite"
-import { PropsWithChildren, useContext, useEffect, useMemo } from "react"
+import { PropsWithChildren, useContext } from "react"
 
 import { SwPanel } from "@/components/Panel/Panel"
 import { WorkspaceContext, useWorkspaceCtx } from "@/contexts"
@@ -70,10 +70,7 @@ const RunbookCenterContent = observer(() => {
     const workspaceCtx = useWorkspaceCtx()
     const docs = useDocStore()
     const workflow = workspaceCtx.activeWorkflow
-
     const activeDoc = workspaceCtx?.activeDoc
-
-    console.log('Render content')
 
     return <>
         {workspaceCtx.mode == WorkspaceMode.Execute && workspaceCtx?.activeWorkflow?.state && <>
@@ -82,7 +79,7 @@ const RunbookCenterContent = observer(() => {
             </div>
         </>}
         <div className="h-full min-h-0">
-            {workspaceCtx.view == RunbookView.Runbook && <Editor doc={docs.byId.get(activeDoc?.id ?? "")}/>}
+            {workspaceCtx.view == RunbookView.Runbook && <Editor doc={activeDoc ? docs.getByRef(activeDoc) : null}/>}
             {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
             {workspaceCtx.view == RunbookView.Insights && <Insights/>}
             {workspaceCtx.view == RunbookView.Summary && <Summary/>}

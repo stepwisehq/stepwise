@@ -508,7 +508,9 @@ export type DocPublishResponse = {
 
 /** Optional parameters. */
 export interface DocMaterialGetOptionalParams
-  extends coreClient.OperationOptions {}
+  extends coreClient.OperationOptions {
+  version?: number;
+}
 
 /** Contains response data for the docMaterialGet operation. */
 export type DocMaterialGetResponse = DocMaterialDto;

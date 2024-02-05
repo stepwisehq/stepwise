@@ -1,13 +1,10 @@
 import { Extension } from "@tiptap/core"
-import { ChangeSet } from 'prosemirror-changeset'
 import {Node as PNode} from 'prosemirror-model'
 import { Step } from "../nodes/step-block/Extension"
 import { WorkflowChange } from "@/stores/Workflow"
 import { WorkspaceCtx } from "@/stores/WorkspaceCtx"
 import { IStep, IWorkflowDefinition, Workflow } from "@/stores/WorkflowDefinition"
-import { EditorState, Plugin, PluginKey, SelectionRange } from "prosemirror-state"
-import { cloneDeep } from "lodash-es"
-import { toJS } from "mobx"
+import { EditorState, Plugin, PluginKey } from "prosemirror-state"
 
 export interface WorkflowSyncOpts {
     workspaceCtx: WorkspaceCtx
@@ -109,9 +106,8 @@ function syncDocToWorkflow(workflow: Workflow, steps: NodeStep[]) {
         steps: {}
     } as IWorkflowDefinition
 
-    wfSteps.forEach(s => wfDef.steps[s.key] = s)
+    wfSteps.forEach(s => {wfDef.steps[s.key] = s; s.next = undefined})
     wfSteps.at(-1)!.end = true
-    wfSteps.at(-1)!.next = undefined
     for (let i = 0; i < wfSteps.length -1; i++) {
         wfSteps[i].next = wfSteps[i+1].key
     }

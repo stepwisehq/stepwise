@@ -1096,6 +1096,7 @@ const docMaterialGetOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.DocMaterialDto,
     },
   },
+  queryParameters: [Parameters.version],
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.docId],
   headerParameters: [Parameters.accept, Parameters.xSwOrgId],
   serializer,

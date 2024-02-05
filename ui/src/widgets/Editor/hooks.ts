@@ -70,7 +70,7 @@ export const useStepWiseEditor = (doc?: Nullable<IDoc>, options: Partial<EditorO
         const hubclient = new HubClient(doc, {
             getState() { return instance.state as EditorState},
             dispatch(tr) { instance.view.dispatch(tr) }},
-                workspaceCtx.mode == WorkspaceMode.Read ? DocMode.Read : DocMode.Write)
+                [WorkspaceMode.Read, WorkspaceMode.Execute].includes(workspaceCtx.mode) ? DocMode.Read : DocMode.Write)
 
         instance.on('update', ()=> hubclient.update())
 
