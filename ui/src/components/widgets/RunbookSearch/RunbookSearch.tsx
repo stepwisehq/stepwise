@@ -5,7 +5,7 @@ import parse from 'html-react-parser'
 import type {ComboBoxProps } from 'react-aria-components'
 import {Text, ListBoxItem as AriaItem, ComboBox as AriaComboBox, ListBox, Label } from 'react-aria-components'
 import { useAsyncList } from 'react-stately'
-import { IconChevronDown, IconSearch } from '@tabler/icons-react'
+import { IconSearch } from '@tabler/icons-react'
 
 import { useRunbookCtx } from '@/stores/Runbook'
 import { OrgContext, useWorkspaceCtx } from '@/contexts'
@@ -17,7 +17,6 @@ import '@/components/Select/Select.css'
 import { useNavigate } from 'react-router-dom'
 
 import '../../Select/Select.css'
-import { useButton } from 'react-aria'
 import { useResizeObserver } from '@react-spectrum/utils'
 
 type RunbookSearchProps = ComboBoxProps<SearchResult>
@@ -55,7 +54,7 @@ export function RunbookSearchBar(props: RunbookSearchProps) {
 
     return <div className='relative w-full'>
             <div ref={triggerRef} className="flex items-center relative cursor-pointer rounded-lg border border-gray-300 dark:border-gray-900 h-8 bg-white" onClick={() => setIsOpen(true)}>
-                <SwButton variant="icon" className="absolute left-2 text-slate-600"><IconSearch size={16}/></SwButton>
+                <SwButton variant='icon' className="absolute left-2 text-slate-600"><IconSearch size={16}/></SwButton>
             </div>
             <SwPopover offset={-35} triggerRef={triggerRef} isOpen={isOpen} onOpenChange={setIsOpen}>
                 <div ref={menuRef} className='p-2'>

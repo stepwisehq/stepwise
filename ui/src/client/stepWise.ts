@@ -23,6 +23,8 @@ import {
   AuthPasswordResetResponse,
   DocPublishOptionalParams,
   DocPublishResponse,
+  DocMaterialGetOptionalParams,
+  DocMaterialGetResponse,
   DocAttachmentCreateOptionalParams,
   DocAttachmentCreateResponse,
   FileGetOptionalParams,
@@ -276,6 +278,20 @@ export class StepWise extends coreClient.ServiceClient {
     return this.sendOperationRequest(
       { docId, orgId, options },
       docPublishOperationSpec,
+    );
+  }
+
+  /**
+   * @param docId
+   * @param options The options parameters.
+   */
+  docMaterialGet(
+    docId: string,
+    options?: DocMaterialGetOptionalParams,
+  ): Promise<DocMaterialGetResponse> {
+    return this.sendOperationRequest(
+      { docId, options },
+      docMaterialGetOperationSpec,
     );
   }
 
@@ -1069,6 +1085,19 @@ const docPublishOperationSpec: coreClient.OperationSpec = {
     Parameters.docId,
     Parameters.orgId,
   ],
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
+};
+const docMaterialGetOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/docs/{docId}/material",
+  httpMethod: "GET",
+  responses: {
+    200: {
+      bodyMapper: Mappers.DocMaterialDto,
+    },
+  },
+  queryParameters: [Parameters.version],
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.docId],
   headerParameters: [Parameters.accept, Parameters.xSwOrgId],
   serializer,
 };

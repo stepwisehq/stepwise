@@ -40,6 +40,20 @@ export interface AuthRegisterDto {
   password: string;
 }
 
+export interface DocMaterialDto {
+  version: number;
+  /** Anything */
+  baseDoc: any;
+  commits: ICommit[];
+}
+
+export interface ICommit {
+  version: number;
+  ref: string;
+  /** Anything */
+  steps: any;
+}
+
 export interface FileInfoDto {
   id: string;
   mediaType: string;
@@ -491,6 +505,15 @@ export type DocPublishResponse = {
   /** The parsed response body. */
   body: boolean;
 };
+
+/** Optional parameters. */
+export interface DocMaterialGetOptionalParams
+  extends coreClient.OperationOptions {
+  version?: number;
+}
+
+/** Contains response data for the docMaterialGet operation. */
+export type DocMaterialGetResponse = DocMaterialDto;
 
 /** Optional parameters. */
 export interface DocAttachmentCreateOptionalParams

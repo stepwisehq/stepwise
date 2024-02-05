@@ -10,6 +10,7 @@ using Microsoft.Extensions.Options;
 
 using StepWise.Prose.Text.Json;
 using StepWise.Prose.Model;
+using System.ComponentModel.DataAnnotations;
 
 namespace StepWise.Prose;
 
@@ -26,9 +27,9 @@ public record DocMaterial {
 
 public interface ICommit
 {
-    int Version { get; init; }
-    string Ref { get; init; }
-    JsonElement Steps { get; init; }
+    [Required]int Version { get; init; }
+    [Required]string Ref { get; init; }
+    [Required]JsonElement Steps { get; init; }
 }
 
 public record Commit : ICommit

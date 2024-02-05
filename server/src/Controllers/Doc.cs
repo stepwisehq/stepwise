@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using StepWise.Authorization;
 using StepWise.Data.Models;
 using StepWise.Dto;
+using StepWise.Hubs;
 using StepWise.OpenApi;
 using StepWise.Services;
 using StepWise.Services.Storage;
@@ -17,6 +18,7 @@ namespace StepWise.Server.Controllers;
 [Route("api/v{apiVersion:apiVersion}/[controller]")]
 [ApiController]
 public class DocsController : ControllerBase {
+    private readonly IOrgAccessor _org;
     private readonly ILogger<OrgsController> _logger;
     private readonly DocService _docs;
     private readonly FileSystem _fileSystem;
@@ -26,6 +28,7 @@ public class DocsController : ControllerBase {
     private readonly IAuthorizationService _auth;
 
     public DocsController (
+        IOrgAccessor org,
         DocService docs,
         StepWiseDbContext db,
         UserManager<ApplicationUser> userManager,
@@ -34,6 +37,7 @@ public class DocsController : ControllerBase {
         FileSystem fileSystem,
         HttpContextLinkGenerator linkGen)
     {
+        _org = org;
         _docs = docs;
         _db = db;
         _userM = userManager;
@@ -54,6 +58,15 @@ public class DocsController : ControllerBase {
         await _docs.Publish2(docId);
 
         return true;
+    }
+
+    [HttpGet("/api/v{apiVersion:apiVersion}/docs/{docId:Guid}/material", Name="DocMaterialGet")]
+    public async Task<ActionResult<DocMaterialDto>> GetDocMaterial([Required]Guid docId, [FromQuery]int? version) {
+        var authRes = await _auth.AuthorizeAsync(User, new OrgKey(_org.Id), DocOperations.Read);
+        if (!authRes.Succeeded) return Forbid();
+
+        var doc = await _docs.GetDoc(docId, version ?? 0, true);
+        return DocMaterialDto.FromEntity(doc);
     }
 
     [FileUpload]

@@ -48,7 +48,7 @@ export class RootStore {
         this.uploads = this.register(new UploadStore())
         this.orgs = this.register(new OrgStore(this.sw))
         this.orgCtx = this.register(new OrgCtx(this.auth, this.orgs))
-        this.workspaceCtx = this.register(new WorkspaceCtx(this.orgCtx, this.runbooks, this.workflows, router))
+        this.workspaceCtx = this.register(new WorkspaceCtx(this.orgCtx, this.docs, this.runbooks, this.workflows, router))
         this.utilityBar = this.register(new UtilityBar)
         this.users = this.register(new UserStore(this.sw))
         this.app = this.register(new AppStore(this.sw, router, this.orgCtx))

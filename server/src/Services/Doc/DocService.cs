@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Security;
 using System.Security.Claims;
 using System.Text.Json;
 
@@ -50,7 +49,7 @@ public class DocService {
         var snapshot = new DocSnapshot {
             DocId = doc.Id,
             Version = 0,
-            IsPublished = false,
+            IsPublished = true,
             DocJson = docJson,
         };
 
@@ -174,12 +173,16 @@ public class DocService {
         return doc;
     }
 
-    public async Task<Prose.DocMaterial> GetDocMaterial(Guid docId, int version, bool published = false) {
-        var doc = (version, published) switch {
-            (_, true) => await GetPublishedDoc(docId),
+    public async Task<Doc> GetDoc(Guid docId, int version, bool published = false) {
+        return (version, published) switch {
+            (0, true) => await GetPublishedDoc(docId),
             (0, false) => await GetLatestDoc(docId),
             _ => await GetDoc(docId, version)
         };
+    }
+
+    public async Task<Prose.DocMaterial> GetDocMaterial(Guid docId, int version, bool published = false) {
+        var doc = await GetDoc(docId, version, published);
 
         return new Prose.DocMaterial {
             Schema = "v0",
@@ -187,6 +190,15 @@ public class DocService {
             BaseDoc = doc.Snapshot.DocJson,
             Commits = doc.Commits.ToList<Prose.ICommit>()
         };
+    }
+
+    public async Task<List<DocCommit>> GetCommitsSince(Guid docId, int version) {
+        var commits = await _db.DocCommits
+            .Where(c => c.DocId == docId && c.Version > version)
+            .OrderBy(c => c.Version)
+            .ToListAsync();
+
+        return commits;
     }
 
     public async Task<Prose.ICommit> Commit(CommitDto dto, Guid userId) {

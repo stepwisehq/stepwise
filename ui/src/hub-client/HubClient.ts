@@ -13,13 +13,13 @@ export interface IStateProvider {
     dispatch(tr: Transaction): void
 }
 
-interface DocMaterial {
+export interface IDocMaterial {
     version: number
     baseDoc: NodeJSON
     commits: DocCommit[]
 }
 
-interface DocCommit extends CommitJSON {
+export interface DocCommit extends CommitJSON {
     readonly docId: string
 }
 
@@ -88,7 +88,7 @@ export class HubClient {
 
     onStart = async () => {
         // await this.hub.send('Subscribe', this.docId)
-        // await this.sync()
+        if (this.mode == DocMode.Write) await this.sync()
     }
 
     async sync() {
@@ -99,11 +99,12 @@ export class HubClient {
     }
 
     async init(id: string, version: number, mode: string) {
-        const doc = await this.hub.invoke<DocMaterial>('Init', id, version, mode)
+        const doc = await this.hub.invoke<IDocMaterial>('Init', id, version, mode)
         this.handleInit(doc)
     }
 
-    handleInit = (doc: DocMaterial) => {
+    handleInit = (doc: IDocMaterial) => {
+        console.log('Init', doc)
         const tr = initCollabState(this.editor, doc.version, doc.baseDoc)
         const preparedCommits = this.prepareCommits(doc.commits)
         preparedCommits.forEach(c => c.steps.forEach(s => tr.maybeStep(s)))

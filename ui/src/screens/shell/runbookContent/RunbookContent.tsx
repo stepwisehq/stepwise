@@ -15,6 +15,7 @@ import { RightPanel } from "./rightPanel/RightPanel"
 import './RunbookContent.css'
 import { Insights } from "./Insights"
 import { Summary } from "./Summary"
+import { useDocStore } from "@/stores/DocStore"
 
 export const RunbookContent = observer(() => {
     const workspaceCtx = useContext(WorkspaceContext)!
@@ -67,7 +68,10 @@ const RunbookCenterPanel = observer(({children}: PropsWithChildren) => {
 
 const RunbookCenterContent = observer(() => {
     const workspaceCtx = useWorkspaceCtx()
+    const docs = useDocStore()
     const workflow = workspaceCtx.activeWorkflow
+    const activeDoc = workspaceCtx?.activeDoc
+
     return <>
         {workspaceCtx.mode == WorkspaceMode.Execute && workspaceCtx?.activeWorkflow?.state && <>
             <div className="shrink-0 min-h-0 flex flex-col">
@@ -75,7 +79,7 @@ const RunbookCenterContent = observer(() => {
             </div>
         </>}
         <div className="h-full min-h-0">
-            {workspaceCtx.view == RunbookView.Runbook && <Editor doc={workspaceCtx.activeDoc}/>}
+            {workspaceCtx.view == RunbookView.Runbook && <Editor doc={activeDoc ? docs.getByRef(activeDoc) : null}/>}
             {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
             {workspaceCtx.view == RunbookView.Insights && <Insights/>}
             {workspaceCtx.view == RunbookView.Summary && <Summary/>}

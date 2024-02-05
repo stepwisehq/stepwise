@@ -45,7 +45,6 @@ using Microsoft.AspNetCore.HttpOverrides;
 using StepWise.Server.src.Admin;
 using MudBlazor.Services;
 using StepWise.Server.Auth;
-using StepWise.Server.Auth;
 
 #if (DEBUG)
 var IsDebugBuild = true;

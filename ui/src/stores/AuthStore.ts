@@ -102,7 +102,7 @@ export interface IUser {
 export class AuthUser implements IUser {
     private _store: AuthStore
 
-    avatarUrl!: string
+    avatarUrl?: string
     userName!: string
     orgId!: number
 
@@ -117,7 +117,9 @@ export class AuthUser implements IUser {
     }
 
     fromSpec(spec: IUser) {
-        Object.assign(this, spec)
+        this.userName = spec.userName
+        this.avatarUrl = spec.avatarUrl
+        this.orgId = spec.orgId
     }
 
     fromCookie(cookie: AuthCookie) {

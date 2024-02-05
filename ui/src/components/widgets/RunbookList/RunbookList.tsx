@@ -11,6 +11,7 @@ import { useDragAndDrop } from "react-aria-components"
 import { TreeGridList } from "@/components/TreeGridList/TreeGridList"
 import { DragItem } from "react-aria"
 import { RunbookItemMenu } from "./RunbookItemMenu.js"
+import { useDocStore } from "@/stores/DocStore.js"
 
 
 interface RunbookListItem {
@@ -140,6 +141,13 @@ export const RunbookList = observer(() => {
                 }}>
                 {(item, props) => {
                     const [menuOpen, setMenuOpen] = useState(false)
+                    const docs = useDocStore()
+
+                    useEffect(() => {
+                        if (!props.isHovered) return
+                        const timer = setTimeout(() => docs.preLoad(item.runbook.doc), 300)
+                        return () => clearTimeout(timer)
+                    }, [props.isHovered])
 
                     const displayMenu = props.isHovered || menuOpen
                     return (<>

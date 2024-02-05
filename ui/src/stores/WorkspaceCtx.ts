@@ -3,7 +3,7 @@ import { Runbook, RunbookExecution, RunbookStore } from "./Runbook"
 import { WorkflowStore } from "./Workflow"
 import { ExecutionStatus, Workflow } from "./WorkflowDefinition"
 import { OrgCtx } from "./OrgCtx"
-import { Doc, IDoc } from "./DocStore"
+import { Doc, DocRef, DocStore } from "./DocStore"
 import { StepWiseEditor } from "./StepWiseEditor"
 import { IAppRouter } from "./AppStore"
 
@@ -41,6 +41,7 @@ class WorkspaceEventTarget extends EventTarget {}
 
 export class WorkspaceCtx {
     orgCtx: OrgCtx
+    docs: DocStore
     runbooks: RunbookStore
     workflows: WorkflowStore
     router: IAppRouter
@@ -54,13 +55,15 @@ export class WorkspaceCtx {
 
     private eventTarget: WorkspaceEventTarget = new WorkspaceEventTarget
 
-    constructor(orgCtx: OrgCtx, runbooks: RunbookStore, workflows: WorkflowStore, router: IAppRouter) {
-        // makeAutoObservable(this)
+    constructor(orgCtx: OrgCtx, docs: DocStore, runbooks: RunbookStore, workflows: WorkflowStore, router: IAppRouter) {
         this.orgCtx = orgCtx
+        this.docs = docs
         this.runbooks = runbooks
         this.workflows = workflows
         this.router = router
         this.workflowRefresh()
+        // @ts-ignore
+        window.workspace = this
     }
 
     @computed get orgId() {
@@ -89,11 +92,13 @@ export class WorkspaceCtx {
         this.editor = editor
     }
 
-    @action setActiveDoc(doc: IDoc) {
+    @action setActiveDoc(doc: DocRef) {
         this.activeDoc?.fromSpec(doc) ?? (this.activeDoc = new Doc(doc))
     }
 
     @action setActiveRunbook(runbook: Runbook, mode = WorkspaceMode.Read) {
+        this.docs.preLoad(runbook.doc)
+        this.workflows.load(runbook.orgId, runbook.workflowRef.id)
         this.activeRunbook = runbook
         this.setActiveDoc(runbook.doc)
         this.setMode(mode)
@@ -101,6 +106,7 @@ export class WorkspaceCtx {
 
     @action setActiveRunbookExecution(execution: RunbookExecution) {
         this.activeRunbookExecution = execution
+        this.docs.preLoad(execution.doc)
         this.setActiveDoc(execution.doc)
         this.workflows.load(execution.orgId, execution.workflowRef.id, execution.workflowRef.revision).then(() => {
             this.workflows.loadExecution(execution.orgId, execution.executionId)

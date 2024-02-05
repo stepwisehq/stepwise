@@ -1,13 +1,13 @@
 import { action, computed, observable, runInAction } from "mobx"
 
 import { StepWise } from "../client/stepWise"
-import { DocStore, IDoc } from "./DocStore"
+import { DocRef, DocStore, IDoc } from "./DocStore"
 import { ExecutionStatus, WorkflowRef } from "@/client/index"
 import { WorkflowLoadedEvt, WorkflowStore } from "./Workflow"
 import { Workflow } from "./WorkflowDefinition"
 import { createUseStore } from "./util"
 import { loggedMethod } from "@/util/logmethod"
-import { IUser, AuthUser } from "./AuthStore"
+import { IUser } from "./AuthStore"
 import { User } from "./UserStore"
 
 export enum RunbookMoveOp {
@@ -187,7 +187,7 @@ export class Runbook {
     @observable accessor workspaceId!: number
     @observable accessor name!: string
     @observable accessor docId!: string
-    @observable accessor doc!: IDoc
+    @observable accessor doc!: DocRef
     @observable accessor workflowRef!: WorkflowRef
     @observable accessor rank!: string
     @observable accessor executions: RunbookExecution[] = []
@@ -317,7 +317,7 @@ export class RunbookExecution {
     @observable accessor runbookId!: string
     @observable accessor executionStatus!: ExecutionStatus
     @observable accessor workflowRef!: WorkflowRef
-    @observable accessor doc!: IDoc
+    @observable accessor doc!: DocRef
     @observable accessor docId!: string
     @observable accessor docVersion!: number
     @observable accessor executionId!: string
