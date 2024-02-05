@@ -1,5 +1,4 @@
 import { EditorState, Transaction } from "prosemirror-state"
-import { Step } from 'prosemirror-transform'
 import * as SignalR from "@microsoft/signalr"
 
 import { Commit, CommitJSON, collabKey, CollabState, receiveCommitTransaction, initCollabState, NodeJSON, chainCommitTransaction } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
@@ -62,13 +61,10 @@ export class HubClient {
 
     update() {
         const collabState = collabKey.getState(this.editor)
-
         if (!collabState) throw new Error('Editor must be configured with collab-commit plugin!')
 
         const commit = collabState.getCommit()
-
         if (!commit) return
-
         if (commit !== this.commit) this.commit = commit
 
         // @ts-ignore
@@ -104,7 +100,6 @@ export class HubClient {
     }
 
     handleInit = (doc: IDocMaterial) => {
-        console.log('Init', doc)
         const tr = initCollabState(this.editor, doc.version, doc.baseDoc)
         const preparedCommits = this.prepareCommits(doc.commits)
         preparedCommits.forEach(c => c.steps.forEach(s => tr.maybeStep(s)))
@@ -114,6 +109,7 @@ export class HubClient {
     handleCommit = (commits: DocCommit[]) => {
         try {
             this.doCommit(commits)
+            this.update()
         } catch(e) {console.error(e)}
     }
 
@@ -132,7 +128,7 @@ export class HubClient {
             })
             let tr = this.buffer.receiveCommit(this.editor, firstCommit, {mapSelectionBackward: true})
             if (tr) this.stateProvider.dispatch(tr)
-
+            if (this.buffer.commits.size > 0) this.sync()
             // let tr = receiveCommitTransaction(this.editor, firstCommit, {mapSelectionBackward: true})
             // console.log('Chaining commits')
             // preparedCommits.forEach(c => {

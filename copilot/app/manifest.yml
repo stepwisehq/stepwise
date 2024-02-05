@@ -27,7 +27,7 @@ http:
 image:
   # Docker build arguments. For additional overrides: https://aws.github.io/copilot-cli/docs/manifest/lb-web-service/#image-build
   # build: server/Dockerfile
-  location: 305527289111.dkr.ecr.us-east-2.amazonaws.com/stepwise/app@sha256:f08933202543da856992d9964b6df39046d60cc28f681fe7dae6c5472cd76744
+  location: 305527289111.dkr.ecr.us-east-2.amazonaws.com/stepwise/app@sha256:9a20476b4143a3a422bd41419fd20de1ab72e59dc6723f145c0aadc5a01999cb
   # Port exposed through your container to route traffic to it.
   port: 5000
 
