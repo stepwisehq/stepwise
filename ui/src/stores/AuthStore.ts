@@ -95,7 +95,7 @@ export class AuthStore {
 
 export interface IUser {
     userName: string
-    avatarUrl: string
+    avatarUrl?: string
     orgId: number
 }
 
