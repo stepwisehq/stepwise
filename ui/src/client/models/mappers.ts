@@ -112,6 +112,16 @@ export const UserDto: coreClient.CompositeMapper = {
           name: "String",
         },
       },
+      avatarUrl: {
+        constraints: {
+          MinLength: 1,
+        },
+        serializedName: "avatarUrl",
+        required: true,
+        type: {
+          name: "String",
+        },
+      },
     },
   },
 };

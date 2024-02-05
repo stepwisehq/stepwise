@@ -13,5 +13,5 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default = {
-    render: () => <SwAvatar/>
+    render: (args: any) => <SwAvatar {...args} />
 }

@@ -15,7 +15,7 @@ export class AuthStore {
         const authCookie = parseAuthCookieOrg()
 
         if (authCookie) {
-            this.user = new AuthUser(this, {userName: authCookie.name, orgId: parseInt(authCookie.org)})
+            this.user = new AuthUser(this, {userName: authCookie.name, avatarUrl: authCookie.picture, orgId: parseInt(authCookie.org)})
             this.eventTarget.dispatchEvent(new CustomEvent(AuthEvent.Login, {detail: this.user}))
         }
 
@@ -95,12 +95,14 @@ export class AuthStore {
 
 export interface IUser {
     userName: string
+    avatarUrl: string
     orgId: number
 }
 
 export class AuthUser implements IUser {
     private _store: AuthStore
 
+    avatarUrl!: string
     userName!: string
     orgId!: number
 
@@ -121,6 +123,7 @@ export class AuthUser implements IUser {
     fromCookie(cookie: AuthCookie) {
         this.orgId = parseInt(cookie.org)
         this.userName = cookie.id
+        this.avatarUrl = cookie.picture
     }
 
     async logout() {return await this._store.logout()}
@@ -132,6 +135,7 @@ interface AuthCookie {
     org: string
     id: string
     name: string
+    picture: string
 }
 
 function parseAuthCookieOrg(): AuthCookie | undefined {

@@ -19,6 +19,7 @@ import { useAppStore } from "@/stores/AppStore"
 import { useOrgCtx } from "@/stores/OrgStore"
 import { SwSelectItem, Select } from "@/components/Select/Select"
 import { useNavigate } from "react-router-dom"
+import { UserAvatar } from "@/components/widgets/user/UserAvatar"
 
 
 export const Header = observer(() => {
@@ -73,7 +74,7 @@ const UserMenu = observer(() => {
     }, [])
 
     return (<SwMenuTrigger>
-        <SwButton variant="icon" ><SwAvatar/></SwButton>
+        <SwButton variant="icon" ><UserAvatar user={auth.user ?? undefined} /></SwButton>
         <SwPopover>
             <div className="p-2">
                 <SwMenu onAction={handleSelect}>

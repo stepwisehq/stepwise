@@ -55,7 +55,7 @@ export function RunbookSearchBar(props: RunbookSearchProps) {
 
     return <div className='relative w-full'>
             <div ref={triggerRef} className="flex items-center relative cursor-pointer rounded-lg border border-gray-300 dark:border-gray-900 h-8 bg-white" onClick={() => setIsOpen(true)}>
-                <SwButton className="absolute left-2 text-slate-600"><IconSearch size={16}/></SwButton>
+                <SwButton variant="icon" className="absolute left-2 text-slate-600"><IconSearch size={16}/></SwButton>
             </div>
             <SwPopover offset={-35} triggerRef={triggerRef} isOpen={isOpen} onOpenChange={setIsOpen}>
                 <div ref={menuRef} className='p-2'>

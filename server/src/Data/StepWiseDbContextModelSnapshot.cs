@@ -229,6 +229,10 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("access_failed_count");
 
+                    b.Property<string>("AvatarUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("avatar_url");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("text")
@@ -1606,6 +1610,11 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<List<Guid>>("Groups")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("groups");
+
                     b.Property<bool>("IsSatisfied")
                         .HasColumnType("boolean")
                         .HasColumnName("is_satisfied");
@@ -1622,6 +1631,11 @@ namespace StepWise.Data.Migrations
                     b.Property<Guid>("StepId")
                         .HasColumnType("uuid")
                         .HasColumnName("step_id");
+
+                    b.Property<List<Guid>>("Users")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("users");
 
                     b.Property<PromptType>("prompt_type")
                         .HasColumnType("prompt_type")
@@ -1904,16 +1918,6 @@ namespace StepWise.Data.Migrations
             modelBuilder.Entity("StepWise.Orchestration.ApprovalPrompt", b =>
                 {
                     b.HasBaseType("StepWise.Orchestration.Prompt");
-
-                    b.Property<List<Guid>>("Groups")
-                        .IsRequired()
-                        .HasColumnType("uuid[]")
-                        .HasColumnName("groups");
-
-                    b.Property<List<Guid>>("Users")
-                        .IsRequired()
-                        .HasColumnType("uuid[]")
-                        .HasColumnName("users");
 
                     b.HasDiscriminator().HasValue(PromptType.Approval);
                 });
