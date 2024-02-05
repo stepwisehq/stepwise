@@ -36,7 +36,6 @@ public class AuthController : ControllerBase {
     private readonly IMailService _mail;
     private readonly OrganizationService _orgs;
     private readonly HttpContextLinkGenerator _linkGen;
-    private readonly ISchedulerFactory _schedulerFactory;
     private readonly ILogger<AuthController> _logger;
     private readonly AuthOptions _options;
 
@@ -49,7 +48,6 @@ public class AuthController : ControllerBase {
         ILogger<AuthController> logger,
         IMailService mail,
         OrganizationService orgs,
-        ISchedulerFactory schedulerFactory,
         HttpContextLinkGenerator linkGen,
         IOptions<AuthOptions> options)
     {
@@ -61,7 +59,6 @@ public class AuthController : ControllerBase {
         _emailStore = GetEmailStore();
         _mail = mail;
         _orgs = orgs;
-        _schedulerFactory = schedulerFactory;
         _linkGen = linkGen;
         _logger = logger;
         _options = options.Value;
@@ -85,10 +82,6 @@ public class AuthController : ControllerBase {
     [ProducesResponseType(typeof(bool), 401)]
     [ProducesDefaultResponseType(typeof(ErrorDto))]
     public async Task<ActionResult<UserDto>> PostLogin([BindRequired]AuthLoginDto dto) {
-        var scheduler = await _schedulerFactory.GetScheduler();
-        var jobKey = new JobKey("SendEmailJob");
-        await scheduler.TriggerJob(jobKey);
-
         var user = await _userManager.FindByNameAsync(dto.UserName);
         if (user is null) return Unauthorized(false);
 
@@ -127,6 +120,12 @@ public class AuthController : ControllerBase {
         var result = await _signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);
         if (result.Succeeded)
         {
+            var email = info.Principal.FindFirst("email")?.Value;
+            var picture = info.Principal.FindFirst("picture")?.Value;
+            var profile = info.Principal.FindFirst("profile")?.Value;
+            var dbUser = await _userManager.FindByEmailAsync(email!);
+            dbUser!.AvatarUrl = picture ?? profile;
+            await _userManager.UpdateAsync(dbUser);
             _logger.LogInformation("{Name} logged in with {LoginProvider} provider.", info.Principal.Identity.Name, info.LoginProvider);
             return LocalRedirect(returnUrl);
         }
@@ -137,8 +136,11 @@ public class AuthController : ControllerBase {
         else
         {
             var email = info.Principal.FindFirst("email")?.Value;
-            var dbUser = await _userManager.FindByEmailAsync(email);
+            var picture = info.Principal.FindFirst("picture")?.Value;
+            var profile = info.Principal.FindFirst("profile")?.Value;
+            var dbUser = await _userManager.FindByEmailAsync(email!);
             if (dbUser is not null) {
+                dbUser.AvatarUrl = picture ?? profile;
                 await _userManager.AddLoginAsync(dbUser, info);
                 return Redirect(Request.GetEncodedUrl());
             }

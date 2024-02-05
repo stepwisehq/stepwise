@@ -20,6 +20,8 @@ public class SwUserClaimsPrincipalFactory(
         var principal = await base.CreateAsync(user);
         var claims = new List<Claim>();
 
+        if (!String.IsNullOrEmpty(user.AvatarUrl)) claims.Add(new(SWClaimTypes.Picture, user.AvatarUrl));
+
         var orgMemberships = await _db.UserOrgMemberships.Where(m => m.UserId == user.Id).ToListAsync();
         claims.AddRange(orgMemberships.Select(m => new Claim(SWClaimTypes.Org, m.OrgId.ToString())).ToList());
 

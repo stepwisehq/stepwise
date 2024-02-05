@@ -23,12 +23,15 @@ public record UserDto {
     Id { get; init; }
     [Required]public required string
     UserName { get; init; }
+    [Required]public string?
+    AvatarUrl { get; init; }
 
     public static UserDto FromEntity(ApplicationUser user) {
         return new UserDto() {
             OrgId = user.OrgId,
             Id = user.Id,
             UserName = user.UserName!,
+            AvatarUrl = user.AvatarUrl,
         };
     }
 }

@@ -20,6 +20,7 @@ export interface UserDto {
   orgId: number;
   id: string;
   userName: string;
+  avatarUrl: string;
 }
 
 export interface ErrorDto {

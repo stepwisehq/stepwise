@@ -14,6 +14,8 @@ public class ApplicationUser : IdentityUser<Guid> {
     OrgMemberships { get; init; } = [];
     public bool
     IsSysAdmin { get; init; }
+    public string?
+    AvatarUrl { get; set; }
 }
 
 public class UserOrgMembership {

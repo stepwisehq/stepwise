@@ -244,6 +244,7 @@ builder.Services.ConfigureApplicationCookie(options =>{
             org = int.Parse(context.Principal?.Claims?.FirstOrDefault(c => c.Type == "org")?.Value ?? "-1"),
             name = context.Principal?.Identity?.Name,
             email = context.Principal?.Identity?.Name,
+            picture = context.Principal?.FindFirst(SWClaimTypes.Picture)?.Value,
             expiry = context.Properties.ExpiresUtc?.ToUnixTimeSeconds(),
             anonymous = context.Principal?.HasClaim(System.Security.Claims.ClaimTypes.Anonymous, "true") ?? false,
         });
