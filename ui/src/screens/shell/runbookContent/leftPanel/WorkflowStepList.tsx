@@ -21,8 +21,6 @@ export const WorkflowStepList = observer(() => {
 
     const edit = workspaceCtx.mode === WorkspaceMode.Write
 
-    console.log("foooo", toJS(workflow))
-
     if (workflow.stepsById.size == 0) return <CreateStepCta/>
 
     return (

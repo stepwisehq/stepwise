@@ -84,7 +84,6 @@ export class RunbookStore {
         return await this.sw.runbookSearch(org, query)
     }
 
-    @loggedMethod("Hey! ")
     async load(org: number) {
         const runbooks = await this.sw.runbookListByOrg(org)
         runInAction(() => {

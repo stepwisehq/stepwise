@@ -1,7 +1,5 @@
-import { RootContext } from '@/contexts'
-import { useRootStore } from '@/hooks/useStores'
 import { makeAutoObservable } from 'mobx'
-import { Context, ReactNode, createContext, useContext } from 'react'
+import { ReactNode } from 'react'
 import { createUseStore } from './util'
 import { TablerIconsProps } from '@tabler/icons-react'
 

@@ -1,5 +1,4 @@
 import { SwButton } from "@/components/Button"
-import { SwAvatar } from "@/components/Avatar/Avatar"
 import { Icon } from "@/components/Icon"
 import { SwMenu, SwMenuItem, SwMenuTrigger } from "@/components/Menu/Menu"
 import { Modal } from "@/components/Modal"
@@ -10,10 +9,10 @@ import { useAuthStore } from "@/hooks/useStores"
 import { LoginWidget } from "@/widgets/Login"
 import { IconLogin, IconLogout } from "@tabler/icons-react"
 import { observer } from "mobx-react-lite"
-import { Key, useContext, useEffect, useState } from "react"
+import { Key, useContext, useState } from "react"
 import { Dialog, Heading, Separator } from "react-aria-components"
 import {LogoIcon} from "@/components/Logo/LogoIcon"
-import { RunbookSearch, RunbookSearchBar } from "@/components/widgets/RunbookSearch"
+import { RunbookSearchBar } from "@/components/widgets/RunbookSearch"
 import { SwToggleButton } from "@/components"
 import { useAppStore } from "@/stores/AppStore"
 import { useOrgCtx } from "@/stores/OrgStore"
@@ -68,11 +67,6 @@ const UserMenu = observer(() => {
         if (id == 'logout') auth.logout()
     }
 
-    useEffect(() => {
-        console.log('User menu render')
-        return () => {console.log('User menu unmount')}
-    }, [])
-
     return (<SwMenuTrigger>
         <SwButton variant="icon" ><UserAvatar user={auth.user ?? undefined} /></SwButton>
         <SwPopover>
@@ -109,7 +103,7 @@ const OrgMenu = observer(() => {
                     navigate("/")
                     orgCtx.orgId = Number.parseInt(key.toString())
                 }}>
-                {orgs.orgs.map(o => <SwSelectItem id={o.id.toString()}>{o.name}</SwSelectItem>)}
+                {orgs.orgs.map(o => <SwSelectItem key={o.id} id={o.id.toString()}>{o.name}</SwSelectItem>)}
             </Select>
         )
 })

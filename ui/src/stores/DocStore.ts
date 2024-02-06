@@ -27,7 +27,6 @@ export class DocStore {
             version: material.version,
             // commits: material.commits
         }))
-        console.log(material)
     }
     @serial private async _load(docId: string, version?: number): Promise<DocMaterialDto> {
         return await this.sw.docMaterialGet(docId, {version})

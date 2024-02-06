@@ -20,7 +20,6 @@ export class AuthStore {
         }
 
         this.listenForBadCredentials()
-        console.log(this.user)
     }
 
     async register(email: string, password: string) {
@@ -149,8 +148,6 @@ function parseAuthCookieOrg(): AuthCookie | undefined {
     if (!swCookie) return
 
     const swAuth = JSON.parse(atob(swCookie!)) as AuthCookie
-
-    console.log('Auth cookie', swAuth)
 
     return swAuth
 }

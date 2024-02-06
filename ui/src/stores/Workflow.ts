@@ -75,13 +75,11 @@ export class WorkflowStore {
         const workflowDto = await this.sw.workflowGet(org, id, {revision})
 
         const workflow = Workflow.FromWorkflowDto(workflowDto)
-        console.log("Workflow", toJS(workflow))
         return this.add(workflow)
     }
 
     async loadExecution(orgId: number, executionId: string) {
         const executionDto = await this.sw.executionGet(orgId, executionId)
-        console.log(executionDto, this.workflows)
         const wf = this.workflows.find(wf => wf.is(executionDto.workflow!))
         wf?.updateFromExecutionDto(executionDto)
     }
@@ -94,7 +92,6 @@ export class WorkflowStore {
         const executionId = wf.state?.executionId!
         await this.sw.executionStop(wf.orgId, executionId)
         const executionDto = await this.sw.executionGet(wf.orgId, executionId)
-        console.log(executionDto)
         wf.updateFromExecutionDto(executionDto)
     }
 
@@ -118,7 +115,6 @@ export class WorkflowStore {
 
             step.addAttachment(attachment)
         }
-        console.log("Attachments", attachments)
     }
 
     /** Update workflow with data from execution. */
@@ -134,7 +130,6 @@ export class WorkflowStore {
             value
         })
         const executionDto = await this.sw.executionGet(1, executionId)
-        console.log(executionDto)
         const workflow = this.byRef.get(this.refToKey(executionDto.workflow!))
         workflow?.updateFromExecutionDto(executionDto)
     }
@@ -143,7 +138,6 @@ export class WorkflowStore {
         const executionId = wf.state?.executionId!
         await this.sw.executionResponseBulkCreate(wf.orgId, wf.state?.executionId!, resp)
         const executionDto = await this.sw.executionGet(wf.orgId, executionId)
-        console.log(executionDto)
         wf.updateFromExecutionDto(executionDto)
     }
 

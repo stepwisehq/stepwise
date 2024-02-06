@@ -127,6 +127,7 @@ export class WorkspaceCtx {
         if (!this.activeRunbook) return
 
         await this.runbooks.publish(this.activeRunbook)
+        this.docs.preLoad(this.activeRunbook.doc)
         this.setMode(WorkspaceMode.Read)
     }
 

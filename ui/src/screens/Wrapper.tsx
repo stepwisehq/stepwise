@@ -17,15 +17,11 @@ export const Wrapper = ({children, routePath}: Props) => {
     const workspaceCtx = useContext(WorkspaceContext)!
     const params = useParams()
     const location = useLocation()
-    const matches = useMatches()
     const navigate = useNavigate()
     const navType = useNavigationType()
 
-    console.log(routePath, matches)
-
     useEffect(() => {
         if (!orgCtx.orgId) {
-            console.log('Navigating to login')
             navigate({
                 pathname: '/auth/login',
                 search: createSearchParams({
@@ -36,7 +32,6 @@ export const Wrapper = ({children, routePath}: Props) => {
     }, [])
 
     useMemo(() => {
-        console.log(matches)
         console.timeEnd("Navigate")
 
         if (navType != Action.Pop) return
