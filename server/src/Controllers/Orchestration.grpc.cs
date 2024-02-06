@@ -45,7 +45,7 @@ public class WorkflowService : IWorkflowService {
         return executions.Select(e => e.ToDto()).ToList();
     }
 
-    public async Task SendTaskSuccess(SendTaskSuccessReq dto, CallContext context = default) {}
+    public Task SendTaskSuccess(SendTaskSuccessReq dto, CallContext context = default) => Task.CompletedTask;
 
-    public async Task SendTaskFailure(SendTaskFailureReq dto, CallContext context = default) {}
+    public Task SendTaskFailure(SendTaskFailureReq dto, CallContext context = default) => Task.CompletedTask;
 }

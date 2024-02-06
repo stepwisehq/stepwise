@@ -10,7 +10,7 @@ namespace StepWise.Context;
 public static class ContextUtils {
 
 
-    public static JsonNode? Render(JsonNode template, JsonObject input) {
+    public static JsonNode? Render(JsonNode? template, JsonObject input) {
         switch (template) {
             case JsonObject obj:
                 var resultObj = new JsonObject();

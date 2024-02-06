@@ -90,7 +90,6 @@
     private string _searchString = "";
     bool success;
     string[] errors = { };
-    private int currentCount = 0;
 
     private List<Organization> _orgs { get; set; } = [];
 
@@ -129,7 +128,7 @@
         if (x.Key.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
             return true;
 
-        if (x.EmailDomain.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+        if (x.EmailDomain?.Contains(_searchString, StringComparison.OrdinalIgnoreCase) ?? false)
             return true;
 
         return false;
@@ -138,10 +137,10 @@
     public class RegisterAccountForm
     {
         [Required]
-        public string Name { get; set; }
+        public string Name { get; set; } = "";
 
         [Required]
-        public string Key { get; set; }
+        public string Key { get; set; } = "";
 
         public string? EmailDomain { get; set; }
     }

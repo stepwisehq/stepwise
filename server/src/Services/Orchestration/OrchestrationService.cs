@@ -97,7 +97,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
             .OrderByDescending(w => w.Revision)
             .FirstOrDefaultAsync();
 
-        // if (dbWorkflow is null) return NotFound($"Workflow {workflowId} not found.");
+        if (dbWorkflow is null) throw new Exception("Workflow revision not found");
 
         // var definition = WorkflowDefinition.FromJson(dto.Definition);
         var validation = _wfValidator.Validate(definition);

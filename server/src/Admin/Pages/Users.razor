@@ -83,7 +83,7 @@
 
 @code {
     RegisterUserForm model = new ();
-    private string _searchString;
+    private string _searchString = "";
     bool success;
     string[] errors = { };
 
@@ -100,7 +100,7 @@
 
         var req = HttpContext.HttpContext!.Request;
 
-        await users.RegisterUser(model.Email, model.Password, $"{req.Scheme}://{req.Host}", "/");
+        await users.RegisterUser(model.Email!, model.Password!, $"{req.Scheme}://{req.Host}", "/");
         model = new();
         await Load();
         StateHasChanged();
@@ -124,9 +124,9 @@
     public class RegisterUserForm
     {
         [Required, EmailAddress]
-        public string? Email { get; set; }
+        public string Email { get; set; } = "";
 
         [Required]
-        public string? Password { get; set; }
+        public string Password { get; set; } = "";
     }
 }

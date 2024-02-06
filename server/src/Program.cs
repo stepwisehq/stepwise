@@ -86,7 +86,7 @@ builder.Services.AddScoped<OrgAccessor>();
 builder.Services.AddTransient<IMailService, MailKitMailService>();
 builder.Services.AddScoped<FileSystem>();
 builder.Services.AddScoped<HttpContextLinkGenerator>();
-builder.Services.AddScoped(s => s.GetRequiredService<IHttpContextAccessor>().HttpContext.User);
+builder.Services.AddScoped(s => s.GetRequiredService<IHttpContextAccessor>().HttpContext!.User);
 
 // Add Prose
 builder.Services.Configure<ProseOptions>(options => options.SchemaDir = "./lib/schemas");
@@ -337,7 +337,7 @@ using (var serviceScope = app.Services.CreateScope()) {
     var dbContext = services.GetRequiredService<StepWiseDbContext>();
     // var config = services.GetRequiredService<IOptions<StepWiseOptions>>().Value;
 
-    if (config.Data.AutoMigrate) {
+    if (config!.Data.AutoMigrate) {
         var migrations = dbContext.Database.GetPendingMigrations().ToList();
         if (migrations.Count > 0) {
             Console.WriteLine("Migrating DB");

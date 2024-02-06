@@ -35,7 +35,7 @@ public class AuthService(
     private readonly IMailService _mail = mail;
 
     public async Task<ClaimsPrincipal> GetClaimsPrincipalFor(Guid userId) {
-        var user = await _userM.FindByIdAsync(userId.ToString());
+        var user = await _userM.FindByIdAsync(userId.ToString()) ?? throw new Exception("User not found!");
         var claims = await _signIn.CreateUserPrincipalAsync(user);
         return claims;
     }

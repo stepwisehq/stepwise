@@ -42,8 +42,8 @@ public record PluginDescriptor (string Name, string Type);
 public class TaskRegistry {
     private Dictionary<string, RegisteredTask> Tasks { get; } = new();
 
-    public async Task<List<RegisteredTask>> ListTasksAsync() {
-        return Tasks.Values.ToList();
+    public Task<List<RegisteredTask>> ListTasksAsync() {
+        return Task.FromResult(Tasks.Values.ToList());
     }
 
     public void Register<T>(string name) where T : ITask {

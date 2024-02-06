@@ -132,6 +132,7 @@ public class StepWiseDbContext :
         if (InsideLINQPad) {
             optionsBuilder.UseSnakeCaseNamingConvention();
             optionsBuilder.EnableSensitiveDataLogging (true);
+            #pragma warning disable CS0618 // Type or member is obsolete
             NpgsqlConnection.GlobalTypeMapper.MapStepWiseEnums();
         }
     }
@@ -160,20 +161,20 @@ public class StepWiseDbContext :
                 p => new { p.Name, p.DocString })  // Included properties
             .HasIndex(p => new {p.OrgId, p.WorkspaceId, p.Name, p.AuthorId, p.ContributorIds, p.RunbookCreatedAt, p.RunbookUpdatedAt, p.SearchVector})
             .HasMethod("GIN")
-            .HasOperators(null, null, "gin_trgm_ops", null, null, null, null, null);
+            .HasOperators(null!, null!, "gin_trgm_ops", null!, null!, null!, null!, null!);
 
         builder.Entity<FtsRewrite>()
             .Property(r => r.Target)
             .HasColumnType("tsquery")
             .HasConversion(
-                v => NpgsqlTsQuery.Parse(v),
+                v => EF.Functions.ToTsQuery(v),
                 v => v.ToString());
 
         builder.Entity<FtsRewrite>()
             .Property(r => r.Substitute)
             .HasColumnType("tsquery")
             .HasConversion(
-                v => NpgsqlTsQuery.Parse(v),
+                v => EF.Functions.ToTsQuery(v),
                 v => v.ToString());
 
         builder.Entity<FtsRewrite>()
@@ -258,7 +259,7 @@ public class StepWiseDbContext :
             // Replace column names
             foreach (var property in entity.GetProperties())
             {
-                var tableName = property.DeclaringEntityType.GetTableName();
+                var tableName = property.DeclaringType.GetTableName();
                 if (tableName == null) continue;
                 var columnName = property.GetColumnName(StoreObjectIdentifier.Table(tableName, null));
                 property.SetColumnName(rewriteName(columnName));

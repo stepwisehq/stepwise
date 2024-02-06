@@ -287,7 +287,7 @@ public class RunbooksController : ControllerBase {
     [SwaggerOperation(Summary = "Publish Runbook")]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/{runbookId:Guid}/publish", Name = "RunbookPublish")]
     public async Task<ActionResult<bool>> PublishRunbook(int orgId, Guid runbookId) {
-        var userId = Guid.Parse(_userManager.GetUserId(User));
+        var userId = User.GetId();
         var dbRunbook = await _db.Runbooks.FindAsync(runbookId);
         if (dbRunbook is null) return NotFound();
 
@@ -327,9 +327,9 @@ public class RunbooksController : ControllerBase {
 
         foreach (var stepNode in stepList) {
             var step = AbstractStepSpec.FromJson(stepNode.LiftTypeDiscriminator("type"));
-            var stepName = stepNode["key"].ToString();
+            var stepName = stepNode["key"]!.ToString();
             stepNames.Add(stepName);
-            steps.Add(stepNode["key"].ToString(), step);
+            steps.Add(stepNode["key"]!.ToString(), step);
         }
 
         steps.ForEach( (kv) => kv.Value.Next = null);

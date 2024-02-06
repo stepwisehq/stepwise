@@ -54,7 +54,7 @@ public class ContextRenderer {
             input = inputMatches[0].Value;
         else
             input = inputMatches?.Select(m => m.Value).ToJsonArray();
-        
+
         input = Parameters is not null ? Render(Parameters, input) : input;
 
         return input;
@@ -79,7 +79,7 @@ public class ContextRenderer {
         return output;
     }
 
-    private static JsonNode? Render(JsonNode template, JsonNode? input, Stack<string>? path = null) {
+    private static JsonNode? Render(JsonNode? template, JsonNode? input, Stack<string>? path = null) {
         path ??= new(new[] {""});
 
         var nodeKey = path.Peek();

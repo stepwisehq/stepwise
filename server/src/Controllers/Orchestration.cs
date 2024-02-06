@@ -168,8 +168,6 @@ public class OrchestrationController (
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authResult.Succeeded) return Forbid();
 
-        var userId = Guid.Parse(_userM.GetUserId(User));
-
         await _orch.Stop(orgId, executionId);
 
         return true;
@@ -259,7 +257,7 @@ public class OrchestrationController (
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authResult.Succeeded) return Forbid();
 
-        var userId = Guid.Parse(_userM.GetUserId(User));
+        var userId = User.GetId();
         await _orch.Respond(orgId, executionId, dto.ToResponses(userId));
 
         return true;

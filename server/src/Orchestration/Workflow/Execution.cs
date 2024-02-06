@@ -16,7 +16,7 @@ public enum ExecutionCommand {
 
 
 public record Command {
-    public static Continue Continue(string next, JsonNode? result) => new Continue(next, result);
+    public static Continue Continue(string? next, JsonNode? result) => new Continue(next, result);
     public static Hold Hold() => new Hold();
     public static Error Error() => new Error();
     public static Succeed Succeed(JsonNode? output) => new Succeed(output);
@@ -200,7 +200,7 @@ public class Execution : IHasInit {
             Data = inputElm,
             Execution = this,
             OutputStepId = outputId,
-            InputStepId = CurrentStep.Id
+            InputStepId = CurrentStep!.Id
         };
         Data.Add(data);
         return true;

@@ -50,10 +50,10 @@ public class AuthControllerIntegrationTests : IClassFixture<CustomWebApplication
 
         // Assert
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
-        var errorDto = await response.Content.ReadFromJsonAsync<ErrorDto>();
+        var errorDto = await response.Content.ReadFromJsonAsync<ErrorDto>() ?? throw new Exception("Unable to read json");
         Assert.Equal("Validation failed", errorDto.Message);
         Assert.Equal("RegistrationFailed", errorDto.Code);
-        Assert.Equal(1, errorDto.Errors.Count);
+        Assert.Single(errorDto.Errors);
         Assert.Equal("Password", errorDto.Errors[0].Property);
         Assert.Equal("Password is required", errorDto.Errors[0].Message);
     }
@@ -76,10 +76,10 @@ public class AuthControllerIntegrationTests : IClassFixture<CustomWebApplication
         // Assert
         Assert.Equal(HttpStatusCode.Created, response1.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response2.StatusCode);
-        var errorDto = await response2.Content.ReadFromJsonAsync<ErrorDto>();
+        var errorDto = await response2.Content.ReadFromJsonAsync<ErrorDto>() ?? throw new Exception("Unable to read from json");
         Assert.Equal("Registration failed", errorDto.Message);
         Assert.Equal("RegistrationFailed", errorDto.Code);
-        Assert.Equal(1, errorDto.Errors.Count);
+        Assert.Single(errorDto.Errors);
         Assert.Equal("email", errorDto.Errors[0].Property);
         Assert.Equal("Email already exists", errorDto.Errors[0].Message);
         Assert.Equal("DuplicateUserName", errorDto.Errors[0].Code);

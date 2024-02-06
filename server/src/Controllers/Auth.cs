@@ -12,7 +12,6 @@ using MimeKit;
 using Scriban;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
-using Quartz;
 
 using StepWise.Configuration.Options;
 using StepWise.Data.Models;
@@ -26,47 +25,32 @@ namespace StepWise.Server.Controllers;
 [AllowAnonymous]
 [Route("api/v{apiVersion:apiVersion}/[controller]")]
 [ApiController]
-public class AuthController : ControllerBase {
-    private readonly StepWiseDbContext _db;
-    private readonly AuthService _auth;
-    private readonly SignInManager<ApplicationUser> _signInManager;
-    private readonly UserManager<ApplicationUser> _userManager;
-    private readonly IUserStore<ApplicationUser> _userStore;
-    private readonly IUserEmailStore<ApplicationUser> _emailStore;
-    private readonly IMailService _mail;
-    private readonly OrganizationService _orgs;
-    private readonly HttpContextLinkGenerator _linkGen;
-    private readonly ILogger<AuthController> _logger;
-    private readonly AuthOptions _options;
-
-    public AuthController(
-        StepWiseDbContext db,
-        AuthService auth,
-        SignInManager<ApplicationUser> signInManager,
-        UserManager<ApplicationUser> userManager,
-        IUserStore<ApplicationUser> userStore,
-        ILogger<AuthController> logger,
-        IMailService mail,
-        OrganizationService orgs,
-        HttpContextLinkGenerator linkGen,
-        IOptions<AuthOptions> options)
-    {
-        _db = db;
-        _auth = auth;
-        _signInManager = signInManager;
-        _userManager = userManager;
-        _userStore = userStore;
-        _emailStore = GetEmailStore();
-        _mail = mail;
-        _orgs = orgs;
-        _linkGen = linkGen;
-        _logger = logger;
-        _options = options.Value;
-    }
+public class AuthController(
+    StepWiseDbContext db,
+    AuthService auth,
+    SignInManager<ApplicationUser> signInManager,
+    UserManager<ApplicationUser> userManager,
+    IUserStore<ApplicationUser> userStore,
+    ILogger<AuthController> logger,
+    IMailService mail,
+    OrganizationService orgs,
+    HttpContextLinkGenerator linkGen,
+    IOptions<AuthOptions> options) : ControllerBase
+{
+    private readonly StepWiseDbContext _db = db;
+    private readonly AuthService _auth = auth;
+    private readonly SignInManager<ApplicationUser> _signInManager = signInManager;
+    private readonly UserManager<ApplicationUser> _userManager = userManager;
+    private readonly IUserStore<ApplicationUser> _userStore = userStore;
+    private readonly IMailService _mail = mail;
+    private readonly OrganizationService _orgs = orgs;
+    private readonly HttpContextLinkGenerator _linkGen = linkGen;
+    private readonly ILogger<AuthController> _logger = logger;
+    private readonly AuthOptions _options = options.Value;
 
     [AllowAnonymous]
     [HttpGet(Name = "AuthGet")]
-    public async Task<ActionResult<AuthInfoDto>> GetAuth([FromServices]ApiVersion apiVersion) {
+    public ActionResult<AuthInfoDto> GetAuth([FromServices]ApiVersion apiVersion) {
         var authInfo = new AuthInfoDto();
 
         authInfo.Methods.Add(new() { Provider = "Password"});
@@ -117,6 +101,7 @@ public class AuthController : ControllerBase {
     public async Task<ActionResult> GetExternalCallback(string? returnUrl = null) {
         returnUrl = returnUrl ?? Url.Content("~/");
         var info = await _signInManager.GetExternalLoginInfoAsync();
+        if (info is null) return RedirectToPage("/auth/login");
         var result = await _signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);
         if (result.Succeeded)
         {
@@ -126,7 +111,7 @@ public class AuthController : ControllerBase {
             var dbUser = await _userManager.FindByEmailAsync(email!);
             dbUser!.AvatarUrl = picture ?? profile;
             await _userManager.UpdateAsync(dbUser);
-            _logger.LogInformation("{Name} logged in with {LoginProvider} provider.", info.Principal.Identity.Name, info.LoginProvider);
+            _logger.LogInformation("{Name} logged in with {LoginProvider} provider.", info.Principal?.Identity?.Name, info.LoginProvider);
             return LocalRedirect(returnUrl);
         }
         if (result.IsLockedOut)
@@ -207,7 +192,7 @@ public class AuthController : ControllerBase {
         var code = await _userManager.GeneratePasswordResetTokenAsync(user);
         code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
 
-        var callbackUrl = $"{Request.Scheme}://{Request.Host}/auth/reset-password?email={email}&code={code}";
+        var callbackUrl = $"{Request.Scheme}://{Request.Host}/auth/reset-password?email={user.Email}&code={code}";
 
         var bodyTemplate = Template.Parse(@"
             <p>Click the following link to reset your password: <a href='{{callback_url}}'>{{callback_url}}</a></p>
@@ -221,7 +206,7 @@ public class AuthController : ControllerBase {
         var mail = new MimeMessage();
         mail.From.Add(new MailboxAddress("StepWise", "notifications@stepwisehq.com"));
         mail.ReplyTo.Add(new MailboxAddress("StepWise", "reply@reply.stepwisehq.com"));
-        mail.To.Add(new MailboxAddress("User", email));
+        mail.To.Add(new MailboxAddress("User", user.Email));
         mail.Subject = "Reset password";
         mail.Body = new TextPart("html") {
             Text = bodyText

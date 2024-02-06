@@ -12,7 +12,7 @@ public record OrgDto {
     Name { get; init; }
     [Required]public required string
     Key { get; init; }
-    [Required]public required string
+    public string?
     EmailDomain { get; init; }
 
     public static OrgDto FromEntity(Organization entity) {
@@ -30,7 +30,7 @@ public record OrgCreateDto {
     Name { get; init; }
     [Required]public required string
     Key { get; init; }
-    [Required]public required string
+    public string?
     EmailDomain { get; init; }
 }
 

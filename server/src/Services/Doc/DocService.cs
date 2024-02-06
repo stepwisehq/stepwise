@@ -15,22 +15,16 @@ using StepWise.Prose.Transformation;
 
 namespace StepWise.Services;
 
-public class DocService {
-    // Create a snapshot after this many commits build up.
-    private static readonly int OUTSTANDING_COMMIT_THRESHOLD = 100;
-    private readonly StepWiseDbContext _db;
-    private readonly ProseMirror _prose;
-    private readonly ClaimsPrincipal _user;
-
-    public DocService(
+public class DocService(
         StepWiseDbContext db,
         ProseMirror prose,
         ClaimsPrincipal user)
-    {
-        _db = db;
-        _prose = prose;
-        _user = user;
-    }
+{
+    // Create a snapshot after this many commits build up.
+    private static readonly int OUTSTANDING_COMMIT_THRESHOLD = 100;
+    private readonly StepWiseDbContext _db = db;
+    private readonly ProseMirror _prose = prose;
+    private readonly ClaimsPrincipal _user = user;
 
     public async Task<Doc> CreateDoc(int orgId, Guid userId, int workspaceId) {
         var doc = new Doc {
@@ -99,8 +93,6 @@ public class DocService {
         await using var transaction = await _db.Database.UseExistingOrNewTransaction();
         var dbDoc = await GetLatestDoc(docId);
 
-        Console.WriteLine(dbDoc.Dump());
-
         if (dbDoc.Commits.Count == 0) dbDoc.Snapshot.IsPublished = true;
 
         if (dbDoc.Commits.Count > 0 ) {
@@ -114,8 +106,8 @@ public class DocService {
         return dbDoc;
     }
 
-    public async Task<Schema> GetSchemaAsync(string schemaName) {
-        return _prose.Schemas[schemaName];
+    public Task<Schema> GetSchemaAsync(string schemaName) {
+        return Task.FromResult(_prose.Schemas[schemaName]);
     }
 
     public async Task<Doc> GetPublishedDoc(Guid docId) {

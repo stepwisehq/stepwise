@@ -88,7 +88,7 @@ public static class EntityDtoExtensions {
                 Revision = entity.Revision
             },
             OrgId = entity.OrgId,
-            Name = entity.Name,
+            Name = entity.Name!,
             Definition = entity.Definition.ToJson()
         };
     }
@@ -100,7 +100,7 @@ public static class EntityDtoExtensions {
             Status = execution.Status,
             Workflow = new WorkflowRef { Id = execution.Workflow.WorkflowId, Revision = execution.Workflow.Revision },
             CurrentStep = execution.CurrentStep?.Name,
-            Author = execution.Author.ToAuthorDto(),
+            Author = execution.Author!.ToAuthorDto(),
             CreatedAt = execution.CreatedAt,
             StartedAt = execution.StartedAt,
             FinishedAt = execution.FinishedAt
@@ -174,12 +174,12 @@ public static class EntityDtoExtensions {
     public static ResponseRecordDto ToDto(this ResponseRecord resp) => EntityDtoExtensions.ToDto((dynamic) resp);
 
     public static AckResponseRecordDto ToDto(this AckResponseRecord resp) => new() {
-        Author = resp.Author.ToAuthorDto(),
+        Author = resp.Author!.ToAuthorDto(),
         CreatedAt = resp.CreatedAt
     };
 
     public static ApprovalResponseRecordDto ToDto(this ApprovalResponseRecord resp) => new() {
-        Author = resp.Author.ToAuthorDto(),
+        Author = resp.Author!.ToAuthorDto(),
         Value = resp.Decision,
         CreatedAt = resp.CreatedAt
     };

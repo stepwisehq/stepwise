@@ -11,8 +11,9 @@ namespace StepWise.Grpc.Services;
 public class RunnerService(OrchestrationService orch) : IRunnerService {
     private readonly OrchestrationService _orch = orch;
 
-    public async Task SendTaskSuccess(CallContext context = default) {
+    public Task SendTaskSuccess(CallContext context = default) {
         Console.WriteLine("Foo");
+        return Task.CompletedTask;
     }
-    public async Task SendTaskFailure(CallContext context = default) {}
+    public Task SendTaskFailure(CallContext context = default) => Task.CompletedTask;
 }

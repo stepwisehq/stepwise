@@ -41,6 +41,8 @@ public class UsersController : ControllerBase {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authResult.Succeeded) return Forbid();
 
+        if (string.IsNullOrEmpty(query)) return new List<UserDto>();
+
         var dbUsers = await _db.Users.Where(u => u.OrgId == orgId && u.Email!.StartsWith(query)).ToListAsync();
         return dbUsers.Select(u => UserDto.FromEntity(u)).ToList();
     }
