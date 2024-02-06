@@ -112,6 +112,7 @@ export class WorkspaceCtx {
             this.workflows.loadExecution(execution.orgId, execution.executionId)
         })
         this.setMode(WorkspaceMode.Execute)
+        this.router.navigate(`/${this.orgId}/1/runbook-execution/${execution.id}`)
     }
 
     @action setMode(mode: WorkspaceMode) {
