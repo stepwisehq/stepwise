@@ -121,7 +121,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
     public async Task Respond(int orgId, Guid executionId, List<Response> responses) {
         await using var tx = await _db.Database.UseExistingOrNewTransaction();
 
-        var execution = await _LoadForUpdate(orgId, executionId);
+        var execution = await _LoadForUpdate(executionId);
         foreach (var response in responses) {
             execution.Respond(response);
         }
@@ -133,19 +133,19 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         await (tx?.CommitAsync() ?? Task.CompletedTask);
     }
 
-    public async Task TaskSucceed(int orgId, Guid executionId, Guid token, ITaskResult result) {
+    public async Task TaskSucceed(Guid executionId, Guid token, ITaskResult result) {
         await using var tx = await _db.Database.UseExistingOrNewTransaction();
 
-        var execution = await _LoadForUpdate(orgId, executionId);
+        var execution = await _LoadForUpdate(executionId);
 
         var task = execution.Steps.First(s => s is TaskStep && (s as TaskStep)!.Token == token) ?? throw new Exception("Unable to locate task!");
         execution.TaskSucceed(task.Key, result);
 
         var report = execution.Run();
-        await _Schedule(orgId, report);
+        await _Schedule(task.OrgId, report);
 
         await _db.SaveChangesAsync();
-        await _jobs.Delete(orgId, task.Id.ToString());
+        await _jobs.Delete(task.Id.ToString());
 
         await (tx?.CommitAsync() ?? Task.CompletedTask);
     }
@@ -153,22 +153,22 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
     public async Task Stop(int orgId, Guid executionId) {
         await using var tx = await _db.Database.UseExistingOrNewTransaction();
 
-        var execution = await _LoadForUpdate(orgId, executionId);
+        var execution = await _LoadForUpdate(executionId);
         execution.Stop();
 
         var taskIds = execution.Steps.Where(s => s is TaskStep).Select(s => s.Id).ToList();
         foreach (var id in taskIds) {
-            await _jobs.Delete(orgId, id.ToString());
+            await _jobs.Delete(id.ToString());
         }
 
         await _db.SaveChangesAsync();
         await (tx?.CommitAsync() ?? Task.CompletedTask);
     }
 
-    public async Task<List<TaskWorkload>> GetTasks(int orgId, int limit = 1) {
+    public async Task<List<TaskWorkload>> GetTasks(int limit = 1) {
         await using var tx = await _db.Database.UseExistingOrNewTransaction();
 
-        var jobs = await _jobs.Checkout(orgId, limit);
+        var jobs = await _jobs.Checkout(limit);
 
         List<Guid> stepKeys = jobs.Select(j => Guid.Parse(j.Key)).ToList();
         var s = await _db.ExecutionSteps
@@ -199,7 +199,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
 
     private async Task _Schedule(int orgId, RunReport report) {
         foreach (var completed in report.CompletedTasks) {
-            await _jobs.Delete(orgId, completed.Id.ToString());
+            await _jobs.Delete(completed.Id.ToString());
         }
 
         foreach (var newTask in report.ScheduledTasks) {
@@ -207,7 +207,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         }
     }
 
-    private async Task<Execution> _LoadForUpdate(int orgId, Guid executionId) {
+    private async Task<Execution> _LoadForUpdate(Guid executionId) {
         await _db.Executions
             .Where(e => e.Id == executionId)
             .Select(e => e.Id)

@@ -47,7 +47,7 @@ public class MonitorLoop
             var _user = scope.ServiceProvider.GetRequiredService<UserAccessor>();
 
             try {
-                var taskWorkloads = await _orch.GetTasks(1);
+                var taskWorkloads = await _orch.GetTasks();
                 if (taskWorkloads is { Count: 0}) continue;
 
                 var work = taskWorkloads[0];
@@ -68,7 +68,7 @@ public class MonitorLoop
                 });
 
 
-                await _orch.TaskSucceed(1, exec.Id, work.Token, result);
+                await _orch.TaskSucceed(exec.Id, work.Token, result);
             } catch (Exception e) {
                 _logger.LogError(e.StackTrace);
             }

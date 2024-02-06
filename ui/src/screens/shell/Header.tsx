@@ -38,7 +38,7 @@ export const Header = observer(() => {
                             </div>
                             <div className="flex gap-2 items-center ">
                                 <SwToggleButton isQuiet isSelected={app.screen == 'runbook'} onPress={() => app.navigateToRunbooks()}>Runbooks</SwToggleButton>
-                                <SwToggleButton isQuiet isSelected={app.screen == 'activity'} onPress={() => app.navigateToActivity()}>Activity</SwToggleButton>
+                                {/* <SwToggleButton isQuiet isSelected={app.screen == 'activity'} onPress={() => app.navigateToActivity()}>Activity</SwToggleButton> */}
                                 {/* <SwToggleButton isQuiet isDisabled>Vault</SwToggleButton>
                                 <SwToggleButton isQuiet isDisabled>Integrations</SwToggleButton> */}
                                 {/* <SwToggleButton isQuiet isDisabled>Settings</SwToggleButton> */}

@@ -23,14 +23,14 @@ public class JobService(IUserAccessor user, IAuthorizationService auth, StepWise
         await _db.SaveChangesAsync();
     }
 
-    public async Task<List<Job>> Checkout(int orgId, int limit = 1) {
+    public async Task<List<Job>> Checkout(int limit = 1) {
         var nextVisibleAt = DateTime.UtcNow.AddSeconds(30);
 
         await using var tx = await _db.Database.UseExistingOrNewTransaction();
 
         var jobs = await _db.Jobs
-            .Where(j => 
-                j.OrgId == orgId && j.VisibleAt <= DateTime.UtcNow)
+            .Where(j =>
+                j.VisibleAt <= DateTime.UtcNow)
             .TagWith(UpdateTags.ForUpdateSkipLocked)
             .Take(limit)
             .ToListAsync();
@@ -42,11 +42,11 @@ public class JobService(IUserAccessor user, IAuthorizationService auth, StepWise
         return jobs;
     }
 
-    public async Task Delete(int orgId, string key) {
+    public async Task Delete(string key) {
         // var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), JobOperations.Delete);
         // if (!authResult.Succeeded) throw new Exception("Unauthorized!");
 
-        await _db.Jobs.Where(j => j.OrgId == orgId && j.Key == key).ExecuteDeleteAsync();
+        await _db.Jobs.Where(j => j.Key == key).ExecuteDeleteAsync();
     }
 
     public async Task ChangeVisibility(int orgId, Guid jobId) {
@@ -59,7 +59,7 @@ public class JobService(IUserAccessor user, IAuthorizationService auth, StepWise
             .Where(j => j.OrgId == orgId && j.Id == jobId)
             .TagWith(UpdateTags.ForUpdateSkipLocked)
             .SingleAsync();
-        
+
         job.VisibleAt = nextVisibleAt;
         await _db.SaveChangesAsync();
         await (tx?.CommitAsync() ?? Task.CompletedTask);

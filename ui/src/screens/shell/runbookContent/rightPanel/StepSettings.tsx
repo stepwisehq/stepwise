@@ -106,7 +106,7 @@ export const WorkflowStepSettings = observer(() => {
     console.log(workspaceCtx.mode, readOnly)
 
     useEffect(() => {
-        tasks.load(1)
+        tasks.load(workspaceCtx.orgId)
     }, [])
 
     const runbook = workspaceCtx.activeRunbook
