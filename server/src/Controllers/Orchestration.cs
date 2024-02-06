@@ -173,9 +173,9 @@ public class OrchestrationController (
         return true;
     }
 
-    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{id:guid}", Name = "ExecutionGet")]
-    public async Task<ActionResult<ExecutionDto>> GetExecution(int orgId, Guid id) {
-        var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
+    [HttpGet("/api/v{apiVersion:apiVersion}/executions/{id:guid}", Name = "ExecutionGet")]
+    public async Task<ActionResult<ExecutionDto>> GetExecution(Guid id) {
+        var authResult = await _auth.AuthorizeAsync(User, new OrgKey(_org.Id), OrgOperations.Read);
         if (!authResult.Succeeded) return Forbid();
 
         var execution = await _db.Executions

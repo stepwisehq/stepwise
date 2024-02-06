@@ -1222,11 +1222,8 @@ export const OrgDto: coreClient.CompositeMapper = {
         },
       },
       emailDomain: {
-        constraints: {
-          MinLength: 1,
-        },
         serializedName: "emailDomain",
-        required: true,
+        nullable: true,
         type: {
           name: "String",
         },

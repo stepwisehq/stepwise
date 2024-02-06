@@ -210,7 +210,7 @@ export interface OrgDto {
   id: number;
   name: string;
   key: string;
-  emailDomain: string;
+  emailDomain?: string;
 }
 
 export interface OrgStatusDto {

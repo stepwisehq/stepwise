@@ -432,17 +432,15 @@ export class StepWise extends coreClient.ServiceClient {
   }
 
   /**
-   * @param orgId
    * @param id
    * @param options The options parameters.
    */
   executionGet(
-    orgId: number,
     id: string,
     options?: ExecutionGetOptionalParams,
   ): Promise<ExecutionGetResponse> {
     return this.sendOperationRequest(
-      { orgId, id, options },
+      { id, options },
       executionGetOperationSpec,
     );
   }
@@ -1253,19 +1251,14 @@ const executionStopOperationSpec: coreClient.OperationSpec = {
   serializer,
 };
 const executionGetOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{orgId}/executions/{id}",
+  path: "/api/v{apiVersion}/executions/{id}",
   httpMethod: "GET",
   responses: {
     200: {
       bodyMapper: Mappers.ExecutionDto,
     },
   },
-  urlParameters: [
-    Parameters.$host,
-    Parameters.apiVersion,
-    Parameters.orgId,
-    Parameters.id,
-  ],
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.id],
   headerParameters: [Parameters.accept, Parameters.xSwOrgId],
   serializer,
 };

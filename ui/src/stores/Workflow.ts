@@ -79,7 +79,7 @@ export class WorkflowStore {
     }
 
     async loadExecution(orgId: number, executionId: string) {
-        const executionDto = await this.sw.executionGet(orgId, executionId)
+        const executionDto = await this.sw.executionGet(executionId)
         const wf = this.workflows.find(wf => wf.is(executionDto.workflow!))
         wf?.updateFromExecutionDto(executionDto)
     }
@@ -91,7 +91,7 @@ export class WorkflowStore {
     async stop(wf: Workflow) {
         const executionId = wf.state?.executionId!
         await this.sw.executionStop(wf.orgId, executionId)
-        const executionDto = await this.sw.executionGet(wf.orgId, executionId)
+        const executionDto = await this.sw.executionGet(executionId)
         wf.updateFromExecutionDto(executionDto)
     }
 
@@ -119,7 +119,7 @@ export class WorkflowStore {
 
     /** Update workflow with data from execution. */
     async refresh(wf: Workflow, executionId: string) {
-        const executionDto = await this.sw.executionGet(wf.orgId, executionId)
+        const executionDto = await this.sw.executionGet(executionId)
         wf.updateFromExecutionDto(executionDto)
     }
 
@@ -129,7 +129,7 @@ export class WorkflowStore {
             prompt,
             value
         })
-        const executionDto = await this.sw.executionGet(1, executionId)
+        const executionDto = await this.sw.executionGet(executionId)
         const workflow = this.byRef.get(this.refToKey(executionDto.workflow!))
         workflow?.updateFromExecutionDto(executionDto)
     }
@@ -137,14 +137,14 @@ export class WorkflowStore {
     async bulkResponse(wf: Workflow, resp: BulkResponse) {
         const executionId = wf.state?.executionId!
         await this.sw.executionResponseBulkCreate(wf.orgId, wf.state?.executionId!, resp)
-        const executionDto = await this.sw.executionGet(wf.orgId, executionId)
+        const executionDto = await this.sw.executionGet(executionId)
         wf.updateFromExecutionDto(executionDto)
     }
 
     async refreshWorkflow(wf: Workflow) {
         const executionId = wf?.state?.executionId
         if (!executionId) return
-        const executionDto = await this.sw.executionGet(1, executionId)
+        const executionDto = await this.sw.executionGet(executionId)
         wf.updateFromExecutionDto(executionDto)
     }
 
