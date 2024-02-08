@@ -138,7 +138,12 @@ public class AuthController(
     [ProducesDefaultResponseType(typeof(ErrorDto))]
     public async Task<IActionResult> PostRegister(
         [BindRequired]AuthRegisterDto dto,
-        [FromServices]IValidator<AuthRegisterDto> validator) {
+        [FromServices]IValidator<AuthRegisterDto> validator)
+    {
+        if (!_options.AllowRegistration) return UnprocessableEntity(new ErrorDto {
+            Message = "Registration is disabled",
+            Code = "RegistrationDisabled"
+        });
 
         var validation = validator.Validate(dto);
 
