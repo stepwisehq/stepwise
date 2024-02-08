@@ -343,7 +343,7 @@ using (var serviceScope = app.Services.CreateScope()) {
             Console.WriteLine("Migrating DB");
             await dbContext.Database.MigrateAsync();
             var conn = (NpgsqlConnection)dbContext.Database.GetDbConnection();
-            conn.Open();
+            if (conn.State is System.Data.ConnectionState.Closed) conn.Open();
             // Reload types so extensions, enums, and other new types are detected
             conn.ReloadTypes();
         }
