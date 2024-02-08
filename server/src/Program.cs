@@ -398,7 +398,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-app.MapGrpcService<WorkflowService>();
+// app.MapGrpcService<WorkflowService>();
 app.MapHub<DocHub>("/hub/doc");
 
 
