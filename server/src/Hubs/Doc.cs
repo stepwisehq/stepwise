@@ -38,6 +38,7 @@ public record DocMaterialDto {
     }
 }
 
+[Authorize]
 public class DocHub : Hub<IDocClient>
 {
     private readonly ILogger _logger;
@@ -71,7 +72,6 @@ public class DocHub : Hub<IDocClient>
 
         var docId = (string?)ctx.Request.Query["docId"] ?? string.Empty;
         var version = (string?)ctx.Request.Query["version"] ?? "0";
-        var sync = (string?)ctx.Request.Query["sync"] ?? string.Empty;
         var mode = (string?)ctx.Request.Query["mode"] ?? "read";
 
         if (docId != string.Empty) {
@@ -80,12 +80,9 @@ public class DocHub : Hub<IDocClient>
         }
 
         if (version != string.Empty && docId != string.Empty) {
-            // var syncInt = int.Parse(sync);
             var docIdGuid = Guid.Parse(docId);
             var versionInt = int.Parse(version);
-            // var commits = await _syncCommits(docIdInt, syncInt);
-            // await Clients.Client(Context.ConnectionId).Commit(commits);
-            await Clients.Client(Context.ConnectionId).Init(await Init(docIdGuid, versionInt, mode));
+            await Clients.Client(Context.ConnectionId).Init(await _init(docIdGuid, versionInt, mode));
         }
     }
 
@@ -100,11 +97,8 @@ public class DocHub : Hub<IDocClient>
         var authResult = await _authorizationService.AuthorizeAsync(Context.User, doc, DocOperations.Read);
         if (!authResult.Succeeded) return;
 
-        Console.WriteLine($"{mode}");
-
         if (mode == "write") await Groups.AddToGroupAsync(Context.ConnectionId, $"write:{docId}");
         if (mode == "read") await Groups.AddToGroupAsync(Context.ConnectionId, $"read:{docId}");
-        _logger.LogCritical("Subscribed user");
     }
 
     public async Task Commit(CommitDto dto) {
@@ -126,8 +120,16 @@ public class DocHub : Hub<IDocClient>
     }
 
     public async Task<DocMaterial> Init(Guid docId, int version, string mode = "read") {
+        var dbDoc = await _dbContext.Docs.FindAsync(docId);
+        if (dbDoc is null || Context.User is null) throw new Exception("Not found");
+
+        var authResult = await _authorizationService.AuthorizeAsync(Context.User, dbDoc, DocOperations.Read);
+        if (!authResult.Succeeded) throw new Exception("Unauthorized");
+
+        return await _init(docId, version, mode);
+    }
+    private async Task<DocMaterial> _init(Guid docId, int version, string mode = "read") {
         var getPublished = mode == "read";
-        Console.WriteLine(getPublished);
         return await _docs.GetDocMaterial(docId, version, getPublished);
     }
 
@@ -135,7 +137,9 @@ public class DocHub : Hub<IDocClient>
         var watch = Stopwatch.StartNew();
 
         var doc = await _dbContext.Docs.FindAsync(docId);
-        if (doc is null || Context.User is null) return new List<ICommit>();
+        if (doc is null || Context.User is null) return [];
+        var authResult = await _authorizationService.AuthorizeAsync(Context.User, doc, DocOperations.Read);
+        if (!authResult.Succeeded) return [];
 
         var commits = await (
             from c in _dbContext.DocCommits
