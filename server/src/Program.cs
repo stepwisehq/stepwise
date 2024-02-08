@@ -136,13 +136,13 @@ builder.Services.AddDbContextPool<StepWiseDbContext>(options =>
     .AddInterceptors(new SelectForUpdateCommandInterceptor())
     .UseNpgsql(dbDataSource.Build(), options =>
         options
-            // .EnableRetryOnFailure()
             .MigrationsHistoryTable("__ef_migrations_history"))
     // .UseModel(StepWiseDbContextModel.Instance)
     .UseSnakeCaseNamingConvention());
-
-LinqToDB.Data.DataConnection.TurnTraceSwitchOn();
-LinqToDB.Data.DataConnection.WriteTraceLine = (message, displayName, level) => { Console.WriteLine($"{message} {displayName}"); };
+if (builder.Environment.EnvironmentName == "Development") {
+    LinqToDB.Data.DataConnection.TurnTraceSwitchOn();
+    LinqToDB.Data.DataConnection.WriteTraceLine = (message, displayName, level) => { Console.WriteLine($"{message} {displayName}"); };
+}
 
 // Configure Data Protection to use EF Core storage
 builder.Services.AddDataProtection()

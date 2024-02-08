@@ -92,15 +92,18 @@ export class WorkspaceCtx {
         this.editor = editor
     }
 
-    @action setActiveDoc(doc: DocRef) {
+    @action setActiveDoc(doc: Nullable<DocRef>) {
+        if (!doc) { this.activeDoc = null; return }
         this.activeDoc?.fromSpec(doc) ?? (this.activeDoc = new Doc(doc))
     }
 
-    @action setActiveRunbook(runbook: Runbook, mode = WorkspaceMode.Read) {
-        this.docs.preLoad(runbook.doc)
-        this.workflows.load(runbook.orgId, runbook.workflowRef.id)
-        this.activeRunbook = runbook
-        this.setActiveDoc(runbook.doc)
+    @action setActiveRunbook(runbook: Nullable<Runbook>, mode = WorkspaceMode.Read) {
+        if (runbook) {
+            this.docs.preLoad(runbook.doc)
+            this.workflows.load(runbook.orgId, runbook.workflowRef.id)
+            this.activeRunbook = runbook
+        }
+        this.setActiveDoc(runbook?.doc ?? null)
         this.setMode(mode)
     }
 
@@ -113,6 +116,15 @@ export class WorkspaceCtx {
         })
         this.setMode(WorkspaceMode.Execute)
         this.router.navigate(`/${this.orgId}/1/runbook-execution/${execution.id}`)
+    }
+
+    async deleteRunbook(runbook: Runbook) {
+        await this.runbooks.delete(runbook)
+        runInAction(() => {
+            if (this.activeRunbook != runbook) return
+            console.log('Setting active runbook null')
+            this.setActiveRunbook(null)
+        })
     }
 
     @action setMode(mode: WorkspaceMode) {

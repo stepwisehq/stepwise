@@ -7,7 +7,7 @@ import { Modal } from "@/components/Modal"
 import { SwPopover } from "@/components/Popover/Popover"
 import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
 import { SwText } from "@/components/Text/Text"
-import { RootContext } from "@/contexts"
+import { RootContext, useWorkspaceCtx } from "@/contexts"
 import { Runbook } from "@/stores/Runbook"
 import { WorkspaceCtx } from "@/stores/WorkspaceCtx"
 import { RJSFSchema, UiSchema } from "@rjsf/utils"
@@ -99,10 +99,10 @@ interface RunbookActionProps {
 }
 
 const RunbookDeleteModal = observer(({isOpen, runbook, close}: RunbookActionProps) => {
-    const runbooks = useContext(RootContext)!.runbooks
+    const workspace = useWorkspaceCtx()
 
     const onSubmit = () => {
-        runbooks.delete(runbook)
+        workspace.deleteRunbook(runbook)
     }
 
     return (

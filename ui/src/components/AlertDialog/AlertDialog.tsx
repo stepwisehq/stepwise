@@ -37,7 +37,7 @@ export const SwAlertDialog = (props: SwAlertDialogProps) => {
         <Modal isOpen={isOpen} onOpenChange={onOpenChange}>
             <Dialog className='sw-AlertDialog' {...dialogProps}>
                 {({close}) => <>
-                    <Heading slot="heading">{title}</Heading>
+                    <Heading slot="title">{title}</Heading>
                     <Separator slot="separator"/>
                         <Content>{children}</Content>
                     <div className="mt-8 flex flex-row-reverse gap-x-4">
