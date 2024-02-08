@@ -61,7 +61,7 @@ export const ApprovalStepSetting = observer(({step, onSubmit, reset, isDirty, se
                     <div>{isDirty && <SwButton type="submit" variant="cta">Save</SwButton>}</div>
                 </SplitGroup>
             </div>
-          
+
         </SchemaForm>
     </div>
 })

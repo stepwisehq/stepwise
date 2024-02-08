@@ -20,7 +20,7 @@ export const BaseButtonStyles = {
         md: 'text-sm py-1 rounded h-[2rem] min-w-[2rem]',
         lg: 'text-base py-2 px-3 rounded',
     },
-    main: 'inline-flex max-w-fit items-center justify-center font-medium text-center transition duration-75 ease-out hover:ease-in shrink-0 border-[2px]',
+    main: 'inline-flex max-w-fit items-center justify-center font-medium text-center transition duration-75 ease-out hover:ease-in shrink-0 border-[1px]',
     hover: '',
     focus: 'focus:ring-2',
     variant: {

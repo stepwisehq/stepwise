@@ -10,6 +10,9 @@ import { SwButton } from '../Button/Button'
 import { SwPopover } from '../Popover/Popover'
 
 import "./Select.css"
+import { SwText } from '../Text/Text'
+import { SwIcon } from '../Icon/Icon'
+import { IconChevronDown } from '@tabler/icons-react'
 
 interface SelectProps<T extends object>
     extends Omit<AriaSelectProps<T>, 'children'> {
@@ -26,8 +29,8 @@ export function Select<T extends object>(
         <AriaSelect {...props}>
             {label && <Label className="block text-gray-700 text-sm font-bold mb-2">{label}</Label>}
             <SwButton>
-                <SelectValue />
-                <span aria-hidden="true" className='pr-1'>▼</span>
+                <SwText><SelectValue /></SwText>
+                <SwIcon icon={IconChevronDown}/>
             </SwButton>
             {description && <Text slot="description">{description}</Text>}
             {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}

@@ -290,7 +290,7 @@ interface StepSelectItemProps {
 
 function StepSelectItem({id, label, icon}: StepSelectItemProps) {
     return <>
-        <SwSelectItem id={id}><div className='flex items-center pr-2'><SwIcon icon={icon}/><span className='pl-1'>{label}</span></div></SwSelectItem>
+        <SwSelectItem id={id}><div className='flex items-center'><SwIcon icon={icon}/><span className='pl-1'>{label}</span></div></SwSelectItem>
     </>
 }
 

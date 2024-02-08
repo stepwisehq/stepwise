@@ -1,11 +1,11 @@
 .my-item {
-    margin: 2px;
-    padding: 4px 8px 4px 22px;
+    @apply text-sm;
+    @apply py-[2px] pl-[22px] pr-[8px];
+    @apply m-[2px];
     border-radius: 6px;
     outline: none;
 
     color: var(--text-color);
-    font-size: 1.072rem;
     position: relative;
 
     &.selected {
