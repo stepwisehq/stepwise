@@ -168,7 +168,7 @@ public class OrchestrationController (
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authResult.Succeeded) return Forbid();
 
-        await _orch.Stop(orgId, executionId);
+        await _orch.Stop(executionId);
 
         return true;
     }

@@ -150,7 +150,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         await (tx?.CommitAsync() ?? Task.CompletedTask);
     }
 
-    public async Task Stop(int orgId, Guid executionId) {
+    public async Task Stop(Guid executionId) {
         await using var tx = await _db.Database.UseExistingOrNewTransaction();
 
         var execution = await _LoadForUpdate(executionId);

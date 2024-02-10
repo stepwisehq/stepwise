@@ -98,7 +98,6 @@ public class Execution : IHasInit {
         OrgId = workflow.OrgId;
         Workflow = workflow;
         Steps = steps;
-        CurrentStep = Steps.Find(s => s.Key == Workflow.Definition.StartAt);
         Init();
     }
 
@@ -116,6 +115,8 @@ public class Execution : IHasInit {
     }
 
     public bool Tick() {
+        if (CurrentStep is null) return _processCommand(Command.Continue(Workflow.Definition.StartAt, null));
+
         if (!Workflow.Definition.Steps.TryGetValue(CurrentStep!.Key, out var spec))
             throw new Exception($"State {CurrentStep} not found in state definition!");
 
@@ -135,13 +136,17 @@ public class Execution : IHasInit {
             _ => throw new Exception($"Could not tick {step.Type} step with {spec.Type} spec.")
         };
 
-        return result switch {
+        return _processCommand(result);
+    }
+
+    private bool _processCommand(Command cmd) {
+        return cmd switch {
             Continue cont => _Continue(cont),
             Hold => _Hold(),
             Succeed succ => _Succeed(succ),
             Error => _Error(),
             Fail => _Fail(),
-            _ => throw new Exception($"Unsupported state {result}")
+            _ => throw new Exception($"Unsupported state {cmd}")
         };
     }
 
