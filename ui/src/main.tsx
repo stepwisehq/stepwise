@@ -64,9 +64,8 @@ router.subscribe((state) => console.log('Router', state))
 
 const client = new StepWiseClient(location.origin, 0, {allowInsecureConnection: true})
 const rootStore = new RootStore(client, router)
-const orgCtx = new OrgCtx(rootStore.auth, rootStore.orgs)
 autorun(() => {
-    client.xSwOrgId = orgCtx.orgId ?? 0
+    client.xSwOrgId = rootStore.orgCtx.orgId ?? 0
 })
 
 rootStore.auth.onDidLogout(({detail: evt}) => {
@@ -103,7 +102,7 @@ const root = createRoot(container!)
 root.render(
     // <React.StrictMode>
     <RootContext.Provider value={rootStore}>
-    <OrgContext.Provider value={orgCtx}>
+    <OrgContext.Provider value={rootStore.orgCtx}>
     <WorkspaceContext.Provider value={rootStore.workspaceCtx}>
       <RouterProvider router={router}/>
       {/* <TanRouterProvider router={tanRouter} /> */}
