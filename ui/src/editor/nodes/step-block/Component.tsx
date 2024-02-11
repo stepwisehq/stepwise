@@ -2,14 +2,16 @@ import React, { useContext, useEffect, useLayoutEffect } from 'react'
 import { NodeViewWrapper, NodeViewProps, NodeViewContent } from '@tiptap/react'
 import { observer } from 'mobx-react-lite'
 import clsx from 'clsx'
-import { WorkspaceContext } from '@/contexts'
-import { PromptStep, PromptStepFlavor, TaskStep } from '@/stores/WorkflowDefinition'
+import { WorkspaceContext, useWorkspaceCtx } from '@/contexts'
+import { PromptStep, PromptStepFlavor, Step, StepStatus, TaskStep } from '@/stores/WorkflowDefinition'
 import { computed } from 'mobx'
 import { AckStep } from './AckStep'
 import { ApprovalStep } from './ApprovalStep'
 import { TaskStep as TaskStepDisplay } from './TaskStep'
 import { StepWiseEditorContext } from '@/widgets/Editor/context'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
+import { StepLabel } from './StepLabel'
+import { cn } from '@/util/cn'
 
 
 export const Component =  observer((props: NodeViewProps) => {
@@ -50,23 +52,42 @@ export const Component =  observer((props: NodeViewProps) => {
             onClick={workspaceCtx.mode == WorkspaceMode.Read ? selectNode : () => {} }
             className={
                 clsx(
-                    "hover:shadow-xl transition duration-75 ease-out hover:ease-in border rounded-md overflow-hidden box-content",
+                    "hover:drop-shadow-xl transition duration-75 ease-out hover:ease-in",
+                    "rounded-md box-content",
                     stepSelected ? 'ring-blue-400 ring-2' : 'border-gray-300'
                 )
             }
             data-drag-handle
         >
-            <div ref={ref}>
+            <div
+                ref={ref}
+                className={cn(
+                    "bg-white border-x border-y rounded-t-md rounded-br-md overflow-hidden"
+                )}
+            >
                 {/* {workflow && step ? renderStep(workflow, step) : renderPlaceholder()} */}
                 {/* <div className="h-2 bg-slate-100" contentEditable={false}></div> */}
                 <NodeViewContent className="max-w-none px-4 py-2"/>
             </div>
-            <div onClick={selectNode} className='drag-component' contentEditable={false}>
-                {step && step instanceof PromptStep && step.flavor == PromptStepFlavor.Ack && <AckStep step={step}/>}
-                {step && step instanceof PromptStep && step.flavor == PromptStepFlavor.Approval && <ApprovalStep step={step}/>}
-                {step && step instanceof TaskStep && <TaskStepDisplay step={step}/>}
-            </div>
+            {step && <StepFooter step={step} onClick={selectNode}/>}
         </NodeViewWrapper>
     )
 })
 Component.displayName = 'StepNodeView'
+
+
+const StepFooter = observer(({step, onClick}: {step: Step, onClick: () => void}) => {
+    const workspace = useWorkspaceCtx()
+
+    const displayTab = [WorkspaceMode.Read, WorkspaceMode.Write].includes(workspace.mode) || [StepStatus.Pending, null].includes(step.status)
+
+    return <div contentEditable={false}>
+        {displayTab && <StepLabel step={step} variant='tab' onClick={onClick}/>}
+        {!displayTab &&
+        <div onClick={onClick} className='drag-component' contentEditable={false}>
+            {step && step instanceof PromptStep && step.flavor == PromptStepFlavor.Ack && <AckStep step={step}/>}
+            {step && step instanceof PromptStep && step.flavor == PromptStepFlavor.Approval && <ApprovalStep step={step}/>}
+            {step && step instanceof TaskStep && <TaskStepDisplay step={step}/>}
+        </div>}
+    </div>
+})

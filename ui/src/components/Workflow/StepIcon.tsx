@@ -7,7 +7,8 @@ import clsx from 'clsx'
 interface StepIconProps{
     iconType: StepDisplayType,
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'
-    variant?: 'loud' | 'quiet'
+    variant?: 'loud' | 'quiet',
+    className?: string
 }
 
 const BaseIconStyles = {
@@ -45,6 +46,7 @@ export const StepIcon = ( props: StepIconProps) => {
         iconType = 'Task',
         size = 'md',
         variant = 'loud',
+        className = "",
         ...otherProps
     } = props
     return (
@@ -53,7 +55,8 @@ export const StepIcon = ( props: StepIconProps) => {
             BaseIconStyles.size[size],
             "flex-none rounded justify-center flex items-center",
             iconMap[iconType].color,
-            (variant == 'quiet') && "bg-slate-500"
+            (variant == 'quiet') && "bg-slate-500",
+            className
         )}
         // style={{ backgroundColor: iconMap[iconType].color }}
     >

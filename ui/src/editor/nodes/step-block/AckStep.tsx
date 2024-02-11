@@ -10,6 +10,7 @@ import { useWorkspaceCtx } from "@/contexts"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { StepIcon } from "@/components/Workflow/StepIcon"
 import { SwBadge } from "@/components/Badge/Badge"
+import { StepLabel } from "./StepLabel"
 
 export interface AckStepProps {
     step: PromptStep
@@ -37,12 +38,8 @@ export const AckStep = observer(({step}: AckStepProps) => {
         })
     }
     return <>
-        <div contentEditable={false} className='bg-slate-200 flex items-center p-2 justify-between'>
-            <div className="flex justify-start items-center space-x-1 bg-neutral-50 rounded pr-2">
-
-                <StepIcon iconType={step.displayType} size="sm" variant={isRunning ? 'loud' : 'quiet'}/>
-                <StepName name={step.displayName} />
-            </div>
+        <div contentEditable={false} className='bg-slate-200 flex items-center p-2 justify-between rounded-b-md'>
+            <StepLabel step={step} onClick={() => {}}/>
             {workspaceCtx.mode == WorkspaceMode.Execute && <>
                 {isRunning && <AckButton onPress={onSubmit} step={step} active={workspaceCtx.mode == WorkspaceMode.Execute}/>}
                 {isComplete && <AckBadge/>}
