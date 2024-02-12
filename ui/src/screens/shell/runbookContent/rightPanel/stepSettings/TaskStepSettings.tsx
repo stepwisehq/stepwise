@@ -64,11 +64,13 @@ export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
                 onSubmit(step)
                 setIsDirty(false)
             }}
-        >
-            <SplitGroup>
-                <div>{isDirty && <SwButton onPress={() => reset()}>Reset</SwButton>}</div>
-                <div>{isDirty && <SwButton type="submit">Save</SwButton>}</div>
-            </SplitGroup>
+        >   
+            <div className="mt-4">
+                <SplitGroup >
+                    <div>{isDirty && <SwButton onPress={() => reset()}>Reset</SwButton>}</div>
+                    <div>{isDirty && <SwButton type="submit" variant="cta">Save</SwButton>}</div>
+                </SplitGroup>
+            </div>
         </SchemaForm>
     </>
 })

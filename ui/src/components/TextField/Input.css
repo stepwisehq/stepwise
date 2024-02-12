@@ -1,3 +1,26 @@
 input[type="text"], input[type="password"], input[type="email"], input[type="tel"] {
     @apply block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-neutral-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600;
 }
+input[type="text"]:read-only {
+    @apply bg-gray-200 inline  text-gray-700 cursor-not-allowed font-mono shadow-none;
+}
+
+.react-aria-Checkbox checkbox{
+   position: absolute; 
+   top: 0;
+}
+.react-aria-Checkbox{
+    position: relative;
+    padding-left: 1.5rem;
+}
+.react-aria-Checkbox .checkbox{
+    position: absolute;
+    top: 3px;
+    left: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.25rem;
+    background-color: #fff;
+    transition: border-color 0.15s ease-in-out;
+}

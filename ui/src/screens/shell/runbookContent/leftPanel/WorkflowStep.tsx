@@ -59,7 +59,7 @@ export const WorkflowStepEntry = observer(({step, selected = false, edit = false
     return (
         <div
             className={clsx(
-                " w-full rounded-lg bg-slate-200 p-1.5 outline-none flex items-center justify-between relative",
+                " w-full rounded bg-slate-200 p-1.5 outline-none flex items-center justify-between relative",
                 isFocusVisible && Styles.focus,
                 selected && Styles.selected,
                 isDropTarget && Styles.dropTarget)}
