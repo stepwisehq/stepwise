@@ -33,7 +33,7 @@ export const WorkflowStepInfo = observer(({mode, step, selected = false, ...prop
     return (
         <div className="flex items-center w-full">
             <SplitGroup>
-                <div className="flex items-start space-x-2 p-1">
+                <div className={`flex space-x-2 p-1 ${step.comment ? 'items-start' : 'items-center'}`}>
                     <StepIcon iconType={step.displayType} />
 
                     <div className="flex flex-col">
