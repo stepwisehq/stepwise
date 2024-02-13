@@ -1,4 +1,4 @@
-import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconAppWindow, IconBlockquote, IconBold, IconCode, IconCodeDots, IconCodePlus, IconColumnInsertRight, IconColumnRemove, IconH1, IconH2, IconH3, IconItalic, IconLayoutGrid, IconMessage2Exclamation, IconQuote, IconRowInsertBottom, IconRowRemove, IconSquare, IconStrikethrough, IconTable, IconTableColumn, IconTableRow } from "@tabler/icons-react"
+import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconAppWindow, IconBlockquote, IconBold, IconCode, IconCodeDots, IconCodePlus, IconColumnInsertRight, IconColumnRemove, IconH1, IconH2, IconH3, IconItalic, IconLayoutGrid, IconList, IconListNumbers, IconMessage2Exclamation, IconQuote, IconRowInsertBottom, IconRowRemove, IconSquare, IconStrikethrough, IconTable, IconTableColumn, IconTableRow } from "@tabler/icons-react"
 import { createControl } from "./createControl"
 import { computed, toJS } from "mobx"
 
@@ -57,6 +57,20 @@ export const Step = createControl({
     icon: IconMessage2Exclamation,
     isActive: (editor) => editor?.proseCache.obj.containingNodeTypes.has(editor.tipTap.schema.nodes['sw-step']) || false,
     onChange: (editor) => { editor?.tipTap.chain().focus().toggleSwStep().run() }
+})
+
+export const OrderedList = createControl({
+    label: "Ordered List",
+    icon: IconListNumbers,
+    isActive: (editor) => editor?.proseCache.obj.containingNodeTypes.has(editor.tipTap.schema.nodes['orderedList']) || false,
+    onChange: (editor) => editor?.tipTap.chain().focus().toggleOrderedList().run()
+})
+
+export const BulletList = createControl({
+    label: "Bullet List",
+    icon: IconList,
+    isActive: (editor) => editor?.proseCache.obj.containingNodeTypes.has(editor.tipTap.schema.nodes['orderedList']) || false,
+    onChange: (editor) => editor?.tipTap.chain().focus().toggleBulletList().run()
 })
 
 export const H1 = createControl({

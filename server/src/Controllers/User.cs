@@ -43,7 +43,9 @@ public class UsersController : ControllerBase {
 
         if (string.IsNullOrEmpty(query)) return new List<UserDto>();
 
-        var dbUsers = await _db.Users.Where(u => u.OrgId == orgId && u.Email!.StartsWith(query)).ToListAsync();
+        var dbUsers = await _db.Users
+            .Include(u => u.OrgMemberships)
+            .Where(u => u.OrgMemberships.Any(om => om.OrgId == orgId) && u.Email!.StartsWith(query)).ToListAsync();
         return dbUsers.Select(u => UserDto.FromEntity(u)).ToList();
     }
 

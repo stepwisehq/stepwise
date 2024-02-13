@@ -123,7 +123,7 @@ export const Base = Extension.create<BaseOptions>({
 
         if (this.options.listItem !== false) {
             extensions.push(ListItem.extend({
-                content: 'paragraph list*'
+                content: 'paragraph* list*'
             }).configure(this.options?.listItem))
         }
 

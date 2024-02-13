@@ -2,7 +2,7 @@ import { observer } from "mobx-react-lite"
 import { useContext } from "react"
 import clsx from "clsx"
 
-import { AlignTextCenter, AlignTextLeft, AlignTextRight, Bold, Code, CodeBlock, Embed, H1, H2, H3, Italic, BlockQuote, Strike, Alert, Table, AddRowAfter, AddColumnAfter, DeleteRow, DeleteColumn, MergeCells, HeaderRow, HeaderColumn, SplitCell } from "./controls"
+import { AlignTextCenter, AlignTextLeft, AlignTextRight, Bold, Code, CodeBlock, Embed, H1, H2, H3, Italic, BlockQuote, Strike, Alert, Table, AddRowAfter, AddColumnAfter, DeleteRow, DeleteColumn, MergeCells, HeaderRow, HeaderColumn, SplitCell, OrderedList, BulletList } from "./controls"
 import { StepWiseEditorContext } from "./context"
 import { SwButton } from "@/components"
 import { Link } from "./controls/Link"
@@ -22,22 +22,26 @@ export const FormatBar = observer(() => {
                     <Strike/>
                 </div>
                 <div className="flex gap-x-0.5">
+                    <H1/>
+                    <H2/>
+                    <H3/>
+                </div>
+                <div className="flex gap-x-0.5">
+                    <BulletList/>
+                    <OrderedList/>
+                </div>
+                <div className="flex gap-x-0.5">
+                    <AlignTextLeft/>
+                    <AlignTextCenter/>
+                    <AlignTextRight/>
+                </div>
+                <div className="flex gap-x-0.5">
                     <Code/>
                     <CodeBlock/>
                     <BlockQuote/>
                     <Alert/>
                     <Link/>
                     {/* <Step/> */}
-                </div>
-                <div className="flex gap-x-0.5">
-                    <H1/>
-                    <H2/>
-                    <H3/>
-                </div>
-                <div className="flex gap-x-0.5">
-                    <AlignTextLeft/>
-                    <AlignTextCenter/>
-                    <AlignTextRight/>
                 </div>
                  <div className="flex gap-x-0.5">
                     <Embed/>
