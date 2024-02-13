@@ -119,7 +119,7 @@
             ]
         },
         "listItem": {
-            "content": "paragraph list*",
+            "content": "paragraph* list*",
             "defining": true,
             "parseDOM": [
                 {
@@ -397,7 +397,8 @@
                     "tag": "u"
                 },
                 {
-                    "style": "text-decoration",
+                    "tag": ":not(a)",
+                    "priority": 100,
                     "consuming": false
                 }
             ]
