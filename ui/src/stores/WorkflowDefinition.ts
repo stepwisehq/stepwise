@@ -509,9 +509,16 @@ export class PromptStep extends AbstractStep {
         this.prompts.set(key, prompt)
     }
 
+    @action removePrompt(key: string) {
+        this.prompts.delete(key)
+    }
+
     @action updateFromSpec(spec: Partial<IPromptStep>) {
         super.updateFromSpec(spec)
         if (!spec.prompts) return
+
+        this.prompts.clear()
+
         for (const [k, v] of Object.entries(spec.prompts)) {
             this.addPrompt(k, v)
         }

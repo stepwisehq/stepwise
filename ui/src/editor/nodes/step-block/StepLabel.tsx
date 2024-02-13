@@ -1,9 +1,11 @@
+import { observer } from "mobx-react-lite"
 import { StepIcon } from "@/components/Workflow/StepIcon"
 import { StepName } from "./component/StepName"
 import { Step, StepStatus } from "@/stores/WorkflowDefinition"
 import { cn } from "@/util/cn"
 
-export const StepLabel = ({step, variant = 'label', onClick}: {step: Step, variant?: 'tab' | 'label', onClick: () => void}) => {
+
+export const StepLabel = observer(({step, variant = 'label', onClick}: {step: Step, variant?: 'tab' | 'label', onClick: () => void}) => {
     const isRunning = step.status == StepStatus.Running
 
     return (
@@ -17,4 +19,4 @@ export const StepLabel = ({step, variant = 'label', onClick}: {step: Step, varia
             <StepName name={step.displayName} />
         </div>
     )
-}
+})
