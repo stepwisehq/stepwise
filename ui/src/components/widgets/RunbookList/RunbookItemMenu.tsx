@@ -65,7 +65,7 @@ export const RunbookItemMenu = observer(({runbook, workspace, isHidden = false, 
                 </SwMenu>
             </div>
         </SwPopover>
-        {isEditOpen && <RunbookEditModal isOpen={isEditOpen} runbook={runbook} close={() => setIsEditOpen(false)}/>}
+        {isEditOpen && <RunbookRenameModal isOpen={isEditOpen} runbook={runbook} close={() => setIsEditOpen(false)}/>}
         {isDeleteOpen && <RunbookDeleteModal isOpen={isDeleteOpen} runbook={runbook} close={() => setIsDeleteOpen(false)}/>}
     </SwMenuTrigger>)
 })
@@ -93,12 +93,12 @@ const uiSchema: UiSchema = {
 }
 
 interface RunbookActionProps {
-    isOpen: boolean
+    isOpen?: boolean
     runbook: Runbook
-    close: () => void
+    close?: () => void
 }
 
-const RunbookDeleteModal = observer(({isOpen, runbook, close}: RunbookActionProps) => {
+export const RunbookDeleteModal = observer(({isOpen, runbook, close}: RunbookActionProps) => {
     const workspace = useWorkspaceCtx()
 
     const onSubmit = () => {
@@ -122,7 +122,7 @@ const RunbookDeleteModal = observer(({isOpen, runbook, close}: RunbookActionProp
 })
 
 
-export const RunbookEditModal = observer(({isOpen, runbook, close}: RunbookActionProps) => {
+export const RunbookRenameModal = observer(({isOpen, runbook, close}: RunbookActionProps) => {
     const [vm] = useState(createViewModel(runbook))
     const formData = { name: vm.name }
 
@@ -130,28 +130,30 @@ export const RunbookEditModal = observer(({isOpen, runbook, close}: RunbookActio
 
     const onSubmit = (data: Partial<Runbook>) => {
         runbooks.save(vm).then(() => vm.submit())
-        close()
     }
 
     return (
         <Modal isOpen={isOpen} isDismissable isKeyboardDismissDisabled onOpenChange={close}>
             <Dialog>
-                <Heading slot="title">Rename</Heading>
-                <Separator slot="separator"/>
-                <SchemaForm
-                    schema={schema}
-                    uiSchema={uiSchema}
-                    formData={formData}
-                    onChange={(e, id) => Object.assign(vm, e.formData)}
-                    onSubmit={({formData}) => onSubmit(formData)}
-                    validator={validator}
-                >
-                    <div className="mt-8 flex flex-row-reverse gap-x-4">
-                        <div><SwButton onPress={close}>Cancel</SwButton></div>
-                        <div><SwButton variant="primary" isDisabled={!vm.isDirty} type="submit">Save</SwButton></div>
-                    </div>
-                </SchemaForm>
+                {({close}) => <>
+                    <Heading slot="title">Rename</Heading>
+                    <Separator slot="separator"/>
+                    <SchemaForm
+                        schema={schema}
+                        uiSchema={uiSchema}
+                        formData={formData}
+                        onChange={(e, id) => Object.assign(vm, e.formData)}
+                        onSubmit={({formData}) => {onSubmit(formData); close()}}
+                        validator={validator}
+                    >
+                        <div className="mt-8 flex flex-row-reverse gap-x-4">
+                            <div><SwButton onPress={close}>Cancel</SwButton></div>
+                            <div><SwButton variant="primary" isDisabled={!vm.isDirty} type="submit">Save</SwButton></div>
+                        </div>
+                    </SchemaForm>
+                </>}
             </Dialog>
+
         </Modal>
     )
 })

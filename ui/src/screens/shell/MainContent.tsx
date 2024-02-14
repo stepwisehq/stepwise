@@ -1,8 +1,7 @@
-import { useAppStore } from "@/stores/AppStore";
-import { observer } from "mobx-react-lite";
-import { RunbookContent } from "./runbookContent/RunbookContent";
-import { ActivityContent } from "./activityContent/ActivityContent";
-import { useEffect } from "react";
+import { useAppStore } from "@/stores/AppStore"
+import { observer } from "mobx-react-lite"
+import { RunbookContent } from "./runbookContent/RunbookContent"
+import { ActivityContent } from "./activityContent/ActivityContent"
 
 
 export const MainContent = observer(() => {

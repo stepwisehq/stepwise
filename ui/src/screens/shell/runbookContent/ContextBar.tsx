@@ -10,6 +10,9 @@ import { WorkspaceCtx, WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { IconBook, IconChartBar, IconEdit, IconListCheck, IconListDetails, IconLogin, IconPlayerPlay } from "@tabler/icons-react"
 import { SwIcon } from "@/components/Icon/Icon"
 import { TriGroup } from "@/components/TriGroup/TriGroup"
+import { DialogTrigger } from "react-aria-components"
+import { RunbookRenameModal } from "@/components/widgets/RunbookList/RunbookItemMenu"
+import { useState } from "react"
 
 
 export const ContextBar = observer(() => {
@@ -26,7 +29,7 @@ export const ContextBar = observer(() => {
             <TriGroup>
                 <div>
                     {shouldShowReadControls ? leftReadControls(workspaceCtx) : <></>}
-                    {shouldShowWriteControls ? leftWriteControls(workspaceCtx) : <></>}
+                    {shouldShowWriteControls ? <LeftWriteControls/> : <></>}
                 </div>
                 <div className="flex justify-around items-center gap-20 h-full min-w-fit">
                     {shouldShowViewTabs ?
@@ -67,14 +70,30 @@ export const ContextBar = observer(() => {
 })
 ContextBar.displayName = 'ContextBar'
 
-function leftWriteControls(workspace: WorkspaceCtx) {return (
-    <div className="flex gap-2">
-        <SwButton isQuiet style="outline" onPress={() => workspace.setMode(WorkspaceMode.Read)}>
-            <SwIcon icon={IconLogin}/>
-            <SwText className='mr-3 only:ml-3'>Exit</SwText>
-        </SwButton>
-    </div>
-)}
+const LeftWriteControls = observer(() => {
+    const workspace = useWorkspaceCtx()
+
+    const title = workspace.activeRunbook?.name ?? "--"
+
+    let path = (workspace.activeRunbook?.ancestors ?? []).map(r => r.name).join(" / ")
+
+    return (
+        <div className="flex gap-2 items-center min-h-0">
+            <SwButton isQuiet style="outline" onPress={() => workspace.setMode(WorkspaceMode.Read)}>
+                <SwIcon icon={IconLogin}/>
+                <SwText className='mr-3 only:ml-3'>Exit</SwText>
+            </SwButton>
+            <div className="ml-8">
+            {path && <SwText className="text-sm text-white font-sm">{path} / </SwText>}
+            <SwText className="text-2xl text-white font-sm">{title}</SwText>
+            </div>
+            <DialogTrigger>
+            <SwButton variant="icon"><SwIcon icon={IconEdit} /></SwButton>
+            <RunbookRenameModal runbook={workspace.activeRunbook!}/>
+            </DialogTrigger>
+        </div>
+    )
+})
 
 function leftReadControls(workspace: WorkspaceCtx) {
     return (
@@ -87,14 +106,17 @@ function leftReadControls(workspace: WorkspaceCtx) {
     )
 }
 
-function rightWriteControls(workspace: WorkspaceCtx) {return (
-    <div className="flex gap-2">
-        <SwButton variant="cta" onPress={() => workspace.publishActiveRunbook()}>
-            <SwIcon icon={IconLogin}/>
-            <SwText className='mr-3 only:ml-3'>Publish</SwText>
-        </SwButton>
-    </div>
-)}
+function rightWriteControls(workspace: WorkspaceCtx) {
+
+    return (
+        <div className="flex gap-2">
+            <SwButton variant="cta" onPress={() => workspace.publishActiveRunbook()}>
+                <SwIcon icon={IconLogin}/>
+                <SwText className='mr-3 only:ml-3'>Publish</SwText>
+            </SwButton>
+        </div>
+    )
+}
 
 function rightReadControls(workspace: WorkspaceCtx) {
     const workflow = workspace.activeWorkflow

@@ -13,7 +13,7 @@ export const BaseStepNameStyles = {
 }
 
 //export const StepName = ({name}: {name: string}) => {
-    export const StepName = (props: StepNameProps) => {
+export const StepName = (props: StepNameProps) => {
     const {
         size = 'sm',
         name= 'step'

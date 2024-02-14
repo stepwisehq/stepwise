@@ -45,8 +45,8 @@ export const SwAlertDialog = (props: SwAlertDialogProps) => {
                     <Separator slot="separator"/>
                         <Content>{children}</Content>
                     <div className="mt-8 flex flex-row-reverse gap-x-4">
-                        <SwButton onPress={() => chain(close(), onSecondaryAction?.())}>{secondaryActionLabel}</SwButton>
-                        <SwButton variant={buttonVariant} onPress={() => chain(close(), onPrimaryAction?.())}>{primaryActionLabel}</SwButton>
+                        <SwButton onPress={() => chain(close?.(), onSecondaryAction?.())}>{secondaryActionLabel}</SwButton>
+                        <SwButton variant={buttonVariant} onPress={() => chain(close?.(), onPrimaryAction?.())}>{primaryActionLabel}</SwButton>
                     </div>
                 </>}
             </Dialog>

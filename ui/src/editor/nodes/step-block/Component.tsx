@@ -62,7 +62,7 @@ export const Component =  observer((props: NodeViewProps) => {
             <div
                 ref={ref}
                 className={cn(
-                    "bg-white border-x border-y rounded-t-md rounded-br-md overflow-hidden"
+                    "bg-white dark:bg-black border-x border-y rounded-t-md rounded-br-md overflow-hidden"
                 )}
             >
                 {/* {workflow && step ? renderStep(workflow, step) : renderPlaceholder()} */}

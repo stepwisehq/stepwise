@@ -45,11 +45,12 @@ export class RunbookStore {
         const newRunbooks: Runbook[] = []
 
         runbooks.forEach(r => {
-            if (this.byId.has(r.id)) return
+            const oldRunbook = this.byId.get(r.id)
+            oldRunbook?.fromSpec(r)
+            const runbook = oldRunbook ?? new Runbook(this, r)
 
-            const runbook = new Runbook(this, r)
             this.byId.set(r.id, runbook)
-            this.runbooks.push(runbook)
+            if (!oldRunbook) this.runbooks.push(runbook)
             newRunbooks.push(runbook)
 
             // Find parent
@@ -87,7 +88,9 @@ export class RunbookStore {
     async load(org: number) {
         const runbooks = await this.sw.runbookListByOrg(org)
         runInAction(() => {
-            this.clear()
+            this.runbooks.forEach(oldRB => {
+                if (!runbooks.find(newRB => oldRB.id == newRB.id)) this.remove(oldRB)
+            })
             this.add(...runbooks)
         })
     }
