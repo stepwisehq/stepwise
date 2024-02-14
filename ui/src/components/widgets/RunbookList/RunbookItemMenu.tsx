@@ -107,6 +107,8 @@ const RunbookDeleteModal = observer(({isOpen, runbook, close}: RunbookActionProp
 
     return (
         <SwAlertDialog
+            variant="destructive"
+            onOpenChange={close}
             title="Delete runbook"
             isOpen={isOpen}
             primaryActionLabel="Delete"

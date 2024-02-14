@@ -9,6 +9,7 @@ import { Content } from '../Content/Content'
 import { Dialog, DialogProps } from '../Dialog/Dialog'
 
 export interface SwAlertDialogProps extends DialogProps, OverlayTriggerProps {
+    variant?: 'confirmation' | 'destructive'
     title?: string
     primaryActionLabel?: string
     secondaryActionLabel?: string
@@ -22,6 +23,7 @@ export interface SwAlertDialogProps extends DialogProps, OverlayTriggerProps {
 export const SwAlertDialog = (props: SwAlertDialogProps) => {
 
     const {
+        variant = 'confirmation',
         title = 'Alert',
         primaryActionLabel = 'OK',
         secondaryActionLabel = 'Cancel',
@@ -33,6 +35,8 @@ export const SwAlertDialog = (props: SwAlertDialogProps) => {
         ...dialogProps
     } = props
 
+    const buttonVariant = variant == 'destructive' ? 'negative' : 'primary'
+
     return (
         <Modal isOpen={isOpen} onOpenChange={onOpenChange}>
             <Dialog className='sw-AlertDialog' {...dialogProps}>
@@ -42,7 +46,7 @@ export const SwAlertDialog = (props: SwAlertDialogProps) => {
                         <Content>{children}</Content>
                     <div className="mt-8 flex flex-row-reverse gap-x-4">
                         <SwButton onPress={() => chain(close(), onSecondaryAction?.())}>{secondaryActionLabel}</SwButton>
-                        <SwButton variant="primary" onPress={() => chain(close(), onPrimaryAction?.())}>{primaryActionLabel}</SwButton>
+                        <SwButton variant={buttonVariant} onPress={() => chain(close(), onPrimaryAction?.())}>{primaryActionLabel}</SwButton>
                     </div>
                 </>}
             </Dialog>

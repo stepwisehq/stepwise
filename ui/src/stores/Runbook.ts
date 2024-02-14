@@ -1,12 +1,11 @@
 import { action, computed, observable, runInAction } from "mobx"
 
 import { StepWise } from "../client/stepWise"
-import { DocRef, DocStore, IDoc } from "./DocStore"
+import { DocRef, DocStore } from "./DocStore"
 import { ExecutionStatus, WorkflowRef } from "@/client/index"
 import { WorkflowLoadedEvt, WorkflowStore } from "./Workflow"
 import { Workflow } from "./WorkflowDefinition"
 import { createUseStore } from "./util"
-import { loggedMethod } from "@/util/logmethod"
 import { IUser } from "./AuthStore"
 import { User } from "./UserStore"
 
@@ -72,6 +71,7 @@ export class RunbookStore {
     }
 
     @action remove(runbook: Runbook) {
+        if (runbook.parent instanceof Runbook) runbook.parent.removeChild(runbook)
         this.byId.delete(runbook.id)
         this.runbooks.splice(this.runbooks.indexOf(runbook), 1)
     }
