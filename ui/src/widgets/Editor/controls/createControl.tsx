@@ -1,6 +1,7 @@
 import { ControlBase } from './ControlBase'
 import { StepWiseEditor } from '@/stores/StepWiseEditor'
 import { Icon } from '@tabler/icons-react'
+import { Placement } from 'react-aria'
 
 export interface CreateControlProps {
     label: string
@@ -10,7 +11,11 @@ export interface CreateControlProps {
     onChange(editor?: StepWiseEditor): void
 }
 
-export const createControl = ({ label, isActive, onChange, icon, isDisabled }: CreateControlProps) => () => {
+export interface ControlProps {
+    tooltipPlacement?: Placement
+}
+
+export const createControl = ({ label, isActive, onChange, icon, isDisabled }: CreateControlProps) => (props: ControlProps) => {
     // const { editor, labels } = useRichTextEditorContext();
     // const _label = labels[label] as string;
     return (
@@ -20,6 +25,7 @@ export const createControl = ({ label, isActive, onChange, icon, isDisabled }: C
         isDisabled={isDisabled}
         onChange={onChange}
         icon={icon}
+        {...props}
     />
     )
 }

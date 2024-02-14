@@ -1,8 +1,7 @@
 import { useContext, useRef, useState } from "react"
 import { StepWiseEditorContext } from "../context"
 import { observer } from "mobx-react-lite"
-import { Icon, IconLink } from "@tabler/icons-react"
-import { StepWiseEditor } from "@/stores/StepWiseEditor"
+import { IconLink } from "@tabler/icons-react"
 import { SwTooltip, SwTooltipTrigger } from "@/components/Tooltip/Tooltip"
 import { Form } from "react-aria-components"
 import { SwPopover } from "@/components/Popover/Popover"
@@ -11,14 +10,6 @@ import { Dialog } from "@/components/Dialog/Dialog"
 import { SwTextField } from "@/components/TextField/TextField"
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
 
-
-export interface ControlBaseProps {
-    onChange(editor?: StepWiseEditor): void
-    isActive(editor?: StepWiseEditor): boolean
-    isDisabled?: (editor?: StepWiseEditor) => boolean
-    icon: Icon
-    label: string
-}
 
 export const Link = observer(() => {
     const editor = useContext(StepWiseEditorContext)

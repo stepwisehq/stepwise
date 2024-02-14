@@ -6,6 +6,7 @@ import { AlignTextCenter, AlignTextLeft, AlignTextRight, Bold, Code, CodeBlock, 
 import { StepWiseEditorContext } from "./context"
 import { SwButton } from "@/components"
 import { Link } from "./controls/Link"
+import { TableMenu } from "./controls/Table"
 
 
 export const FormatBar = observer(() => {
@@ -45,17 +46,7 @@ export const FormatBar = observer(() => {
                 </div>
                  <div className="flex gap-x-0.5">
                     <Embed/>
-                </div>
-                <div className="flex gap-x-0.5">
-                    <Table/>
-                    <AddRowAfter/>
-                    <AddColumnAfter/>
-                    <DeleteRow/>
-                    <DeleteColumn/>
-                    <HeaderRow/>
-                    <HeaderColumn/>
-                    <MergeCells/>
-                    <SplitCell/>
+                    <TableMenu/>
                 </div>
             </div>
             <SwButton variant={isCursorInStep ? 'secondary' : 'primary'} size="sm" onPress={(evt) => {editor?.tipTap?.commands.toggleSwStep()}}>

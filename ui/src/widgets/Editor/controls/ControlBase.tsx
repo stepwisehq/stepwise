@@ -5,6 +5,7 @@ import { observer } from "mobx-react-lite"
 import { Icon, IconBold } from "@tabler/icons-react"
 import { StepWiseEditor } from "@/stores/StepWiseEditor"
 import { SwTooltip, SwTooltipTrigger } from "@/components/Tooltip/Tooltip"
+import { Placement } from "react-aria"
 
 
 export interface ControlBaseProps {
@@ -13,9 +14,10 @@ export interface ControlBaseProps {
     isDisabled?: (editor?: StepWiseEditor) => boolean
     icon: Icon
     label: string
+    tooltipPlacement?: Placement
 }
 
-export const ControlBase = observer(({icon, label, isActive, isDisabled, onChange}: ControlBaseProps) => {
+export const ControlBase = observer(({icon, label, tooltipPlacement: toolTipPlacement = "top", isActive, isDisabled, onChange}: ControlBaseProps) => {
     const editor = useContext(StepWiseEditorContext)
 
     const active = isActive(editor || undefined)
@@ -28,7 +30,7 @@ export const ControlBase = observer(({icon, label, isActive, isDisabled, onChang
                 icon={icon}
                 isDisabled={isDisabled?.(editor || undefined) || false}
             />
-            <SwTooltip>
+            <SwTooltip placement={toolTipPlacement}>
                 {label}
             </SwTooltip>
         </SwTooltipTrigger>)
