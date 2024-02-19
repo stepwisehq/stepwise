@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Nodes;
 using DotNext.Collections.Generic;
 using StepWise.Data.Models;
+using StepWise.Json.Extensions;
 using StepWise.Orchestration;
 using StepWise.Orchestration.Dto;
 
@@ -107,13 +109,14 @@ public static class EntityDtoExtensions {
         };
 
         execution.Steps.ForEach(e => {
-            dto.Steps[e.Key] = e.ToDto();
+            var output = execution.Data.Find(d => d.OutputStepId == e.Id);
+            dto.Steps[e.Key] = e.ToDto(output?.Data.ToJsonNode());
         });
 
         return dto;
     }
 
-    public static ExecutionStepDto ToDto(this Step step) {
+    public static ExecutionStepDto ToDto(this Step step, JsonNode? output) {
         var dto = new ExecutionStepDto {
             Id = step.Id,
             Key = step.Key,
@@ -123,7 +126,8 @@ public static class EntityDtoExtensions {
             Status = step.Status,
             End = step.IsTerminal,
             StartedAt = step.StartedAt,
-            FinishedAt = step.FinishedAt
+            FinishedAt = step.FinishedAt,
+            Output = output
         };
 
         step.Prompts.ForEach(p => {

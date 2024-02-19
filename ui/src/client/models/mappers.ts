@@ -643,6 +643,13 @@ export const ExecutionStepDto: coreClient.CompositeMapper = {
           name: "Boolean",
         },
       },
+      output: {
+        serializedName: "output",
+        type: {
+          name: "Composite",
+          className: "JsonNode",
+        },
+      },
       startedAt: {
         serializedName: "startedAt",
         nullable: true,
@@ -782,6 +789,51 @@ export const ResponseRecordDto: coreClient.CompositeMapper = {
   },
 };
 
+export const JsonNode: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "JsonNode",
+    modelProperties: {
+      options: {
+        serializedName: "options",
+        type: {
+          name: "Composite",
+          className: "JsonNodeOptions",
+        },
+      },
+      parent: {
+        serializedName: "parent",
+        type: {
+          name: "Composite",
+          className: "JsonNode",
+        },
+      },
+      root: {
+        serializedName: "root",
+        type: {
+          name: "Composite",
+          className: "JsonNode",
+        },
+      },
+    },
+  },
+};
+
+export const JsonNodeOptions: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "JsonNodeOptions",
+    modelProperties: {
+      propertyNameCaseInsensitive: {
+        serializedName: "propertyNameCaseInsensitive",
+        type: {
+          name: "Boolean",
+        },
+      },
+    },
+  },
+};
+
 export const IBreakPoint: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
@@ -869,6 +921,13 @@ export const StepActivityDto: coreClient.CompositeMapper = {
         required: true,
         type: {
           name: "Boolean",
+        },
+      },
+      output: {
+        serializedName: "output",
+        type: {
+          name: "Composite",
+          className: "JsonNode",
         },
       },
       startedAt: {

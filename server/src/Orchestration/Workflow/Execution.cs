@@ -217,7 +217,8 @@ public class Execution : IHasInit {
         var outputElm = JsonSerializer.Deserialize<JsonElement>(succeed.output);
         var outputData = new ExecutionData {
             Execution = this,
-            Data = outputElm
+            Data = outputElm,
+            OutputStepId = CurrentStep?.Id
         };
         Data.Add(outputData);
 

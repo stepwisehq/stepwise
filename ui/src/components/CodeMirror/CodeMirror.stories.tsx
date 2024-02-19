@@ -38,6 +38,6 @@ type Story = StoryObj<typeof meta>
 
 export const Default : Story = {
     render: (args) => {
-        return <CodeMirror {...args}/>
+        return <CodeMirror doc={`{"foo":"bar"}`} {...args}/>
     }
 }

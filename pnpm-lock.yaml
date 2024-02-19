@@ -50,17 +50,23 @@ importers:
         specifier: 1.13.0
         version: 1.13.0
       '@codemirror/autocomplete':
-        specifier: ^6.9.0
-        version: 6.9.0(@codemirror/language@6.9.0)(@codemirror/state@6.2.1)(@codemirror/view@6.17.1)(@lezer/common@1.0.4)
+        specifier: 6.12.0
+        version: 6.12.0(@codemirror/language@6.9.0)(@codemirror/state@6.4.0)(@codemirror/view@6.24.0)(@lezer/common@1.2.1)
       '@codemirror/lang-javascript':
-        specifier: ^6.2.1
+        specifier: 6.2.1
         version: 6.2.1
+      '@codemirror/lang-json':
+        specifier: 6.0.1
+        version: 6.0.1
       '@codemirror/lint':
-        specifier: ^6.4.1
-        version: 6.4.1
+        specifier: 6.5.0
+        version: 6.5.0
+      '@codemirror/state':
+        specifier: 6.4.0
+        version: 6.4.0
       '@codemirror/view':
-        specifier: ^6.17.1
-        version: 6.17.1
+        specifier: 6.24.0
+        version: 6.24.0
       '@microsoft/signalr':
         specifier: ^7.0.2
         version: 7.0.2
@@ -184,12 +190,18 @@ importers:
       '@typescript/vfs':
         specifier: 1.5.0
         version: 1.5.0
+      '@uiw/codemirror-theme-dracula':
+        specifier: ^4.21.22
+        version: 4.21.22(@codemirror/language@6.9.0)(@codemirror/state@6.4.0)(@codemirror/view@6.24.0)
+      '@uiw/codemirror-theme-material':
+        specifier: ^4.21.22
+        version: 4.21.22(@codemirror/language@6.9.0)(@codemirror/state@6.4.0)(@codemirror/view@6.24.0)
       clsx:
         specifier: ^1.2.1
         version: 1.2.1
       codemirror:
         specifier: ^6.0.1
-        version: 6.0.1(@lezer/common@1.0.4)
+        version: 6.0.1(@lezer/common@1.2.1)
       deep-diff:
         specifier: ^1.0.2
         version: 1.0.2
@@ -224,8 +236,8 @@ importers:
         specifier: 6.0.8
         version: 6.0.8(mobx@6.11.0-pre)
       monaco-editor:
-        specifier: ^0.41.0
-        version: 0.41.0
+        specifier: 0.46.0
+        version: 0.46.0
       nanoid:
         specifier: ^4.0.2
         version: 4.0.2
@@ -2256,8 +2268,8 @@ packages:
     resolution: {integrity: sha512-0hYQ8SB4Db5zvZB4axdMHGwEaQjkZzFjQiN9LVYvIFB2nSUHW9tYpxWriPrWDASIxiaXax83REcLxuSdnGPZtw==}
     dev: true
 
-  /@codemirror/autocomplete@6.9.0(@codemirror/language@6.9.0)(@codemirror/state@6.2.1)(@codemirror/view@6.17.1)(@lezer/common@1.0.4):
-    resolution: {integrity: sha512-Fbwm0V/Wn3BkEJZRhr0hi5BhCo5a7eBL6LYaliPjOSwCyfOpnjXY59HruSxOUNV+1OYer0Tgx1zRNQttjXyDog==}
+  /@codemirror/autocomplete@6.12.0(@codemirror/language@6.9.0)(@codemirror/state@6.4.0)(@codemirror/view@6.24.0)(@lezer/common@1.2.1):
+    resolution: {integrity: sha512-r4IjdYFthwbCQyvqnSlx0WBHRHi8nBvU+WjJxFUij81qsBfhNudf/XKKmmC2j3m0LaOYUQTf3qiEK1J8lO1sdg==}
     peerDependencies:
       '@codemirror/language': ^6.0.0
       '@codemirror/state': ^6.0.0
@@ -2265,67 +2277,74 @@ packages:
       '@lezer/common': ^1.0.0
     dependencies:
       '@codemirror/language': 6.9.0
-      '@codemirror/state': 6.2.1
-      '@codemirror/view': 6.17.1
-      '@lezer/common': 1.0.4
+      '@codemirror/state': 6.4.0
+      '@codemirror/view': 6.24.0
+      '@lezer/common': 1.2.1
     dev: false
 
-  /@codemirror/commands@6.2.5:
-    resolution: {integrity: sha512-dSi7ow2P2YgPBZflR9AJoaTHvqmeGIgkhignYMd5zK5y6DANTvxKxp6eMEpIDUJkRAaOY/TFZ4jP1ADIO/GLVA==}
+  /@codemirror/commands@6.3.3:
+    resolution: {integrity: sha512-dO4hcF0fGT9tu1Pj1D2PvGvxjeGkbC6RGcZw6Qs74TH+Ed1gw98jmUgd2axWvIZEqTeTuFrg1lEB1KV6cK9h1A==}
     dependencies:
       '@codemirror/language': 6.9.0
-      '@codemirror/state': 6.2.1
-      '@codemirror/view': 6.17.1
-      '@lezer/common': 1.0.4
+      '@codemirror/state': 6.4.0
+      '@codemirror/view': 6.24.0
+      '@lezer/common': 1.2.1
     dev: false
 
   /@codemirror/lang-javascript@6.2.1:
     resolution: {integrity: sha512-jlFOXTejVyiQCW3EQwvKH0m99bUYIw40oPmFjSX2VS78yzfe0HELZ+NEo9Yfo1MkGRpGlj3Gnu4rdxV1EnAs5A==}
     dependencies:
-      '@codemirror/autocomplete': 6.9.0(@codemirror/language@6.9.0)(@codemirror/state@6.2.1)(@codemirror/view@6.17.1)(@lezer/common@1.0.4)
+      '@codemirror/autocomplete': 6.12.0(@codemirror/language@6.9.0)(@codemirror/state@6.4.0)(@codemirror/view@6.24.0)(@lezer/common@1.2.1)
       '@codemirror/language': 6.9.0
-      '@codemirror/lint': 6.4.1
-      '@codemirror/state': 6.2.1
-      '@codemirror/view': 6.17.1
-      '@lezer/common': 1.0.4
+      '@codemirror/lint': 6.5.0
+      '@codemirror/state': 6.4.0
+      '@codemirror/view': 6.24.0
+      '@lezer/common': 1.2.1
       '@lezer/javascript': 1.4.7
+    dev: false
+
+  /@codemirror/lang-json@6.0.1:
+    resolution: {integrity: sha512-+T1flHdgpqDDlJZ2Lkil/rLiRy684WMLc74xUnjJH48GQdfJo/pudlTRreZmKwzP8/tGdKf83wlbAdOCzlJOGQ==}
+    dependencies:
+      '@codemirror/language': 6.9.0
+      '@lezer/json': 1.0.2
     dev: false
 
   /@codemirror/language@6.9.0:
     resolution: {integrity: sha512-nFu311/0ne/qGuGCL3oKuktBgzVOaxCHZPZv1tLSZkNjPYxxvkjSbzno3MlErG2tgw1Yw1yF8BxMCegeMXqpiw==}
     dependencies:
-      '@codemirror/state': 6.2.1
-      '@codemirror/view': 6.17.1
-      '@lezer/common': 1.0.4
+      '@codemirror/state': 6.4.0
+      '@codemirror/view': 6.24.0
+      '@lezer/common': 1.2.1
       '@lezer/highlight': 1.1.6
       '@lezer/lr': 1.3.10
       style-mod: 4.1.0
     dev: false
 
-  /@codemirror/lint@6.4.1:
-    resolution: {integrity: sha512-2Hx945qKX7FBan5/gUdTM8fsMYrNG9clIgEcPXestbLVFAUyQYFAuju/5BMNf/PwgpVaX5pvRm4+ovjbp9D9gQ==}
+  /@codemirror/lint@6.5.0:
+    resolution: {integrity: sha512-+5YyicIaaAZKU8K43IQi8TBy6mF6giGeWAH7N96Z5LC30Wm5JMjqxOYIE9mxwMG1NbhT2mA3l9hA4uuKUM3E5g==}
     dependencies:
-      '@codemirror/state': 6.2.1
-      '@codemirror/view': 6.17.1
+      '@codemirror/state': 6.4.0
+      '@codemirror/view': 6.24.0
       crelt: 1.0.5
     dev: false
 
-  /@codemirror/search@6.5.2:
-    resolution: {integrity: sha512-WRihpqd0l9cEh9J3IZe45Yi+Z5MfTsEXnyc3V7qXHP4ZYtIYpGOn+EJ7fyLIkyAm/8S6QIr7/mMISfAadf8zCg==}
+  /@codemirror/search@6.5.6:
+    resolution: {integrity: sha512-rpMgcsh7o0GuCDUXKPvww+muLA1pDJaFrpq/CCHtpQJYz8xopu4D1hPcKRoDD0YlF8gZaqTNIRa4VRBWyhyy7Q==}
     dependencies:
-      '@codemirror/state': 6.2.1
-      '@codemirror/view': 6.17.1
+      '@codemirror/state': 6.4.0
+      '@codemirror/view': 6.24.0
       crelt: 1.0.5
     dev: false
 
-  /@codemirror/state@6.2.1:
-    resolution: {integrity: sha512-RupHSZ8+OjNT38zU9fKH2sv+Dnlr8Eb8sl4NOnnqz95mCFTZUaiRP8Xv5MeeaG0px2b8Bnfe7YGwCV3nsBhbuw==}
+  /@codemirror/state@6.4.0:
+    resolution: {integrity: sha512-hm8XshYj5Fo30Bb922QX9hXB/bxOAVH+qaqHBzw5TKa72vOeslyGwd4X8M0c1dJ9JqxlaMceOQ8RsL9tC7gU0A==}
     dev: false
 
-  /@codemirror/view@6.17.1:
-    resolution: {integrity: sha512-I5KVxsLbm1f56n9SUajLW0/AzMXYEZVvkiYahMw/yGl5gUjT2WquuKO39xUtiT4z/hNhGD7YuAEVPI8u0mncaQ==}
+  /@codemirror/view@6.24.0:
+    resolution: {integrity: sha512-zK6m5pNkdhdJl8idPP1gA4N8JKTiSsOz8U/Iw+C1ChMwyLG7+MLiNXnH/wFuAk6KeGEe33/adOiAh5jMqee03w==}
     dependencies:
-      '@codemirror/state': 6.2.1
+      '@codemirror/state': 6.4.0
       style-mod: 4.1.0
       w3c-keyname: 2.2.6
     dev: false
@@ -3029,14 +3048,14 @@ packages:
     resolution: {integrity: sha512-dfLbk+PwWvFzSxwk3n5ySL0hfBog779o8h68wK/7/APo/7cgyWp5jcXockbxdk5kFRkbeXWm4Fbi9FrdN381sA==}
     dev: true
 
-  /@lezer/common@1.0.4:
-    resolution: {integrity: sha512-lZHlk8p67x4aIDtJl6UQrXSOP6oi7dQR3W/geFVrENdA1JDaAJWldnVqVjPMJupbTKbzDfFcePfKttqVidS/dg==}
+  /@lezer/common@1.2.1:
+    resolution: {integrity: sha512-yemX0ZD2xS/73llMZIK6KplkjIjf2EvAHcinDi/TfJ9hS25G0388+ClHt6/3but0oOxinTcQHJLDXh6w1crzFQ==}
     dev: false
 
   /@lezer/highlight@1.1.6:
     resolution: {integrity: sha512-cmSJYa2us+r3SePpRCjN5ymCqCPv+zyXmDl0ciWtVaNiORT/MxM7ZgOMQZADD0o51qOaOg24qc/zBViOIwAjJg==}
     dependencies:
-      '@lezer/common': 1.0.4
+      '@lezer/common': 1.2.1
     dev: false
 
   /@lezer/javascript@1.4.7:
@@ -3046,10 +3065,18 @@ packages:
       '@lezer/lr': 1.3.10
     dev: false
 
+  /@lezer/json@1.0.2:
+    resolution: {integrity: sha512-xHT2P4S5eeCYECyKNPhr4cbEL9tc8w83SPwRC373o9uEdrvGKTZoJVAGxpOsZckMlEh9W23Pc72ew918RWQOBQ==}
+    dependencies:
+      '@lezer/common': 1.2.1
+      '@lezer/highlight': 1.1.6
+      '@lezer/lr': 1.3.10
+    dev: false
+
   /@lezer/lr@1.3.10:
     resolution: {integrity: sha512-BZfVvf7Re5BIwJHlZXbJn9L8lus5EonxQghyn+ih8Wl36XMFBPTXC0KM0IdUtj9w/diPHsKlXVgL+AlX2jYJ0Q==}
     dependencies:
-      '@lezer/common': 1.0.4
+      '@lezer/common': 1.2.1
     dev: false
 
   /@mdx-js/react@2.3.0(react@18.2.0):
@@ -5615,11 +5642,11 @@ packages:
     resolution: {integrity: sha512-LF/Mkr0/+VOawEAospLGUcfZIPak3yV/ZjEAe/lubvLPJ6s2FFOjDUsyDIa2oM4ZE9TI6AGVN51kddVToelM8A==}
     dev: true
 
-  /@storybook/channels@8.0.0-beta.0:
-    resolution: {integrity: sha512-HhjUB7D6ZH5veJiKVvdRY8P1DG+TeNTLD7PGkSEbCou9CjoZpwkJvPDG46XdRn48RFJr2Pb3Q2WmJJRQTdCjug==}
+  /@storybook/channels@8.0.0-beta.3:
+    resolution: {integrity: sha512-UxofXCtM/Bol8tJY98OPp74tALUd/YiGV5u+2nVyv4Q7iXc1K9eZycQsb9JYprH4Z8fNG4Qa3qpf7SHPoK5czA==}
     dependencies:
-      '@storybook/client-logger': 8.0.0-beta.0
-      '@storybook/core-events': 8.0.0-beta.0
+      '@storybook/client-logger': 8.0.0-beta.3
+      '@storybook/core-events': 8.0.0-beta.3
       '@storybook/global': 5.0.0
       qs: 6.11.1
       telejson: 7.2.0
@@ -5688,8 +5715,8 @@ packages:
       '@storybook/global': 5.0.0
     dev: true
 
-  /@storybook/client-logger@8.0.0-beta.0:
-    resolution: {integrity: sha512-lCCdLqmZcFgIaZfR5AB16u0TCmfHq0ABmoIUvC9GVoiEgxAxdBb78CSpFOWbbLjWGqj2WTXXY48FRMdT1nrx7w==}
+  /@storybook/client-logger@8.0.0-beta.3:
+    resolution: {integrity: sha512-vqwNwArucD1ChQv6+m310UiYl4F635CXxdf3p7x7xaSmANyVFSBNs8OgqRcl7bmSHMRtZLLwmQgsk4gj6YAj4g==}
     dependencies:
       '@storybook/global': 5.0.0
     dev: true
@@ -5769,8 +5796,8 @@ packages:
     resolution: {integrity: sha512-xJiyX7Gq/TgDdBv+8KbfTJ4Sc7fCMeIEUqWTtnYCHWB7Mp6Iui37+caDX3aGQRTz7FVgb7aL5QkQES9Ihc1+dg==}
     dev: true
 
-  /@storybook/core-events@8.0.0-beta.0:
-    resolution: {integrity: sha512-7yIhkTvRKn5ztwHUIBDuuxP2JKtBL4rL8do4yVD3+0j2XScosJnr6EWVwdHylbCd4w3hEna+fojpxiFgWsGo4A==}
+  /@storybook/core-events@8.0.0-beta.3:
+    resolution: {integrity: sha512-5rkauI9piCnn1pLcBzQMRik906POpiyArt8Ub8MJWjVdHetDwryjErUxY7fnNCNvBebFQhtnTBqUEgMB+CMMAw==}
     dependencies:
       ts-dedent: 2.2.0
     dev: true
@@ -5896,14 +5923,14 @@ packages:
       '@storybook/preview-api': 7.0.9
     dev: true
 
-  /@storybook/instrumenter@8.0.0-beta.0:
-    resolution: {integrity: sha512-LnTv9781ZqKqsqlDXEF4d3k1ktBA7cBfF33vI4BZNO4fdeDOkuCAMb/1LjKGFdS/uPMn84FoqsWiOZ4vJ51KFA==}
+  /@storybook/instrumenter@8.0.0-beta.3:
+    resolution: {integrity: sha512-/yqsZ06GANyvkNc1lFiws4hMVClK1JPLHnLeS44tXp208yUlEssKlcwmDMG8K4ARqtvonzvNiRWH0dXYsVmojw==}
     dependencies:
-      '@storybook/channels': 8.0.0-beta.0
-      '@storybook/client-logger': 8.0.0-beta.0
-      '@storybook/core-events': 8.0.0-beta.0
+      '@storybook/channels': 8.0.0-beta.3
+      '@storybook/client-logger': 8.0.0-beta.3
+      '@storybook/core-events': 8.0.0-beta.3
       '@storybook/global': 5.0.0
-      '@storybook/preview-api': 8.0.0-beta.0
+      '@storybook/preview-api': 8.0.0-beta.3
       '@vitest/utils': 0.34.6
       util: 0.12.5
     dev: true
@@ -5974,15 +6001,15 @@ packages:
       util-deprecate: 1.0.2
     dev: true
 
-  /@storybook/preview-api@8.0.0-beta.0:
-    resolution: {integrity: sha512-T9o+crqwGdwfTOY9i0FEgFXi5E387N2BiULCiDgE02CcT5++pc9mpgqc1uuwn4lm1VzTRfqYywjVgHc4WyBfSg==}
+  /@storybook/preview-api@8.0.0-beta.3:
+    resolution: {integrity: sha512-75+J0QnT1J1SvCtV4dOexv+28Yw1u2y37oC4drhYV5qAgs7R1Eowx7CjMcO0Mrm6rH/n796phCguiFtWWypPGQ==}
     dependencies:
-      '@storybook/channels': 8.0.0-beta.0
-      '@storybook/client-logger': 8.0.0-beta.0
-      '@storybook/core-events': 8.0.0-beta.0
+      '@storybook/channels': 8.0.0-beta.3
+      '@storybook/client-logger': 8.0.0-beta.3
+      '@storybook/core-events': 8.0.0-beta.3
       '@storybook/csf': 0.1.2
       '@storybook/global': 5.0.0
-      '@storybook/types': 8.0.0-beta.0
+      '@storybook/types': 8.0.0-beta.3
       '@types/qs': 6.9.7
       dequal: 2.0.3
       lodash: 4.17.21
@@ -6105,8 +6132,8 @@ packages:
   /@storybook/testing-library@0.0.14-next.1:
     resolution: {integrity: sha512-1CAl40IKIhcPaCC4pYCG0b9IiYNymktfV/jTrX7ctquRY3akaN7f4A1SippVHosksft0M+rQTFE0ccfWW581fw==}
     dependencies:
-      '@storybook/client-logger': 8.0.0-beta.0
-      '@storybook/instrumenter': 8.0.0-beta.0
+      '@storybook/client-logger': 8.0.0-beta.3
+      '@storybook/instrumenter': 8.0.0-beta.3
       '@testing-library/dom': 8.20.0
       '@testing-library/user-event': 13.5.0(@testing-library/dom@8.20.0)
       ts-dedent: 2.2.0
@@ -6135,10 +6162,10 @@ packages:
       file-system-cache: 2.0.2
     dev: true
 
-  /@storybook/types@8.0.0-beta.0:
-    resolution: {integrity: sha512-dlPGy9OluSTC/53g0CgGXyTvjRfE9KnAGYUj8F2FJV3K7bDydmQyf1qc5amR1V9ENWB9b6ydqWvBbwKspgiTRA==}
+  /@storybook/types@8.0.0-beta.3:
+    resolution: {integrity: sha512-c32ut13RrLlsxyqwy3BC64Vptke0hHrvK9Q4dL+OodvRyWB96Aj51kWGyjKoN8D0Dv8X+Ud8GYdm5B2mg+zhpw==}
     dependencies:
-      '@storybook/channels': 8.0.0-beta.0
+      '@storybook/channels': 8.0.0-beta.3
       '@types/express': 4.17.17
       file-system-cache: 2.3.0
     dev: true
@@ -7309,6 +7336,38 @@ packages:
       - supports-color
     dev: false
 
+  /@uiw/codemirror-theme-dracula@4.21.22(@codemirror/language@6.9.0)(@codemirror/state@6.4.0)(@codemirror/view@6.24.0):
+    resolution: {integrity: sha512-anNraklIvSvlvuAowDKlqmhdjwNXL73lMEkoart3g2vwKzw65CNSc2B+sxaA535YFUyhj0p+OMw0N/7AgbqOyg==}
+    dependencies:
+      '@uiw/codemirror-themes': 4.21.22(@codemirror/language@6.9.0)(@codemirror/state@6.4.0)(@codemirror/view@6.24.0)
+    transitivePeerDependencies:
+      - '@codemirror/language'
+      - '@codemirror/state'
+      - '@codemirror/view'
+    dev: false
+
+  /@uiw/codemirror-theme-material@4.21.22(@codemirror/language@6.9.0)(@codemirror/state@6.4.0)(@codemirror/view@6.24.0):
+    resolution: {integrity: sha512-gsJRJaTMrGg4ge1RZnRMBGlvjseHvVikXyqTqUbiXD0Esn1D6tc+8F+hkn1UvbBLf4DPyr4UJnjiBMZR+Sn5og==}
+    dependencies:
+      '@uiw/codemirror-themes': 4.21.22(@codemirror/language@6.9.0)(@codemirror/state@6.4.0)(@codemirror/view@6.24.0)
+    transitivePeerDependencies:
+      - '@codemirror/language'
+      - '@codemirror/state'
+      - '@codemirror/view'
+    dev: false
+
+  /@uiw/codemirror-themes@4.21.22(@codemirror/language@6.9.0)(@codemirror/state@6.4.0)(@codemirror/view@6.24.0):
+    resolution: {integrity: sha512-oRMNtDmD6ER0EH2/NKGbrUzeRJbZ/4+GE3/9OItaAGhdsd2V33WGqVX7QwXsjLNhpNfscbVKB3PYLyRooBdlfg==}
+    peerDependencies:
+      '@codemirror/language': '>=6.0.0'
+      '@codemirror/state': '>=6.0.0'
+      '@codemirror/view': '>=6.0.0'
+    dependencies:
+      '@codemirror/language': 6.9.0
+      '@codemirror/state': 6.4.0
+      '@codemirror/view': 6.24.0
+    dev: false
+
   /@vitejs/plugin-react-swc@3.3.2(patch_hash=zmo4o4qfrrexfo22iosmnafg3i)(vite@4.4.9):
     resolution: {integrity: sha512-VJFWY5sfoZerQRvJrh518h3AcQt6f/yTuWn4/TRB+dqmYU0NX1qz7qM5Wfd+gOQqUzQW4gxKqKN3KpE/P3+zrA==}
     peerDependencies:
@@ -8049,16 +8108,16 @@ packages:
     engines: {node: '>=6'}
     dev: false
 
-  /codemirror@6.0.1(@lezer/common@1.0.4):
+  /codemirror@6.0.1(@lezer/common@1.2.1):
     resolution: {integrity: sha512-J8j+nZ+CdWmIeFIGXEFbFPtpiYacFMDR8GlHK3IyHQJMCaVRfGx9NT+Hxivv1ckLWPvNdZqndbr/7lVhrf/Svg==}
     dependencies:
-      '@codemirror/autocomplete': 6.9.0(@codemirror/language@6.9.0)(@codemirror/state@6.2.1)(@codemirror/view@6.17.1)(@lezer/common@1.0.4)
-      '@codemirror/commands': 6.2.5
+      '@codemirror/autocomplete': 6.12.0(@codemirror/language@6.9.0)(@codemirror/state@6.4.0)(@codemirror/view@6.24.0)(@lezer/common@1.2.1)
+      '@codemirror/commands': 6.3.3
       '@codemirror/language': 6.9.0
-      '@codemirror/lint': 6.4.1
-      '@codemirror/search': 6.5.2
-      '@codemirror/state': 6.2.1
-      '@codemirror/view': 6.17.1
+      '@codemirror/lint': 6.5.0
+      '@codemirror/search': 6.5.6
+      '@codemirror/state': 6.4.0
+      '@codemirror/view': 6.24.0
     transitivePeerDependencies:
       - '@lezer/common'
     dev: false
@@ -10523,8 +10582,8 @@ packages:
     resolution: {integrity: sha512-iZMbqt5xU2klyH++62lh932PwlAFSvk7QujR58+27KZDcoOFxloPsZ5IB7Hw8mV79tAalTWjG3tjNeXCLi+qPg==}
     dev: false
 
-  /monaco-editor@0.41.0:
-    resolution: {integrity: sha512-1o4olnZJsiLmv5pwLEAmzHTE/5geLKQ07BrGxlF4Ri/AXAc2yyDGZwHjiTqD8D/ROKUZmwMA28A+yEowLNOEcA==}
+  /monaco-editor@0.46.0:
+    resolution: {integrity: sha512-ADwtLIIww+9FKybWscd7OCfm9odsFYHImBRI1v9AviGce55QY8raT+9ihH8jX/E/e6QVSGM+pKj4jSUSRmALNQ==}
     dev: false
 
   /mri@1.2.0:

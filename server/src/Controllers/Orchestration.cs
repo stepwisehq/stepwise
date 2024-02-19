@@ -190,6 +190,8 @@ public class OrchestrationController (
             .Include(e => e.Author)
             .LoadAsync();
 
+        await _db.ExecutionData.Where(d => d.ExecutionId == id).LoadAsync();
+
         if (execution is null) return NotFound($"Execution {id} not found.");
 
         var dto = execution.ToDto();

@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using PolyJson;
 using ProtoBuf;
@@ -119,6 +120,9 @@ public record ExecutionStepDto {
     Prompts { get; init; } = new();
     [Required] public required bool
     End { get; init; }
+
+    public JsonNode?
+    Output { get; init; }
 
     public DateTime?
     StartedAt { get; init; }

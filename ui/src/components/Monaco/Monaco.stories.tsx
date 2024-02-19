@@ -41,6 +41,9 @@ export const Default : Story = {
         uploader: new UploadStore()
     },
     render: (args) => {
-        return <Monaco {...args}/>
+        return <div>
+            <div className=' h-96'><Monaco proj="a" {...args}/></div>
+            <div className=' h-96'><Monaco proj="b" {...args}/></div>
+        </div>
     }
 }

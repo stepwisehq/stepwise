@@ -78,6 +78,7 @@ export interface StepState {
     startedAt?: Date
     finishedAt?: Date
     attachments: Array<ExecutionAttachmentDto>
+    output: any
 }
 
 export class Workflow {
@@ -257,7 +258,8 @@ export class Workflow {
                 status: v.status as StepStatus,
                 startedAt: v.startedAt,
                 finishedAt: v.finishedAt,
-                attachments: []
+                attachments: [],
+                output: v.output,
             }
 
             if (step instanceof PromptStep) {

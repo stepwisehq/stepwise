@@ -16,6 +16,8 @@ import { SwIcon } from '@/components/Icon/Icon'
 import { IconHandClick, IconWebhook, TablerIconsProps } from '@tabler/icons-react'
 import { ApprovalStepSetting } from './stepSettings/ApprovalStepSettings'
 import { TaskStepSettings } from './stepSettings/TaskStepSettings'
+import { CodeMirror } from "@/components/CodeMirror/CodeMirror"
+import { Label } from "react-aria-components"
 
 
 
@@ -182,6 +184,11 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                 setIsDirty={setIsDirty}
                 reset={reset}
             />
+
+            {(workspaceCtx.mode == WorkspaceMode.Execute) && <div>
+                <Label className="block text-gray-900 text-xl font-bold mb-2">Output</Label>
+                <CodeMirror doc={JSON.stringify(step.state?.output, null, 2)}/>
+            </div>}
 
             {/* {execution && <div className="w-full h-96">
                 <StepAttachments step={step} />

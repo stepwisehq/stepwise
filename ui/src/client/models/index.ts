@@ -110,6 +110,7 @@ export interface ExecutionStepDto {
   /** Dictionary of <ExecutionPromptDto> */
   prompts: { [propertyName: string]: ExecutionPromptDto };
   end: boolean;
+  output?: JsonNode;
   startedAt?: Date;
   finishedAt?: Date;
 }
@@ -134,6 +135,16 @@ export interface ResponseRecordDto {
   createdAt: Date;
 }
 
+export interface JsonNode {
+  options?: JsonNodeOptions;
+  parent?: JsonNode;
+  root?: JsonNode;
+}
+
+export interface JsonNodeOptions {
+  propertyNameCaseInsensitive?: boolean;
+}
+
 export interface IBreakPoint {
   state?: string;
   status?: StepStatus;
@@ -149,6 +160,7 @@ export interface StepActivityDto {
   /** Dictionary of <ExecutionPromptDto> */
   prompts: { [propertyName: string]: ExecutionPromptDto };
   end: boolean;
+  output?: JsonNode;
   startedAt?: Date;
   finishedAt?: Date;
   runbookExecutionId: string;
