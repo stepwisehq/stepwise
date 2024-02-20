@@ -1,8 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
 import { Monaco } from './Monaco'
-import { UploadStore } from '@/stores/Upload'
-import { StepWise } from '@/client'
 import { useLayoutEffect } from 'react'
 import { ThemeCtx, ThemeStore } from '@/stores/Theme'
 
@@ -38,12 +36,12 @@ type Story = StoryObj<typeof meta>
 
 export const Default : Story = {
     args: {
-        uploader: new UploadStore()
+        proj: 'a'
     },
     render: (args) => {
         return <div>
-            <div className=' h-96'><Monaco proj="a" {...args}/></div>
-            <div className=' h-96'><Monaco proj="b" {...args}/></div>
+            <div className=' h-96'><Monaco {...args} proj="a" /></div>
+            <div className=' h-96'><Monaco {...args} proj="b"/></div>
         </div>
     }
 }
