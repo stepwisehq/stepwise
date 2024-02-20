@@ -22,6 +22,8 @@ export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
 
     const task = tasks.tasks.find(t => t.name == step.task)
 
+    console.log(toJS(task))
+
     if (!task) return <></>
 
     const stepSchema = merge(cloneDeep(StepSchema),
@@ -64,7 +66,7 @@ export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
                 onSubmit(step)
                 setIsDirty(false)
             }}
-        >   
+        >
             <div className="mt-4">
                 <SplitGroup >
                     <div>{isDirty && <SwButton onPress={() => reset()}>Reset</SwButton>}</div>

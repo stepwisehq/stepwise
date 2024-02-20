@@ -7,6 +7,8 @@ public abstract class Step {
     public string? Name { get; protected set; }
     public int OrgId { get; protected set; }
     public StepStatus Status { get; protected set; } = StepStatus.Pending;
+    public string? Error { get; protected set; }
+    public string? ErrorCause { get; protected set; }
     public List<Prompt> Prompts { get; protected set; } = new();
     public Execution? Execution { get; private set; }
     public Guid ExecutionId { get; private set; }

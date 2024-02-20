@@ -107,6 +107,8 @@ export interface ExecutionStepDto {
   type: StepType;
   orgId: number;
   status: StepStatus;
+  error: string;
+  errorCause: string;
   /** Dictionary of <ExecutionPromptDto> */
   prompts: { [propertyName: string]: ExecutionPromptDto };
   end: boolean;
@@ -157,6 +159,8 @@ export interface StepActivityDto {
   type: StepType;
   orgId: number;
   status: StepStatus;
+  error: string;
+  errorCause: string;
   /** Dictionary of <ExecutionPromptDto> */
   prompts: { [propertyName: string]: ExecutionPromptDto };
   end: boolean;

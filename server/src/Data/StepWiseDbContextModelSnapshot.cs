@@ -1725,6 +1725,14 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("interval")
                         .HasColumnName("duration");
 
+                    b.Property<string>("Error")
+                        .HasColumnType("text")
+                        .HasColumnName("error");
+
+                    b.Property<string>("ErrorCause")
+                        .HasColumnType("text")
+                        .HasColumnName("error_cause");
+
                     b.Property<Guid>("ExecutionId")
                         .HasColumnType("uuid")
                         .HasColumnName("execution_id");

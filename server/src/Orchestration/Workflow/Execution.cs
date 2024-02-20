@@ -165,10 +165,19 @@ public class Execution : IHasInit {
         if (!StepsByKey.TryGetValue(stepKey, out var step)) throw new Exception($"State {stepKey} not found!");
         if (step is not TaskStep task) throw new Exception($"Step {stepKey} is not a task!");
 
-        task.Succeed(result);
+        task.HandleResult(result);
 
         return this;
     }
+
+    // public Execution TaskFailed(string stepKey, ITaskResult result) {
+    //     if (!StepsByKey.TryGetValue(stepKey, out var step)) throw new Exception($"State {stepKey} not found!");
+    //     if (step is not TaskStep task) throw new Exception($"Step {stepKey} is not a task!");
+
+    //     task.Fail(result);
+
+    //     return this;
+    // }
 
     public Execution Respond(Response resp) {
         if (!StepsByKey.TryGetValue(resp.StepKey, out var exState)) throw new Exception($"State {resp.StepKey} not found!");

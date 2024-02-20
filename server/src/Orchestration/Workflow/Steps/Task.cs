@@ -17,16 +17,27 @@ public class TaskStep : Step {
     public override bool IsSatisfyingRequirements() =>
         IsSatisfyingPrompts() && IsComplete;
 
-    public void Succeed(ITaskResult result) {
+    public void HandleResult(ITaskResult result) {
         TaskOutput = result.Data;
         IsComplete = true;
+
+        if (!result.Success) {
+            Error = result.Error ?? "StepWise.TaskFailed";
+            ErrorCause = result.Cause ?? "Uknown task failure cause";
+        }
     }
 
     public Command Tick(JsonNode? input) {
         _Tick();
         if (IsSatisfyingRequirements()) {
-            End(StepStatus.Succeeded);
             var result = Spec.RenderOutput(input, TaskOutput);
+
+            if (Error is not null) {
+                End(StepStatus.Failed);
+                return Command.Fail();
+            }
+
+            End(StepStatus.Succeeded);
             Command command = Spec.IsTerminal ? Command.Succeed(TaskOutput) : Command.Continue(NextStepKey, result);
             return command;
         }

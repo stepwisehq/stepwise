@@ -18,6 +18,7 @@ import { ApprovalStepSetting } from './stepSettings/ApprovalStepSettings'
 import { TaskStepSettings } from './stepSettings/TaskStepSettings'
 import { CodeMirror } from "@/components/CodeMirror/CodeMirror"
 import { Label } from "react-aria-components"
+import { StepState } from "./StepState"
 
 
 
@@ -185,10 +186,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                 reset={reset}
             />
 
-            {(workspaceCtx.mode == WorkspaceMode.Execute) && <div>
-                <Label className="block text-gray-900 text-xl font-bold mb-2">Output</Label>
-                <CodeMirror doc={JSON.stringify(step.state?.output, null, 2)}/>
-            </div>}
+            {(workspaceCtx.mode == WorkspaceMode.Execute) && <StepState step={step!}/>}
 
             {/* {execution && <div className="w-full h-96">
                 <StepAttachments step={step} />

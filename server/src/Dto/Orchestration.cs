@@ -124,6 +124,8 @@ public static class EntityDtoExtensions {
             Type = step.Type,
             OrgId = step.OrgId,
             Status = step.Status,
+            Error = step.Error,
+            ErrorCause = step.ErrorCause,
             End = step.IsTerminal,
             StartedAt = step.StartedAt,
             FinishedAt = step.FinishedAt,

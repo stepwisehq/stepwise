@@ -626,6 +626,26 @@ export const ExecutionStepDto: coreClient.CompositeMapper = {
           name: "String",
         },
       },
+      error: {
+        constraints: {
+          MinLength: 1,
+        },
+        serializedName: "error",
+        required: true,
+        type: {
+          name: "String",
+        },
+      },
+      errorCause: {
+        constraints: {
+          MinLength: 1,
+        },
+        serializedName: "errorCause",
+        required: true,
+        type: {
+          name: "String",
+        },
+      },
       prompts: {
         serializedName: "prompts",
         required: true,
@@ -901,6 +921,26 @@ export const StepActivityDto: coreClient.CompositeMapper = {
       },
       status: {
         serializedName: "status",
+        required: true,
+        type: {
+          name: "String",
+        },
+      },
+      error: {
+        constraints: {
+          MinLength: 1,
+        },
+        serializedName: "error",
+        required: true,
+        type: {
+          name: "String",
+        },
+      },
+      errorCause: {
+        constraints: {
+          MinLength: 1,
+        },
+        serializedName: "errorCause",
         required: true,
         type: {
           name: "String",

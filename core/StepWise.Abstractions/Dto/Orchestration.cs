@@ -116,6 +116,10 @@ public record ExecutionStepDto {
     OrgId { get; init; }
     [Required] public StepStatus
     Status { get; init; } = StepStatus.Pending;
+    [Required] public string?
+    Error { get; init; }
+    [Required] public string?
+    ErrorCause { get; init; }
     [Required] public Dictionary<String, ExecutionPromptDto>
     Prompts { get; init; } = new();
     [Required] public required bool

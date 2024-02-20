@@ -75,6 +75,8 @@ export interface WorkflowState {
 export interface StepState {
     stepId: string
     status: StepStatus
+    error: Nullable<string>
+    errorCause: Nullable<string>
     startedAt?: Date
     finishedAt?: Date
     attachments: Array<ExecutionAttachmentDto>
@@ -256,6 +258,8 @@ export class Workflow {
             step.state = {
                 stepId: v.id,
                 status: v.status as StepStatus,
+                error: v.error,
+                errorCause: v.errorCause,
                 startedAt: v.startedAt,
                 finishedAt: v.finishedAt,
                 attachments: [],
