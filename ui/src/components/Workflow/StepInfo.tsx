@@ -1,7 +1,7 @@
 import { observer } from "mobx-react-lite"
 import { AriaButtonProps } from "react-aria"
 import { AbstractStep, StepStatus } from "@/stores/WorkflowDefinition"
-import { IconCircleDotted, IconProgress, IconProgressCheck, IconUsers } from "@tabler/icons-react"
+import { IconCircleDotted, IconProgress, IconProgressAlert, IconProgressCheck, IconUsers } from "@tabler/icons-react"
 import { SplitGroup } from "../SplitGroup/SplitGroup"
 import clsx from "clsx"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
@@ -59,6 +59,9 @@ export const StepStatusIcon = observer(({step}: {step: AbstractStep}) => {
         </div>}
         {step.status == StepStatus.Succeeded && <div>
             <IconProgressCheck className="text-green-600"/>
+        </div>}
+        {step.status == StepStatus.Failed && <div>
+            <IconProgressAlert className="text-red-600"/>
         </div>}
     </>
 })
