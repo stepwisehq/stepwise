@@ -1,7 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
-using BenchmarkDotNet.Disassemblers;
 using Json.Schema;
 using Json.Schema.Generation;
 using Microsoft.Extensions.Logging;
