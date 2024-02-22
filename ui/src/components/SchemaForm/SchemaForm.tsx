@@ -99,7 +99,10 @@ const templates: Partial<TemplatesType> = {
 
         if (!additional) return <>{children}</>
 
-        const handleBlur = ({ target }: FocusEvent<HTMLInputElement>) => onKeyChange(target.value)
+        console.log(onKeyChange.toString())
+
+        // @ts-ignore
+        const handleBlur = ({ target }: FocusEvent<Element, Element>) => onKeyChange(target.value)
 
         return (
             <div>
