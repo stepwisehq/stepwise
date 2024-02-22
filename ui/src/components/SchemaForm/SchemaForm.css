@@ -1,9 +1,11 @@
 .sw-schemaform fieldset > legend {
-    @apply text-lg font-medium;
+    @apply text-base font-semibold;
 }
 
-.sw-schemaform #root > fieldset > legend {
-    @apply text-xl font-semibold;
+.sw-schemaform #root > fieldset {
+    & > legend {
+        @apply text-2xl font-semibold;
+    }
 }
 
 .sw-schemaform{

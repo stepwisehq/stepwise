@@ -49,14 +49,22 @@ export const BasicForm = {
                     type: "string",
                     enum: [ "Red", "Green", "Blue" ]
                 },
-                tags: {
-                    type: "array",
-                    items: {
-                        type: "object",
-                        properties: {
-                            id: { type: "string" },
-                            name: { type: "string" }
-                        }
+                // tags: {
+                //     type: "array",
+                //     items: {
+                //         type: "object",
+                //         properties: {
+                //             id: { type: "string" },
+                //             name: { type: "string" }
+                //         }
+                //     }
+                // }
+                headers: {
+                    type: "object",
+                    additionalProperties: {
+                        title: "Header Values",
+                        type: "array",
+                        items: { type: "string"}
                     }
                 }
             }}
@@ -65,16 +73,30 @@ export const BasicForm = {
             password: {
                 "ui:widget": "password"
             },
-            tags: {
-                "ui:widget": "TagFieldWidget"
+            // tags: {
+            //     "ui:widget": "TagFieldWidget"
+            // },
+            headers: {
+                additionalProperties: {
+                    "ui:label": true,
+                    // items: {
+                    //     "ui:label": false
+                    // }
+                }
             },
             "ui:submitButtonOptions": {
                 submitText: "Login"
             }
         }
 
+        const data = {
+            headers: {
+                "Content-Type": ["application/json"]
+            }
+        }
+
         return (
-        <SchemaForm schema={schema} uiSchema={uiSchema} validator={validator} onChange={console.log} />
+        <SchemaForm schema={schema} uiSchema={uiSchema} formData={data} validator={validator} onChange={console.log} />
         )
     }
 }

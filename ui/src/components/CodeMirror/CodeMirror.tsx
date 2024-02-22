@@ -40,7 +40,7 @@ export const CodeMirror = observer(({doc}: CodeMirrorProps) => {
                 json(),
                 jsonLinter,
                 themes.of(theme.theme == Theme.dark ? materialDark : materialLight),
-                EditorState.readOnly.of(true)
+                // EditorState.readOnly.of(true)
             ],
         })
 

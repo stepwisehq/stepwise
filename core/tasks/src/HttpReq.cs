@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -58,7 +59,7 @@ public class HttpReqParams {
     [Title("Capture Data")]
     public bool CaptureData { get; init; }
     [Title("Headers")]
-    public Dictionary<string, string>? Headers { get; init; }
+    public Dictionary<string, HttpHeaderValues> Headers { get; init; } = new();
     // [Title("Match Regexes")]
     // public List<string> Match { get; init; } = new();
 
@@ -67,6 +68,9 @@ public class HttpReqParams {
         return builder.FromType<HttpReqParams>(new() {PropertyNamingMethod = PropertyNamingMethods.CamelCase});
     }
 }
+
+[Title("Values")]
+public class HttpHeaderValues : List<string> {}
 
 public class HttpReqOutput {
     public required int StatusCode { get; init; }
@@ -100,8 +104,12 @@ public class HttpReq : ITask {
         try {
             var req = new HttpRequestMessage {
                 RequestUri = new Uri(props.Url),
-                Method = props.Method.ToHttpMethod()
+                Method = props.Method.ToHttpMethod(),
             };
+
+            foreach (var (title, values) in props.Headers) {
+                values.ForEach(v => req.Headers.Add(title, values));
+            }
 
              using var resp = await client.SendAsync(req);
             _logger.LogInformation("HttpReq finished {Url} {Status}", props.Url, resp.StatusCode);

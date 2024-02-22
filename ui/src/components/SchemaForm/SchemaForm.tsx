@@ -5,7 +5,16 @@ import {
     SubmitButtonProps,
     getSubmitButtonOptions,
     IconButtonProps,
-    WidgetProps} from '@rjsf/utils'
+    WidgetProps,
+    getUiOptions,
+    getTemplate,
+    WrapIfAdditionalTemplateProps,
+    ADDITIONAL_PROPERTY_FLAG,
+    ArrayFieldTemplateProps,
+    labelValue,
+    ArrayFieldTemplateItemType,
+    RegistryFieldsType,
+    FieldProps} from '@rjsf/utils'
 import { FormProps, ThemeProps, withTheme } from '@rjsf/core'
 
 import { SwTextField as TextField } from '../TextField/TextField'
@@ -19,16 +28,19 @@ import { SwSelectItem, Select } from '../Select/Select'
 import { SwTagField } from '../TagField/TagField'
 import { useListData } from 'react-stately'
 import { Tag } from 'react-aria-components'
+import { FocusEvent } from 'react'
+import { SwIcon } from '../Icon/Icon'
+import { IconTrash } from '@tabler/icons-react'
 
 const templates: Partial<TemplatesType> = {
     BaseInputTemplate: (props: BaseInputTemplateProps) => {
-    // console.log('Base input', props)
+        console.log('Base input', props)
         const _onChange = (value: string) => props.onChange(value === '' ? props.options.emptyValue : value)
         return (
       <TextField
           slot="rjsf"
           autoFocus={props.autofocus}
-          label={props.label}
+          label={labelValue(props.label, props.hideLabel, undefined)}
           id={props.id}
           name={props.id}
           type={props.type}
@@ -41,11 +53,67 @@ const templates: Partial<TemplatesType> = {
         )
     },
     FieldTemplate: (props: FieldTemplateProps) => {
-    // console.log("Field", props)
+        const {registry, uiSchema} = props
+        const uiOptions = getUiOptions(uiSchema)
+        // console.log("Field", props)
+
+        const WrapIfAdditionalTemplate = getTemplate(
+            'WrapIfAdditionalTemplate',
+            registry,
+            uiOptions
+        )
+
         return (
-            <>
+            <WrapIfAdditionalTemplate {...props}>
                 {props.children}
-            </>
+            </WrapIfAdditionalTemplate>
+        )
+    },
+    ArrayFieldItemTemplate: (props: ArrayFieldTemplateItemType) => {
+        const { hasToolbar, hasRemove, index, onDropIndexClick } = props
+
+        const drop = onDropIndexClick(index)
+
+        return <div className='flex items-center gap-2'>
+            {props.children}
+            {hasToolbar && (
+                <div className='flex items-center'>
+                    {hasRemove && (
+                        <SwButton
+                            onPress={(e) => {
+                                const event = e as any
+                                event.preventDefault = () => {}
+                                drop()
+                            }}
+                        >
+                            <SwIcon icon={IconTrash} />
+                        </SwButton>
+                    )}
+                </div>
+            )}
+        </div>
+    },
+    WrapIfAdditionalTemplate: (props: WrapIfAdditionalTemplateProps) => {
+        const { id, label, onKeyChange, onDropPropertyClick, schema, children, uiSchema, registry, classNames, style, readonly } = props
+        const additional = ADDITIONAL_PROPERTY_FLAG in schema
+
+        if (!additional) return <>{children}</>
+
+        const handleBlur = ({ target }: FocusEvent<HTMLInputElement>) => onKeyChange(target.value)
+
+        return (
+            <div>
+                <TextField
+                    slot="rjsf"
+                    id={props.id}
+                    name={props.id}
+                    defaultValue={label}
+                    type="text"
+                    onBlur={!readonly ? handleBlur : undefined}
+                    isReadOnly={readonly}
+                />
+                <div className="pl-4 pt-2">{children}</div>
+            </div>
         )
     },
     // @ts-ignore
@@ -87,8 +155,21 @@ const templates: Partial<TemplatesType> = {
     },
 }
 
+const fields: RegistryFieldsType = {
+    ArraySchemaField: (props: FieldProps) => {
+        console.log("Array schema field props", props)
+        const { index, registry, schema } = props
+        const { SchemaField } = registry.fields
+
+        const name = schema.type == "string" ? "" : props.name
+
+        return <SchemaField {...props} label={false} name={name} />
+    }
+}
+
 const theme: ThemeProps = {
     templates: templates,
+    fields,
     widgets: {
         // TagFieldWidget: (props: WidgetProps) => {
 

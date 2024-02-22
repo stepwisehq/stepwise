@@ -28,6 +28,7 @@ export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
 
     const stepSchema = merge(cloneDeep(StepSchema),
         {
+            $defs: task.inputSchema?.$defs,
             properties: {
                 parameters: task.inputSchema,
                 // prompts: cloneDeep(PromptSchema)
@@ -83,8 +84,11 @@ function updateTaskStep(step: AbstractStep, data: any) {
         step.name = data.name
         step.comment = data.comment
 
-        if (step instanceof TaskStep)
+        if (step instanceof TaskStep) {
             step.parameters = data.parameters
+            console.log(toJS(step.parameters!))
+        }
+
 
         // for (const [key, prompt] of step.prompts.entries()) {
         //     if (!data.prompts.some((p: any) => p.name == key))
