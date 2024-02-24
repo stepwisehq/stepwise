@@ -83,7 +83,7 @@ public interface IOutputRenderer {
 }
 
 [PolyJsonConverter("type")]
-[PolyJsonConverter.SubType(typeof(PromptStepSpec), nameof(StepType.Prompt))]
+[PolyJsonConverter.SubType(typeof(InputStepSpec), nameof(StepType.Input))]
 [PolyJsonConverter.SubType(typeof(TaskStepSpec), nameof(StepType.Task))]
 [PolyJsonConverter.SubType(typeof(PassStepSpec), nameof(StepType.Pass))]
 public abstract class AbstractStepSpec {
@@ -143,11 +143,11 @@ public class FailStepSpec : AbstractStepSpec {
     public override bool IsTerminal => true;
 }
 
-public class PromptStepSpec : AbstractStepSpec {
-    public override StepType Type { get; } = StepType.Prompt;
+public class InputStepSpec : AbstractStepSpec {
+    public override StepType Type { get; } = StepType.Input;
     public override string? Next { get; set; }
     public bool End { get; init; } = false;
-    public Dictionary<string, PromptSpec> Prompts { get; init; } = new();
+    public Dictionary<string, InputSpec> Inputs { get; init; } = new();
 
     public string InputPath { get; init; } = "$";
     public JsonObject? Parameters { get; init; }
@@ -172,25 +172,25 @@ public class GroupStepSpec : AbstractStepSpec {
 }
 
 [PolyJsonConverter("type")]
-[PolyJsonConverter.SubType(typeof(BooleanPromptSpec), nameof(PromptType.Boolean))]
-[PolyJsonConverter.SubType(typeof(TextPromptSpec), nameof(PromptType.Text))]
-[PolyJsonConverter.SubType(typeof(ApprovalPromptSpec), nameof(PromptType.Approval))]
-[PolyJsonConverter.SubType(typeof(AckPromptSpec), nameof(PromptType.Ack))]
-public abstract class PromptSpec {
+[PolyJsonConverter.SubType(typeof(BooleanInputSpec), nameof(InputType.Boolean))]
+[PolyJsonConverter.SubType(typeof(TextInputSpec), nameof(InputType.Text))]
+[PolyJsonConverter.SubType(typeof(ApprovalInputSpec), nameof(InputType.Approval))]
+[PolyJsonConverter.SubType(typeof(AckInputSpec), nameof(InputType.Ack))]
+public abstract class InputSpec {
     [Required]
-    public abstract PromptType
+    public abstract InputType
     Type { get; }
     public virtual string?
     Name { get; init; }
-    public virtual PromptMode
-    Mode { get; init; } = PromptMode.ApiAndUi;
+    public virtual InputMode
+    Mode { get; init; } = InputMode.ApiAndUi;
     public virtual string?
     Description { get; init; }
 
     protected object? _default { get; set; }
 }
 
-public abstract class PromptSpec<TDefault> : PromptSpec {
+public abstract class InputSpec<TDefault> : InputSpec {
     public virtual TDefault?
     Default {
         get => (TDefault?)_default;
@@ -198,28 +198,28 @@ public abstract class PromptSpec<TDefault> : PromptSpec {
     }
 }
 
-public class BooleanPromptSpec : PromptSpec<bool?>, IPrompt<bool?> {
-    public override PromptType Type { get; } = PromptType.Boolean;
+public class BooleanInputSpec : InputSpec<bool?>, IInput<bool?> {
+    public override InputType Type { get; } = InputType.Boolean;
 
-    bool? IPrompt<bool?>.Default {
+    bool? IInput<bool?>.Default {
         get => (bool?)_default;
         init => _default = value;
     }
 }
 
-public class TextPromptSpec : PromptSpec<string?>, IPrompt<string?> {
-    public override PromptType Type { get; } = PromptType.Text;
+public class TextInputSpec : InputSpec<string?>, IInput<string?> {
+    public override InputType Type { get; } = InputType.Text;
 }
 
-public class ApprovalPromptSpec : PromptSpec<bool?>, IPrompt<bool?> {
-    public override PromptType Type { get; } = PromptType.Approval;
+public class ApprovalInputSpec : InputSpec<bool?>, IInput<bool?> {
+    public override InputType Type { get; } = InputType.Approval;
 
     public List<string> Users { get; init; } = new();
     public List<string> Groups { get; init; } = new();
 }
 
-public class AckPromptSpec : PromptSpec<bool?>, IPrompt<bool?> {
-    public override PromptType Type { get; } = PromptType.Ack;
+public class AckInputSpec : InputSpec<bool?>, IInput<bool?> {
+    public override InputType Type { get; } = InputType.Ack;
 }
 
 
@@ -228,9 +228,9 @@ public static class WorkFlowExtensions {
         var info = new WorkflowInfo();
 
         foreach (var step in wf.Steps.Values) {
-            if (step is PromptStepSpec stepSpec) {
-                foreach (var prompt in stepSpec.Prompts.Values) {
-                    if (prompt is ApprovalPromptSpec approval) {
+            if (step is InputStepSpec stepSpec) {
+                foreach (var input in stepSpec.Inputs.Values) {
+                    if (input is ApprovalInputSpec approval) {
                         info.Users.AddRange(approval.Users);
                         info.Groups.AddRange(approval.Groups);
                     }

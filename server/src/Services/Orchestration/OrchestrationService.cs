@@ -139,7 +139,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         var execution = await _LoadForUpdate(executionId);
 
         var task = execution.Steps.First(s => s is TaskStep && (s as TaskStep)!.Token == token) ?? throw new Exception("Unable to locate task!");
-        execution.TaskSucceed(task.Key, result);
+        execution.HandleTaskResult(task.Key, result);
 
         var report = execution.Run();
         await _Schedule(task.OrgId, report);
@@ -170,8 +170,11 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
 
         var jobs = await _jobs.Checkout(limit);
 
+        var stepGuids = jobs.Select(j => Guid.Parse(j.Key)).ToList();
+
         List<Guid> stepKeys = jobs.Select(j => Guid.Parse(j.Key)).ToList();
         var s = await _db.ExecutionSteps
+            .Where(s => stepKeys.Contains(s.Id))
             .Join(_db.ExecutionData, e => e.Id, d => d.InputStepId, (s, d) => new {Input = d, Step = s})
             .Join(_db.Executions, e => e.Step.ExecutionId, e => e.Id, (s, Execution) => new { s.Input, s.Step, Execution})
             .ToListAsync();
@@ -218,7 +221,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
             .Include(e => e.Data)
             .Include(e => e.Workflow)
             .Include(e => e.Steps)
-            .ThenInclude(e => e.Prompts)
+            .ThenInclude(e => e.Inputs)
             .Where(e => e.Id == executionId)
             .FirstAsync();
 

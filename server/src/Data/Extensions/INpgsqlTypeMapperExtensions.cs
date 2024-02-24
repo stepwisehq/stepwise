@@ -7,7 +7,7 @@ namespace StepWise.Server.Data.Extensions;
 public static class INpgsqlTypeMapperExtensions {
     public static INpgsqlTypeMapper MapStepWiseEnums(this INpgsqlTypeMapper mapper) {
         mapper
-            .MapEnum<PromptType>()
+            .MapEnum<InputType>()
             .MapEnum<ExecutionStatus>()
             .MapEnum<StepStatus>()
             .MapEnum<StepType>();

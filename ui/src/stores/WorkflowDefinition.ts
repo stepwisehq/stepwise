@@ -15,7 +15,7 @@ export interface IWorkflowDefinition {
 }
 
 export enum StepType {
-    Prompt = "Prompt",
+    Input = "Input",
     Pass = "Pass",
     Task = "Task"
 }
@@ -35,7 +35,7 @@ export enum StepStatus {
     Failed = "Failed"
 }
 
-export type IStep = IPromptStep | ITaskStep | IPassStep
+export type IStep = IInputStep | ITaskStep | IPassStep
 
 export interface IBaseStep {
     key: string,
@@ -45,15 +45,15 @@ export interface IBaseStep {
     status?: StepStatus,
     next?: string,
     end: boolean
-    prompts?: { [key: string]: IPrompt }
+    inputs?: { [key: string]: IInput }
 }
 
 export interface IPassStep extends IBaseStep {
     type: StepType.Pass
 }
 
-export interface IPromptStep extends IBaseStep {
-    type: StepType.Prompt
+export interface IInputStep extends IBaseStep {
+    type: StepType.Input
 }
 
 export interface ITaskStep extends IBaseStep {
@@ -209,11 +209,11 @@ export class Workflow {
         if (!end) throw new Error("Unable to locate end step.")
 
         const step = AbstractStep.FromSpec(key, {
-            type: StepType.Prompt,
+            type: StepType.Input,
             key,
             name: null,
             end: true,
-            prompts: {ack: {type: PromptType.Ack, key: 'ack'}}
+            inputs: {ack: {type: InputType.Ack, key: 'ack'}}
         },
         this
         )
@@ -266,11 +266,11 @@ export class Workflow {
                 output: v.output,
             }
 
-            if (step instanceof PromptStep) {
-                for (const [pK, pV] of Object.entries(v.prompts)) {
-                    const prompt = step.prompts.get(pK)
-                    if (!prompt) continue
-                    prompt.state = {
+            if (step instanceof InputStep) {
+                for (const [pK, pV] of Object.entries(v.inputs)) {
+                    const input = step.inputs.get(pK)
+                    if (!input) continue
+                    input.state = {
                         isSatisfied: pV.isSatisfied,
                         responses: pV.responses.map(r => ({
                             author: {userName: r.author.userName, id: r.author.id, orgId: r.author.orgId},
@@ -347,7 +347,7 @@ export class Workflow {
     }
 }
 
-export type Step = PromptStep | TaskStep
+export type Step = InputStep | TaskStep
 
 export abstract class AbstractStep {
     abstract type: StepType
@@ -399,8 +399,8 @@ export abstract class AbstractStep {
 
     static FromSpec(key: string, spec: IStep, workflow: Nullable<Workflow> = null): Step {
         switch (spec.type) {
-        case StepType.Prompt:
-            return new PromptStep(key, spec, workflow)
+        case StepType.Input:
+            return new InputStep(key, spec, workflow)
         case StepType.Task:
             return new TaskStep(key, spec, workflow)
         default:
@@ -468,77 +468,77 @@ export abstract class AbstractStep {
     }
 }
 
-export enum PromptStepFlavor {
+export enum InputStepFlavor {
     Ack = "Ack",
     Approval = "Approval",
     Multi = "Multi",
 }
 
-export class PromptStep extends AbstractStep {
-    type = StepType.Prompt
-    @observable accessor prompts: Map<string, Prompt> = new Map<string, Prompt>()
+export class InputStep extends AbstractStep {
+    type = StepType.Input
+    @observable accessor inputs: Map<string, Input> = new Map<string, Input>()
 
     @computed get flavor() {
-        if (this.prompts.size > 1)
-            return PromptStepFlavor.Multi
+        if (this.inputs.size > 1)
+            return InputStepFlavor.Multi
 
-        const singlePromptType = Array.from(this.prompts.values())[0].type
+        const singleInputType = Array.from(this.inputs.values())[0].type
 
-        switch (singlePromptType) {
-        case PromptType.Ack:
-            return PromptStepFlavor.Ack
-        case PromptType.Approval:
-            return PromptStepFlavor.Approval
+        switch (singleInputType) {
+        case InputType.Ack:
+            return InputStepFlavor.Ack
+        case InputType.Approval:
+            return InputStepFlavor.Approval
         default:
-            throw new Error("Unknown prompt step flavor!")
+            throw new Error("Unknown input step flavor!")
         }
     }
 
     @computed get displayType() {
         switch (this.flavor) {
-        case PromptStepFlavor.Ack:
+        case InputStepFlavor.Ack:
             return 'Confirmation'
-        case PromptStepFlavor.Approval:
+        case InputStepFlavor.Approval:
             return 'Approval'
         default:
             return 'Unknown'
         }
     }
 
-    constructor(key: string, spec?: IPromptStep, workflow: Nullable<Workflow> = null) {
+    constructor(key: string, spec?: IInputStep, workflow: Nullable<Workflow> = null) {
         super(key, spec, workflow)
         if (spec) this.updateFromSpec(spec)
     }
 
-    @action addPrompt(key: string, spec: IPrompt) {
-        const prompt = Prompt.FromDefinitionSpec(key, spec)
-        this.prompts.set(key, prompt)
+    @action addInput(key: string, spec: IInput) {
+        const input = Input.FromDefinitionSpec(key, spec)
+        this.inputs.set(key, input)
     }
 
-    @action removePrompt(key: string) {
-        this.prompts.delete(key)
+    @action removeInput(key: string) {
+        this.inputs.delete(key)
     }
 
-    @action updateFromSpec(spec: Partial<IPromptStep>) {
+    @action updateFromSpec(spec: Partial<IInputStep>) {
         super.updateFromSpec(spec)
-        if (!spec.prompts) return
+        if (!spec.inputs) return
 
-        this.prompts.clear()
+        this.inputs.clear()
 
-        for (const [k, v] of Object.entries(spec.prompts)) {
-            this.addPrompt(k, v)
+        for (const [k, v] of Object.entries(spec.inputs)) {
+            this.addInput(k, v)
         }
     }
 
-    toDefinition(): IPromptStep {
+    toDefinition(): IInputStep {
         const def = this.baseDefinition()
 
-        const prompts: {[key: string]: IPrompt} = {}
-        for (const [k, v] of this.prompts.entries())
-            prompts[k] = v.toDefinition()
-        def.prompts = prompts
+        const inputs: {[key: string]: IInput} = {}
+        for (const [k, v] of this.inputs.entries())
+            inputs[k] = v.toDefinition()
+        def.inputs = inputs
 
-        return {type: StepType.Prompt, ...def}
+        return {type: StepType.Input, ...def}
     }
 }
 
@@ -568,10 +568,10 @@ export class TaskStep extends AbstractStep {
 }
 
 /** UI specific step type depending on step configuration.
- * ie a prompt step with only an approval prompt will have an "Approval" display type. */
+ * ie a input step with only an approval input will have an "Approval" display type. */
 export type StepDisplayType = 'Task' | 'Approval' | 'Confirmation' | 'Unknown'
 
-export enum PromptType {
+export enum InputType {
     Approval = "Approval",
     Ack = "Ack",
     Boolean = "Boolean",
@@ -579,22 +579,22 @@ export enum PromptType {
 
 }
 
-export interface IPrompt {
+export interface IInput {
     key: string,
-    type: PromptType,
+    type: InputType,
     comment?: string
 }
 
-export class Prompt {
-    type: PromptType = PromptType.Approval
+export class Input {
+    type: InputType = InputType.Approval
     @observable accessor key: string
     @observable accessor name: Nullable<string> = null
     @observable accessor comment: Nullable<string> = null
 
-    @observable accessor state: Nullable<PromptState> = null
+    @observable accessor state: Nullable<InputState> = null
 
 
-    constructor(key: string, spec?: Partial<IPrompt>) {
+    constructor(key: string, spec?: Partial<IInput>) {
         this.key = key
         if (spec) this.updateFromSpec(spec)
     }
@@ -603,23 +603,23 @@ export class Prompt {
         return this.name || this.key
     }
 
-    @action updateFromSpec(spec: Partial<IPrompt>) {
+    @action updateFromSpec(spec: Partial<IInput>) {
         spec.type && (this.type = spec.type)
         spec.comment && (this.comment = spec.comment)
     }
 
-    static FromDefinitionSpec(key: string, spec: IPrompt) {
+    static FromDefinitionSpec(key: string, spec: IInput) {
         switch (spec.type) {
-        case PromptType.Ack:
-            return new AckPrompt(key, spec)
-        case PromptType.Approval:
-            return new ApprovalPrompt(key, spec)
+        case InputType.Ack:
+            return new AckInput(key, spec)
+        case InputType.Approval:
+            return new ApprovalInput(key, spec)
         default:
-            throw new Error(`Unknown prompt type ${spec.type}`)
+            throw new Error(`Unknown input type ${spec.type}`)
         }
     }
 
-    toDefinition(): IPrompt {
+    toDefinition(): IInput {
         return {
             type: this.type,
             key: this.key,
@@ -628,14 +628,14 @@ export class Prompt {
     }
 }
 
-export interface IBoolPrompt extends IPrompt {
+export interface IBoolInput extends IInput {
     default: boolean
 }
 
-export class BoolPrompt extends Prompt {
+export class BoolInput extends Input {
     @observable accessor default: boolean = false
 
-    constructor(key: string, spec: Partial<IBoolPrompt>) {
+    constructor(key: string, spec: Partial<IBoolInput>) {
         super(key, spec)
         // makeObservable(this, {
         //     default: observable,
@@ -643,62 +643,62 @@ export class BoolPrompt extends Prompt {
         if (spec) this.updateFromSpec(spec)
     }
 
-    @action updateFromSpec(spec: Partial<IBoolPrompt>): void {
+    @action updateFromSpec(spec: Partial<IBoolInput>): void {
         super.updateFromSpec(spec)
         this.default = !!spec.default
     }
 
-    toDefinition(): IBoolPrompt {
-        const def = super.toDefinition() as IBoolPrompt
+    toDefinition(): IBoolInput {
+        const def = super.toDefinition() as IBoolInput
         def.default = this.default
         return def
     }
 }
 
-export class AckPrompt extends Prompt {
+export class AckInput extends Input {
     @observable accessor default: boolean = false
-    @observable accessor state: Nullable<AckPromptState> = null
+    @observable accessor state: Nullable<AckInputState> = null
 
-    constructor(key: string, spec: Partial<IBoolPrompt>) {
+    constructor(key: string, spec: Partial<IBoolInput>) {
         super(key, spec)
         if (spec) this.updateFromSpec(spec)
     }
 
-    @action updateFromSpec(spec: Partial<IBoolPrompt>): void {
+    @action updateFromSpec(spec: Partial<IBoolInput>): void {
         super.updateFromSpec(spec)
         this.default = !!spec.default
     }
 
-    toDefinition(): IBoolPrompt {
-        const def = super.toDefinition() as IBoolPrompt
+    toDefinition(): IBoolInput {
+        const def = super.toDefinition() as IBoolInput
         def.default = this.default
         return def
     }
 }
 
-export interface IApprovalPrompt extends IPrompt {
+export interface IApprovalInput extends IInput {
     users: Array<string>
     groups: Array<string>
 }
 
-export class ApprovalPrompt extends Prompt {
+export class ApprovalInput extends Input {
     @observable accessor users: string[] = []
     @observable accessor groups: string[] = []
-    @observable accessor state: Nullable<ApprovalPromptState> = null
+    @observable accessor state: Nullable<ApprovalInputState> = null
 
-    constructor(key: string, spec: Partial<IBoolPrompt>) {
+    constructor(key: string, spec: Partial<IBoolInput>) {
         super(key, spec)
         if (spec) this.updateFromSpec(spec)
     }
 
-    @action updateFromSpec(spec: Partial<IApprovalPrompt>): void {
+    @action updateFromSpec(spec: Partial<IApprovalInput>): void {
         super.updateFromSpec(spec)
         spec.users && (this.users = spec.users)
         spec.groups && (this.groups = spec.groups)
     }
 
-    toDefinition(): IApprovalPrompt {
-        const def = super.toDefinition() as IApprovalPrompt
+    toDefinition(): IApprovalInput {
+        const def = super.toDefinition() as IApprovalInput
         def.users = this.users.slice()
         def.groups = this.groups.slice()
         return def
@@ -718,7 +718,7 @@ class WorkflowEventTarget extends EventTarget {}
 
 export interface BulkResponse {
     step: string,
-    prompts: Array<Response>
+    inputs: Array<Response>
 }
 
 
@@ -726,22 +726,22 @@ export type Response = AckResponse | ApprovalResponse | TextResponse
 
 
 export interface IResp {
-    type: PromptType
+    type: InputType
     key: string
 }
 
 export interface AckResponse extends IResp {
-    type: PromptType.Ack
+    type: InputType.Ack
     value: boolean
 }
 
 export interface ApprovalResponse extends IResp {
-    type: PromptType.Approval
+    type: InputType.Approval
     value: boolean
 }
 
 export interface TextResponse extends IResp {
-    type: PromptType.Text
+    type: InputType.Text
     value: string
 }
 
@@ -751,35 +751,35 @@ export type ResponseRec = AckResponseRec | ApprovalResponseRec | TextResponseRec
 
 
 export interface IRespRec {
-    type: PromptType
+    type: InputType
     author: IUser
     value: any
     createdAt: Date
 }
 
 export interface AckResponseRec extends IRespRec {
-    type: PromptType.Ack
+    type: InputType.Ack
 }
 
 export interface ApprovalResponseRec extends IRespRec {
-    type: PromptType.Approval
+    type: InputType.Approval
     value: boolean
 }
 
 export interface TextResponseRec extends IRespRec {
-    type: PromptType.Text
+    type: InputType.Text
     value: string
 }
 
-export interface PromptState {
+export interface InputState {
     isSatisfied: boolean
     responses: ResponseRec[]
 }
 
-export interface AckPromptState extends PromptState {
+export interface AckInputState extends InputState {
     responses: AckResponseRec[]
 }
 
-export interface ApprovalPromptState extends PromptState {
+export interface ApprovalInputState extends InputState {
     responses: AckResponseRec[]
 }

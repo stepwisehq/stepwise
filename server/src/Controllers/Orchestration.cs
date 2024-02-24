@@ -182,7 +182,7 @@ public class OrchestrationController (
             .Include(e => e.Author)
             .Include(e => e.Workflow)
             .Include(e => e.Steps)
-            .ThenInclude(e => e.Prompts)
+            .ThenInclude(e => e.Inputs)
             .Where(e => e.Id == id)
             .FirstOrDefaultAsync();
         await _db.ExecutionResponses.
@@ -239,14 +239,14 @@ public class OrchestrationController (
         var execution = await _db.Executions
             .Include(e => e.Workflow)
             .Include(e => e.Steps)
-            .ThenInclude(e => e.Prompts)
+            .ThenInclude(e => e.Inputs)
             .Where(e => e.Id == executionId)
             .FirstAsync();
         await _db.ExecutionResponses.Where(e => e.ExecutionId == executionId).LoadAsync();
         execution.Init();
 
 
-        execution.Respond(dto.Step, dto.Prompt, dto.GetValue());
+        execution.Respond(dto.Step, dto.Input, dto.GetValue());
         execution.Run();
 
         await _db.SaveChangesAsync();

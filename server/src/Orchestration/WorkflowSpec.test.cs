@@ -19,9 +19,9 @@ public class WorkflowTest
             "startAt": "Foo1",
             "steps": {
                 "Foo1": {
-                    "type": "Prompt",
+                    "type": "Input",
                     "next": null,
-                    "prompts": {
+                    "inputs": {
                       "SomeBool" : {
                         "type" : "Boolean",
                         "default" : true
@@ -47,8 +47,8 @@ public class WorkflowTest
 
         Out.WriteLine(workflow.Dump());
 
-        var foo = (PromptStepSpec)workflow.Steps["Foo1"];
-        var def = (IPrompt<string?>)foo.Prompts["SomeText"];
+        var foo = (InputStepSpec)workflow.Steps["Foo1"];
+        var def = (IInput<string?>)foo.Inputs["SomeText"];
         Out.WriteLine(def.Default);
     }
 
@@ -57,16 +57,16 @@ public class WorkflowTest
         var definition = new WorkflowSpec() {
             StartAt = "Foo1",
             Steps = {
-                ["Foo1"] = new PromptStepSpec {
+                ["Foo1"] = new InputStepSpec {
                     Id = Guid.Parse("13218c53-460b-44fd-8322-a51965cd1f40"),
                     Next = "Foo2",
-                    Prompts = {
-                        ["Text"] = new TextPromptSpec {},
-                        ["Bool"] = new BooleanPromptSpec {},
-                        ["Approval"] = new ApprovalPromptSpec {}
+                    Inputs = {
+                        ["Text"] = new TextInputSpec {},
+                        ["Bool"] = new BooleanInputSpec {},
+                        ["Approval"] = new ApprovalInputSpec {}
                     }
                 },
-                ["Foo2"] = new PromptStepSpec {
+                ["Foo2"] = new InputStepSpec {
                     End = true
                 }
             },
@@ -84,15 +84,15 @@ public class WorkflowTest
         var definition = new WorkflowSpec() {
             StartAt = "Foo1",
             Steps = {
-                ["Foo1"] = new PromptStepSpec {
+                ["Foo1"] = new InputStepSpec {
                     Next = "Foo2",
-                    Prompts = {
-                        ["Approval"] = new ApprovalPromptSpec {
+                    Inputs = {
+                        ["Approval"] = new ApprovalInputSpec {
                             Users = { "foo@bar.com" }
                         }
                     }
                 },
-                ["Foo2"] = new PromptStepSpec {
+                ["Foo2"] = new InputStepSpec {
                     End = true
                 }
             },

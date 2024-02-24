@@ -6,10 +6,10 @@ namespace StepWise.Orchestration;
 
 public interface IResponseRecord {}
 
-public abstract class Prompt {
+public abstract class Input {
     public Guid
     Id { get; init; }
-    public abstract PromptType
+    public abstract InputType
     Type { get; }
     public required string
     Key { get; init; }
@@ -37,13 +37,13 @@ public abstract class Prompt {
     }
 }
 
-public abstract class Prompt<TValue>: Prompt {
+public abstract class Input<TValue>: Input {
     public abstract TValue? Value { get; set; }
 }
 
-public class ApprovalPrompt : Prompt {
-    public override PromptType
-    Type => PromptType.Approval;
+public class ApprovalInput : Input {
+    public override InputType
+    Type => InputType.Approval;
 
     public List<ApprovalResponseRecord>
     Responses { get; init; } = [];
@@ -59,7 +59,7 @@ public class ApprovalPrompt : Prompt {
 
         var existingResp = Responses.Find(r => r.AuthorId == resp.AuthorId);
         if (existingResp is not null) existingResp.Decision = resp.Decision;
-        else Responses.Add(new ApprovalResponseRecord {AuthorId = resp.AuthorId, Decision = resp.Decision, Prompt = this});
+        else Responses.Add(new ApprovalResponseRecord {AuthorId = resp.AuthorId, Decision = resp.Decision, Input = this});
 
         var usersSatisfied = false;
 
@@ -84,9 +84,9 @@ public class ApprovalPrompt : Prompt {
     }
 }
 
-public class AckPrompt : Prompt {
-    public override PromptType
-    Type => PromptType.Ack;
+public class AckInput : Input {
+    public override InputType
+    Type => InputType.Ack;
     public List<AckResponseRecord>
     Responses { get; init; } = new();
 
@@ -97,7 +97,7 @@ public class AckPrompt : Prompt {
             throw new Exception("Multiple responses not supported!");
         else {
             var respRecord = new AckResponseRecord {
-                Prompt = this,
+                Input = this,
                 AuthorId = resp.AuthorId,
             };
             Responses.Add(respRecord);
@@ -120,21 +120,21 @@ public class AckPrompt : Prompt {
 }
 
 
-public record Response(Guid AuthorId, string StepKey, string PromptKey) {}
+public record Response(Guid AuthorId, string StepKey, string InputKey) {}
 
-public record AckResponse(Guid AuthorId, string stepKey, string promptKey) : Response(AuthorId, stepKey, promptKey) {}
+public record AckResponse(Guid AuthorId, string stepKey, string inputKey) : Response(AuthorId, stepKey, inputKey) {}
 
-public record ApprovalResponse(Guid AuthorId, string stepKey, string promptKey, bool Decision) : Response(AuthorId, stepKey, promptKey);
+public record ApprovalResponse(Guid AuthorId, string stepKey, string inputKey, bool Decision) : Response(AuthorId, stepKey, inputKey);
 
 public abstract class ResponseRecord {
     public Guid
     Id { get; init; }
-    public abstract PromptType
+    public abstract InputType
     Type { get; }
-    public Prompt?
-    Prompt { get; set; }
+    public Input?
+    Input { get; set; }
     public Guid
-    PromptId { get; init; }
+    InputId { get; init; }
     public ApplicationUser?
     Author { get; init; }
     public Guid
@@ -148,13 +148,13 @@ public abstract class ResponseRecord {
 
     public abstract JsonNode GetOutput();
 
-    public Guid? StepId { get => Prompt?.Step?.Id; set {} }
-    public Guid? ExecutionId { get => Prompt?.Step?.Execution?.Id; set {} }
+    public Guid? StepId { get => Input?.Step?.Id; set {} }
+    public Guid? ExecutionId { get => Input?.Step?.Execution?.Id; set {} }
 }
 
 public class AckResponseRecord : ResponseRecord {
-    public override PromptType
-    Type { get; } = PromptType.Ack;
+    public override InputType
+    Type { get; } = InputType.Ack;
 
     public override JsonNode GetOutput() =>
         new JsonObject() {
@@ -163,8 +163,8 @@ public class AckResponseRecord : ResponseRecord {
 }
 
 public class ApprovalResponseRecord : ResponseRecord {
-    public override PromptType
-    Type { get; } = PromptType.Approval;
+    public override InputType
+    Type { get; } = InputType.Approval;
     public bool
     Decision { get; set; }
 
@@ -175,8 +175,8 @@ public class ApprovalResponseRecord : ResponseRecord {
         };
 }
 
-public static class PromptExtensions {
-    public static ApprovalPrompt Create(this ApprovalPromptSpec spec, string key, BuildContext ctx) {
+public static class InputExtensions {
+    public static ApprovalInput Create(this ApprovalInputSpec spec, string key, BuildContext ctx) {
         var users = spec.Users.Select(u => ctx.UserMap[u]).ToList();
         var groups = spec.Groups.Select(g => ctx.GroupMap[g]).ToList();
 

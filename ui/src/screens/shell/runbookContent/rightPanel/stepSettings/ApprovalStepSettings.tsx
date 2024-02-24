@@ -4,7 +4,7 @@ import { observer } from "mobx-react-lite"
 import validator from '@rjsf/validator-ajv8'
 
 import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
-import { ApprovalPrompt, PromptStep, PromptType, TaskStep } from "@/stores/WorkflowDefinition"
+import { ApprovalInput, InputStep, InputType, TaskStep } from "@/stores/WorkflowDefinition"
 import { ConcreteStepSettingsProps, PromptSchema, StepSchema, StepUiSchema } from "../StepSettings"
 import { cloneDeep, merge } from "lodash-es"
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
@@ -13,7 +13,7 @@ import { UserData, UserTagField } from "@/components/widgets/UserTagField/UserTa
 
 
 interface PromptStepSettingsProps extends ConcreteStepSettingsProps {
-    step: PromptStep
+    step: InputStep
 }
 
 export const ApprovalStepSetting = observer(({step, onSubmit, reset, isDirty, setIsDirty, readonly}: PromptStepSettingsProps) => {
@@ -66,10 +66,10 @@ export const ApprovalStepSetting = observer(({step, onSubmit, reset, isDirty, se
     </div>
 })
 
-const PromptSettings = observer(({step, setIsDirty}: {step: PromptStep, setIsDirty: (val: boolean) => void}) => {
-    const prompts: ApprovalPrompt[] = Array.from(step.prompts.values()).filter(p => (p instanceof ApprovalPrompt)) as ApprovalPrompt[]
+const PromptSettings = observer(({step, setIsDirty}: {step: InputStep, setIsDirty: (val: boolean) => void}) => {
+    const prompts: ApprovalInput[] = Array.from(step.inputs.values()).filter(p => (p instanceof ApprovalInput)) as ApprovalInput[]
 
-    const _onUsersChange = (prompt: ApprovalPrompt, value: UserData[]) => {
+    const _onUsersChange = (prompt: ApprovalInput, value: UserData[]) => {
         console.log('Users change')
         prompt.users = value.map(v => v.name)
         setIsDirty(true)
@@ -82,7 +82,7 @@ const PromptSettings = observer(({step, setIsDirty}: {step: PromptStep, setIsDir
     </>
 })
 
-function updatePromptStep(step: PromptStep, data: any) {
+function updatePromptStep(step: InputStep, data: any) {
     console.log("Update task")
     runInAction(() => {
         step.name = data.name

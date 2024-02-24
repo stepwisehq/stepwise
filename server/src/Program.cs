@@ -125,7 +125,7 @@ var connStringBuilder = new NpgsqlConnectionStringBuilder(connectionString) {
 
 var dbDataSource = new NpgsqlDataSourceBuilder(connStringBuilder.ToString());
     dbDataSource
-    .MapEnum<PromptType>()
+    .MapEnum<InputType>()
     .MapEnum<ExecutionStatus>()
     .MapEnum<StepStatus>()
     .MapEnum<StepType>();

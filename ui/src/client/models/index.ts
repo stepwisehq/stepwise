@@ -109,17 +109,17 @@ export interface ExecutionStepDto {
   status: StepStatus;
   error: string;
   errorCause: string;
-  /** Dictionary of <ExecutionPromptDto> */
-  prompts: { [propertyName: string]: ExecutionPromptDto };
+  /** Dictionary of <ExecutionInputDto> */
+  inputs: { [propertyName: string]: ExecutionInputDto };
   end: boolean;
   output?: JsonNode;
   startedAt?: Date;
   finishedAt?: Date;
 }
 
-export interface ExecutionPromptDto {
+export interface ExecutionInputDto {
   id: string;
-  type: PromptType;
+  type: InputType;
   key: string;
   name?: string;
   isSatisfied: boolean;
@@ -161,8 +161,8 @@ export interface StepActivityDto {
   status: StepStatus;
   error: string;
   errorCause: string;
-  /** Dictionary of <ExecutionPromptDto> */
-  prompts: { [propertyName: string]: ExecutionPromptDto };
+  /** Dictionary of <ExecutionInputDto> */
+  inputs: { [propertyName: string]: ExecutionInputDto };
   end: boolean;
   output?: JsonNode;
   startedAt?: Date;
@@ -173,18 +173,18 @@ export interface StepActivityDto {
 
 export interface ResponseCreateDto {
   step: string;
-  prompt: string;
+  input: string;
   /** Anything */
   value: any;
 }
 
 export interface BulkResponseCreateDto {
   step: string;
-  prompts?: ResponseDto[];
+  inputs?: ResponseDto[];
 }
 
 export interface ResponseDto {
-  type: PromptType;
+  type: InputType;
   key: string;
   /** Anything */
   value?: any;
@@ -329,8 +329,8 @@ export type ExecutionStatus = string;
 export enum KnownStepType {
   /** Task */
   Task = "Task",
-  /** Prompt */
-  Prompt = "Prompt",
+  /** Input */
+  Input = "Input",
   /** Pass */
   Pass = "Pass",
   /** Success */
@@ -347,7 +347,7 @@ export enum KnownStepType {
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
  * **Task** \
- * **Prompt** \
+ * **Input** \
  * **Pass** \
  * **Success** \
  * **Fail** \
@@ -382,8 +382,8 @@ export enum KnownStepStatus {
  */
 export type StepStatus = string;
 
-/** Known values of {@link PromptType} that the service accepts. */
-export enum KnownPromptType {
+/** Known values of {@link InputType} that the service accepts. */
+export enum KnownInputType {
   /** Boolean */
   Boolean = "Boolean",
   /** Text */
@@ -403,8 +403,8 @@ export enum KnownPromptType {
 }
 
 /**
- * Defines values for PromptType. \
- * {@link KnownPromptType} can be used interchangeably with PromptType,
+ * Defines values for InputType. \
+ * {@link KnownInputType} can be used interchangeably with InputType,
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
  * **Boolean** \
@@ -416,7 +416,7 @@ export enum KnownPromptType {
  * **Approval** \
  * **Ack**
  */
-export type PromptType = string;
+export type InputType = string;
 
 /** Known values of {@link RunbookMoveOp} that the service accepts. */
 export enum KnownRunbookMoveOp {

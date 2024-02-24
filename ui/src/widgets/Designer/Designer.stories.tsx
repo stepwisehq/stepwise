@@ -56,7 +56,7 @@ const wf = Workflow.FromDefinition('Foo', 0, {id: "abcd", revision: 0}, {
     startAt: 'Step1',
     steps: {
         "Start": {
-            type: StepType.Prompt,
+            type: StepType.Input,
             key: 'Start',
             name: "Start",
             next: "Step2",
@@ -64,7 +64,7 @@ const wf = Workflow.FromDefinition('Foo', 0, {id: "abcd", revision: 0}, {
             end: false
         },
         "Step2": {
-            type: StepType.Prompt,
+            type: StepType.Input,
             key: 'Step2',
             name: 'Step2',
             comment: "Final step",

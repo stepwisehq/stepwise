@@ -2,7 +2,7 @@ import { SwButton } from "@/components"
 import { SwIcon } from "@/components/Icon/Icon"
 import { SwText } from "@/components/Text/Text"
 import { useWorkflowStore } from "@/stores/Workflow"
-import { PromptStep, PromptType, StepStatus } from "@/stores/WorkflowDefinition"
+import { InputStep, InputType, StepStatus } from "@/stores/WorkflowDefinition"
 import { IconBox, IconCheck, IconCheckbox, IconSquare, IconX } from "@tabler/icons-react"
 import { observer } from "mobx-react-lite"
 import { StepName } from "./component/StepName"
@@ -12,7 +12,7 @@ import { StepIcon } from "@/components/Workflow/StepIcon"
 import { SwBadge } from "@/components/Badge/Badge"
 
 export interface AckStepProps {
-    step: PromptStep
+    step: InputStep
 }
 
 export const ApprovalStep = observer(({step}: AckStepProps) => {
@@ -24,13 +24,13 @@ export const ApprovalStep = observer(({step}: AckStepProps) => {
     const isQuiet = !isExecMode || !isRunning
 
     const onSubmit = async (decision: boolean) => {
-        const prompt = Array.from(step.prompts.values())[0]
+        const prompt = Array.from(step.inputs.values())[0]
 
         await workflows.bulkResponse(step.workflow!, {
             step: step.key,
-            prompts: [
+            inputs: [
                 {
-                    type: PromptType.Approval,
+                    type: InputType.Approval,
                     key: prompt.key,
                     value: decision,
                 }
@@ -69,7 +69,7 @@ const ApprovalBadge = ({status}: {status: Nullable<StepStatus>}) => {
 interface ApproveButtonProps {
     onPress: (decision: boolean) => void
     active: boolean
-    step: PromptStep
+    step: InputStep
 }
 
 const ApproveButton = observer(({step, active, onPress}: ApproveButtonProps) => {

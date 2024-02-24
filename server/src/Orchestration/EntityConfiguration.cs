@@ -40,7 +40,7 @@ public class OrchestrationEntityConfiguration {
             s => AbstractStepSpec.FromJson(s)
         );
         builder.HasDiscriminator<StepType>("step_type")
-            .HasValue<PromptStep>(StepType.Prompt)
+            .HasValue<InputStep>(StepType.Input)
             .HasValue<TaskStep>(StepType.Task);
         // builder
         //     .HasMany(e => e.BreakPoints)
@@ -52,9 +52,9 @@ public class OrchestrationEntityConfiguration {
     private void Configure(EntityTypeBuilder<ResponseRecord> builder) {
         builder.ToTable("wf_responses");
         builder.Property(r => r.CreatedAt).HasDefaultValueSql("now()");
-        builder.HasDiscriminator<PromptType>("response_type")
-            .HasValue<AckResponseRecord>(PromptType.Ack)
-            .HasValue<ApprovalResponseRecord>(PromptType.Approval);
+        builder.HasDiscriminator<InputType>("response_type")
+            .HasValue<AckResponseRecord>(InputType.Ack)
+            .HasValue<ApprovalResponseRecord>(InputType.Approval);
     }
 
     // private void ConfigureBreakpoint(EntityTypeBuilder<BreakPoint> builder) {
@@ -63,13 +63,13 @@ public class OrchestrationEntityConfiguration {
     // }
 
     private void ConfigureExecutionResponse(ModelBuilder builder) {
-        builder.Entity<Prompt>()
+        builder.Entity<Input>()
             .HasIndex(p => new { p.StepId, p.Key }).IsUnique();
-        builder.Entity<Prompt>()
-            .ToTable("wf_prompts")
-            .HasDiscriminator<PromptType>("prompt_type")
-            .HasValue<AckPrompt>(PromptType.Ack)
-            .HasValue<ApprovalPrompt>(PromptType.Approval);
+        builder.Entity<Input>()
+            .ToTable("wf_inputs")
+            .HasDiscriminator<InputType>("input_type")
+            .HasValue<AckInput>(InputType.Ack)
+            .HasValue<ApprovalInput>(InputType.Approval);
     }
 
 
@@ -77,7 +77,7 @@ public class OrchestrationEntityConfiguration {
         builder
             .HasPostgresEnum<StepStatus>()
             .HasPostgresEnum<ExecutionStatus>()
-            .HasPostgresEnum<PromptType>()
+            .HasPostgresEnum<InputType>()
             .HasPostgresEnum<StepType>();
 
         ConfigureWorkflow(builder.Entity<Workflow>());

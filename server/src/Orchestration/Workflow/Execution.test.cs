@@ -22,13 +22,13 @@ public class ExecutionTest
             Definition = new() {
                 StartAt = "Foo1",
                 Steps = new() {
-                    ["Foo1"] = new PromptStepSpec() {
+                    ["Foo1"] = new InputStepSpec() {
                         Next = "Foo2"
                     },
-                    ["Foo2"] = new PromptStepSpec() {
+                    ["Foo2"] = new InputStepSpec() {
                         Next = "Foo3"
                     },
-                    ["Foo3"] = new PromptStepSpec() {
+                    ["Foo3"] = new InputStepSpec() {
                         End = true
                     }
                 },
@@ -44,17 +44,17 @@ public class ExecutionTest
     }
 
     [Fact]
-    public void HoldsWhenAckPromptsAreNotSatisfied() {
+    public void HoldsWhenAckInputsAreNotSatisfied() {
         var workflow = new WorkflowRevision() {
             OrgId = 0,
             AuthorId = Guid.NewGuid(),
             Definition = new() {
                 StartAt = "Foo1",
                 Steps = new() {
-                    ["Foo1"] = new PromptStepSpec() {
+                    ["Foo1"] = new InputStepSpec() {
                         Next = "Foo2",
-                        Prompts = new() {
-                            ["Stuff"] = new AckPromptSpec() {}
+                        Inputs = new() {
+                            ["Stuff"] = new AckInputSpec() {}
                         }
                     },
                     ["Foo2"] = new PassStepSpec() {
@@ -75,7 +75,7 @@ public class ExecutionTest
     }
 
     [Fact]
-    public void HoldsWhenApprovalPromptsAreNotSatisfied() {
+    public void HoldsWhenApprovalInputsAreNotSatisfied() {
         var userId = Guid.NewGuid();
 
         var workflow = new WorkflowRevision() {
@@ -84,10 +84,10 @@ public class ExecutionTest
             Definition = new() {
                 StartAt = "Foo1",
                 Steps = new() {
-                    ["Foo1"] = new PromptStepSpec() {
+                    ["Foo1"] = new InputStepSpec() {
                         Next = "Foo2",
-                        Prompts = new() {
-                            ["Stuff"] = new ApprovalPromptSpec() {
+                        Inputs = new() {
+                            ["Stuff"] = new ApprovalInputSpec() {
                                 Users = { "foo@bar.com" }
                             }
                         }
@@ -140,6 +140,40 @@ public class ExecutionTest
 
         execution.Run();
         execution.CurrentStep!.Key.Should().Be("Foo2");
+    }
+
+    [Fact]
+    public void TaskFailureFailsExecution() {
+        Console.WriteLine("Foo");
+        var workflow = new WorkflowRevision() {
+            OrgId = 0,
+            AuthorId = Guid.NewGuid(),
+            Definition = new() {
+                StartAt = "Task",
+                Steps = new() {
+                    ["Task"] = new TaskStepSpec() {
+                        Task = "TestTask",
+                        Next = "End",
+                    },
+                    ["End"] = new PassStepSpec() {
+                        End = true
+                    }
+                },
+            }
+        };
+
+        var execution = workflow.Create();
+        execution.Run();
+
+        execution.CurrentStep!.Key.Should().Be("Task");
+        execution.HandleTaskResult("Task", new TaskResult {
+            Success = false,
+            Error = "Test.Fail",
+            Cause = "Test has failed"
+        });
+        execution.Run();
+
+        execution.Status.Should().Be(ExecutionStatus.Failed);
     }
 
     // [Fact]

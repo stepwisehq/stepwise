@@ -1009,7 +1009,7 @@ namespace StepWise.Data.Migrations
                     name = table.Column<string>(type: "text", nullable: true),
                     step_id = table.Column<Guid>(type: "uuid", nullable: false),
                     is_satisfied = table.Column<bool>(type: "boolean", nullable: false),
-                    prompt_type = table.Column<PromptType>(type: "prompt_type", nullable: false),
+                    prompt_type = table.Column<InputType>(type: "prompt_type", nullable: false),
                     users = table.Column<List<Guid>>(type: "uuid[]", nullable: true),
                     groups = table.Column<List<Guid>>(type: "uuid[]", nullable: true)
                 },
@@ -1036,7 +1036,7 @@ namespace StepWise.Data.Migrations
                     step_id = table.Column<Guid>(type: "uuid", nullable: true),
                     execution_id = table.Column<Guid>(type: "uuid", nullable: true),
                     prompt_step_id = table.Column<Guid>(type: "uuid", nullable: true),
-                    response_type = table.Column<PromptType>(type: "prompt_type", nullable: false),
+                    response_type = table.Column<InputType>(type: "prompt_type", nullable: false),
                     ack_prompt_id = table.Column<Guid>(type: "uuid", nullable: true),
                     decision = table.Column<bool>(type: "boolean", nullable: true),
                     approval_prompt_id = table.Column<Guid>(type: "uuid", nullable: true)

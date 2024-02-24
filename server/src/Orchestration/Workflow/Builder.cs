@@ -7,7 +7,7 @@ public static class BuiilderExtensions {
 
         var executionSteps = rev.Definition.Steps.Select(k => {
             Step step = k.Value switch {
-                PromptStepSpec prompt => prompt.Create(k.Key, ctx),
+                InputStepSpec input => input.Create(k.Key, ctx),
                 TaskStepSpec task => new TaskStep(
                     orgId: ctx.OrgId,
                     id: Guid.NewGuid(),
@@ -33,27 +33,27 @@ public static class BuiilderExtensions {
         return execution;
     }
 
-    public static PromptStep Create(this PromptStepSpec spec, string key, BuildContext ctx) {
+    public static InputStep Create(this InputStepSpec spec, string key, BuildContext ctx) {
         ctx ??= new();
-        var prompts = spec.Prompts.Select(k => {
+        var inputs = spec.Inputs.Select(k => {
             var key = k.Key;
-            var statePrompt = k.Value;
-            Prompt prompt = statePrompt switch {
+            var stateInput = k.Value;
+            Input input = stateInput switch {
                 // BooleanPromptSpec => new PromptBool() { Key = key, Name = statePrompt.Name, ExecutionStep = this},
                 // TextPromptSpec => new PromptText() { Key = key, Name = statePrompt.Name, ExecutionStep = this},
-                ApprovalPromptSpec spec => spec.Create(key, ctx),
-                AckPromptSpec => new AckPrompt() { Key = key, Name = statePrompt.Name },
+                ApprovalInputSpec spec => spec.Create(key, ctx),
+                AckInputSpec => new AckInput() { Key = key, Name = stateInput.Name },
                 _ => throw new ArgumentException("Unsupported")
             };
-            return prompt;
+            return input;
         }).ToList();
 
-        var step = new PromptStep(
+        var step = new InputStep(
             orgId: ctx.OrgId,
             id: Guid.NewGuid(),
             key: key,
             spec: spec,
-            prompts: prompts
+            inputs: inputs
         ) {
             // ReferencedGroups = prompts.SelectMany(p => p.Groups).Distinct().ToList(),
             // ReferencedUsers = prompts.SelectMany(p => p.Users).Distinct().ToList()

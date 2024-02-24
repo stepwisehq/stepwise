@@ -646,13 +646,13 @@ export const ExecutionStepDto: coreClient.CompositeMapper = {
           name: "String",
         },
       },
-      prompts: {
-        serializedName: "prompts",
+      inputs: {
+        serializedName: "inputs",
         required: true,
         type: {
           name: "Dictionary",
           value: {
-            type: { name: "Composite", className: "ExecutionPromptDto" },
+            type: { name: "Composite", className: "ExecutionInputDto" },
           },
         },
       },
@@ -688,10 +688,10 @@ export const ExecutionStepDto: coreClient.CompositeMapper = {
   },
 };
 
-export const ExecutionPromptDto: coreClient.CompositeMapper = {
+export const ExecutionInputDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
-    className: "ExecutionPromptDto",
+    className: "ExecutionInputDto",
     modelProperties: {
       id: {
         serializedName: "id",
@@ -946,13 +946,13 @@ export const StepActivityDto: coreClient.CompositeMapper = {
           name: "String",
         },
       },
-      prompts: {
-        serializedName: "prompts",
+      inputs: {
+        serializedName: "inputs",
         required: true,
         type: {
           name: "Dictionary",
           value: {
-            type: { name: "Composite", className: "ExecutionPromptDto" },
+            type: { name: "Composite", className: "ExecutionInputDto" },
           },
         },
       },
@@ -1020,11 +1020,11 @@ export const ResponseCreateDto: coreClient.CompositeMapper = {
           name: "String",
         },
       },
-      prompt: {
+      input: {
         constraints: {
           MinLength: 1,
         },
-        serializedName: "prompt",
+        serializedName: "input",
         required: true,
         type: {
           name: "String",
@@ -1056,8 +1056,8 @@ export const BulkResponseCreateDto: coreClient.CompositeMapper = {
           name: "String",
         },
       },
-      prompts: {
-        serializedName: "prompts",
+      inputs: {
+        serializedName: "inputs",
         nullable: true,
         type: {
           name: "Sequence",

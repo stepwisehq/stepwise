@@ -132,15 +132,15 @@ public static class EntityDtoExtensions {
             Output = output
         };
 
-        step.Prompts.ForEach(p => {
-            dto.Prompts[p.Key] = p.ToDto();
+        step.Inputs.ForEach(p => {
+            dto.Inputs[p.Key] = p.ToDto();
         });
 
         return dto;
     }
 
-    public static ExecutionPromptDto ToDto(this Prompt entity) {
-        var dto = new ExecutionPromptDto {
+    public static ExecutionInputDto ToDto(this Input entity) {
+        var dto = new ExecutionInputDto {
             Id = entity.Id,
             Key = entity.Key,
             Name = entity.Name,
@@ -170,8 +170,8 @@ public static class EntityDtoExtensions {
             FinishedAt = step.FinishedAt
         };
 
-        step.Prompts.ForEach(p => {
-            dto.Prompts[p.Key] = p.ToDto();
+        step.Inputs.ForEach(p => {
+            dto.Inputs[p.Key] = p.ToDto();
         });
 
         return dto;
@@ -193,7 +193,7 @@ public static class EntityDtoExtensions {
     public static List<Response> ToResponses(this BulkResponseCreateDto dto, Guid authorId) {
         var responses = new List<Response>();
 
-        foreach (var prompt in dto.Prompts) {
+        foreach (var prompt in dto.Inputs) {
             Response response = prompt switch {
                 AckResponseDto ackResp => ackResp.ToResponse(authorId, dto.Step, prompt.Key),
                 ApprovalResponseDto approval => approval.ToResponse(authorId, dto.Step, prompt.Key),

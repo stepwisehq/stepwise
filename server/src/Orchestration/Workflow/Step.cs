@@ -9,7 +9,7 @@ public abstract class Step {
     public StepStatus Status { get; protected set; } = StepStatus.Pending;
     public string? Error { get; protected set; }
     public string? ErrorCause { get; protected set; }
-    public List<Prompt> Prompts { get; protected set; } = new();
+    public List<Input> Inputs { get; protected set; } = new();
     public Execution? Execution { get; private set; }
     public Guid ExecutionId { get; private set; }
     public string? NextStepKey { get; private set; }
@@ -43,8 +43,8 @@ public abstract class Step {
         NextStepKey = spec.Next;
     }
 
-    public bool IsSatisfyingPrompts() =>
-        Prompts.Count == 0 || Prompts.All(r => r.IsSatisfied);
+    public bool IsSatisfyingInputs() =>
+        Inputs.Count == 0 || Inputs.All(r => r.IsSatisfied);
 
     public abstract bool IsSatisfyingRequirements();
     // protected abstract (ExecutionCommand, string?) _Tick(AbstractStepSpec spec);
@@ -59,24 +59,24 @@ public abstract class Step {
     }
 
     public void Respond(Guid responseId, object? value, bool replace = false) {
-        var response = Prompts.Find(r => r.Id == responseId);
+        var response = Inputs.Find(r => r.Id == responseId);
         if (response is null) throw new Exception("Response not found!");
         Respond(response.Key, value);
     }
 
     public void Respond(Response resp) {
-        var prompt = Prompts.Find(r => r.Key == resp.PromptKey)
-        ?? throw new Exception("Prompt not found!");
+        var input = Inputs.Find(r => r.Key == resp.InputKey)
+        ?? throw new Exception("Input not found!");
 
         // if (prompt.IsSatisfied) return;
 
-        switch ((prompt, resp)) {
-            case (AckPrompt ack, AckResponse ackResp):
+        switch ((input, resp)) {
+            case (AckInput ack, AckResponse ackResp):
                 ack.Respond(ackResp); break;
-            case (ApprovalPrompt approval, ApprovalResponse appResp):
+            case (ApprovalInput approval, ApprovalResponse appResp):
                 approval.Respond(appResp); break;
             default:
-                throw new Exception($"Unknown prompt and response pair!");
+                throw new Exception($"Unknown input and response pair!");
         }
     }
 
@@ -85,8 +85,8 @@ public abstract class Step {
     }
 
     public void Respond(string key, object? value, bool replace = false) {
-        var oldResp = Prompts.Find(r => r.Key == key)
-        ?? throw new Exception("Prompt not found!");
+        var oldResp = Inputs.Find(r => r.Key == key)
+        ?? throw new Exception("Input not found!");
 
         if (oldResp.IsSatisfied && !replace) return;
         // oldResp.SetValue(value);

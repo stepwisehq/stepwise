@@ -6,7 +6,7 @@ import { WorkspaceContext } from "@/contexts"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { useTaskStore } from '@/stores/Tasks'
 import { useWorkflowStore } from '@/stores/Workflow'
-import { AbstractStep, TaskStep, StepType, PromptStep, PromptType, Step, PromptStepFlavor, ITaskStep } from "@/stores/WorkflowDefinition"
+import { AbstractStep, TaskStep, StepType, InputStep, InputType, Step, InputStepFlavor, ITaskStep } from "@/stores/WorkflowDefinition"
 import { SwSelectItem, Select } from '../../../../components/Select/Select'
 import { UploadStore } from '@/stores/Upload'
 import { useExecutionAttachmentStore } from '@/stores/AttachmentStore'
@@ -51,7 +51,7 @@ export const PromptSchema: RJSFSchema = {
                 title: "Approval",
                 type: "object",
                 properties: {
-                    type: { type: "string", const: PromptType.Approval },
+                    type: { type: "string", const: InputType.Approval },
                     name: { type: "string", title: "Name" },
                 },
             },
@@ -59,7 +59,7 @@ export const PromptSchema: RJSFSchema = {
                 title: "Acknowledgement",
                 type: "object",
                 properties: {
-                    type: { type: "string", const: PromptType.Ack },
+                    type: { type: "string", const: InputType.Ack },
                     name: { type: "string", title: "Name" },
                 }
             }
@@ -254,8 +254,8 @@ export interface ConcreteStepSettingsProps extends React.PropsWithoutRef<{}> {
 
 export const ConcreteStepSettings = observer((props: ConcreteStepSettingsProps) => {
     const {step, ...otherProps} = props
-    if (step instanceof PromptStep && stepType(step) == 'Approval') return <ApprovalStepSetting {...otherProps} step={step}/>
-    else if (step instanceof PromptStep) return <PromptStepSetting {...otherProps} step={step}/>
+    if (step instanceof InputStep && stepType(step) == 'Approval') return <ApprovalStepSetting {...otherProps} step={step}/>
+    else if (step instanceof InputStep) return <PromptStepSetting {...otherProps} step={step}/>
     else if (step instanceof TaskStep) return <TaskStepSettings {...otherProps} step={step} />
     else throw new Error("Unknown step type")
 })
@@ -303,20 +303,20 @@ function convertStep(step: Step, type: string) {
     const def = step.toDefinition()
 
     if (type == 'Confirmation') {
-        def.type = StepType.Prompt
-        def.prompts = {
+        def.type = StepType.Input
+        def.inputs = {
             ack: {
-                type: PromptType.Ack,
+                type: InputType.Ack,
                 key: 'ack'
             }
         }
     }
 
     if (type == 'Approval') {
-        def.type = StepType.Prompt
-        def.prompts = {
+        def.type = StepType.Input
+        def.inputs = {
             approve: {
-                type: PromptType.Approval,
+                type: InputType.Approval,
                 key: 'approval',
             }
         }
@@ -324,7 +324,7 @@ function convertStep(step: Step, type: string) {
 
     if (type == 'HttpReq') {
         def.type = StepType.Task
-        def.prompts = {}
+        def.inputs = {}
         const taskDef = def as ITaskStep
         taskDef.task = 'HttpReq'
     }
@@ -335,11 +335,11 @@ function convertStep(step: Step, type: string) {
 }
 
 function stepType(step: AbstractStep) {
-    if (step instanceof PromptStep) {
+    if (step instanceof InputStep) {
         switch (step.flavor) {
-        case PromptStepFlavor.Ack:
+        case InputStepFlavor.Ack:
             return 'Confirmation'
-        case PromptStepFlavor.Approval:
+        case InputStepFlavor.Approval:
             return 'Approval'
         }
     }

@@ -45,7 +45,7 @@ public record ResponseCreateDto {
     [Required]public required string
     Step { get; init; }
     [Required]public required string
-    Prompt { get; init; }
+    Input { get; init; }
     [Required]public JsonElement
     Value { get; init; }
 
@@ -120,8 +120,8 @@ public record ExecutionStepDto {
     Error { get; init; }
     [Required] public string?
     ErrorCause { get; init; }
-    [Required] public Dictionary<String, ExecutionPromptDto>
-    Prompts { get; init; } = new();
+    [Required] public Dictionary<String, ExecutionInputDto>
+    Inputs { get; init; } = new();
     [Required] public required bool
     End { get; init; }
 
@@ -134,10 +134,10 @@ public record ExecutionStepDto {
     FinishedAt { get; init; }
 }
 
-public record ExecutionPromptDto {
+public record ExecutionInputDto {
     [Required] public Guid
     Id { get; init; }
-    [Required] public PromptType
+    [Required] public InputType
     Type { get; init; }
     [Required] public required string
     Key { get; init; }
@@ -158,10 +158,10 @@ public record ExecutionPromptDto {
 }
 
 [PolyJsonConverter("type")]
-[PolyJsonConverter.SubType(typeof(AckResponseRecordDto), nameof(PromptType.Ack))]
-[PolyJsonConverter.SubType(typeof(ApprovalResponseRecordDto), nameof(PromptType.Approval))]
+[PolyJsonConverter.SubType(typeof(AckResponseRecordDto), nameof(InputType.Ack))]
+[PolyJsonConverter.SubType(typeof(ApprovalResponseRecordDto), nameof(InputType.Approval))]
 public abstract record ResponseRecordDto {
-    [Required, JsonIgnore] public abstract PromptType Type { get; }
+    [Required, JsonIgnore] public abstract InputType Type { get; }
     [Required] public required AuthorDto
     Author { get; init; }
 
@@ -174,12 +174,12 @@ public abstract record ResponseRecordDto {
 
 public record AckResponseRecordDto : ResponseRecordDto
 {
-    public override PromptType Type { get; } = PromptType.Ack;
+    public override InputType Type { get; } = InputType.Ack;
     public new bool? Value { get => (bool?)_value; init => _value = value; }
 }
 
 public record ApprovalResponseRecordDto : ResponseRecordDto {
-    public override PromptType Type { get; } = PromptType.Approval;
+    public override InputType Type { get; } = InputType.Approval;
     public new bool? Value { get => (bool?)_value; init => _value = value; }
 }
 
@@ -205,15 +205,15 @@ public record BulkResponseCreateDto
     [Required]public required string
     Step { get; init; }
     public List<ResponseDto>
-    Prompts { get; init; } = new();
+    Inputs { get; init; } = new();
 }
 
 
 [PolyJsonConverter("type")]
-[PolyJsonConverter.SubType(typeof(AckResponseDto), nameof(PromptType.Ack))]
-[PolyJsonConverter.SubType(typeof(ApprovalResponseDto), nameof(PromptType.Approval))]
+[PolyJsonConverter.SubType(typeof(AckResponseDto), nameof(InputType.Ack))]
+[PolyJsonConverter.SubType(typeof(ApprovalResponseDto), nameof(InputType.Approval))]
 public abstract record ResponseDto {
-    [Required]public abstract PromptType Type { get; }
+    [Required]public abstract InputType Type { get; }
     [Required]public required string Key { get; init; }
     protected object? _value;
     public virtual object? Value { get => _value; init => _value = value; }
@@ -221,11 +221,11 @@ public abstract record ResponseDto {
 
 public record AckResponseDto : ResponseDto
 {
-    public override PromptType Type { get; } = PromptType.Ack;
+    public override InputType Type { get; } = InputType.Ack;
     public new bool? Value { get => (bool?)_value; init => _value = value; }
 }
 
 public record ApprovalResponseDto : ResponseDto {
-    public override PromptType Type { get; } = PromptType.Approval;
+    public override InputType Type { get; } = InputType.Approval;
     public new bool? Value { get => (bool?)_value; init => _value = value; }
 }

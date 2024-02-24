@@ -5,7 +5,7 @@ import { NodeRange, Node as PNode } from 'prosemirror-model'
 
 import { Component } from './Component'
 import { v4 } from 'uuid'
-import { IStep, PromptType, StepType } from '@/stores/WorkflowDefinition'
+import { IStep, InputType, StepType } from '@/stores/WorkflowDefinition'
 
 const enum Attr {
     step = 'data-step',
@@ -70,13 +70,13 @@ export const Step = Node.create({
 
             createSwStep: (id: string, key: string) => ({commands}: CommandProps) => {
                 const step = {
-                    type: StepType.Prompt,
+                    type: StepType.Input,
                     key: key,
                     name: null,
                     id: id,
                     end: false,
-                    prompts: {
-                        ack: { type: PromptType.Ack, key: 'ack' }
+                    inputs: {
+                        ack: { type: InputType.Ack, key: 'ack' }
                     }
                 } as IStep
 

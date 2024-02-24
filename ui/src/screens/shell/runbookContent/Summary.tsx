@@ -3,7 +3,7 @@ import { SwIcon } from "@/components/Icon/Icon"
 import { SwText } from "@/components/Text/Text"
 import { useWorkspaceCtx } from "@/contexts"
 import { RunbookExecution } from "@/stores/Runbook"
-import { ExecutionStatus, Prompt, PromptStep, ResponseRec, Step, StepStatus, StepType, Workflow, WorkflowState } from "@/stores/WorkflowDefinition"
+import { ExecutionStatus, Input, InputStep, ResponseRec, Step, StepStatus, StepType, Workflow, WorkflowState } from "@/stores/WorkflowDefinition"
 import { IconClock, IconKey, IconCircleCheck, IconCircleX, IconProgress } from "@tabler/icons-react"
 import humanizeDuration from "humanize-duration"
 import { observer } from "mobx-react-lite"
@@ -113,19 +113,19 @@ const StepItem = ({step, index}: {step: Step, index: number}) => {
 }
 
 const StepSummary = ({step}: {step: Step}) => {
-    if (step instanceof PromptStep)
+    if (step instanceof InputStep)
         return <PromptStepSummary step={step}/>
     else
         return <></>
 }
 
 
-const PromptStepSummary = ({step}: {step: PromptStep}) => {
-    return <>{[...step.prompts.values()].map(p => <PromptItem prompt={p}/>)}</>
+const PromptStepSummary = ({step}: {step: InputStep}) => {
+    return <>{[...step.inputs.values()].map(p => <PromptItem prompt={p}/>)}</>
 }
 
 
-const PromptItem = observer(({prompt}: {prompt: Prompt}) => {
+const PromptItem = observer(({prompt}: {prompt: Input}) => {
     console.log("Prompt summary", prompt)
     return <div>
         {prompt.key}

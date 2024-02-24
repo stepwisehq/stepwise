@@ -33,7 +33,7 @@ public class JobService(IUserAccessor user, IAuthorizationService auth, StepWise
                 j.VisibleAt <= DateTime.UtcNow)
             .TagWith(UpdateTags.ForUpdateSkipLocked)
             .Take(limit)
-            .ToListAsync();
+            .ToListAsync() ?? [];
         jobs.ForEach(j => { j.Reservation = Guid.NewGuid(); j.VisibleAt = nextVisibleAt; });
 
         await _db.SaveChangesAsync();

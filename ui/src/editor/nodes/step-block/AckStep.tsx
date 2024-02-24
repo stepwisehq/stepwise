@@ -2,7 +2,7 @@ import { SwButton } from "@/components"
 import { SwIcon } from "@/components/Icon/Icon"
 import { SwText } from "@/components/Text/Text"
 import { useWorkflowStore } from "@/stores/Workflow"
-import { PromptStep, PromptType, StepStatus } from "@/stores/WorkflowDefinition"
+import { InputStep, InputType, StepStatus } from "@/stores/WorkflowDefinition"
 import { IconBox, IconCheck, IconCheckbox, IconSquare } from "@tabler/icons-react"
 import { observer } from "mobx-react-lite"
 import { StepName } from "./component/StepName"
@@ -13,7 +13,7 @@ import { SwBadge } from "@/components/Badge/Badge"
 import { StepLabel } from "./StepLabel"
 
 export interface AckStepProps {
-    step: PromptStep
+    step: InputStep
 }
 
 export const AckStep = observer(({step}: AckStepProps) => {
@@ -24,13 +24,13 @@ export const AckStep = observer(({step}: AckStepProps) => {
     const isComplete = step.status == StepStatus.Succeeded
 
     const onSubmit = async () => {
-        const prompt = Array.from(step.prompts.values())[0]
+        const prompt = Array.from(step.inputs.values())[0]
 
         await workflows.bulkResponse(step.workflow!, {
             step: step.key,
-            prompts: [
+            inputs: [
                 {
-                    type: PromptType.Ack,
+                    type: InputType.Ack,
                     key: prompt.key,
                     value: true
                 }
@@ -59,7 +59,7 @@ const AckBadge = () => {
 interface AckButtonProps {
     onPress: () => void
     active: boolean
-    step: PromptStep
+    step: InputStep
 }
 
 const AckButton = observer(({step, active, onPress}: AckButtonProps) => {

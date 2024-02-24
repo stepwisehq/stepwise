@@ -3,7 +3,7 @@ import { NodeViewWrapper, NodeViewProps, NodeViewContent } from '@tiptap/react'
 import { observer } from 'mobx-react-lite'
 import clsx from 'clsx'
 import { WorkspaceContext, useWorkspaceCtx } from '@/contexts'
-import { PromptStep, PromptStepFlavor, Step, StepStatus, TaskStep } from '@/stores/WorkflowDefinition'
+import { InputStep, InputStepFlavor, Step, StepStatus, TaskStep } from '@/stores/WorkflowDefinition'
 import { computed } from 'mobx'
 import { AckStep } from './AckStep'
 import { ApprovalStep } from './ApprovalStep'
@@ -85,8 +85,8 @@ const StepFooter = observer(({step, onClick}: {step: Step, onClick: () => void})
         {displayTab && <StepLabel step={step} variant='tab' onClick={onClick}/>}
         {!displayTab &&
         <div onClick={onClick} className='drag-component' contentEditable={false}>
-            {step && step instanceof PromptStep && step.flavor == PromptStepFlavor.Ack && <AckStep step={step}/>}
-            {step && step instanceof PromptStep && step.flavor == PromptStepFlavor.Approval && <ApprovalStep step={step}/>}
+            {step && step instanceof InputStep && step.flavor == InputStepFlavor.Ack && <AckStep step={step}/>}
+            {step && step instanceof InputStep && step.flavor == InputStepFlavor.Approval && <ApprovalStep step={step}/>}
             {step && step instanceof TaskStep && <TaskStepDisplay step={step}/>}
         </div>}
     </div>

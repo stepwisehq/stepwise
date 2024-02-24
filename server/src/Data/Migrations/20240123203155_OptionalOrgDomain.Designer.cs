@@ -1626,7 +1626,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("step_id");
 
-                    b.Property<PromptType>("prompt_type")
+                    b.Property<InputType>("prompt_type")
                         .HasColumnType("prompt_type")
                         .HasColumnName("prompt_type");
 
@@ -1639,7 +1639,7 @@ namespace StepWise.Data.Migrations
 
                     b.ToTable("wf_prompts", (string)null);
 
-                    b.HasDiscriminator<PromptType>("prompt_type");
+                    b.HasDiscriminator<InputType>("prompt_type");
 
                     b.UseTphMappingStrategy();
                 });
@@ -1681,7 +1681,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
 
-                    b.Property<PromptType>("response_type")
+                    b.Property<InputType>("response_type")
                         .HasColumnType("prompt_type")
                         .HasColumnName("response_type");
 
@@ -1699,7 +1699,7 @@ namespace StepWise.Data.Migrations
 
                     b.ToTable("wf_responses", (string)null);
 
-                    b.HasDiscriminator<PromptType>("response_type");
+                    b.HasDiscriminator<InputType>("response_type");
 
                     b.UseTphMappingStrategy();
                 });
@@ -1901,7 +1901,7 @@ namespace StepWise.Data.Migrations
                 {
                     b.HasBaseType("StepWise.Orchestration.Prompt");
 
-                    b.HasDiscriminator().HasValue(PromptType.Ack);
+                    b.HasDiscriminator().HasValue(InputType.Ack);
                 });
 
             modelBuilder.Entity("StepWise.Orchestration.ApprovalPrompt", b =>
@@ -1918,7 +1918,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid[]")
                         .HasColumnName("users");
 
-                    b.HasDiscriminator().HasValue(PromptType.Approval);
+                    b.HasDiscriminator().HasValue(InputType.Approval);
                 });
 
             modelBuilder.Entity("StepWise.Orchestration.AckResponseRecord", b =>
@@ -1932,7 +1932,7 @@ namespace StepWise.Data.Migrations
                     b.HasIndex("AckPromptId")
                         .HasDatabaseName("ix_wf_responses_ack_prompt_id");
 
-                    b.HasDiscriminator().HasValue(PromptType.Ack);
+                    b.HasDiscriminator().HasValue(InputType.Ack);
                 });
 
             modelBuilder.Entity("StepWise.Orchestration.ApprovalResponseRecord", b =>
@@ -1950,14 +1950,14 @@ namespace StepWise.Data.Migrations
                     b.HasIndex("ApprovalPromptId")
                         .HasDatabaseName("ix_wf_responses_approval_prompt_id");
 
-                    b.HasDiscriminator().HasValue(PromptType.Approval);
+                    b.HasDiscriminator().HasValue(InputType.Approval);
                 });
 
             modelBuilder.Entity("StepWise.Orchestration.PromptStep", b =>
                 {
                     b.HasBaseType("StepWise.Orchestration.Step");
 
-                    b.HasDiscriminator().HasValue(StepType.Prompt);
+                    b.HasDiscriminator().HasValue(StepType.Input);
                 });
 
             modelBuilder.Entity("StepWise.Orchestration.TaskStep", b =>

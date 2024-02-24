@@ -3,22 +3,22 @@ using System.Text.Json.Nodes;
 
 namespace StepWise.Orchestration;
 
-public class PromptStep : Step {
+public class InputStep : Step {
     public List<ResponseRecord>
     Responses { get; init; } = new();
 
     // Entity Framework constructor
-    private PromptStep(string key) : base(key) {}
+    private InputStep(string key) : base(key) {}
 
-    public PromptStep(Guid id, int orgId, string key, PromptStepSpec spec, List<Prompt> prompts)
+    public InputStep(Guid id, int orgId, string key, InputStepSpec spec, List<Input> inputs)
         : base(id, orgId, key, spec)
     {
-        prompts.ForEach(p => p.Step = this);
-        Prompts = prompts;
+        inputs.ForEach(p => p.Step = this);
+        Inputs = inputs;
     }
 
     public override bool IsSatisfyingRequirements() =>
-        IsSatisfyingPrompts();
+        IsSatisfyingInputs();
 
     public Command Tick(JsonNode? input) {
         _Tick();
@@ -27,8 +27,8 @@ public class PromptStep : Step {
 
             var result = new JsonObject();
 
-            foreach (var prompt in Prompts) {
-                result[prompt.Key] = prompt.GetResult();
+            foreach (var stepInput in Inputs) {
+                result[stepInput.Key] = stepInput.GetResult();
             }
 
             var output = Spec.RenderOutput(input, result);

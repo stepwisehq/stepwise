@@ -131,7 +131,7 @@ public class Execution : IHasInit {
 
         var result = (step, spec) switch {
             (PassStep passStep, PassStepSpec passSpec) => passStep.Tick(input),
-            (PromptStep promptStep, PromptStepSpec promptSpec) => promptStep.Tick(input),
+            (InputStep inputStep, InputStepSpec inputSpec) => inputStep.Tick(input),
             (TaskStep taskStep, TaskStepSpec taskSpec) => taskStep.Tick(input),
             _ => throw new Exception($"Could not tick {step.Type} step with {spec.Type} spec.")
         };
@@ -161,7 +161,7 @@ public class Execution : IHasInit {
         step.Respond(responseId, value);
     }
 
-    public Execution TaskSucceed(string stepKey, ITaskResult result) {
+    public Execution HandleTaskResult(string stepKey, ITaskResult result) {
         if (!StepsByKey.TryGetValue(stepKey, out var step)) throw new Exception($"State {stepKey} not found!");
         if (step is not TaskStep task) throw new Exception($"Step {stepKey} is not a task!");
 

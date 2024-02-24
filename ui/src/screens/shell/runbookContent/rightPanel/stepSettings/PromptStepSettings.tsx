@@ -4,7 +4,7 @@ import { observer } from "mobx-react-lite"
 import validator from '@rjsf/validator-ajv8'
 
 import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
-import { PromptStep, PromptType, TaskStep } from "@/stores/WorkflowDefinition"
+import { InputStep, InputType, TaskStep } from "@/stores/WorkflowDefinition"
 import { ConcreteStepSettingsProps, PromptSchema, StepSchema, StepUiSchema } from "../StepSettings"
 import { cloneDeep, merge } from "lodash-es"
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
@@ -12,7 +12,7 @@ import { SwButton } from "@/components"
 
 
 interface PromptStepSettingsProps extends ConcreteStepSettingsProps {
-    step: PromptStep
+    step: InputStep
 }
 
 export const PromptStepSetting = observer(({step, onSubmit, reset, isDirty, setIsDirty, readonly}: PromptStepSettingsProps) => {
@@ -28,7 +28,7 @@ export const PromptStepSetting = observer(({step, onSubmit, reset, isDirty, setI
     const formData = {
         name: step.name,
         comment: step.comment,
-        prompts: [...step.prompts.values()]
+        prompts: [...step.inputs.values()]
     }
 
     return <>
@@ -58,13 +58,13 @@ export const PromptStepSetting = observer(({step, onSubmit, reset, isDirty, setI
                     <div>{isDirty && <SwButton type="submit" variant="cta" >Save</SwButton>}</div>
                 </SplitGroup>
             </div>
-           
+
         </SchemaForm>
 
     </>
 })
 
-function updatePromptStep(step: PromptStep, data: any) {
+function updatePromptStep(step: InputStep, data: any) {
     console.log("Update task")
     runInAction(() => {
         step.name = data.name
@@ -73,16 +73,16 @@ function updatePromptStep(step: PromptStep, data: any) {
         if (step instanceof TaskStep)
             step.parameters = data.parameters
 
-        for (const [key, prompt] of step.prompts.entries()) {
+        for (const [key, prompt] of step.inputs.entries()) {
             if (!data.prompts.some((p: any) => p.key == key))
-                step.prompts.delete(key)
+                step.inputs.delete(key)
         }
 
         for (const dataPrompt of data.prompts) {
             console.log("Updating prompts", step, dataPrompt)
-            dataPrompt.type ??= PromptType.Ack
-            dataPrompt.key ??= `prompt-${step.prompts.size}`
-            step.addPrompt(dataPrompt.key, dataPrompt)
+            dataPrompt.type ??= InputType.Ack
+            dataPrompt.key ??= `prompt-${step.inputs.size}`
+            step.addInput(dataPrompt.key, dataPrompt)
         }
     })
 }

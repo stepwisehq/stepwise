@@ -1,4 +1,3 @@
-using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -99,7 +98,10 @@ public class HttpReq : ITask {
             };
         }
 
-        var client = new HttpClient();
+        var client = new HttpClient {
+            Timeout = TimeSpan.FromSeconds(5),
+            MaxResponseContentBufferSize = 500 * 1024,
+        };
 
         try {
             var req = new HttpRequestMessage {
@@ -111,18 +113,26 @@ public class HttpReq : ITask {
                 values.ForEach(v => req.Headers.Add(title, values));
             }
 
-             using var resp = await client.SendAsync(req);
+             using var resp = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead);
             _logger.LogInformation("HttpReq finished {Url} {Status}", props.Url, resp.StatusCode);
+
+            var respLength = resp.Content.Headers.ContentLength;
+
+            if (respLength > 256000) return new TaskResult {
+                Success = false,
+                Error = "Http.InvalidResponseLength",
+                Cause = $"Response length of {respLength} is invalid or greater than maximum of 250KiB"
+            };
+
+            var success = resp.IsSuccessStatusCode;
+            string? error = !success ? "Http.StatusCode" : null;
+            string? cause = !success ? $"Response status code was {resp.StatusCode}" : null;
 
             var body = props.CaptureBody ? await resp.Content.ReadAsStringAsync() : null;
             var data = props.CaptureData ? resp.Content.Headers.ContentType?.MediaType switch {
                 "application/json" => JsonNode.Parse(await resp.Content.ReadAsStringAsync()),
                 _ => null
             } : null;
-
-            var success = resp.IsSuccessStatusCode;
-            string? error = !success ? "Http.StatusCode" : null;
-            string? cause = !success ? $"Response status code was {resp.StatusCode}" : null;
 
             var result = new TaskResult {
                 Success = success,
