@@ -264,6 +264,20 @@ public class OrchestrationController (
         return true;
     }
 
+    [HttpPost("/api/v{apiVersion:apiVersion}/executions/{executionId:guid}/review", Name = "ExecutionReviewCreate")]
+    public async Task<ActionResult<bool>> PostReview(Guid executionId, [Required]ReviewCreateDto dto) {
+        var orgId = _org.Id;
+        var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
+        if (!authResult.Succeeded) return Forbid();
+
+        var userId = User.GetId();
+        var review = dto.ToReview(userId);
+
+        await _orch.Review(orgId, executionId, review);
+
+        return true;
+    }
+
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/tasks", Name = "TaskList")]
     public async Task<ActionResult<List<TaskDto>>> ListTasks(int orgId) {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);

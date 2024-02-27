@@ -1,6 +1,6 @@
 import { StepWise, WorkflowDto, WorkflowRef } from "@/client"
 import { makeAutoObservable, toJS } from "mobx"
-import { BulkResponse, AbstractStep, Workflow } from "./WorkflowDefinition"
+import { BulkResponse, AbstractStep, Workflow, Review } from "./WorkflowDefinition"
 import { createUseStore } from "./util"
 import { TransferProgressEvent } from "@azure/core-rest-pipeline"
 import { OperationRequestOptions } from "@azure/core-client"
@@ -124,11 +124,11 @@ export class WorkflowStore {
     }
 
     async response(orgId: number, executionId: string, step: string, input: string, value: any) {
-        await this.sw.executionResponseCreate(orgId, executionId, {
-            step,
-            input,
-            value
-        })
+        // await this.sw.executionResponseCreate(orgId, executionId, {
+        //     step,
+        //     input,
+        //     value
+        // })
         const executionDto = await this.sw.executionGet(executionId)
         const workflow = this.byRef.get(this.refToKey(executionDto.workflow!))
         workflow?.updateFromExecutionDto(executionDto)
@@ -137,6 +137,13 @@ export class WorkflowStore {
     async bulkResponse(wf: Workflow, resp: BulkResponse) {
         const executionId = wf.state?.executionId!
         await this.sw.executionResponseBulkCreate(wf.orgId, wf.state?.executionId!, resp)
+        const executionDto = await this.sw.executionGet(executionId)
+        wf.updateFromExecutionDto(executionDto)
+    }
+
+    async review(wf: Workflow, review: Review) {
+        const executionId = wf.state?.executionId!
+        await this.sw.executionReviewCreate(executionId, review)
         const executionDto = await this.sw.executionGet(executionId)
         wf.updateFromExecutionDto(executionDto)
     }

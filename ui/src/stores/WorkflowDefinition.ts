@@ -46,6 +46,7 @@ export interface IBaseStep {
     next?: string,
     end: boolean
     inputs?: { [key: string]: IInput }
+    review?: IReviewSpec
 }
 
 export interface IPassStep extends IBaseStep {
@@ -81,6 +82,12 @@ export interface StepState {
     finishedAt?: Date
     attachments: Array<ExecutionAttachmentDto>
     output: any
+    submittedAt?: Date
+    submitter?: IUser
+    review?: {
+        reviewedAt: Date
+        reviewer: IUser
+    }
 }
 
 export class Workflow {
@@ -213,7 +220,6 @@ export class Workflow {
             key,
             name: null,
             end: true,
-            inputs: {ack: {type: InputType.Ack, key: 'ack'}}
         },
         this
         )
@@ -264,6 +270,9 @@ export class Workflow {
                 finishedAt: v.finishedAt,
                 attachments: [],
                 output: v.output,
+                submittedAt: v.submittedAt,
+                submitter: v.submitter,
+                review: v.review,
             }
 
             if (step instanceof InputStep) {
@@ -272,11 +281,11 @@ export class Workflow {
                     if (!input) continue
                     input.state = {
                         isSatisfied: pV.isSatisfied,
-                        responses: pV.responses.map(r => ({
-                            author: {userName: r.author.userName, id: r.author.id, orgId: r.author.orgId},
-                            createdAt: r.createdAt,
-                            value: r.value
-                        })) as any
+                        // responses: pV.responses.map(r => ({
+                        //     author: {userName: r.author.userName, id: r.author.id, orgId: r.author.orgId},
+                        //     createdAt: r.createdAt,
+                        //     value: r.value
+                        // })) as any
                     }
                 }
             }
@@ -474,21 +483,31 @@ export enum InputStepFlavor {
     Multi = "Multi",
 }
 
+
+export interface IReviewSpec {
+    users: Array<string>
+}
+
+export class ReviewSpec {
+    @observable accessor users: Array<string> = []
+}
+
 export class InputStep extends AbstractStep {
     type = StepType.Input
     @observable accessor inputs: Map<string, Input> = new Map<string, Input>()
+    @observable accessor review: Nullable<IReviewSpec> = null
 
     @computed get flavor() {
         if (this.inputs.size > 1)
             return InputStepFlavor.Multi
+        if (this.inputs.size == 0 && !this.review)
+            return InputStepFlavor.Ack
+        if (this.inputs.size == 0 && this.review)
+            return InputStepFlavor.Approval
 
         const singleInputType = Array.from(this.inputs.values())[0].type
 
         switch (singleInputType) {
-        case InputType.Ack:
-            return InputStepFlavor.Ack
-        case InputType.Approval:
-            return InputStepFlavor.Approval
         default:
             throw new Error("Unknown input step flavor!")
         }
@@ -521,6 +540,7 @@ export class InputStep extends AbstractStep {
 
     @action updateFromSpec(spec: Partial<IInputStep>) {
         super.updateFromSpec(spec)
+        this.review = spec.review ?? null
         if (!spec.inputs) return
 
         this.inputs.clear()
@@ -532,6 +552,8 @@ export class InputStep extends AbstractStep {
 
     toDefinition(): IInputStep {
         const def = this.baseDefinition()
+
+        if (this.review) def.review = { users: [...this.review.users] }
 
         const inputs: {[key: string]: IInput} = {}
         for (const [k, v] of this.inputs.entries())
@@ -572,11 +594,9 @@ export class TaskStep extends AbstractStep {
 export type StepDisplayType = 'Task' | 'Approval' | 'Confirmation' | 'Unknown'
 
 export enum InputType {
-    Approval = "Approval",
-    Ack = "Ack",
     Boolean = "Boolean",
     Text = "Text",
-
+    String = "String"
 }
 
 export interface IInput {
@@ -586,7 +606,7 @@ export interface IInput {
 }
 
 export class Input {
-    type: InputType = InputType.Approval
+    type: InputType = InputType.String
     @observable accessor key: string
     @observable accessor name: Nullable<string> = null
     @observable accessor comment: Nullable<string> = null
@@ -608,12 +628,8 @@ export class Input {
         spec.comment && (this.comment = spec.comment)
     }
 
-    static FromDefinitionSpec(key: string, spec: IInput) {
+    static FromDefinitionSpec(key: string, spec: IInput): Input {
         switch (spec.type) {
-        case InputType.Ack:
-            return new AckInput(key, spec)
-        case InputType.Approval:
-            return new ApprovalInput(key, spec)
         default:
             throw new Error(`Unknown input type ${spec.type}`)
         }
@@ -655,54 +671,30 @@ export class BoolInput extends Input {
     }
 }
 
-export class AckInput extends Input {
-    @observable accessor default: boolean = false
-    @observable accessor state: Nullable<AckInputState> = null
+// export class AckInput extends Input {
+//     @observable accessor default: boolean = false
+//     @observable accessor state: Nullable<AckInputState> = null
 
-    constructor(key: string, spec: Partial<IBoolInput>) {
-        super(key, spec)
-        if (spec) this.updateFromSpec(spec)
-    }
+//     constructor(key: string, spec: Partial<IBoolInput>) {
+//         super(key, spec)
+//         if (spec) this.updateFromSpec(spec)
+//     }
 
-    @action updateFromSpec(spec: Partial<IBoolInput>): void {
-        super.updateFromSpec(spec)
-        this.default = !!spec.default
-    }
+//     @action updateFromSpec(spec: Partial<IBoolInput>): void {
+//         super.updateFromSpec(spec)
+//         this.default = !!spec.default
+//     }
 
-    toDefinition(): IBoolInput {
-        const def = super.toDefinition() as IBoolInput
-        def.default = this.default
-        return def
-    }
-}
+//     toDefinition(): IBoolInput {
+//         const def = super.toDefinition() as IBoolInput
+//         def.default = this.default
+//         return def
+//     }
+// }
 
 export interface IApprovalInput extends IInput {
     users: Array<string>
     groups: Array<string>
-}
-
-export class ApprovalInput extends Input {
-    @observable accessor users: string[] = []
-    @observable accessor groups: string[] = []
-    @observable accessor state: Nullable<ApprovalInputState> = null
-
-    constructor(key: string, spec: Partial<IBoolInput>) {
-        super(key, spec)
-        if (spec) this.updateFromSpec(spec)
-    }
-
-    @action updateFromSpec(spec: Partial<IApprovalInput>): void {
-        super.updateFromSpec(spec)
-        spec.users && (this.users = spec.users)
-        spec.groups && (this.groups = spec.groups)
-    }
-
-    toDefinition(): IApprovalInput {
-        const def = super.toDefinition() as IApprovalInput
-        def.users = this.users.slice()
-        def.groups = this.groups.slice()
-        return def
-    }
 }
 
 
@@ -718,26 +710,16 @@ class WorkflowEventTarget extends EventTarget {}
 
 export interface BulkResponse {
     step: string,
-    inputs: Array<Response>
+    inputs?: Array<Response>
 }
 
 
-export type Response = AckResponse | ApprovalResponse | TextResponse
+export type Response = TextResponse
 
 
 export interface IResp {
     type: InputType
     key: string
-}
-
-export interface AckResponse extends IResp {
-    type: InputType.Ack
-    value: boolean
-}
-
-export interface ApprovalResponse extends IResp {
-    type: InputType.Approval
-    value: boolean
 }
 
 export interface TextResponse extends IResp {
@@ -746,8 +728,7 @@ export interface TextResponse extends IResp {
 }
 
 
-
-export type ResponseRec = AckResponseRec | ApprovalResponseRec | TextResponseRec
+export type ResponseRec = TextResponseRec
 
 
 export interface IRespRec {
@@ -757,14 +738,6 @@ export interface IRespRec {
     createdAt: Date
 }
 
-export interface AckResponseRec extends IRespRec {
-    type: InputType.Ack
-}
-
-export interface ApprovalResponseRec extends IRespRec {
-    type: InputType.Approval
-    value: boolean
-}
 
 export interface TextResponseRec extends IRespRec {
     type: InputType.Text
@@ -773,13 +746,9 @@ export interface TextResponseRec extends IRespRec {
 
 export interface InputState {
     isSatisfied: boolean
-    responses: ResponseRec[]
 }
 
-export interface AckInputState extends InputState {
-    responses: AckResponseRec[]
-}
-
-export interface ApprovalInputState extends InputState {
-    responses: AckResponseRec[]
+export interface Review {
+    stepKey: string,
+    decision: boolean
 }

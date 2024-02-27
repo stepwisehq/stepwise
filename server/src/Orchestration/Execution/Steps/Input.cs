@@ -31,13 +31,21 @@ public class InputStep : Step {
 
     public bool IsSatisfyingReview => (_spec.Review is null) || (Approved is not null);
 
-    public override bool IsSatisfyingRequirements() => (SubmittedAt is not null) && IsSatisfyingInputs && IsSatisfyingReview;
+    public bool IsSatisfyingInputs => (_spec.Inputs.Count == 0 && _spec.Review is not null) || SubmittedAt is not null;
+
+    public override bool IsSatisfyingRequirements() => IsSatisfyingInputs && IsSatisfyingReview;
 
     public Command Tick(JsonNode? input) {
         _Tick();
         if (IsSatisfyingRequirements()) {
-            End(StepStatus.Succeeded);
 
+            if (Approved is false) {
+                End(StepStatus.Failed);
+                return Command.Fail();
+            }
+
+
+            End(StepStatus.Succeeded);
             var result = new JsonObject();
 
             foreach (var stepInput in Inputs) {
@@ -58,7 +66,7 @@ public class InputStep : Step {
 
     public void Review(Review review) {
         if (_spec.Review is null) throw new Exception("Step does not require review!");
-        if (Approved is not null) throw new Exception("Step has already been reviewed!");
+        // if (Approved is not null) throw new Exception("Step has already been reviewed!");
         if (!ReviewUsers.Contains(review.AuthorId)) throw new Exception("User is not in list of reviewers!");
 
         Approved = review.Decision;

@@ -14,8 +14,7 @@ public class TaskStep : Step {
     public TaskStep(Guid id, int orgId, string key, string task, TaskStepSpec spec)
         : base(id, orgId, key, spec) { Task = task; }
 
-    public override bool IsSatisfyingRequirements() =>
-        IsSatisfyingInputs && IsComplete;
+    public override bool IsSatisfyingRequirements() => IsComplete;
 
     public void HandleResult(ITaskResult result) {
         TaskOutput = result.Data;

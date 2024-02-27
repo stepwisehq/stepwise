@@ -24,17 +24,9 @@ export const ApprovalStep = observer(({step}: AckStepProps) => {
     const isQuiet = !isExecMode || !isRunning
 
     const onSubmit = async (decision: boolean) => {
-        const prompt = Array.from(step.inputs.values())[0]
-
-        await workflows.bulkResponse(step.workflow!, {
-            step: step.key,
-            inputs: [
-                {
-                    type: InputType.Approval,
-                    key: prompt.key,
-                    value: decision,
-                }
-            ]
+        await workflows.review(step.workflow!, {
+            stepKey: step.key,
+            decision
         })
     }
 

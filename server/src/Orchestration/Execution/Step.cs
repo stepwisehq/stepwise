@@ -43,9 +43,6 @@ public abstract class Step {
         NextStepKey = spec.Next;
     }
 
-    public bool IsSatisfyingInputs =>
-        Inputs.Count == 0 || Inputs.All(r => r.IsSatisfied);
-
     public abstract bool IsSatisfyingRequirements();
     // protected abstract (ExecutionCommand, string?) _Tick(AbstractStepSpec spec);
 

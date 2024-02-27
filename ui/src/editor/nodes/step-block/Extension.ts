@@ -75,9 +75,6 @@ export const Step = Node.create({
                     name: null,
                     id: id,
                     end: false,
-                    inputs: {
-                        ack: { type: InputType.Ack, key: 'ack' }
-                    }
                 } as IStep
 
                 return commands.toggleWrap(this.name, {id, step})

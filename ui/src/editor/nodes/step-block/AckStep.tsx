@@ -27,14 +27,7 @@ export const AckStep = observer(({step}: AckStepProps) => {
         const prompt = Array.from(step.inputs.values())[0]
 
         await workflows.bulkResponse(step.workflow!, {
-            step: step.key,
-            inputs: [
-                {
-                    type: InputType.Ack,
-                    key: prompt.key,
-                    value: true
-                }
-            ]
+            step: step.key
         })
     }
     return <>

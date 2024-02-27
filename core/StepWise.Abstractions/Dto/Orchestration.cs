@@ -125,6 +125,8 @@ public record ExecutionStepDto {
     [Required] public required bool
     End { get; init; }
 
+    public DateTime? SubmittedAt { get; set; }
+    public AuthorDto? Submitter { get; set; }
     public ReviewDto? Review { get; set; }
 
     public JsonNode?
@@ -178,9 +180,14 @@ public record SendTaskFailureReq {
     public string? Error { get; init; }
 }
 
+public record ReviewCreateDto {
+    [Required]public required string
+    StepKey { get; init; }
+    [Required]public required bool
+    Decision { get; init; }
+}
 
-public record BulkResponseCreateDto
-{
+public record BulkResponseCreateDto {
     [Required]public required string
     Step { get; init; }
     public Dictionary<string, ResponseDto>

@@ -133,6 +133,8 @@ public static class EntityDtoExtensions {
         };
 
         if (step is InputStep input) {
+            dto.SubmittedAt = input.SubmittedAt;
+            dto.Submitter = input.Submitter?.ToAuthorDto();
             dto.Review = new() {
                 Approved = input.Approved,
                 ReviewedAt = input.ReviewedAt,
@@ -184,5 +186,13 @@ public static class EntityDtoExtensions {
     public static Response ToResponses(this BulkResponseCreateDto dto, Guid authorId) {
         var response = new Response(authorId, dto.Step, new());
         return response;
+    }
+
+    public static Review ToReview(this ReviewCreateDto dto, Guid authorId) {
+        return new() {
+            AuthorId = authorId,
+            StepKey = dto.StepKey,
+            Decision = dto.Decision
+        };
     }
 }

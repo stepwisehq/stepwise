@@ -112,6 +112,9 @@ export interface ExecutionStepDto {
   /** Dictionary of <ExecutionInputDto> */
   inputs: { [propertyName: string]: ExecutionInputDto };
   end: boolean;
+  submittedAt?: Date;
+  submitter?: AuthorDto;
+  review?: ReviewDto;
   output?: JsonNode;
   startedAt?: Date;
   finishedAt?: Date;
@@ -127,14 +130,12 @@ export interface ExecutionInputDto {
   value?: any;
   users: string[];
   groups: string[];
-  responses: ResponseRecordDto[];
 }
 
-export interface ResponseRecordDto {
-  author: AuthorDto;
-  /** Anything */
-  value: any;
-  createdAt: Date;
+export interface ReviewDto {
+  approved: boolean;
+  reviewedAt: Date;
+  reviewer: AuthorDto;
 }
 
 export interface JsonNode {
@@ -164,6 +165,9 @@ export interface StepActivityDto {
   /** Dictionary of <ExecutionInputDto> */
   inputs: { [propertyName: string]: ExecutionInputDto };
   end: boolean;
+  submittedAt?: Date;
+  submitter?: AuthorDto;
+  review?: ReviewDto;
   output?: JsonNode;
   startedAt?: Date;
   finishedAt?: Date;
@@ -171,23 +175,21 @@ export interface StepActivityDto {
   runbookName: string;
 }
 
-export interface ResponseCreateDto {
-  step: string;
-  input: string;
-  /** Anything */
-  value: any;
-}
-
 export interface BulkResponseCreateDto {
   step: string;
-  inputs?: ResponseDto[];
+  /** Dictionary of <ResponseDto> */
+  values?: { [propertyName: string]: ResponseDto };
 }
 
 export interface ResponseDto {
   type: InputType;
-  key: string;
   /** Anything */
   value?: any;
+}
+
+export interface ReviewCreateDto {
+  stepKey: string;
+  decision: boolean;
 }
 
 export interface TaskDto {
@@ -400,6 +402,12 @@ export enum KnownInputType {
   Approval = "Approval",
   /** Ack */
   Ack = "Ack",
+  /** String */
+  String = "String",
+  /** Float */
+  Float = "Float",
+  /** Int */
+  Int = "Int",
 }
 
 /**
@@ -414,7 +422,10 @@ export enum KnownInputType {
  * **Date** \
  * **File** \
  * **Approval** \
- * **Ack**
+ * **Ack** \
+ * **String** \
+ * **Float** \
+ * **Int**
  */
 export type InputType = string;
 
@@ -618,21 +629,21 @@ export interface StepActivityGetForUserOptionalParams
 export type StepActivityGetForUserResponse = StepActivityDto[];
 
 /** Optional parameters. */
-export interface ExecutionResponseCreateOptionalParams
-  extends coreClient.OperationOptions {}
-
-/** Contains response data for the executionResponseCreate operation. */
-export type ExecutionResponseCreateResponse = {
-  /** The parsed response body. */
-  body: boolean;
-};
-
-/** Optional parameters. */
 export interface ExecutionResponseBulkCreateOptionalParams
   extends coreClient.OperationOptions {}
 
 /** Contains response data for the executionResponseBulkCreate operation. */
 export type ExecutionResponseBulkCreateResponse = {
+  /** The parsed response body. */
+  body: boolean;
+};
+
+/** Optional parameters. */
+export interface ExecutionReviewCreateOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the executionReviewCreate operation. */
+export type ExecutionReviewCreateResponse = {
   /** The parsed response body. */
   body: boolean;
 };

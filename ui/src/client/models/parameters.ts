@@ -7,8 +7,8 @@ import {
   AuthLoginDto as AuthLoginDtoMapper,
   AuthRegisterDto as AuthRegisterDtoMapper,
   WorkflowCreateDto as WorkflowCreateDtoMapper,
-  ResponseCreateDto as ResponseCreateDtoMapper,
   BulkResponseCreateDto as BulkResponseCreateDtoMapper,
+  ReviewCreateDto as ReviewCreateDtoMapper,
   RunbookCreateDto as RunbookCreateDtoMapper,
   RunbookUpdateDto as RunbookUpdateDtoMapper,
   RunbookMoveDto as RunbookMoveDtoMapper,
@@ -295,12 +295,12 @@ export const executionId: OperationURLParameter = {
 
 export const body3: OperationParameter = {
   parameterPath: "body",
-  mapper: ResponseCreateDtoMapper,
+  mapper: BulkResponseCreateDtoMapper,
 };
 
 export const body4: OperationParameter = {
   parameterPath: "body",
-  mapper: BulkResponseCreateDtoMapper,
+  mapper: ReviewCreateDtoMapper,
 };
 
 export const stepId: OperationURLParameter = {

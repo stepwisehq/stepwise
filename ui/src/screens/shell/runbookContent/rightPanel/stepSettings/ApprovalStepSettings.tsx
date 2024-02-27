@@ -4,8 +4,8 @@ import { observer } from "mobx-react-lite"
 import validator from '@rjsf/validator-ajv8'
 
 import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
-import { ApprovalInput, InputStep, InputType, TaskStep } from "@/stores/WorkflowDefinition"
-import { ConcreteStepSettingsProps, PromptSchema, StepSchema, StepUiSchema } from "../StepSettings"
+import { InputStep, TaskStep } from "@/stores/WorkflowDefinition"
+import { ConcreteStepSettingsProps, StepSchema, StepUiSchema } from "../StepSettings"
 import { cloneDeep, merge } from "lodash-es"
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
 import { SwButton } from "@/components"
@@ -54,7 +54,8 @@ export const ApprovalStepSetting = observer(({step, onSubmit, reset, isDirty, se
                 setIsDirty(false)
             }}
         >
-            <PromptSettings setIsDirty={setIsDirty} step={step}/>
+            <ReviewSettings setIsDirty={setIsDirty} step={step}/>
+            {/* <PromptSettings setIsDirty={setIsDirty} step={step}/> */}
             <div className="mt-4">
                 <SplitGroup>
                     <div>{isDirty && <SwButton onPress={() => reset()}>Reset</SwButton>}</div>
@@ -66,20 +67,24 @@ export const ApprovalStepSetting = observer(({step, onSubmit, reset, isDirty, se
     </div>
 })
 
-const PromptSettings = observer(({step, setIsDirty}: {step: InputStep, setIsDirty: (val: boolean) => void}) => {
-    const prompts: ApprovalInput[] = Array.from(step.inputs.values()).filter(p => (p instanceof ApprovalInput)) as ApprovalInput[]
+const ReviewSettings = observer(({step, setIsDirty}: {step: InputStep, setIsDirty: (val: boolean) => void}) => {
+    const review = step.review
 
-    const _onUsersChange = (prompt: ApprovalInput, value: UserData[]) => {
+    if (!review) return <></>
+
+    const _onUsersChange = (value: UserData[]) => {
         console.log('Users change')
-        prompt.users = value.map(v => v.name)
+        review.users = value.map(v => v.name)
         setIsDirty(true)
     }
 
     return <>
-        {prompts.map(s => {
-            return <UserTagField tagItems={s.users.map(u => ({id: u, name: u, orgId: 0}))} onChange={(value) => _onUsersChange(s, value)}/>
-        })}
+        <UserTagField tagItems={review.users.map(u => ({id: u, name: u, orgId: 0}))} onChange={(value) => _onUsersChange(value)}/>
     </>
+})
+
+const InputSettings = observer(({step, setIsDirty}: {step: InputStep, setIsDirty: (val: boolean) => void}) => {
+    return <></>
 })
 
 function updatePromptStep(step: InputStep, data: any) {

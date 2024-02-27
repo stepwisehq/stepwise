@@ -80,7 +80,7 @@ function updatePromptStep(step: InputStep, data: any) {
 
         for (const dataPrompt of data.prompts) {
             console.log("Updating prompts", step, dataPrompt)
-            dataPrompt.type ??= InputType.Ack
+            dataPrompt.type ??= InputType.String
             dataPrompt.key ??= `prompt-${step.inputs.size}`
             step.addInput(dataPrompt.key, dataPrompt)
         }

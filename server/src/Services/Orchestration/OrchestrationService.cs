@@ -131,6 +131,19 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         await (tx?.CommitAsync() ?? Task.CompletedTask);
     }
 
+    public async Task Review(int orgId, Guid executionId, Review review) {
+        await using var tx = await _db.Database.UseExistingOrNewTransaction();
+
+        var execution = await _LoadForUpdate(executionId);
+        execution.Review(review);
+
+        var report = execution.Run();
+        await _Schedule(orgId, report);
+        await _db.SaveChangesAsync();
+
+        await (tx?.CommitAsync() ?? Task.CompletedTask);
+    }
+
     public async Task TaskSucceed(Guid executionId, Guid token, ITaskResult result) {
         await using var tx = await _db.Database.UseExistingOrNewTransaction();
 

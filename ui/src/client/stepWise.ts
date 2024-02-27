@@ -47,12 +47,12 @@ import {
   ExecutionGetForUserResponse,
   StepActivityGetForUserOptionalParams,
   StepActivityGetForUserResponse,
-  ResponseCreateDto,
-  ExecutionResponseCreateOptionalParams,
-  ExecutionResponseCreateResponse,
   BulkResponseCreateDto,
   ExecutionResponseBulkCreateOptionalParams,
   ExecutionResponseBulkCreateResponse,
+  ReviewCreateDto,
+  ExecutionReviewCreateOptionalParams,
+  ExecutionReviewCreateResponse,
   TaskListOptionalParams,
   TaskListResponse,
   ExecutionAttachmentCreateOptionalParams,
@@ -471,24 +471,6 @@ export class StepWise extends coreClient.ServiceClient {
    * @param body
    * @param options The options parameters.
    */
-  executionResponseCreate(
-    orgId: number,
-    executionId: string,
-    body: ResponseCreateDto,
-    options?: ExecutionResponseCreateOptionalParams,
-  ): Promise<ExecutionResponseCreateResponse> {
-    return this.sendOperationRequest(
-      { orgId, executionId, body, options },
-      executionResponseCreateOperationSpec,
-    );
-  }
-
-  /**
-   * @param orgId
-   * @param executionId
-   * @param body
-   * @param options The options parameters.
-   */
   executionResponseBulkCreate(
     orgId: number,
     executionId: string,
@@ -498,6 +480,22 @@ export class StepWise extends coreClient.ServiceClient {
     return this.sendOperationRequest(
       { orgId, executionId, body, options },
       executionResponseBulkCreateOperationSpec,
+    );
+  }
+
+  /**
+   * @param executionId
+   * @param body
+   * @param options The options parameters.
+   */
+  executionReviewCreate(
+    executionId: string,
+    body: ReviewCreateDto,
+    options?: ExecutionReviewCreateOptionalParams,
+  ): Promise<ExecutionReviewCreateResponse> {
+    return this.sendOperationRequest(
+      { executionId, body, options },
+      executionReviewCreateOperationSpec,
     );
   }
 
@@ -1298,8 +1296,8 @@ const stepActivityGetForUserOperationSpec: coreClient.OperationSpec = {
   headerParameters: [Parameters.accept, Parameters.xSwOrgId],
   serializer,
 };
-const executionResponseCreateOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/responses",
+const executionResponseBulkCreateOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/responses-bulk",
   httpMethod: "POST",
   responses: {
     200: {
@@ -1321,8 +1319,8 @@ const executionResponseCreateOperationSpec: coreClient.OperationSpec = {
   mediaType: "json",
   serializer,
 };
-const executionResponseBulkCreateOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/responses-bulk",
+const executionReviewCreateOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/executions/{executionId}/review",
   httpMethod: "POST",
   responses: {
     200: {
@@ -1333,7 +1331,6 @@ const executionResponseBulkCreateOperationSpec: coreClient.OperationSpec = {
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
-    Parameters.orgId,
     Parameters.executionId,
   ],
   headerParameters: [

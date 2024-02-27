@@ -663,6 +663,27 @@ export const ExecutionStepDto: coreClient.CompositeMapper = {
           name: "Boolean",
         },
       },
+      submittedAt: {
+        serializedName: "submittedAt",
+        nullable: true,
+        type: {
+          name: "DateTime",
+        },
+      },
+      submitter: {
+        serializedName: "submitter",
+        type: {
+          name: "Composite",
+          className: "AuthorDto",
+        },
+      },
+      review: {
+        serializedName: "review",
+        type: {
+          name: "Composite",
+          className: "ReviewDto",
+        },
+      },
       output: {
         serializedName: "output",
         type: {
@@ -762,47 +783,34 @@ export const ExecutionInputDto: coreClient.CompositeMapper = {
           },
         },
       },
-      responses: {
-        serializedName: "responses",
-        required: true,
-        type: {
-          name: "Sequence",
-          element: {
-            type: {
-              name: "Composite",
-              className: "ResponseRecordDto",
-            },
-          },
-        },
-      },
     },
   },
 };
 
-export const ResponseRecordDto: coreClient.CompositeMapper = {
+export const ReviewDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
-    className: "ResponseRecordDto",
+    className: "ReviewDto",
     modelProperties: {
-      author: {
-        serializedName: "author",
-        type: {
-          name: "Composite",
-          className: "AuthorDto",
-        },
-      },
-      value: {
-        serializedName: "value",
+      approved: {
+        serializedName: "approved",
         required: true,
         type: {
-          name: "any",
+          name: "Boolean",
         },
       },
-      createdAt: {
-        serializedName: "createdAt",
+      reviewedAt: {
+        serializedName: "reviewedAt",
         required: true,
         type: {
           name: "DateTime",
+        },
+      },
+      reviewer: {
+        serializedName: "reviewer",
+        type: {
+          name: "Composite",
+          className: "AuthorDto",
         },
       },
     },
@@ -963,6 +971,27 @@ export const StepActivityDto: coreClient.CompositeMapper = {
           name: "Boolean",
         },
       },
+      submittedAt: {
+        serializedName: "submittedAt",
+        nullable: true,
+        type: {
+          name: "DateTime",
+        },
+      },
+      submitter: {
+        serializedName: "submitter",
+        type: {
+          name: "Composite",
+          className: "AuthorDto",
+        },
+      },
+      review: {
+        serializedName: "review",
+        type: {
+          name: "Composite",
+          className: "ReviewDto",
+        },
+      },
       output: {
         serializedName: "output",
         type: {
@@ -1005,42 +1034,6 @@ export const StepActivityDto: coreClient.CompositeMapper = {
   },
 };
 
-export const ResponseCreateDto: coreClient.CompositeMapper = {
-  type: {
-    name: "Composite",
-    className: "ResponseCreateDto",
-    modelProperties: {
-      step: {
-        constraints: {
-          MinLength: 1,
-        },
-        serializedName: "step",
-        required: true,
-        type: {
-          name: "String",
-        },
-      },
-      input: {
-        constraints: {
-          MinLength: 1,
-        },
-        serializedName: "input",
-        required: true,
-        type: {
-          name: "String",
-        },
-      },
-      value: {
-        serializedName: "value",
-        required: true,
-        type: {
-          name: "any",
-        },
-      },
-    },
-  },
-};
-
 export const BulkResponseCreateDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
@@ -1056,17 +1049,12 @@ export const BulkResponseCreateDto: coreClient.CompositeMapper = {
           name: "String",
         },
       },
-      inputs: {
-        serializedName: "inputs",
+      values: {
+        serializedName: "values",
         nullable: true,
         type: {
-          name: "Sequence",
-          element: {
-            type: {
-              name: "Composite",
-              className: "ResponseDto",
-            },
-          },
+          name: "Dictionary",
+          value: { type: { name: "Composite", className: "ResponseDto" } },
         },
       },
     },
@@ -1085,21 +1073,37 @@ export const ResponseDto: coreClient.CompositeMapper = {
           name: "String",
         },
       },
-      key: {
-        constraints: {
-          MinLength: 1,
-        },
-        serializedName: "key",
-        required: true,
-        type: {
-          name: "String",
-        },
-      },
       value: {
         serializedName: "value",
         nullable: true,
         type: {
           name: "any",
+        },
+      },
+    },
+  },
+};
+
+export const ReviewCreateDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "ReviewCreateDto",
+    modelProperties: {
+      stepKey: {
+        constraints: {
+          MinLength: 1,
+        },
+        serializedName: "stepKey",
+        required: true,
+        type: {
+          name: "String",
+        },
+      },
+      decision: {
+        serializedName: "decision",
+        required: true,
+        type: {
+          name: "Boolean",
         },
       },
     },

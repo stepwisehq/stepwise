@@ -16,8 +16,6 @@ import { SwIcon } from '@/components/Icon/Icon'
 import { IconHandClick, IconWebhook, TablerIconsProps } from '@tabler/icons-react'
 import { ApprovalStepSetting } from './stepSettings/ApprovalStepSettings'
 import { TaskStepSettings } from './stepSettings/TaskStepSettings'
-import { CodeMirror } from "@/components/CodeMirror/CodeMirror"
-import { Label } from "react-aria-components"
 import { StepState } from "./StepState"
 
 
@@ -41,28 +39,20 @@ export const StepSchema: RJSFSchema = {
 }
 
 export const PromptSchema: RJSFSchema = {
-    title: "Prompts",
+    title: "Inputs",
     type: "array",
     items: {
         // title: 'Prompt Type',
         type: 'object',
         anyOf: [
             {
-                title: "Approval",
+                title: "String",
                 type: "object",
                 properties: {
-                    type: { type: "string", const: InputType.Approval },
+                    type: { type: "string", const: InputType.String },
                     name: { type: "string", title: "Name" },
                 },
             },
-            {
-                title: "Acknowledgement",
-                type: "object",
-                properties: {
-                    type: { type: "string", const: InputType.Ack },
-                    name: { type: "string", title: "Name" },
-                }
-            }
         ]
     }
 }
@@ -304,22 +294,12 @@ function convertStep(step: Step, type: string) {
 
     if (type == 'Confirmation') {
         def.type = StepType.Input
-        def.inputs = {
-            ack: {
-                type: InputType.Ack,
-                key: 'ack'
-            }
-        }
+        def.inputs = {}
     }
 
     if (type == 'Approval') {
         def.type = StepType.Input
-        def.inputs = {
-            approve: {
-                type: InputType.Approval,
-                key: 'approval',
-            }
-        }
+        def.review = {users: []}
     }
 
     if (type == 'HttpReq') {
