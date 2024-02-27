@@ -125,6 +125,8 @@ public record ExecutionStepDto {
     [Required] public required bool
     End { get; init; }
 
+    public ReviewDto? Review { get; set; }
+
     public JsonNode?
     Output { get; init; }
 
@@ -132,6 +134,12 @@ public record ExecutionStepDto {
     StartedAt { get; init; }
     public DateTime?
     FinishedAt { get; init; }
+}
+
+public record ReviewDto {
+    [Required] public bool? Approved { get; init; }
+    [Required] public DateTime? ReviewedAt { get; init; }
+    [Required] public AuthorDto? Reviewer { get; init; }
 }
 
 public record ExecutionInputDto {
@@ -152,35 +160,6 @@ public record ExecutionInputDto {
     Users { get; init; } = [];
     [Required] public List<Guid>
     Groups { get; init; } = [];
-
-    [Required] public List<ResponseRecordDto>
-    Responses { get; init; } = [];
-}
-
-[PolyJsonConverter("type")]
-[PolyJsonConverter.SubType(typeof(AckResponseRecordDto), nameof(InputType.Ack))]
-[PolyJsonConverter.SubType(typeof(ApprovalResponseRecordDto), nameof(InputType.Approval))]
-public abstract record ResponseRecordDto {
-    [Required, JsonIgnore] public abstract InputType Type { get; }
-    [Required] public required AuthorDto
-    Author { get; init; }
-
-    protected object? _value;
-    [Required] public virtual object? Value { get => _value; init => _value = value; }
-
-    [Required] public required DateTime
-    CreatedAt { get; init; }
-}
-
-public record AckResponseRecordDto : ResponseRecordDto
-{
-    public override InputType Type { get; } = InputType.Ack;
-    public new bool? Value { get => (bool?)_value; init => _value = value; }
-}
-
-public record ApprovalResponseRecordDto : ResponseRecordDto {
-    public override InputType Type { get; } = InputType.Approval;
-    public new bool? Value { get => (bool?)_value; init => _value = value; }
 }
 
 [ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]
@@ -204,28 +183,20 @@ public record BulkResponseCreateDto
 {
     [Required]public required string
     Step { get; init; }
-    public List<ResponseDto>
-    Inputs { get; init; } = new();
+    public Dictionary<string, ResponseDto>
+    Values { get; init; } = new();
 }
 
 
 [PolyJsonConverter("type")]
-[PolyJsonConverter.SubType(typeof(AckResponseDto), nameof(InputType.Ack))]
-[PolyJsonConverter.SubType(typeof(ApprovalResponseDto), nameof(InputType.Approval))]
+[PolyJsonConverter.SubType(typeof(StringResponseDto), nameof(InputType.String))]
 public abstract record ResponseDto {
     [Required]public abstract InputType Type { get; }
-    [Required]public required string Key { get; init; }
     protected object? _value;
     public virtual object? Value { get => _value; init => _value = value; }
 }
 
-public record AckResponseDto : ResponseDto
-{
-    public override InputType Type { get; } = InputType.Ack;
-    public new bool? Value { get => (bool?)_value; init => _value = value; }
-}
-
-public record ApprovalResponseDto : ResponseDto {
-    public override InputType Type { get; } = InputType.Approval;
+public record StringResponseDto : ResponseDto {
+    public override InputType Type { get; } = InputType.String;
     public new bool? Value { get => (bool?)_value; init => _value = value; }
 }

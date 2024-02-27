@@ -9,7 +9,7 @@ public abstract class Step {
     public StepStatus Status { get; protected set; } = StepStatus.Pending;
     public string? Error { get; protected set; }
     public string? ErrorCause { get; protected set; }
-    public List<Input> Inputs { get; protected set; } = new();
+    public List<Input> Inputs { get; protected set; } = [];
     public Execution? Execution { get; private set; }
     public Guid ExecutionId { get; private set; }
     public string? NextStepKey { get; private set; }
@@ -43,7 +43,7 @@ public abstract class Step {
         NextStepKey = spec.Next;
     }
 
-    public bool IsSatisfyingInputs() =>
+    public bool IsSatisfyingInputs =>
         Inputs.Count == 0 || Inputs.All(r => r.IsSatisfied);
 
     public abstract bool IsSatisfyingRequirements();
@@ -62,22 +62,6 @@ public abstract class Step {
         var response = Inputs.Find(r => r.Id == responseId);
         if (response is null) throw new Exception("Response not found!");
         Respond(response.Key, value);
-    }
-
-    public void Respond(Response resp) {
-        var input = Inputs.Find(r => r.Key == resp.InputKey)
-        ?? throw new Exception("Input not found!");
-
-        // if (prompt.IsSatisfied) return;
-
-        switch ((input, resp)) {
-            case (AckInput ack, AckResponse ackResp):
-                ack.Respond(ackResp); break;
-            case (ApprovalInput approval, ApprovalResponse appResp):
-                approval.Respond(appResp); break;
-            default:
-                throw new Exception($"Unknown input and response pair!");
-        }
     }
 
     public virtual void Stop() {

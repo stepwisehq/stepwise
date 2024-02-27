@@ -15,7 +15,7 @@ public class TaskStep : Step {
         : base(id, orgId, key, spec) { Task = task; }
 
     public override bool IsSatisfyingRequirements() =>
-        IsSatisfyingInputs() && IsComplete;
+        IsSatisfyingInputs && IsComplete;
 
     public void HandleResult(ITaskResult result) {
         TaskOutput = result.Data;

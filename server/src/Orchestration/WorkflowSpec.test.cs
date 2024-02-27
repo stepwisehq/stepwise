@@ -21,6 +21,9 @@ public class WorkflowTest
                 "Foo1": {
                     "type": "Input",
                     "next": null,
+                    "review": {
+                        "Users": ["foo@bar.com"]
+                    },
                     "inputs": {
                       "SomeBool" : {
                         "type" : "Boolean",
@@ -30,10 +33,6 @@ public class WorkflowTest
                         "type" : "Text",
                         "label": "Enter some text pls!",
                         "default" : "Hello World!!"
-                      },
-                      "SomeApproval" : {
-                        "type" : "Approval",
-                        "label": "Enter some text pls!"
                       }
                     }
                 }
@@ -63,7 +62,6 @@ public class WorkflowTest
                     Inputs = {
                         ["Text"] = new TextInputSpec {},
                         ["Bool"] = new BooleanInputSpec {},
-                        ["Approval"] = new ApprovalInputSpec {}
                     }
                 },
                 ["Foo2"] = new InputStepSpec {
@@ -86,11 +84,9 @@ public class WorkflowTest
             Steps = {
                 ["Foo1"] = new InputStepSpec {
                     Next = "Foo2",
-                    Inputs = {
-                        ["Approval"] = new ApprovalInputSpec {
-                            Users = { "foo@bar.com" }
-                        }
-                    }
+                    Review = new ReviewSpec {
+                        Users = ["foo@bar.com"]
+                    },
                 },
                 ["Foo2"] = new InputStepSpec {
                     End = true

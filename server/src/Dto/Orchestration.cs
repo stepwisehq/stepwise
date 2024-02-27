@@ -132,6 +132,14 @@ public static class EntityDtoExtensions {
             Output = output
         };
 
+        if (step is InputStep input) {
+            dto.Review = new() {
+                Approved = input.Approved,
+                ReviewedAt = input.ReviewedAt,
+                Reviewer = input.Reviewer?.ToAuthorDto()
+            };
+        }
+
         step.Inputs.ForEach(p => {
             dto.Inputs[p.Key] = p.ToDto();
         });
@@ -146,11 +154,7 @@ public static class EntityDtoExtensions {
             Name = entity.Name,
             Type = entity.Type,
             IsSatisfied = entity.IsSatisfied,
-            Users = entity.Users,
-            Groups = entity.Groups
         };
-
-        entity.GetResponses().ForEach(r => dto.Responses.Add(r.ToDto()));
 
         return dto;
     }
@@ -177,39 +181,8 @@ public static class EntityDtoExtensions {
         return dto;
     }
 
-    public static ResponseRecordDto ToDto(this ResponseRecord resp) => EntityDtoExtensions.ToDto((dynamic) resp);
-
-    public static AckResponseRecordDto ToDto(this AckResponseRecord resp) => new() {
-        Author = resp.Author!.ToAuthorDto(),
-        CreatedAt = resp.CreatedAt
-    };
-
-    public static ApprovalResponseRecordDto ToDto(this ApprovalResponseRecord resp) => new() {
-        Author = resp.Author!.ToAuthorDto(),
-        Value = resp.Decision,
-        CreatedAt = resp.CreatedAt
-    };
-
-    public static List<Response> ToResponses(this BulkResponseCreateDto dto, Guid authorId) {
-        var responses = new List<Response>();
-
-        foreach (var prompt in dto.Inputs) {
-            Response response = prompt switch {
-                AckResponseDto ackResp => ackResp.ToResponse(authorId, dto.Step, prompt.Key),
-                ApprovalResponseDto approval => approval.ToResponse(authorId, dto.Step, prompt.Key),
-                _ => throw new Exception("Uknown type")
-            };
-            responses.Add(response);
-        }
-
-        return responses;
-    }
-
-    public static AckResponse ToResponse(this AckResponseDto dto, Guid authorId, string stepKey, string promptKey) {
-        return new AckResponse(authorId, stepKey, promptKey);
-    }
-
-    public static ApprovalResponse ToResponse(this ApprovalResponseDto dto, Guid authorId, string stepKey, string promptKey) {
-        return new ApprovalResponse(authorId, stepKey, promptKey, dto.Value!.Value);
+    public static Response ToResponses(this BulkResponseCreateDto dto, Guid authorId) {
+        var response = new Response(authorId, dto.Step, new());
+        return response;
     }
 }

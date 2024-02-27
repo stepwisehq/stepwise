@@ -185,10 +185,10 @@ public class OrchestrationController (
             .ThenInclude(e => e.Inputs)
             .Where(e => e.Id == id)
             .FirstOrDefaultAsync();
-        await _db.ExecutionResponses.
-            Where(e => e.ExecutionId == id)
-            .Include(e => e.Author)
-            .LoadAsync();
+        // await _db.ExecutionResponses.
+        //     Where(e => e.ExecutionId == id)
+        //     .Include(e => e.Author)
+        //     .LoadAsync();
 
         await _db.ExecutionData.Where(d => d.ExecutionId == id).LoadAsync();
 
@@ -218,41 +218,40 @@ public class OrchestrationController (
 
         var userId = User.GetId();
 
-        var activity = _db.ExecutionPrompts
+        var activity = _db.ExecutionSteps
             .Where(
-                p => p.Users.Contains(userId) && !p.IsSatisfied && p.Step!.Status == StepStatus.Running)
-            .Include(p => p.Step)
-            .Join(_db.RunbookExecutions, p => p.Step!.ExecutionId, r => r.ExecutionId, (Prompt, Execution) => new {Prompt, Execution})
-            .Join(_db.Runbooks, a => a.Execution.RunbookId, r => r.Id, (a, Runbook) => new {a.Prompt, a.Execution, Runbook})
+                s => ((InputStep)s).ReviewUsers.Contains(userId) && s.Status == StepStatus.Running)
+            .Join(_db.RunbookExecutions, s => s.ExecutionId, r => r.ExecutionId, (Step, Execution) => new {Step, Execution})
+            .Join(_db.Runbooks, a => a.Execution.RunbookId, r => r.Id, (a, Runbook) => new {a.Step, a.Execution, Runbook})
             .ToList();
 
-        var stepsWithRunbookEx = activity.Select(p => new {p.Prompt.Step, p.Execution, p.Runbook}).DistinctBy(a => a.Step).ToList();
+        var stepsWithRunbookEx = activity.Select(a => new {a.Step, a.Execution, a.Runbook}).DistinctBy(a => a.Step).ToList();
 
-        return stepsWithRunbookEx.Select(a => a.Step!.ToStepActivityDto(a.Execution.Id, a.Runbook.Name)).ToList();
+        return stepsWithRunbookEx.Select(a => a.Step.ToStepActivityDto(a.Execution.Id, a.Runbook.Name)).ToList();
     }
 
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:guid}/responses", Name = "ExecutionResponseCreate")]
-    public async Task<ActionResult<bool>> PostResponse(int orgId, Guid executionId, [Required]ResponseCreateDto dto) {
-        var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
-        if (!authResult.Succeeded) return Forbid();
+    // [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:guid}/responses", Name = "ExecutionResponseCreate")]
+    // public async Task<ActionResult<bool>> PostResponse(int orgId, Guid executionId, [Required]ResponseCreateDto dto) {
+    //     var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
+    //     if (!authResult.Succeeded) return Forbid();
 
-        var execution = await _db.Executions
-            .Include(e => e.Workflow)
-            .Include(e => e.Steps)
-            .ThenInclude(e => e.Inputs)
-            .Where(e => e.Id == executionId)
-            .FirstAsync();
-        await _db.ExecutionResponses.Where(e => e.ExecutionId == executionId).LoadAsync();
-        execution.Init();
+    //     var execution = await _db.Executions
+    //         .Include(e => e.Workflow)
+    //         .Include(e => e.Steps)
+    //         .ThenInclude(e => e.Inputs)
+    //         .Where(e => e.Id == executionId)
+    //         .FirstAsync();
+    //     await _db.ExecutionResponses.Where(e => e.ExecutionId == executionId).LoadAsync();
+    //     execution.Init();
 
 
-        execution.Respond(dto.Step, dto.Input, dto.GetValue());
-        execution.Run();
+    //     execution.Respond(dto.Step, dto.Input, dto.GetValue());
+    //     execution.Run();
 
-        await _db.SaveChangesAsync();
+    //     await _db.SaveChangesAsync();
 
-        return true;
-    }
+    //     return true;
+    // }
 
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:guid}/responses-bulk", Name = "ExecutionResponseBulkCreate")]
     public async Task<ActionResult<bool>> PostBulkResponse(int orgId, Guid executionId, [Required]BulkResponseCreateDto dto) {

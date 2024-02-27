@@ -118,13 +118,11 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         return workflow;
     }
 
-    public async Task Respond(int orgId, Guid executionId, List<Response> responses) {
+    public async Task Respond(int orgId, Guid executionId, Response response) {
         await using var tx = await _db.Database.UseExistingOrNewTransaction();
 
         var execution = await _LoadForUpdate(executionId);
-        foreach (var response in responses) {
-            execution.Respond(response);
-        }
+        execution.Respond(response);
 
         var report = execution.Run();
         await _Schedule(orgId, report);
@@ -225,7 +223,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
             .Where(e => e.Id == executionId)
             .FirstAsync();
 
-        await _db.ExecutionResponses.Where(e => e.ExecutionId == executionId).LoadAsync();
+        // await _db.ExecutionResponses.Where(e => e.ExecutionId == executionId).LoadAsync();
         execution.Init();
 
         return execution;

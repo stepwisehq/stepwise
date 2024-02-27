@@ -1,6 +1,6 @@
 using StepWise.Orchestration;
 
-public static class BuiilderExtensions {
+public static class BuilderExtensions {
     public static Execution Create(this WorkflowRevision rev, BuildContext? ctx = null) {
         ctx ??= new();
         ctx = ctx with { OrgId = rev.OrgId };
@@ -41,12 +41,14 @@ public static class BuiilderExtensions {
             Input input = stateInput switch {
                 // BooleanPromptSpec => new PromptBool() { Key = key, Name = statePrompt.Name, ExecutionStep = this},
                 // TextPromptSpec => new PromptText() { Key = key, Name = statePrompt.Name, ExecutionStep = this},
-                ApprovalInputSpec spec => spec.Create(key, ctx),
-                AckInputSpec => new AckInput() { Key = key, Name = stateInput.Name },
+                // AckInputSpec => new AckInput() { Key = key, Name = stateInput.Name },
                 _ => throw new ArgumentException("Unsupported")
             };
             return input;
         }).ToList();
+
+        var users = spec.Review?.Users.Select(u => ctx.UserMap[u]).ToList() ?? [];
+        var groups = spec.Review?.Groups.Select(g => ctx.GroupMap[g]).ToList() ?? [];
 
         var step = new InputStep(
             orgId: ctx.OrgId,
@@ -55,8 +57,8 @@ public static class BuiilderExtensions {
             spec: spec,
             inputs: inputs
         ) {
-            // ReferencedGroups = prompts.SelectMany(p => p.Groups).Distinct().ToList(),
-            // ReferencedUsers = prompts.SelectMany(p => p.Users).Distinct().ToList()
+            ReviewUsers = users,
+            ReviewGroups = groups
         };
 
         return step;

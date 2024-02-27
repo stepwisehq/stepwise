@@ -155,7 +155,14 @@ public class InputStepSpec : AbstractStepSpec {
     public string ReturnPath { get; init; } = "$";
     public string OutputPath { get; init; } = "$";
 
+    public ReviewSpec? Review { get; init; }
+
     public override bool IsTerminal => End;
+}
+
+public class ReviewSpec {
+    public List<string> Users { get; init; } = [];
+    public List<string> Groups { get; init; } = [];
 }
 
 public class GroupStepSpec : AbstractStepSpec {
@@ -174,8 +181,6 @@ public class GroupStepSpec : AbstractStepSpec {
 [PolyJsonConverter("type")]
 [PolyJsonConverter.SubType(typeof(BooleanInputSpec), nameof(InputType.Boolean))]
 [PolyJsonConverter.SubType(typeof(TextInputSpec), nameof(InputType.Text))]
-[PolyJsonConverter.SubType(typeof(ApprovalInputSpec), nameof(InputType.Approval))]
-[PolyJsonConverter.SubType(typeof(AckInputSpec), nameof(InputType.Ack))]
 public abstract class InputSpec {
     [Required]
     public abstract InputType
@@ -211,42 +216,31 @@ public class TextInputSpec : InputSpec<string?>, IInput<string?> {
     public override InputType Type { get; } = InputType.Text;
 }
 
-public class ApprovalInputSpec : InputSpec<bool?>, IInput<bool?> {
-    public override InputType Type { get; } = InputType.Approval;
-
-    public List<string> Users { get; init; } = new();
-    public List<string> Groups { get; init; } = new();
-}
-
-public class AckInputSpec : InputSpec<bool?>, IInput<bool?> {
-    public override InputType Type { get; } = InputType.Ack;
-}
-
-
 public static class WorkFlowExtensions {
     public static WorkflowInfo Info(this WorkflowSpec wf) {
         var info = new WorkflowInfo();
 
+        List<string> users = [];
+        List<string> groups = [];
+
         foreach (var step in wf.Steps.Values) {
             if (step is InputStepSpec stepSpec) {
-                foreach (var input in stepSpec.Inputs.Values) {
-                    if (input is ApprovalInputSpec approval) {
-                        info.Users.AddRange(approval.Users);
-                        info.Groups.AddRange(approval.Groups);
-                    }
-                }
+                users.AddRange(stepSpec.Review?.Users ?? []);
+                groups.AddRange(stepSpec.Review?.Groups ?? []);
             }
         }
+
+        info.Users.AddRange(users.Distinct());
+        info.Groups.AddRange(groups.Distinct());
+
         return info;
     }
 }
 
-
 public record WorkflowInfo {
-    public List<string> Users { get; init; } = new();
-    public List<string> Groups { get; init; } = new();
+    public List<string> Users { get; init; } = [];
+    public List<string> Groups { get; init; } = [];
 }
-
 
 public static class AbstractStepSpecExtensions {
     public static JsonNode? RenderInput(this AbstractStepSpec spec, JsonNode? input) {

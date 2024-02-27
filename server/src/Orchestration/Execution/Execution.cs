@@ -170,18 +170,17 @@ public class Execution : IHasInit {
         return this;
     }
 
-    // public Execution TaskFailed(string stepKey, ITaskResult result) {
-    //     if (!StepsByKey.TryGetValue(stepKey, out var step)) throw new Exception($"State {stepKey} not found!");
-    //     if (step is not TaskStep task) throw new Exception($"Step {stepKey} is not a task!");
-
-    //     task.Fail(result);
-
-    //     return this;
-    // }
+    public Execution Review(Review review) {
+        if (!StepsByKey.TryGetValue(review.StepKey, out var exState)) throw new Exception($"State {review.StepKey} not found!");
+        if (exState is not InputStep input) throw new Exception($"State {review.StepKey} is not an input step!");
+        input.Review(review);
+        return this;
+    }
 
     public Execution Respond(Response resp) {
         if (!StepsByKey.TryGetValue(resp.StepKey, out var exState)) throw new Exception($"State {resp.StepKey} not found!");
-        exState.Respond(resp);
+        if (exState is not InputStep input) throw new Exception($"State {resp.StepKey} is not an input step!");
+        input.Respond(resp);
         return this;
     }
 

@@ -25,6 +25,9 @@ public enum InputType {
     File = 5,
     Approval = 6,
     Ack = 7,
+    String = 8,
+    Float = 9,
+    Int = 10,
 }
 
 public interface IInput<T> {

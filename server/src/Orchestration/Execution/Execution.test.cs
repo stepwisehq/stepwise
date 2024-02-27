@@ -44,7 +44,7 @@ public class ExecutionTest
     }
 
     [Fact]
-    public void HoldsWhenAckInputsAreNotSatisfied() {
+    public void HoldsWhenInputNotSubmitted() {
         var workflow = new WorkflowRevision() {
             OrgId = 0,
             AuthorId = Guid.NewGuid(),
@@ -53,9 +53,6 @@ public class ExecutionTest
                 Steps = new() {
                     ["Foo1"] = new InputStepSpec() {
                         Next = "Foo2",
-                        Inputs = new() {
-                            ["Stuff"] = new AckInputSpec() {}
-                        }
                     },
                     ["Foo2"] = new PassStepSpec() {
                         End = true
@@ -70,12 +67,12 @@ public class ExecutionTest
         execution.CurrentStep!.Key.Should().Be("Foo1");
         var state = execution.StepsByKey["Foo1"];
         state.Status.Should().Be(StepStatus.Running);
-        execution.Respond(new AckResponse(Guid.Empty, "Foo1", "Stuff")).Run();
+        execution.Respond(new(Guid.Empty, "Foo1", [])).Run();
         execution.CurrentStep!.Key.Should().Be("Foo2");
     }
 
     [Fact]
-    public void HoldsWhenApprovalInputsAreNotSatisfied() {
+    public void HoldsWhenReviewNotSatisfied() {
         var userId = Guid.NewGuid();
 
         var workflow = new WorkflowRevision() {
@@ -86,11 +83,9 @@ public class ExecutionTest
                 Steps = new() {
                     ["Foo1"] = new InputStepSpec() {
                         Next = "Foo2",
-                        Inputs = new() {
-                            ["Stuff"] = new ApprovalInputSpec() {
-                                Users = { "foo@bar.com" }
-                            }
-                        }
+                        Review = new() {
+                            Users = ["foo@bar.com"]
+                        },
                     },
                     ["Foo2"] = new PassStepSpec() {
                         End = true
@@ -107,7 +102,7 @@ public class ExecutionTest
         execution.CurrentStep!.Key.Should().Be("Foo1");
         var state = execution.StepsByKey["Foo1"];
         state.Status.Should().Be(StepStatus.Running);
-        execution.Respond(new ApprovalResponse(userId, "Foo1", "Stuff", true)).Run();
+        execution.Review(new() {AuthorId = userId, StepKey = "Foo1", Decision = true});
         execution.CurrentStep!.Key.Should().Be("Foo2");
     }
 

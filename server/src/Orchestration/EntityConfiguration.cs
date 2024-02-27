@@ -49,13 +49,13 @@ public class OrchestrationEntityConfiguration {
         //     .HasForeignKey("ExecutionId", "ExecutionStateId");
     }
 
-    private void Configure(EntityTypeBuilder<ResponseRecord> builder) {
-        builder.ToTable("wf_responses");
-        builder.Property(r => r.CreatedAt).HasDefaultValueSql("now()");
-        builder.HasDiscriminator<InputType>("response_type")
-            .HasValue<AckResponseRecord>(InputType.Ack)
-            .HasValue<ApprovalResponseRecord>(InputType.Approval);
-    }
+    // private void Configure(EntityTypeBuilder<ResponseRecord> builder) {
+    //     builder.ToTable("wf_responses");
+    //     builder.Property(r => r.CreatedAt).HasDefaultValueSql("now()");
+    //     builder.HasDiscriminator<InputType>("response_type")
+    //         .HasValue<AckResponseRecord>(InputType.Ack)
+    //         .HasValue<ApprovalResponseRecord>(InputType.Approval);
+    // }
 
     // private void ConfigureBreakpoint(EntityTypeBuilder<BreakPoint> builder) {
     //     builder.ToTable("workflow_breakpoints");
@@ -68,8 +68,8 @@ public class OrchestrationEntityConfiguration {
         builder.Entity<Input>()
             .ToTable("wf_inputs")
             .HasDiscriminator<InputType>("input_type")
-            .HasValue<AckInput>(InputType.Ack)
-            .HasValue<ApprovalInput>(InputType.Approval);
+            .HasValue<BoolInput>(InputType.Boolean);
+            // .HasValue<ApprovalInput>(InputType.Approval);
     }
 
 
@@ -86,7 +86,7 @@ public class OrchestrationEntityConfiguration {
 
         Configure(builder.Entity<Step>());
 
-        Configure(builder.Entity<ResponseRecord>());
+        // Configure(builder.Entity<ResponseRecord>());
         // ConfigureBreakpoint(builder.Entity<BreakPoint>());
         ConfigureExecutionResponse(builder);
         builder.Entity<ExecutionData>()

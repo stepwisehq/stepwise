@@ -80,9 +80,7 @@ public class StepWiseDbContext :
     public DbSet<Step>
     ExecutionSteps { get; set; } = null!;
     public DbSet<Input>
-    ExecutionPrompts { get; set; } = null!;
-    public DbSet<ResponseRecord>
-    ExecutionResponses { get; set; } = null!;
+    ExecutionInputs { get; set; } = null!;
     public DbSet<ExecutionAttachment>
     ExecutionAttachments { get; set; } = null!;
     public DbSet<ExecutionData>
