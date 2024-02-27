@@ -123,10 +123,10 @@ export class WorkflowStore {
         wf.updateFromExecutionDto(executionDto)
     }
 
-    async response(orgId: number, executionId: string, step: string, prompt: string, value: any) {
+    async response(orgId: number, executionId: string, step: string, input: string, value: any) {
         await this.sw.executionResponseCreate(orgId, executionId, {
             step,
-            prompt,
+            input,
             value
         })
         const executionDto = await this.sw.executionGet(executionId)

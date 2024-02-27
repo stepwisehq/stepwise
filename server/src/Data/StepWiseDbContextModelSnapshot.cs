@@ -1632,7 +1632,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnName("input_type");
 
                     b.HasKey("Id")
-                        .HasName("pk_wf_inputs");
+                        .HasName("pk_execution_inputs");
 
                     b.HasIndex("StepId", "Key")
                         .IsUnique()
@@ -1852,9 +1852,42 @@ namespace StepWise.Data.Migrations
 
                     b.Property<bool?>("Value")
                         .HasColumnType("boolean")
-                        .HasColumnName("value");
+                        .HasColumnName("bool_input_value");
 
                     b.HasDiscriminator().HasValue(InputType.Boolean);
+                });
+
+            modelBuilder.Entity("StepWise.Orchestration.FloatInput", b =>
+                {
+                    b.HasBaseType("StepWise.Orchestration.Input");
+
+                    b.Property<double?>("Value")
+                        .HasColumnType("double precision")
+                        .HasColumnName("float_input_value");
+
+                    b.HasDiscriminator().HasValue(InputType.Float);
+                });
+
+            modelBuilder.Entity("StepWise.Orchestration.IntInput", b =>
+                {
+                    b.HasBaseType("StepWise.Orchestration.Input");
+
+                    b.Property<long?>("Value")
+                        .HasColumnType("bigint")
+                        .HasColumnName("int_input_value");
+
+                    b.HasDiscriminator().HasValue(InputType.Int);
+                });
+
+            modelBuilder.Entity("StepWise.Orchestration.StringInput", b =>
+                {
+                    b.HasBaseType("StepWise.Orchestration.Input");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("text")
+                        .HasColumnName("string_input_value");
+
+                    b.HasDiscriminator().HasValue(InputType.String);
                 });
 
             modelBuilder.Entity("StepWise.Orchestration.InputStep", b =>
@@ -2362,7 +2395,7 @@ namespace StepWise.Data.Migrations
                         .HasForeignKey("StepId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_wf_inputs_wf_steps_step_id");
+                        .HasConstraintName("fk_execution_inputs_execution_steps_step_id");
 
                     b.Navigation("Step");
                 });

@@ -62,14 +62,21 @@ public class OrchestrationEntityConfiguration {
     //     builder.HasKey("ExecutionId", "Step", "Status");
     // }
 
-    private void ConfigureExecutionResponse(ModelBuilder builder) {
+    private void ConfigureInputs(ModelBuilder builder) {
         builder.Entity<Input>()
             .HasIndex(p => new { p.StepId, p.Key }).IsUnique();
         builder.Entity<Input>()
             .ToTable("wf_inputs")
             .HasDiscriminator<InputType>("input_type")
-            .HasValue<BoolInput>(InputType.Boolean);
-            // .HasValue<ApprovalInput>(InputType.Approval);
+            .HasValue<BoolInput>(InputType.Boolean)
+            .HasValue<StringInput>(InputType.String)
+            .HasValue<IntInput>(InputType.Int)
+            .HasValue<FloatInput>(InputType.Float);
+
+        builder.Entity<BoolInput>().Property(i => i.Value).HasColumnName("bool_input_value");
+        builder.Entity<StringInput>().Property(i => i.Value).HasColumnName("string_input_value");
+        builder.Entity<IntInput>().Property(i => i.Value).HasColumnName("int_input_value");
+        builder.Entity<FloatInput>().Property(i => i.Value).HasColumnName("float_input_value");
     }
 
 
@@ -88,7 +95,7 @@ public class OrchestrationEntityConfiguration {
 
         // Configure(builder.Entity<ResponseRecord>());
         // ConfigureBreakpoint(builder.Entity<BreakPoint>());
-        ConfigureExecutionResponse(builder);
+        ConfigureInputs(builder);
         builder.Entity<ExecutionData>()
             .ToTable("wf_data")
             .Property(d => d.Data)
