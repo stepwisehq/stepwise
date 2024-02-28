@@ -14,7 +14,7 @@ const meta = {
 } satisfies Meta<typeof SchemaForm>
 
 export default meta
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<typeof meta>
 
 export const BasicForm = {
     render: () => {
@@ -96,7 +96,7 @@ export const BasicForm = {
         }
 
         return (
-        <SchemaForm schema={schema} uiSchema={uiSchema} formData={data} validator={validator} onChange={console.log} />
+        <SchemaForm readonly={true} schema={schema} uiSchema={uiSchema} formData={data} validator={validator} onChange={console.log} />
         )
     }
 }

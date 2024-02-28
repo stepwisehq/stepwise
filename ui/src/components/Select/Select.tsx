@@ -16,22 +16,27 @@ import { IconChevronDown } from '@tabler/icons-react'
 
 interface SelectProps<T extends object>
     extends Omit<AriaSelectProps<T>, 'children'> {
-    label?: string;
-    description?: string;
-    errorMessage?: string;
+    label?: string
+    description?: string
+    errorMessage?: string
+    isReadonly?: boolean
     children?: React.ReactNode | ((item: T) => React.ReactNode)
 }
 
-export function Select<T extends object>(
-    { label, description, errorMessage, children, ...props }: SelectProps<T>
+export function SwSelect<T extends object>(
+    { label, description, errorMessage, children, isReadonly, ...props }: SelectProps<T>
 ) {
     return (
         <AriaSelect {...props}>
             {label && <Label className="block text-gray-700 text-sm font-bold mb-2">{label}</Label>}
+            {!isReadonly ?
             <SwButton>
                 <SwText><SelectValue /></SwText>
                 <SwIcon icon={IconChevronDown}/>
-            </SwButton>
+            </SwButton> :
+            <div className='h-[32px] p-1 inline-block'>
+                <SelectValue/>
+            </div>}
             {description && <Text slot="description">{description}</Text>}
             {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
             <SwPopover>

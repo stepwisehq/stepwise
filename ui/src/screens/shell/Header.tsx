@@ -16,7 +16,7 @@ import { RunbookSearchBar } from "@/components/widgets/RunbookSearch"
 import { SwToggleButton } from "@/components"
 import { useAppStore } from "@/stores/AppStore"
 import { useOrgCtx } from "@/stores/OrgStore"
-import { SwSelectItem, Select } from "@/components/Select/Select"
+import { SwSelectItem, SwSelect } from "@/components/Select/Select"
 import { useNavigate } from "react-router-dom"
 import { UserAvatar } from "@/components/widgets/user/UserAvatar"
 
@@ -96,7 +96,7 @@ const OrgMenu = observer(() => {
         return <span className="uppercase font-medium text-gray-800 dark:text-gray-300 tracking-tightest text-lg">{orgCtx.org?.name ?? ""}</span>
     else
         return (
-            <Select
+            <SwSelect
                 selectedKey={orgCtx.orgId?.toString()}
                 onSelectionChange={(key) => {
                     if (!key) return
@@ -104,7 +104,7 @@ const OrgMenu = observer(() => {
                     orgCtx.orgId = Number.parseInt(key.toString())
                 }}>
                 {orgs.orgs.map(o => <SwSelectItem key={o.id} id={o.id.toString()}>{o.name}</SwSelectItem>)}
-            </Select>
+            </SwSelect>
         )
 })
 

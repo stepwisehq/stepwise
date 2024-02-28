@@ -22,7 +22,7 @@ const BaseIconStyles = {
         xxxl: 'w-32 h-32',
     }
 }
-const iconMap = {
+export const iconMap = {
     'Confirmation': {
         icon: IconChecks,
         color: 'bg-[#289217]',

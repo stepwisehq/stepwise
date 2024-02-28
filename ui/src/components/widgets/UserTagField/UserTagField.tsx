@@ -3,6 +3,7 @@ import { SwIcon } from "@/components/Icon/Icon"
 import { SwTagField, SwTagFieldItemBase, SwTagFieldProps } from "@/components/TagField/TagField"
 import { OrgContext } from "@/contexts"
 import { useUserCtx } from "@/stores/UserStore"
+import { cn } from "@/util/cn"
 import { IconX } from "@tabler/icons-react"
 import { useContext } from "react"
 import { ListBoxItem, ListBoxItemProps, Tag } from "react-aria-components"
@@ -40,13 +41,14 @@ export interface UserTagFieldViewProps<T extends SwTagFieldItemBase> extends Omi
     items: AsyncListData<T>
 }
 
-export function UserTagFieldView<T extends SwTagFieldItemBase>({items, onChange, tagItems}: UserTagFieldViewProps<T>) {
+export function UserTagFieldView<T extends SwTagFieldItemBase>({items, onChange, tagItems, label, isReadOnly}: UserTagFieldViewProps<T>) {
+    console.log(isReadOnly)
     return <>
-        <SwTagField label="Users" items={items.items} tagItems={tagItems} onChange={onChange} onInputChange={value => items.setFilterText(value)}>
+        <SwTagField isReadOnly={isReadOnly} label={label} items={items.items} tagItems={tagItems} onChange={onChange} onInputChange={value => items.setFilterText(value)}>
             {items => <Tag textValue={items.name} className={({isDisabled}) => `${isDisabled && 'text'}`}>
-                <div className='flex items-center pl-2 pr-1 rounded-full border-[1.5px] border-gray-500'>
+                <div className={cn('flex items-center pl-2 pr-1 rounded-full border-[1.5px] border-gray-500 bg-white', isReadOnly && 'font-mono')}>
                     {items.name}
-                    <SwButton size="xs" variant='icon' slot="remove"><SwIcon icon={IconX}/></SwButton>
+                    {!isReadOnly && <SwButton className="bg-white" isDisabled={isReadOnly} size="xs" variant='icon' slot="remove"><SwIcon icon={IconX}/></SwButton>}
                 </div>
             </Tag>}
             {item => <SearchItem textValue={item.id} id={item.id} className={({isDisabled}) => `${isDisabled && 'text-slate-300'}`}>

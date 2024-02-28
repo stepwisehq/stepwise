@@ -87,6 +87,7 @@ export interface StepState {
     review?: {
         reviewedAt: Date
         reviewer: IUser
+        approved: boolean
     }
 }
 

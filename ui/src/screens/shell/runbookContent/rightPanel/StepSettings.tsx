@@ -7,7 +7,7 @@ import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { useTaskStore } from '@/stores/Tasks'
 import { useWorkflowStore } from '@/stores/Workflow'
 import { AbstractStep, TaskStep, StepType, InputStep, InputType, Step, InputStepFlavor, ITaskStep } from "@/stores/WorkflowDefinition"
-import { SwSelectItem, Select } from '../../../../components/Select/Select'
+import { SwSelectItem, SwSelect } from '../../../../components/Select/Select'
 import { UploadStore } from '@/stores/Upload'
 import { useExecutionAttachmentStore } from '@/stores/AttachmentStore'
 import { StepName } from '@/editor/nodes/step-block/component/StepName'
@@ -148,7 +148,8 @@ const StepSettings = observer(({step}: StepSettingProps) => {
     return (
         <div className='h-full sw-scroller--slim p-3'>
             <StepName name={vm.displayName}  size="xxl"/>
-            <Select
+            <SwSelect
+                isReadonly={readOnly}
                 label="Type"
                 selectedKey={stepType(vm)}
                 onSelectionChange={(e) => {
@@ -162,7 +163,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
                 <StepSelectItem id="Confirmation" label="Confirmation" icon={IconHandClick}/>
                 <StepSelectItem id="Approval" label="Approval" icon={IconHandClick}/>
                 <StepSelectItem id="HttpReq" label="HTTP Request" icon={IconWebhook}/>
-            </Select>
+            </SwSelect>
 
             <ConcreteStepSettings
                 readonly={workspaceCtx.mode != WorkspaceMode.Write}

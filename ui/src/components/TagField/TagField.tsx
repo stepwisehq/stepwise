@@ -66,11 +66,12 @@ export function SwTagField<T extends SwTagFieldItemBase>(
         <div>
             <Label>{label}</Label>
             <div
-                className='border py-2 rounded-md overflow-hidden min-w-0 w-full flex items-center ring-1 ring-inset ring-gray-400'
+                className='border p-2 rounded-md overflow-hidden min-w-0 w-full flex items-center ring-1 ring-inset ring-gray-400'
                 onClick={() => ref.current?.focus()}
             >
-                <SwIcon className='m-2' size={15} icon={IconSearch}/>
+                {!props.isReadOnly && <SwIcon className='m-2' size={15} icon={IconSearch}/>}
                 <ComboBox
+                    isReadOnly={!!props.isReadOnly}
                     aria-labelledby='foo'
                     className='flex-grow'
                     {...props} menuTrigger='manual'
@@ -89,9 +90,9 @@ export function SwTagField<T extends SwTagFieldItemBase>(
                                 {children[0]}
                             </TagList>
                     </TagGroup>
-                    <div className={`flex items-center relative ${tagItems.length && 'mt-2'}`}>
+                    {!props.isReadOnly && <div className={`flex items-center relative ${tagItems.length && 'mt-2'}`}>
                         <SwInput ref={ref} />
-                    </div>
+                    </div>}
                     {description && <Text slot="description">{description}</Text>}
                     {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
                     <SwPopover>
@@ -102,7 +103,7 @@ export function SwTagField<T extends SwTagFieldItemBase>(
                         </div>
                     </SwPopover>
                 </ComboBox>
-                <SwButton variant='icon' onPress={() => _onRemove(new Set(tagItems.map(i => i.id)))}><SwIcon icon={IconX}/></SwButton>
+                {!props.isReadOnly && <SwButton variant='icon' onPress={() => _onRemove(new Set(tagItems.map(i => i.id)))}><SwIcon icon={IconX}/></SwButton>}
             </div>
         </div>
     </>

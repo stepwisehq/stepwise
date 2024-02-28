@@ -114,32 +114,33 @@ const StepItem = ({step, index}: {step: Step, index: number}) => {
 
 const StepSummary = ({step}: {step: Step}) => {
     if (step instanceof InputStep)
-        return <PromptStepSummary step={step}/>
+        return <ItemStepSummary step={step}/>
     else
         return <></>
 }
 
-
-const PromptStepSummary = ({step}: {step: InputStep}) => {
-    return <>{[...step.inputs.values()].map(p => <PromptItem prompt={p}/>)}</>
+const ItemStepSummary = ({step}: {step: InputStep}) => {
+    return <>
+        {step?.state?.submittedAt && <div className="flex gap-2">
+            <span>Submitter:</span>
+            <span>{step?.state?.submitter?.userName}</span>
+            <span>{step.state?.submittedAt?.toLocaleString()}</span>
+        </div>}
+        {step?.state?.review?.reviewedAt && <div className="flex gap-2">
+            <span>Reviewer:</span>
+            <span>{step?.state?.review?.reviewer?.userName}</span>
+            <span>{step.state?.review?.reviewedAt?.toLocaleString()}</span>
+            <span>{step.state?.review?.approved ? 'Approved' : 'Rejected'}</span>
+        </div>}
+        {[...step.inputs.values()].map(p => <Item prompt={p}/>)}
+    </>
 }
 
-
-const PromptItem = observer(({prompt}: {prompt: Input}) => {
-    console.log("Prompt summary", prompt)
+const Item = observer(({prompt}: {prompt: Input}) => {
     return <div>
         {prompt.key}
         <div className="ml-2">
-            {prompt.state?.responses.map(r => <ResponseItem resp={r}/>)}
-        </div>
-    </div>
-})
 
-const ResponseItem = observer(({resp}: {resp: ResponseRec}) => {
-    console.log('ResponseItem', resp)
-    return <div className="flex gap-2">
-        <span>{resp.author.userName}</span>
-        <span>{resp.createdAt.toLocaleString()}</span>
-        <span>{`${resp.value ?? ''}`}</span>
+        </div>
     </div>
 })

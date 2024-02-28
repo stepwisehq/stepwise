@@ -24,7 +24,7 @@ import { SwButton } from '../Button/Button'
 import { SwCheckbox } from '../Checkbox/Checkbox'
 
 import "./SchemaForm.css"
-import { SwSelectItem, Select } from '../Select/Select'
+import { SwSelectItem, SwSelect } from '../Select/Select'
 import { SwTagField } from '../TagField/TagField'
 import { useListData } from 'react-stately'
 import { Tag } from 'react-aria-components'
@@ -69,14 +69,19 @@ const templates: Partial<TemplatesType> = {
             </WrapIfAdditionalTemplate>
         )
     },
+    // ArrayFieldTemplate: () => {
+    //     return <>Foo</>
+    // },
     ArrayFieldItemTemplate: (props: ArrayFieldTemplateItemType) => {
-        const { hasToolbar, hasRemove, index, onDropIndexClick } = props
+        const { readonly, hasToolbar, hasRemove, index, onDropIndexClick } = props
+
+        const displayToolbar = !readonly && hasToolbar
 
         const drop = onDropIndexClick(index)
 
         return <div className='flex items-center gap-2'>
             {props.children}
-            {hasToolbar && (
+            {displayToolbar && (
                 <div className='flex items-center'>
                     {hasRemove && (
                         <SwButton
@@ -134,7 +139,7 @@ const templates: Partial<TemplatesType> = {
         },
         AddButton: (props: IconButtonProps) => {
             return (
-            <SwButton slot="rjsf" onPress={(e) => {
+            <SwButton isDisabled={props.disabled} slot="rjsf" onPress={(e) => {
                 const event = e as any
                 event.preventDefault = () => {}
                 props.onClick!(e as any)
@@ -146,7 +151,7 @@ const templates: Partial<TemplatesType> = {
         },
         RemoveButton: (props: IconButtonProps) => {
             return (
-            <SwButton slot="rjsf" onPress={(e) => {
+            <SwButton isDisabled={props.disabled} slot="rjsf" onPress={(e) => {
                 const event = e as any
                 event.preventDefault = () => {}
                 props.onClick!(e as any)
@@ -197,7 +202,7 @@ const theme: ThemeProps = {
         //     </SwTagField>
         // },
         CheckboxWidget: (props) => {
-            const { label, value, onChange } = props
+            const { label, value, onChange, readonly } = props
             console.log("Checkbox", props)
 
             const _onChange = (e: boolean) => {
@@ -206,7 +211,7 @@ const theme: ThemeProps = {
             }
 
             return (
-                <SwCheckbox isSelected={!!value} onChange={_onChange}>
+                <SwCheckbox isReadOnly={readonly} isSelected={!!value} onChange={_onChange}>
                     {label}
                 </SwCheckbox>
             )
@@ -217,7 +222,7 @@ const theme: ThemeProps = {
             const { enumOptions, enumDisabled, emptyValue: optEmptyVal } = options
             console.log("select props", props)
             return (
-                <Select
+                <SwSelect
                     key={id}
                     label={!hideLabel ? label : undefined}
                     isDisabled={props.readonly}
@@ -233,7 +238,7 @@ const theme: ThemeProps = {
                         </SwSelectItem>
                         )
                     })}
-                </Select>
+                </SwSelect>
             )
         },
     }

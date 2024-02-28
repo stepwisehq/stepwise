@@ -54,7 +54,7 @@ export const ApprovalStepSetting = observer(({step, onSubmit, reset, isDirty, se
                 setIsDirty(false)
             }}
         >
-            <ReviewSettings setIsDirty={setIsDirty} step={step}/>
+            <ReviewSettings setIsDirty={setIsDirty} step={step} readonly={readonly}/>
             {/* <PromptSettings setIsDirty={setIsDirty} step={step}/> */}
             <div className="mt-4">
                 <SplitGroup>
@@ -67,7 +67,7 @@ export const ApprovalStepSetting = observer(({step, onSubmit, reset, isDirty, se
     </div>
 })
 
-const ReviewSettings = observer(({step, setIsDirty}: {step: InputStep, setIsDirty: (val: boolean) => void}) => {
+const ReviewSettings = observer(({step, setIsDirty, readonly}: {step: InputStep, readonly: boolean, setIsDirty: (val: boolean) => void}) => {
     const review = step.review
 
     if (!review) return <></>
@@ -79,7 +79,7 @@ const ReviewSettings = observer(({step, setIsDirty}: {step: InputStep, setIsDirt
     }
 
     return <>
-        <UserTagField tagItems={review.users.map(u => ({id: u, name: u, orgId: 0}))} onChange={(value) => _onUsersChange(value)}/>
+        <UserTagField label="Reviewers" isReadOnly={readonly} tagItems={review.users.map(u => ({id: u, name: u, orgId: 0}))} onChange={(value) => _onUsersChange(value)}/>
     </>
 })
 

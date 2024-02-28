@@ -37,6 +37,7 @@ const InputInternals = forwardRef((props: SwTextFieldProps, ref: Ref<HTMLInputEl
         description,
         errorMessage,
         icon,
+        isReadOnly,
         ...otherProps
     } = props
 
@@ -48,7 +49,7 @@ const InputInternals = forwardRef((props: SwTextFieldProps, ref: Ref<HTMLInputEl
         <div className={clsx(
             "textfield__input-wrapper relative flex items-center",
         )}>
-            <SwInput withIcon={!!icon} ref={ref}/>
+            <SwInput withIcon={!!icon} ref={ref} readOnly={!!isReadOnly} />
             {icon && <Icon className="absolute left-1 text-gray-500" icon={icon}/>}
         </div>
         {description && <Text slot="description">{description}</Text>}
