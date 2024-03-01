@@ -40,7 +40,7 @@ public class WorkflowService : IWorkflowService {
 
     public async Task<List<ExecutionDto>> ListExecutions(ListExecutionReq dto,
         CallContext context = default) {
-        var executions = await _db.Executions.Where(e => e.OrgId == dto.OrgId).ToListAsync();
+        var executions = await _db.Run.Where(e => e.OrgId == dto.OrgId).ToListAsync();
 
         return executions.Select(e => e.ToDto()).ToList();
     }

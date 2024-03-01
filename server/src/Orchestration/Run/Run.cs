@@ -6,7 +6,7 @@ using StepWise.Data.Models.Interceptors;
 namespace StepWise.Orchestration;
 
 
-public enum ExecutionCommand {
+public enum RunCommand {
     Hold = 0,
     Continue = 1,
     Error = 2,
@@ -34,13 +34,13 @@ public class BreakPoint {
     public StepStatus Status { get; init; } = StepStatus.Pending;
 }
 
-public class Execution : IHasInit {
+public class Run : IHasInit {
     public Guid
     Id { get; init; } = Guid.NewGuid();
     public int
     OrgId { get; private set; }
-    public ExecutionStatus
-    Status { get; private set; } = ExecutionStatus.Running;
+    public RunStatus
+    Status { get; private set; } = RunStatus.Running;
     public WorkflowRevision
     Workflow { get; init; } = null!;
 
@@ -60,7 +60,7 @@ public class Execution : IHasInit {
     public Dictionary<string, Step>
     StepsByKey { get; } = new();
 
-    public List<ExecutionData>
+    public List<RunData>
     Data { get; init; } = new();
 
     public DateTime
@@ -79,22 +79,22 @@ public class Execution : IHasInit {
     _report { get; set; } = new();
 
     // Entity Framework constructor
-    private Execution(
+    private Run(
         Guid id,
         int orgId,
-        ExecutionStatus status)
+        RunStatus status)
     {
         Id = id;
         OrgId = orgId;
         Status = status;
     }
 
-    public Execution(WorkflowRevision workflow) {
+    public Run(WorkflowRevision workflow) {
         OrgId = workflow.OrgId;
         Workflow = workflow;
     }
 
-    public Execution(WorkflowRevision workflow, List<Step> steps) {
+    public Run(WorkflowRevision workflow, List<Step> steps) {
         OrgId = workflow.OrgId;
         Workflow = workflow;
         Steps = steps;
@@ -109,7 +109,7 @@ public class Execution : IHasInit {
         CurrentStep = Steps.Find(s => s.Id == CurrentStepId);
     }
 
-    public RunReport Run() {
+    public RunReport Execute() {
         while (Tick()) {}
         return _report;
     }
@@ -121,7 +121,7 @@ public class Execution : IHasInit {
             throw new Exception($"State {CurrentStep} not found in state definition!");
 
         if (!StepsByKey.TryGetValue(CurrentStep!.Key, out var step)) {
-            throw new Exception($"ExecutionState missing for {CurrentStep}!");
+            throw new Exception($"RunState missing for {CurrentStep}!");
         }
 
         var stepData = Data.Find(d => d.InputStepId == step.Id);
@@ -161,7 +161,7 @@ public class Execution : IHasInit {
         step.Respond(responseId, value);
     }
 
-    public Execution HandleTaskResult(string stepKey, ITaskResult result) {
+    public Run HandleTaskResult(string stepKey, ITaskResult result) {
         if (!StepsByKey.TryGetValue(stepKey, out var step)) throw new Exception($"State {stepKey} not found!");
         if (step is not TaskStep task) throw new Exception($"Step {stepKey} is not a task!");
 
@@ -170,27 +170,27 @@ public class Execution : IHasInit {
         return this;
     }
 
-    public Execution Review(Review review) {
+    public Run Review(Review review) {
         if (!StepsByKey.TryGetValue(review.StepKey, out var exState)) throw new Exception($"State {review.StepKey} not found!");
         if (exState is not InputStep input) throw new Exception($"State {review.StepKey} is not an input step!");
         input.Review(review);
         return this;
     }
 
-    public Execution Respond(Response resp) {
+    public Run Respond(Response resp) {
         if (!StepsByKey.TryGetValue(resp.StepKey, out var exState)) throw new Exception($"State {resp.StepKey} not found!");
         if (exState is not InputStep input) throw new Exception($"State {resp.StepKey} is not an input step!");
         input.Respond(resp);
         return this;
     }
 
-    public Execution Respond(string state, string key, object? value) {
+    public Run Respond(string state, string key, object? value) {
         if (!StepsByKey.TryGetValue(state, out var exState)) throw new Exception($"State {state} not found!");
         exState.Respond(key, value);
         return this;
     }
 
-    public Execution CompleteTask(string state) {
+    public Run CompleteTask(string state) {
         if (!StepsByKey.TryGetValue(state, out var exState)) throw new Exception($"State {state} not found!");
 
         if (exState is TaskStep task) {
@@ -209,9 +209,9 @@ public class Execution : IHasInit {
 
         CurrentStep = nextStep;
         var inputElm = JsonSerializer.Deserialize<JsonElement>(cont.output);
-        var data = new ExecutionData {
+        var data = new RunData {
             Data = inputElm,
-            Execution = this,
+            Run = this,
             OutputStepId = outputId,
             InputStepId = CurrentStep!.Id
         };
@@ -223,28 +223,28 @@ public class Execution : IHasInit {
 
     private bool _Succeed(Succeed succeed) {
         var outputElm = JsonSerializer.Deserialize<JsonElement>(succeed.output);
-        var outputData = new ExecutionData {
-            Execution = this,
+        var outputData = new RunData {
+            Run = this,
             Data = outputElm,
             OutputStepId = CurrentStep?.Id
         };
         Data.Add(outputData);
 
-        Status = ExecutionStatus.Succeeded;
+        Status = RunStatus.Succeeded;
         FinishedAt = DateTime.UtcNow;
         Duration = FinishedAt - StartedAt;
         return false;
     }
 
     private bool _Error() {
-        Status = ExecutionStatus.Failed;
+        Status = RunStatus.Failed;
         FinishedAt = DateTime.UtcNow;
         Duration = FinishedAt - StartedAt;
         return false;
     }
 
     private bool _Fail() {
-        Status = ExecutionStatus.Failed;
+        Status = RunStatus.Failed;
         FinishedAt = DateTime.UtcNow;
         Duration = FinishedAt - StartedAt;
         return false;

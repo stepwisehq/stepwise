@@ -20,7 +20,7 @@ public class OrchestrationEntityConfiguration {
                 v => WorkflowSpec.FromJson(v));
     }
 
-    private void Configure(EntityTypeBuilder<Execution> builder) {
+    private void Configure(EntityTypeBuilder<Run> builder) {
         builder.ToTable("wf_executions");
         builder.Property(e => e.Id).ValueGeneratedNever();
         builder.Ignore(e => e.CurrentStep);
@@ -33,7 +33,7 @@ public class OrchestrationEntityConfiguration {
 
     private void Configure(EntityTypeBuilder<Step> builder) {
         builder.ToTable("wf_steps");
-        builder.HasIndex(e => new { e.ExecutionId, e.Key }).IsUnique();
+        builder.HasIndex(e => new { e.RunId, e.Key }).IsUnique();
         builder.Property(e => e.Id).ValueGeneratedNever();
         builder.Property(e => e.Spec).HasConversion(
             s => s.ToJson(),
@@ -83,20 +83,20 @@ public class OrchestrationEntityConfiguration {
     public void Configure(ModelBuilder builder) {
         builder
             .HasPostgresEnum<StepStatus>()
-            .HasPostgresEnum<ExecutionStatus>()
+            .HasPostgresEnum<RunStatus>()
             .HasPostgresEnum<InputType>()
             .HasPostgresEnum<StepType>();
 
         ConfigureWorkflow(builder.Entity<Workflow>());
         ConfigureWorkflowRevision(builder.Entity<WorkflowRevision>());
-        Configure(builder.Entity<Execution>());
+        Configure(builder.Entity<Run>());
 
         Configure(builder.Entity<Step>());
 
         // Configure(builder.Entity<ResponseRecord>());
         // ConfigureBreakpoint(builder.Entity<BreakPoint>());
         ConfigureInputs(builder);
-        builder.Entity<ExecutionData>()
+        builder.Entity<RunData>()
             .ToTable("wf_data")
             .Property(d => d.Data)
             .HasColumnType("json");

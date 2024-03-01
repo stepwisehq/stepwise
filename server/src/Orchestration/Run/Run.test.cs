@@ -36,11 +36,11 @@ public class ExecutionTest
         };
 
         var execution = workflow.Create();
-        execution.Run();
+        execution.Execute();
 
         execution.CurrentStep!.Key.Should().Be("Foo3");
         execution.Steps.ForEach(s => s.Status.Should().Be(StepStatus.Succeeded));
-        execution.Status.Should().Be(ExecutionStatus.Succeeded);
+        execution.Status.Should().Be(RunStatus.Succeeded);
     }
 
     [Fact]
@@ -63,11 +63,11 @@ public class ExecutionTest
 
         var execution = workflow.Create();
 
-        execution.Run();
+        execution.Execute();
         execution.CurrentStep!.Key.Should().Be("Foo1");
         var state = execution.StepsByKey["Foo1"];
         state.Status.Should().Be(StepStatus.Running);
-        execution.Respond(new(Guid.Empty, "Foo1", [])).Run();
+        execution.Respond(new(Guid.Empty, "Foo1", [])).Execute();
         execution.CurrentStep!.Key.Should().Be("Foo2");
     }
 
@@ -98,7 +98,7 @@ public class ExecutionTest
             UserMap = { ["foo@bar.com"] = userId }
         });
 
-        execution.Run();
+        execution.Execute();
         execution.CurrentStep!.Key.Should().Be("Foo1");
         var state = execution.StepsByKey["Foo1"];
         state.Status.Should().Be(StepStatus.Running);
@@ -133,7 +133,7 @@ public class ExecutionTest
 
         var execution = workflow.Create();
 
-        execution.Run();
+        execution.Execute();
         execution.CurrentStep!.Key.Should().Be("Foo2");
     }
 
@@ -158,7 +158,7 @@ public class ExecutionTest
         };
 
         var execution = workflow.Create();
-        execution.Run();
+        execution.Execute();
 
         execution.CurrentStep!.Key.Should().Be("Task");
         execution.HandleTaskResult("Task", new TaskResult {
@@ -166,9 +166,9 @@ public class ExecutionTest
             Error = "Test.Fail",
             Cause = "Test has failed"
         });
-        execution.Run();
+        execution.Execute();
 
-        execution.Status.Should().Be(ExecutionStatus.Failed);
+        execution.Status.Should().Be(RunStatus.Failed);
     }
 
     // [Fact]

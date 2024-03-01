@@ -75,16 +75,16 @@ public class StepWiseDbContext :
     Workflows { get; set; } = null!;
     public DbSet<WorkflowRevision>
     WorkflowRevisions { get; set; } = null!;
-    public DbSet<Execution>
-    Executions { get; set; } = null!;
+    public DbSet<Run>
+    Run { get; set; } = null!;
     public DbSet<Step>
-    ExecutionSteps { get; set; } = null!;
+    RunSteps { get; set; } = null!;
     public DbSet<Input>
-    ExecutionInputs { get; set; } = null!;
-    public DbSet<ExecutionAttachment>
-    ExecutionAttachments { get; set; } = null!;
-    public DbSet<ExecutionData>
-    ExecutionData { get; set; } = null!;
+    RunInputs { get; set; } = null!;
+    public DbSet<RunAttachment>
+    RunAttachments { get; set; } = null!;
+    public DbSet<RunData>
+    RunData { get; set; } = null!;
 
     public DbSet<Job>
     Jobs { get; set; } = null!;

@@ -14,11 +14,11 @@ public record ExecutionAttachmentDto : AttachmentDto {
     [Required]public required Guid?
     StepId { get; init; }
 
-    public static ExecutionAttachmentDto FromEntity(ExecutionAttachment att, string downloadUrl) {
+    public static ExecutionAttachmentDto FromEntity(RunAttachment att, string downloadUrl) {
         return new ExecutionAttachmentDto {
             Id = att.Id,
             OrgId = att.OrgId,
-            ExecutionId = att.ExecutionId,
+            ExecutionId = att.RunId,
             StepId = att.StepId,
             authorId = att.AuthorId,
             CreatedAt = att.CreatedAt,
@@ -36,7 +36,7 @@ public record ExecutionAttachmentDto : AttachmentDto {
 
 public record ExecutionReportDto {
     public required Guid Id { get; init; }
-    public required ExecutionStatus Status { get; init; }
+    public required RunStatus Status { get; init; }
     public DateTime? StartedAt { get; init; }
     public DateTime? FinishedAt { get; init; }
     public double? Duration;
@@ -57,7 +57,7 @@ public record StepActivityDto : ExecutionStepDto {
 }
 
 public static partial class ExecutionExtensions {
-    public static ExecutionReportDto ToReport(this Execution e) {
+    public static ExecutionReportDto ToReport(this Run e) {
         var steps = e.Steps.Select(s => s.ToReport()).ToList();
         var report = new ExecutionReportDto {
             Id = e.Id,
@@ -95,7 +95,7 @@ public static class EntityDtoExtensions {
         };
     }
 
-    public static ExecutionDto ToDto(this Execution execution) {
+    public static ExecutionDto ToDto(this Run execution) {
         var dto = new ExecutionDto {
             Id = execution.Id,
             OrgId = execution.OrgId,

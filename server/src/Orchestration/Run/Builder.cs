@@ -1,7 +1,7 @@
 using StepWise.Orchestration;
 
 public static class BuilderExtensions {
-    public static Execution Create(this WorkflowRevision rev, BuildContext? ctx = null) {
+    public static Run Create(this WorkflowRevision rev, BuildContext? ctx = null) {
         ctx ??= new();
         ctx = ctx with { OrgId = rev.OrgId };
 
@@ -27,7 +27,7 @@ public static class BuilderExtensions {
             return step;
         }).ToList();
 
-        var execution = new Execution(rev, executionSteps) {
+        var execution = new Run(rev, executionSteps) {
             AuthorId = ctx.AuthorId
         };
         return execution;

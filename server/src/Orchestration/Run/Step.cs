@@ -10,8 +10,8 @@ public abstract class Step {
     public string? Error { get; protected set; }
     public string? ErrorCause { get; protected set; }
     public List<Input> Inputs { get; protected set; } = [];
-    public Execution? Execution { get; private set; }
-    public Guid ExecutionId { get; private set; }
+    public Run? Run { get; private set; }
+    public Guid RunId { get; private set; }
     public string? NextStepKey { get; private set; }
     public bool IsTerminal { get; private set; }
     public DateTime? StartedAt { get; set; }
@@ -46,13 +46,13 @@ public abstract class Step {
     public abstract bool IsSatisfyingRequirements();
     // protected abstract (ExecutionCommand, string?) _Tick(AbstractStepSpec spec);
 
-    protected (ExecutionCommand, string?) _Tick() {
+    protected (RunCommand, string?) _Tick() {
         if (Status == StepStatus.Pending) {
             Status = StepStatus.Running;
             StartedAt = DateTime.UtcNow;
         }
 
-        return (ExecutionCommand.Continue, null);
+        return (RunCommand.Continue, null);
     }
 
     public void Respond(Guid responseId, object? value, bool replace = false) {

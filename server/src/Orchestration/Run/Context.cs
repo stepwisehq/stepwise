@@ -7,11 +7,11 @@ using Json.Pointer;
 
 namespace StepWise.Orchestration;
 
-public class ExecutionData {
+public class RunData {
     public int OrgId { get; init; }
     public Guid Id { get; init; }
-    public Execution? Execution { get; init; }
-    public Guid ExecutionId { get; init; }
+    public Run? Run { get; init; }
+    public Guid RunId { get; init; }
     public Guid? InputStepId { get; init; }
     public Guid? OutputStepId { get; init; }
 
@@ -19,15 +19,15 @@ public class ExecutionData {
 }
 
 public record WorkflowContext {
-    public required ExecutionContext
-    Execution { get; init; }
+    public required RunContext
+    Run { get; init; }
     public required StepContext
     Step { get; init; }
 }
 
-public record ExecutionContext {
+public record RunContext {
     public required Guid
-    ExecutionId { get; init; }
+    RunId { get; init; }
     public required Guid
     AuthorId { get; init; }
     public required DateTime

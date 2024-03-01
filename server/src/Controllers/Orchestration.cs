@@ -155,7 +155,7 @@ public class OrchestrationController (
         var execution = workflow.Create(new() {
             UserMap = users.ToDictionary(u => u.UserName!, u => u.Id)
         });
-        execution.Run();
+        execution.Execute();
 
         _db.Add(execution);
         await _db.SaveChangesAsync();
@@ -178,7 +178,7 @@ public class OrchestrationController (
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(_org.Id), OrgOperations.Read);
         if (!authResult.Succeeded) return Forbid();
 
-        var execution = await _db.Executions
+        var execution = await _db.Run
             .Include(e => e.Author)
             .Include(e => e.Workflow)
             .Include(e => e.Steps)
@@ -190,7 +190,7 @@ public class OrchestrationController (
         //     .Include(e => e.Author)
         //     .LoadAsync();
 
-        await _db.ExecutionData.Where(d => d.ExecutionId == id).LoadAsync();
+        await _db.RunData.Where(d => d.RunId == id).LoadAsync();
 
         if (execution is null) return NotFound($"Execution {id} not found.");
 
@@ -205,7 +205,7 @@ public class OrchestrationController (
         if (!authRes.Succeeded) return Forbid();
 
         var userId = User.GetId();
-        var executions = await _db.Executions.Where(e => e.AuthorId == userId).ToListAsync();
+        var executions = await _db.Run.Where(e => e.AuthorId == userId).ToListAsync();
 
         return executions.Select(e => e.ToDto()).ToList();
     }
@@ -218,10 +218,10 @@ public class OrchestrationController (
 
         var userId = User.GetId();
 
-        var activity = _db.ExecutionSteps
+        var activity = _db.RunSteps
             .Where(
                 s => ((InputStep)s).ReviewUsers.Contains(userId) && s.Status == StepStatus.Running)
-            .Join(_db.RunbookExecutions, s => s.ExecutionId, r => r.ExecutionId, (Step, Execution) => new {Step, Execution})
+            .Join(_db.RunbookExecutions, s => s.RunId, r => r.ExecutionId, (Step, Execution) => new {Step, Execution})
             .Join(_db.Runbooks, a => a.Execution.RunbookId, r => r.Id, (a, Runbook) => new {a.Step, a.Execution, Runbook})
             .ToList();
 
@@ -326,8 +326,8 @@ public class OrchestrationController (
         var userId = _userM.GetUserId(User);
         if (userId is null) return Unauthorized();
 
-        var attachments = await _db.ExecutionAttachments
-            .Where(a => a.OrgId == orgId && a.ExecutionId == executionId)
+        var attachments = await _db.RunAttachments
+            .Where(a => a.OrgId == orgId && a.RunId == executionId)
             .Include(a => a.File).ToListAsync();
 
         return attachments.Select(a => {
@@ -353,8 +353,8 @@ public class OrchestrationController (
         var userId = _userM.GetUserId(User);
         if (userId is null) return Unauthorized();
 
-        var attachments = await _db.ExecutionAttachments
-            .Where(a => a.OrgId == orgId && a.ExecutionId == executionId && a.StepId == stepId)
+        var attachments = await _db.RunAttachments
+            .Where(a => a.OrgId == orgId && a.RunId == executionId && a.StepId == stepId)
             .Include(a => a.File).ToListAsync();
 
         return attachments.Select(a => {
@@ -373,7 +373,7 @@ public class OrchestrationController (
         var authRes = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authRes.Succeeded) return Forbid();
 
-        var executions = await _db.Executions
+        var executions = await _db.Run
             .Where(e => e.OrgId == orgId && e.Workflow.WorkflowId == workflowId && e.FinishedAt != null)
             .Include(e => e.Steps)
             .OrderByDescending(e => e.StartedAt)
@@ -392,16 +392,16 @@ public class OrchestrationController (
         var userId = _userM.GetUserId(User);
         if (userId is null) return Unauthorized();
 
-        var executionExists = await _db.Executions.Where(
+        var executionExists = await _db.Run.Where(
             e => e.OrgId == orgId &&
             e.Id == executionId
         ).AnyAsync();
         if (!executionExists) return BadRequest();
 
         if (stepId is not null) {
-            var stepExists = await _db.ExecutionSteps.Where(
+            var stepExists = await _db.RunSteps.Where(
                 s => s.OrgId == orgId &&
-                s.ExecutionId == executionId &&
+                s.RunId == executionId &&
                 s.Id == stepId
             ).AnyAsync();
 

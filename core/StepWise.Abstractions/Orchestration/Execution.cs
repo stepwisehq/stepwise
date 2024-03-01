@@ -1,6 +1,6 @@
 namespace StepWise.Orchestration;
 
-public enum ExecutionStatus {
+public enum RunStatus {
     Running = 0,
     Succeeded = 1,
     Failed = 2,

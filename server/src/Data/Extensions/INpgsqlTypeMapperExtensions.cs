@@ -8,7 +8,7 @@ public static class INpgsqlTypeMapperExtensions {
     public static INpgsqlTypeMapper MapStepWiseEnums(this INpgsqlTypeMapper mapper) {
         mapper
             .MapEnum<InputType>()
-            .MapEnum<ExecutionStatus>()
+            .MapEnum<RunStatus>()
             .MapEnum<StepStatus>()
             .MapEnum<StepType>();
         return mapper;

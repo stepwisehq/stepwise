@@ -24,8 +24,8 @@ namespace StepWise.Data.Migrations
                 .HasAnnotation("ProductVersion", "8.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "execution_status", new[] { "running", "succeeded", "failed", "timed_out", "aborted" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "input_type", new[] { "boolean", "text", "doc", "number", "date", "file", "approval", "ack", "string", "float", "int" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "run_status", new[] { "running", "succeeded", "failed", "timed_out", "aborted" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "step_status", new[] { "pending", "running", "succeeded", "failed", "aborted" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "step_type", new[] { "task", "input", "pass", "success", "fail", "group" });
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "btree_gin");
@@ -330,8 +330,8 @@ namespace StepWise.Data.Migrations
 
                     b.Property<string>("Discriminator")
                         .IsRequired()
-                        .HasMaxLength(21)
-                        .HasColumnType("character varying(21)")
+                        .HasMaxLength(13)
+                        .HasColumnType("character varying(13)")
                         .HasColumnName("discriminator");
 
                     b.Property<Guid>("FileId")
@@ -1505,7 +1505,49 @@ namespace StepWise.Data.Migrations
                     b.ToTable("workspaces", (string)null);
                 });
 
-            modelBuilder.Entity("StepWise.Orchestration.Execution", b =>
+            modelBuilder.Entity("StepWise.Orchestration.Input", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("IsSatisfied")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_satisfied");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("key");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("StepId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("step_id");
+
+                    b.Property<InputType>("input_type")
+                        .HasColumnType("input_type")
+                        .HasColumnName("input_type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_run_inputs");
+
+                    b.HasIndex("StepId", "Key")
+                        .IsUnique()
+                        .HasDatabaseName("ix_wf_inputs_step_id_key");
+
+                    b.ToTable("wf_inputs", (string)null);
+
+                    b.HasDiscriminator<InputType>("input_type");
+
+                    b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("StepWise.Orchestration.Run", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -1539,8 +1581,8 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("started_at");
 
-                    b.Property<ExecutionStatus>("Status")
-                        .HasColumnType("execution_status")
+                    b.Property<RunStatus>("Status")
+                        .HasColumnType("run_status")
                         .HasColumnName("status");
 
                     b.Property<DateTime?>("UpdatedAt")
@@ -1556,10 +1598,10 @@ namespace StepWise.Data.Migrations
                         .HasColumnName("workflow_revision");
 
                     b.HasKey("Id")
-                        .HasName("pk_executions");
+                        .HasName("pk_run");
 
                     b.HasIndex("AuthorId")
-                        .HasDatabaseName("ix_executions_author_id");
+                        .HasDatabaseName("ix_run_author_id");
 
                     b.HasIndex("WorkflowId", "WorkflowRevision")
                         .HasDatabaseName("ix_wf_executions_workflow_id_workflow_revision");
@@ -1567,7 +1609,7 @@ namespace StepWise.Data.Migrations
                     b.ToTable("wf_executions", (string)null);
                 });
 
-            modelBuilder.Entity("StepWise.Orchestration.ExecutionData", b =>
+            modelBuilder.Entity("StepWise.Orchestration.RunData", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1577,10 +1619,6 @@ namespace StepWise.Data.Migrations
                     b.Property<JsonElement>("Data")
                         .HasColumnType("json")
                         .HasColumnName("data");
-
-                    b.Property<Guid>("ExecutionId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("execution_id");
 
                     b.Property<Guid?>("InputStepId")
                         .HasColumnType("uuid")
@@ -1594,55 +1632,17 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("output_step_id");
 
-                    b.HasKey("Id")
-                        .HasName("pk_execution_data");
+                    b.Property<Guid>("RunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("run_id");
 
-                    b.HasIndex("ExecutionId")
-                        .HasDatabaseName("ix_execution_data_execution_id");
+                    b.HasKey("Id")
+                        .HasName("pk_run_data");
+
+                    b.HasIndex("RunId")
+                        .HasDatabaseName("ix_run_data_run_id");
 
                     b.ToTable("wf_data", (string)null);
-                });
-
-            modelBuilder.Entity("StepWise.Orchestration.Input", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<bool>("IsSatisfied")
-                        .HasColumnType("boolean")
-                        .HasColumnName("is_satisfied");
-
-                    b.Property<string>("Key")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("key");
-
-                    b.Property<string>("Name")
-                        .HasColumnType("text")
-                        .HasColumnName("name");
-
-                    b.Property<Guid>("StepId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("step_id");
-
-                    b.Property<InputType>("input_type")
-                        .HasColumnType("input_type")
-                        .HasColumnName("input_type");
-
-                    b.HasKey("Id")
-                        .HasName("pk_execution_inputs");
-
-                    b.HasIndex("StepId", "Key")
-                        .IsUnique()
-                        .HasDatabaseName("ix_wf_inputs_step_id_key");
-
-                    b.ToTable("wf_inputs", (string)null);
-
-                    b.HasDiscriminator<InputType>("input_type");
-
-                    b.UseTphMappingStrategy();
                 });
 
             modelBuilder.Entity("StepWise.Orchestration.Step", b =>
@@ -1662,10 +1662,6 @@ namespace StepWise.Data.Migrations
                     b.Property<string>("ErrorCause")
                         .HasColumnType("text")
                         .HasColumnName("error_cause");
-
-                    b.Property<Guid>("ExecutionId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("execution_id");
 
                     b.Property<DateTime?>("FinishedAt")
                         .HasColumnType("timestamp with time zone")
@@ -1692,6 +1688,10 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("org_id");
 
+                    b.Property<Guid>("RunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("run_id");
+
                     b.Property<string>("Spec")
                         .IsRequired()
                         .HasColumnType("text")
@@ -1714,11 +1714,11 @@ namespace StepWise.Data.Migrations
                         .HasColumnName("step_type");
 
                     b.HasKey("Id")
-                        .HasName("pk_execution_steps");
+                        .HasName("pk_run_steps");
 
-                    b.HasIndex("ExecutionId", "Key")
+                    b.HasIndex("RunId", "Key")
                         .IsUnique()
-                        .HasDatabaseName("ix_wf_steps_execution_id_key");
+                        .HasDatabaseName("ix_wf_steps_run_id_key");
 
                     b.ToTable("wf_steps", (string)null);
 
@@ -1822,13 +1822,13 @@ namespace StepWise.Data.Migrations
                     b.HasDiscriminator().HasValue("DocAttachment");
                 });
 
-            modelBuilder.Entity("StepWise.Data.Models.ExecutionAttachment", b =>
+            modelBuilder.Entity("StepWise.Data.Models.RunAttachment", b =>
                 {
                     b.HasBaseType("StepWise.Data.Models.Attachment");
 
-                    b.Property<Guid>("ExecutionId")
+                    b.Property<Guid>("RunId")
                         .HasColumnType("uuid")
-                        .HasColumnName("execution_id");
+                        .HasColumnName("run_id");
 
                     b.Property<Guid?>("StepId")
                         .HasColumnType("uuid")
@@ -1837,13 +1837,13 @@ namespace StepWise.Data.Migrations
                     b.HasIndex("StepId")
                         .HasDatabaseName("ix_attachments_step_id");
 
-                    b.HasIndex("ExecutionId", "StepId", "FileId")
+                    b.HasIndex("RunId", "StepId", "FileId")
                         .IsUnique()
-                        .HasDatabaseName("ix_attachments_execution_id_step_id_file_id");
+                        .HasDatabaseName("ix_attachments_run_id_step_id_file_id");
 
                     b.ToTable("attachments");
 
-                    b.HasDiscriminator().HasValue("ExecutionAttachment");
+                    b.HasDiscriminator().HasValue("RunAttachment");
                 });
 
             modelBuilder.Entity("StepWise.Orchestration.BoolInput", b =>
@@ -2207,12 +2207,12 @@ namespace StepWise.Data.Migrations
 
             modelBuilder.Entity("StepWise.Data.Models.RunbookExecution", b =>
                 {
-                    b.HasOne("StepWise.Orchestration.Execution", "Execution")
+                    b.HasOne("StepWise.Orchestration.Run", "Execution")
                         .WithMany()
                         .HasForeignKey("ExecutionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_runbook_executions_executions_execution_id");
+                        .HasConstraintName("fk_runbook_executions_run_execution_id");
 
                     b.HasOne("StepWise.Data.Models.Organization", "Org")
                         .WithMany()
@@ -2355,39 +2355,6 @@ namespace StepWise.Data.Migrations
                     b.Navigation("RunbookContainer");
                 });
 
-            modelBuilder.Entity("StepWise.Orchestration.Execution", b =>
-                {
-                    b.HasOne("StepWise.Data.Models.ApplicationUser", "Author")
-                        .WithMany()
-                        .HasForeignKey("AuthorId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_executions_users_author_id");
-
-                    b.HasOne("StepWise.Orchestration.WorkflowRevision", "Workflow")
-                        .WithMany()
-                        .HasForeignKey("WorkflowId", "WorkflowRevision")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_executions_workflow_revisions_workflow_temp_id");
-
-                    b.Navigation("Author");
-
-                    b.Navigation("Workflow");
-                });
-
-            modelBuilder.Entity("StepWise.Orchestration.ExecutionData", b =>
-                {
-                    b.HasOne("StepWise.Orchestration.Execution", "Execution")
-                        .WithMany("Data")
-                        .HasForeignKey("ExecutionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_execution_data_executions_execution_id");
-
-                    b.Navigation("Execution");
-                });
-
             modelBuilder.Entity("StepWise.Orchestration.Input", b =>
                 {
                     b.HasOne("StepWise.Orchestration.Step", "Step")
@@ -2395,21 +2362,54 @@ namespace StepWise.Data.Migrations
                         .HasForeignKey("StepId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_execution_inputs_execution_steps_step_id");
+                        .HasConstraintName("fk_run_inputs_run_steps_step_id");
 
                     b.Navigation("Step");
                 });
 
-            modelBuilder.Entity("StepWise.Orchestration.Step", b =>
+            modelBuilder.Entity("StepWise.Orchestration.Run", b =>
                 {
-                    b.HasOne("StepWise.Orchestration.Execution", "Execution")
-                        .WithMany("Steps")
-                        .HasForeignKey("ExecutionId")
+                    b.HasOne("StepWise.Data.Models.ApplicationUser", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_wf_steps_wf_executions_execution_id");
+                        .HasConstraintName("fk_run_users_author_id");
 
-                    b.Navigation("Execution");
+                    b.HasOne("StepWise.Orchestration.WorkflowRevision", "Workflow")
+                        .WithMany()
+                        .HasForeignKey("WorkflowId", "WorkflowRevision")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_run_workflow_revisions_workflow_temp_id");
+
+                    b.Navigation("Author");
+
+                    b.Navigation("Workflow");
+                });
+
+            modelBuilder.Entity("StepWise.Orchestration.RunData", b =>
+                {
+                    b.HasOne("StepWise.Orchestration.Run", "Run")
+                        .WithMany("Data")
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_run_data_run_run_id");
+
+                    b.Navigation("Run");
+                });
+
+            modelBuilder.Entity("StepWise.Orchestration.Step", b =>
+                {
+                    b.HasOne("StepWise.Orchestration.Run", "Run")
+                        .WithMany("Steps")
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_wf_steps_wf_executions_run_id");
+
+                    b.Navigation("Run");
                 });
 
             modelBuilder.Entity("StepWise.Orchestration.Workflow", b =>
@@ -2457,21 +2457,21 @@ namespace StepWise.Data.Migrations
                     b.Navigation("Doc");
                 });
 
-            modelBuilder.Entity("StepWise.Data.Models.ExecutionAttachment", b =>
+            modelBuilder.Entity("StepWise.Data.Models.RunAttachment", b =>
                 {
-                    b.HasOne("StepWise.Orchestration.Execution", "Execution")
+                    b.HasOne("StepWise.Orchestration.Run", "Run")
                         .WithMany()
-                        .HasForeignKey("ExecutionId")
+                        .HasForeignKey("RunId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_attachments_executions_execution_id");
+                        .HasConstraintName("fk_attachments_run_run_id");
 
                     b.HasOne("StepWise.Orchestration.Step", "Step")
                         .WithMany()
                         .HasForeignKey("StepId")
-                        .HasConstraintName("fk_attachments_execution_steps_step_id");
+                        .HasConstraintName("fk_attachments_run_steps_step_id");
 
-                    b.Navigation("Execution");
+                    b.Navigation("Run");
 
                     b.Navigation("Step");
                 });
@@ -2507,7 +2507,7 @@ namespace StepWise.Data.Migrations
                     b.Navigation("Snapshots");
                 });
 
-            modelBuilder.Entity("StepWise.Orchestration.Execution", b =>
+            modelBuilder.Entity("StepWise.Orchestration.Run", b =>
                 {
                     b.Navigation("Data");
 

@@ -43,12 +43,12 @@ public class OrgsController : ControllerBase {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authResult.Succeeded) return Forbid();
 
-        var promptCount = await _db.ExecutionSteps.Where(s => s.OrgId == orgId && s.Status == StepStatus.Running && s.Type == StepType.Input).CountAsync();
-        var runningExecutionCount = await _db.Executions.Where(s => s.OrgId == orgId &&  s.Status == ExecutionStatus.Running).CountAsync();
-        var completedExecutions = await _db.Executions.Where(s => s.OrgId == orgId &&  s.FinishedAt != null).Select(s => new { s.Status }).ToListAsync();
+        var promptCount = await _db.RunSteps.Where(s => s.OrgId == orgId && s.Status == StepStatus.Running && s.Type == StepType.Input).CountAsync();
+        var runningExecutionCount = await _db.Run.Where(s => s.OrgId == orgId &&  s.Status == RunStatus.Running).CountAsync();
+        var completedExecutions = await _db.Run.Where(s => s.OrgId == orgId &&  s.FinishedAt != null).Select(s => new { s.Status }).ToListAsync();
 
-        var failedCount = completedExecutions.Where(e => e.Status == ExecutionStatus.Failed).Count();
-        var succeededCount = completedExecutions.Where(e => e.Status == ExecutionStatus.Succeeded).Count();
+        var failedCount = completedExecutions.Where(e => e.Status == RunStatus.Failed).Count();
+        var succeededCount = completedExecutions.Where(e => e.Status == RunStatus.Succeeded).Count();
 
         return Ok(new OrgStatusDto {
             CompletedExecutions = completedExecutions.Count(),

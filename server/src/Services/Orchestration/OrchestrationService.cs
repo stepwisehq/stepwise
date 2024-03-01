@@ -22,7 +22,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
     private readonly JobService _jobs = jobs;
     private readonly IValidator<WorkflowSpec> _wfValidator = wfValidator;
 
-    public async Task<Execution> CreateExecution(int orgId, Guid workflowId) {
+    public async Task<Run> CreateExecution(int orgId, Guid workflowId) {
         var workflow = await _db.WorkflowRevisions
             .Where(w => w.WorkflowId == workflowId)
             .OrderByDescending(w => w.Revision)
@@ -46,7 +46,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
             UserMap = users.ToDictionary(u => u.UserName!, u => u.Id)
         });
 
-        var report = execution.Run();
+        var report = execution.Execute();
         await _Schedule(orgId, report);
 
         _db.Add(execution);
@@ -55,7 +55,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         return execution;
     }
 
-    public async Task<ExecutionAttachment> CreateExecutionAttachment(Guid userId, int orgId, FileCreateDto dto, PipeReader reader, Guid executionId, Guid? stepId = null) {
+    public async Task<RunAttachment> CreateExecutionAttachment(Guid userId, int orgId, FileCreateDto dto, PipeReader reader, Guid executionId, Guid? stepId = null) {
         await using var tx = await _db.Database.BeginTransactionAsync();
 
 
@@ -72,12 +72,12 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         }, reader);
         if (file is null) throw new Exception("Failed to save file.");
 
-        var exAttachment = new ExecutionAttachment() {
+        var exAttachment = new RunAttachment() {
             Id = Guid.NewGuid(),
             OrgId = file.OrgId,
             AuthorId = userId,
             FileId = file.Id,
-            ExecutionId = executionId,
+            RunId = executionId,
             StepId = stepId,
             File = file,
         };
@@ -124,7 +124,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         var execution = await _LoadForUpdate(executionId);
         execution.Respond(response);
 
-        var report = execution.Run();
+        var report = execution.Execute();
         await _Schedule(orgId, report);
         await _db.SaveChangesAsync();
 
@@ -137,7 +137,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         var execution = await _LoadForUpdate(executionId);
         execution.Review(review);
 
-        var report = execution.Run();
+        var report = execution.Execute();
         await _Schedule(orgId, report);
         await _db.SaveChangesAsync();
 
@@ -152,7 +152,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         var task = execution.Steps.First(s => s is TaskStep && (s as TaskStep)!.Token == token) ?? throw new Exception("Unable to locate task!");
         execution.HandleTaskResult(task.Key, result);
 
-        var report = execution.Run();
+        var report = execution.Execute();
         await _Schedule(task.OrgId, report);
 
         await _db.SaveChangesAsync();
@@ -184,10 +184,10 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         var stepGuids = jobs.Select(j => Guid.Parse(j.Key)).ToList();
 
         List<Guid> stepKeys = jobs.Select(j => Guid.Parse(j.Key)).ToList();
-        var s = await _db.ExecutionSteps
+        var s = await _db.RunSteps
             .Where(s => stepKeys.Contains(s.Id))
-            .Join(_db.ExecutionData, e => e.Id, d => d.InputStepId, (s, d) => new {Input = d, Step = s})
-            .Join(_db.Executions, e => e.Step.ExecutionId, e => e.Id, (s, Execution) => new { s.Input, s.Step, Execution})
+            .Join(_db.RunData, e => e.Id, d => d.InputStepId, (s, d) => new {Input = d, Step = s})
+            .Join(_db.Run, e => e.Step.RunId, e => e.Id, (s, Execution) => new { s.Input, s.Step, Execution})
             .ToListAsync();
 
         List<TaskWorkload> workloads = [];
@@ -221,14 +221,14 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         }
     }
 
-    private async Task<Execution> _LoadForUpdate(Guid executionId) {
-        await _db.Executions
+    private async Task<Run> _LoadForUpdate(Guid executionId) {
+        await _db.Run
             .Where(e => e.Id == executionId)
             .Select(e => e.Id)
             .TagWith(UpdateTags.ForUpdate)
             .FirstAsync();
 
-        var execution = await _db.Executions
+        var execution = await _db.Run
             .Include(e => e.Data)
             .Include(e => e.Workflow)
             .Include(e => e.Steps)
@@ -246,6 +246,6 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
 public record TaskWorkload {
     public JsonNode? Input { get; init; }
     public required Guid Token { get; init; }
-    public required Execution Execution { get; init; }
+    public required Run Execution { get; init; }
     public required TaskStep TaskStep { get; init; }
 }

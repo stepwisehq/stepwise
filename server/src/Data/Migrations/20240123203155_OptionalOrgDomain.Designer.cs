@@ -1538,7 +1538,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("started_at");
 
-                    b.Property<ExecutionStatus>("Status")
+                    b.Property<RunStatus>("Status")
                         .HasColumnType("execution_status")
                         .HasColumnName("status");
 

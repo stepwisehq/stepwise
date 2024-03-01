@@ -82,8 +82,8 @@ public record ExecutionDto {
     OrgId { get; init; }
     [Required] public Guid
     Id { get; init; }
-    [Required] public ExecutionStatus
-    Status { get; init; } = ExecutionStatus.Running;
+    [Required] public RunStatus
+    Status { get; init; } = RunStatus.Running;
     [Required] public required AuthorDto
     Author { get; init; }
     [Required] public required WorkflowRef

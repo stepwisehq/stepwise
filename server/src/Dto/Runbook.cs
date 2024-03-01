@@ -84,7 +84,7 @@ public record RunbookExecutionDto {
 
     [Required]public required Guid
     ExecutionId { get; init; }
-    [Required]public required ExecutionStatus
+    [Required]public required RunStatus
     ExecutionStatus { get; init; }
 
     [Required]public DateTime

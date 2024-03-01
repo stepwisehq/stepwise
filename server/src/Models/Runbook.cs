@@ -103,7 +103,7 @@ public class RunbookExecution : ITemporal {
     public int DocVersion { get; init; }
 
     public Guid ExecutionId { get; init; }
-    public required Execution
+    public required Run
     Execution { get; init; }
 
     public DateTime

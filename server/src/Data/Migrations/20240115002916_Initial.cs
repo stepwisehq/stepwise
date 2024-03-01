@@ -616,7 +616,7 @@ namespace StepWise.Data.Migrations
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
-                    status = table.Column<ExecutionStatus>(type: "execution_status", nullable: false),
+                    status = table.Column<RunStatus>(type: "execution_status", nullable: false),
                     workflow_id = table.Column<Guid>(type: "uuid", nullable: false),
                     workflow_revision = table.Column<int>(type: "integer", nullable: false),
                     author_id = table.Column<Guid>(type: "uuid", nullable: false),
