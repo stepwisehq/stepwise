@@ -96,9 +96,7 @@ public class OrchestrationEntityConfiguration {
         // Configure(builder.Entity<ResponseRecord>());
         // ConfigureBreakpoint(builder.Entity<BreakPoint>());
         ConfigureInputs(builder);
-        builder.Entity<RunData>()
-            .ToTable("wf_data")
-            .Property(d => d.Data)
-            .HasColumnType("json");
+        builder.Entity<RunData>().ToTable("wf_data");
+        builder.Entity<RunData>().Property(d => d.Data).HasColumnType("json");
     }
 }

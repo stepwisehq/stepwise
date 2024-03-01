@@ -63,14 +63,6 @@ namespace StepWise.Data.Migrations
                 table: "wf_runs",
                 newName: "ix_runs_author_id");
 
-            migrationBuilder.AlterColumn<JsonElement>(
-                name: "data",
-                table: "wf_data",
-                type: "jsonb",
-                nullable: false,
-                oldClrType: typeof(JsonElement),
-                oldType: "json");
-
             migrationBuilder.AddPrimaryKey(
                 name: "pk_runs",
                 table: "wf_runs",
@@ -179,14 +171,6 @@ namespace StepWise.Data.Migrations
                 name: "ix_runs_author_id",
                 table: "wf_executions",
                 newName: "ix_run_author_id");
-
-            migrationBuilder.AlterColumn<JsonElement>(
-                name: "data",
-                table: "wf_data",
-                type: "json",
-                nullable: false,
-                oldClrType: typeof(JsonElement),
-                oldType: "jsonb");
 
             migrationBuilder.AddPrimaryKey(
                 name: "pk_run",

@@ -82,7 +82,7 @@ public class RunbookPublication : ITemporal {
     UpdatedAt { get; set; }
 }
 
-[Table(name: "runbook_executions")]
+[Table(name: "runbook_runs")]
 public class RunbookRun : ITemporal {
     public Guid
     Id { get; init; }

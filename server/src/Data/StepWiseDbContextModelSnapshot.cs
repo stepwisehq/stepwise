@@ -1383,21 +1383,21 @@ namespace StepWise.Data.Migrations
                         .HasColumnName("workflow_revision");
 
                     b.HasKey("Id")
-                        .HasName("pk_runbook_executions");
+                        .HasName("pk_runbook_runs");
 
                     b.HasIndex("OrgId")
-                        .HasDatabaseName("ix_runbook_executions_org_id");
+                        .HasDatabaseName("ix_runbook_runs_org_id");
 
                     b.HasIndex("RunId")
-                        .HasDatabaseName("ix_runbook_executions_run_id");
+                        .HasDatabaseName("ix_runbook_runs_run_id");
 
                     b.HasIndex("RunbookId")
-                        .HasDatabaseName("ix_runbook_executions_runbook_id");
+                        .HasDatabaseName("ix_runbook_runs_runbook_id");
 
                     b.HasIndex("DocId", "DocVersion")
-                        .HasDatabaseName("ix_runbook_executions_doc_id_doc_version");
+                        .HasDatabaseName("ix_runbook_runs_doc_id_doc_version");
 
-                    b.ToTable("runbook_executions", (string)null);
+                    b.ToTable("runbook_runs", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.StepWiseSystem", b =>
@@ -2281,28 +2281,28 @@ namespace StepWise.Data.Migrations
                         .HasForeignKey("OrgId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_runbook_executions_orgs_org_id");
+                        .HasConstraintName("fk_runbook_runs_orgs_org_id");
 
                     b.HasOne("StepWise.Orchestration.Run", "Run")
                         .WithMany()
                         .HasForeignKey("RunId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_runbook_executions_runs_run_id");
+                        .HasConstraintName("fk_runbook_runs_runs_run_id");
 
                     b.HasOne("StepWise.Data.Models.Runbook", "Runbook")
                         .WithMany()
                         .HasForeignKey("RunbookId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_runbook_executions_runbooks_runbook_id");
+                        .HasConstraintName("fk_runbook_runs_runbooks_runbook_id");
 
                     b.HasOne("StepWise.Data.Models.DocSnapshot", "DocSnapshot")
                         .WithMany()
                         .HasForeignKey("DocId", "DocVersion")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_runbook_executions_doc_snapshots_doc_id_doc_version");
+                        .HasConstraintName("fk_runbook_runs_doc_snapshots_doc_id_doc_version");
 
                     b.Navigation("DocSnapshot");
 
