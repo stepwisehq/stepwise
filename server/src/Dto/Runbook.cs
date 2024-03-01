@@ -92,17 +92,17 @@ public record RunbookExecutionDto {
     [Required]public DateTime?
     UpdatedAt { get; set; } = DateTime.UtcNow;
 
-    public static RunbookExecutionDto FromEntity(RunbookExecution ex) {
+    public static RunbookExecutionDto FromEntity(RunbookRun ex) {
         return new RunbookExecutionDto {
             Id = ex.Id,
             OrgId = ex.OrgId,
-            Author = ex.Execution.Author!.ToAuthorDto(),
+            Author = ex.Run.Author!.ToAuthorDto(),
             RunbookId = ex.RunbookId,
             DocId = ex.DocId,
             DocVersion = ex.DocVersion,
             WorkflowRef = new() {Id = ex.WorkflowId, Revision = ex.WorkflowRevision},
-            ExecutionId = ex.ExecutionId,
-            ExecutionStatus = ex.Execution.Status,
+            ExecutionId = ex.RunId,
+            ExecutionStatus = ex.Run.Status,
             CreatedAt = ex.CreatedAt,
             UpdatedAt = ex.UpdatedAt
         };

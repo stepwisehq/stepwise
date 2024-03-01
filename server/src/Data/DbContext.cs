@@ -47,8 +47,8 @@ public class StepWiseDbContext :
     Runbooks { get; set; } = null!;
     public DbSet<RunbookPublication>
     RunbookPublications { get; set; } = null!;
-    public DbSet<RunbookExecution>
-    RunbookExecutions { get; set; } = null!;
+    public DbSet<RunbookRun>
+    RunbookRuns { get; set; } = null!;
     public DbSet<RunbookFts>
     RunbookFts { get; set; } = null!;
     public DbSet<Doc>
@@ -76,7 +76,7 @@ public class StepWiseDbContext :
     public DbSet<WorkflowRevision>
     WorkflowRevisions { get; set; } = null!;
     public DbSet<Run>
-    Run { get; set; } = null!;
+    Runs { get; set; } = null!;
     public DbSet<Step>
     RunSteps { get; set; } = null!;
     public DbSet<Input>

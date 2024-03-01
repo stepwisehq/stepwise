@@ -21,7 +21,7 @@ public class OrchestrationEntityConfiguration {
     }
 
     private void Configure(EntityTypeBuilder<Run> builder) {
-        builder.ToTable("wf_executions");
+        builder.ToTable("wf_runs");
         builder.Property(e => e.Id).ValueGeneratedNever();
         builder.Ignore(e => e.CurrentStep);
         builder.Ignore(e => e.StepsByKey);

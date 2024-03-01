@@ -19,23 +19,23 @@ public class RunbookService(IUserAccessor user, IAuthorizationService auth, DocS
     private readonly OrchestrationService _orch = orch;
     private readonly StepWiseDbContext _db = db;
 
-    public async Task<RunbookExecution> Execute(Runbook runbook) {
+    public async Task<RunbookRun> Execute(Runbook runbook) {
         var doc = await _docs.GetPublishedDoc(runbook.DocId);
 
         await using var tx = _db.Database.BeginTransaction();
 
         var execution = await _orch.CreateExecution(runbook.OrgId, runbook.WorkflowId);
 
-        var runbookEx = new RunbookExecution {
+        var runbookEx = new RunbookRun {
             OrgId = runbook.OrgId,
             Runbook = runbook,
             DocSnapshot = doc.Snapshot,
-            Execution = execution,
+            Run = execution,
             WorkflowId = execution.Workflow.WorkflowId,
             WorkflowRevision = execution.Workflow.Revision,
         };
 
-        _db.RunbookExecutions.Add(runbookEx);
+        _db.RunbookRuns.Add(runbookEx);
 
         await _db.SaveChangesAsync();
         await tx.CommitAsync();

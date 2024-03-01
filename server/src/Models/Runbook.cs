@@ -82,7 +82,8 @@ public class RunbookPublication : ITemporal {
     UpdatedAt { get; set; }
 }
 
-public class RunbookExecution : ITemporal {
+[Table(name: "runbook_executions")]
+public class RunbookRun : ITemporal {
     public Guid
     Id { get; init; }
     public Organization?
@@ -102,9 +103,9 @@ public class RunbookExecution : ITemporal {
     public Guid DocId { get; init; }
     public int DocVersion { get; init; }
 
-    public Guid ExecutionId { get; init; }
+    public Guid RunId { get; init; }
     public required Run
-    Execution { get; init; }
+    Run { get; init; }
 
     public DateTime
     CreatedAt { get; set; } = DateTime.UtcNow;

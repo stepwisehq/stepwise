@@ -187,7 +187,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         var s = await _db.RunSteps
             .Where(s => stepKeys.Contains(s.Id))
             .Join(_db.RunData, e => e.Id, d => d.InputStepId, (s, d) => new {Input = d, Step = s})
-            .Join(_db.Run, e => e.Step.RunId, e => e.Id, (s, Execution) => new { s.Input, s.Step, Execution})
+            .Join(_db.Runs, e => e.Step.RunId, e => e.Id, (s, Execution) => new { s.Input, s.Step, Execution})
             .ToListAsync();
 
         List<TaskWorkload> workloads = [];
@@ -222,13 +222,13 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
     }
 
     private async Task<Run> _LoadForUpdate(Guid executionId) {
-        await _db.Run
+        await _db.Runs
             .Where(e => e.Id == executionId)
             .Select(e => e.Id)
             .TagWith(UpdateTags.ForUpdate)
             .FirstAsync();
 
-        var execution = await _db.Run
+        var execution = await _db.Runs
             .Include(e => e.Data)
             .Include(e => e.Workflow)
             .Include(e => e.Steps)

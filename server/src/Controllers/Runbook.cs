@@ -257,9 +257,9 @@ public class RunbooksController : ControllerBase {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), RunbookOperations.List);
         if (!authResult.Succeeded) return Forbid();
 
-        var dbRunbookEx = await _db.RunbookExecutions
+        var dbRunbookEx = await _db.RunbookRuns
             .Where(e => e.Id == runbookId)
-            .Include(e => e.Execution)
+            .Include(e => e.Run)
             .ThenInclude(e => e.Author)
             .Select(e => RunbookExecutionDto.FromEntity(e))
             .FirstOrDefaultAsync();
@@ -274,9 +274,9 @@ public class RunbooksController : ControllerBase {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), RunbookOperations.List);
         if (!authResult.Succeeded) return Forbid();
 
-        var executions = await _db.RunbookExecutions
+        var executions = await _db.RunbookRuns
             .Where(re => re.RunbookId == runbookId)
-            .Include(re => re.Execution)
+            .Include(re => re.Run)
             .ThenInclude(e => e.Author)
             .OrderByDescending(re => re.CreatedAt)
             .ToListAsync();

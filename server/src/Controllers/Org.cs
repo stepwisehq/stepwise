@@ -44,8 +44,8 @@ public class OrgsController : ControllerBase {
         if (!authResult.Succeeded) return Forbid();
 
         var promptCount = await _db.RunSteps.Where(s => s.OrgId == orgId && s.Status == StepStatus.Running && s.Type == StepType.Input).CountAsync();
-        var runningExecutionCount = await _db.Run.Where(s => s.OrgId == orgId &&  s.Status == RunStatus.Running).CountAsync();
-        var completedExecutions = await _db.Run.Where(s => s.OrgId == orgId &&  s.FinishedAt != null).Select(s => new { s.Status }).ToListAsync();
+        var runningExecutionCount = await _db.Runs.Where(s => s.OrgId == orgId &&  s.Status == RunStatus.Running).CountAsync();
+        var completedExecutions = await _db.Runs.Where(s => s.OrgId == orgId &&  s.FinishedAt != null).Select(s => new { s.Status }).ToListAsync();
 
         var failedCount = completedExecutions.Where(e => e.Status == RunStatus.Failed).Count();
         var succeededCount = completedExecutions.Where(e => e.Status == RunStatus.Succeeded).Count();

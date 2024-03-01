@@ -178,7 +178,7 @@ public class OrchestrationController (
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(_org.Id), OrgOperations.Read);
         if (!authResult.Succeeded) return Forbid();
 
-        var execution = await _db.Run
+        var execution = await _db.Runs
             .Include(e => e.Author)
             .Include(e => e.Workflow)
             .Include(e => e.Steps)
@@ -205,7 +205,7 @@ public class OrchestrationController (
         if (!authRes.Succeeded) return Forbid();
 
         var userId = User.GetId();
-        var executions = await _db.Run.Where(e => e.AuthorId == userId).ToListAsync();
+        var executions = await _db.Runs.Where(e => e.AuthorId == userId).ToListAsync();
 
         return executions.Select(e => e.ToDto()).ToList();
     }
@@ -221,7 +221,7 @@ public class OrchestrationController (
         var activity = _db.RunSteps
             .Where(
                 s => ((InputStep)s).ReviewUsers.Contains(userId) && s.Status == StepStatus.Running)
-            .Join(_db.RunbookExecutions, s => s.RunId, r => r.ExecutionId, (Step, Execution) => new {Step, Execution})
+            .Join(_db.RunbookRuns, s => s.RunId, r => r.RunId, (Step, Execution) => new {Step, Execution})
             .Join(_db.Runbooks, a => a.Execution.RunbookId, r => r.Id, (a, Runbook) => new {a.Step, a.Execution, Runbook})
             .ToList();
 
@@ -373,7 +373,7 @@ public class OrchestrationController (
         var authRes = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authRes.Succeeded) return Forbid();
 
-        var executions = await _db.Run
+        var executions = await _db.Runs
             .Where(e => e.OrgId == orgId && e.Workflow.WorkflowId == workflowId && e.FinishedAt != null)
             .Include(e => e.Steps)
             .OrderByDescending(e => e.StartedAt)
@@ -392,7 +392,7 @@ public class OrchestrationController (
         var userId = _userM.GetUserId(User);
         if (userId is null) return Unauthorized();
 
-        var executionExists = await _db.Run.Where(
+        var executionExists = await _db.Runs.Where(
             e => e.OrgId == orgId &&
             e.Id == executionId
         ).AnyAsync();
