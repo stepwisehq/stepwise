@@ -5,6 +5,9 @@ using Json.Schema;
 using Json.Schema.Generation;
 using Microsoft.Extensions.Logging;
 
+using StepWise.Orchestration.Tasks.Json;
+
+
 namespace StepWise.Orchestration.Tasks;
 
 
@@ -52,6 +55,7 @@ public class HttpReqParams {
     [Title("Method"), Default("GET")]
     public required HttpReqMethod Method { get; init; }
     [Title("Target URL")]
+    [UiPlaceholder("Url")]
     public required string Url { get; init; }
     [Title("Capture Body")]
     public bool CaptureBody { get; init; }
@@ -64,7 +68,7 @@ public class HttpReqParams {
 
     public static JsonSchema Schema() {
         var builder = new JsonSchemaBuilder();
-        return builder.FromType<HttpReqParams>(new() {PropertyNamingMethod = PropertyNamingMethods.CamelCase});
+        return builder.FromType<HttpReqParams>(new() {PropertyNameResolver = PropertyNameResolvers.CamelCase}).Build();
     }
 }
 

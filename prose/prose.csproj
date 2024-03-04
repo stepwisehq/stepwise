@@ -8,21 +8,21 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- <PackageReference Include="BenchmarkDotNet" Version="0.13.5" /> -->
-    <PackageReference Include="DotNext" Version="4.12.4" />
-    <PackageReference Include="FluentAssertions" Version="6.11.0" />
-    <PackageReference Include="Json.More.Net" Version="1.8.0" />
+    <!-- <PackageReference Include="BenchmarkDotNet" VersionOverride="0.13.5" /> -->
+    <PackageReference Include="DotNext" VersionOverride="4.12.4" />
+    <PackageReference Include="FluentAssertions" VersionOverride="6.11.0" />
+    <PackageReference Include="Json.More.Net" VersionOverride="1.8.0" />
 
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="7.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="7.0.0" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.9.4" />
-    <PackageReference Include="Microsoft.ClearScript.linux-x64" Version="7.4.2" />
-    <PackageReference Include="Microsoft.ClearScript.osx-arm64" Version="7.4.2" />
-    <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="7.0.3" />
-    <PackageReference Include="ObjectDumper.NET" Version="3.5.2" />
-    <PackageReference Include="StepWise.ProseMirror" Version="0.1.1" />
-    <PackageReference Include="xunit" Version="2.4.2" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="2.4.3">
+    <PackageReference Include="Microsoft.Extensions.Logging" VersionOverride="7.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" VersionOverride="7.0.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" VersionOverride="16.9.4" />
+    <PackageReference Include="Microsoft.ClearScript.linux-x64" VersionOverride="7.4.2" />
+    <PackageReference Include="Microsoft.ClearScript.osx-arm64" VersionOverride="7.4.2" />
+    <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" VersionOverride="7.0.3" />
+    <PackageReference Include="ObjectDumper.NET" VersionOverride="3.5.2" />
+    <PackageReference Include="StepWise.ProseMirror" VersionOverride="0.1.1" />
+    <PackageReference Include="xunit" VersionOverride="2.4.2" />
+    <PackageReference Include="xunit.runner.visualstudio" VersionOverride="2.4.3">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
