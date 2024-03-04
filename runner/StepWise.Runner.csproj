@@ -13,15 +13,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="JsonSchema.Net" Version="5.3.1" />
-    <PackageReference Include="JsonSchema.Net.Generation" Version="3.5.0" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="7.0.1" />
-    <PackageReference Include="Grpc.Net.Client" Version="2.55.0" />
-    <PackageReference Include="protobuf-net.Grpc" Version="1.1.1" />
-    <PackageReference Include="Serilog" Version="3.0.1" />
-    <PackageReference Include="Serilog.Extensions.Hosting" Version="7.0.0" />
-    <PackageReference Include="Serilog.Settings.Configuration" Version="7.0.0" />
-    <PackageReference Include="Serilog.Sinks.Console" Version="4.1.0" />
+    <PackageReference Include="JsonSchema.Net" />
+    <PackageReference Include="JsonSchema.Net.Generation" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" VersionOverride="7.0.1" />
+    <PackageReference Include="Grpc.Net.Client" />
+    <PackageReference Include="protobuf-net.Grpc" VersionOverride="1.1.1" />
+    <PackageReference Include="Serilog" VersionOverride="3.0.1" />
+    <PackageReference Include="Serilog.Extensions.Hosting" VersionOverride="7.0.0" />
+    <PackageReference Include="Serilog.Settings.Configuration" VersionOverride="7.0.0" />
+    <PackageReference Include="Serilog.Sinks.Console" VersionOverride="4.1.0" />
     <ProjectReference Include="../core/StepWise.Abstractions/StepWise.Abstractions.csproj" />
     <!-- <ProjectReference Include="../server/StepWise.Server.csproj" /> -->
     <ProjectReference Include="../core/StepWise.Core.csproj" />
