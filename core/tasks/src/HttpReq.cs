@@ -55,7 +55,7 @@ public class HttpReqParams {
     [Title("Method"), Default("GET")]
     public required HttpReqMethod Method { get; init; }
     [Title("Target URL")]
-    [UiPlaceholder("Url")]
+    [UIPlaceholder("Url")]
     public required string Url { get; init; }
     [Title("Capture Body")]
     public bool CaptureBody { get; init; }
@@ -67,12 +67,14 @@ public class HttpReqParams {
     // public List<string> Match { get; init; } = new();
 
     public static JsonSchema Schema() {
+        SchemaKeywordRegistry.Register<UIPlaceholderKeyword>();
         var builder = new JsonSchemaBuilder();
         return builder.FromType<HttpReqParams>(new() {PropertyNameResolver = PropertyNameResolvers.CamelCase}).Build();
     }
 }
 
 [Title("Values")]
+[UIPlaceholder("Value")]
 public class HttpHeaderValues : List<string> {}
 
 public class HttpReqOutput {

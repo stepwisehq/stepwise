@@ -18,7 +18,7 @@ type Story = StoryObj<typeof meta>
 
 export const BasicForm = {
     render: () => {
-        const schema: RJSFSchema = {
+        const schema = {
             type: 'object',
             required: [
                 "username",
@@ -27,11 +27,13 @@ export const BasicForm = {
             properties: {
                 username: {
                     type: "string",
-                    title: "Username"
+                    title: "Username",
+                    "ui:placeholder": "Name"
                 },
                 password: {
                     type: "string",
-                    title: "Password"
+                    title: "Password",
+                    "ui:placeholder": "Name"
                 },
                 remember: {
                     title: "Remember Me",
@@ -61,7 +63,9 @@ export const BasicForm = {
                 // }
                 headers: {
                     type: "object",
+                    "ui:placeholder": "Foo",
                     additionalProperties: {
+                        "ui:placeholder": "Foo",
                         title: "Header Values",
                         type: "array",
                         items: { type: "string"}
@@ -96,7 +100,7 @@ export const BasicForm = {
         }
 
         return (
-        <SchemaForm readonly={true} schema={schema} uiSchema={uiSchema} formData={data} validator={validator} onChange={console.log} />
+        <SchemaForm readonly={false} schema={schema} uiSchema={uiSchema} formData={data} validator={validator} onChange={console.log} />
         )
     }
 }

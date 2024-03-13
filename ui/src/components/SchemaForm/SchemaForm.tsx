@@ -40,9 +40,10 @@ const templates: Partial<TemplatesType> = {
       <TextField
           slot="rjsf"
           autoFocus={props.autofocus}
-          label={labelValue(props.label, props.hideLabel, undefined)}
           id={props.id}
+          label={labelValue(props.label, props.hideLabel, undefined)}
           name={props.id}
+          placeholder={props.placeholder}
           type={props.type}
           value={props.value ?? ''}
           defaultValue={props.value}
@@ -99,27 +100,38 @@ const templates: Partial<TemplatesType> = {
         </div>
     },
     WrapIfAdditionalTemplate: (props: WrapIfAdditionalTemplateProps) => {
-        const { id, label, onKeyChange, onDropPropertyClick, schema, children, uiSchema, registry, classNames, style, readonly } = props
+        const { id, label, disabled, onKeyChange, onDropPropertyClick, schema, children, uiSchema = {}, registry, classNames, style, readonly } = props
         const additional = ADDITIONAL_PROPERTY_FLAG in schema
 
         if (!additional) return <>{children}</>
 
-        console.log(onKeyChange.toString())
+
+        const placeholder = uiSchema["ui:placeholder"] ?? ""
 
         // @ts-ignore
         const handleBlur = ({ target }: FocusEvent<Element, Element>) => onKeyChange(target.value)
 
         return (
             <div>
-                <TextField
-                    slot="rjsf"
-                    id={props.id}
-                    name={props.id}
-                    defaultValue={label}
-                    type="text"
-                    onBlur={!readonly ? handleBlur : undefined}
-                    isReadOnly={readonly}
-                />
+                <div className='flex gap-2'>
+                    <TextField
+                        slot="rjsf"
+                        id={props.id}
+                        name={props.id}
+                        placeholder={placeholder}
+                        defaultValue={label}
+                        type="text"
+                        onBlur={!readonly ? handleBlur : undefined}
+                        isReadOnly={readonly}
+                    />
+                    <SwButton isDisabled={disabled || readonly} onPress={(e) => {
+                        const event = e as any
+                        event.preventDefault = () => {}
+                        // @ts-ignore
+                        onDropPropertyClick(label)(e)
+
+                    }}><SwIcon icon={IconTrash}/></SwButton>
+                </div>
                 <div className="pl-4 pt-2">{children}</div>
             </div>
         )

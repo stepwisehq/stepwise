@@ -4,6 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="Grpc.Net.Client" Version="2.55.0" />
+    <PackageVersion Include="Json.More.Net" Version="2.0.1" />
     <PackageVersion Include="JsonPath.Net" Version="1.0.0" />
     <PackageVersion Include="JsonPointer.Net" Version="4.0.0" />
     <PackageVersion Include="JsonSchema.Net" Version="6.0.4" />

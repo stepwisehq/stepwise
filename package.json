@@ -1,7 +1,8 @@
 {
 	"pnpm": {
 		"patchedDependencies": {
-			"@vitejs/plugin-react-swc@3.3.2": "patches/@vitejs__plugin-react-swc@3.3.2.patch"
+			"@vitejs/plugin-react-swc@3.3.2": "patches/@vitejs__plugin-react-swc@3.3.2.patch",
+			"@rjsf/core@5.17.1": "patches/@rjsf__core@5.17.1.patch"
 		}
 	}
 }

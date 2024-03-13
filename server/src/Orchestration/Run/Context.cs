@@ -104,7 +104,7 @@ public class ContextRenderer {
                 var valType = val.GetValue<object>();
                 if (valType is string || (valType is JsonElement element && element.ValueKind is JsonValueKind.String))
                     return RenderMaybePath(nodeKey, valType.ToString()!, input);
-                else return val?.Copy();
+                else return val?.DeepClone();
             default:
                 throw new Exception("Uh oh");
         }
@@ -121,7 +121,7 @@ public class ContextRenderer {
             if (result.Matches is { Count: 0 })
                 return null;
             if (result.Matches is { Count: 1 })
-                return result.Matches[0].Value?.Copy();
+                return result.Matches[0].Value?.DeepClone();
             if (result.Matches is { Count: > 1 }) {
                 var arr = new JsonArray();
                 foreach ( var match in result.Matches) {
