@@ -9,6 +9,7 @@ import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
 import validator from '@rjsf/validator-ajv8'
 import { diff } from "deep-diff"
 import { SwButton } from "@/components"
+import { extendUiSchemaWithSchemaAnnotations } from "@/components/SchemaForm/util"
 
 interface TaskStepSettingsProps extends Omit<ConcreteStepSettingsProps, 'step'> {
     step: TaskStep
@@ -26,16 +27,13 @@ export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
 
     if (!task) return <></>
 
-    const stepSchema = merge(cloneDeep(StepSchema),
-        {
-            $defs: task.inputSchema?.$defs,
-            properties: {
-                parameters: task.inputSchema,
-                // prompts: cloneDeep(PromptSchema)
-            }
-        })
-
-    console.log("Step schema", stepSchema)
+    const stepSchema = merge(cloneDeep(StepSchema), {
+        $defs: task.inputSchema?.$defs,
+        properties: {
+            parameters: task.inputSchema,
+            // prompts: cloneDeep(PromptSchema)
+        }
+    })
 
     const formData = {
         name: step.name,
@@ -43,7 +41,7 @@ export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
         parameters: cloneDeep(toJS(step.parameters)),
     }
 
-    console.log("Form data", formData)
+    console.log("Schema", stepSchema)
 
     return <>
         <SchemaForm

@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <PackageReference Include="FluentValidation" VersionOverride="11.6.0" />
+    <PackageReference Include="Json.More.Net" />
     <PackageReference Include="JsonPath.Net" />
     <PackageReference Include="JsonPointer.Net" />
     <PackageReference Include="JsonSchema.Net" />

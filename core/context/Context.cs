@@ -28,7 +28,7 @@ public static class ContextUtils {
                 var valType = val.GetValue<object>();
                 if (valType is string || (valType is JsonElement element && element.ValueKind is JsonValueKind.String))
                     return RenderMaybePath(valType.ToString()!, input);
-                else return val.Copy();
+                else return val.DeepClone();
             default:
                 throw new Exception("Uh oh");
         }
@@ -39,7 +39,7 @@ public static class ContextUtils {
             var path = JsonPath.Parse(maybePath);
             var result = path.Evaluate(input);
             if (result.Matches is { Count: 1})
-                return result.Matches[0].Value?.Copy();
+                return result.Matches[0].Value?.DeepClone();
             if (result.Matches is { Count: > 1}) {
                 var arr = new JsonArray();
                 foreach ( var match in result.Matches) {

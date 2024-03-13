@@ -82,13 +82,6 @@ function ArrayFieldTitleTemplate(props: ArrayFieldTitleProps) {
 export const StepUiSchema: UiSchema = {
     "ui:submitButtonOptions": {
         norender: true
-    },
-    prompts: {
-        items: {
-            // "ui:ObjectFieldTemplate": ArrayFieldItemTemplate,
-            type: { "ui:widget": "hidden" },
-            "ui:options": { label: false }
-        }
     }
 }
 

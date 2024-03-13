@@ -7,17 +7,17 @@ using Json.Schema.Generation;
 namespace StepWise.Orchestration.Tasks.Json;
 
 
-[JsonSerializable(typeof(UiPlaceholderKeyword))]
+[JsonSerializable(typeof(UIPlaceholderKeyword))]
 [JsonSerializable(typeof(string))]
 public partial class UiPlaceholderSerializationContext : JsonSerializerContext;
 
 [SchemaKeyword(Name)]
-[JsonConverter(typeof(UiPlaceholderKeywordJsonConverter))]
-public class UiPlaceholderKeyword : IJsonSchemaKeyword {
+[JsonConverter(typeof(UIPlaceholderKeywordJsonConverter))]
+public class UIPlaceholderKeyword : IJsonSchemaKeyword {
     public const string Name = "ui:placeholder";
     public string Value { get; }
 
-    public UiPlaceholderKeyword(string value) {
+    public UIPlaceholderKeyword(string value) {
         Value = value ?? throw new ArgumentNullException(nameof(value));
     }
 
@@ -25,25 +25,25 @@ public class UiPlaceholderKeyword : IJsonSchemaKeyword {
         KeywordConstraint.SimpleAnnotation(Name, Value);
 }
 
-public sealed class UiPlaceholderKeywordJsonConverter : WeaklyTypedJsonConverter<UiPlaceholderKeyword> {
-    public override UiPlaceholderKeyword Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) {
+public sealed class UIPlaceholderKeywordJsonConverter : WeaklyTypedJsonConverter<UIPlaceholderKeyword> {
+    public override UIPlaceholderKeyword Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) {
         if (reader.TokenType != JsonTokenType.String)
             throw new JsonException("Expected string");
 
         var str = reader.GetString()!;
 
-        return new UiPlaceholderKeyword(str);
+        return new UIPlaceholderKeyword(str);
     }
 
-    public override void Write(Utf8JsonWriter writer, UiPlaceholderKeyword value, JsonSerializerOptions options) =>
+    public override void Write(Utf8JsonWriter writer, UIPlaceholderKeyword value, JsonSerializerOptions options) =>
         writer.WriteStringValue(value.Value);
 }
 
-[AttributeUsage(AttributeTargets.Property)]
-public class UiPlaceholderAttribute : ConditionalAttribute, IAttributeHandler {
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Class)]
+public class UIPlaceholderAttribute : ConditionalAttribute, IAttributeHandler {
     public string Placeholder { get; }
 
-    public UiPlaceholderAttribute(string placeholder) {
+    public UIPlaceholderAttribute(string placeholder) {
         Placeholder = placeholder;
     }
 
@@ -59,5 +59,5 @@ public class UiPlaceholderIntent : ISchemaKeywordIntent
         Value = value;
     }
 
-    public void Apply(JsonSchemaBuilder builder) => builder.Add(new UiPlaceholderKeyword(Value));
+    public void Apply(JsonSchemaBuilder builder) => builder.Add(new UIPlaceholderKeyword(Value));
 }
