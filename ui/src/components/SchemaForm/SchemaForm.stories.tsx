@@ -18,7 +18,7 @@ type Story = StoryObj<typeof meta>
 
 export const BasicForm = {
     render: () => {
-        const schema = {
+        const schema: RJSFSchema & any = {
             type: 'object',
             required: [
                 "username",
