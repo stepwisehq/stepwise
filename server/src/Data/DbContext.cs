@@ -19,6 +19,7 @@ using StepWise.Data.Converters;
 using Npgsql;
 using StepWise.Server.Data.Extensions;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;
+using StepWise.Secrets;
 
 namespace StepWise.Data.Models;
 
@@ -88,6 +89,10 @@ public class StepWiseDbContext :
 
     public DbSet<Job>
     Jobs { get; set; } = null!;
+
+
+    public DbSet<Secret>
+    Secrets { get; set; } = null!;
 
     public DbSet<JobDetail>
     QuartzJobDetails { get; set; } = null!;
@@ -188,6 +193,7 @@ public class StepWiseDbContext :
         });
 
         new OrchestrationEntityConfiguration().Configure(builder);
+        builder.ConfigureSecrets();
     }
 
     private void SeedStepWiseOrg(ModelBuilder builder) {
