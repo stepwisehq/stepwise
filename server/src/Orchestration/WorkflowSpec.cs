@@ -246,12 +246,12 @@ public static class AbstractStepSpecExtensions {
     public static JsonNode? RenderInput(this AbstractStepSpec spec, JsonNode? input) {
         if (spec is not IInputRenderer iSpec) return input;
 
-        var renderer = new ContextRenderer {
+        var renderer = new StepRenderer {
             InputPath = JsonPath.Parse(iSpec.InputPath),
             Parameters = iSpec.Parameters
         };
 
-        return renderer.RenderInput(input);
+        return renderer.RenderInput(input, new());
     }
 
     public static JsonNode? RenderOutput(this AbstractStepSpec spec, JsonNode? input, JsonNode? output) {
@@ -262,12 +262,12 @@ public static class AbstractStepSpecExtensions {
             output = passSpec.Result ?? input;
         }
 
-        var renderer = new ContextRenderer {
+        var renderer = new StepRenderer {
             Return = oSpec.Return,
             ReturnPath = JsonPath.Parse(oSpec.ReturnPath),
             OutputPath = JsonPath.Parse(oSpec.OutputPath)
         };
 
-        return renderer.RenderOutput(input, output);
+        return renderer.RenderOutput(input, output, new());
     }
 }

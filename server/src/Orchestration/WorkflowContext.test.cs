@@ -20,6 +20,13 @@ public class TestContextRenderer {
         Assert.Equal(JsonSerializer.Serialize(result, jsonOpts), JsonSerializer.Serialize(expected, jsonOpts));
     }
 
+    private static void TestRender(JsonObject template, JsonObject? input, JsonObject? context, JsonObject expected) {
+        var result = ContextRenderer.Render(template, context, input);
+        var jsonOpts = new JsonSerializerOptions { WriteIndented = true };
+
+        Assert.Equal(JsonSerializer.Serialize(expected, jsonOpts), JsonSerializer.Serialize(result, jsonOpts));
+    }
+
     [Fact] public void TestRendersInput() {
         var input = new JsonObject {
             ["Http"] = new JsonObject {
@@ -34,7 +41,7 @@ public class TestContextRenderer {
             ["tag"] = "foo"
         };
 
-        var renderer = new ContextRenderer {
+        var renderer = new StepRenderer {
             InputPath = JsonPath.Parse("$.Http"),
             Parameters = template
         };
@@ -45,7 +52,7 @@ public class TestContextRenderer {
             ["tag"] = "foo"
         };
 
-        Test(renderer.RenderInput(input), expected);
+        Test(renderer.RenderInput(input, new()), expected);
     }
 
     [Fact] public void TestRendersOutput() {
@@ -68,7 +75,7 @@ public class TestContextRenderer {
             ["latency"] = 100
         };
 
-        var renderer = new ContextRenderer {
+        var renderer = new StepRenderer {
             Return = ret,
             ReturnPath = JsonPath.Parse("$.HttpResponse"),
         };
@@ -87,6 +94,116 @@ public class TestContextRenderer {
             }
         };
 
-        Test(renderer.RenderOutput(input, result), expected);
+        Test(renderer.RenderOutput(input, result, new()), expected);
+    }
+
+    [Fact] public void TestContextBasic() {
+        var input = new JsonObject {
+            ["Example"] = "https://example.com",
+            ["Expected"] = 200
+        };
+
+        var template = new JsonObject {
+            ["url"] = "$.Example",
+            ["code"] = "$.Expected",
+            ["tag"] = "foo"
+        };
+
+        var expected = new JsonObject {
+            ["url"] = "https://example.com",
+            ["code"] = 200,
+            ["tag"] = "foo"
+        };
+
+        TestRender(template, input, null, expected);
+    }
+
+    [Fact] public void TestSelectingArray() {
+        var input = new JsonObject {
+            ["Contacts"] = new JsonArray {
+                "foo@bar.com",
+                "fizz@buzz.com"
+            }
+        };
+
+        var template = new JsonObject {
+            ["emails"] = "$.Contacts",
+        };
+
+        var expected = new JsonObject {
+            ["emails"] = new JsonArray {
+                "foo@bar.com",
+                "fizz@buzz.com"
+            }
+        };
+
+        TestRender(template, input, null, expected);
+    }
+
+    [Fact] public void TestPickingFromArray() {
+        var input = new JsonObject {
+            ["Contacts"] = new JsonArray {
+                "foo@bar.com",
+                "fizz@buzz.com"
+            }
+        };
+
+        var template = new JsonObject {
+            ["email"] = "$.Contacts[0]",
+        };
+
+        var expected = new JsonObject {
+            ["email"] = "foo@bar.com"
+        };
+
+        TestRender(template, input, null, expected);
+    }
+
+    [Fact] public void TestSelectingObject() {
+        var input = new JsonObject {
+            ["Contacts"] = new JsonArray {
+                new JsonObject {
+                    ["email"] = "foo@bar.com"
+                },
+                new JsonObject {
+                    ["email"] = "fizz@buzz.com"
+                }
+            }
+        };
+
+        var template = new JsonObject {
+            ["email"] = "$.Contacts[1]",
+        };
+
+        var expected = new JsonObject {
+            ["email"] = new JsonObject {
+                ["email"] = "fizz@buzz.com"
+            }
+        };
+
+        TestRender(template, input, null, expected);
+    }
+
+    [Fact]public void TestRenderFluid() {
+        var context = new JsonObject {
+            ["Contacts"] = new JsonArray {
+                new JsonObject {
+                    ["email"] = "foo@bar.com"
+                },
+                new JsonObject {
+                    ["email"] = "fizz@buzz.com"
+                }
+            }
+        };
+
+        var template = new JsonObject {
+            ["email1"] = "{{ Contacts[0].email }}",
+        };
+
+        var expected = new JsonObject {
+            ["email1"] = "foo@bar.com"
+        };
+
+        TestRender(template, null, context, expected);
     }
 }

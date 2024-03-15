@@ -13,7 +13,7 @@ public class TestContext {
     public TestContext() {}
 
 
-    private static void Test(JsonObject input, JsonObject template, JsonObject expected) {
+    private static void TestRender(JsonObject input, JsonObject template, JsonObject expected) {
         var result = ContextUtils.Render(template, input);
         var jsonOpts = new JsonSerializerOptions { WriteIndented = true };
 
@@ -38,7 +38,7 @@ public class TestContext {
             ["tag"] = "foo"
         };
 
-        Test(input, template, expected);
+        TestRender(input, template, expected);
     }
 
     [Fact] public void TestSelectingArray() {
@@ -60,7 +60,7 @@ public class TestContext {
             }
         };
 
-        Test(input, template, expected);
+        TestRender(input, template, expected);
     }
 
     [Fact] public void TestPickingFromArray() {
@@ -79,7 +79,7 @@ public class TestContext {
             ["email"] = "foo@bar.com"
         };
 
-        Test(input, template, expected);
+        TestRender(input, template, expected);
     }
 
     [Fact] public void TestSelectingObject() {
@@ -104,6 +104,6 @@ public class TestContext {
             }
         };
 
-        Test(input, template, expected);
+        TestRender(input, template, expected);
     }
 }
