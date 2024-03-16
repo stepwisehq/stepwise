@@ -1,9 +1,10 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Fluid;
+using Fluid.Ast;
+using Fluid.Parser;
 using Json.Path;
 using Json.Pointer;
-using Microsoft.AspNetCore.Components.RenderTree;
 
 
 namespace StepWise.Orchestration;
@@ -30,6 +31,8 @@ public record RunContextSet {
     Output { get; init; }
     public Dictionary<string, string>
     Secrets { get; init; } = [];
+
+    public JsonNode? ToJsonNode() => JsonSerializer.SerializeToNode(this, JsonSettings.JsonOptions);
 }
 
 public record RunContext {
@@ -66,7 +69,7 @@ public class StepRenderer {
 
         var renderer = new ContextRenderer {
             PathNode = ctx.Input,
-            ContextNode = JsonSerializer.SerializeToNode(ctx),
+            ContextNode = ctx.ToJsonNode(),
         };
         input = Parameters is not null ? renderer.Render(Parameters) : input;
 
@@ -76,7 +79,7 @@ public class StepRenderer {
     public JsonNode? RenderOutput(JsonNode? input, JsonNode? result, RunContextSet ctx) {
         JsonNode? output;
         if (Return is not null) {
-            var ctxNode = JsonSerializer.SerializeToNode(ctx);
+            var ctxNode = ctx.ToJsonNode();
             var renderer = new ContextRenderer { ContextNode = ctxNode, PathNode = result };
             result = renderer.Render(Return);
         }
@@ -176,6 +179,70 @@ public class ContextRenderer {
 
     public static bool IsJsonPath(string str) => str.StartsWith("$");
 }
+
+
+public class TemplateParser {
+    private HashSet<string> secrets = [];
+
+    public List<string> Parse(JsonNode? template) {
+        secrets = [];
+        _DoParse(template);
+        return secrets.ToList();
+    }
+
+    private void _DoParse(JsonNode? template, Stack<string>? path = null) {
+        path ??= new([""]);
+        secrets ??= [];
+
+        var nodeKey = path.Peek();
+
+        switch (template) {
+            case JsonObject obj:
+                foreach ( var (key, value) in obj.AsEnumerable()) {
+                    path.Push(nodeKey);
+                    _DoParse(value, path);
+                    path.Pop();
+                }
+                return;
+            case JsonArray arr:
+                foreach (var item in arr) {
+                    _DoParse(item, path);
+                }
+                return;
+            case JsonValue val:
+                var valType = val.GetValue<object>();
+                if (valType is string || (valType is JsonElement element && element.ValueKind is JsonValueKind.String))
+                    ParseField(nodeKey, valType.ToString()!);
+                return;
+            default:
+                throw new Exception("Uh oh");
+        }
+    }
+
+    public void ParseField(string key, string field) {
+        if (IsJsonPath(field)) return;
+        ParseFluidField(field);
+    }
+
+    public void ParseFluidField(string field) {
+        var options = new TemplateOptions { MaxSteps = 10 };
+        options.MemberAccessStrategy.Register<RunContextSet>();
+        options.MemberAccessStrategy.MemberNameStrategy = MemberNameStrategies.CamelCase;
+
+        var parser = new FluidParser(new FluidParserOptions {AllowFunctions = true});
+        var template = parser.Parse(field) as FluidTemplate;
+        foreach (var stmt in template?.Statements ?? []) {
+            if (stmt is not OutputStatement output) return;
+            if (output.Expression is not MemberExpression exp) return;
+            if (exp.Segments[0] is not IdentifierSegment ident1) return;
+            if (exp.Segments.Count < 2 || exp.Segments[1] is not IdentifierSegment ident2) return;
+            if (ident1.Identifier == "secrets") secrets.Add(ident2.Identifier);
+        }
+    }
+
+    public static bool IsJsonPath(string str) => str.StartsWith("$");
+}
+
 
 public static class JsonPointerExtensions {
     public static void InsertNodeAt(this JsonNode container, JsonPointer ptr, JsonNode? node) {

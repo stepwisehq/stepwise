@@ -27,6 +27,10 @@ public class TestContextRenderer {
         Assert.Equal(JsonSerializer.Serialize(expected, jsonOpts), JsonSerializer.Serialize(result, jsonOpts));
     }
 
+    private RunContextSet Context { get => new() {
+        Secrets = new() {["password"] = "SuperSecret"}
+    };}
+
     [Fact] public void TestRendersInput() {
         var input = new JsonObject {
             ["Http"] = new JsonObject {
@@ -38,7 +42,8 @@ public class TestContextRenderer {
         var template = new JsonObject {
             ["url"] = "$.Example",
             ["code"] = "$.Expected",
-            ["tag"] = "foo"
+            ["tag"] = "foo",
+            ["password"] = "{{ secrets.password }}"
         };
 
         var renderer = new StepRenderer {
@@ -49,10 +54,11 @@ public class TestContextRenderer {
         var expected = new JsonObject {
             ["url"] = "https://example.com",
             ["code"] = 200,
-            ["tag"] = "foo"
+            ["tag"] = "foo",
+            ["password"] = "SuperSecret"
         };
 
-        Test(renderer.RenderInput(input, new()), expected);
+        Test(renderer.RenderInput(input, Context), expected);
     }
 
     [Fact] public void TestRendersOutput() {
@@ -205,5 +211,14 @@ public class TestContextRenderer {
         };
 
         TestRender(template, null, context, expected);
+    }
+
+    [Fact]public void TestParser() {
+        var template = new JsonObject {
+            ["Password"] = "{{ secrets.Foo }}"
+        };
+
+        var secrets = new TemplateParser().Parse(template);
+        secrets.Should().BeEquivalentTo(["Foo"]);
     }
 }
