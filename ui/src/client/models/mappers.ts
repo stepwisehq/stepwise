@@ -1637,6 +1637,61 @@ export const RunbookFtsDto: coreClient.CompositeMapper = {
   },
 };
 
+export const CreateSecretDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "CreateSecretDto",
+    modelProperties: {
+      name: {
+        constraints: {
+          MinLength: 1,
+        },
+        serializedName: "name",
+        required: true,
+        type: {
+          name: "String",
+        },
+      },
+      value: {
+        constraints: {
+          MinLength: 1,
+        },
+        serializedName: "value",
+        required: true,
+        type: {
+          name: "String",
+        },
+      },
+    },
+  },
+};
+
+export const SecretDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "SecretDto",
+    modelProperties: {
+      name: {
+        constraints: {
+          MinLength: 1,
+        },
+        serializedName: "name",
+        required: true,
+        type: {
+          name: "String",
+        },
+      },
+      value: {
+        serializedName: "value",
+        nullable: true,
+        type: {
+          name: "String",
+        },
+      },
+    },
+  },
+};
+
 export const WorkspaceDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",

@@ -96,6 +96,13 @@ import {
   RunbookPublishResponse,
   RunbookSearchOptionalParams,
   RunbookSearchResponse,
+  SecretListInOrgOptionalParams,
+  SecretListInOrgResponse,
+  CreateSecretDto,
+  SecretCreateInOrgOptionalParams,
+  SecretCreateInOrgResponse,
+  SecretDeleteInOrgOptionalParams,
+  SecretDeleteInOrgResponse,
   UserListOptionalParams,
   UserListResponse,
   UserOrgListOptionalParams,
@@ -852,6 +859,41 @@ export class StepWise extends coreClient.ServiceClient {
     return this.sendOperationRequest(
       { orgId, search, options },
       runbookSearchOperationSpec,
+    );
+  }
+
+  /** @param options The options parameters. */
+  secretListInOrg(
+    options?: SecretListInOrgOptionalParams,
+  ): Promise<SecretListInOrgResponse> {
+    return this.sendOperationRequest({ options }, secretListInOrgOperationSpec);
+  }
+
+  /**
+   * @param body
+   * @param options The options parameters.
+   */
+  secretCreateInOrg(
+    body: CreateSecretDto,
+    options?: SecretCreateInOrgOptionalParams,
+  ): Promise<SecretCreateInOrgResponse> {
+    return this.sendOperationRequest(
+      { body, options },
+      secretCreateInOrgOperationSpec,
+    );
+  }
+
+  /**
+   * @param name
+   * @param options The options parameters.
+   */
+  secretDeleteInOrg(
+    name: string,
+    options?: SecretDeleteInOrgOptionalParams,
+  ): Promise<SecretDeleteInOrgResponse> {
+    return this.sendOperationRequest(
+      { name, options },
+      secretDeleteInOrgOperationSpec,
     );
   }
 
@@ -1750,6 +1792,58 @@ const runbookSearchOperationSpec: coreClient.OperationSpec = {
   headerParameters: [Parameters.accept, Parameters.xSwOrgId],
   serializer,
 };
+const secretListInOrgOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/secrets",
+  httpMethod: "GET",
+  responses: {
+    200: {
+      bodyMapper: {
+        type: {
+          name: "Sequence",
+          element: { type: { name: "Composite", className: "SecretDto" } },
+        },
+      },
+    },
+  },
+  urlParameters: [Parameters.$host, Parameters.apiVersion],
+  headerParameters: [
+    Parameters.accept,
+    Parameters.xSwOrgId,
+    Parameters.contentType,
+  ],
+  mediaType: "json",
+  serializer,
+};
+const secretCreateInOrgOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/secrets",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: { type: { name: "Boolean" } },
+    },
+  },
+  requestBody: Parameters.body9,
+  urlParameters: [Parameters.$host, Parameters.apiVersion],
+  headerParameters: [
+    Parameters.accept,
+    Parameters.xSwOrgId,
+    Parameters.contentType,
+  ],
+  mediaType: "json",
+  serializer,
+};
+const secretDeleteInOrgOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/secrets/{name}",
+  httpMethod: "DELETE",
+  responses: {
+    200: {
+      bodyMapper: { type: { name: "Boolean" } },
+    },
+  },
+  urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.name],
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
+};
 const userListOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/users",
   httpMethod: "POST",
@@ -1823,7 +1917,7 @@ const workspaceUpdateOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/workspaces/{workspaceId}",
   httpMethod: "PUT",
   responses: { 200: {} },
-  requestBody: Parameters.body8,
+  requestBody: Parameters.body10,
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
@@ -1841,7 +1935,7 @@ const workspaceCreateOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.WorkspaceDto,
     },
   },
-  requestBody: Parameters.body9,
+  requestBody: Parameters.body11,
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
   headerParameters: [
     Parameters.accept,

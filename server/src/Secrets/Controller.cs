@@ -42,7 +42,7 @@ public class SecretsController(
 
 
     [HttpPost("/api/v{apiVersion:apiVersion}/secrets", Name="SecretCreateInOrg")]
-    public async Task<ActionResult<bool>> CreateOrgSecret(CreateSecretDto dto)
+    public async Task<ActionResult<bool>> CreateOrgSecret([Required]CreateSecretDto dto)
     {
         var orgId = _org.Id;
         var authRes = await _auth.AuthorizeAsync(User,  new OrgKey(orgId), OrgOperations.Update);

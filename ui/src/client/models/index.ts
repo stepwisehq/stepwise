@@ -82,7 +82,7 @@ export interface WorkflowCreateDto {
 export interface ExecutionDto {
   orgId: number;
   id: string;
-  status: ExecutionStatus;
+  status: RunStatus;
   author: AuthorDto;
   workflow: WorkflowRef;
   currentStep?: string;
@@ -210,7 +210,7 @@ export interface ExecutionAttachmentDto {
 
 export interface ExecutionReportDto {
   id?: string;
-  status?: ExecutionStatus;
+  status?: RunStatus;
   startedAt?: Date;
   finishedAt?: Date;
   steps?: StepReportDto[];
@@ -271,7 +271,7 @@ export interface RunbookExecutionDto {
   docVersion: number;
   workflowRef: WorkflowRef;
   executionId: string;
-  executionStatus: ExecutionStatus;
+  executionStatus: RunStatus;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -282,6 +282,16 @@ export interface RunbookFtsDto {
   name: string;
   runbookId: string;
   text: string;
+}
+
+export interface CreateSecretDto {
+  name: string;
+  value: string;
+}
+
+export interface SecretDto {
+  name: string;
+  value?: string;
 }
 
 export interface WorkspaceDto {
@@ -300,8 +310,8 @@ export interface FileCreateDto {
   name: string;
 }
 
-/** Known values of {@link ExecutionStatus} that the service accepts. */
-export enum KnownExecutionStatus {
+/** Known values of {@link RunStatus} that the service accepts. */
+export enum KnownRunStatus {
   /** Running */
   Running = "Running",
   /** Succeeded */
@@ -315,8 +325,8 @@ export enum KnownExecutionStatus {
 }
 
 /**
- * Defines values for ExecutionStatus. \
- * {@link KnownExecutionStatus} can be used interchangeably with ExecutionStatus,
+ * Defines values for RunStatus. \
+ * {@link KnownRunStatus} can be used interchangeably with RunStatus,
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
  * **Running** \
@@ -325,7 +335,7 @@ export enum KnownExecutionStatus {
  * **TimedOut** \
  * **Aborted**
  */
-export type ExecutionStatus = string;
+export type RunStatus = string;
 
 /** Known values of {@link StepType} that the service accepts. */
 export enum KnownStepType {
@@ -794,6 +804,35 @@ export interface RunbookSearchOptionalParams
 
 /** Contains response data for the runbookSearch operation. */
 export type RunbookSearchResponse = RunbookFtsDto[];
+
+/** Optional parameters. */
+export interface SecretListInOrgOptionalParams
+  extends coreClient.OperationOptions {
+  body?: CreateSecretDto;
+}
+
+/** Contains response data for the secretListInOrg operation. */
+export type SecretListInOrgResponse = SecretDto[];
+
+/** Optional parameters. */
+export interface SecretCreateInOrgOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the secretCreateInOrg operation. */
+export type SecretCreateInOrgResponse = {
+  /** The parsed response body. */
+  body: boolean;
+};
+
+/** Optional parameters. */
+export interface SecretDeleteInOrgOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the secretDeleteInOrg operation. */
+export type SecretDeleteInOrgResponse = {
+  /** The parsed response body. */
+  body: boolean;
+};
 
 /** Optional parameters. */
 export interface UserListOptionalParams extends coreClient.OperationOptions {

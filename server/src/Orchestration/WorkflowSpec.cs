@@ -240,6 +240,8 @@ public static class WorkFlowExtensions {
 public record WorkflowInfo {
     public List<string> Users { get; init; } = [];
     public List<string> Groups { get; init; } = [];
+    public List<string> Secrets { get; init; } = [];
+    public List<string> Variables { get; init; } = [];
 }
 
 public static class AbstractStepSpecExtensions {
