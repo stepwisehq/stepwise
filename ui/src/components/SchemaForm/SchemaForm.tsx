@@ -14,10 +14,11 @@ import {
     labelValue,
     ArrayFieldTemplateItemType,
     RegistryFieldsType,
-    FieldProps} from '@rjsf/utils'
-import { FormProps, ThemeProps, withTheme } from '@rjsf/core'
+    FieldProps,
+    GenericObjectType} from '@rjsf/utils'
+import { FormProps, IChangeEvent, ThemeProps, withTheme } from '@rjsf/core'
 
-import { SwTextField as TextField } from '../TextField/TextField'
+import { SwTextField, SwTextField as TextField } from '../TextField/TextField'
 import { ErrorDto } from '@/client'
 import { JSONPath } from 'jsonpath-plus'
 import { SwButton } from '../Button/Button'
@@ -28,29 +29,30 @@ import { SwSelectItem, SwSelect } from '../Select/Select'
 import { SwTagField } from '../TagField/TagField'
 import { useListData } from 'react-stately'
 import { Tag } from 'react-aria-components'
-import { FocusEvent } from 'react'
+import { FocusEvent, FormEvent } from 'react'
 import { SwIcon } from '../Icon/Icon'
 import { IconTrash } from '@tabler/icons-react'
+import { JSONSchema7 } from 'json-schema'
 
 const templates: Partial<TemplatesType> = {
     BaseInputTemplate: (props: BaseInputTemplateProps) => {
         console.log('Base input', props)
         const _onChange = (value: string) => props.onChange(value === '' ? props.options.emptyValue : value)
         return (
-      <TextField
-          slot="rjsf"
-          autoFocus={props.autofocus}
-          id={props.id}
-          label={labelValue(props.label, props.hideLabel, undefined)}
-          name={props.id}
-          placeholder={props.placeholder}
-          type={props.type}
-          value={props.value ?? ''}
-          defaultValue={props.value}
-          onChange={_onChange}
-          isReadOnly={props.readonly}
-          errorMessage={props.rawErrors?.join(', ')}
-      />
+            <TextField
+                slot="rjsf"
+                autoFocus={props.autofocus}
+                id={props.id}
+                label={labelValue(props.label, props.hideLabel, undefined)}
+                name={props.id}
+                placeholder={props.placeholder}
+                type={props.type}
+                value={props.value ?? ''}
+                defaultValue={props.value}
+                onChange={_onChange}
+                isReadOnly={props.readonly}
+                errorMessage={props.rawErrors?.join(', ')}
+            />
         )
     },
     FieldTemplate: (props: FieldTemplateProps) => {
@@ -146,7 +148,7 @@ const templates: Partial<TemplatesType> = {
             }
             return (
             //<Button type="submit">{submitText || 'Submit'}</Button>
-            <SwButton type="submit" variant="primary" size="lg" slot="rjsf">{submitText || 'Submit'}</SwButton>
+            <SwButton type="submit" variant="primary" slot="rjsf">{submitText || 'Submit'}</SwButton>
             )
         },
         AddButton: (props: IconButtonProps) => {
@@ -228,6 +230,26 @@ const theme: ThemeProps = {
                 </SwCheckbox>
             )
         },
+        TextareaWidget: (props) => {
+            const _onChange = (value: string) => props.onChange(value === '' ? props.options.emptyValue : value)
+            return (
+                <SwTextField
+                    fieldType='textarea'
+                    slot="rjsf"
+                    autoFocus={props.autofocus}
+                    id={props.id}
+                    label={labelValue(props.label, props.hideLabel, undefined)}
+                    name={props.id}
+                    placeholder={props.placeholder}
+                    type={props.type}
+                    value={props.value ?? ''}
+                    defaultValue={props.value}
+                    onChange={_onChange}
+                    isReadOnly={props.readonly}
+                    errorMessage={props.rawErrors?.join(', ')}
+                />
+            )
+        },
         SelectWidget: (props) => {
             const { hideLabel, label, options, onChange, id } = props
             console.log("Select ID", id)
@@ -269,11 +291,14 @@ export const SchemaForm = ({extraErrors, ...props}: SchemaFormProps) => {
 }
 
 export function swErrorToExtraErrors(error: ErrorDto) {
+    console.log(error)
+    console.log(error.errors)
     const errors = {
         "__errors": [error.message]
     } as any
     for (const err of error.errors ?? []) {
         const path = JSONPath.toPathArray(err.property)
+        console.log(path)
         let pointer = errors
         for (const part of path) {
             pointer[part] ??= {}
@@ -284,3 +309,5 @@ export function swErrorToExtraErrors(error: ErrorDto) {
     }
     return errors
 }
+
+export type SubmitHandler<T = any, S extends JSONSchema7 = any, F extends GenericObjectType = any> = (data: IChangeEvent<T, S, F>, event: FormEvent<any>) => void

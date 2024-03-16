@@ -1,11 +1,12 @@
 using System.ComponentModel.DataAnnotations;
+using System.Data.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-
-
+using Microsoft.EntityFrameworkCore;
 using StepWise.Authorization;
 using StepWise.Data.Models;
+using StepWise.Dto;
 using StepWise.Secrets;
 
 
@@ -42,15 +43,30 @@ public class SecretsController(
 
 
     [HttpPost("/api/v{apiVersion:apiVersion}/secrets", Name="SecretCreateInOrg")]
-    public async Task<ActionResult<bool>> CreateOrgSecret([Required]CreateSecretDto dto)
+    [ProducesResponseType(typeof(bool), 201)]
+    [ProducesDefaultResponseType(typeof(ErrorDto))]
+    public async Task<IActionResult> CreateOrgSecret([Required]CreateSecretDto dto)
     {
         var orgId = _org.Id;
         var authRes = await _auth.AuthorizeAsync(User,  new OrgKey(orgId), OrgOperations.Update);
         if (!authRes.Succeeded) return Forbid();
 
-        await _secrets.Create(orgId, null, dto.Name, dto.Value);
-
-        return true;
+        try {
+            var secret = await _secrets.Create(orgId, null, dto.Name, dto.Value);
+            return Created((Uri?)null, secret.ToDto());
+        } catch (DbUpdateException ex) {
+            if (ex.InnerException is DbException dbEx) {
+                if (dbEx.SqlState == "23505")
+                    return UnprocessableEntity(new ErrorDto {
+                        Message = "Secret exists",
+                        Code = "SecretExists",
+                        Errors = [
+                            new() { Property = "name", Message = "Name must be unique", Code = "DuplicateIdentifier"}
+                        ]
+                    });
+            }
+            throw;
+        }
     }
 
     [HttpDelete("/api/v{apiVersion:apiVersion}/secrets/{name:required}", Name="SecretDeleteInOrg")]

@@ -67,3 +67,12 @@ export const WithIcon: Story = {
         icon: IconSearch
     }
 }
+
+export const TextArea: Story = {
+    args: {
+        label: 'Read-only Input',
+        placeholder: 'Search',
+        description: 'This is a text area.',
+        fieldType: 'textarea'
+    }
+}

@@ -14,3 +14,5 @@ declare module 'echarts/extension/dataTool' {
 declare type Newable<T> = { new (...args: any[]): T; }
 
 declare type Nullable<T> = T | null
+
+declare type Action = () => void

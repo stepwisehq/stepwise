@@ -6,6 +6,10 @@
     @apply text-neutral-700;
     @apply border-separate rounded-md;
     @apply bg-neutral-100;
+
+    @apply border border-black border-separate rounded-md;
+    background: var(--overlay-background);
+
     outline: none;
     border-spacing: 0;
     min-height: 100px;
@@ -49,8 +53,6 @@
       clip-path: inset(0 round var(--radius)); /* firefox */
       outline: none;
       cursor: default;
-      color: var(--text-color);
-      font-size: 1.072rem;
       position: relative;
       transform: scale(1);
 
