@@ -1,5 +1,6 @@
 import { StepWiseClient } from "@/client"
 import { action, observable } from "mobx"
+import { createUseStore } from "./util"
 
 
 interface ISecretSpec {
@@ -43,6 +44,7 @@ export class SecretStore {
     }
 
 }
+export const [SecretCtx, useSecretStore] = createUseStore(SecretStore)
 
 export class Secret {
     name: string

@@ -6,6 +6,7 @@ import { DocStore } from "./DocStore.js"
 import { OrgCtx } from "./OrgCtx.js"
 import { OrgStore } from "./OrgStore.js"
 import { RunbookStore } from "./Runbook.js"
+import { SecretStore } from "./SecretStore"
 import { TaskStore } from "./Tasks.js"
 import { ThemeStore } from "./Theme.js"
 import { UploadStore } from "./Upload.js"
@@ -29,6 +30,7 @@ export class RootStore {
     runbooks: RunbookStore
     workflows: WorkflowStore
     executionAttachments: ExecutionAttachmentStore
+    secrets: SecretStore
     tasks: TaskStore
     uploads: UploadStore
     workspaceCtx: WorkspaceCtx
@@ -52,6 +54,7 @@ export class RootStore {
         this.utilityBar = this.register(new UtilityBar)
         this.users = this.register(new UserStore(this.sw))
         this.app = this.register(new AppStore(this.sw, router, this.orgCtx))
+        this.secrets = this.register(new SecretStore(this.sw))
     }
 
     init() {
