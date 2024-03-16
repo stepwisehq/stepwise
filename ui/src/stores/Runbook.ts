@@ -1,8 +1,8 @@
 import { action, computed, observable, runInAction } from "mobx"
 
-import { StepWise } from "../client/stepWise"
+import { StepWiseClient } from "../client"
 import { DocRef, DocStore } from "./DocStore"
-import { ExecutionStatus, WorkflowRef } from "@/client/index"
+import { RunStatus, WorkflowRef } from "@/client/gen/index"
 import { WorkflowLoadedEvt, WorkflowStore } from "./Workflow"
 import { Workflow } from "./WorkflowDefinition"
 import { createUseStore } from "./util"
@@ -21,7 +21,7 @@ export class RunbookStore {
 
     @observable accessor selected: Nullable<Runbook> = null
 
-    constructor(readonly sw: StepWise, readonly workflows: WorkflowStore, readonly docs: DocStore) {
+    constructor(readonly sw: StepWiseClient, readonly workflows: WorkflowStore, readonly docs: DocStore) {
         this.workflows.onDidChangeMode(this.handleWorkflowLoaded.bind(this))
     }
 
@@ -304,7 +304,7 @@ export interface IRunbookExecution {
     orgId: number
     author: IUser
     runbookId: string
-    executionStatus: ExecutionStatus
+    executionStatus: RunStatus
     docId: string
     docVersion: number
     executionId: string
@@ -317,7 +317,7 @@ export class RunbookExecution {
     @observable accessor orgId!: number
     @observable accessor author!: User
     @observable accessor runbookId!: string
-    @observable accessor executionStatus!: ExecutionStatus
+    @observable accessor executionStatus!: RunStatus
     @observable accessor workflowRef!: WorkflowRef
     @observable accessor doc!: DocRef
     @observable accessor docId!: string

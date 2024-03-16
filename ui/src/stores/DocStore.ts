@@ -1,4 +1,4 @@
-import { DocMaterialDto, StepWise } from "@/client"
+import { DocMaterialDto, StepWiseClient } from "@/client"
 import { action, observable } from "mobx"
 import { createUseStore } from "./util"
 import { serial } from "@/util/async"
@@ -8,7 +8,7 @@ import { NodeJSON } from "@stepwisehq/prosemirror-collab-commit/collab-commit"
 export class DocStore {
     @observable accessor byRef = new Map<string, Doc>
 
-    constructor(readonly sw: StepWise) {}
+    constructor(readonly sw: StepWiseClient) {}
 
     getByRef(ref: DocRef): Nullable<Doc> {
         return this.byRef.get(this.docKey(ref)) ?? null

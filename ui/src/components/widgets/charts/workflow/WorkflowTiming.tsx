@@ -1,6 +1,6 @@
 import { EChart } from "@/components/EChart/EChart"
 import { EChartsOption } from 'echarts'
-import { ExecutionReportDto, StepReportDto } from '@/client/models'
+import { ExecutionReportDto, StepReportDto } from '@/client/gen/models'
 import { Duration } from 'luxon'
 import humanizeDuration from 'humanize-duration'
 import { useWorkspaceCtx } from "@/contexts"

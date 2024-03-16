@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react'
 
 import { WorkflowHistory } from './WorkflowHistory'
 import { UploadStore } from '@/stores/Upload'
-import { StepWise } from '@/client'
 import { useLayoutEffect } from 'react'
 import { ThemeCtx, ThemeStore } from '@/stores/Theme'
 

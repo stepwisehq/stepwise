@@ -1,6 +1,5 @@
 import { OperationArguments, OperationSpec } from "@azure/core-client"
-import { StepWise } from "./client"
-
+import { StepWise } from "./gen"
 
 export class StepWiseClient extends StepWise {
     async sendOperationRequest<T>(

@@ -46,6 +46,9 @@ using StepWise.Server.src.Admin;
 using MudBlazor.Services;
 using StepWise.Server.Auth;
 using StepWise.Secrets;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.IdentityModel.Tokens;
 
 #if (DEBUG)
 var IsDebugBuild = true;
@@ -103,9 +106,9 @@ builder.Services.AddScoped<IValidator<AuthRegisterDto>, AuthRegisterDtoValidator
 builder.Services.AddControllers(options => {
     options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider());
     var policy = new AuthorizationPolicyBuilder()
-    .RequireAuthenticatedUser()
-    .RequireAssertion(ctx => ctx.User.Identity?.AuthenticationType != "StepWise.Anonymous")
-    .Build();
+        .RequireAuthenticatedUser()
+        .RequireAssertion(ctx => ctx.User.Identity?.AuthenticationType != "StepWise.Anonymous")
+        .Build();
     options.Filters.Add(new AuthorizeFilter(policy));
 }).AddJsonOptions(options => {
     var enumConverter = new JsonStringEnumConverter();
@@ -201,6 +204,7 @@ builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, SwUserC
 
 
 var authBuilder = builder.Services.AddAuthentication()
+    .AddJwtBearer()
     .AddCookie("StepWise.Anonymous", options => {
         options.Cookie.Name = "AUTH_ANON";
         options.Events.OnRedirectToAccessDenied = context => {
@@ -230,7 +234,10 @@ builder.Services.ConfigureApplicationCookie(options =>{
     // options.ExpireTimeSpan = TimeSpan.FromMinutes(1);
     // options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     options.Cookie.Name = "AUTH";
-    // options.ForwardDefaultSelector = ctx => ctx.Request.Cookies["AUTH_ANON"] != null ? "StepWise.Anonymous" : null;
+    options.ForwardDefaultSelector = ctx =>
+        !ctx.Request.Headers["Authorization"].IsNullOrEmpty() ? "Bearer" : null;
+        // ctx.Request.Cookies["AUTH_ANON"] != null ?
+        // "StepWise.Anonymous" : null;
     options.Events.OnRedirectToAccessDenied = context => {
              context.Response.StatusCode = 403;
              return Task.CompletedTask;
@@ -369,7 +376,7 @@ using (var serviceScope = app.Services.CreateScope()) {
 
 // TODO: Move this into the hosted background service?
 var monitorLoop = app.Services.GetRequiredService<MonitorLoop>();
-monitorLoop.StartMonitorLoop();
+// monitorLoop.StartMonitorLoop();
 
 // app.UseHttpsRedirection();
 

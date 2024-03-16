@@ -1,4 +1,4 @@
-import { StepWise } from "@/client"
+import { StepWiseClient } from "@/client"
 import { action, observable } from "mobx"
 import { createUseStore } from "./util"
 
@@ -12,7 +12,7 @@ export interface IAppRouter extends Pick<Router, 'navigate'> {}
 export class AppStore {
     @observable accessor screen: Screen = 'runbook'
 
-    constructor(readonly sw: StepWise, readonly router: IAppRouter, readonly org: OrgCtx) {}
+    constructor(readonly sw: StepWiseClient, readonly router: IAppRouter, readonly org: OrgCtx) {}
 
     @action setScreen(screen: Screen) {
         this.screen = screen

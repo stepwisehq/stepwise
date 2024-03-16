@@ -1,4 +1,4 @@
-import { StepWise } from "@/client"
+import { StepWiseClient } from "@/client"
 import { TransferProgressEvent } from "@azure/core-rest-pipeline"
 import { makeAutoObservable } from "mobx"
 

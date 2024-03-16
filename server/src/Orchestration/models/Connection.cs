@@ -1,7 +1,11 @@
+using StepWise.Data.Models;
+
 namespace StepWise.Orchestration;
 
 public abstract class Connection {
     public Guid Id { get; init; } = Guid.NewGuid();
+    public Organization? Org { get; init; }
+    public required int OrgId { get; init; }
     public required string Name { get; init; }
 }
 

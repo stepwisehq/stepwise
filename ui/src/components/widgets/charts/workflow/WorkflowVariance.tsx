@@ -1,7 +1,7 @@
 import { EChart } from "@/components/EChart/EChart"
 import * as echarts from 'echarts'
 import { prepareBoxplotData } from 'echarts/extension/dataTool'
-import { ExecutionReportDto, StepReportDto } from '@/client/models'
+import { ExecutionReportDto, StepReportDto } from '@/client/gen/models'
 import { Duration } from 'luxon'
 import humanizeDuration from 'humanize-duration'
 import { useWorkspaceCtx } from "@/contexts"

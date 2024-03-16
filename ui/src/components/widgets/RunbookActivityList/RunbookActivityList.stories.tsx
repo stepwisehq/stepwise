@@ -4,15 +4,15 @@ import {RunbookActivityList } from './RunbookActivityList'
 
 import { RootStore } from '@/stores/Root'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
-import { StepWise } from '@/client'
 import { OrgCtx } from '@/stores/OrgCtx'
 import { createMemoryRouter } from 'react-router-dom'
 import { RunbookExecution } from '@/stores/Runbook'
 import { ExecutionStatus } from '@/stores/WorkflowDefinition'
 import { v4 } from 'uuid'
+import { StoryClient } from '@/stories/StoryClient'
 
 
-const rootStore = new RootStore(new StepWise('http://localhost:5001', 0, {allowInsecureConnection: true}), createMemoryRouter([]))
+const rootStore = new RootStore(StoryClient, createMemoryRouter([]))
 const orgCtx = new OrgCtx(rootStore.auth, rootStore.orgs)
 orgCtx.orgId = 1
 rootStore.workspaceCtx.setMode(WorkspaceMode.Write)
