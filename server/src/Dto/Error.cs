@@ -27,3 +27,17 @@ public record ValidationErrorDto {
         };
     }
 }
+
+public static class FluentExtensions {
+    public static List<ValidationErrorDto> ToDto(this FluentResult result) {
+        return result.Errors.Select(e => e.ToDto()).ToList();
+    }
+
+    public static ValidationErrorDto ToDto(this ValidationFailure failure) {
+        return new ValidationErrorDto {
+            Property = failure.PropertyName,
+            Message = failure.ErrorMessage,
+            Code = failure.ErrorCode
+        };
+    }
+}

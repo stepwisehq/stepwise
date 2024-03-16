@@ -52,8 +52,17 @@ public class SecretsController(
         if (!authRes.Succeeded) return Forbid();
 
         try {
+            var validator = new CreateSecretDtoValidator();
+            var result = validator.Validate(dto);
+            if (!result.IsValid) return UnprocessableEntity(new ErrorDto {
+                Message = "Validation has failed",
+                Code = "ValidationFailed",
+                Errors = result.ToDto()
+            });
+
             var secret = await _secrets.Create(orgId, null, dto.Name, dto.Value);
             return Created((Uri?)null, secret.ToDto());
+
         } catch (DbUpdateException ex) {
             if (ex.InnerException is DbException dbEx) {
                 if (dbEx.SqlState == "23505")

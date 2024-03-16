@@ -57,6 +57,7 @@ const CreateForm = ({close}: {close: Action}) => {
         "ui:submitButtonOptions": {
             "submitText": "Create"
         },
+        required: ["name", "value"],
         properties: {
             name: { type: "string", title: "Name"},
             value: { type: "string", title: "Value", "ui:widget": "textarea"}
@@ -64,6 +65,7 @@ const CreateForm = ({close}: {close: Action}) => {
     }
 
     const onSubmit = (close: Action): SubmitHandler => async ({formData}, event) => {
+        console.log("Submit")
         event.preventDefault()
         try {
             await secrets.create(formData.name, formData.value).then(close)

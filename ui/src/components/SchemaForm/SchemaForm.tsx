@@ -231,6 +231,7 @@ const theme: ThemeProps = {
             )
         },
         TextareaWidget: (props) => {
+            console.log("Textarea", props)
             const _onChange = (value: string) => props.onChange(value === '' ? props.options.emptyValue : value)
             return (
                 <SwTextField
@@ -242,7 +243,7 @@ const theme: ThemeProps = {
                     name={props.id}
                     placeholder={props.placeholder}
                     type={props.type}
-                    value={props.value ?? ''}
+                    value={props.value}
                     defaultValue={props.value}
                     onChange={_onChange}
                     isReadOnly={props.readonly}
