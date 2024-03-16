@@ -45,6 +45,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using StepWise.Server.src.Admin;
 using MudBlazor.Services;
 using StepWise.Server.Auth;
+using StepWise.Secrets;
 
 #if (DEBUG)
 var IsDebugBuild = true;
@@ -79,6 +80,8 @@ builder.Services.AddScoped<DocService>();
 builder.Services.AddScoped<RunbookService>();
 builder.Services.AddScoped<OrchestrationService>();
 builder.Services.AddScoped<OrganizationService>();
+builder.Services.AddScoped<SecretService>();
+
 builder.Services.AddScoped<IUserAccessor>(x => x.GetRequiredService<UserAccessor>());
 builder.Services.AddScoped<UserAccessor>();
 builder.Services.AddScoped<IOrgAccessor>(x => x.GetRequiredService<OrgAccessor>());
