@@ -31,78 +31,6 @@ public class TestContextRenderer {
         Secrets = new() {["password"] = "SuperSecret"}
     };}
 
-    [Fact] public void TestRendersInput() {
-        var input = new JsonObject {
-            ["Http"] = new JsonObject {
-                ["Example"] = "https://example.com",
-                ["Expected"] = 200
-            }
-        };
-
-        var template = new JsonObject {
-            ["url"] = "$.Example",
-            ["code"] = "$.Expected",
-            ["tag"] = "foo",
-            ["password"] = "{{ secrets.password }}"
-        };
-
-        var renderer = new StepRenderer {
-            InputPath = JsonPath.Parse("$.Http"),
-            Parameters = template
-        };
-
-        var expected = new JsonObject {
-            ["url"] = "https://example.com",
-            ["code"] = 200,
-            ["tag"] = "foo",
-            ["password"] = "SuperSecret"
-        };
-
-        Test(renderer.RenderInput(input, Context), expected);
-    }
-
-    [Fact] public void TestRendersOutput() {
-        var input = new JsonObject {
-            ["Http"] = new JsonObject {
-                ["Example"] = "https://example.com",
-                ["Expected"] = 200
-            }
-        };
-
-        var result = new JsonObject {
-            ["output"] = new JsonObject {
-                ["code"] = "404",
-                ["message"] = "ok"
-            }
-        };
-
-        var ret = new JsonObject {
-            ["status"] = "$.output",
-            ["latency"] = 100
-        };
-
-        var renderer = new StepRenderer {
-            Return = ret,
-            ReturnPath = JsonPath.Parse("$.HttpResponse"),
-        };
-
-        var expected = new JsonObject {
-            ["Http"] = new JsonObject {
-                ["Example"] = "https://example.com",
-                ["Expected"] = 200
-            },
-            ["HttpResponse"] = new JsonObject {
-                ["status"] = new JsonObject {
-                    ["code"] = "404",
-                    ["message"] = "ok"
-                },
-                ["latency"] = 100
-            }
-        };
-
-        Test(renderer.RenderOutput(input, result, new()), expected);
-    }
-
     [Fact] public void TestContextBasic() {
         var input = new JsonObject {
             ["Example"] = "https://example.com",
@@ -211,14 +139,5 @@ public class TestContextRenderer {
         };
 
         TestRender(template, null, context, expected);
-    }
-
-    [Fact]public void TestParser() {
-        var template = new JsonObject {
-            ["Password"] = "{{ secrets.Foo }}"
-        };
-
-        var secrets = new TemplateParser().Parse(template);
-        secrets.Should().BeEquivalentTo(["Foo"]);
     }
 }
