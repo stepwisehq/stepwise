@@ -1,5 +1,5 @@
-import { action, computed, makeAutoObservable, observable } from "mobx"
-import { ErrorDto, StepWise } from "@/client"
+import { action, computed, observable } from "mobx"
+import { ErrorDto, StepWiseClient } from "@/client"
 import { PipelineRequest, RestError, SendRequest } from "@azure/core-rest-pipeline"
 import { EvtHandler, EvtOptions } from "@/util/events"
 
@@ -9,7 +9,7 @@ export class AuthStore {
 
     private eventTarget = new AuthEventTarget
 
-    constructor(readonly sw: StepWise) {}
+    constructor(readonly sw: StepWiseClient) {}
 
     @action init() {
         const authCookie = parseAuthCookieOrg()

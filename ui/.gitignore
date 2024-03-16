@@ -6,3 +6,4 @@ null
 *.local
 # Bundle stats
 stats.html
+dev.json

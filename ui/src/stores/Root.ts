@@ -1,4 +1,4 @@
-import { StepWise } from "../client/stepWise.js"
+import { StepWiseClient } from "../client/StepWiseClient"
 import { AppStore, IAppRouter } from "./AppStore.js"
 import { ExecutionAttachmentStore } from "./AttachmentStore.js"
 import { AuthStore } from "./AuthStore.js"
@@ -37,7 +37,7 @@ export class RootStore {
     utilityBar: UtilityBar
     users: UserStore
 
-    constructor(readonly sw: StepWise, router: IAppRouter) {
+    constructor(readonly sw: StepWiseClient, router: IAppRouter) {
         this.theme = this.register(new ThemeStore)
         this.docs = this.register(new DocStore(this.sw))
         this.auth = this.register(new AuthStore(this.sw))

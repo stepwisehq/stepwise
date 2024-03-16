@@ -1,4 +1,4 @@
-import { StepWise } from "@/client"
+import { StepWiseClient } from "@/client"
 import type { JSONSchema7 } from "json-schema"
 import { makeAutoObservable } from "mobx"
 import { createUseStore } from "./util"
@@ -7,7 +7,7 @@ import { createUseStore } from "./util"
 export class TaskStore {
     tasks: Task[] = []
 
-    constructor(readonly sw: StepWise) {
+    constructor(readonly sw: StepWiseClient) {
         makeAutoObservable(this)
     }
 

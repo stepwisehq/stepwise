@@ -1,4 +1,4 @@
-import { FileInfoDto, StepWise } from "@/client"
+import { FileInfoDto } from "@/client"
 import {Plugin, PluginKey} from "prosemirror-state"
 import {Decoration, DecorationSet} from "prosemirror-view"
 

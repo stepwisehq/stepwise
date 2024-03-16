@@ -1,4 +1,4 @@
-import { ExecutionAttachmentDto, StepWise } from "@/client"
+import { ExecutionAttachmentDto, StepWiseClient } from "@/client"
 import { IObservableArray, makeAutoObservable, observable } from "mobx"
 import { ObservableGroupMap } from "mobx-utils"
 import { createUseStore } from "./util"
@@ -11,7 +11,7 @@ export class ExecutionAttachmentStore {
     byExecId: ObservableGroupMap<string, ExecutionAttachment>
     byStepId: ObservableGroupMap<string | undefined, ExecutionAttachment>
 
-    constructor(readonly sw: StepWise) {
+    constructor(readonly sw: StepWiseClient) {
         makeAutoObservable(this)
         this.byId = new ObservableGroupMap(this.executionAttachments, a => a.id)
         this.byExecId = new ObservableGroupMap(this.executionAttachments, a => a.executionId)

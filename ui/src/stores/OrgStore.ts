@@ -1,5 +1,5 @@
 import { makeAutoObservable } from "mobx"
-import { StepWise } from "@/client"
+import { StepWiseClient } from "@/client"
 import { createUseStore } from "./util"
 
 
@@ -8,7 +8,7 @@ export class OrgStore {
     byKey = new Map<string, Org>()
     orgs: Org[] = []
 
-    constructor(readonly sw: StepWise) {
+    constructor(readonly sw: StepWiseClient) {
         makeAutoObservable(this)
     }
 

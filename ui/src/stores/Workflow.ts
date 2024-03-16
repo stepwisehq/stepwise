@@ -1,8 +1,7 @@
-import { StepWise, WorkflowDto, WorkflowRef } from "@/client"
-import { makeAutoObservable, toJS } from "mobx"
+import { StepWiseClient, WorkflowRef } from "@/client"
+import { makeAutoObservable } from "mobx"
 import { BulkResponse, AbstractStep, Workflow, Review } from "./WorkflowDefinition"
 import { createUseStore } from "./util"
-import { TransferProgressEvent } from "@azure/core-rest-pipeline"
 import { OperationRequestOptions } from "@azure/core-client"
 import { ExecutionAttachmentStore } from "./AttachmentStore"
 import { EvtHandler } from "@/util/events"
@@ -45,7 +44,7 @@ export class WorkflowStore {
     private eventTarget: WorkflowStoreEventTarget = new WorkflowStoreEventTarget
 
     constructor(
-        readonly sw: StepWise,
+        readonly sw: StepWiseClient,
         readonly attachments: ExecutionAttachmentStore
     ) {
         makeAutoObservable(this)

@@ -1,4 +1,4 @@
-import { StepWise } from "@/client"
+import { StepWiseClient } from "@/client"
 import { action, observable } from "mobx"
 
 
@@ -11,7 +11,7 @@ interface ISecretSpec {
 export class SecretStore {
     @observable accessor secrets: Array<Secret> = []
 
-    constructor(readonly sw: StepWise) {}
+    constructor(readonly sw: StepWiseClient) {}
 
     async list() {
         const remoteSecrets = await this.sw.secretListInOrg()

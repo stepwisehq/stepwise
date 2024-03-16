@@ -12,6 +12,7 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
+    "@azure/core-auth": "1.7.0",
     "@azure/core-client": "1.7.3",
     "@azure/core-rest-pipeline": "1.13.0",
     "@codemirror/autocomplete": "6.12.0",

@@ -2,9 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react'
 
 import { WorkflowTimingContent } from './WorkflowTiming'
 import { UploadStore } from '@/stores/Upload'
-import { ExecutionReportDto, StepWise } from '@/client'
+import { ExecutionReportDto } from '@/client'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { ThemeCtx, ThemeStore } from '@/stores/Theme'
+import { StoryClient } from '@/stories/StoryClient'
 
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
@@ -38,7 +39,7 @@ type Story = StoryObj<typeof meta>
 
 export const Default = {
     render: (args: any) => {
-        const client = new StepWise("https://stepwise.local:5000", 0)
+        const client = StoryClient
 
         const [data, setData] = useState<Nullable<ExecutionReportDto[]>>(null)
 

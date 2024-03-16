@@ -1,11 +1,11 @@
-import { StepWise } from "@/client"
+import { StepWiseClient } from "@/client"
 import { createUseStore } from "./util"
 import { IUser } from "./AuthStore"
 import { computed, observable } from "mobx"
 
 
 export class UserStore {
-    constructor(readonly sw: StepWise) {}
+    constructor(readonly sw: StepWiseClient) {}
 
     async search(orgId: number, query: string) {
         return await this.sw.userList(orgId, {query})

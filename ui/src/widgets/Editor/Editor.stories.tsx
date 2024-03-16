@@ -3,14 +3,14 @@ import { Editor } from '.'
 import { useLayoutEffect } from 'react'
 import { RootContext, WorkspaceContext } from '@/contexts'
 import { RootStore } from '@/stores/Root'
-import { StepWise } from '@/client'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
 import { createMemoryRouter } from 'react-router-dom'
+import { StoryClient } from '@/stories/StoryClient'
 
 
 const router = createMemoryRouter([{}])
 
-const rootStore = new RootStore(new StepWise('localhost', 0), router)
+const rootStore = new RootStore(StoryClient, router)
 rootStore.workspaceCtx.setMode(WorkspaceMode.Write)
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction

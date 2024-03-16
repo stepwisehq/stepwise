@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client'
 import './main.css'
 import '@/components/styles/global.css'
 
-import { StepWise } from './client/index'
+
 import { RootStore } from './stores/Root'
 import { RootContext, WorkspaceContext, OrgContext } from './contexts'
 import { OrgCtx } from './stores/OrgCtx'
@@ -24,8 +24,9 @@ import { ResetPasswordScreen } from './screens/auth/ResetPassword'
 import { IconForms, IconSettingsSearch, IconSun } from '@tabler/icons-react'
 import { ThemePicker } from './components/widgets/utility/ThemePicker'
 import { autorun } from 'mobx'
-import { StepWiseClient } from './StepWise'
+import { StepWiseClient } from './client'
 import { Activity } from './components/widgets/utility/Activity'
+import { CookieTokenProvider } from './client/CookieTokenProvider'
 
 const router = createBrowserRouter([
     {

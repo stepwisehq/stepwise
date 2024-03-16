@@ -5,7 +5,7 @@ typescript:
     generate-metadata: false
     add-credentials: false
     source-code-folder-path: ./
-output-folder: src/client
+output-folder: src/client/gen
 clear-output-folder: true
 ```
 
