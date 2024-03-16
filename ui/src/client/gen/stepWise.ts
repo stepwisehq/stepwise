@@ -1818,8 +1818,11 @@ const secretCreateInOrgOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/secrets",
   httpMethod: "POST",
   responses: {
-    200: {
+    201: {
       bodyMapper: { type: { name: "Boolean" } },
+    },
+    default: {
+      bodyMapper: Mappers.ErrorDto,
     },
   },
   requestBody: Parameters.body9,

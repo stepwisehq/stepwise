@@ -11,7 +11,7 @@ public class SecretService(StepWiseDbContext db) {
         return secrets;
     }
 
-    public async Task Create(int orgId, int? workspaceId, string name, string value) {
+    public async Task<Secret> Create(int orgId, int? workspaceId, string name, string value) {
         var secret = new Secret {
             OrgId = orgId,
             Name = name,
@@ -20,6 +20,7 @@ public class SecretService(StepWiseDbContext db) {
 
         await _db.Secrets.AddAsync(secret);
         await _db.SaveChangesAsync();
+        return secret;
     }
 
     public async Task Delete(int orgId, int? workspaceId, string name) {

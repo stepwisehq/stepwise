@@ -1,6 +1,7 @@
-import { StepWiseClient } from "@/client"
-import { action, observable } from "mobx"
+import { ErrorDto, StepWiseClient } from "@/client"
+import { action, observable, runInAction } from "mobx"
 import { createUseStore } from "./util"
+import { RestError } from "@azure/core-rest-pipeline"
 
 
 interface ISecretSpec {
@@ -20,27 +21,36 @@ export class SecretStore {
         this.add(...secrets)
     }
 
-    @action add(...secrets: Secret[]) {
+    @action
+    add(...secrets: Secret[]) {
         for (const secret of secrets) {
-            if (!this.secrets.find(s => s.name = secret.name)) this.secrets.push(secret)
+            if (!this.secrets.find(s => s.name == secret.name)) this.secrets.push(secret)
         }
     }
 
-    @action remove(secret: ISecretSpec) {
+    @action
+    remove(secret: ISecretSpec) {
         const found = this.secrets.find(s => s.name == secret.name)
         if (found) this.secrets.splice(this.secrets.indexOf(found), 1)
     }
 
-    async delete(secret: Secret) {
+    async delete(secret: {name: string}) {
         await this.sw.secretDeleteInOrg(secret.name)
         this.remove(secret)
     }
 
     async create(name: string, value: string) {
-        await this.sw.secretCreateInOrg({
-            name: name,
-            value: value
-        })
+        try {
+            await this.sw.secretCreateInOrg({
+                name: name,
+                value: value
+            })
+            const secret = new Secret({name, value})
+            this.add(secret)
+        } catch(e) {
+            const ex = e as RestError
+            throw ex.details as ErrorDto
+        }
     }
 
 }

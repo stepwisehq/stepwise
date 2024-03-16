@@ -7,6 +7,7 @@ import './TextField.css'
 import { Icon } from "../Icon"
 import { TablerIconsProps } from "@tabler/icons-react"
 import { SwInput } from "./Input"
+import { SwTextArea } from "./TextArea"
 
 export interface SwTextFieldProps extends TextFieldProps {
     label?: string
@@ -14,6 +15,7 @@ export interface SwTextFieldProps extends TextFieldProps {
     errorMessage?: string
     placeholder?: string
     icon?: (props: TablerIconsProps) => React.ReactElement
+    fieldType?: 'input' | 'textarea'
 }
 
 export const SwTextField = forwardRef((props: SwTextFieldProps, ref: Ref<HTMLInputElement>) => {
@@ -38,6 +40,7 @@ const InputInternals = forwardRef((props: SwTextFieldProps, ref: Ref<HTMLInputEl
         errorMessage,
         icon,
         isReadOnly,
+        fieldType = 'input',
         ...otherProps
     } = props
 
@@ -49,7 +52,8 @@ const InputInternals = forwardRef((props: SwTextFieldProps, ref: Ref<HTMLInputEl
         <div className={clsx(
             "textfield__input-wrapper relative flex items-center",
         )}>
-            <SwInput withIcon={!!icon} ref={ref} readOnly={!!isReadOnly} />
+            {fieldType == 'input' && <SwInput withIcon={!!icon} ref={ref} readOnly={!!isReadOnly} />}
+            {fieldType == 'textarea' && <SwTextArea />}
             {icon && <Icon className="absolute left-1 text-gray-500" icon={icon}/>}
         </div>
         {description && <Text slot="description">{description}</Text>}

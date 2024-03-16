@@ -1,5 +1,5 @@
 .react-aria-Table {
-    padding: 0.286rem;
+    /* padding: 0.286rem; */
     @apply border border-black border-separate rounded-md;
     background: var(--overlay-background);
     outline: none;
@@ -39,8 +39,6 @@
       clip-path: inset(0 round var(--radius)); /* firefox */
       outline: none;
       cursor: default;
-      color: var(--text-color);
-      font-size: 1.072rem;
       position: relative;
       transform: scale(1);
 

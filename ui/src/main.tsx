@@ -21,12 +21,13 @@ import { RegistrationScreen } from './screens/auth/Registration'
 import { ConfirmEmailScreen } from './screens/auth/ConfirmEmail'
 import { ForgotPasswordScreen } from './screens/auth/ForgotPassword'
 import { ResetPasswordScreen } from './screens/auth/ResetPassword'
-import { IconForms, IconSettingsSearch, IconSun } from '@tabler/icons-react'
+import { IconForms, IconKey, IconSettingsSearch, IconSun } from '@tabler/icons-react'
 import { ThemePicker } from './components/widgets/utility/ThemePicker'
 import { autorun } from 'mobx'
 import { StepWiseClient } from './client'
 import { Activity } from './components/widgets/utility/Activity'
 import { CookieTokenProvider } from './client/CookieTokenProvider'
+import { SecretsQuick } from './components/widgets/utility/SecretsQuick'
 
 const router = createBrowserRouter([
     {
@@ -94,6 +95,15 @@ rootStore.utilityBar.addItems([
         group: 'right',
         icon: IconForms,
         widget: <Activity/>
+    },
+    {
+        type: 'widget',
+        id: 'Secrets',
+        visible: true,
+        label: 'Foo',
+        group: 'right',
+        icon: IconKey,
+        widget: <SecretsQuick/>
     }
 ])
 
