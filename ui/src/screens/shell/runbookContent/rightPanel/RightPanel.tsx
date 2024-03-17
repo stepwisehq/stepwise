@@ -8,12 +8,20 @@ import { SwToggleButton } from "@/components"
 import { StepPanel } from "./StepPanel"
 import { useRootStore } from "@/hooks/useStores"
 import { useEffect } from "react"
+import { RunbookExecution } from "@/stores/Runbook"
 import { RunbookActivityList } from "@/components/widgets/RunbookActivityList/RunbookActivityList"
 import { IconLayoutSidebarRightExpand } from "@tabler/icons-react"
 
 
-export const RightPanel = observer(() => {
+export const RightPanel = observer(({executions}: {executions: RunbookExecution[]}) => {
     const workspaceCtx = useWorkspaceCtx()
+
+    const rootStore = useRootStore()
+    const runbooks = rootStore.runbooks
+
+    const runbook = workspaceCtx.activeRunbook
+    const activeWorkflows = runbook?.executions.filter(obj => obj.executionStatus === 'Running').length
+ 
 
     if (!workspaceCtx.activeRunbook) return <></>
 
@@ -22,7 +30,9 @@ export const RightPanel = observer(() => {
             <div className="flex items-center justify-between px-4 bg-neutral-50 border-b border-neutral-200">
                 <AriaTabList aria-label="Right Bar">
                     <SwTab id="options">Step Settings</SwTab>
-                    <SwTab id="activity">Activity</SwTab>
+                    <SwTab id="activity">Activity 
+                    {activeWorkflows ? <span className="bg-red-500 text-white rounded-full px-2 ml-2 text-xs font-bold">{activeWorkflows}</span> : null}
+                    </SwTab>
                 </AriaTabList>
 
                 {/* <SwTooltipTrigger>
