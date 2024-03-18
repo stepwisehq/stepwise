@@ -61,6 +61,13 @@ public abstract class Step {
         Respond(response.Key, value);
     }
 
+    public virtual void Start() {
+        if (Status == StepStatus.Pending) {
+            Status = StepStatus.Running;
+            StartedAt = DateTime.UtcNow;
+        }
+    }
+
     public virtual void Stop() {
         if (Status is StepStatus.Running) Status = StepStatus.Failed;
     }

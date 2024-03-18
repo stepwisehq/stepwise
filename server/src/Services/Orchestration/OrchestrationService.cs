@@ -46,7 +46,8 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
             UserMap = users.ToDictionary(u => u.UserName!, u => u.Id)
         });
 
-        var report = execution.Execute();
+        var env = new RunEnvironment();
+        var report = await execution.Execute(env);
         await _Schedule(orgId, report);
 
         _db.Add(execution);
@@ -124,7 +125,8 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         var execution = await _LoadForUpdate(executionId);
         execution.Respond(response);
 
-        var report = execution.Execute();
+        var env = new RunEnvironment();
+        var report = await execution.Execute(env);
         await _Schedule(orgId, report);
         await _db.SaveChangesAsync();
 
@@ -137,7 +139,8 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         var execution = await _LoadForUpdate(executionId);
         execution.Review(review);
 
-        var report = execution.Execute();
+        var env = new RunEnvironment();
+        var report = await execution.Execute(env);
         await _Schedule(orgId, report);
         await _db.SaveChangesAsync();
 
@@ -152,7 +155,8 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         var task = execution.Steps.First(s => s is TaskStep && (s as TaskStep)!.Token == token) ?? throw new Exception("Unable to locate task!");
         execution.HandleTaskResult(task.Key, result);
 
-        var report = execution.Execute();
+        var env = new RunEnvironment();
+        var report = await execution.Execute(env);
         await _Schedule(task.OrgId, report);
 
         await _db.SaveChangesAsync();
@@ -200,7 +204,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
             workloads.Add(new() {
                 Execution = taskInfo.Execution,
                 TaskStep = task,
-                Input = taskInfo.Input?.Data.ToJsonNode(),
+                Input = taskInfo.Input?.Data,
                 Token = job.Reservation
             });
         }

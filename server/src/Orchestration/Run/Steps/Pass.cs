@@ -12,14 +12,11 @@ public class PassStep : Step {
 
     public override bool IsSatisfyingRequirements() => true;
 
-    public Command Tick(JsonNode? input) {
-        input = Spec.RenderInput(input);
-        if (IsSatisfyingRequirements()) {
-            End(StepStatus.Succeeded);
-            var output = Spec.RenderOutput(input, input);
-            Command command = Spec.IsTerminal ? Command.Succeed(output) : Command.Continue(NextStepKey, output);
-            return command;
-        }
-        else return Command.Hold();
+    public Command Tick(JsonNode? input, TemplateContextSet ctx) {
+        End(StepStatus.Succeeded);
+        var parameters = Spec.RenderInput(input, ctx);
+        var output = Spec.RenderOutput(input, parameters, ctx);
+        Command command = Spec.IsTerminal ? Command.Succeed(output) : Command.Continue(NextStepKey, output);
+        return command;
     }
 }

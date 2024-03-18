@@ -15,7 +15,11 @@ public record TemplateInfo {
 public class TemplateParser {
     private TemplateInfo _info = new();
 
-    public TemplateInfo Parse(JsonNode? template) {
+    public static TemplateInfo Parse(JsonNode? template) {
+        return new TemplateParser()._Parse(template);
+    }
+
+    private TemplateInfo _Parse(JsonNode? template) {
         _info = new();
         _DoParse(template);
         return _info;
@@ -44,6 +48,8 @@ public class TemplateParser {
                 if (valType is string || (valType is JsonElement element && element.ValueKind is JsonValueKind.String))
                     ParseField(nodeKey, valType.ToString()!);
                 return;
+            case null:
+                return;
             default:
                 throw new Exception("Uh oh");
         }
@@ -56,7 +62,7 @@ public class TemplateParser {
 
     public void ParseFluidField(string field) {
         var options = new TemplateOptions { MaxSteps = 10 };
-        options.MemberAccessStrategy.Register<RunContextSet>();
+        options.MemberAccessStrategy.Register<TemplateContextSet>();
         options.MemberAccessStrategy.MemberNameStrategy = MemberNameStrategies.CamelCase;
 
         var parser = new FluidParser(new FluidParserOptions {AllowFunctions = true});

@@ -22,7 +22,8 @@ export const Secrets = observer(() => {
 
     return <>
         <div className="flex flex-col">
-            <div>
+            <div className="flex justify-between mb-2">
+                <h2 className="text-4xl font-semibold">Secrets</h2>
                 <CreateButton/>
             </div>
             <div>
@@ -51,6 +52,7 @@ export const CreateButton = () => {
 const CreateForm = ({close}: {close: Action}) => {
     const secrets = useSecretStore()
     const [swError, setSwError] = useState<ErrorDto | undefined>(undefined)
+    const [formData, setFormData] = useState<any>({})
 
     const schema: RJSFSchema & any = {
         type: "object",
@@ -71,12 +73,13 @@ const CreateForm = ({close}: {close: Action}) => {
             await secrets.create(formData.name, formData.value).then(close)
         } catch(e) {
             const ex = e as ErrorDto
+            setFormData(formData)
             setSwError(ex)
         }
     }
 
     return <div>
-        <SchemaForm schema={schema} validator={validator} onSubmit={onSubmit(close)} swError={swError}>
+        <SchemaForm formData={formData} schema={schema} validator={validator} onSubmit={onSubmit(close)} swError={swError}>
             <div className="flex flex-row-reverse pt-2">
                 <SwButton type="submit" variant="cta">
                     Create

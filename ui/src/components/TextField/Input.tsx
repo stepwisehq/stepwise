@@ -16,7 +16,7 @@ export interface SWInputProps extends InputProps, React.RefAttributes<HTMLInputE
     withIcon?: boolean
 }
 
-export const SwInput = forwardRef(({className, withIcon, ...props}: SWInputProps, ref: ForwardedRef<HTMLInputElement>) => (
+export const SwInput = forwardRef(({className, withIcon, spellCheck = false, ...props}: SWInputProps, ref: ForwardedRef<HTMLInputElement>) => (
     <Input
         className={({isFocusVisible}) => clsx(
             isFocusVisible ? Styles.focusRing : Styles.focus,
@@ -27,6 +27,7 @@ export const SwInput = forwardRef(({className, withIcon, ...props}: SWInputProps
             withIcon ? "px-10" : "px-4",
             className)
         }
+        spellCheck={spellCheck}
         {...props}
         ref={ref}
     />

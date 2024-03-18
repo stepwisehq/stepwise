@@ -26,10 +26,10 @@ public class TaskStep : Step {
         }
     }
 
-    public Command Tick(JsonNode? input) {
+    public Command Tick(JsonNode? input, TemplateContextSet ctx) {
         _Tick();
         if (IsSatisfyingRequirements()) {
-            var result = Spec.RenderOutput(input, TaskOutput);
+            var result = Spec.RenderOutput(input, TaskOutput, ctx);
 
             if (Error is not null) {
                 End(StepStatus.Failed);

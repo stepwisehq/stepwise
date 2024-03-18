@@ -9,6 +9,9 @@ public class ContextRenderer {
     public JsonNode? PathNode { get; init; }
     public JsonNode? ContextNode { get; init; }
 
+    public static JsonNode? Render(JsonNode? template, TemplateContextSet ctx) =>
+        Render(template, ctx.ToJsonNode(), ctx.Input);
+
     public static JsonNode? Render(JsonNode? template, JsonNode? contextNode, JsonNode? pathNode) {
         var renderer = new ContextRenderer { ContextNode = contextNode, PathNode = pathNode};
         return renderer.Render(template);
@@ -73,7 +76,7 @@ public class ContextRenderer {
 
     public JsonNode? RenderTemplate(string key, string maybePath) {
         var options = new TemplateOptions { MaxSteps = 10 };
-        options.MemberAccessStrategy.Register<RunContextSet>();
+        options.MemberAccessStrategy.Register<TemplateContextSet>();
 
         var parser = new FluidParser(new FluidParserOptions {AllowFunctions = true});
         var template = parser.Parse(maybePath);

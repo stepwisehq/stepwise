@@ -27,7 +27,7 @@ public class TestStepRenderer {
         Assert.Equal(JsonSerializer.Serialize(expected, jsonOpts), JsonSerializer.Serialize(result, jsonOpts));
     }
 
-    private RunContextSet Context { get => new() {
+    private TemplateContextSet Context { get => new() {
         Secrets = new() {["password"] = "SuperSecret"}
     };}
 

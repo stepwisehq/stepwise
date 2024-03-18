@@ -13,8 +13,10 @@ public class ExecutionTest
 
     public ExecutionTest(ITestOutputHelper @out) { Out = @out; }
 
+    private static RunEnvironment GetEnv() => new RunEnvironment { SecretResolver = new SimpleSecretResolver(new() {["Foo"] = "SuperSecret"}) };
+
     [Fact]
-    public void BasicExecutionTest() {
+    public async void BasicExecutionTest() {
         Console.WriteLine("Foo");
         var workflow = new WorkflowRevision() {
             OrgId = 0,
@@ -36,7 +38,7 @@ public class ExecutionTest
         };
 
         var execution = workflow.Create();
-        execution.Execute();
+        await execution.Execute(GetEnv());
 
         execution.CurrentStep!.Key.Should().Be("Foo3");
         execution.Steps.ForEach(s => s.Status.Should().Be(StepStatus.Succeeded));
@@ -44,7 +46,7 @@ public class ExecutionTest
     }
 
     [Fact]
-    public void HoldsWhenInputNotSubmitted() {
+    public async void HoldsWhenInputNotSubmitted() {
         var workflow = new WorkflowRevision() {
             OrgId = 0,
             AuthorId = Guid.NewGuid(),
@@ -63,16 +65,16 @@ public class ExecutionTest
 
         var execution = workflow.Create();
 
-        execution.Execute();
+        await execution.Execute(GetEnv());
         execution.CurrentStep!.Key.Should().Be("Foo1");
         var state = execution.StepsByKey["Foo1"];
         state.Status.Should().Be(StepStatus.Running);
-        execution.Respond(new(Guid.Empty, "Foo1", [])).Execute();
+        await execution.Respond(new(Guid.Empty, "Foo1", [])).Execute(GetEnv());
         execution.CurrentStep!.Key.Should().Be("Foo2");
     }
 
     [Fact]
-    public void HoldsWhenReviewNotSatisfied() {
+    public async void HoldsWhenReviewNotSatisfied() {
         var userId = Guid.NewGuid();
 
         var workflow = new WorkflowRevision() {
@@ -98,7 +100,7 @@ public class ExecutionTest
             UserMap = { ["foo@bar.com"] = userId }
         });
 
-        execution.Execute();
+        await execution.Execute(GetEnv());
         execution.CurrentStep!.Key.Should().Be("Foo1");
         var state = execution.StepsByKey["Foo1"];
         state.Status.Should().Be(StepStatus.Running);
@@ -107,7 +109,7 @@ public class ExecutionTest
     }
 
     [Fact]
-    public void PassesData() {
+    public async void PassesData() {
         var userId = Guid.NewGuid();
 
         var workflow = new WorkflowRevision() {
@@ -133,13 +135,12 @@ public class ExecutionTest
 
         var execution = workflow.Create();
 
-        execution.Execute();
+        await execution.Execute(GetEnv());
         execution.CurrentStep!.Key.Should().Be("Foo2");
     }
 
     [Fact]
-    public void TaskFailureFailsExecution() {
-        Console.WriteLine("Foo");
+    public async void TaskFailureFailsExecution() {
         var workflow = new WorkflowRevision() {
             OrgId = 0,
             AuthorId = Guid.NewGuid(),
@@ -158,7 +159,7 @@ public class ExecutionTest
         };
 
         var execution = workflow.Create();
-        execution.Execute();
+        await execution.Execute(GetEnv());
 
         execution.CurrentStep!.Key.Should().Be("Task");
         execution.HandleTaskResult("Task", new TaskResult {
@@ -166,9 +167,32 @@ public class ExecutionTest
             Error = "Test.Fail",
             Cause = "Test has failed"
         });
-        execution.Execute();
+        await execution.Execute(GetEnv());
 
         execution.Status.Should().Be(RunStatus.Failed);
+    }
+
+    [Fact]
+    public async void RendersSecrets() {
+        var workflow = new WorkflowRevision() {
+            OrgId = 0,
+            AuthorId = Guid.NewGuid(),
+            Definition = new() {
+                StartAt = "Pass",
+                Steps = new() {
+                    ["Pass"] = new PassStepSpec() {
+                        End = true,
+                        Parameters = new() {
+                            ["Foo"] = "{{ secrets.Foo }}"
+                        }
+                    }
+                },
+            }
+        };
+
+        var execution = workflow.Create();
+        await execution.Execute(GetEnv());
+        execution.Data.Last().Data["Foo"].Should().Be("SuperSecret");
     }
 
     // [Fact]

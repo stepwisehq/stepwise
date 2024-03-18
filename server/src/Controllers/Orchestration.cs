@@ -142,25 +142,9 @@ public class OrchestrationController (
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authResult.Succeeded) return Forbid();
 
-        var workflow = await _db.WorkflowRevisions
-            .Where(w => w.WorkflowId == id)
-            .OrderByDescending(w => w.Revision)
-            .FirstOrDefaultAsync();
+        var run = await _orch.CreateExecution(orgId, id);
 
-        if (workflow is null) return NotFound($"Workflow {id} not found.");
-
-        var wfInfo = workflow.Definition.Info();
-        var users = await _db.Users.Where(u => u.OrgId == orgId && wfInfo.Users.Contains(u.UserName!)).ToListAsync();
-
-        var execution = workflow.Create(new() {
-            UserMap = users.ToDictionary(u => u.UserName!, u => u.Id)
-        });
-        execution.Execute();
-
-        _db.Add(execution);
-        await _db.SaveChangesAsync();
-
-        return execution.ToDto();
+        return run.ToDto();
     }
 
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:Guid}/stop", Name = "ExecutionStop")]

@@ -5,8 +5,6 @@ using Json.Pointer;
 
 namespace StepWise.Orchestration;
 
-public record StepContext {}
-
 
 public class StepRenderer {
     public JsonPath InputPath { get; init; } = JsonPath.Parse("$");
@@ -16,7 +14,7 @@ public class StepRenderer {
     public JsonPath OutputPath { get; init; } = JsonPath.Parse("$");
 
 
-    public JsonNode? RenderInput(JsonNode? input, RunContextSet ctx) {
+    public JsonNode? RenderInput(JsonNode? input, TemplateContextSet ctx) {
         var inputMatches = InputPath.Evaluate(input).Matches;
 
         if (inputMatches is {Count: 0})
@@ -28,16 +26,12 @@ public class StepRenderer {
 
         ctx = ctx with { Input = input };
 
-        var renderer = new ContextRenderer {
-            PathNode = ctx.Input,
-            ContextNode = ctx.ToJsonNode(),
-        };
-        input = Parameters is not null ? renderer.Render(Parameters) : input;
+        input = Parameters is not null ? ContextRenderer.Render(Parameters, ctx) : input;
 
         return input;
     }
 
-    public JsonNode? RenderOutput(JsonNode? input, JsonNode? result, RunContextSet ctx) {
+    public JsonNode? RenderOutput(JsonNode? input, JsonNode? result, TemplateContextSet ctx) {
         JsonNode? output;
         if (Return is not null) {
             var ctxNode = ctx.ToJsonNode();

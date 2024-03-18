@@ -1,57 +1,11 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.Json.Serialization;
 using Json.Path;
 using PolyJson;
-using StepWise.Data.Models;
+
 
 namespace StepWise.Orchestration;
-
-public class Workflow {
-    public Guid
-    Id { get; init; } = Guid.NewGuid();
-    public Organization?
-    Org { get; init; }
-    public required int
-    OrgId { get; init; }
-    public required Guid
-    AuthorId { get; init; }
-    public string?
-    Name { get; set; }
-    public List<WorkflowRevision>
-    Revisions { get; init; } = new();
-
-    public DateTime
-    CreatedAt { get; set; } = DateTime.UtcNow;
-    public DateTime?
-    UpdatedAt { get; set; }
-}
-
-public class WorkflowRevision {
-    public Workflow?
-    Workflow { get; init; }
-    public Guid
-    WorkflowId { get; init; }
-    public int
-    Revision { get; init; } = 0;
-    public Organization?
-    Org { get; init; }
-    public required int
-    OrgId { get; init; }
-    public required Guid
-    AuthorId { get; init; }
-    public string?
-    Name { get; set; }
-    public required WorkflowSpec
-    Definition { get; set; }
-
-    public DateTime
-    CreatedAt { get; set; } = DateTime.UtcNow;
-    public DateTime?
-    UpdatedAt { get; set; }
-}
-
 
 
 public class WorkflowSpec {
@@ -103,6 +57,7 @@ public abstract class AbstractStepSpec {
         ?? throw new ArgumentException("Unable to deserialize workflow definition!");
 
     public string ToJson() => JsonSerializer.Serialize(this, JsonSettings.JsonOptions);
+    public JsonNode? ToJsonNode() => JsonSerializer.SerializeToNode(this, JsonSettings.JsonOptions);
 }
 
 public class TaskStepSpec : AbstractStepSpec, IInputRenderer, IOutputRenderer {
@@ -245,7 +200,7 @@ public record WorkflowInfo {
 }
 
 public static class AbstractStepSpecExtensions {
-    public static JsonNode? RenderInput(this AbstractStepSpec spec, JsonNode? input) {
+    public static JsonNode? RenderInput(this AbstractStepSpec spec, JsonNode? input, TemplateContextSet ctx) {
         if (spec is not IInputRenderer iSpec) return input;
 
         var renderer = new StepRenderer {
@@ -253,10 +208,10 @@ public static class AbstractStepSpecExtensions {
             Parameters = iSpec.Parameters
         };
 
-        return renderer.RenderInput(input, new());
+        return renderer.RenderInput(input, ctx);
     }
 
-    public static JsonNode? RenderOutput(this AbstractStepSpec spec, JsonNode? input, JsonNode? output) {
+    public static JsonNode? RenderOutput(this AbstractStepSpec spec, JsonNode? input, JsonNode? output, TemplateContextSet ctx) {
         if (spec is not IOutputRenderer oSpec) return output;
 
         if (spec is PassStepSpec passSpec) {
@@ -270,6 +225,6 @@ public static class AbstractStepSpecExtensions {
             OutputPath = JsonPath.Parse(oSpec.OutputPath)
         };
 
-        return renderer.RenderOutput(input, output, new());
+        return renderer.RenderOutput(input, output, ctx);
     }
 }
