@@ -52,8 +52,7 @@ public class SecretsController(
         if (!authRes.Succeeded) return Forbid();
 
         try {
-            var validator = new CreateSecretDtoValidator();
-            var result = validator.Validate(dto);
+            var result = dto.Validate();
             if (!result.IsValid) return UnprocessableEntity(new ErrorDto {
                 Message = "Validation has failed",
                 Code = "ValidationFailed",

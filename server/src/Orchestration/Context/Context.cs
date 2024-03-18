@@ -7,7 +7,7 @@ using Json.Pointer;
 namespace StepWise.Orchestration;
 
 
-public record RunContextSet {
+public record TemplateContextSet {
     public RunContext?
     Run { get; init; }
     public StepContext?
@@ -24,9 +24,16 @@ public record RunContextSet {
 
 public record RunContext {
     public required Guid
-    RunId { get; init; }
+    Id { get; init; }
     public required Guid
     AuthorId { get; init; }
+    public required DateTime
+    StartedAt { get; init; }
+}
+
+public record StepContext {
+    public required string
+    Name { get; init; }
     public required DateTime
     StartedAt { get; init; }
 }

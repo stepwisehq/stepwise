@@ -109,12 +109,12 @@ public class Run : IHasInit {
         CurrentStep = Steps.Find(s => s.Id == CurrentStepId);
     }
 
-    public RunReport Execute() {
-        while (Tick()) {}
+    public async Task<RunReport> Execute(RunEnvironment env) {
+        while (await Tick(env)) {}
         return _report;
     }
 
-    public bool Tick() {
+    public async Task<bool> Tick(RunEnvironment env) {
         if (CurrentStep is null) return _processCommand(Command.Continue(Workflow.Definition.StartAt, null));
 
         if (!Workflow.Definition.Steps.TryGetValue(CurrentStep!.Key, out var spec))
@@ -127,12 +127,19 @@ public class Run : IHasInit {
         var stepData = Data.Find(d => d.InputStepId == step.Id);
         JsonNode? input = stepData?.Data is null ? null : JsonSerializer.Deserialize<JsonNode?>(stepData.Data);
 
-        input = spec.RenderInput(input);
+        var info = TemplateParser.Parse(spec.ToJsonNode());
+        var secrets = await env.SecretResolver.Fetch(info.Secrets.ToList());
+        var runContext = this.GetContextSet(secrets);
+
+        var tickContext = new TickContext {
+            Context = runContext,
+            Input = input
+        };
 
         var result = (step, spec) switch {
-            (PassStep passStep, PassStepSpec passSpec) => passStep.Tick(input),
-            (InputStep inputStep, InputStepSpec inputSpec) => inputStep.Tick(input),
-            (TaskStep taskStep, TaskStepSpec taskSpec) => taskStep.Tick(input),
+            (PassStep passStep, PassStepSpec passSpec) => passStep.Tick(input, runContext),
+            (InputStep inputStep, InputStepSpec inputSpec) => inputStep.Tick(input, runContext),
+            (TaskStep taskStep, TaskStepSpec taskSpec) => taskStep.Tick(input, runContext),
             _ => throw new Exception($"Could not tick {step.Type} step with {spec.Type} spec.")
         };
 
@@ -203,14 +210,14 @@ public class Run : IHasInit {
     private bool _Continue(Continue cont) {
         var outputId = CurrentStep?.Id;
         var nextStep = Steps.Find(s => s.Key == cont.Next);
+        nextStep!.Start();
 
         if (CurrentStep is TaskStep currTask) _report.CompletedTasks.Add(currTask);
         if (nextStep is TaskStep nextTask) _report.ScheduledTasks.Add(nextTask);
 
         CurrentStep = nextStep;
-        var inputElm = JsonSerializer.Deserialize<JsonElement>(cont.output);
         var data = new RunData {
-            Data = inputElm,
+            Data = cont.output,
             Run = this,
             OutputStepId = outputId,
             InputStepId = CurrentStep!.Id
@@ -222,10 +229,9 @@ public class Run : IHasInit {
     private static bool _Hold() => false;
 
     private bool _Succeed(Succeed succeed) {
-        var outputElm = JsonSerializer.Deserialize<JsonElement>(succeed.output);
         var outputData = new RunData {
             Run = this,
-            Data = outputElm,
+            Data = succeed.output,
             OutputStepId = CurrentStep?.Id
         };
         Data.Add(outputData);
@@ -249,6 +255,12 @@ public class Run : IHasInit {
         Duration = FinishedAt - StartedAt;
         return false;
     }
+}
+
+
+public record TickContext {
+    public JsonNode? Input { get; set; }
+    public required TemplateContextSet Context { get; set; }
 }
 
 public record RunReport {

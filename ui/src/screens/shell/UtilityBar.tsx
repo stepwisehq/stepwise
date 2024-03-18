@@ -15,10 +15,10 @@ export const UtilityBar = observer(() => {
             </div>
             <div className="px-3" style={{ height: '24px', flexGrow: 0, flexShrink: 0, display: 'flex', alignItems: 'center'}}>
                 <SplitGroup>
-                    <div className="flex items-center">
+                    <div className="flex items-center gap-2">
                         <BarGroup group="left"/>
                     </div>
-                    <div className="flex items-center">
+                    <div className="flex items-center gap-2">
                         <BarGroup group="right"/>
                     </div>
                 </SplitGroup>

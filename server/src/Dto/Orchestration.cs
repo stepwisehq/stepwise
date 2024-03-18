@@ -110,7 +110,7 @@ public static class EntityDtoExtensions {
 
         execution.Steps.ForEach(e => {
             var output = execution.Data.Find(d => d.OutputStepId == e.Id);
-            dto.Steps[e.Key] = e.ToDto(output?.Data.ToJsonNode());
+            dto.Steps[e.Key] = e.ToDto(output?.Data);
         });
 
         return dto;

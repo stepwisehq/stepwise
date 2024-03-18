@@ -35,7 +35,7 @@ public class InputStep : Step {
 
     public override bool IsSatisfyingRequirements() => IsSatisfyingInputs && IsSatisfyingReview;
 
-    public Command Tick(JsonNode? input) {
+    public Command Tick(JsonNode? input, TemplateContextSet ctx) {
         _Tick();
         if (IsSatisfyingRequirements()) {
 
@@ -52,7 +52,7 @@ public class InputStep : Step {
                 result[stepInput.Key] = stepInput.GetResult();
             }
 
-            var output = Spec.RenderOutput(input, result);
+            var output = Spec.RenderOutput(input, result, ctx);
             Command command = Spec.IsTerminal ? Command.Succeed(output) : Command.Continue(NextStepKey, output);
             return command;
         }

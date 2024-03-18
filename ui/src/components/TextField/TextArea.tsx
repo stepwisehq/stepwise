@@ -16,7 +16,7 @@ export interface SWTextAreaProps extends TextAreaProps, React.RefAttributes<HTML
     withIcon?: boolean
 }
 
-export const SwTextArea = forwardRef(({className, withIcon, ...props}: SWTextAreaProps, ref: ForwardedRef<HTMLTextAreaElement>) => (
+export const SwTextArea = forwardRef(({className, withIcon, spellCheck = false, ...props}: SWTextAreaProps, ref: ForwardedRef<HTMLTextAreaElement>) => (
     <TextArea
         className={({isFocusVisible}) => clsx(
             isFocusVisible ? Styles.focusRing : Styles.focus,
@@ -27,6 +27,7 @@ export const SwTextArea = forwardRef(({className, withIcon, ...props}: SWTextAre
             withIcon ? "px-10" : "px-4",
             className)
         }
+        spellCheck={spellCheck}
         {...props}
         ref={ref}
     />

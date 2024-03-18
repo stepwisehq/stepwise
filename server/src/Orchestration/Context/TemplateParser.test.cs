@@ -32,7 +32,7 @@ public class TestTemplateParser {
             ["Variable"] = "{{ vars.Bar }}",
         };
 
-        var info = new TemplateParser().Parse(template);
+        var info = TemplateParser.Parse(template);
         info.Secrets.Should().BeEquivalentTo(["Foo"]);
         info.Variables.Should().BeEquivalentTo(["Bar"]);
     }
