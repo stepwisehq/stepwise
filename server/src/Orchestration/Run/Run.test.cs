@@ -2,8 +2,6 @@ using Xunit;
 using Xunit.Abstractions;
 using FluentAssertions;
 
-using StepWise.Dto;
-
 
 namespace StepWise.Orchestration.Test;
 
@@ -24,13 +22,13 @@ public class ExecutionTest
             Definition = new() {
                 StartAt = "Foo1",
                 Steps = new() {
-                    ["Foo1"] = new InputStepSpec() {
+                    ["Foo1"] = new PassStepSpec {
                         Next = "Foo2"
                     },
-                    ["Foo2"] = new InputStepSpec() {
+                    ["Foo2"] = new PassStepSpec {
                         Next = "Foo3"
                     },
-                    ["Foo3"] = new InputStepSpec() {
+                    ["Foo3"] = new PassStepSpec {
                         End = true
                     }
                 },
@@ -104,7 +102,7 @@ public class ExecutionTest
         execution.CurrentStep!.Key.Should().Be("Foo1");
         var state = execution.StepsByKey["Foo1"];
         state.Status.Should().Be(StepStatus.Running);
-        execution.Review(new() {AuthorId = userId, StepKey = "Foo1", Decision = true});
+        await execution.Review(new() {AuthorId = userId, StepKey = "Foo1", Decision = true}).Execute(GetEnv());
         execution.CurrentStep!.Key.Should().Be("Foo2");
     }
 
@@ -192,7 +190,7 @@ public class ExecutionTest
 
         var execution = workflow.Create();
         await execution.Execute(GetEnv());
-        execution.Data.Last().Data["Foo"].Should().Be("SuperSecret");
+        Assert.True((string)execution.Data.Last().Data["Foo"] == "SuperSecret");
     }
 
     // [Fact]

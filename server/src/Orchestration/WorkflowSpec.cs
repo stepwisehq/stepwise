@@ -28,12 +28,28 @@ public class WorkflowSpec {
 public interface IInputRenderer {
     public string InputPath { get; init; }
     public JsonObject? Parameters { get; init; }
+
+    public JsonNode? SelectInput(JsonNode? input) {
+        var inputPath = JsonPath.Parse(InputPath ?? "$");
+        var inputMatches = inputPath.Evaluate(input).Matches;
+
+        return inputMatches switch {
+            null => throw new Exception($"Input path should always compile to JsonPath"),
+            {Count: 0} => null,
+            {Count: 1} => input = inputMatches[0].Value,
+            {Count: >1} => inputMatches?.Select(m => m.Value).ToJsonArray()
+        };
+    }
 }
 
 public interface IOutputRenderer {
     public JsonObject? Return { get; init; }
     public string ReturnPath { get; init; }
     public string OutputPath { get; init; }
+
+    public JsonNode? SelectOutput(JsonNode? input, JsonNode? result) {
+
+    }
 }
 
 [PolyJsonConverter("type")]
@@ -211,12 +227,12 @@ public static class AbstractStepSpecExtensions {
         return renderer.RenderInput(input, ctx);
     }
 
-    public static JsonNode? RenderOutput(this AbstractStepSpec spec, JsonNode? input, JsonNode? output, TemplateContextSet ctx) {
-        if (spec is not IOutputRenderer oSpec) return output;
+    public static JsonNode? RenderOutput(this AbstractStepSpec spec, JsonNode? input, JsonNode? result, TemplateContextSet ctx) {
+        if (spec is not IOutputRenderer oSpec) return result;
 
         if (spec is PassStepSpec passSpec) {
-            input = passSpec.Parameters ?? input;
-            output = passSpec.Result ?? input;
+            // input = passSpec.Parameters ?? input;
+            result = passSpec.Result ?? result;
         }
 
         var renderer = new StepRenderer {
@@ -225,6 +241,6 @@ public static class AbstractStepSpecExtensions {
             OutputPath = JsonPath.Parse(oSpec.OutputPath)
         };
 
-        return renderer.RenderOutput(input, output, ctx);
+        return renderer.RenderOutput(input, result, ctx);
     }
 }

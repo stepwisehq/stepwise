@@ -1616,7 +1616,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<JsonElement>("Data")
+                    b.Property<string>("Data")
                         .HasColumnType("json")
                         .HasColumnName("data");
 
@@ -1815,16 +1815,18 @@ namespace StepWise.Data.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(64)
+                        .HasColumnType("citext")
                         .HasColumnName("name");
 
                     b.Property<int>("OrgId")
                         .HasColumnType("integer")
                         .HasColumnName("org_id");
 
-                    b.Property<string>("Value")
+                    b.Property<byte[]>("Value")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(32768)
+                        .HasColumnType("bytea")
                         .HasColumnName("value");
 
                     b.Property<int?>("WorkspaceId")
