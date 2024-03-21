@@ -30,10 +30,22 @@ const SwBadgeStyles = {
         'rounded': 'rounded'
     },
     size: {
-        'sm': 'min-w-sm min-h-6 min-w-6 text-sm',
-        'md': 'min-w-sm p-.5 min-h-8 min-w-8 text-md',
-        'lg': 'min-w-sm p-1 min-h-12 min-w-12 text-lg',
-        'xl': 'min-w-sm p-2 min-h-16 min-w-16 text-xl'
+        'sm': {
+            'icon': 20,
+            'div': 'p-1 text-sm',
+        },
+        'md': {
+            'icon': 30,
+            'div': 'p-1 text-md',
+        },
+        'lg': {
+            'icon': 40,
+            'div': 'p-1 text-lg',
+        },
+        'xl': {
+            'icon': 50,
+            'div': 'p-2 text-xl'
+        }
     }
 } as const
 
@@ -45,7 +57,7 @@ export const SwBadge = ({children, variant = 'positive', roundedstyle = 'rounded
             className={clsx(
                 "sw-Badge",
                 "flex justify-center items-center",
-                SwBadgeStyles.size[size],
+                SwBadgeStyles.size[size].div,
                 SwBadgeStyles.roundedstyle[roundedstyle],
                 SwBadgeStyles.variant[variant]
             )}
@@ -53,7 +65,7 @@ export const SwBadge = ({children, variant = 'positive', roundedstyle = 'rounded
           <SlotProvider
               slots={{
                   text: { className: "last:mr-3 first:ml-3" },
-                  icon: { className: "mx-1 only:mx-0 last:mr-2 first:ml-2 h-full w-full", size: 20 }
+                  icon: { className: "mx-1 only:mx-0 last:mr-2 first:ml-2 h-full w-full", size: SwBadgeStyles.size[size].icon }
               }}
           >
             {typeof children === 'string' || isTextOnly
