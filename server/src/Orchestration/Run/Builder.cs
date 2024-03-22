@@ -5,21 +5,19 @@ public static class BuilderExtensions {
         ctx ??= new();
         ctx = ctx with { OrgId = rev.OrgId };
 
-        var executionSteps = rev.Definition.Steps.Select(k => {
-            Step step = k.Value switch {
-                InputStepSpec input => input.Create(k.Key, ctx),
+        var executionSteps = rev.Definition.Steps.Select(s => {
+            Step step = s switch {
+                InputStepSpec input => input.Create(ctx),
                 TaskStepSpec task => new TaskStep(
                     orgId: ctx.OrgId,
                     id: Guid.NewGuid(),
-                    key: k.Key,
                     task: task.Task,
                     spec: task
                 ),
                 PassStepSpec pass => new PassStep(
                     orgId: ctx.OrgId,
                     id: Guid.NewGuid(),
-                    key: k.Key,
-                    step: pass
+                    spec: pass
                 ),
                 _ => throw new ArgumentException("Unsupported step type.")
             };
@@ -33,12 +31,10 @@ public static class BuilderExtensions {
         return execution;
     }
 
-    public static InputStep Create(this InputStepSpec spec, string key, BuildContext ctx) {
+    public static InputStep Create(this InputStepSpec spec, BuildContext ctx) {
         ctx ??= new();
-        var inputs = spec.Inputs.Select(k => {
-            var key = k.Key;
-            var stateInput = k.Value;
-            Input input = stateInput switch {
+        var inputs = spec.Inputs.Select(i => {
+            Input input = i switch {
                 // BooleanPromptSpec => new PromptBool() { Key = key, Name = statePrompt.Name, ExecutionStep = this},
                 // TextPromptSpec => new PromptText() { Key = key, Name = statePrompt.Name, ExecutionStep = this},
                 // AckInputSpec => new AckInput() { Key = key, Name = stateInput.Name },
@@ -53,7 +49,6 @@ public static class BuilderExtensions {
         var step = new InputStep(
             orgId: ctx.OrgId,
             id: Guid.NewGuid(),
-            key: key,
             spec: spec,
             inputs: inputs
         ) {

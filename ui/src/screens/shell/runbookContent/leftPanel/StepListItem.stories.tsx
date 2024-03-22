@@ -21,7 +21,7 @@ export const Default = {
 
         return (
         <WorkflowStepEntry
-            step={AbstractStep.FromSpec("Step One", {type: StepType.Input, key: "Step One", name: null, end: true, comment: "The first step"})}
+            step={AbstractStep.FromSpec("Step One", {type: StepType.Input, name: "Step One", end: true, comment: "The first step"})}
             onInsertAfter={(step, next) => {}}>
 
         </WorkflowStepEntry>

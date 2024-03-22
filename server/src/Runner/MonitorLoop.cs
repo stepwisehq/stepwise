@@ -71,7 +71,7 @@ public class MonitorLoop
 
                 await _orch.TaskSucceed(exec.Id, work.Token, result);
             } catch (Exception e) {
-                _logger.LogError(e.StackTrace);
+                _logger.LogError(e.ToString());
             }
         }
         _logger.LogInformation("Exiting monitor loop");

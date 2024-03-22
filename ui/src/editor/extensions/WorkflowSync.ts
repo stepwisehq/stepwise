@@ -79,7 +79,7 @@ type NodeStep = {
     step: IStep
 }
 
-function extractSteps(node: PNode) {
+export function extractSteps(node: PNode) {
     const nodeSteps: NodeStep[] = []
     const steps: [string, number][] = []
     node.nodesBetween(0, node.content.size -1, (node, pos) => {
@@ -95,6 +95,7 @@ function extractSteps(node: PNode) {
 }
 
 function syncDocToWorkflow(workflow: Workflow, steps: NodeStep[]) {
+    console.log("Syncing", steps)
     if (steps.length == 0) {
         workflow.clear()
         return
@@ -102,16 +103,16 @@ function syncDocToWorkflow(workflow: Workflow, steps: NodeStep[]) {
 
     const wfSteps = steps.map(s => structuredClone(s.step))
     const wfDef = {
-        startAt: wfSteps[0].key,
-        steps: {}
+        startAt: wfSteps[0].name,
+        steps: []
     } as IWorkflowDefinition
 
-    wfSteps.forEach(s => {wfDef.steps[s.key] = s; s.next = undefined})
+    wfSteps.forEach(s => {wfDef.steps.push(s); s.next = undefined})
     wfSteps.at(-1)!.end = true
     for (let i = 0; i < wfSteps.length -1; i++) {
-        wfSteps[i].next = wfSteps[i+1].key
+        wfSteps[i].next = wfSteps[i+1].name
     }
-
+    console.log("Syncing", wfDef)
     workflow.updateFromDefinition(wfDef)
 }
 

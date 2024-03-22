@@ -1671,12 +1671,8 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_terminal");
 
-                    b.Property<string>("Key")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("key");
-
                     b.Property<string>("Name")
+                        .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("name");
 
@@ -1716,9 +1712,9 @@ namespace StepWise.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_run_steps");
 
-                    b.HasIndex("RunId", "Key")
+                    b.HasIndex("RunId", "Name")
                         .IsUnique()
-                        .HasDatabaseName("ix_wf_steps_run_id_key");
+                        .HasDatabaseName("ix_wf_steps_run_id_name");
 
                     b.ToTable("wf_steps", (string)null);
 

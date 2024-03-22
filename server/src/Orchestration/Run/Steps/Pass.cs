@@ -5,10 +5,10 @@ namespace StepWise.Orchestration;
 
 public class PassStep : Step {
     // Entity Framework constructor
-    private PassStep(string key) : base(key) {}
+    private PassStep() : base() {}
 
-    public PassStep(Guid id, int orgId, string key, PassStepSpec step)
-    : base(id, orgId, key, step) {}
+    public PassStep(Guid id, int orgId, PassStepSpec spec)
+    : base(id, orgId, spec) {}
 
     public override bool IsSatisfyingRequirements() => true;
 

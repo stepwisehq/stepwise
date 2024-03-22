@@ -3,8 +3,7 @@ namespace StepWise.Orchestration;
 public abstract class Step {
     public Guid Id { get; protected set; } = Guid.NewGuid();
     public StepType Type { get; private set; }
-    public string Key { get; init; }
-    public string? Name { get; protected set; }
+    public string Name { get; protected set; }
     public int OrgId { get; protected set; }
     public StepStatus Status { get; protected set; } = StepStatus.Pending;
     public string? Error { get; protected set; }
@@ -27,17 +26,17 @@ public abstract class Step {
     // ReferencedGroups { get; set; } = [];
 
     // Entity Framework constructor
-    protected Step(string key) { Key = key; }
+    protected Step() {}
 
-    public Step(Guid id, int orgId, string key, AbstractStepSpec spec)
-        : this(orgId, key, spec)
+    public Step(Guid id, int orgId, AbstractStepSpec spec)
+        : this(orgId, spec)
     {
         Id = id;
     }
 
-    public Step(int orgId, string key, AbstractStepSpec spec) {
+    public Step(int orgId, AbstractStepSpec spec) {
         OrgId = orgId;
-        Key = key;
+        Name = spec.Name;
         Type = spec.Type;
         Spec = spec;
         NextStepKey = spec.Next;

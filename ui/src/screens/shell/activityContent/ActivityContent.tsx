@@ -49,7 +49,7 @@ export const UserRunbookActivityTable = observer(() => {
     const [data, setData] = useState<ActivityInfo[]>([])
     const load = async () => {
         const steps = await root.sw.stepActivityGetForUser()
-        setData( steps.map(s => ({id: s.id, step: AbstractStep.FromSpec(s.key, s as IStep), execId: s.runbookExecutionId, runbookName: s.runbookName, startedAt: s.startedAt})) )
+        setData( steps.map(s => ({id: s.id, step: AbstractStep.FromSpec(s.name, s as IStep), execId: s.runbookExecutionId, runbookName: s.runbookName, startedAt: s.startedAt})) )
     }
     useEffect(() => {load()}, [])
 

@@ -501,8 +501,13 @@ export const ExecutionDto: coreClient.CompositeMapper = {
         serializedName: "steps",
         required: true,
         type: {
-          name: "Dictionary",
-          value: { type: { name: "Composite", className: "ExecutionStepDto" } },
+          name: "Sequence",
+          element: {
+            type: {
+              name: "Composite",
+              className: "ExecutionStepDto",
+            },
+          },
         },
       },
       breakPoints: {
@@ -588,19 +593,12 @@ export const ExecutionStepDto: coreClient.CompositeMapper = {
           name: "Uuid",
         },
       },
-      key: {
+      name: {
         constraints: {
           MinLength: 1,
         },
-        serializedName: "key",
-        required: true,
-        type: {
-          name: "String",
-        },
-      },
-      name: {
         serializedName: "name",
-        nullable: true,
+        required: true,
         type: {
           name: "String",
         },
@@ -650,9 +648,12 @@ export const ExecutionStepDto: coreClient.CompositeMapper = {
         serializedName: "inputs",
         required: true,
         type: {
-          name: "Dictionary",
-          value: {
-            type: { name: "Composite", className: "ExecutionInputDto" },
+          name: "Sequence",
+          element: {
+            type: {
+              name: "Composite",
+              className: "ExecutionInputDto",
+            },
           },
         },
       },
@@ -896,19 +897,12 @@ export const StepActivityDto: coreClient.CompositeMapper = {
           name: "Uuid",
         },
       },
-      key: {
+      name: {
         constraints: {
           MinLength: 1,
         },
-        serializedName: "key",
-        required: true,
-        type: {
-          name: "String",
-        },
-      },
-      name: {
         serializedName: "name",
-        nullable: true,
+        required: true,
         type: {
           name: "String",
         },
@@ -958,9 +952,12 @@ export const StepActivityDto: coreClient.CompositeMapper = {
         serializedName: "inputs",
         required: true,
         type: {
-          name: "Dictionary",
-          value: {
-            type: { name: "Composite", className: "ExecutionInputDto" },
+          name: "Sequence",
+          element: {
+            type: {
+              name: "Composite",
+              className: "ExecutionInputDto",
+            },
           },
         },
       },
@@ -1254,8 +1251,8 @@ export const StepReportDto: coreClient.CompositeMapper = {
     name: "Composite",
     className: "StepReportDto",
     modelProperties: {
-      key: {
-        serializedName: "key",
+      name: {
+        serializedName: "name",
         nullable: true,
         type: {
           name: "String",

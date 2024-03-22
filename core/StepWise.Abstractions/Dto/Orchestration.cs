@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.Json.Serialization;
 using PolyJson;
 using ProtoBuf;
 
@@ -90,8 +89,8 @@ public record ExecutionDto {
     Workflow { get; init; }
     public string?
     CurrentStep { get; init; }
-    [Required] public Dictionary<string, ExecutionStepDto>
-    Steps { get; init; } = new();
+    [Required] public List<ExecutionStepDto>
+    Steps { get; init; } = [];
     [Required] public List<IBreakPoint>
     BreakPoints { get; init; } = new();
 
@@ -107,8 +106,6 @@ public record ExecutionStepDto {
     [Required] public Guid
     Id { get; init; }
     [Required] public required string
-    Key { get; init; }
-    public string?
     Name { get; init; }
     [Required] public required StepType
     Type { get; init; }
@@ -120,8 +117,8 @@ public record ExecutionStepDto {
     Error { get; init; }
     [Required] public string?
     ErrorCause { get; init; }
-    [Required] public Dictionary<String, ExecutionInputDto>
-    Inputs { get; init; } = new();
+    [Required] public List<ExecutionInputDto>
+    Inputs { get; init; } = [];
     [Required] public required bool
     End { get; init; }
 

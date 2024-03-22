@@ -114,10 +114,10 @@ function reportToKeys(report: ExecutionReportDto[]): string[] {
 
     report.forEach(e => {
         e.steps?.forEach(s => {
-            if (seen.has(s.key!))
+            if (seen.has(s.name!))
                 return
             else {
-                seen.add(s.key!)
+                seen.add(s.name!)
                 steps.push(s)
             }
         })
@@ -125,7 +125,7 @@ function reportToKeys(report: ExecutionReportDto[]): string[] {
 
     steps.sort((a, b) => a.startedAt! > b.startedAt! ? 1 : -1)
 
-    const labels = steps.map(s => s.key!)
+    const labels = steps.map(s => s.name!)
     console.log(labels)
     return labels
 }
@@ -143,7 +143,7 @@ function reportToSeries(report: ExecutionReportDto[], stepkeys: string[]) {
 
 
     for (const ex of report) {
-        ex.steps?.forEach(s => stepData[s.key!].push(s.duration ?? null))
+        ex.steps?.forEach(s => stepData[s.name!].push(s.duration ?? null))
     }
 
     console.log(stepData)

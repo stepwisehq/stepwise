@@ -103,8 +103,8 @@ public class Run : IHasInit {
 
     public void Init() {
         Steps.ForEach(s => {
-            StepsByKey[s.Key] = s;
-            s.Spec = Workflow.Definition.Steps[s.Key];
+            StepsByKey[s.Name] = s;
+            s.Spec = Workflow.Definition.Step(s.Name)!;
         });
         CurrentStep = Steps.Find(s => s.Id == CurrentStepId);
     }
@@ -117,10 +117,10 @@ public class Run : IHasInit {
     public async Task<bool> Tick(RunEnvironment env) {
         if (CurrentStep is null) return _processCommand(Command.Continue(Workflow.Definition.StartAt, null));
 
-        if (!Workflow.Definition.Steps.TryGetValue(CurrentStep!.Key, out var spec))
+        var spec = Workflow.Definition.Step(CurrentStep!.Name) ??
             throw new Exception($"State {CurrentStep} not found in state definition!");
 
-        if (!StepsByKey.TryGetValue(CurrentStep!.Key, out var step)) {
+        if (!StepsByKey.TryGetValue(CurrentStep!.Name, out var step)) {
             throw new Exception($"RunState missing for {CurrentStep}!");
         }
 
@@ -168,9 +168,9 @@ public class Run : IHasInit {
         step.Respond(responseId, value);
     }
 
-    public Run HandleTaskResult(string stepKey, ITaskResult result) {
-        if (!StepsByKey.TryGetValue(stepKey, out var step)) throw new Exception($"State {stepKey} not found!");
-        if (step is not TaskStep task) throw new Exception($"Step {stepKey} is not a task!");
+    public Run HandleTaskResult(string stepName, ITaskResult result) {
+        if (!StepsByKey.TryGetValue(stepName, out var step)) throw new Exception($"State {stepName} not found!");
+        if (step is not TaskStep task) throw new Exception($"Step {stepName} is not a task!");
 
         task.HandleResult(result);
 
@@ -209,7 +209,7 @@ public class Run : IHasInit {
 
     private bool _Continue(Continue cont) {
         var outputId = CurrentStep?.Id;
-        var nextStep = Steps.Find(s => s.Key == cont.Next);
+        var nextStep = Steps.Find(s => s.Name == cont.Next);
         nextStep!.Start();
 
         if (CurrentStep is TaskStep currTask) _report.CompletedTasks.Add(currTask);

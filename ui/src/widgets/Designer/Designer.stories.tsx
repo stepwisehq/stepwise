@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { Designer } from '.'
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect } from 'react'
 import { RootContext, WorkspaceContext } from '@/contexts'
 import { RootStore } from '@/stores/Root'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
@@ -54,23 +54,21 @@ type Story = StoryObj<typeof meta>
 
 const wf = Workflow.FromDefinition('Foo', 0, {id: "abcd", revision: 0}, {
     startAt: 'Step1',
-    steps: {
-        "Start": {
+    steps: [
+        {
             type: StepType.Input,
-            key: 'Start',
             name: "Start",
             next: "Step2",
             comment: "First step",
             end: false
         },
-        "Step2": {
+        {
             type: StepType.Input,
-            key: 'Step2',
             name: 'Step2',
             comment: "Final step",
             end: true
         }
-    }
+    ]
 })
 
 export const Default: Story = {

@@ -6,6 +6,7 @@ import { NodeRange, Node as PNode } from 'prosemirror-model'
 import { Component } from './Component'
 import { v4 } from 'uuid'
 import { IStep, InputType, StepType } from '@/stores/WorkflowDefinition'
+import { extractSteps } from '@/editor/extensions/WorkflowSync'
 
 const enum Attr {
     step = 'data-step',
@@ -64,15 +65,23 @@ export const Step = Node.create({
                     return true
                 }
 
-                const key = parent.textContent.split(' ').slice(0, 10).join(' ').slice(0, 64)
-                return commands.createSwStep(v4(), key)
+                const docSteps = extractSteps(state.doc)
+                let baseName = parent.textContent.split(' ').slice(0, 10).join(' ').slice(0, 64)
+                let name = baseName
+                let nonce = 0
+                console.log(docSteps)
+                while(docSteps.find(s => s.step.name == name)) {
+                    nonce++
+                    name = `${baseName}-${nonce}`
+                }
+
+                return commands.createSwStep(v4(), name)
             },
 
-            createSwStep: (id: string, key: string) => ({commands}: CommandProps) => {
+            createSwStep: (id: string, name: string) => ({commands}: CommandProps) => {
                 const step = {
                     type: StepType.Input,
-                    key: key,
-                    name: null,
+                    name,
                     id: id,
                     end: false,
                 } as IStep

@@ -308,9 +308,8 @@ public class RunbooksController : ControllerBase {
         var schema = await _docs.GetSchemaAsync("v0");
         var docNode = doc.MakeDoc(schema);
 
-        var stepNames = new List<string>();
         var stepList = new List<JsonNode>();
-        var steps = new Dictionary<string, AbstractStepSpec>();
+        var steps = new List<AbstractStepSpec>();
         docNode.Descendants((Node node, int pos, Node? parent, int foo) => {
             if (node.Type.Name == "swStep") {
                 var stepNode = node.Attrs["step"];
@@ -327,20 +326,17 @@ public class RunbooksController : ControllerBase {
 
         foreach (var stepNode in stepList) {
             var step = AbstractStepSpec.FromJson(stepNode.LiftTypeDiscriminator("type"));
-            var stepName = stepNode["key"]!.ToString();
-            stepNames.Add(stepName);
-            steps.Add(stepNode["key"]!.ToString(), step);
+            steps.Add(step);
         }
 
-        steps.ForEach( (kv) => kv.Value.Next = null);
+        steps.ForEach( s => s.Next = null);
 
-        for (int i = 0; i < stepNames.Count - 1; i++) {
-            if (!steps.TryGetValue(stepNames[i], out var step)) continue;
-            step.Next = stepNames[i + 1];
+        for (int i = 0; i < steps.Count - 1; i++) {
+            steps[i].Next = steps[i + 1].Name;
         }
 
         var workflowDef = new WorkflowSpec() {
-            StartAt = stepNames.FirstOrDefault(),
+            StartAt = steps[0].Name,
             Steps = steps
         };
 

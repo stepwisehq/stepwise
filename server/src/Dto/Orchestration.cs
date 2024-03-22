@@ -44,7 +44,7 @@ public record ExecutionReportDto {
 }
 
 public record StepReportDto {
-    public required string Key { get; init; }
+    public required string Name { get; init; }
     public required StepStatus Status { get; init; }
     public DateTime? StartedAt { get; init; }
     public DateTime? FinishedAt { get; init; }
@@ -72,7 +72,7 @@ public static partial class ExecutionExtensions {
 
     public static StepReportDto ToReport(this Step s) {
         var report = new StepReportDto {
-            Key = s.Key,
+            Name = s.Name,
             Status = s.Status,
             StartedAt = s.StartedAt,
             FinishedAt = s.FinishedAt,
@@ -110,7 +110,7 @@ public static class EntityDtoExtensions {
 
         execution.Steps.ForEach(e => {
             var output = execution.Data.Find(d => d.OutputStepId == e.Id);
-            dto.Steps[e.Key] = e.ToDto(output?.Data);
+            dto.Steps.Add(e.ToDto(output?.Data));
         });
 
         return dto;
@@ -119,7 +119,6 @@ public static class EntityDtoExtensions {
     public static ExecutionStepDto ToDto(this Step step, JsonNode? output) {
         var dto = new ExecutionStepDto {
             Id = step.Id,
-            Key = step.Key,
             Name = step.Name,
             Type = step.Type,
             OrgId = step.OrgId,
@@ -143,7 +142,7 @@ public static class EntityDtoExtensions {
         }
 
         step.Inputs.ForEach(p => {
-            dto.Inputs[p.Key] = p.ToDto();
+            dto.Inputs.Add(p.ToDto());
         });
 
         return dto;
@@ -166,7 +165,6 @@ public static class EntityDtoExtensions {
             RunbookName = runbookName,
             RunbookExecutionId = runbookExecutionId,
             Id = step.Id,
-            Key = step.Key,
             Name = step.Name,
             Type = step.Type,
             OrgId = step.OrgId,
@@ -177,7 +175,7 @@ public static class EntityDtoExtensions {
         };
 
         step.Inputs.ForEach(p => {
-            dto.Inputs[p.Key] = p.ToDto();
+            dto.Inputs.Add(p.ToDto());
         });
 
         return dto;

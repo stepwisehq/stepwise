@@ -120,19 +120,19 @@ const StepSettings = observer(({step}: StepSettingProps) => {
 
     const [isDirty, setIsDirty] = useState(false)
     const [originalStep, setOriginalStep] = useState(step.toDefinition())
-    const [vm, setVm] = useState(AbstractStep.FromSpec(step.key, originalStep, workflow))
+    const [vm, setVm] = useState(AbstractStep.FromSpec(step.name, originalStep, workflow))
 
     const [uploads] = useState(() => new UploadStore() )
 
     /** Clone the step to create an edit view model */
     useEffect(() => {
         setOriginalStep(step.toDefinition())
-        setVm(AbstractStep.FromSpec(step.key, step.toDefinition(), workflow))
+        setVm(AbstractStep.FromSpec(step.name, step.toDefinition(), workflow))
         setIsDirty(false)
     }, [step, step.localRev])
 
     const reset = () => {
-        const resetStep = AbstractStep.FromSpec(step.key, originalStep, workflow)
+        const resetStep = AbstractStep.FromSpec(step.name, originalStep, workflow)
         setVm(resetStep)
         console.log('reset step', resetStep)
         setIsDirty(false)
@@ -288,7 +288,7 @@ function convertStep(step: Step, type: string) {
 
     if (type == 'Confirmation') {
         def.type = StepType.Input
-        def.inputs = {}
+        def.inputs = []
     }
 
     if (type == 'Approval') {
@@ -298,12 +298,12 @@ function convertStep(step: Step, type: string) {
 
     if (type == 'HttpReq') {
         def.type = StepType.Task
-        def.inputs = {}
+        def.inputs = []
         const taskDef = def as ITaskStep
         taskDef.task = 'HttpReq'
     }
 
-    const newStep = AbstractStep.FromSpec(step.key, def)
+    const newStep = AbstractStep.FromSpec(step.name, def)
     console.log('Converted')
     return newStep
 }

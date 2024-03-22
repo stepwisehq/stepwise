@@ -9,10 +9,10 @@ public class TaskStep : Step {
     public JsonNode? TaskOutput { get; private set; }
     public bool IsComplete { get; private set; }
     // Entity Framework constructor
-    private TaskStep(string key, string task) : base(key) { Task = task; }
+    private TaskStep(string task) : base() { Task = task; }
 
-    public TaskStep(Guid id, int orgId, string key, string task, TaskStepSpec spec)
-        : base(id, orgId, key, spec) { Task = task; }
+    public TaskStep(Guid id, int orgId, string task, TaskStepSpec spec)
+        : base(id, orgId, spec) { Task = task; }
 
     public override bool IsSatisfyingRequirements() => IsComplete;
 

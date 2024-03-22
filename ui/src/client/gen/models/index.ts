@@ -86,8 +86,7 @@ export interface ExecutionDto {
   author: AuthorDto;
   workflow: WorkflowRef;
   currentStep?: string;
-  /** Dictionary of <ExecutionStepDto> */
-  steps: { [propertyName: string]: ExecutionStepDto };
+  steps: ExecutionStepDto[];
   breakPoints: IBreakPoint[];
   createdAt: Date;
   startedAt?: Date;
@@ -102,15 +101,13 @@ export interface AuthorDto {
 
 export interface ExecutionStepDto {
   id: string;
-  key: string;
-  name?: string;
+  name: string;
   type: StepType;
   orgId: number;
   status: StepStatus;
   error: string;
   errorCause: string;
-  /** Dictionary of <ExecutionInputDto> */
-  inputs: { [propertyName: string]: ExecutionInputDto };
+  inputs: ExecutionInputDto[];
   end: boolean;
   submittedAt?: Date;
   submitter?: AuthorDto;
@@ -155,15 +152,13 @@ export interface IBreakPoint {
 
 export interface StepActivityDto {
   id: string;
-  key: string;
-  name?: string;
+  name: string;
   type: StepType;
   orgId: number;
   status: StepStatus;
   error: string;
   errorCause: string;
-  /** Dictionary of <ExecutionInputDto> */
-  inputs: { [propertyName: string]: ExecutionInputDto };
+  inputs: ExecutionInputDto[];
   end: boolean;
   submittedAt?: Date;
   submitter?: AuthorDto;
@@ -217,7 +212,7 @@ export interface ExecutionReportDto {
 }
 
 export interface StepReportDto {
-  key?: string;
+  name?: string;
   status?: StepStatus;
   startedAt?: Date;
   finishedAt?: Date;

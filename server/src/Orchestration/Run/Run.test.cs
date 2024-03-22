@@ -21,24 +21,27 @@ public class ExecutionTest
             AuthorId = Guid.NewGuid(),
             Definition = new() {
                 StartAt = "Foo1",
-                Steps = new() {
-                    ["Foo1"] = new PassStepSpec {
+                Steps = [
+                    new PassStepSpec {
+                        Name = "Foo1",
                         Next = "Foo2"
                     },
-                    ["Foo2"] = new PassStepSpec {
+                    new PassStepSpec {
+                        Name = "Foo2",
                         Next = "Foo3"
                     },
-                    ["Foo3"] = new PassStepSpec {
+                    new PassStepSpec {
+                        Name = "Foo3",
                         End = true
                     }
-                },
+                ],
             }
         };
 
         var execution = workflow.Create();
         await execution.Execute(GetEnv());
 
-        execution.CurrentStep!.Key.Should().Be("Foo3");
+        execution.CurrentStep!.Name.Should().Be("Foo3");
         execution.Steps.ForEach(s => s.Status.Should().Be(StepStatus.Succeeded));
         execution.Status.Should().Be(RunStatus.Succeeded);
     }
@@ -50,25 +53,27 @@ public class ExecutionTest
             AuthorId = Guid.NewGuid(),
             Definition = new() {
                 StartAt = "Foo1",
-                Steps = new() {
-                    ["Foo1"] = new InputStepSpec() {
+                Steps = [
+                    new InputStepSpec() {
+                        Name = "Foo1",
                         Next = "Foo2",
                     },
-                    ["Foo2"] = new PassStepSpec() {
+                    new PassStepSpec() {
+                        Name = "Foo2",
                         End = true
                     }
-                },
+                ],
             }
         };
 
         var execution = workflow.Create();
 
         await execution.Execute(GetEnv());
-        execution.CurrentStep!.Key.Should().Be("Foo1");
+        execution.CurrentStep!.Name.Should().Be("Foo1");
         var state = execution.StepsByKey["Foo1"];
         state.Status.Should().Be(StepStatus.Running);
         await execution.Respond(new(Guid.Empty, "Foo1", [])).Execute(GetEnv());
-        execution.CurrentStep!.Key.Should().Be("Foo2");
+        execution.CurrentStep!.Name.Should().Be("Foo2");
     }
 
     [Fact]
@@ -80,17 +85,19 @@ public class ExecutionTest
             AuthorId = Guid.NewGuid(),
             Definition = new() {
                 StartAt = "Foo1",
-                Steps = new() {
-                    ["Foo1"] = new InputStepSpec() {
+                Steps = [
+                    new InputStepSpec() {
+                        Name = "Foo1",
                         Next = "Foo2",
                         Review = new() {
                             Users = ["foo@bar.com"]
                         },
                     },
-                    ["Foo2"] = new PassStepSpec() {
+                    new PassStepSpec() {
+                        Name = "Foo2",
                         End = true
                     }
-                },
+                ],
             }
         };
 
@@ -99,11 +106,11 @@ public class ExecutionTest
         });
 
         await execution.Execute(GetEnv());
-        execution.CurrentStep!.Key.Should().Be("Foo1");
+        execution.CurrentStep!.Name.Should().Be("Foo1");
         var state = execution.StepsByKey["Foo1"];
         state.Status.Should().Be(StepStatus.Running);
         await execution.Review(new() {AuthorId = userId, StepKey = "Foo1", Decision = true}).Execute(GetEnv());
-        execution.CurrentStep!.Key.Should().Be("Foo2");
+        execution.CurrentStep!.Name.Should().Be("Foo2");
     }
 
     [Fact]
@@ -115,26 +122,28 @@ public class ExecutionTest
             AuthorId = Guid.NewGuid(),
             Definition = new() {
                 StartAt = "Foo1",
-                Steps = new() {
-                    ["Foo1"] = new PassStepSpec() {
+                Steps = [
+                    new PassStepSpec {
+                        Name = "Foo1",
                         Next = "Foo2",
                         Parameters = new() {
                             ["Foo"] = "bar"
                         }
                     },
-                    ["Foo2"] = new PassStepSpec() {
+                    new PassStepSpec() {
+                        Name = "Foo2",
                         Result = "buzz",
                         ReturnPath = "$.fizz",
                         End = true
                     }
-                },
+                ],
             }
         };
 
         var execution = workflow.Create();
 
         await execution.Execute(GetEnv());
-        execution.CurrentStep!.Key.Should().Be("Foo2");
+        execution.CurrentStep!.Name.Should().Be("Foo2");
     }
 
     [Fact]
@@ -144,22 +153,24 @@ public class ExecutionTest
             AuthorId = Guid.NewGuid(),
             Definition = new() {
                 StartAt = "Task",
-                Steps = new() {
-                    ["Task"] = new TaskStepSpec() {
+                Steps = [
+                    new TaskStepSpec {
+                        Name = "Task",
                         Task = "TestTask",
                         Next = "End",
                     },
-                    ["End"] = new PassStepSpec() {
+                    new PassStepSpec() {
+                        Name = "Task",
                         End = true
                     }
-                },
+                ],
             }
         };
 
         var execution = workflow.Create();
         await execution.Execute(GetEnv());
 
-        execution.CurrentStep!.Key.Should().Be("Task");
+        execution.CurrentStep!.Name.Should().Be("Task");
         execution.HandleTaskResult("Task", new TaskResult {
             Success = false,
             Error = "Test.Fail",
@@ -177,14 +188,15 @@ public class ExecutionTest
             AuthorId = Guid.NewGuid(),
             Definition = new() {
                 StartAt = "Pass",
-                Steps = new() {
-                    ["Pass"] = new PassStepSpec() {
+                Steps = [
+                    new PassStepSpec() {
+                        Name = "Pass",
                         End = true,
                         Parameters = new() {
                             ["Foo"] = "{{ secrets.Foo }}"
                         }
                     }
-                },
+                ]
             }
         };
 

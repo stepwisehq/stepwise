@@ -22,8 +22,8 @@ export const Component =  observer((props: NodeViewProps) => {
     const workspaceCtx = useContext(WorkspaceContext)!
     const workflow = workspaceCtx.activeWorkflow
 
-    const stepId = props.node.attrs['id']
-    const step = workflow?.stepsById.get(stepId)
+    const stepName = props.node.attrs['step'].name
+    const step = workflow?.steps.get(stepName)
 
     const stepSelected = computed( () => workflow?.selectedStep === step).get()
 

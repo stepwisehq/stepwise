@@ -153,7 +153,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         var execution = await _LoadForUpdate(executionId);
 
         var task = execution.Steps.First(s => s is TaskStep && (s as TaskStep)!.Token == token) ?? throw new Exception("Unable to locate task!");
-        execution.HandleTaskResult(task.Key, result);
+        execution.HandleTaskResult(task.Name, result);
 
         var env = new RunEnvironment();
         var report = await execution.Execute(env);

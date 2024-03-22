@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using Xunit;
 using Xunit.Abstractions;
 using FluentAssertions;
+using StepWise.Prose.Model;
 
 
 namespace StepWise.Orchestration.Test;
@@ -45,35 +46,31 @@ public class WorkflowTest
         var workflow = WorkflowSpec.FromJson(Json);
 
         Out.WriteLine(workflow.Dump());
-
-        var foo = (InputStepSpec)workflow.Steps["Foo1"];
-        var def = (IInput<string?>)foo.Inputs["SomeText"];
-        Out.WriteLine(def.Default);
     }
 
     [Fact]
     public void WorkflowSerializationRoundTrip() {
         var definition = new WorkflowSpec() {
             StartAt = "Foo1",
-            Steps = {
-                ["Foo1"] = new InputStepSpec {
-                    Id = Guid.Parse("13218c53-460b-44fd-8322-a51965cd1f40"),
+            Steps = [
+                new InputStepSpec {
+                    Name = "Foo1",
                     Next = "Foo2",
-                    Inputs = {
-                        ["Text"] = new TextInputSpec {},
-                        ["Bool"] = new BooleanInputSpec {},
-                    }
+                    Inputs = [
+                        new TextInputSpec { Name = "Text" },
+                        new BooleanInputSpec { Name = "Bool" },
+                    ]
                 },
-                ["Foo2"] = new InputStepSpec {
+                new InputStepSpec {
+                    Name = "Foo2",
                     End = true
                 }
-            },
+            ],
         };
 
         var json = definition.ToJson();
         Out.WriteLine(json);
         var deserialized = WorkflowSpec.FromJson(json);
-        deserialized.Steps["Foo1"]?.Id.Should().Be(Guid.Parse("13218c53-460b-44fd-8322-a51965cd1f40"));
         Out.WriteLine(deserialized.Dump());
     }
 
@@ -81,17 +78,19 @@ public class WorkflowTest
     public void WorkflowInfoListsUsersAndGroups() {
         var definition = new WorkflowSpec() {
             StartAt = "Foo1",
-            Steps = {
-                ["Foo1"] = new InputStepSpec {
+            Steps = [
+                new InputStepSpec {
+                    Name = "Foo1",
                     Next = "Foo2",
                     Review = new ReviewSpec {
                         Users = ["foo@bar.com"]
                     },
                 },
-                ["Foo2"] = new InputStepSpec {
+                new InputStepSpec {
+                    Name = "Foo2",
                     End = true
                 }
-            },
+            ],
         };
 
         var info = definition.Info();

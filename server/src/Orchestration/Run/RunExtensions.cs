@@ -13,7 +13,7 @@ public static class RunExtensions {
                 StartedAt = run.StartedAt!.Value
             },
             Step = new() {
-                Name = step.Name!,
+                Name = step.Name,
                 StartedAt = step.StartedAt!.Value
             },
             Secrets = secrets

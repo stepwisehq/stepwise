@@ -11,8 +11,10 @@ namespace StepWise.Orchestration;
 public class WorkflowSpec {
     public required string?
     StartAt { get; set; }
-    public Dictionary<string, AbstractStepSpec>
-    Steps { get; init; } = new();
+    public List<AbstractStepSpec>
+    Steps { get; init; } = [];
+
+    public AbstractStepSpec? Step(string name) => Steps.Find(s => s.Name == name);
 
     public static WorkflowSpec FromJsonElement(JsonElement element) =>
         JsonSerializer.Deserialize<WorkflowSpec>(element, JsonSettings.JsonOptions)
@@ -47,9 +49,9 @@ public interface IOutputRenderer {
     public string ReturnPath { get; init; }
     public string OutputPath { get; init; }
 
-    public JsonNode? SelectOutput(JsonNode? input, JsonNode? result) {
+    // public JsonNode? SelectOutput(JsonNode? input, JsonNode? result) {
 
-    }
+    // }
 }
 
 [PolyJsonConverter("type")]
@@ -58,8 +60,7 @@ public interface IOutputRenderer {
 [PolyJsonConverter.SubType(typeof(PassStepSpec), nameof(StepType.Pass))]
 public abstract class AbstractStepSpec {
     [Required] public abstract StepType Type { get; }
-    public Guid Id { get; init; } = Guid.NewGuid();
-    public string? Name { get; init; }
+    [Required] public required string Name { get; init; }
     public string? Comment { get; init; }
     public abstract string? Next { get; set; }
     public abstract bool IsTerminal { get; }
@@ -118,7 +119,7 @@ public class InputStepSpec : AbstractStepSpec {
     public override StepType Type { get; } = StepType.Input;
     public override string? Next { get; set; }
     public bool End { get; init; } = false;
-    public Dictionary<string, InputSpec> Inputs { get; init; } = new();
+    public List<InputSpec> Inputs { get; init; } = [];
 
     public string InputPath { get; init; } = "$";
     public JsonObject? Parameters { get; init; }
@@ -153,10 +154,9 @@ public class GroupStepSpec : AbstractStepSpec {
 [PolyJsonConverter.SubType(typeof(BooleanInputSpec), nameof(InputType.Boolean))]
 [PolyJsonConverter.SubType(typeof(TextInputSpec), nameof(InputType.Text))]
 public abstract class InputSpec {
-    [Required]
-    public abstract InputType
+    [Required] public abstract InputType
     Type { get; }
-    public virtual string?
+    [Required] public required virtual string
     Name { get; init; }
     public virtual InputMode
     Mode { get; init; } = InputMode.ApiAndUi;
@@ -194,7 +194,7 @@ public static class WorkFlowExtensions {
         List<string> users = [];
         List<string> groups = [];
 
-        foreach (var step in wf.Steps.Values) {
+        foreach (var step in wf.Steps) {
             if (step is InputStepSpec stepSpec) {
                 users.AddRange(stepSpec.Review?.Users ?? []);
                 groups.AddRange(stepSpec.Review?.Groups ?? []);

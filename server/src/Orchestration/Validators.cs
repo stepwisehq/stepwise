@@ -6,9 +6,7 @@ namespace StepWise.Orchestration;
 public class WorkflowDefinitionValidator : AbstractValidator<WorkflowSpec> {
     public WorkflowDefinitionValidator() {
         RuleFor(w => w.StartAt).NotEmpty();
-        RuleForEach(w => w.Steps).ChildRules(child => {
-            child.RuleFor(kv => kv.Value).SetValidator(new WorkflowStateValidator());
-        });
+        RuleForEach(w => w.Steps).SetValidator(new WorkflowStateValidator());
     }
 }
 

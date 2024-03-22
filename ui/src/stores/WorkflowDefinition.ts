@@ -11,7 +11,7 @@ import { User } from './UserStore'
 
 export interface IWorkflowDefinition {
     startAt: string,
-    steps: { [key: string]: IStep }
+    steps: IStep[]
 }
 
 export enum StepType {
@@ -38,14 +38,13 @@ export enum StepStatus {
 export type IStep = IInputStep | ITaskStep | IPassStep
 
 export interface IBaseStep {
-    key: string,
-    name: Nullable<string>,
+    name: string,
     id?: string,
     comment?: string,
     status?: StepStatus,
     next?: string,
     end: boolean
-    inputs?: { [key: string]: IInput }
+    inputs?: IInput[]
     review?: IReviewSpec
 }
 
@@ -136,18 +135,18 @@ export class Workflow {
     static FromDefinition(name: string, orgId: number, ref: WorkflowRef, spec: IWorkflowDefinition) {
         var wf = new Workflow(name, orgId, ref)
 
-        for (const [k, v] of Object.entries(spec.steps)) {
-            const step = AbstractStep.FromSpec(k, v, wf)
-            wf.steps.set(k, step)
+        for (const specStep of spec.steps) {
+            const step = AbstractStep.FromSpec(specStep.name, specStep, wf)
+            wf.steps.set(specStep.name, step)
             wf.stepsById.set(step.id, step)
         }
 
-        for (const [k, v] of Object.entries(spec.steps)) {
-            const step = wf.steps.get(k)
-            if (!step) throw new Error(`Step ${k} not found.`)
-            if (!v.next) continue
-            const next = wf.steps.get(v.next)
-            if (!next) throw new Error(`Unable to find next step ${v.next}`)
+        for (const specStep of spec.steps) {
+            const step = wf.steps.get(specStep?.name)
+            if (!step) throw new Error(`Step ${specStep.name} not found.`)
+            if (!specStep.next) continue
+            const next = wf.steps.get(specStep.next)
+            if (!next) throw new Error(`Unable to find next step ${specStep.next}`)
             // if (!next) continue
             step.next = next
             next.previous = step
@@ -161,32 +160,34 @@ export class Workflow {
     @action updateFromDefinition(spec: IWorkflowDefinition) {
         // Remove deleted steps
         for (const step of this.stepList) {
-            if (! (step.key in spec.steps) || step.type !== spec.steps[step.key].type) {
+            const specStep = spec.steps.find(s => s.name == step.name)
+
+            if (!specStep || step.type !== specStep.type) {
                 this._removeStep(step)
-                this.steps.delete(step.key)
+                this.steps.delete(step.name)
                 this.stepsById.delete(step.id)
             }
         }
 
         // Update and add new steps
-        for (const [k, v] of Object.entries(spec.steps)) {
-            if (this.steps.has(k)) {
-                (<AbstractStep> this.steps.get(k))?.updateFromSpec(v)
+        for (const k of spec.steps) {
+            if (this.steps.has(k.name)) {
+                (<AbstractStep> this.steps.get(k.name))?.updateFromSpec(k)
             } else {
-                const step = AbstractStep.FromSpec(k, v, this)
-                this.steps.set(k, step)
+                const step = AbstractStep.FromSpec(k.name, k, this)
+                this.steps.set(k.name, step)
                 this.stepsById.set(step.id, step)
             }
         }
 
         // for (const [key, step] of this.steps) {}
 
-        for (const [k, v] of Object.entries(spec.steps)) {
-            const step = this.steps.get(k)
-            if (!step) throw new Error(`Step ${k} not found.`)
-            if (!v.next) { step.next = null; continue }
-            const next = this.steps.get(v.next)
-            if (!next) throw new Error(`Unable to find next step ${v.next}`)
+        for (const k of spec.steps) {
+            const step = this.steps.get(k.name)
+            if (!step) throw new Error(`Step ${k.name} not found.`)
+            if (!k.next) { step.next = null; continue }
+            const next = this.steps.get(k.next)
+            if (!next) throw new Error(`Unable to find next step ${k.next}`)
             step.next = next
             next.previous = step
         }
@@ -211,20 +212,19 @@ export class Workflow {
         this.stepList.forEach(s => this._removeStep(s))
     }
 
-    @action createStep(key?: string) {
-        key = key || `Step ${this.steps.size + 1}`
+    @action createStep(name?: string) {
+        name = name ?? `Step ${this.steps.size + 1}`
         const end = Array.from(this.steps.values()).find(s => s.end)
         if (!end) throw new Error("Unable to locate end step.")
 
-        const step = AbstractStep.FromSpec(key, {
+        const step = AbstractStep.FromSpec(name, {
             type: StepType.Input,
-            key,
-            name: null,
+            name,
             end: true,
         },
         this
         )
-        this.steps.set(key, step)
+        this.steps.set(name, step)
         this.stepsById.set(step.id, step)
         end.addNext(step)
         this.validate()
@@ -238,7 +238,7 @@ export class Workflow {
 
     @action private _removeStep(step: AbstractStep) {
         step.unlink()
-        this.steps.delete(step.key)
+        this.steps.delete(step.name)
         this.stepsById.delete(step.id)
         if (this.selectedStep == step) this.selectedStep = null
         if (this.steps.size == 0) this.startAt = null
@@ -255,8 +255,8 @@ export class Workflow {
             attachments: []
         }
 
-        for (const [k, v] of Object.entries(dto.steps!)) {
-            const step = this.steps.get(k)
+        for (const v of dto.steps) {
+            const step = this.steps.get(v.name)
             if (!step) continue
             step.id = v.id
             step.status = v.status as StepStatus
@@ -296,12 +296,12 @@ export class Workflow {
 
     toDefinition() {
         const def: IWorkflowDefinition = {
-            startAt: this.startAt!.key,
-            steps: {}
+            startAt: this.startAt!.name,
+            steps: []
         }
 
         this.steps.forEach(s => {
-            def.steps[s.key] = s.toDefinition()
+            def.steps.push(s.toDefinition())
         })
 
         return def
@@ -319,7 +319,7 @@ export class Workflow {
         step.replace(newStep)
         this.removeStep(step)
         if (!newStep.previous) this.startAt = newStep
-        this.steps.set(newStep.key, newStep)
+        this.steps.set(newStep.name, newStep)
         this.stepsById.set(newStep.id, newStep)
 
         this.validate()
@@ -330,12 +330,12 @@ export class Workflow {
     }
 
     @action updateStep(step: Step, newStep: Step) {
-        const key = step.key
-        step.key = newStep.key;
+        const name = step.name
+        step.name = newStep.name;
         (<AbstractStep> step).updateFromSpec(newStep.toDefinition())
-        if (key !== newStep.key) {
-            this.steps.delete(key)
-            this.steps.set(step.key, step)
+        if (name !== newStep.name) {
+            this.steps.delete(name)
+            this.steps.set(step.name, step)
         }
         this.validate()
     }
@@ -343,7 +343,7 @@ export class Workflow {
     @action updateStepType(step: AbstractStep, type: StepType) {
         const spec = step.toDefinition()
         spec.type = type
-        const newStep = AbstractStep.FromSpec(step.key, spec, this)
+        const newStep = AbstractStep.FromSpec(step.name, spec, this)
         this.validate()
         return newStep
     }
@@ -364,9 +364,8 @@ export abstract class AbstractStep {
     abstract displayType: StepDisplayType
     @observable accessor localRev = 0
     @observable accessor id: string = uuidv4()
-    @observable accessor key!: string
+    @observable accessor name: string
     @observable accessor status: Nullable<StepStatus> = null
-    @observable accessor name: Nullable<string> = null
     @observable accessor comment: Nullable<string> = null
     @observable accessor previous: Nullable<Step> = null
     @observable accessor next: Nullable<Step> = null
@@ -381,16 +380,16 @@ export abstract class AbstractStep {
     @observable accessor state: Nullable<StepState> = null
 
     @computed get displayName() {
-        return this.name || this.key
+        return this.name || this.name
     }
 
     @computed get end() {
         return ! !!this.next
     }
 
-    constructor(key: string, spec?: Partial<IStep>, workflow?: Nullable<Workflow>) {
+    constructor(name: string, spec?: Partial<IStep>, workflow?: Nullable<Workflow>) {
         this.workflow = workflow ?? null
-        this.key = key
+        this.name = name
     }
 
     @action updateFromSpec(spec: Partial<IStep>) {
@@ -407,12 +406,12 @@ export abstract class AbstractStep {
 
     }
 
-    static FromSpec(key: string, spec: IStep, workflow: Nullable<Workflow> = null): Step {
+    static FromSpec(name: string, spec: IStep, workflow: Nullable<Workflow> = null): Step {
         switch (spec.type) {
         case StepType.Input:
-            return new InputStep(key, spec, workflow)
+            return new InputStep(name, spec, workflow)
         case StepType.Task:
-            return new TaskStep(key, spec, workflow)
+            return new TaskStep(name, spec, workflow)
         default:
             throw new Error(`Unknown step type ${spec.type}`)
         }
@@ -426,21 +425,20 @@ export abstract class AbstractStep {
     toType(type: StepType): Step {
         const spec = this.toDefinition()
         spec.type = type
-        return AbstractStep.FromSpec(this.key, spec, this.workflow)
+        return AbstractStep.FromSpec(this.name, spec, this.workflow)
     }
 
     abstract toDefinition(): IStep
 
     protected baseDefinition(): IBaseStep {
         const def: IBaseStep = {
-            key: this.key,
             name: this.name,
             id: this.id,
             comment: this.comment ?? undefined,
             end: this.end,
         }
 
-        if (this.next) def.next = this.next.key
+        if (this.next) def.next = this.next.name
         return def
     }
 
@@ -525,8 +523,8 @@ export class InputStep extends AbstractStep {
         }
     }
 
-    constructor(key: string, spec?: IInputStep, workflow: Nullable<Workflow> = null) {
-        super(key, spec, workflow)
+    constructor(name: string, spec?: IInputStep, workflow: Nullable<Workflow> = null) {
+        super(name, spec, workflow)
         if (spec) this.updateFromSpec(spec)
     }
 
@@ -556,9 +554,9 @@ export class InputStep extends AbstractStep {
 
         if (this.review) def.review = { users: [...this.review.users] }
 
-        const inputs: {[key: string]: IInput} = {}
-        for (const [k, v] of this.inputs.entries())
-            inputs[k] = v.toDefinition()
+        const inputs: IInput[] = []
+        for (const input of this.inputs.values())
+            inputs.push(input.toDefinition())
         def.inputs = inputs
 
         return {type: StepType.Input, ...def}

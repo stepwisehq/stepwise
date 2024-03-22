@@ -18,10 +18,10 @@ public class InputStep : Step {
     public List<Guid> ReviewGroups { get; set; } = [];
 
     // Entity Framework constructor
-    private InputStep(string key) : base(key) {}
+    private InputStep() : base() {}
 
-    public InputStep(Guid id, int orgId, string key, InputStepSpec spec, List<Input> inputs)
-        : base(id, orgId, key, spec)
+    public InputStep(Guid id, int orgId, InputStepSpec spec, List<Input> inputs)
+        : base(id, orgId, spec)
     {
         inputs.ForEach(p => p.Step = this);
         Inputs = inputs;

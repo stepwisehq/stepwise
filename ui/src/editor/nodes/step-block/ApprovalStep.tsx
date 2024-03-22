@@ -2,8 +2,8 @@ import { SwButton } from "@/components"
 import { SwIcon } from "@/components/Icon/Icon"
 import { SwText } from "@/components/Text/Text"
 import { useWorkflowStore } from "@/stores/Workflow"
-import { InputStep, InputType, StepStatus } from "@/stores/WorkflowDefinition"
-import { IconBox, IconCheck, IconCheckbox, IconSquare, IconX } from "@tabler/icons-react"
+import { InputStep, StepStatus } from "@/stores/WorkflowDefinition"
+import { IconCheckbox, IconSquare, IconX } from "@tabler/icons-react"
 import { observer } from "mobx-react-lite"
 import { StepName } from "./component/StepName"
 import { useWorkspaceCtx } from "@/contexts"
@@ -25,7 +25,7 @@ export const ApprovalStep = observer(({step}: AckStepProps) => {
 
     const onSubmit = async (decision: boolean) => {
         await workflows.review(step.workflow!, {
-            stepKey: step.key,
+            stepKey: step.name,
             decision
         })
     }

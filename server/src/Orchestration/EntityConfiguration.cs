@@ -33,7 +33,7 @@ public class OrchestrationEntityConfiguration {
 
     private void Configure(EntityTypeBuilder<Step> builder) {
         builder.ToTable("wf_steps");
-        builder.HasIndex(e => new { e.RunId, e.Key }).IsUnique();
+        builder.HasIndex(e => new { e.RunId, e.Name }).IsUnique();
         builder.Property(e => e.Id).ValueGeneratedNever();
         builder.Property(e => e.Spec).HasConversion(
             s => s.ToJson(),
