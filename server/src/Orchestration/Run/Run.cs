@@ -50,8 +50,7 @@ public class Run : IHasInit {
     AuthorId { get; init; }
 
     public Step?
-    CurrentStep { get => _currentStep; private set { CurrentStepId = value?.Id; _currentStep = value; } }
-    private Step? _currentStep;
+    CurrentStep { get => Steps.Find(s => s.Id == CurrentStepId); private set { CurrentStepId = value?.Id; } }
     public Guid?
     CurrentStepId { get; private set; }
 

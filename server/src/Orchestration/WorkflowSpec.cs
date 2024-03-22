@@ -36,7 +36,7 @@ public interface IInputRenderer {
         var inputMatches = inputPath.Evaluate(input).Matches;
 
         return inputMatches switch {
-            null => throw new Exception($"Input path should always compile to JsonPath"),
+            null => throw new Exception($"Input path must compile to JsonPath"),
             {Count: 0} => null,
             {Count: 1} => input = inputMatches[0].Value,
             {Count: >1} => inputMatches?.Select(m => m.Value).ToJsonArray()
