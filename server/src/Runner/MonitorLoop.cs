@@ -1,4 +1,7 @@
+using System.Security.Cryptography;
 using StepWise.Data.Models;
+using StepWise.Encryption;
+using StepWise.KeyValueStorage;
 using StepWise.Orchestration;
 using StepWise.Orchestration.Tasks;
 using StepWise.Server;
@@ -45,6 +48,7 @@ public class MonitorLoop
             var _orch = scope.ServiceProvider.GetRequiredService<OrchestrationService>();
             var _auth = scope.ServiceProvider.GetRequiredService<AuthService>();
             var _user = scope.ServiceProvider.GetRequiredService<UserAccessor>();
+            var _enc = scope.ServiceProvider.GetRequiredService<EncryptionService>();
 
             try {
                 var taskWorkloads = await _orch.GetTasks();
@@ -56,6 +60,23 @@ public class MonitorLoop
                 var ctx = work.Context;
                 var spec = (TaskStepSpec)step.Spec;
                 var input = work.Input;
+                var keyValues = work.KeyValues;
+                var orgId = exec.OrgId;
+
+
+                var key = await _enc.GetKey(orgId);
+                var secretKeyValues = keyValues.Where(kv => kv.Type == KeyValueType.Secret).ToList();
+                secretKeyValues.ForEach(kv => kv.Value = kv.Value is null ? null : key.Decrypt(kv.Value));
+                var variableKeyValues = keyValues.Where(kv => kv.Type == KeyValueType.Variable).ToList();
+
+                var variables = variableKeyValues.ToDictionary(kv => kv.Name, kv => kv.ValueString());
+                var secrets = secretKeyValues.ToDictionary(kv => kv.Name, kv => kv.ValueString());
+
+
+                ctx = ctx with {
+                    Secrets = secrets,
+                    Vars = variables
+                };
 
                 var claims = await _auth.GetClaimsPrincipalFor(exec.AuthorId);
                 _user.SetUser(claims);

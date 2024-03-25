@@ -11,7 +11,7 @@ public class KeyValue {
     public required int OrgId { get; init; }
     public int? WorkspaceId { get; init; }
     public required string Name { get; init; }
-    public byte[]? Value { get; init; }
+    public byte[]? Value { get; set; }
     public Guid? KeyId { get; init; }
 
 

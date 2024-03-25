@@ -14,6 +14,8 @@ public class RsaKey {
     [NotMapped]
     public bool Unlocked { get; protected set; } = false;
 
+    private RSA? _rsa;
+
     public void Unlock(IPersistedDataProtector dp) {
         if (PublicKey is not null) PublicKey = dp.Unprotect(PublicKey);
         if (PrivateKey is not null) PrivateKey = dp.Unprotect(PrivateKey);
@@ -31,5 +33,20 @@ public class RsaKey {
             throw new Exception("Public and private key material is null");
 
         return rsa;
+    }
+
+    public byte[] Encrypt(byte[] plaintext) {
+        _ensureRSA();
+        return _rsa!.Decrypt(plaintext, Constants.RSAPadding);
+    }
+
+    public byte[] Decrypt(byte[] ciphertext) {
+        _ensureRSA();
+        return _rsa!.Decrypt(ciphertext, Constants.RSAPadding);
+    }
+
+
+    private void _ensureRSA() {
+        _rsa ??= CreateRSA();
     }
 }

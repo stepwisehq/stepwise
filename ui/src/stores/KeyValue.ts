@@ -39,12 +39,12 @@ export class KeyValueStore {
     }
 
     @action
-    remove(secret: ISecretSpec) {
-        const found = this.keyValues.find(s => s.name == secret.name)
+    remove(secret: KeyValue) {
+        const found = this.keyValues.find(s => s.key == secret.key)
         if (found) this.keyValues.splice(this.keyValues.indexOf(found), 1)
     }
 
-    async delete(kv: {name: string, type: KnownKeyValueType}) {
+    async delete(kv: KeyValue) {
         await this.sw.keyValueDelete({name: kv.name, type: kv.type})
         this.remove(kv)
     }
