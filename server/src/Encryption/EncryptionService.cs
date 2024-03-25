@@ -17,20 +17,25 @@ public class EncryptionService(
         var pubKey = rsa.ExportRSAPublicKey();
         var privKey = rsa.ExportRSAPrivateKey();
 
+        var encPubKey = _dp.Protect(pubKey);
+        var encPrivKey = _dp.Protect(privKey);
+
         var key = new RsaKey {
             OrgId = orgId,
-            PublicKey = pubKey,
-            PrivateKey = privKey,
+            PublicKey = encPubKey,
+            PrivateKey = encPrivKey,
         };
 
         await _db.Keys.AddAsync(key);
         await _db.SaveChangesAsync();
+        _db.Entry(key).State = EntityState.Detached;
 
         return key;
     }
 
     public async Task<RsaKey> GetKey(int orgId) {
-        var key = await _db.Keys.AsNoTracking().Where(k => k.OrgId == orgId).FirstAsync();
+        var key = await _db.Keys.AsNoTracking().Where(k => k.OrgId == orgId).FirstOrDefaultAsync();
+        if (key is null) key = await CreateKey(orgId);
         key.Unlock(_dp);
         return key;
     }

@@ -213,12 +213,12 @@ public class OrchestrationService(
 
             var variables = new List<KeyValue>();
             foreach (var varKey in info.Variables) {
-                var variable = await _kv.Get(taskInfo.Execution.OrgId, null, varKey, false);
+                var variable = await _kv.Get(taskInfo.Execution.OrgId, null, varKey, KeyValueType.Variable);
                 variables.Add(variable);
             }
 
             foreach (var secretKey in info.Secrets) {
-                var secret = await _kv.Get(taskInfo.Execution.OrgId, null, secretKey, true);
+                var secret = await _kv.Get(taskInfo.Execution.OrgId, null, secretKey, KeyValueType.Secret);
                 variables.Add(secret);
             }
 

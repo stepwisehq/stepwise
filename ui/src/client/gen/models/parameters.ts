@@ -12,7 +12,8 @@ import {
   RunbookCreateDto as RunbookCreateDtoMapper,
   RunbookUpdateDto as RunbookUpdateDtoMapper,
   RunbookMoveDto as RunbookMoveDtoMapper,
-  CreateSecretDto as CreateSecretDtoMapper,
+  CreateKeyValueDto as CreateKeyValueDtoMapper,
+  DeleteKeyValueDto as DeleteKeyValueDtoMapper,
   WorkspaceCreateDto as WorkspaceCreateDtoMapper,
 } from "../models/mappers";
 
@@ -363,27 +364,6 @@ export const search: OperationQueryParameter = {
   },
 };
 
-export const body8: OperationParameter = {
-  parameterPath: ["options", "body"],
-  mapper: CreateSecretDtoMapper,
-};
-
-export const body9: OperationParameter = {
-  parameterPath: "body",
-  mapper: CreateSecretDtoMapper,
-};
-
-export const name: OperationURLParameter = {
-  parameterPath: "name",
-  mapper: {
-    serializedName: "name",
-    required: true,
-    type: {
-      name: "String",
-    },
-  },
-};
-
 export const query: OperationQueryParameter = {
   parameterPath: ["options", "query"],
   mapper: {
@@ -402,6 +382,26 @@ export const orgId1: OperationQueryParameter = {
       name: "Number",
     },
   },
+};
+
+export const type: OperationQueryParameter = {
+  parameterPath: ["options", "type"],
+  mapper: {
+    serializedName: "type",
+    type: {
+      name: "String",
+    },
+  },
+};
+
+export const body8: OperationParameter = {
+  parameterPath: "body",
+  mapper: CreateKeyValueDtoMapper,
+};
+
+export const body9: OperationParameter = {
+  parameterPath: "body",
+  mapper: DeleteKeyValueDtoMapper,
 };
 
 export const org: OperationURLParameter = {

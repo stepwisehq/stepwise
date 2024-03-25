@@ -1,4 +1,5 @@
 using Npgsql.TypeMapping;
+using StepWise.KeyValueStorage;
 using StepWise.Orchestration;
 
 namespace StepWise.Server.Data.Extensions;
@@ -10,7 +11,8 @@ public static class INpgsqlTypeMapperExtensions {
             .MapEnum<InputType>()
             .MapEnum<RunStatus>()
             .MapEnum<StepStatus>()
-            .MapEnum<StepType>();
+            .MapEnum<StepType>()
+            .MapEnum<KeyValueType>();
         return mapper;
     }
 }

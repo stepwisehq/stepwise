@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using NpgsqlTypes;
 using StepWise.Data.Models;
+using StepWise.KeyValueStorage;
 using StepWise.Orchestration;
 
 #nullable disable
@@ -25,6 +26,7 @@ namespace StepWise.Data.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "input_type", new[] { "boolean", "text", "doc", "number", "date", "file", "approval", "ack", "string", "float", "int" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "key_value_type", new[] { "variable", "secret" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "run_status", new[] { "running", "succeeded", "failed", "timed_out", "aborted" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "step_status", new[] { "pending", "running", "succeeded", "failed", "aborted" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "step_type", new[] { "task", "input", "pass", "success", "fail", "group" });
@@ -1537,11 +1539,6 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<string>("Container")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("container");
-
                     b.Property<Guid?>("KeyId")
                         .HasColumnType("uuid")
                         .HasColumnName("key_id");
@@ -1556,6 +1553,10 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("org_id");
 
+                    b.Property<KeyValueType>("Type")
+                        .HasColumnType("key_value_type")
+                        .HasColumnName("type");
+
                     b.Property<byte[]>("Value")
                         .HasMaxLength(32768)
                         .HasColumnType("bytea")
@@ -1568,11 +1569,11 @@ namespace StepWise.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_key_values");
 
-                    b.HasIndex("OrgId", "WorkspaceId", "Name", "Container")
+                    b.HasIndex("OrgId", "WorkspaceId", "Name", "Type")
                         .IsUnique()
-                        .HasDatabaseName("ix_key_values_org_id_workspace_id_name_container");
+                        .HasDatabaseName("ix_key_values_org_id_workspace_id_name_type");
 
-                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("OrgId", "WorkspaceId", "Name", "Container"), false);
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("OrgId", "WorkspaceId", "Name", "Type"), false);
 
                     b.ToTable("key_values", (string)null);
                 });

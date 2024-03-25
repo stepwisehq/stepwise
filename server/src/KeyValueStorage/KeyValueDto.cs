@@ -4,18 +4,21 @@ using System.Text;
 namespace StepWise.KeyValueStorage;
 
 public record KeyValueDto {
+    [Required]public required KeyValueType Type { get; init; }
     [Required]public required string Name { get; init; }
     public string? Value { get; init; }
     public Guid? KeyId { get; init; }
 }
 
 public static partial class SecretMapper {
-    public static KeyValueDto ToDto(this KeyValue variable) {
-        var value = variable.Value;
+    public static KeyValueDto ToDto(this KeyValue kv) {
+        var value = kv.Value;
 
         return new() {
-            Name = variable.Name,
-            Value = value is not null ? Encoding.Default.GetString(value) : null
+            Type = kv.Type,
+            Name = kv.Name,
+            Value = value is not null ? Encoding.Default.GetString(value) : null,
+            KeyId = kv.KeyId
         };
     }
 }

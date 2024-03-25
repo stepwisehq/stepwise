@@ -8,15 +8,15 @@ public class RsaKey {
     public Guid Id { get; init; } = Guid.NewGuid();
     public required int OrgId { get; init; }
 
-    public byte[]? PublicKey { get; init; }
-    public byte[]? PrivateKey { get; init; }
+    public byte[]? PublicKey { get; set; }
+    public byte[]? PrivateKey { get; set; }
 
     [NotMapped]
     public bool Unlocked { get; protected set; } = false;
 
     public void Unlock(IPersistedDataProtector dp) {
-        if (PublicKey is not null) dp.Unprotect(PublicKey);
-        if (PrivateKey is not null) dp.Unprotect(PrivateKey);
+        if (PublicKey is not null) PublicKey = dp.Unprotect(PublicKey);
+        if (PrivateKey is not null) PrivateKey = dp.Unprotect(PrivateKey);
         Unlocked = true;
     }
 

@@ -29,57 +29,38 @@ public class VariablesController(
     private readonly KeyValueService _variables = variables;
 
 
-    [HttpGet("/api/v{apiVersion:apiVersion}/variables", Name="VariableListInOrg")]
-    public async Task<ActionResult<List<KeyValueDto>>> ListOrgVariables(CreateKeyValueDto dto)
+    [HttpGet("/api/v{apiVersion:apiVersion}/kv", Name="KeyValueList")]
+    public async Task<ActionResult<List<KeyValueDto>>> List([FromQuery]KeyValueType? type)
     {
         var orgId = _org.Id;
         var authRes = await _auth.AuthorizeAsync(User,  new OrgKey(orgId), OrgOperations.Update);
         if (!authRes.Succeeded) return Forbid();
 
-        var variables = await _variables.List(orgId, null, false);
+        var variables = await _variables.List(orgId, null, type);
 
         return variables.Select(s => s.ToDto()).ToList();
     }
 
 
-    [HttpGet("/api/v{apiVersion:apiVersion}/secrets", Name="SecretListInOrg")]
-    public async Task<ActionResult<List<KeyValueDto>>> ListOrgSecrets(CreateKeyValueDto dto)
+    [HttpPost("/api/v{apiVersion:apiVersion}/kv", Name="KeyValueCreate")]
+    [ProducesResponseType(typeof(bool), 201)]
+    [ProducesDefaultResponseType(typeof(ErrorDto))]
+    public async Task<IActionResult> Create([Required]CreateKeyValueDto dto) =>
+        await _CreateVariable(dto);
+
+    [HttpDelete("/api/v{apiVersion:apiVersion}/kv", Name="KeyValueDelete")]
+    public async Task<ActionResult<bool>> Delete([Required, FromBody]DeleteKeyValueDto dto)
     {
         var orgId = _org.Id;
         var authRes = await _auth.AuthorizeAsync(User,  new OrgKey(orgId), OrgOperations.Update);
         if (!authRes.Succeeded) return Forbid();
 
-        var variables = await _variables.List(orgId, null, true);
-
-        return variables.Select(s => s.ToDto()).ToList();
-    }
-
-
-    [HttpPost("/api/v{apiVersion:apiVersion}/variables", Name="VariableCreateInOrg")]
-    [ProducesResponseType(typeof(bool), 201)]
-    [ProducesDefaultResponseType(typeof(ErrorDto))]
-    public async Task<IActionResult> CreateOrgVariable([Required]CreateKeyValueDto dto) =>
-        await _CreateVariable(dto, null, false);
-
-    [HttpPost("/api/v{apiVersion:apiVersion}/secrets", Name="SecretCreateInOrg")]
-    [ProducesResponseType(typeof(bool), 201)]
-    [ProducesDefaultResponseType(typeof(ErrorDto))]
-    public async Task<IActionResult> CreateOrgSecret([Required]CreateKeyValueDto dto) =>
-        await _CreateVariable(dto, null, true);
-
-    [HttpDelete("/api/v{apiVersion:apiVersion}/variables/{name:required}", Name="VariableDeleteInOrg")]
-    public async Task<ActionResult<bool>> DeleteOrgVariable([FromRoute]string name)
-    {
-        var orgId = _org.Id;
-        var authRes = await _auth.AuthorizeAsync(User,  new OrgKey(orgId), OrgOperations.Update);
-        if (!authRes.Succeeded) return Forbid();
-
-        await _variables.Delete(orgId, null, name);
+        await _variables.Delete(orgId, null, dto.Name, dto.Type);
 
         return true;
     }
 
-    private async Task<IActionResult> _CreateVariable(CreateKeyValueDto dto, int? workspaceId, bool encrypt) {
+    private async Task<IActionResult> _CreateVariable(CreateKeyValueDto dto) {
         var orgId = _org.Id;
         var authRes = await _auth.AuthorizeAsync(User,  new OrgKey(orgId), OrgOperations.Update);
         if (!authRes.Succeeded) return Forbid();
@@ -92,7 +73,7 @@ public class VariablesController(
                 Errors = result.ToDto()
             });
 
-            var variable = await _variables.Create(orgId, workspaceId, dto.Name, dto.Value, encrypt);
+            var variable = await _variables.Create(orgId, null, dto.Name, dto.Value, dto.Type);
             return Created((Uri?)null, variable.ToDto());
 
         } catch (DbUpdateException ex) {

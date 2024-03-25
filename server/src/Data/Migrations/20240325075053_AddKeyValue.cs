@@ -1,12 +1,13 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
+using StepWise.KeyValueStorage;
 
 #nullable disable
 
 namespace StepWise.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class RefactorVariables : Migration
+    public partial class AddKeyValue : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -14,17 +15,31 @@ namespace StepWise.Data.Migrations
             migrationBuilder.DropTable(
                 name: "secrets");
 
-            migrationBuilder.DropTable(
-                name: "variables");
+            migrationBuilder.AlterDatabase()
+                .Annotation("Npgsql:Enum:input_type", "boolean,text,doc,number,date,file,approval,ack,string,float,int")
+                .Annotation("Npgsql:Enum:key_value_type", "variable,secret")
+                .Annotation("Npgsql:Enum:run_status", "running,succeeded,failed,timed_out,aborted")
+                .Annotation("Npgsql:Enum:step_status", "pending,running,succeeded,failed,aborted")
+                .Annotation("Npgsql:Enum:step_type", "task,input,pass,success,fail,group")
+                .Annotation("Npgsql:PostgresExtension:btree_gin", ",,")
+                .Annotation("Npgsql:PostgresExtension:citext", ",,")
+                .Annotation("Npgsql:PostgresExtension:pg_trgm", ",,")
+                .OldAnnotation("Npgsql:Enum:input_type", "boolean,text,doc,number,date,file,approval,ack,string,float,int")
+                .OldAnnotation("Npgsql:Enum:run_status", "running,succeeded,failed,timed_out,aborted")
+                .OldAnnotation("Npgsql:Enum:step_status", "pending,running,succeeded,failed,aborted")
+                .OldAnnotation("Npgsql:Enum:step_type", "task,input,pass,success,fail,group")
+                .OldAnnotation("Npgsql:PostgresExtension:btree_gin", ",,")
+                .OldAnnotation("Npgsql:PostgresExtension:citext", ",,")
+                .OldAnnotation("Npgsql:PostgresExtension:pg_trgm", ",,");
 
             migrationBuilder.CreateTable(
                 name: "key_values",
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
+                    type = table.Column<KeyValueType>(type: "key_value_type", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
                     workspace_id = table.Column<int>(type: "integer", nullable: true),
-                    container = table.Column<string>(type: "text", nullable: false),
                     name = table.Column<string>(type: "citext", maxLength: 64, nullable: false),
                     value = table.Column<byte[]>(type: "bytea", maxLength: 32768, nullable: true),
                     key_id = table.Column<Guid>(type: "uuid", nullable: true)
@@ -55,9 +70,9 @@ namespace StepWise.Data.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "ix_key_values_org_id_workspace_id_name_container",
+                name: "ix_key_values_org_id_workspace_id_name_type",
                 table: "key_values",
-                columns: new[] { "org_id", "workspace_id", "name", "container" },
+                columns: new[] { "org_id", "workspace_id", "name", "type" },
                 unique: true)
                 .Annotation("Npgsql:NullsDistinct", false);
         }
@@ -70,6 +85,23 @@ namespace StepWise.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "keys");
+
+            migrationBuilder.AlterDatabase()
+                .Annotation("Npgsql:Enum:input_type", "boolean,text,doc,number,date,file,approval,ack,string,float,int")
+                .Annotation("Npgsql:Enum:run_status", "running,succeeded,failed,timed_out,aborted")
+                .Annotation("Npgsql:Enum:step_status", "pending,running,succeeded,failed,aborted")
+                .Annotation("Npgsql:Enum:step_type", "task,input,pass,success,fail,group")
+                .Annotation("Npgsql:PostgresExtension:btree_gin", ",,")
+                .Annotation("Npgsql:PostgresExtension:citext", ",,")
+                .Annotation("Npgsql:PostgresExtension:pg_trgm", ",,")
+                .OldAnnotation("Npgsql:Enum:input_type", "boolean,text,doc,number,date,file,approval,ack,string,float,int")
+                .OldAnnotation("Npgsql:Enum:key_value_type", "variable,secret")
+                .OldAnnotation("Npgsql:Enum:run_status", "running,succeeded,failed,timed_out,aborted")
+                .OldAnnotation("Npgsql:Enum:step_status", "pending,running,succeeded,failed,aborted")
+                .OldAnnotation("Npgsql:Enum:step_type", "task,input,pass,success,fail,group")
+                .OldAnnotation("Npgsql:PostgresExtension:btree_gin", ",,")
+                .OldAnnotation("Npgsql:PostgresExtension:citext", ",,")
+                .OldAnnotation("Npgsql:PostgresExtension:pg_trgm", ",,");
 
             migrationBuilder.CreateTable(
                 name: "secrets",
@@ -92,37 +124,9 @@ namespace StepWise.Data.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            migrationBuilder.CreateTable(
-                name: "variables",
-                columns: table => new
-                {
-                    id = table.Column<Guid>(type: "uuid", nullable: false),
-                    org_id = table.Column<int>(type: "integer", nullable: false),
-                    name = table.Column<string>(type: "citext", maxLength: 64, nullable: false),
-                    value = table.Column<byte[]>(type: "bytea", maxLength: 32768, nullable: false),
-                    workspace_id = table.Column<int>(type: "integer", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_variables", x => x.id);
-                    table.ForeignKey(
-                        name: "fk_variables_orgs_org_id",
-                        column: x => x.org_id,
-                        principalTable: "orgs",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
             migrationBuilder.CreateIndex(
                 name: "ix_secrets_org_id_workspace_id_name",
                 table: "secrets",
-                columns: new[] { "org_id", "workspace_id", "name" },
-                unique: true)
-                .Annotation("Npgsql:NullsDistinct", false);
-
-            migrationBuilder.CreateIndex(
-                name: "ix_variables_org_id_workspace_id_name",
-                table: "variables",
                 columns: new[] { "org_id", "workspace_id", "name" },
                 unique: true)
                 .Annotation("Npgsql:NullsDistinct", false);

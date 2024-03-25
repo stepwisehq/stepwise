@@ -50,6 +50,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.IdentityModel.Tokens;
 using StepWise.KeyValueStorage;
 using StepWise.Encryption;
+using StepWise.Server.Data.Extensions;
 
 #if (DEBUG)
 var IsDebugBuild = true;
@@ -132,11 +133,7 @@ var connStringBuilder = new NpgsqlConnectionStringBuilder(connectionString) {
 };
 
 var dbDataSource = new NpgsqlDataSourceBuilder(connStringBuilder.ToString());
-    dbDataSource
-    .MapEnum<InputType>()
-    .MapEnum<RunStatus>()
-    .MapEnum<StepStatus>()
-    .MapEnum<StepType>();
+    dbDataSource.MapStepWiseEnums();
 
 
 builder.Services.AddDbContextPool<StepWiseDbContext>(options =>

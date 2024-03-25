@@ -10,21 +10,22 @@ public class KeyValueService(StepWiseDbContext db, EncryptionService enc) {
     private readonly StepWiseDbContext _db = db;
     private readonly EncryptionService _enc = enc;
 
-    public async Task<List<KeyValue>> List(int orgId, int? workspaceId, bool encrypted) {
-        var container = encrypted ? Constants.SecretContainer : Constants.VarContainer;
-        var variables = await _db.KeyValues.Where(s => s.OrgId == orgId && s.WorkspaceId == workspaceId && s.Container == container).ToListAsync();
-        return variables;
+    public async Task<List<KeyValue>> List(int orgId, int? workspaceId, KeyValueType? type) {
+        var query = _db.KeyValues.AsNoTracking().Where(s => s.OrgId == orgId && s.WorkspaceId == workspaceId);
+        if (type is not null) query.Where(s => s.Type == type);
+
+        var keyValues = await query.ToListAsync();
+
+        return keyValues;
     }
 
-    public async Task<KeyValue> Get(int orgId, int? workspaceId, string name, bool encrypted) {
-        var container = encrypted ? Constants.SecretContainer : Constants.VarContainer;
-        return await _db.KeyValues.Where(s => s.OrgId == orgId && s.WorkspaceId == workspaceId && s.Name == name && s.Container == container).FirstAsync();
-    }
+    public async Task<KeyValue> Get(int orgId, int? workspaceId, string name, KeyValueType type) =>
+        await _db.KeyValues.Where(s => s.OrgId == orgId && s.WorkspaceId == workspaceId && s.Name == name && s.Type == type).FirstAsync();
 
-    public async Task<KeyValue> Create(int orgId, int? workspaceId, string name, string value, bool encrypted) {
-        var variable = encrypted switch {
-            true => await CreateSecret(orgId, workspaceId, name, value),
-            false => await CreateVariable(orgId, workspaceId, name, value)
+    public async Task<KeyValue> Create(int orgId, int? workspaceId, string name, string value, KeyValueType type) {
+        var variable = type switch {
+            KeyValueType.Secret => await CreateSecret(orgId, workspaceId, name, value),
+            KeyValueType.Variable => await CreateVariable(orgId, workspaceId, name, value)
         };
 
         await _db.KeyValues.AddAsync(variable);
@@ -32,8 +33,8 @@ public class KeyValueService(StepWiseDbContext db, EncryptionService enc) {
         return variable;
     }
 
-    public async Task Delete(int orgId, int? workspaceId, string name) {
-        await _db.KeyValues.Where(s => s.OrgId == orgId && s.WorkspaceId == workspaceId && s.Name == name).ExecuteDeleteAsync();
+    public async Task Delete(int orgId, int? workspaceId, string name, KeyValueType type) {
+        await _db.KeyValues.Where(s => s.OrgId == orgId && s.WorkspaceId == workspaceId && s.Name == name && s.Type == type).ExecuteDeleteAsync();
     }
 
     private async Task<KeyValue> CreateSecret(int orgId, int? workspaceId, string name, string value) {
@@ -43,10 +44,10 @@ public class KeyValueService(StepWiseDbContext db, EncryptionService enc) {
         var encryptedValue = rsa.Encrypt(Encoding.Default.GetBytes(value), RSAEncryptionPadding.OaepSHA512);
 
         var variable = new KeyValue {
+            Type = KeyValueType.Secret,
             OrgId = orgId,
             Name = name,
             Value = encryptedValue,
-            Container = Constants.SecretContainer,
             KeyId = key.Id
         };
 
@@ -57,10 +58,10 @@ public class KeyValueService(StepWiseDbContext db, EncryptionService enc) {
         var valBytes = Encoding.Default.GetBytes(value);
 
         var variable = new KeyValue {
+            Type = KeyValueType.Variable,
             OrgId = orgId,
             Name = name,
             Value = valBytes,
-            Container = Constants.VarContainer,
         };
 
         return Task.FromResult(variable);

@@ -1634,11 +1634,58 @@ export const RunbookFtsDto: coreClient.CompositeMapper = {
   },
 };
 
-export const CreateSecretDto: coreClient.CompositeMapper = {
+export const KeyValueDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
-    className: "CreateSecretDto",
+    className: "KeyValueDto",
     modelProperties: {
+      type: {
+        serializedName: "type",
+        required: true,
+        type: {
+          name: "String",
+        },
+      },
+      name: {
+        constraints: {
+          MinLength: 1,
+        },
+        serializedName: "name",
+        required: true,
+        type: {
+          name: "String",
+        },
+      },
+      value: {
+        serializedName: "value",
+        nullable: true,
+        type: {
+          name: "String",
+        },
+      },
+      keyId: {
+        serializedName: "keyId",
+        nullable: true,
+        type: {
+          name: "Uuid",
+        },
+      },
+    },
+  },
+};
+
+export const CreateKeyValueDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "CreateKeyValueDto",
+    modelProperties: {
+      type: {
+        serializedName: "type",
+        required: true,
+        type: {
+          name: "String",
+        },
+      },
       name: {
         constraints: {
           MinLength: 1,
@@ -1663,24 +1710,24 @@ export const CreateSecretDto: coreClient.CompositeMapper = {
   },
 };
 
-export const SecretDto: coreClient.CompositeMapper = {
+export const DeleteKeyValueDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
-    className: "SecretDto",
+    className: "DeleteKeyValueDto",
     modelProperties: {
+      type: {
+        serializedName: "type",
+        required: true,
+        type: {
+          name: "String",
+        },
+      },
       name: {
         constraints: {
           MinLength: 1,
         },
         serializedName: "name",
         required: true,
-        type: {
-          name: "String",
-        },
-      },
-      value: {
-        serializedName: "value",
-        nullable: true,
         type: {
           name: "String",
         },

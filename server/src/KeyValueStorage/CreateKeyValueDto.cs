@@ -7,6 +7,7 @@ namespace StepWise.KeyValueStorage;
 
 
 public record CreateKeyValueDto {
+    [Required]public required KeyValueType Type { get; init; }
     [Required]public required string Name { get; init; }
     [Required]public required string Value { get; init; }
 }

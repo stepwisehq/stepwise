@@ -279,14 +279,22 @@ export interface RunbookFtsDto {
   text: string;
 }
 
-export interface CreateSecretDto {
+export interface KeyValueDto {
+  type: KeyValueType;
+  name: string;
+  value?: string;
+  keyId?: string;
+}
+
+export interface CreateKeyValueDto {
+  type: KeyValueType;
   name: string;
   value: string;
 }
 
-export interface SecretDto {
+export interface DeleteKeyValueDto {
+  type: KeyValueType;
   name: string;
-  value?: string;
 }
 
 export interface WorkspaceDto {
@@ -454,6 +462,24 @@ export enum KnownRunbookMoveOp {
  * **InsertAfter**
  */
 export type RunbookMoveOp = string;
+
+/** Known values of {@link KeyValueType} that the service accepts. */
+export enum KnownKeyValueType {
+  /** Variable */
+  Variable = "Variable",
+  /** Secret */
+  Secret = "Secret",
+}
+
+/**
+ * Defines values for KeyValueType. \
+ * {@link KnownKeyValueType} can be used interchangeably with KeyValueType,
+ *  this enum contains the known values that the service supports.
+ * ### Known values supported by the service
+ * **Variable** \
+ * **Secret**
+ */
+export type KeyValueType = string;
 
 /** Optional parameters. */
 export interface AuthGetOptionalParams extends coreClient.OperationOptions {}
@@ -801,35 +827,6 @@ export interface RunbookSearchOptionalParams
 export type RunbookSearchResponse = RunbookFtsDto[];
 
 /** Optional parameters. */
-export interface SecretListInOrgOptionalParams
-  extends coreClient.OperationOptions {
-  body?: CreateSecretDto;
-}
-
-/** Contains response data for the secretListInOrg operation. */
-export type SecretListInOrgResponse = SecretDto[];
-
-/** Optional parameters. */
-export interface SecretCreateInOrgOptionalParams
-  extends coreClient.OperationOptions {}
-
-/** Contains response data for the secretCreateInOrg operation. */
-export type SecretCreateInOrgResponse = {
-  /** The parsed response body. */
-  body: boolean;
-};
-
-/** Optional parameters. */
-export interface SecretDeleteInOrgOptionalParams
-  extends coreClient.OperationOptions {}
-
-/** Contains response data for the secretDeleteInOrg operation. */
-export type SecretDeleteInOrgResponse = {
-  /** The parsed response body. */
-  body: boolean;
-};
-
-/** Optional parameters. */
 export interface UserListOptionalParams extends coreClient.OperationOptions {
   query?: string;
 }
@@ -845,6 +842,35 @@ export interface UserOrgListOptionalParams extends coreClient.OperationOptions {
 
 /** Contains response data for the userOrgList operation. */
 export type UserOrgListResponse = OrgDto[];
+
+/** Optional parameters. */
+export interface KeyValueListOptionalParams
+  extends coreClient.OperationOptions {
+  type?: KeyValueType;
+}
+
+/** Contains response data for the keyValueList operation. */
+export type KeyValueListResponse = KeyValueDto[];
+
+/** Optional parameters. */
+export interface KeyValueCreateOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the keyValueCreate operation. */
+export type KeyValueCreateResponse = {
+  /** The parsed response body. */
+  body: boolean;
+};
+
+/** Optional parameters. */
+export interface KeyValueDeleteOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the keyValueDelete operation. */
+export type KeyValueDeleteResponse = {
+  /** The parsed response body. */
+  body: boolean;
+};
 
 /** Optional parameters. */
 export interface WorkspaceListOptionalParams
