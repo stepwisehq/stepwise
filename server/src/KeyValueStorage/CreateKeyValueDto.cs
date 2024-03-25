@@ -3,20 +3,20 @@ using FluentValidation;
 using ValResult = FluentValidation.Results.ValidationResult;
 
 
-namespace StepWise.Secrets;
+namespace StepWise.KeyValueStorage;
 
 
-public record CreateSecretDto {
+public record CreateKeyValueDto {
     [Required]public required string Name { get; init; }
     [Required]public required string Value { get; init; }
 }
 
-public static class CreateSecretDtoExtensions {
-    public static ValResult Validate(this CreateSecretDto dto) => new CreateSecretDtoValidator().Validate(dto);
+public static class CreateVariableDtoExtensions {
+    public static ValResult Validate(this CreateKeyValueDto dto) => new CreateVariableDtoValidator().Validate(dto);
 }
 
-public class CreateSecretDtoValidator : AbstractValidator<CreateSecretDto> {
-    public CreateSecretDtoValidator() {
+public class CreateVariableDtoValidator : AbstractValidator<CreateKeyValueDto> {
+    public CreateVariableDtoValidator() {
         RuleFor(s => s.Name)
             .Matches("^[a-zA-Z0-9_]+$")
                 .WithMessage("Acceptable characters include [a-z] [A-Z] [0-9] and [_]")

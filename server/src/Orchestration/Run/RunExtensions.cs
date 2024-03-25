@@ -3,10 +3,10 @@ using StepWise.Orchestration;
 
 
 public static class RunExtensions {
-    public static TemplateContextSet GetContextSet(this Run run, Dictionary<string,string> secrets) {
+    public static StepContextSet GetContextSet(this Run run) {
         var step = run.CurrentStep ?? throw new Exception("Unable to generate context without current Run step");
 
-        var set = new TemplateContextSet {
+        var set = new StepContextSet {
             Run = new() {
                 Id = run.Id,
                 AuthorId = run.AuthorId,
@@ -16,7 +16,6 @@ public static class RunExtensions {
                 Name = step.Name,
                 StartedAt = step.StartedAt!.Value
             },
-            Secrets = secrets
         };
 
         return set;

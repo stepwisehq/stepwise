@@ -1,12 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace StepWise.Secrets;
+namespace StepWise.KeyValueStorage;
 
-public static class EntityConfiguration {
-    public static void ConfigureSecrets(this ModelBuilder builder) {
-        var entity = builder.Entity<Secret>();
+public static class KeyValueConfiguration {
+    public static void ConfigureKeyValue(this ModelBuilder builder) {
+        var entity = builder.Entity<KeyValue>();
         entity
-            .HasIndex(s => new {s.OrgId, s.WorkspaceId, s.Name})
+            .HasIndex(s => new {s.OrgId, s.WorkspaceId, s.Name, s.Container})
             .IsUnique()
             .AreNullsDistinct(false);
         entity.Property(s => s.Name).HasColumnType("citext").HasMaxLength(64);

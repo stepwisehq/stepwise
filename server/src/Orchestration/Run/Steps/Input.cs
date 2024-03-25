@@ -35,7 +35,7 @@ public class InputStep : Step {
 
     public override bool IsSatisfyingRequirements() => IsSatisfyingInputs && IsSatisfyingReview;
 
-    public Command Tick(JsonNode? input, TemplateContextSet ctx) {
+    public Command Tick(JsonNode? input, StepContextSet ctx) {
         _Tick();
         if (IsSatisfyingRequirements()) {
 

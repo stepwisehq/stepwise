@@ -53,13 +53,12 @@ public class MonitorLoop
                 var work = taskWorkloads[0];
                 var exec = work.Execution;
                 var step = work.TaskStep;
-                var ctx = exec.GetContextSet(new());
+                var ctx = work.Context;
                 var spec = (TaskStepSpec)step.Spec;
                 var input = work.Input;
 
                 var claims = await _auth.GetClaimsPrincipalFor(exec.AuthorId);
                 _user.SetUser(claims);
-
 
                 var task = _tasks.Create(spec.Task, _services);
                 var props = spec.RenderInput(input, ctx);

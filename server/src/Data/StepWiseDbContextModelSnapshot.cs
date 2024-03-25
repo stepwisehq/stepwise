@@ -1505,6 +1505,78 @@ namespace StepWise.Data.Migrations
                     b.ToTable("workspaces", (string)null);
                 });
 
+            modelBuilder.Entity("StepWise.Encryption.RsaKey", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.Property<byte[]>("PrivateKey")
+                        .HasColumnType("bytea")
+                        .HasColumnName("private_key");
+
+                    b.Property<byte[]>("PublicKey")
+                        .HasColumnType("bytea")
+                        .HasColumnName("public_key");
+
+                    b.HasKey("Id")
+                        .HasName("pk_keys");
+
+                    b.ToTable("keys", (string)null);
+                });
+
+            modelBuilder.Entity("StepWise.KeyValueStorage.KeyValue", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Container")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("container");
+
+                    b.Property<Guid?>("KeyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("key_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("citext")
+                        .HasColumnName("name");
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.Property<byte[]>("Value")
+                        .HasMaxLength(32768)
+                        .HasColumnType("bytea")
+                        .HasColumnName("value");
+
+                    b.Property<int?>("WorkspaceId")
+                        .HasColumnType("integer")
+                        .HasColumnName("workspace_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_key_values");
+
+                    b.HasIndex("OrgId", "WorkspaceId", "Name", "Container")
+                        .IsUnique()
+                        .HasDatabaseName("ix_key_values_org_id_workspace_id_name_container");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("OrgId", "WorkspaceId", "Name", "Container"), false);
+
+                    b.ToTable("key_values", (string)null);
+                });
+
             modelBuilder.Entity("StepWise.Orchestration.Input", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1800,45 +1872,6 @@ namespace StepWise.Data.Migrations
                         .HasDatabaseName("ix_workflow_revisions_org_id");
 
                     b.ToTable("wf_revisions", (string)null);
-                });
-
-            modelBuilder.Entity("StepWise.Secrets.Secret", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("citext")
-                        .HasColumnName("name");
-
-                    b.Property<int>("OrgId")
-                        .HasColumnType("integer")
-                        .HasColumnName("org_id");
-
-                    b.Property<byte[]>("Value")
-                        .IsRequired()
-                        .HasMaxLength(32768)
-                        .HasColumnType("bytea")
-                        .HasColumnName("value");
-
-                    b.Property<int?>("WorkspaceId")
-                        .HasColumnType("integer")
-                        .HasColumnName("workspace_id");
-
-                    b.HasKey("Id")
-                        .HasName("pk_secrets");
-
-                    b.HasIndex("OrgId", "WorkspaceId", "Name")
-                        .IsUnique()
-                        .HasDatabaseName("ix_secrets_org_id_workspace_id_name");
-
-                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("OrgId", "WorkspaceId", "Name"), false);
-
-                    b.ToTable("secrets", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.DocAttachment", b =>
@@ -2390,6 +2423,18 @@ namespace StepWise.Data.Migrations
                     b.Navigation("RunbookContainer");
                 });
 
+            modelBuilder.Entity("StepWise.KeyValueStorage.KeyValue", b =>
+                {
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
+                        .WithMany()
+                        .HasForeignKey("OrgId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_key_values_orgs_org_id");
+
+                    b.Navigation("Org");
+                });
+
             modelBuilder.Entity("StepWise.Orchestration.Input", b =>
                 {
                     b.HasOne("StepWise.Orchestration.Step", "Step")
@@ -2478,18 +2523,6 @@ namespace StepWise.Data.Migrations
                     b.Navigation("Org");
 
                     b.Navigation("Workflow");
-                });
-
-            modelBuilder.Entity("StepWise.Secrets.Secret", b =>
-                {
-                    b.HasOne("StepWise.Data.Models.Organization", "Org")
-                        .WithMany()
-                        .HasForeignKey("OrgId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_secrets_orgs_org_id");
-
-                    b.Navigation("Org");
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.DocAttachment", b =>

@@ -62,7 +62,7 @@ public class TemplateParser {
 
     public void ParseFluidField(string field) {
         var options = new TemplateOptions { MaxSteps = 10 };
-        options.MemberAccessStrategy.Register<TemplateContextSet>();
+        options.MemberAccessStrategy.Register<StepContextSet>();
         options.MemberAccessStrategy.MemberNameStrategy = MemberNameStrategies.CamelCase;
 
         var parser = new FluidParser(new FluidParserOptions {AllowFunctions = true});

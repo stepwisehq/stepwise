@@ -216,7 +216,7 @@ public record WorkflowInfo {
 }
 
 public static class AbstractStepSpecExtensions {
-    public static JsonNode? RenderInput(this AbstractStepSpec spec, JsonNode? input, TemplateContextSet ctx) {
+    public static JsonNode? RenderInput(this AbstractStepSpec spec, JsonNode? input, StepContextSet ctx) {
         if (spec is not IInputRenderer iSpec) return input;
 
         var renderer = new StepRenderer {
@@ -227,7 +227,7 @@ public static class AbstractStepSpecExtensions {
         return renderer.RenderInput(input, ctx);
     }
 
-    public static JsonNode? RenderOutput(this AbstractStepSpec spec, JsonNode? input, JsonNode? result, TemplateContextSet ctx) {
+    public static JsonNode? RenderOutput(this AbstractStepSpec spec, JsonNode? input, JsonNode? result, StepContextSet ctx) {
         if (spec is not IOutputRenderer oSpec) return result;
 
         if (spec is PassStepSpec passSpec) {

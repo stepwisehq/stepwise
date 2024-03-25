@@ -14,7 +14,7 @@ public class StepRenderer {
     public JsonPath OutputPath { get; init; } = JsonPath.Parse("$");
 
 
-    public JsonNode? RenderInput(JsonNode? input, TemplateContextSet ctx) {
+    public JsonNode? RenderInput(JsonNode? input, StepContextSet ctx) {
         var inputMatches = InputPath.Evaluate(input).Matches;
 
         if (inputMatches is {Count: 0})
@@ -31,7 +31,7 @@ public class StepRenderer {
         return input;
     }
 
-    public JsonNode? RenderOutput(JsonNode? input, JsonNode? result, TemplateContextSet ctx) {
+    public JsonNode? RenderOutput(JsonNode? input, JsonNode? result, StepContextSet ctx) {
         JsonNode? output;
         if (Return is not null) {
             var ctxNode = ctx.ToJsonNode();

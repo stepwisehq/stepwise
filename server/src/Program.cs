@@ -45,10 +45,11 @@ using Microsoft.AspNetCore.HttpOverrides;
 using StepWise.Server.src.Admin;
 using MudBlazor.Services;
 using StepWise.Server.Auth;
-using StepWise.Secrets;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.IdentityModel.Tokens;
+using StepWise.KeyValueStorage;
+using StepWise.Encryption;
 
 #if (DEBUG)
 var IsDebugBuild = true;
@@ -83,7 +84,8 @@ builder.Services.AddScoped<DocService>();
 builder.Services.AddScoped<RunbookService>();
 builder.Services.AddScoped<OrchestrationService>();
 builder.Services.AddScoped<OrganizationService>();
-builder.Services.AddScoped<SecretService>();
+builder.Services.AddScoped<KeyValueService>();
+builder.Services.AddScoped<EncryptionService>();
 
 builder.Services.AddScoped<IUserAccessor>(x => x.GetRequiredService<UserAccessor>());
 builder.Services.AddScoped<UserAccessor>();

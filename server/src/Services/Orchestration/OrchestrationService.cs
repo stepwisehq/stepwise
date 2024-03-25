@@ -12,15 +12,24 @@ using System.Text.Json.Nodes;
 using StepWise.Json.Extensions;
 using System.Security.Claims;
 using StepWise.Server;
+using StepWise.KeyValueStorage;
 
 namespace StepWise.Services;
 
-public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobService jobs, FileSystem fs, IValidator<WorkflowSpec> wfValidator) {
+public class OrchestrationService(
+    IUserAccessor user,
+    StepWiseDbContext db,
+    JobService jobs,
+    FileSystem fs,
+    IValidator<WorkflowSpec> wfValidator,
+    KeyValueService kv)
+{
     private ClaimsPrincipal User => user.User;
     private readonly StepWiseDbContext _db = db;
     private readonly FileSystem _fs = fs;
     private readonly JobService _jobs = jobs;
     private readonly IValidator<WorkflowSpec> _wfValidator = wfValidator;
+    private readonly KeyValueService _kv = kv;
 
     public async Task<Run> CreateExecution(int orgId, Guid workflowId) {
         var workflow = await _db.WorkflowRevisions
@@ -200,12 +209,29 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
             var taskInfo = s.First(s => s.Step.Id == Guid.Parse(job.Key));
             if (taskInfo is null) continue;
             if (taskInfo.Step is not TaskStep task) continue;
+            var info = TemplateParser.Parse(((TaskStepSpec)task.Spec).Parameters);
+
+            var variables = new List<KeyValue>();
+            foreach (var varKey in info.Variables) {
+                var variable = await _kv.Get(taskInfo.Execution.OrgId, null, varKey, false);
+                variables.Add(variable);
+            }
+
+            foreach (var secretKey in info.Secrets) {
+                var secret = await _kv.Get(taskInfo.Execution.OrgId, null, secretKey, true);
+                variables.Add(secret);
+            }
+
+            var ctx = taskInfo.Execution.GetContextSet();
+
             task.Token = job.Reservation;
             workloads.Add(new() {
                 Execution = taskInfo.Execution,
                 TaskStep = task,
                 Input = taskInfo.Input?.Data,
-                Token = job.Reservation
+                Token = job.Reservation,
+                Context = ctx,
+                KeyValues = variables
             });
         }
 
@@ -252,4 +278,6 @@ public record TaskWorkload {
     public required Guid Token { get; init; }
     public required Run Execution { get; init; }
     public required TaskStep TaskStep { get; init; }
+    public required StepContextSet Context { get; init; }
+    public required List<KeyValue> KeyValues { get; init; }
 }

@@ -12,7 +12,7 @@ public class PassStep : Step {
 
     public override bool IsSatisfyingRequirements() => true;
 
-    public Command Tick(JsonNode? input, TemplateContextSet ctx) {
+    public Command Tick(JsonNode? input, StepContextSet ctx) {
         End(StepStatus.Succeeded);
         var parameters = Spec.RenderInput(input, ctx);
         var output = Spec.RenderOutput(input, parameters, ctx);

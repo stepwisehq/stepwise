@@ -128,7 +128,7 @@ public class Run : IHasInit {
 
         var info = TemplateParser.Parse(spec.ToJsonNode());
         var secrets = await env.SecretResolver.Fetch(info.Secrets.ToList());
-        var runContext = this.GetContextSet(secrets);
+        var runContext = this.GetContextSet();
 
         var tickContext = new TickContext {
             Context = runContext,
@@ -259,7 +259,7 @@ public class Run : IHasInit {
 
 public record TickContext {
     public JsonNode? Input { get; set; }
-    public required TemplateContextSet Context { get; set; }
+    public required StepContextSet Context { get; set; }
 }
 
 public record RunReport {

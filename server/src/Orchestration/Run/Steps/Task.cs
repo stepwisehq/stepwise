@@ -26,7 +26,7 @@ public class TaskStep : Step {
         }
     }
 
-    public Command Tick(JsonNode? input, TemplateContextSet ctx) {
+    public Command Tick(JsonNode? input, StepContextSet ctx) {
         _Tick();
         if (IsSatisfyingRequirements()) {
             var result = Spec.RenderOutput(input, TaskOutput, ctx);

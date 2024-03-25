@@ -7,7 +7,7 @@ using Json.Pointer;
 namespace StepWise.Orchestration;
 
 
-public record TemplateContextSet {
+public record StepContextSet {
     public RunContext?
     Run { get; init; }
     public StepContext?
@@ -16,9 +16,10 @@ public record TemplateContextSet {
     Input { get; init; }
     public JsonNode?
     Output { get; init; }
-    public Dictionary<string, string>
+    public Dictionary<string, string?>
     Secrets { get; init; } = [];
-
+    public Dictionary<string, string?>
+    Vars { get; init; } = [];
     public JsonNode? ToJsonNode() => JsonSerializer.SerializeToNode(this, JsonSettings.JsonOptions);
 }
 
