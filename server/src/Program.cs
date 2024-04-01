@@ -69,6 +69,7 @@ builder.Services.AddCodeFirstGrpc();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddMudServices();
 
+
 // Add StepWise services
 builder.Services.AddRunner();
 builder.Services.AddStepWisePlugins();
@@ -145,9 +146,13 @@ if (builder.Environment.EnvironmentName == "Development") {
 }
 
 // Configure Data Protection to use EF Core storage
-builder.Services.AddDataProtection()
-    .SetApplicationName("stepwise")
-    .PersistKeysToDbContext<StepWiseDbContext>();
+var dp = builder.Services.AddDataProtection().SetApplicationName("stepwise");
+if (config?.DataProtection.AwsSsm is not null) {
+    dp.PersistKeysToAWSSystemsManager(config?.DataProtection.AwsSsm.ParameterNamePrefix);
+} else {
+    dp.PersistKeysToDbContext<StepWiseDbContext>();
+}
+
 
 // builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 Console.WriteLine(connStringBuilder.ToString());

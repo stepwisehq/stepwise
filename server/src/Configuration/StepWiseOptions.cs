@@ -8,6 +8,8 @@ public record StepWiseOptions
     Mail { get; set; } = new();
     public AuthOptions
     Auth { get; set; } = new();
+    public DataProtectionOptions
+    DataProtection { get; set; } = new();
 }
 
 public record StepWiseDataOptions {
@@ -68,3 +70,14 @@ public record OpenIdConnectOptions {
 }
 
 public record GoogleAuthOptions : OpenIdConnectOptions {}
+
+
+public record DataProtectionOptions {
+    public AwsSsmOptions?
+    AwsSsm { get; set; }
+}
+
+public record AwsSsmOptions {
+    public required string
+    ParameterNamePrefix { get; set; }
+}

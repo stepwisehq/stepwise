@@ -17,6 +17,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Amazon.AspNetCore.DataProtection.SSM" />
     <PackageReference Include="Asp.Versioning.Mvc" VersionOverride="7.0.0" />
     <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" VersionOverride="7.0.0" />
     <PackageReference Include="Docker.DotNet" VersionOverride="3.125.15" />

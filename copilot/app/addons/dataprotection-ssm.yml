@@ -1,0 +1,32 @@
+# IAM Policy allowing Asp.Net Dataprotection to manage keys in SSM Parameter Store.
+Parameters:
+  App:
+    Type: String
+    Description: Your application's name.
+  Env:
+    Type: String
+    Description: The environment name your service, job, or workflow is being deployed to.
+  Name:
+    Type: String
+    Description: Your workload's name.
+
+Resources:
+  DataProtectionSsmPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: SSMActions
+            Effect: Allow
+            Action:
+              - "ssm:PutParameter"
+              - "ssm:GetParametersByPath"
+            Resource:
+              - !Sub 'arn:aws:ssm:us-east-2:305527289111:parameter/copilot/params/${App}/${Env}/${Name}/DataProtection/*'
+              - !Sub 'arn:aws:ssm:us-east-2:305527289111:parameter/copilot/params/${App}/${Env}/${Name}/DataProtection/'
+
+Outputs:
+  DataProtectionSsmPolicyArn:
+    Description: "The ARN of the ManagedPolicy to attach to the task role."
+    Value: !Ref DataProtectionSsmPolicy
