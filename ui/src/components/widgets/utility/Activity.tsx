@@ -4,8 +4,8 @@ import { UserRunbookActivityTable } from "@/screens/shell/activityContent/Activi
 
 export const Activity = observer(() => {
     return (
-        <div className="p-2 w-[1000px]">
-            <div className="text-4xl font-bold">Steps Pending Input</div>
+        <div className="p-2 w-[1000px] bg-white">
+            <div className="text-3xl font-semibold mb-2">Steps Pending Input</div>
             <div className="bg-white">
                 <UserRunbookActivityTable/>
             </div>
