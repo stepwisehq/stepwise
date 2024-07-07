@@ -303,7 +303,7 @@ public class RunbooksController : ControllerBase {
 
         await using var tx = await _db.Database.BeginTransactionAsync();
 
-        var doc = await _docs.Publish2(dbRunbook.DocId);
+        var doc = await _docs.Publish(dbRunbook.DocId);
 
         var schema = await _docs.GetSchemaAsync("v0");
         var docNode = doc.MakeDoc(schema);

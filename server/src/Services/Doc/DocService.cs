@@ -55,40 +55,7 @@ public class DocService(
         return doc;
     }
 
-    public async Task Publish(Guid docId) {
-        await using var transaction = await _db.Database.BeginTransactionAsync();
-        var dbDoc = await GetLatestDoc(docId);
-
-        if (dbDoc.Commits.Count == 0) dbDoc.Snapshot.IsPublished = true;
-
-        if (dbDoc.Commits.Count > 0 ) {
-            var docMaterial = new Prose.DocMaterial {
-                Schema = "v0",
-                Version = dbDoc.Snapshot.Version,
-                BaseDoc = dbDoc.Snapshot.DocJson,
-                Commits = dbDoc.Commits.ToList<Prose.ICommit>()
-            };
-
-            var mapCommitReq = new SnapshotRequest {
-                Schema = "v0",
-                DocMaterial = docMaterial,
-            };
-            var newDocMaterial = _prose.Snapshot(mapCommitReq);
-
-            var snapshot = new DocSnapshot {
-                Version = newDocMaterial.Version,
-                DocId = dbDoc.Id,
-                IsPublished = true,
-                DocJson = newDocMaterial.BaseDoc
-            };
-            dbDoc.Snapshots.Add(snapshot);
-        }
-
-        await _db.SaveChangesAsync();
-        await transaction.CommitAsync();
-    }
-
-    public async Task<Doc> Publish2(Guid docId) {
+    public async Task<Doc> Publish(Guid docId) {
         var watch = Stopwatch.StartNew();
         await using var transaction = await _db.Database.UseExistingOrNewTransaction();
         var dbDoc = await GetLatestDoc(docId);
