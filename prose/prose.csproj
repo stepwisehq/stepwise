@@ -13,12 +13,12 @@
     <PackageReference Include="FluentAssertions" VersionOverride="6.11.0" />
     <PackageReference Include="Json.More.Net" VersionOverride="1.8.0" />
 
-    <PackageReference Include="Microsoft.Extensions.Logging" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Console" VersionOverride="10.0.11" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" VersionOverride="18.9.0" />
-    <PackageReference Include="Microsoft.ClearScript.linux-x64" VersionOverride="7.5.1" />
-    <PackageReference Include="Microsoft.ClearScript.osx-arm64" VersionOverride="7.5.1" />
-    <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" VersionOverride="10.0.11" />
+    <PackageReference Include="Microsoft.Extensions.Logging" VersionOverride="7.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" VersionOverride="7.0.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" VersionOverride="16.9.4" />
+    <PackageReference Include="Microsoft.ClearScript.linux-x64" VersionOverride="7.4.2" />
+    <PackageReference Include="Microsoft.ClearScript.osx-arm64" VersionOverride="7.4.2" />
+    <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" VersionOverride="7.0.3" />
     <PackageReference Include="ObjectDumper.NET" VersionOverride="3.5.2" />
     <PackageReference Include="StepWise.ProseMirror" VersionOverride="0.1.1" />
     <PackageReference Include="xunit" VersionOverride="2.4.2" />

@@ -1,15 +1,17 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using System.Globalization;
+
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
+using EFCore.NamingConventions.Internal;
 
 using StepWise.Data.Models.Interceptors;
 using StepWise.Data.Models.Quartz;
 using StepWise.Orchestration;
 using StepWise.Data.Extensions;
 using NpgsqlTypes;
-using Npgsql.NameTranslation;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using StepWise.Data.Models.Intefaces;
 using System.Text.Json.Nodes;
@@ -112,7 +114,7 @@ public class StepWiseDbContext :
     QuartzFiredTriggers { get; set; } = null!;
     public DbSet<SchedulerState>
     QuartzSchedulerStates { get; set; } = null!;
-    public DbSet<StepWise.Data.Models.Quartz.Lock>
+    public DbSet<Lock>
     QuartzLocks { get; set; } = null!;
 
     public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
@@ -155,43 +157,6 @@ public class StepWiseDbContext :
             .WithMany(d => d.Snapshots)
             .HasForeignKey(s => s.DocId);
 
-        builder.Entity<DocAttachment>()
-            .HasIndex(a => a.DocId)
-            .HasDatabaseName("ix_attachments_doc_id");
-
-        builder.Entity<DocAttachment>()
-            .HasOne(a => a.Doc)
-            .WithMany(d => d.Attachments)
-            .HasForeignKey(a => a.DocId)
-            .HasConstraintName("fk_attachments_docs_doc_id");
-
-        builder.Entity<RunAttachment>()
-            .HasIndex(a => a.StepId)
-            .HasDatabaseName("ix_attachments_step_id");
-
-        builder.Entity<RunAttachment>()
-            .HasIndex(a => new { a.RunId, a.StepId, a.FileId })
-            .IsUnique()
-            .HasDatabaseName("ix_attachments_run_id_step_id_file_id");
-
-        builder.Entity<RunAttachment>()
-            .HasOne(a => a.Run)
-            .WithMany()
-            .HasForeignKey(a => a.RunId)
-            .HasConstraintName("fk_attachments_runs_run_id");
-
-        builder.Entity<RunAttachment>()
-            .HasOne(a => a.Step)
-            .WithMany()
-            .HasForeignKey(a => a.StepId)
-            .HasConstraintName("fk_attachments_run_steps_step_id");
-
-        builder.Entity<RunbookPublication>()
-            .HasOne(p => p.DocSnapshot)
-            .WithMany()
-            .HasForeignKey("DocSnapshotDocId", "DocSnapshotVersion")
-            .HasConstraintName("fk_runbook_publications_doc_snapshots_doc_snapshot_doc_id_doc_snap");
-
         builder.Entity<RunbookFts>()
             .HasGeneratedTsVectorColumn(
                 p => p.SearchVector!,
@@ -219,11 +184,7 @@ public class StepWiseDbContext :
             .HasIndex(r => r.Target)
             .HasMethod("GIST");
 
-        builder.Entity<RunbookFts>()
-            .HasOne(r => r.Runbook)
-            .WithOne()
-            .HasForeignKey<RunbookFts>(r => r.RunbookId)
-            .HasConstraintName("fk_runbook_fts_runbooks_runbook_id");
+        builder.Entity<RunbookFts>().HasOne(r => r.Runbook).WithOne().HasForeignKey<RunbookFts>(r => r.RunbookId);
 
 
         builder.Entity<StepWiseSystem>().HasData(new StepWiseSystem {
@@ -233,37 +194,6 @@ public class StepWiseDbContext :
 
         new OrchestrationEntityConfiguration().Configure(builder);
         builder.ConfigureSecrets();
-    }
-
-    private static void MigrateTablenamesToPostgres(ModelBuilder builder) {
-        var rewriter = new NpgsqlSnakeCaseNameTranslator();
-        string? RewriteName(string? name) => name is null ? null : rewriter.TranslateTypeName(name);
-
-        foreach (var entity in builder.Model.GetEntityTypes()) {
-            if (entity.BaseType is null) {
-                entity.SetTableName(RewriteName(entity.GetTableName()));
-            }
-
-            foreach (var property in entity.GetProperties()) {
-                var tableName = property.DeclaringType.GetTableName();
-                if (tableName is null) continue;
-
-                var columnName = property.GetColumnName(StoreObjectIdentifier.Table(tableName, null));
-                property.SetColumnName(RewriteName(columnName));
-            }
-
-            foreach (var key in entity.GetKeys()) {
-                key.SetName(RewriteName(key.GetName()));
-            }
-
-            foreach (var foreignKey in entity.GetForeignKeys()) {
-                foreignKey.SetConstraintName(RewriteName(foreignKey.GetConstraintName()));
-            }
-
-            foreach (var index in entity.GetIndexes()) {
-                index.SetDatabaseName(RewriteName(index.GetDatabaseName()));
-            }
-        }
     }
 
     private void SeedStepWiseOrg(ModelBuilder builder) {
@@ -315,6 +245,45 @@ public class StepWiseDbContext :
 
         builder.Entity<ApplicationUser>().HasData(user);
         builder.Entity<IdentityUserClaim<Guid>>().HasData(claim);
+    }
+
+    private void MigrateTablenamesToPostgres(ModelBuilder builder) {
+        var rewriter = new SnakeCaseNameRewriter(CultureInfo.InvariantCulture);
+
+        var rewriteName = (string? name) => {
+            return name == null ? name : rewriter.RewriteName(name);
+        };
+
+        foreach (var entity in builder.Model.GetEntityTypes()) {
+            // if (!entity.Name.StartsWith("Microsoft.AspNetCore")) continue;
+
+            // Replace table names
+            entity.SetTableName(rewriteName(entity.GetTableName()));
+
+            // Replace column names
+            foreach (var property in entity.GetProperties())
+            {
+                var tableName = property.DeclaringType.GetTableName();
+                if (tableName == null) continue;
+                var columnName = property.GetColumnName(StoreObjectIdentifier.Table(tableName, null));
+                property.SetColumnName(rewriteName(columnName));
+            }
+
+            foreach (var key in entity.GetKeys())
+            {
+                key.SetName(rewriteName(key.GetName()));
+            }
+
+            foreach (var key in entity.GetForeignKeys())
+            {
+                key.SetConstraintName(rewriteName(key.GetConstraintName()));
+            }
+
+            foreach (var index in entity.GetIndexes())
+            {
+                index.SetDatabaseName(rewriteName(index.GetDatabaseName()));
+            }
+        }
     }
 
     private static void UpdateTimestamps(object? sender, EntityEntryEventArgs e) {

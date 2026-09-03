@@ -1,6 +1,5 @@
 next-version: 0.1
-strategies:
-  - Mainline
+mode: Mainline
 branches: {}
 ignore:
   sha: []

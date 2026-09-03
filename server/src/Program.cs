@@ -11,7 +11,6 @@ using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using Microsoft.Extensions.Primitives;
 using Microsoft.OpenApi.Models;
 
 using Asp.Versioning;
@@ -144,11 +143,7 @@ builder.Services.AddDbContextPool<StepWiseDbContext>(options =>
     .AddInterceptors(new SelectForUpdateCommandInterceptor())
     .UseNpgsql(dbDataSource.Build(), options =>
         options
-            .MigrationsHistoryTable("__ef_migrations_history")
-            .MapEnum<InputType>()
-            .MapEnum<RunStatus>()
-            .MapEnum<StepStatus>()
-            .MapEnum<StepType>())
+            .MigrationsHistoryTable("__ef_migrations_history"))
     // .UseModel(StepWiseDbContextModel.Instance)
     .UseSnakeCaseNamingConvention());
 if (builder.Environment.EnvironmentName == "Development") {
@@ -240,7 +235,7 @@ builder.Services.ConfigureApplicationCookie(options =>{
     // options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     options.Cookie.Name = "AUTH";
     options.ForwardDefaultSelector = ctx =>
-        !StringValues.IsNullOrEmpty(ctx.Request.Headers.Authorization) ? "Bearer" : null;
+        !ctx.Request.Headers["Authorization"].IsNullOrEmpty() ? "Bearer" : null;
         // ctx.Request.Cookies["AUTH_ANON"] != null ?
         // "StepWise.Anonymous" : null;
     options.Events.OnRedirectToAccessDenied = context => {
