@@ -21,7 +21,7 @@
                 "watch",
                 "test",
                 "--project",
-                "${workspaceFolder}/test/test.csproj"
+                "${workspaceFolder}/test/StepWise.Server.Test.csproj"
             ],
             "problemMatcher": "$msCompile",
             "group": {
@@ -35,7 +35,7 @@
             "type": "process",
             "args": [
                 "publish",
-                "${workspaceFolder}/server/StepWise.csproj",
+                "${workspaceFolder}/server/StepWise.Server.csproj",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary"
             ],

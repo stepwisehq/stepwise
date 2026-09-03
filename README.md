@@ -7,7 +7,7 @@
 * NodeJS 18 recommended installed via [nvm](https://github.com/nvm-sh/nvm)
 * [pnpm](https://pnpm.io/installation): Run `npm install -g pnpm` after
 installing NodeJS
-* [.Net 7.0](https://dotnet.microsoft.com/en-us/download)
+* [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
 * [Entity Framework Core Tools](https://learn.microsoft.com/en-us/ef/core/cli/dotnet)
 * [Autorest](https://github.com/Azure/autorest/blob/main/docs/install/readme.md)
 for generating the TypeScript client
