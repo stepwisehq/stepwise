@@ -47,9 +47,9 @@ public interface IOutputRenderer {
     public string ReturnPath { get; init; }
     public string OutputPath { get; init; }
 
-    public JsonNode? SelectOutput(JsonNode? input, JsonNode? result) {
+    // public JsonNode? SelectOutput(JsonNode? input, JsonNode? result) {
 
-    }
+    // }
 }
 
 [PolyJsonConverter("type")]
