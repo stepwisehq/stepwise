@@ -255,10 +255,12 @@ public class StepWiseDbContext :
         };
 
         foreach (var entity in builder.Model.GetEntityTypes()) {
-            if (entity.BaseType is not null) continue;
+            // if (!entity.Name.StartsWith("Microsoft.AspNetCore")) continue;
 
+            // Replace table names
             entity.SetTableName(rewriteName(entity.GetTableName()));
 
+            // Replace column names
             foreach (var property in entity.GetProperties())
             {
                 var tableName = property.DeclaringType.GetTableName();
