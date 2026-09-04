@@ -11,18 +11,18 @@ public abstract class Connection {
 }
 
 public enum HttpAuthMethod {
-    None,
-    BasicAuth,
-    Token,
+    None = 0,
+    BasicAuth = 1,
+    Token = 2,
 }
 
 public enum HttpSigningMethod {
-    None,
+    None = 0,
 }
 
 public abstract class HttpConnection : Connection {
     public HttpAuthMethod AuthMethod { get; init; }
     public HttpSigningMethod SigningMethod { get; init; }
-    public string Username { get; init; }
-    public string Password { get; init; }
+    public string? Username { get; init; }
+    public string? Password { get; init; }
 }

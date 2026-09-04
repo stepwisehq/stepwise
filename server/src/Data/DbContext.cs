@@ -114,7 +114,7 @@ public class StepWiseDbContext :
     QuartzFiredTriggers { get; set; } = null!;
     public DbSet<SchedulerState>
     QuartzSchedulerStates { get; set; } = null!;
-    public DbSet<Lock>
+    public DbSet<Quartz.Lock>
     QuartzLocks { get; set; } = null!;
 
     public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
@@ -255,12 +255,10 @@ public class StepWiseDbContext :
         };
 
         foreach (var entity in builder.Model.GetEntityTypes()) {
-            // if (!entity.Name.StartsWith("Microsoft.AspNetCore")) continue;
+            if (entity.BaseType is not null) continue;
 
-            // Replace table names
             entity.SetTableName(rewriteName(entity.GetTableName()));
 
-            // Replace column names
             foreach (var property in entity.GetProperties())
             {
                 var tableName = property.DeclaringType.GetTableName();

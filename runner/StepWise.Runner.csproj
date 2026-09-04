@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Worker">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <InvariantGlobalization>true</InvariantGlobalization>
@@ -15,14 +15,13 @@
   <ItemGroup>
     <PackageReference Include="JsonSchema.Net" />
     <PackageReference Include="JsonSchema.Net.Generation" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" VersionOverride="7.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" VersionOverride="10.0.11" />
     <PackageReference Include="Grpc.Net.Client" />
     <PackageReference Include="protobuf-net.Grpc" VersionOverride="1.1.1" />
     <PackageReference Include="Serilog" VersionOverride="3.0.1" />
     <PackageReference Include="Serilog.Extensions.Hosting" VersionOverride="7.0.0" />
     <PackageReference Include="Serilog.Settings.Configuration" VersionOverride="7.0.0" />
     <PackageReference Include="Serilog.Sinks.Console" VersionOverride="4.1.0" />
-    <ProjectReference Include="../core/StepWise.Abstractions/StepWise.Abstractions.csproj" />
     <!-- <ProjectReference Include="../server/StepWise.Server.csproj" /> -->
     <ProjectReference Include="../core/StepWise.Core.csproj" />
   </ItemGroup>

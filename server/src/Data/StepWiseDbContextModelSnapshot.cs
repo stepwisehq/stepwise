@@ -8,7 +8,6 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using NpgsqlTypes;
 using StepWise.Data.Models;
-using StepWise.Orchestration;
 
 #nullable disable
 
@@ -21,7 +20,7 @@ namespace StepWise.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.0")
+                .HasAnnotation("ProductVersion", "10.0.11")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "input_type", new[] { "boolean", "text", "doc", "number", "date", "file", "approval", "ack", "string", "float", "int" });
@@ -456,7 +455,7 @@ namespace StepWise.Data.Migrations
                     b.HasIndex("WorkspaceId")
                         .HasDatabaseName("ix_docs_workspace_id");
 
-                    b.ToTable("docs");
+                    b.ToTable("docs", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.DocCommit", b =>
@@ -669,7 +668,7 @@ namespace StepWise.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_orgs_key");
 
-                    b.ToTable("orgs");
+                    b.ToTable("orgs", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.Quartz.BlobTrigger", b =>
@@ -1033,7 +1032,7 @@ namespace StepWise.Data.Migrations
                     b.HasKey("sched_name", "trigger_name", "trigger_group")
                         .HasName("pk_qrtz_simprop_triggers");
 
-                    b.ToTable("qrtz_simprop_triggers");
+                    b.ToTable("qrtz_simprop_triggers", (string)null);
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.Quartz.Trigger", b =>
@@ -1529,7 +1528,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("step_id");
 
-                    b.Property<InputType>("input_type")
+                    b.Property<int>("input_type")
                         .HasColumnType("input_type")
                         .HasColumnName("input_type");
 
@@ -1542,7 +1541,7 @@ namespace StepWise.Data.Migrations
 
                     b.ToTable("wf_inputs", (string)null);
 
-                    b.HasDiscriminator<InputType>("input_type");
+                    b.HasDiscriminator<int>("input_type");
 
                     b.UseTphMappingStrategy();
                 });
@@ -1581,7 +1580,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("started_at");
 
-                    b.Property<RunStatus>("Status")
+                    b.Property<int>("Status")
                         .HasColumnType("run_status")
                         .HasColumnName("status");
 
@@ -1701,15 +1700,15 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("started_at");
 
-                    b.Property<StepStatus>("Status")
+                    b.Property<int>("Status")
                         .HasColumnType("step_status")
                         .HasColumnName("status");
 
-                    b.Property<StepType>("Type")
+                    b.Property<int>("Type")
                         .HasColumnType("step_type")
                         .HasColumnName("type");
 
-                    b.Property<StepType>("step_type")
+                    b.Property<int>("step_type")
                         .HasColumnType("step_type")
                         .HasColumnName("step_type");
 
@@ -1722,7 +1721,7 @@ namespace StepWise.Data.Migrations
 
                     b.ToTable("wf_steps", (string)null);
 
-                    b.HasDiscriminator<StepType>("step_type");
+                    b.HasDiscriminator<int>("step_type");
 
                     b.UseTphMappingStrategy();
                 });
@@ -1856,7 +1855,7 @@ namespace StepWise.Data.Migrations
                     b.HasIndex("DocId")
                         .HasDatabaseName("ix_attachments_doc_id");
 
-                    b.ToTable("attachments");
+                    b.ToTable("attachments", (string)null);
 
                     b.HasDiscriminator().HasValue("DocAttachment");
                 });
@@ -1880,7 +1879,7 @@ namespace StepWise.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_attachments_run_id_step_id_file_id");
 
-                    b.ToTable("attachments");
+                    b.ToTable("attachments", (string)null);
 
                     b.HasDiscriminator().HasValue("RunAttachment");
                 });
@@ -1893,7 +1892,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("bool_input_value");
 
-                    b.HasDiscriminator().HasValue(InputType.Boolean);
+                    b.HasDiscriminator().HasValue(0);
                 });
 
             modelBuilder.Entity("StepWise.Orchestration.FloatInput", b =>
@@ -1904,7 +1903,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("double precision")
                         .HasColumnName("float_input_value");
 
-                    b.HasDiscriminator().HasValue(InputType.Float);
+                    b.HasDiscriminator().HasValue(9);
                 });
 
             modelBuilder.Entity("StepWise.Orchestration.IntInput", b =>
@@ -1915,7 +1914,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("int_input_value");
 
-                    b.HasDiscriminator().HasValue(InputType.Int);
+                    b.HasDiscriminator().HasValue(10);
                 });
 
             modelBuilder.Entity("StepWise.Orchestration.StringInput", b =>
@@ -1926,7 +1925,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("string_input_value");
 
-                    b.HasDiscriminator().HasValue(InputType.String);
+                    b.HasDiscriminator().HasValue(8);
                 });
 
             modelBuilder.Entity("StepWise.Orchestration.InputStep", b =>
@@ -1969,7 +1968,7 @@ namespace StepWise.Data.Migrations
                     b.HasIndex("SubmitterId")
                         .HasDatabaseName("ix_wf_steps_submitter_id");
 
-                    b.HasDiscriminator().HasValue(StepType.Input);
+                    b.HasDiscriminator().HasValue(1);
                 });
 
             modelBuilder.Entity("StepWise.Orchestration.TaskStep", b =>
@@ -1993,7 +1992,7 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("token");
 
-                    b.HasDiscriminator().HasValue(StepType.Task);
+                    b.HasDiscriminator().HasValue(0);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

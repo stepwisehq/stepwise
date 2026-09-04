@@ -5,10 +5,10 @@ on:
   - workflow_dispatch
 
 env:
-  DOTNET_VERSION: 7.0.x
+  DOTNET_VERSION: 10.0.x
   NODE_VERSION: 18.0.x
   DOTNET_CONFIGURATION: Release
-  DOTNET_FRAMEWORK: net7.0
+  DOTNET_FRAMEWORK: net10.0
 
 jobs:
   build:
