@@ -11,12 +11,10 @@ using StepWise.Data.Models.Interceptors;
 using StepWise.Data.Models.Quartz;
 using StepWise.Orchestration;
 using StepWise.Data.Extensions;
-using NpgsqlTypes;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using StepWise.Data.Models.Intefaces;
 using System.Text.Json.Nodes;
 using StepWise.Data.Converters;
-using Npgsql;
 using StepWise.Server.Data.Extensions;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;
 using StepWise.Secrets;
@@ -137,8 +135,7 @@ public class StepWiseDbContext :
         if (InsideLINQPad) {
             optionsBuilder.UseSnakeCaseNamingConvention();
             optionsBuilder.EnableSensitiveDataLogging (true);
-            #pragma warning disable CS0618 // Type or member is obsolete
-            NpgsqlConnection.GlobalTypeMapper.MapStepWiseEnums();
+            optionsBuilder.UseNpgsql(o => o.MapStepWiseEnums());
         }
     }
 

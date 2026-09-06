@@ -36,6 +36,7 @@ using StepWise.Orchestration;
 using StepWise.Prose;
 using StepWise.Security;
 using StepWise.Server;
+using StepWise.Server.Data.Extensions;
 using StepWise.Server.Grpc.Services;
 using StepWise.Server.Security;
 using StepWise.Services;
@@ -130,22 +131,15 @@ var connStringBuilder = new NpgsqlConnectionStringBuilder(connectionString) {
     Password = dataOptions.DbPassword
 };
 
-var dbDataSource = new NpgsqlDataSourceBuilder(connStringBuilder.ToString());
-    dbDataSource
-    .MapEnum<InputType>()
-    .MapEnum<RunStatus>()
-    .MapEnum<StepStatus>()
-    .MapEnum<StepType>();
-
-
 builder.Services.AddDbContextPool<StepWiseDbContext>(options =>
     options
     .AddInterceptors(new SelectForUpdateCommandInterceptor())
-    .UseNpgsql(dbDataSource.Build(), options =>
+    .UseNpgsql(connStringBuilder.ToString(), options =>
         options
+            .MapStepWiseEnums()
             .MigrationsHistoryTable("__ef_migrations_history"))
     // .UseModel(StepWiseDbContextModel.Instance)
-    .UseSnakeCaseNamingConvention());
+    );
 if (builder.Environment.EnvironmentName == "Development") {
     LinqToDB.Data.DataConnection.TurnTraceSwitchOn();
     LinqToDB.Data.DataConnection.WriteTraceLine = (message, displayName, level) => { Console.WriteLine($"{message} {displayName}"); };

@@ -81,12 +81,6 @@ public class OrchestrationEntityConfiguration {
 
 
     public void Configure(ModelBuilder builder) {
-        builder
-            .HasPostgresEnum<StepStatus>()
-            .HasPostgresEnum<RunStatus>()
-            .HasPostgresEnum<InputType>()
-            .HasPostgresEnum<StepType>();
-
         ConfigureWorkflow(builder.Entity<Workflow>());
         ConfigureWorkflowRevision(builder.Entity<WorkflowRevision>());
         Configure(builder.Entity<Run>());
