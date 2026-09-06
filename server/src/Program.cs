@@ -155,7 +155,6 @@ if (config?.DataProtection.AwsSsm is not null) {
 
 
 // builder.Services.AddDatabaseDeveloperPageExceptionFilter();
-Console.WriteLine(connStringBuilder.ToString());
 // Add Quartz
 // builder.Services.AddQuartz(q => {
 //     q.UseMicrosoftDependencyInjectionJobFactory();

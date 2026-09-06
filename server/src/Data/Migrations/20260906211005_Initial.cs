@@ -17,27 +17,13 @@ namespace StepWise.Data.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AlterDatabase()
-                .Annotation("Npgsql:Enum:execution_status", "running,succeeded,failed,timed_out,aborted")
-                .Annotation("Npgsql:Enum:prompt_type", "boolean,text,doc,number,date,file,approval,ack")
-                .Annotation("Npgsql:Enum:step_status", "pending,running,succeeded,failed,aborted")
-                .Annotation("Npgsql:Enum:step_type", "task,prompt,pass,success,fail,group")
+                .Annotation("Npgsql:Enum:input_type", "ack,approval,boolean,date,doc,file,float,int,number,string,text")
+                .Annotation("Npgsql:Enum:run_status", "aborted,failed,running,succeeded,timed_out")
+                .Annotation("Npgsql:Enum:step_status", "aborted,failed,pending,running,succeeded")
+                .Annotation("Npgsql:Enum:step_type", "fail,group,input,pass,success,task")
                 .Annotation("Npgsql:PostgresExtension:btree_gin", ",,")
                 .Annotation("Npgsql:PostgresExtension:citext", ",,")
                 .Annotation("Npgsql:PostgresExtension:pg_trgm", ",,");
-
-            migrationBuilder.CreateTable(
-                name: "asp_net_roles",
-                columns: table => new
-                {
-                    id = table.Column<Guid>(type: "uuid", nullable: false),
-                    name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                    normalized_name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                    concurrency_stamp = table.Column<string>(type: "text", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_asp_net_roles", x => x.id);
-                });
 
             migrationBuilder.CreateTable(
                 name: "data_protection_keys",
@@ -102,7 +88,7 @@ namespace StepWise.Data.Migrations
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     name = table.Column<string>(type: "text", nullable: false),
                     key = table.Column<string>(type: "citext", nullable: false),
-                    email_domain = table.Column<string>(type: "citext", nullable: false)
+                    email_domain = table.Column<string>(type: "citext", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -167,7 +153,8 @@ namespace StepWise.Data.Migrations
                     job_name = table.Column<string>(type: "text", nullable: true),
                     job_group = table.Column<string>(type: "text", nullable: true),
                     is_nonconcurrent = table.Column<bool>(type: "boolean", nullable: false),
-                    requests_recovery = table.Column<bool>(type: "boolean", nullable: true)
+                    requests_recovery = table.Column<bool>(type: "boolean", nullable: true),
+                    execution_group = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -292,6 +279,8 @@ namespace StepWise.Data.Migrations
                     end_time = table.Column<long>(type: "bigint", nullable: true),
                     calendar_name = table.Column<string>(type: "text", nullable: true),
                     misfire_instr = table.Column<short>(type: "smallint", nullable: true),
+                    misfire_orig_fire_time = table.Column<long>(type: "bigint", nullable: true),
+                    execution_group = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
                     job_data = table.Column<byte[]>(type: "bytea", nullable: true)
                 },
                 constraints: table =>
@@ -313,56 +302,17 @@ namespace StepWise.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "asp_net_role_claims",
-                columns: table => new
-                {
-                    id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    role_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    claim_type = table.Column<string>(type: "text", nullable: true),
-                    claim_value = table.Column<string>(type: "text", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_asp_net_role_claims", x => x.id);
-                    table.ForeignKey(
-                        name: "fk_asp_net_role_claims_asp_net_roles_role_id",
-                        column: x => x.role_id,
-                        principalTable: "asp_net_roles",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "asp_net_users",
+                name: "user_roles",
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
-                    org_id = table.Column<int>(type: "integer", nullable: false),
-                    user_name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                    normalized_user_name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                    email = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                    normalized_email = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                    email_confirmed = table.Column<bool>(type: "boolean", nullable: false),
-                    password_hash = table.Column<string>(type: "text", nullable: true),
-                    security_stamp = table.Column<string>(type: "text", nullable: true),
-                    concurrency_stamp = table.Column<string>(type: "text", nullable: true),
-                    phone_number = table.Column<string>(type: "text", nullable: true),
-                    phone_number_confirmed = table.Column<bool>(type: "boolean", nullable: false),
-                    two_factor_enabled = table.Column<bool>(type: "boolean", nullable: false),
-                    lockout_end = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    lockout_enabled = table.Column<bool>(type: "boolean", nullable: false),
-                    access_failed_count = table.Column<int>(type: "integer", nullable: false)
+                    name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    normalized_name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    concurrency_stamp = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_asp_net_users", x => x.id);
-                    table.ForeignKey(
-                        name: "fk_asp_net_users_orgs_org_id",
-                        column: x => x.org_id,
-                        principalTable: "orgs",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
+                    table.PrimaryKey("pk_user_roles", x => x.id);
                 });
 
             migrationBuilder.CreateTable(
@@ -388,6 +338,60 @@ namespace StepWise.Data.Migrations
                         principalTable: "orgs",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "secrets",
+                columns: table => new
+                {
+                    id = table.Column<Guid>(type: "uuid", nullable: false),
+                    org_id = table.Column<int>(type: "integer", nullable: false),
+                    workspace_id = table.Column<int>(type: "integer", nullable: true),
+                    name = table.Column<string>(type: "citext", maxLength: 64, nullable: false),
+                    value = table.Column<byte[]>(type: "bytea", maxLength: 32768, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_secrets", x => x.id);
+                    table.ForeignKey(
+                        name: "fk_secrets_orgs_org_id",
+                        column: x => x.org_id,
+                        principalTable: "orgs",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "users",
+                columns: table => new
+                {
+                    id = table.Column<Guid>(type: "uuid", nullable: false),
+                    org_id = table.Column<int>(type: "integer", nullable: true),
+                    is_sys_admin = table.Column<bool>(type: "boolean", nullable: false),
+                    avatar_url = table.Column<string>(type: "text", nullable: true),
+                    user_name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    normalized_user_name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    email = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    normalized_email = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    email_confirmed = table.Column<bool>(type: "boolean", nullable: false),
+                    password_hash = table.Column<string>(type: "text", nullable: true),
+                    security_stamp = table.Column<string>(type: "text", nullable: true),
+                    concurrency_stamp = table.Column<string>(type: "text", nullable: true),
+                    phone_number = table.Column<string>(type: "text", nullable: true),
+                    phone_number_confirmed = table.Column<bool>(type: "boolean", nullable: false),
+                    two_factor_enabled = table.Column<bool>(type: "boolean", nullable: false),
+                    lockout_end = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    lockout_enabled = table.Column<bool>(type: "boolean", nullable: false),
+                    access_failed_count = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_users", x => x.id);
+                    table.ForeignKey(
+                        name: "fk_users_orgs_org_id",
+                        column: x => x.org_id,
+                        principalTable: "orgs",
+                        principalColumn: "id");
                 });
 
             migrationBuilder.CreateTable(
@@ -444,86 +448,22 @@ namespace StepWise.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "asp_net_user_claims",
+                name: "user_role_claims",
                 columns: table => new
                 {
                     id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    user_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    role_id = table.Column<Guid>(type: "uuid", nullable: false),
                     claim_type = table.Column<string>(type: "text", nullable: true),
                     claim_value = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_asp_net_user_claims", x => x.id);
+                    table.PrimaryKey("pk_user_role_claims", x => x.id);
                     table.ForeignKey(
-                        name: "fk_asp_net_user_claims_asp_net_users_user_id",
-                        column: x => x.user_id,
-                        principalTable: "asp_net_users",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "asp_net_user_logins",
-                columns: table => new
-                {
-                    login_provider = table.Column<string>(type: "text", nullable: false),
-                    provider_key = table.Column<string>(type: "text", nullable: false),
-                    provider_display_name = table.Column<string>(type: "text", nullable: true),
-                    user_id = table.Column<Guid>(type: "uuid", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_asp_net_user_logins", x => new { x.login_provider, x.provider_key });
-                    table.ForeignKey(
-                        name: "fk_asp_net_user_logins_asp_net_users_user_id",
-                        column: x => x.user_id,
-                        principalTable: "asp_net_users",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "asp_net_user_roles",
-                columns: table => new
-                {
-                    user_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    role_id = table.Column<Guid>(type: "uuid", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_asp_net_user_roles", x => new { x.user_id, x.role_id });
-                    table.ForeignKey(
-                        name: "fk_asp_net_user_roles_asp_net_roles_role_id",
+                        name: "fk_user_role_claims_user_roles_role_id",
                         column: x => x.role_id,
-                        principalTable: "asp_net_roles",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_asp_net_user_roles_asp_net_users_user_id",
-                        column: x => x.user_id,
-                        principalTable: "asp_net_users",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "asp_net_user_tokens",
-                columns: table => new
-                {
-                    user_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    login_provider = table.Column<string>(type: "text", nullable: false),
-                    name = table.Column<string>(type: "text", nullable: false),
-                    value = table.Column<string>(type: "text", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_asp_net_user_tokens", x => new { x.user_id, x.login_provider, x.name });
-                    table.ForeignKey(
-                        name: "fk_asp_net_user_tokens_asp_net_users_user_id",
-                        column: x => x.user_id,
-                        principalTable: "asp_net_users",
+                        principalTable: "user_roles",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -547,6 +487,116 @@ namespace StepWise.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "user_claims",
+                columns: table => new
+                {
+                    id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    user_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    claim_type = table.Column<string>(type: "text", nullable: true),
+                    claim_value = table.Column<string>(type: "text", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_user_claims", x => x.id);
+                    table.ForeignKey(
+                        name: "fk_user_claims_users_user_id",
+                        column: x => x.user_id,
+                        principalTable: "users",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "user_logins",
+                columns: table => new
+                {
+                    login_provider = table.Column<string>(type: "text", nullable: false),
+                    provider_key = table.Column<string>(type: "text", nullable: false),
+                    provider_display_name = table.Column<string>(type: "text", nullable: true),
+                    user_id = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_user_logins", x => new { x.login_provider, x.provider_key });
+                    table.ForeignKey(
+                        name: "fk_user_logins_users_user_id",
+                        column: x => x.user_id,
+                        principalTable: "users",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "user_org_memberships",
+                columns: table => new
+                {
+                    org_id = table.Column<int>(type: "integer", nullable: false),
+                    user_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    is_primary = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_user_org_memberships", x => new { x.org_id, x.user_id });
+                    table.ForeignKey(
+                        name: "fk_user_org_memberships_orgs_org_id",
+                        column: x => x.org_id,
+                        principalTable: "orgs",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_user_org_memberships_users_user_id",
+                        column: x => x.user_id,
+                        principalTable: "users",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "user_role_memberships",
+                columns: table => new
+                {
+                    user_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    role_id = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_user_role_memberships", x => new { x.user_id, x.role_id });
+                    table.ForeignKey(
+                        name: "fk_user_role_memberships_user_roles_role_id",
+                        column: x => x.role_id,
+                        principalTable: "user_roles",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_user_role_memberships_users_user_id",
+                        column: x => x.user_id,
+                        principalTable: "users",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "user_tokens",
+                columns: table => new
+                {
+                    user_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    login_provider = table.Column<string>(type: "text", nullable: false),
+                    name = table.Column<string>(type: "text", nullable: false),
+                    value = table.Column<string>(type: "text", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_user_tokens", x => new { x.user_id, x.login_provider, x.name });
+                    table.ForeignKey(
+                        name: "fk_user_tokens_users_user_id",
+                        column: x => x.user_id,
+                        principalTable: "users",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "wf_revisions",
                 columns: table => new
                 {
@@ -563,13 +613,13 @@ namespace StepWise.Data.Migrations
                 {
                     table.PrimaryKey("pk_wf_revisions", x => new { x.workflow_id, x.revision });
                     table.ForeignKey(
-                        name: "fk_workflow_revisions_orgs_org_id",
+                        name: "fk_wf_revisions_orgs_org_id",
                         column: x => x.org_id,
                         principalTable: "orgs",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "fk_workflow_revisions_workflows_workflow_id",
+                        name: "fk_wf_revisions_workflows_workflow_id",
                         column: x => x.workflow_id,
                         principalTable: "workflows",
                         principalColumn: "id",
@@ -591,15 +641,15 @@ namespace StepWise.Data.Migrations
                 {
                     table.PrimaryKey("pk_docs", x => x.id);
                     table.ForeignKey(
-                        name: "fk_docs_asp_net_users_author_id",
-                        column: x => x.author_id,
-                        principalTable: "asp_net_users",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "fk_docs_orgs_org_id",
                         column: x => x.org_id,
                         principalTable: "orgs",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_docs_users_author_id",
+                        column: x => x.author_id,
+                        principalTable: "users",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
@@ -611,12 +661,12 @@ namespace StepWise.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "wf_executions",
+                name: "wf_runs",
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
-                    status = table.Column<RunStatus>(type: "execution_status", nullable: false),
+                    status = table.Column<RunStatus>(type: "run_status", nullable: false),
                     workflow_id = table.Column<Guid>(type: "uuid", nullable: false),
                     workflow_revision = table.Column<int>(type: "integer", nullable: false),
                     author_id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -629,15 +679,15 @@ namespace StepWise.Data.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_executions", x => x.id);
+                    table.PrimaryKey("pk_wf_runs", x => x.id);
                     table.ForeignKey(
-                        name: "fk_executions_users_author_id",
+                        name: "fk_wf_runs_users_author_id",
                         column: x => x.author_id,
-                        principalTable: "asp_net_users",
+                        principalTable: "users",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "fk_executions_workflow_revisions_workflow_temp_id",
+                        name: "fk_wf_runs_wf_revisions_workflow_id_workflow_revision",
                         columns: x => new { x.workflow_id, x.workflow_revision },
                         principalTable: "wf_revisions",
                         principalColumns: new[] { "workflow_id", "revision" },
@@ -667,7 +717,7 @@ namespace StepWise.Data.Migrations
                     table.ForeignKey(
                         name: "fk_doc_commits_users_author_id",
                         column: x => x.author_id,
-                        principalTable: "asp_net_users",
+                        principalTable: "users",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -743,7 +793,7 @@ namespace StepWise.Data.Migrations
                     table.ForeignKey(
                         name: "fk_runbooks_users_author_id",
                         column: x => x.author_id,
-                        principalTable: "asp_net_users",
+                        principalTable: "users",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
@@ -766,18 +816,18 @@ namespace StepWise.Data.Migrations
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
-                    execution_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    run_id = table.Column<Guid>(type: "uuid", nullable: false),
                     input_step_id = table.Column<Guid>(type: "uuid", nullable: true),
                     output_step_id = table.Column<Guid>(type: "uuid", nullable: true),
-                    data = table.Column<JsonElement>(type: "json", nullable: false)
+                    data = table.Column<string>(type: "json", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_execution_data", x => x.id);
+                    table.PrimaryKey("pk_wf_data", x => x.id);
                     table.ForeignKey(
-                        name: "fk_execution_data_executions_execution_id",
-                        column: x => x.execution_id,
-                        principalTable: "wf_executions",
+                        name: "fk_wf_data_wf_runs_run_id",
+                        column: x => x.run_id,
+                        principalTable: "wf_runs",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -792,7 +842,9 @@ namespace StepWise.Data.Migrations
                     name = table.Column<string>(type: "text", nullable: true),
                     org_id = table.Column<int>(type: "integer", nullable: false),
                     status = table.Column<StepStatus>(type: "step_status", nullable: false),
-                    execution_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    error = table.Column<string>(type: "text", nullable: true),
+                    error_cause = table.Column<string>(type: "text", nullable: true),
+                    run_id = table.Column<Guid>(type: "uuid", nullable: false),
                     next_step_key = table.Column<string>(type: "text", nullable: true),
                     is_terminal = table.Column<bool>(type: "boolean", nullable: false),
                     started_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
@@ -800,6 +852,13 @@ namespace StepWise.Data.Migrations
                     duration = table.Column<TimeSpan>(type: "interval", nullable: true),
                     spec = table.Column<string>(type: "text", nullable: false),
                     step_type = table.Column<StepType>(type: "step_type", nullable: false),
+                    approved = table.Column<bool>(type: "boolean", nullable: true),
+                    reviewed_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    reviewer_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    submitter_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    submitted_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    review_users = table.Column<List<Guid>>(type: "uuid[]", nullable: true),
+                    review_groups = table.Column<List<Guid>>(type: "uuid[]", nullable: true),
                     task = table.Column<string>(type: "text", nullable: true),
                     token = table.Column<Guid>(type: "uuid", nullable: true),
                     task_output = table.Column<string>(type: "json", nullable: true),
@@ -807,55 +866,21 @@ namespace StepWise.Data.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_execution_steps", x => x.id);
+                    table.PrimaryKey("pk_wf_steps", x => x.id);
                     table.ForeignKey(
-                        name: "fk_wf_steps_wf_executions_execution_id",
-                        column: x => x.execution_id,
-                        principalTable: "wf_executions",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "runbook_executions",
-                columns: table => new
-                {
-                    id = table.Column<Guid>(type: "uuid", nullable: false),
-                    org_id = table.Column<int>(type: "integer", nullable: false),
-                    runbook_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    workflow_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    workflow_revision = table.Column<int>(type: "integer", nullable: false),
-                    doc_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    doc_version = table.Column<int>(type: "integer", nullable: false),
-                    execution_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_runbook_executions", x => x.id);
+                        name: "fk_wf_steps_users_reviewer_id",
+                        column: x => x.reviewer_id,
+                        principalTable: "users",
+                        principalColumn: "id");
                     table.ForeignKey(
-                        name: "fk_runbook_executions_doc_snapshots_doc_id_doc_version",
-                        columns: x => new { x.doc_id, x.doc_version },
-                        principalTable: "doc_snapshots",
-                        principalColumns: new[] { "doc_id", "version" },
-                        onDelete: ReferentialAction.Cascade);
+                        name: "fk_wf_steps_users_submitter_id",
+                        column: x => x.submitter_id,
+                        principalTable: "users",
+                        principalColumn: "id");
                     table.ForeignKey(
-                        name: "fk_runbook_executions_executions_execution_id",
-                        column: x => x.execution_id,
-                        principalTable: "wf_executions",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_runbook_executions_orgs_org_id",
-                        column: x => x.org_id,
-                        principalTable: "orgs",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_runbook_executions_runbooks_runbook_id",
-                        column: x => x.runbook_id,
-                        principalTable: "runbooks",
+                        name: "fk_wf_steps_wf_runs_run_id",
+                        column: x => x.run_id,
+                        principalTable: "wf_runs",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -920,7 +945,7 @@ namespace StepWise.Data.Migrations
                 {
                     table.PrimaryKey("pk_runbook_publications", x => x.id);
                     table.ForeignKey(
-                        name: "fk_runbook_publications_doc_snapshots_doc_snapshot_doc_id_doc_snap",
+                        name: "fk_runbook_publications_doc_snapshot",
                         columns: x => new { x.doc_snapshot_doc_id, x.doc_snapshot_version },
                         principalTable: "doc_snapshots",
                         principalColumns: new[] { "doc_id", "version" },
@@ -946,6 +971,50 @@ namespace StepWise.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "runbook_runs",
+                columns: table => new
+                {
+                    id = table.Column<Guid>(type: "uuid", nullable: false),
+                    org_id = table.Column<int>(type: "integer", nullable: false),
+                    runbook_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    workflow_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    workflow_revision = table.Column<int>(type: "integer", nullable: false),
+                    doc_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    doc_version = table.Column<int>(type: "integer", nullable: false),
+                    run_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_runbook_runs", x => x.id);
+                    table.ForeignKey(
+                        name: "fk_runbook_runs_doc_snapshots_doc_id_doc_version",
+                        columns: x => new { x.doc_id, x.doc_version },
+                        principalTable: "doc_snapshots",
+                        principalColumns: new[] { "doc_id", "version" },
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_runbook_runs_orgs_org_id",
+                        column: x => x.org_id,
+                        principalTable: "orgs",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_runbook_runs_runbooks_runbook_id",
+                        column: x => x.runbook_id,
+                        principalTable: "runbooks",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_runbook_runs_wf_runs_run_id",
+                        column: x => x.run_id,
+                        principalTable: "wf_runs",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "attachments",
                 columns: table => new
                 {
@@ -955,9 +1024,9 @@ namespace StepWise.Data.Migrations
                     file_id = table.Column<Guid>(type: "uuid", nullable: false),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    discriminator = table.Column<string>(type: "character varying(21)", maxLength: 21, nullable: false),
+                    discriminator = table.Column<string>(type: "character varying(13)", maxLength: 13, nullable: false),
                     doc_id = table.Column<Guid>(type: "uuid", nullable: true),
-                    execution_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    run_id = table.Column<Guid>(type: "uuid", nullable: true),
                     step_id = table.Column<Guid>(type: "uuid", nullable: true)
                 },
                 constraints: table =>
@@ -967,17 +1036,6 @@ namespace StepWise.Data.Migrations
                         name: "fk_attachments_docs_doc_id",
                         column: x => x.doc_id,
                         principalTable: "docs",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_attachments_execution_steps_step_id",
-                        column: x => x.step_id,
-                        principalTable: "wf_steps",
-                        principalColumn: "id");
-                    table.ForeignKey(
-                        name: "fk_attachments_executions_execution_id",
-                        column: x => x.execution_id,
-                        principalTable: "wf_executions",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
@@ -995,13 +1053,24 @@ namespace StepWise.Data.Migrations
                     table.ForeignKey(
                         name: "fk_attachments_users_author_id",
                         column: x => x.author_id,
-                        principalTable: "asp_net_users",
+                        principalTable: "users",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_attachments_wf_runs_run_id",
+                        column: x => x.run_id,
+                        principalTable: "wf_runs",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_attachments_wf_steps_step_id",
+                        column: x => x.step_id,
+                        principalTable: "wf_steps",
+                        principalColumn: "id");
                 });
 
             migrationBuilder.CreateTable(
-                name: "wf_prompts",
+                name: "wf_inputs",
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -1009,116 +1078,27 @@ namespace StepWise.Data.Migrations
                     name = table.Column<string>(type: "text", nullable: true),
                     step_id = table.Column<Guid>(type: "uuid", nullable: false),
                     is_satisfied = table.Column<bool>(type: "boolean", nullable: false),
-                    prompt_type = table.Column<InputType>(type: "prompt_type", nullable: false),
-                    users = table.Column<List<Guid>>(type: "uuid[]", nullable: true),
-                    groups = table.Column<List<Guid>>(type: "uuid[]", nullable: true)
+                    input_type = table.Column<InputType>(type: "input_type", nullable: false),
+                    bool_input_value = table.Column<bool>(type: "boolean", nullable: true),
+                    float_input_value = table.Column<double>(type: "double precision", nullable: true),
+                    int_input_value = table.Column<long>(type: "bigint", nullable: true),
+                    string_input_value = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_execution_prompts", x => x.id);
+                    table.PrimaryKey("pk_wf_inputs", x => x.id);
                     table.ForeignKey(
-                        name: "fk_execution_prompts_execution_steps_step_id",
+                        name: "fk_wf_inputs_wf_steps_step_id",
                         column: x => x.step_id,
                         principalTable: "wf_steps",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            migrationBuilder.CreateTable(
-                name: "wf_responses",
-                columns: table => new
-                {
-                    id = table.Column<Guid>(type: "uuid", nullable: false),
-                    prompt_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    author_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
-                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    step_id = table.Column<Guid>(type: "uuid", nullable: true),
-                    execution_id = table.Column<Guid>(type: "uuid", nullable: true),
-                    prompt_step_id = table.Column<Guid>(type: "uuid", nullable: true),
-                    response_type = table.Column<InputType>(type: "prompt_type", nullable: false),
-                    ack_prompt_id = table.Column<Guid>(type: "uuid", nullable: true),
-                    decision = table.Column<bool>(type: "boolean", nullable: true),
-                    approval_prompt_id = table.Column<Guid>(type: "uuid", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_execution_responses", x => x.id);
-                    table.ForeignKey(
-                        name: "fk_execution_responses_asp_net_users_author_id",
-                        column: x => x.author_id,
-                        principalTable: "asp_net_users",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_execution_responses_execution_prompts_prompt_id",
-                        column: x => x.prompt_id,
-                        principalTable: "wf_prompts",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_wf_responses_wf_prompts_ack_prompt_id",
-                        column: x => x.ack_prompt_id,
-                        principalTable: "wf_prompts",
-                        principalColumn: "id");
-                    table.ForeignKey(
-                        name: "fk_wf_responses_wf_prompts_approval_prompt_id",
-                        column: x => x.approval_prompt_id,
-                        principalTable: "wf_prompts",
-                        principalColumn: "id");
-                    table.ForeignKey(
-                        name: "fk_wf_responses_wf_steps_prompt_step_id",
-                        column: x => x.prompt_step_id,
-                        principalTable: "wf_steps",
-                        principalColumn: "id");
-                });
-
             migrationBuilder.InsertData(
                 table: "stepwise_system",
                 columns: new[] { "id", "is_initialized" },
                 values: new object[] { 1, false });
-
-            migrationBuilder.CreateIndex(
-                name: "ix_asp_net_role_claims_role_id",
-                table: "asp_net_role_claims",
-                column: "role_id");
-
-            migrationBuilder.CreateIndex(
-                name: "role_name_index",
-                table: "asp_net_roles",
-                column: "normalized_name",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "ix_asp_net_user_claims_user_id",
-                table: "asp_net_user_claims",
-                column: "user_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_asp_net_user_logins_user_id",
-                table: "asp_net_user_logins",
-                column: "user_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_asp_net_user_roles_role_id",
-                table: "asp_net_user_roles",
-                column: "role_id");
-
-            migrationBuilder.CreateIndex(
-                name: "email_index",
-                table: "asp_net_users",
-                column: "normalized_email");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_asp_net_users_org_id",
-                table: "asp_net_users",
-                column: "org_id");
-
-            migrationBuilder.CreateIndex(
-                name: "user_name_index",
-                table: "asp_net_users",
-                column: "normalized_user_name",
-                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "ix_attachments_author_id",
@@ -1131,12 +1111,6 @@ namespace StepWise.Data.Migrations
                 column: "doc_id");
 
             migrationBuilder.CreateIndex(
-                name: "ix_attachments_execution_id_step_id_file_id",
-                table: "attachments",
-                columns: new[] { "execution_id", "step_id", "file_id" },
-                unique: true);
-
-            migrationBuilder.CreateIndex(
                 name: "ix_attachments_file_id",
                 table: "attachments",
                 column: "file_id");
@@ -1145,6 +1119,12 @@ namespace StepWise.Data.Migrations
                 name: "ix_attachments_org_id",
                 table: "attachments",
                 column: "org_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_attachments_run_id_step_id_file_id",
+                table: "attachments",
+                columns: new[] { "run_id", "step_id", "file_id" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "ix_attachments_step_id",
@@ -1222,6 +1202,11 @@ namespace StepWise.Data.Migrations
                 column: "job_name");
 
             migrationBuilder.CreateIndex(
+                name: "ix_qrtz_fired_triggers_requests_recovery",
+                table: "qrtz_fired_triggers",
+                column: "requests_recovery");
+
+            migrationBuilder.CreateIndex(
                 name: "ix_qrtz_fired_triggers_sched_name_trigger_name_trigger_group",
                 table: "qrtz_fired_triggers",
                 columns: new[] { "sched_name", "trigger_name", "trigger_group" });
@@ -1257,27 +1242,7 @@ namespace StepWise.Data.Migrations
                 column: "trigger_state");
 
             migrationBuilder.CreateIndex(
-                name: "ix_runbook_executions_doc_id_doc_version",
-                table: "runbook_executions",
-                columns: new[] { "doc_id", "doc_version" });
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbook_executions_execution_id",
-                table: "runbook_executions",
-                column: "execution_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbook_executions_org_id",
-                table: "runbook_executions",
-                column: "org_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbook_executions_runbook_id",
-                table: "runbook_executions",
-                column: "runbook_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbook_fts_org_id_workspace_id_name_author_id_contributor_",
+                name: "ix_runbook_fts_search",
                 table: "runbook_fts",
                 columns: new[] { "org_id", "workspace_id", "name", "author_id", "contributor_ids", "runbook_created_at", "runbook_updated_at", "search_vector" })
                 .Annotation("Npgsql:IndexMethod", "GIN")
@@ -1289,7 +1254,7 @@ namespace StepWise.Data.Migrations
                 column: "workspace_id");
 
             migrationBuilder.CreateIndex(
-                name: "ix_runbook_publications_doc_snapshot_doc_id_doc_snapshot_versi",
+                name: "ix_runbook_publications_doc_snapshot",
                 table: "runbook_publications",
                 columns: new[] { "doc_snapshot_doc_id", "doc_snapshot_version" });
 
@@ -1307,6 +1272,26 @@ namespace StepWise.Data.Migrations
                 name: "ix_runbook_publications_workflow_id",
                 table: "runbook_publications",
                 column: "workflow_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_runbook_runs_doc_id_doc_version",
+                table: "runbook_runs",
+                columns: new[] { "doc_id", "doc_version" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_runbook_runs_org_id",
+                table: "runbook_runs",
+                column: "org_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_runbook_runs_run_id",
+                table: "runbook_runs",
+                column: "run_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_runbook_runs_runbook_id",
+                table: "runbook_runs",
+                column: "runbook_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_runbooks_author_id",
@@ -1349,61 +1334,100 @@ namespace StepWise.Data.Migrations
                 column: "workspace_id");
 
             migrationBuilder.CreateIndex(
-                name: "ix_execution_data_execution_id",
+                name: "ix_secrets_org_id_workspace_id_name",
+                table: "secrets",
+                columns: new[] { "org_id", "workspace_id", "name" },
+                unique: true)
+                .Annotation("Npgsql:NullsDistinct", false);
+
+            migrationBuilder.CreateIndex(
+                name: "ix_user_claims_user_id",
+                table: "user_claims",
+                column: "user_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_user_logins_user_id",
+                table: "user_logins",
+                column: "user_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_user_org_memberships_user_id",
+                table: "user_org_memberships",
+                column: "user_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_user_role_claims_role_id",
+                table: "user_role_claims",
+                column: "role_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_user_role_memberships_role_id",
+                table: "user_role_memberships",
+                column: "role_id");
+
+            migrationBuilder.CreateIndex(
+                name: "role_name_index",
+                table: "user_roles",
+                column: "normalized_name",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "email_index",
+                table: "users",
+                column: "normalized_email");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_users_org_id",
+                table: "users",
+                column: "org_id");
+
+            migrationBuilder.CreateIndex(
+                name: "user_name_index",
+                table: "users",
+                column: "normalized_user_name",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "ix_wf_data_run_id",
                 table: "wf_data",
-                column: "execution_id");
+                column: "run_id");
 
             migrationBuilder.CreateIndex(
-                name: "ix_executions_author_id",
-                table: "wf_executions",
-                column: "author_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_wf_executions_workflow_id_workflow_revision",
-                table: "wf_executions",
-                columns: new[] { "workflow_id", "workflow_revision" });
-
-            migrationBuilder.CreateIndex(
-                name: "ix_wf_prompts_step_id_key",
-                table: "wf_prompts",
+                name: "ix_wf_inputs_step_id_key",
+                table: "wf_inputs",
                 columns: new[] { "step_id", "key" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "ix_execution_responses_author_id",
-                table: "wf_responses",
-                column: "author_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_execution_responses_prompt_id",
-                table: "wf_responses",
-                column: "prompt_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_wf_responses_ack_prompt_id",
-                table: "wf_responses",
-                column: "ack_prompt_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_wf_responses_approval_prompt_id",
-                table: "wf_responses",
-                column: "approval_prompt_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_wf_responses_prompt_step_id",
-                table: "wf_responses",
-                column: "prompt_step_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_workflow_revisions_org_id",
+                name: "ix_wf_revisions_org_id",
                 table: "wf_revisions",
                 column: "org_id");
 
             migrationBuilder.CreateIndex(
-                name: "ix_wf_steps_execution_id_key",
+                name: "ix_wf_runs_author_id",
+                table: "wf_runs",
+                column: "author_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_wf_runs_workflow_id_workflow_revision",
+                table: "wf_runs",
+                columns: new[] { "workflow_id", "workflow_revision" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_wf_steps_reviewer_id",
                 table: "wf_steps",
-                columns: new[] { "execution_id", "key" },
+                column: "reviewer_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_wf_steps_run_id_key",
+                table: "wf_steps",
+                columns: new[] { "run_id", "key" },
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "ix_wf_steps_submitter_id",
+                table: "wf_steps",
+                column: "submitter_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_workflows_org_id",
@@ -1431,21 +1455,6 @@ namespace StepWise.Data.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "asp_net_role_claims");
-
-            migrationBuilder.DropTable(
-                name: "asp_net_user_claims");
-
-            migrationBuilder.DropTable(
-                name: "asp_net_user_logins");
-
-            migrationBuilder.DropTable(
-                name: "asp_net_user_roles");
-
-            migrationBuilder.DropTable(
-                name: "asp_net_user_tokens");
-
             migrationBuilder.DropTable(
                 name: "attachments");
 
@@ -1498,25 +1507,43 @@ namespace StepWise.Data.Migrations
                 name: "qrtz_triggers");
 
             migrationBuilder.DropTable(
-                name: "runbook_executions");
-
-            migrationBuilder.DropTable(
                 name: "runbook_fts");
 
             migrationBuilder.DropTable(
                 name: "runbook_publications");
 
             migrationBuilder.DropTable(
+                name: "runbook_runs");
+
+            migrationBuilder.DropTable(
+                name: "secrets");
+
+            migrationBuilder.DropTable(
                 name: "stepwise_system");
+
+            migrationBuilder.DropTable(
+                name: "user_claims");
+
+            migrationBuilder.DropTable(
+                name: "user_logins");
+
+            migrationBuilder.DropTable(
+                name: "user_org_memberships");
+
+            migrationBuilder.DropTable(
+                name: "user_role_claims");
+
+            migrationBuilder.DropTable(
+                name: "user_role_memberships");
+
+            migrationBuilder.DropTable(
+                name: "user_tokens");
 
             migrationBuilder.DropTable(
                 name: "wf_data");
 
             migrationBuilder.DropTable(
-                name: "wf_responses");
-
-            migrationBuilder.DropTable(
-                name: "asp_net_roles");
+                name: "wf_inputs");
 
             migrationBuilder.DropTable(
                 name: "files");
@@ -1528,28 +1555,28 @@ namespace StepWise.Data.Migrations
                 name: "runbooks");
 
             migrationBuilder.DropTable(
-                name: "wf_prompts");
-
-            migrationBuilder.DropTable(
-                name: "docs");
+                name: "user_roles");
 
             migrationBuilder.DropTable(
                 name: "wf_steps");
 
             migrationBuilder.DropTable(
+                name: "docs");
+
+            migrationBuilder.DropTable(
+                name: "wf_runs");
+
+            migrationBuilder.DropTable(
                 name: "workspaces");
 
             migrationBuilder.DropTable(
-                name: "wf_executions");
-
-            migrationBuilder.DropTable(
-                name: "item_containers");
-
-            migrationBuilder.DropTable(
-                name: "asp_net_users");
+                name: "users");
 
             migrationBuilder.DropTable(
                 name: "wf_revisions");
+
+            migrationBuilder.DropTable(
+                name: "item_containers");
 
             migrationBuilder.DropTable(
                 name: "workflows");

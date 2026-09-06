@@ -146,6 +146,14 @@ public class StepWiseDbContext :
         base.OnModelCreating(builder);
         // MigrateTablenamesToPostgres(builder);
 
+        builder.Entity<ApplicationUser>().ToTable("users");
+        builder.Entity<IdentityUserClaim<Guid>>().ToTable("user_claims");
+        builder.Entity<IdentityUserLogin<Guid>>().ToTable("user_logins");
+        builder.Entity<IdentityUserToken<Guid>>().ToTable("user_tokens");
+        builder.Entity<IdentityUserRole<Guid>>().ToTable("user_role_memberships");
+        builder.Entity<IdentityRole<Guid>>().ToTable("user_roles");
+        builder.Entity<IdentityRoleClaim<Guid>>().ToTable("user_role_claims");
+
         builder.Entity<ApplicationUser>()
             .HasMany(u => u.Orgs)
             .WithMany()
@@ -162,8 +170,20 @@ public class StepWiseDbContext :
                 "english",  // Text search config
                 p => new { p.Name, p.DocString })  // Included properties
             .HasIndex(p => new {p.OrgId, p.WorkspaceId, p.Name, p.AuthorId, p.ContributorIds, p.RunbookCreatedAt, p.RunbookUpdatedAt, p.SearchVector})
+            .HasDatabaseName("ix_runbook_fts_search")
             .HasMethod("GIN")
             .HasOperators(null!, null!, "gin_trgm_ops", null!, null!, null!, null!, null!);
+
+        // Convention names exceed Postgres's 63-char identifier limit
+        builder.Entity<RunbookPublication>()
+            .HasOne(p => p.DocSnapshot)
+            .WithMany()
+            .HasForeignKey("DocSnapshotDocId", "DocSnapshotVersion")
+            .HasConstraintName("fk_runbook_publications_doc_snapshot");
+
+        builder.Entity<RunbookPublication>()
+            .HasIndex("DocSnapshotDocId", "DocSnapshotVersion")
+            .HasDatabaseName("ix_runbook_publications_doc_snapshot");
 
         builder.Entity<FtsRewrite>()
             .Property(r => r.Target)
