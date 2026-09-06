@@ -129,6 +129,8 @@ public class StepWiseDbContext :
             .Properties<JsonNode>()
             .HaveColumnType("json")
             .HaveConversion<JsonNodeConverter>();
+
+        configurationBuilder.Conventions.Add(_ => new PostgresSnakeCaseConvention());
     }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) {
@@ -145,7 +147,7 @@ public class StepWiseDbContext :
         builder.HasPostgresExtension("btree_gin");
         builder.HasPostgresExtension("pg_trgm");
         base.OnModelCreating(builder);
-        MigrateTablenamesToPostgres(builder);
+        // MigrateTablenamesToPostgres(builder);
 
         builder.Entity<ApplicationUser>()
             .HasMany(u => u.Orgs)

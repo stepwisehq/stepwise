@@ -1,3 +1,31 @@
+## Core Philosophy
+
+Implement the **best** solution, not the most defensive or enterprise-y one. We're building a product, not a NuGet library consumed by millions.
+
+### Guiding Principles
+
+1. **Modern C# First** - Use the latest C# 14+ features: primary constructors, collection expressions (`[]`), file-scoped namespaces, target-typed `new()`, pattern matching, and records where appropriate.
+
+2. **Minimal Complexity** - Solve the problem at hand without anticipating hypothetical future requirements. Add abstraction only when there's a concrete, immediate benefit.
+
+3. **Locality Over Indirection** - Keep related code together. Prefer a slightly longer file over spreading simple logic across many files. However, don't inline stylesheets or combine unrelated concerns.
+
+4. **Skip the Enterprise Ceremony** - We don't need:
+   - Interfaces for every class (only when genuinely needed for DI or testing)
+   - `sealed` on everything
+   - `IReadOnlyList<T>` return types for internal code
+   - Factories for factories
+   - Repository patterns wrapping EF Core
+   - Excessive defensive programming for internal code paths
+
+5. **Clarity Wins** - Code should be easy to read and understand. Favor explicit over clever. Use descriptive names that communicate intent.
+
+6. **Embrace the Tech Stack** - Use ASP.NET Core minimal APIs, Blazor Server with Fluent UI, EF Core's capabilities, and Microsoft.Extensions.AI features to their strengths rather than trying to abstract them away or force behavior around them.
+
+7. **Match ecosystem Conventions** - Follow the conventions of the libraries and frameworks we're using, as well as established, modern C# idioms to meet developer expectations and ensure consistency. Don't re-invent the wheel!
+
+8. **Let Systems Do Their Jobs** - Prefer working with the layout engine, framework lifecycle, data model, dependency injection container, and component library instead of manually coordinating behavior they already provide. Hard-coded coordination across a hierarchy is usually a design smell; look for the framework-native ownership boundary first.
+
 ## Libraries and Frameworks
 - Use pnpm for package management
 
@@ -26,34 +54,6 @@
 # Agent Guidelines
 
 This is an ASP.NET Core web application using .NET 10, Blazor Server, Fluent UI, Entity Framework Core with PostgreSQL, and Microsoft.Extensions.AI.
-
-## Core Philosophy
-
-Implement the **best** solution, not the most defensive or enterprise-y one. We're building a product, not a NuGet library consumed by millions.
-
-### Guiding Principles
-
-1. **Modern C# First** - Use the latest C# 14+ features: primary constructors, collection expressions (`[]`), file-scoped namespaces, target-typed `new()`, pattern matching, and records where appropriate.
-
-2. **Minimal Complexity** - Solve the problem at hand without anticipating hypothetical future requirements. Add abstraction only when there's a concrete, immediate benefit.
-
-3. **Locality Over Indirection** - Keep related code together. Prefer a slightly longer file over spreading simple logic across many files. However, don't inline stylesheets or combine unrelated concerns.
-
-4. **Skip the Enterprise Ceremony** - We don't need:
-   - Interfaces for every class (only when genuinely needed for DI or testing)
-   - `sealed` on everything
-   - `IReadOnlyList<T>` return types for internal code
-   - Factories for factories
-   - Repository patterns wrapping EF Core
-   - Excessive defensive programming for internal code paths
-
-5. **Clarity Wins** - Code should be easy to read and understand. Favor explicit over clever. Use descriptive names that communicate intent.
-
-6. **Embrace the Tech Stack** - Use ASP.NET Core minimal APIs, Blazor Server with Fluent UI, EF Core's capabilities, and Microsoft.Extensions.AI features to their strengths rather than trying to abstract them away or force behavior around them.
-
-7. **Match ecosystem Conventions** - Follow the conventions of the libraries and frameworks we're using, as well as established, modern C# idioms to meet developer expectations and ensure consistency. Don't re-invent the wheel!
-
-8. **Let Systems Do Their Jobs** - Prefer working with the layout engine, framework lifecycle, data model, dependency injection container, and component library instead of manually coordinating behavior they already provide. Hard-coded coordination across a hierarchy is usually a design smell; look for the framework-native ownership boundary first.
 
 ## Tech Stack Conventions
 

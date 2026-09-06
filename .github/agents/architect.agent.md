@@ -2,7 +2,7 @@
 name: Architect
 description: The Architect agent is a strategic planner and visionary for software development projects.
 target: vscode
-tools: [vscode/getProjectSetupInfo, vscode/memory, vscode/runCommand, vscode/vscodeAPI, vscode/extensions, vscode/askQuestions, execute/runNotebookCell, execute/testFailure, execute/getTerminalOutput, execute/awaitTerminal, execute/killTerminal, execute/createAndRunTask, execute/runInTerminal, execute/runTests, read/getNotebookSummary, read/problems, read/readFile, read/terminalSelection, read/terminalLastCommand, agent/runSubagent, search/changes, search/codebase, search/fileSearch, search/listDirectory, search/searchResults, search/textSearch, search/usages, web/fetch, github/get_me, github/list_issues, github/list_pull_requests, github/get_me, github/list_issues, github/list_pull_requests, agent, vscode.mermaid-chat-features/renderMermaidDiagram]
+tools: [vscode/extensions, vscode/memory, vscode/runCommand, vscode/vscodeAPI, vscode/askQuestions, execute/runNotebookCell, execute/getTerminalOutput, execute/killTerminal, execute/createAndRunTask, execute/runInTerminal, execute/runTests, execute/testFailure, read/getNotebookSummary, read/problems, read/readFile, read/terminalSelection, read/terminalLastCommand, agent, vscode.mermaid-markdown-features/renderMermaidDiagram, search, web/fetch, github/get_me, github/list_issues, github/list_pull_requests, github/get_me, github/list_issues, github/list_pull_requests, vscodeTasks/createAndRunTask, vscodeTasks/problems, vscodeGeneral/runTests, vscodeGeneral/testFailure, vscodeNotebooks/runNotebookCell, vscodeNotebooks/getNotebookSummary, todo]
 agents: ['Explore']
 handoffs:
   - label: Start Planning
