@@ -1,0 +1,10 @@
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+network_access = true
+writable_roots = [
+  "/home/greg/.nuget/packages",
+  "/home/greg/.local/share/NuGet",
+  "/home/greg/.local/share/pnpm/store",
+  "/home/greg/.cache/pnpm",
+]
