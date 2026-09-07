@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
 
@@ -40,6 +41,8 @@ public class Trigger {
     public long? end_time { get; set; }
     public string? calendar_name { get; set; }
     public short? misfire_instr { get; set; }
+    public long? misfire_orig_fire_time { get; set; }
+    [MaxLength(200)] public string? execution_group { get; set; }
     public byte[]? job_data { get; set; }
 }
 
@@ -55,7 +58,7 @@ public class SimpleTrigger {
 }
 
 [PrimaryKey(nameof(sched_name), nameof(trigger_name), nameof(trigger_group))]
-[Table("QRTZ_SIMPROP_TRIGGERS")]
+[Table("qrtz_simprop_triggers")]
 public class SimpropTrigger {
     public required string sched_name { get; set; }
     public required string trigger_name { get; set; }
@@ -114,6 +117,7 @@ public class PausedTriggerGroup {
 [Index(nameof(instance_name))]
 [Index(nameof(job_name))]
 [Index(nameof(job_group))]
+[Index(nameof(requests_recovery))]
 [PrimaryKey(nameof(sched_name), nameof(entry_id))]
 [Table("qrtz_fired_triggers")]
 public class FiredTrigger {
@@ -130,6 +134,7 @@ public class FiredTrigger {
     public string? job_group { get; set; }
     public required bool is_nonconcurrent { get; set; }
     public bool? requests_recovery { get; set; }
+    [MaxLength(200)] public string? execution_group { get; set; }
 }
 
 [PrimaryKey(nameof(sched_name), nameof(instance_name))]

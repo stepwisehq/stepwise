@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>aspnet-stepwise-9119BFF7-0D47-4FA0-869B-BBCE94AE9971</UserSecretsId>
@@ -21,7 +21,7 @@
     <PackageReference Include="Asp.Versioning.Mvc" VersionOverride="7.0.0" />
     <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" VersionOverride="7.0.0" />
     <PackageReference Include="Docker.DotNet" VersionOverride="3.125.15" />
-    <PackageReference Include="EFCore.NamingConventions" VersionOverride="8.0.0-rc.2" />
+    <PackageReference Include="EFCore.NamingConventions" VersionOverride="10.0.1" />
     <PackageReference Include="FlexLabs.EntityFrameworkCore.Upsert" VersionOverride="7.0.0" />
     <PackageReference Include="FluentValidation" VersionOverride="11.6.0" />
     <PackageReference Include="Fluid.Core" />
@@ -32,17 +32,17 @@
     <PackageReference Include="JsonPath.Net" />
     <PackageReference Include="KubernetesClient" VersionOverride="11.0.44" />
     <PackageReference Include="LexoRank" VersionOverride="1.0.10" />
-    <PackageReference Include="linq2db.EntityFrameworkCore" VersionOverride="8.0.0-rc.2" />
+    <PackageReference Include="linq2db.EntityFrameworkCore" VersionOverride="10.5.0" />
     <PackageReference Include="MailKit" VersionOverride="4.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" VersionOverride="8.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" VersionOverride="10.0.11" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" VersionOverride="8.0.1" />
-    <PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" VersionOverride="8.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" VersionOverride="8.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" VersionOverride="8.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.UI" VersionOverride="8.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" VersionOverride="10.0.11" />
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" VersionOverride="10.0.11" />
+    <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" VersionOverride="10.0.11" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" VersionOverride="10.0.11" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.UI" VersionOverride="10.0.11" />
     <PackageReference Include="MudBlazor" VersionOverride="6.12.0" />
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" VersionOverride="8.0.0" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" VersionOverride="10.0.3" />
     <PackageReference Include="ObjectDumper.NET" VersionOverride="3.5.6" />
     <PackageReference Include="PolyJson" VersionOverride="1.4.0" />
     <PackageReference Include="protobuf-net.Grpc" VersionOverride="1.1.1" />
@@ -61,16 +61,17 @@
     <PackageReference Include="StepWise.ProseMirror" VersionOverride="0.1.14" />
     <ProjectReference Include="../prose/prose.csproj" />
     <ProjectReference Include="../core/StepWise.Core.csproj" />
+    <ProjectReference Include="../StepWise.ServiceDefaults/StepWise.ServiceDefaults.csproj" />
   </ItemGroup>
 
   <!-- Do not include design-time assemblies in release builds. -->
   <ItemGroup Condition="'$(Configuration)' != 'Release'">
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" VersionOverride="8.0.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" VersionOverride="8.0.0">
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" VersionOverride="10.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" VersionOverride="10.0.11">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" VersionOverride="8.0.0" />
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" VersionOverride="10.0.2" />
     <PackageReference Include="BenchmarkDotNet" VersionOverride="0.13.5" />
     <PackageReference Include="FluentAssertions" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" VersionOverride="16.9.4" />

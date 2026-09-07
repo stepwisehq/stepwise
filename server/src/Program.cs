@@ -36,6 +36,7 @@ using StepWise.Orchestration;
 using StepWise.Prose;
 using StepWise.Security;
 using StepWise.Server;
+using StepWise.Server.Data.Extensions;
 using StepWise.Server.Grpc.Services;
 using StepWise.Server.Security;
 using StepWise.Services;
@@ -57,6 +58,7 @@ var IsDebugBuild = true;
 #endif
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddServiceDefaults();
 // builder.Host.UseSerilog();
 
 // Set our envar configuration prefix to STEPWISE_
@@ -124,28 +126,20 @@ builder.Services.AddSignalR();
 var dataOptions = new StepWiseDataOptions();
 builder.Configuration.GetSection("Data").Bind(dataOptions);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-var connStringBuilder = new NpgsqlConnectionStringBuilder(connectionString) {
-    Host = dataOptions.DbHost,
-    Username = dataOptions.DbUsername,
-    Password = dataOptions.DbPassword
-};
-
-var dbDataSource = new NpgsqlDataSourceBuilder(connStringBuilder.ToString());
-    dbDataSource
-    .MapEnum<InputType>()
-    .MapEnum<RunStatus>()
-    .MapEnum<StepStatus>()
-    .MapEnum<StepType>();
-
+var connStringBuilder = new NpgsqlConnectionStringBuilder(connectionString);
+if (dataOptions.DbHost is not null) connStringBuilder.Host = dataOptions.DbHost;
+if (dataOptions.DbUsername is not null) connStringBuilder.Username = dataOptions.DbUsername;
+if (dataOptions.DbPassword is not null) connStringBuilder.Password = dataOptions.DbPassword;
 
 builder.Services.AddDbContextPool<StepWiseDbContext>(options =>
     options
     .AddInterceptors(new SelectForUpdateCommandInterceptor())
-    .UseNpgsql(dbDataSource.Build(), options =>
+    .UseNpgsql(connStringBuilder.ToString(), options =>
         options
+            .MapStepWiseEnums()
             .MigrationsHistoryTable("__ef_migrations_history"))
     // .UseModel(StepWiseDbContextModel.Instance)
-    .UseSnakeCaseNamingConvention());
+    );
 if (builder.Environment.EnvironmentName == "Development") {
     LinqToDB.Data.DataConnection.TurnTraceSwitchOn();
     LinqToDB.Data.DataConnection.WriteTraceLine = (message, displayName, level) => { Console.WriteLine($"{message} {displayName}"); };
@@ -161,7 +155,6 @@ if (config?.DataProtection.AwsSsm is not null) {
 
 
 // builder.Services.AddDatabaseDeveloperPageExceptionFilter();
-Console.WriteLine(connStringBuilder.ToString());
 // Add Quartz
 // builder.Services.AddQuartz(q => {
 //     q.UseMicrosoftDependencyInjectionJobFactory();
@@ -415,6 +408,7 @@ app.UseAuthorization();
 app.MapControllers();
 // app.MapGrpcService<WorkflowService>();
 app.MapHub<DocHub>("/hub/doc");
+app.MapDefaultEndpoints();
 
 
 app.MapFallbackToFile("index.html");

@@ -11,12 +11,10 @@ using StepWise.Data.Models.Interceptors;
 using StepWise.Data.Models.Quartz;
 using StepWise.Orchestration;
 using StepWise.Data.Extensions;
-using NpgsqlTypes;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using StepWise.Data.Models.Intefaces;
 using System.Text.Json.Nodes;
 using StepWise.Data.Converters;
-using Npgsql;
 using StepWise.Server.Data.Extensions;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;
 using StepWise.Secrets;
@@ -114,7 +112,7 @@ public class StepWiseDbContext :
     QuartzFiredTriggers { get; set; } = null!;
     public DbSet<SchedulerState>
     QuartzSchedulerStates { get; set; } = null!;
-    public DbSet<Lock>
+    public DbSet<Quartz.Lock>
     QuartzLocks { get; set; } = null!;
 
     public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
@@ -129,14 +127,15 @@ public class StepWiseDbContext :
             .Properties<JsonNode>()
             .HaveColumnType("json")
             .HaveConversion<JsonNodeConverter>();
+
+        configurationBuilder.Conventions.Add(_ => new PostgresSnakeCaseConvention());
     }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) {
         if (InsideLINQPad) {
             optionsBuilder.UseSnakeCaseNamingConvention();
             optionsBuilder.EnableSensitiveDataLogging (true);
-            #pragma warning disable CS0618 // Type or member is obsolete
-            NpgsqlConnection.GlobalTypeMapper.MapStepWiseEnums();
+            optionsBuilder.UseNpgsql(o => o.MapStepWiseEnums());
         }
     }
 
@@ -145,7 +144,15 @@ public class StepWiseDbContext :
         builder.HasPostgresExtension("btree_gin");
         builder.HasPostgresExtension("pg_trgm");
         base.OnModelCreating(builder);
-        MigrateTablenamesToPostgres(builder);
+        // MigrateTablenamesToPostgres(builder);
+
+        builder.Entity<ApplicationUser>().ToTable("users");
+        builder.Entity<IdentityUserClaim<Guid>>().ToTable("user_claims");
+        builder.Entity<IdentityUserLogin<Guid>>().ToTable("user_logins");
+        builder.Entity<IdentityUserToken<Guid>>().ToTable("user_tokens");
+        builder.Entity<IdentityUserRole<Guid>>().ToTable("user_role_memberships");
+        builder.Entity<IdentityRole<Guid>>().ToTable("user_roles");
+        builder.Entity<IdentityRoleClaim<Guid>>().ToTable("user_role_claims");
 
         builder.Entity<ApplicationUser>()
             .HasMany(u => u.Orgs)
@@ -163,8 +170,20 @@ public class StepWiseDbContext :
                 "english",  // Text search config
                 p => new { p.Name, p.DocString })  // Included properties
             .HasIndex(p => new {p.OrgId, p.WorkspaceId, p.Name, p.AuthorId, p.ContributorIds, p.RunbookCreatedAt, p.RunbookUpdatedAt, p.SearchVector})
+            .HasDatabaseName("ix_runbook_fts_search")
             .HasMethod("GIN")
             .HasOperators(null!, null!, "gin_trgm_ops", null!, null!, null!, null!, null!);
+
+        // Convention names exceed Postgres's 63-char identifier limit
+        builder.Entity<RunbookPublication>()
+            .HasOne(p => p.DocSnapshot)
+            .WithMany()
+            .HasForeignKey("DocSnapshotDocId", "DocSnapshotVersion")
+            .HasConstraintName("fk_runbook_publications_doc_snapshot");
+
+        builder.Entity<RunbookPublication>()
+            .HasIndex("DocSnapshotDocId", "DocSnapshotVersion")
+            .HasDatabaseName("ix_runbook_publications_doc_snapshot");
 
         builder.Entity<FtsRewrite>()
             .Property(r => r.Target)
