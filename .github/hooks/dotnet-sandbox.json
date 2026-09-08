@@ -1,0 +1,13 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "if [ -f .git ]; then cp .github/hooks/Directory.Build.rsp.template Directory.Build.rsp; fi",
+        "windows": "if (Test-Path .git -PathType Leaf) { Copy-Item .github/hooks/Directory.Build.rsp.template Directory.Build.rsp -Force }",
+        "cwd": ".",
+        "timeout": 5
+      }
+    ]
+  }
+}
