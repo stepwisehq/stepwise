@@ -55,6 +55,12 @@ Implement the **best** solution, not the most defensive or enterprise-y one. We'
 
 This is an ASP.NET Core web application using .NET 10, Blazor Server, Fluent UI, Entity Framework Core with PostgreSQL, and Microsoft.Extensions.AI.
 
+## Key commands
+
+### In sandbox
+
+Use `-m:1` with `dotnet` commands; ie `dotnet restore -m:1`. Socket creation is blocked and multi-node MSBuild will fail.
+
 ## Tech Stack Conventions
 
 ### ASP.NET Core & Blazor
