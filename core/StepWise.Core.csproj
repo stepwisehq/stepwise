@@ -29,7 +29,7 @@
   <ItemGroup Condition="'$(Configuration)' != 'Release'">
     <PackageReference Include="BenchmarkDotNet" VersionOverride="0.13.5" />
     <PackageReference Include="FluentAssertions" VersionOverride="6.11.0" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" VersionOverride="16.9.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" VersionOverride="17.5.0" />
     <PackageReference Include="ObjectDumper.NET" VersionOverride="3.5.6" />
     <PackageReference Include="xunit" VersionOverride="2.4.2" />
     <PackageReference Include="xunit.runner.visualstudio" VersionOverride="2.4.3">
