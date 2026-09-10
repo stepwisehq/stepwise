@@ -1,10 +1,39 @@
-sandbox_mode = "workspace-write"
+default_permissions = "stepwise-development"
 
-[sandbox_workspace_write]
-network_access = true
-writable_roots = [
-  "/home/greg/.nuget/packages",
-  "/home/greg/.local/share/NuGet",
-  "/home/greg/.local/share/pnpm/store",
-  "/home/greg/.cache/pnpm",
-]
+[features]
+network_proxy = true
+
+[permissions.stepwise-development]
+description = "Workspace editing with network access for StepWise development dependencies and deployment tooling."
+extends = ":workspace"
+
+[permissions.stepwise-development.filesystem]
+"/home/greg/.nuget/packages" = "write"
+"/home/greg/.local/share/NuGet" = "write"
+"/home/greg/.local/share/pnpm/store" = "write"
+"/home/greg/.cache/pnpm" = "write"
+
+[permissions.stepwise-development.network]
+enabled = true
+allow_local_binding = true
+
+[permissions.stepwise-development.network.domains]
+"localhost" = "allow"
+"127.0.0.1" = "allow"
+"*.dev.localhost" = "allow"
+"**.nuget.org" = "allow"
+"**.npmjs.org" = "allow"
+"**.github.com" = "allow"
+"**.githubusercontent.com" = "allow"
+"ghcr.io" = "allow"
+"**.docker.io" = "allow"
+"**.docker.com" = "allow"
+"mcr.microsoft.com" = "allow"
+"builds.dotnet.microsoft.com" = "allow"
+"dot.net" = "allow"
+"dotnet.microsoft.com" = "allow"
+"packages.microsoft.com" = "allow"
+"aka.ms" = "allow"
+"**.ubuntu.com" = "allow"
+"aspire.dev" = "allow"
+"**.amazonaws.com" = "allow"
