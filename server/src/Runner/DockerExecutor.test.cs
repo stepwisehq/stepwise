@@ -15,7 +15,7 @@ public class DockerExecutorTest(ITestOutputHelper @out)
 {
     public ITestOutputHelper Out = @out;
 
-    [Fact]
+    [Fact(Skip = "Requires the local Docker runner image and development TLS configuration.")]
     public async void BasicExecutionTest() {
         Directory.SetCurrentDirectory("../../../");
         var dir = Directory.GetCurrentDirectory();

@@ -13,6 +13,18 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: scoobydoo
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Clone Repository
         uses: actions/checkout@v3
@@ -24,7 +36,7 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      - name: Use Node.js ${{ matrix.NODE_VERSION }}
+      - name: Use Node.js ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v3
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -35,8 +47,13 @@ jobs:
           pnpm install
 
       - name: Install .Net dependencies
-        run: dotnet restore
-        working-directory: server
+        run: dotnet restore StepWise.sln -m:1
+
+      - name: Test .NET
+        run: dotnet test StepWise.sln -m:1 --configuration Debug --no-restore
+
+      - name: Test UI
+        run: pnpm --dir ui test:run
 
       - name: Build
         run: dotnet publish --configuration Release
