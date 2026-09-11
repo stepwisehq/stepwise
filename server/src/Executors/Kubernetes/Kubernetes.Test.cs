@@ -13,7 +13,7 @@ public class KubernetesExecutorTest {
         Out = @out;
     }
 
-    [Fact] public async void TestListPods() {
+    [Fact(Skip = "Requires a configured local Kubernetes cluster.")] public async void TestListPods() {
         var ex = new KubernetesExecutor();
         var pods = await ex.ListPods();
 
@@ -22,7 +22,7 @@ public class KubernetesExecutorTest {
         Assert.True(false);
     }
 
-    [Fact] public async void TestCreateJob() {
+    [Fact(Skip = "Requires a configured local Kubernetes cluster and pre-existing job.")] public async void TestCreateJob() {
         var ex = new KubernetesExecutor();
         var pods = await ex.CreateJob();
 

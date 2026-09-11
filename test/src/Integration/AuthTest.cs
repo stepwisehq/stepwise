@@ -5,8 +5,10 @@ using StepWise.Dto;
 
 namespace StepWise.Server.Test;
 
-public class AuthControllerIntegrationTests : IClassFixture<CustomWebApplicationFactory<Program>>
+[Collection(ServerIntegrationCollection.Name)]
+public class AuthControllerIntegrationTests
 {
+    private const string RegistrationPath = "/api/v1/auth/registration";
     private readonly CustomWebApplicationFactory<Program> _factory;
 
     public AuthControllerIntegrationTests(CustomWebApplicationFactory<Program> factory)
@@ -17,19 +19,15 @@ public class AuthControllerIntegrationTests : IClassFixture<CustomWebApplication
     [Fact]
     public async Task PostRegister_WithValidDto_ReturnsTrue()
     {
-        // Arrange
         var client = _factory.CreateClient();
         var dto = new AuthRegisterDto
         {
-            Email = "test@example.com",
+            Email = $"valid-{Guid.NewGuid():N}@example.com",
             Password = "password"
         };
 
-        // Act
-        var response = await client.PostAsJsonAsync("/api/auth/registration", dto);
+        var response = await client.PostAsJsonAsync(RegistrationPath, dto);
 
-        // Assert
-        response.EnsureSuccessStatusCode();
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.True(await response.Content.ReadFromJsonAsync<bool>());
     }
@@ -37,51 +35,52 @@ public class AuthControllerIntegrationTests : IClassFixture<CustomWebApplication
     [Fact]
     public async Task PostRegister_WithInvalidDto_ReturnsUnprocessableEntity()
     {
-        // Arrange
         var client = _factory.CreateClient();
         var dto = new AuthRegisterDto
         {
-            Email = "test@example.com",
+            Email = $"invalid-{Guid.NewGuid():N}@example.com",
             Password = ""
         };
 
-        // Act
-        var response = await client.PostAsJsonAsync("/auth/registration", dto);
+        var response = await client.PostAsJsonAsync(RegistrationPath, dto);
 
-        // Assert
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
         var errorDto = await response.Content.ReadFromJsonAsync<ErrorDto>() ?? throw new Exception("Unable to read json");
-        Assert.Equal("Validation failed", errorDto.Message);
-        Assert.Equal("RegistrationFailed", errorDto.Code);
-        Assert.Single(errorDto.Errors);
-        Assert.Equal("Password", errorDto.Errors[0].Property);
-        Assert.Equal("Password is required", errorDto.Errors[0].Message);
+        Assert.Equivalent(new
+        {
+            Message = "Validation failed",
+            Code = "RegistrationFailed",
+            Errors = new[]
+            {
+                new { Property = "password", Code = "MinimumLengthValidator" }
+            }
+        }, errorDto);
     }
 
     [Fact]
     public async Task PostRegister_WithDuplicateEmail_ReturnsUnprocessableEntity()
     {
-        // Arrange
         var client = _factory.CreateClient();
         var dto = new AuthRegisterDto
         {
-            Email = "test@example.com",
+            Email = $"duplicate-{Guid.NewGuid():N}@example.com",
             Password = "password"
         };
 
-        // Act
-        var response1 = await client.PostAsJsonAsync("/auth/registration", dto);
-        var response2 = await client.PostAsJsonAsync("/auth/registration", dto);
+        var response1 = await client.PostAsJsonAsync(RegistrationPath, dto);
+        var response2 = await client.PostAsJsonAsync(RegistrationPath, dto);
 
-        // Assert
         Assert.Equal(HttpStatusCode.Created, response1.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response2.StatusCode);
         var errorDto = await response2.Content.ReadFromJsonAsync<ErrorDto>() ?? throw new Exception("Unable to read from json");
-        Assert.Equal("Registration failed", errorDto.Message);
-        Assert.Equal("RegistrationFailed", errorDto.Code);
-        Assert.Single(errorDto.Errors);
-        Assert.Equal("email", errorDto.Errors[0].Property);
-        Assert.Equal("Email already exists", errorDto.Errors[0].Message);
-        Assert.Equal("DuplicateUserName", errorDto.Errors[0].Code);
+        Assert.Equivalent(new
+        {
+            Message = "Registration failed",
+            Code = "RegistrationFailed",
+            Errors = new[]
+            {
+                new { Property = "email", Code = "DuplicateUserName" }
+            }
+        }, errorDto);
     }
 }

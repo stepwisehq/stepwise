@@ -1,20 +1,103 @@
-import { StepWiseClient } from '@/client'
-import { describe, it } from 'vitest'
+import { ExecutionDto, WorkflowDto } from '@/client'
+import { describe, expect, it } from 'vitest'
 
-import {Workflow} from './WorkflowDefinition'
-
+import { ExecutionStatus, IWorkflowDefinition, StepStatus, StepType, Workflow } from './WorkflowDefinition'
 
 describe('WorkflowDefinition', () => {
-    it('Does something', async () => {
-        var client = new StepWiseClient("http://localhost:5000", 0, {allowInsecureConnection: true})
+    it('FromWorkflowDto_WhenExecutionIsRunning_UpdatesWorkflowState', () => {
+        const definition: IWorkflowDefinition = {
+            startAt: 'collect-input',
+            steps: {
+                'collect-input': {
+                    id: 'input-step',
+                    key: 'collect-input',
+                    name: 'Collect input',
+                    type: StepType.Input,
+                    inputs: {},
+                    next: 'send-request',
+                    end: false,
+                },
+                'send-request': {
+                    id: 'task-step',
+                    key: 'send-request',
+                    name: 'Send request',
+                    type: StepType.Task,
+                    task: 'HttpReq',
+                    parameters: { url: 'https://example.com' },
+                    end: true,
+                },
+            },
+        }
+        const workflowDto: WorkflowDto = {
+            ref: { id: 'workflow-id', revision: 3 },
+            orgId: 1,
+            name: 'Example workflow',
+            definition: JSON.stringify(definition),
+        }
+        const executionDto: ExecutionDto = {
+            orgId: 1,
+            id: 'execution-id',
+            status: ExecutionStatus.Running,
+            author: { orgId: 1, id: 'author-id', userName: 'author@example.com' },
+            workflow: workflowDto.ref,
+            currentStep: 'send-request',
+            steps: {
+                'collect-input': {
+                    id: 'executed-input-step',
+                    key: 'collect-input',
+                    name: 'Collect input',
+                    type: StepType.Input,
+                    orgId: 1,
+                    status: StepStatus.Succeeded,
+                    error: '',
+                    errorCause: '',
+                    inputs: {},
+                    end: false,
+                },
+                'send-request': {
+                    id: 'executed-task-step',
+                    key: 'send-request',
+                    name: 'Send request',
+                    type: StepType.Task,
+                    orgId: 1,
+                    status: StepStatus.Running,
+                    error: '',
+                    errorCause: '',
+                    inputs: {},
+                    end: true,
+                },
+            },
+            breakPoints: [],
+            createdAt: new Date('2026-09-10T12:00:00Z'),
+            startedAt: new Date('2026-09-10T12:01:00Z'),
+        }
 
-        var workflow = await client.workflowGet(1,'edd8e274-26db-4edb-b654-83845df5b165')
-        var execution = await client.executionGet('edd8e274-26db-4edb-b654-83845df5b165')
+        const workflow = Workflow.FromWorkflowDto(workflowDto)
+        workflow.updateFromExecutionDto(executionDto)
 
-        const wf = Workflow.FromWorkflowDto(workflow)
-        wf.updateFromExecutionDto(execution)
-        console.log(wf)
-
-        console.log(wf.toDefinition())
+        expect(workflow.stepList.map(step => step.key)).toEqual(['collect-input', 'send-request'])
+        expect(workflow.selectedStep?.key).toBe('send-request')
+        expect(workflow.state).toMatchObject({
+            executionId: 'execution-id',
+            status: ExecutionStatus.Running,
+            author: { id: 'author-id', userName: 'author@example.com' },
+        })
+        expect(workflow.steps.get('collect-input')?.state).toMatchObject({
+            stepId: 'executed-input-step',
+            status: StepStatus.Succeeded,
+        })
+        expect(JSON.parse(JSON.stringify(workflow.toDefinition()))).toEqual({
+            ...definition,
+            steps: {
+                'collect-input': {
+                    ...definition.steps['collect-input'],
+                    id: 'executed-input-step',
+                },
+                'send-request': {
+                    ...definition.steps['send-request'],
+                    id: 'executed-task-step',
+                },
+            },
+        })
     })
 })

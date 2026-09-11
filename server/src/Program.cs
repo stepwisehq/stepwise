@@ -368,8 +368,11 @@ using (var serviceScope = app.Services.CreateScope()) {
 }
 
 // TODO: Move this into the hosted background service?
-var monitorLoop = app.Services.GetRequiredService<MonitorLoop>();
-monitorLoop.StartMonitorLoop();
+if (!app.Environment.IsEnvironment("Test"))
+{
+    var monitorLoop = app.Services.GetRequiredService<MonitorLoop>();
+    monitorLoop.StartMonitorLoop();
+}
 
 // app.UseHttpsRedirection();
 
