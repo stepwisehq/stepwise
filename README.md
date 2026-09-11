@@ -1,5 +1,10 @@
 # StepWise
 
+## Architecture
+
+- [Workflow engine](specs/workflow-engine.md)
+- [Workflow engine architectural review](specs/workflow-engine-architecture-review.md)
+
 ## Setup
 
 ### Pre-requisites
