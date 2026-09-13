@@ -1,30 +1,22 @@
 # Server feature registration
 
-## Status and scope
+Status: complete and accepted by the user  
+Started: 2026-09-13  
+Scope: server feature registration, ownership, and startup lifecycle
 
-Phase 1 (Secrets, Orchestration, Runner) is accepted by the user.
-Phase 2 (Documents and Runbooks) is accepted after an independent review with no
-findings. Phase 3 is accepted after independent review with no findings.
-Phase 4 is implemented, validated, and independently reviewed with no findings.
-All four phases have completed written review. Final user acceptance remains pending.
+## Outcome
 
-## Convention
+All four phases were implemented, independently reviewed with no findings, and
+accepted. Feature folders own their registration details while Program and the
+shared DbContext remain explicit composition roots. The final implementation was
+committed in `0a00b94`.
 
-- Each feature exposes a static `<Feature>Feature` class in `<Feature>Feature.cs`.
-- `AddStepWise{Feature}(IServiceCollection, ...)` owns services, options, validators,
-  authorization handlers, and hosted-service registrations as applicable.
-- `Configure{Feature}(ModelBuilder)` owns feature model configuration and returns
-  the builder. Substantial mappings can be delegated to `ModelConfiguration.cs`.
-- `Map{Feature}(IEndpointRouteBuilder)` owns explicit endpoint mappings when needed.
-  Controllers continue to use framework discovery.
-- `Use{Feature}(IApplicationBuilder)` is available for feature middleware when needed.
-- Implement only necessary entry points; no empty hooks, feature interfaces,
-  discovery, or aggregate registration framework.
-- Composition stays explicit in `Program.cs` and `StepWiseDbContext`. Features do
-  not implicitly register other product features. Pass configuration or environment
-  information only where needed.
-- Keep one shared context, centralized DbSets and migrations, and existing namespaces
-  during Phase 1. Preserve lifetimes, routes, middleware order, and startup behavior.
+- [Current feature conventions](../../server-feature-conventions.md)
+- [Retrospective and suggested follow-ups](retro.md)
+
+The phase sections below preserve the scope, decisions, and validation at each
+stage. Earlier exclusions describe that phase, not unfinished work. External `/tmp`
+harnesses are historical validation artifacts and may no longer be available.
 
 ## Phase 1 — Establish the convention
 
@@ -265,4 +257,4 @@ Phase 4 independent review supplied by the user:
   unless separately configured for its database probes. External OAuth, AWS SSM,
   browser/static assets, and real task-plugin execution remain unverified.
 
-Final user acceptance remains pending. No further implementation phase is planned.
+Final user acceptance is complete. No further implementation phase is planned.

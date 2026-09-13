@@ -2,7 +2,9 @@
 
 ## Architecture
 
-- [Workflow engine](specs/workflow-engine.md)
+- [Server feature conventions](specs/server-feature-conventions.md)
+
+- [Workflow engine](server/src/Orchestration/README.md)
 - [Workflow engine architectural review](specs/workflow-engine-architecture-review.md)
 
 ## Setup
