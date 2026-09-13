@@ -29,11 +29,11 @@ using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.Extensibility;
 using StepWise.FluentValidation;
-using StepWise.Hubs;
+using StepWise.Documents;
+using StepWise.Runbooks;
 using StepWise.Jobs;
 using StepWise.OpenApi;
 using StepWise.Orchestration;
-using StepWise.Prose;
 using StepWise.Security;
 using StepWise.Server;
 using StepWise.Server.Data.Extensions;
@@ -82,8 +82,8 @@ builder.Services.AddStepWisePlugins();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<JobService>();
 builder.Services.AddScoped<PgBlobStorage>();
-builder.Services.AddScoped<DocService>();
-builder.Services.AddScoped<RunbookService>();
+builder.Services.AddStepWiseDocuments();
+builder.Services.AddStepWiseRunbooks();
 builder.Services.AddScoped<OrganizationService>();
 builder.Services.AddStepWiseSecrets();
 
@@ -95,10 +95,6 @@ builder.Services.AddTransient<IMailService, MailKitMailService>();
 builder.Services.AddScoped<FileSystem>();
 builder.Services.AddScoped<HttpContextLinkGenerator>();
 builder.Services.AddScoped(s => s.GetRequiredService<IHttpContextAccessor>().HttpContext!.User);
-
-// Add Prose
-builder.Services.Configure<ProseOptions>(options => options.SchemaDir = "./lib/schemas");
-builder.Services.AddSingleton<ProseMirror>();
 
 // Add validators
 ValidatorOptions.Global.PropertyNameResolver = CamelCasePropertyNameResolver.ResolvePropertyName;
@@ -409,7 +405,7 @@ app.UseAuthorization();
 
 app.MapControllers();
 // app.MapGrpcService<WorkflowService>();
-app.MapHub<DocHub>("/hub/doc");
+app.MapDocuments();
 app.MapDefaultEndpoints();
 
 

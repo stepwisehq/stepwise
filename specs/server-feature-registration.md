@@ -2,9 +2,9 @@
 
 ## Status and scope
 
-Phase 1 implementation is authorized: Secrets, Orchestration, and Runner only.
-Phase 1 is implemented and validated, pending user review. Do not begin Phase 2 until the user
-agrees that Phase 1 is complete and authorizes the next phase.
+Phase 1 (Secrets, Orchestration, Runner) is accepted by the user.
+Phase 2 (Documents and Runbooks) is implemented, validated, and independently reviewed
+with no findings, pending user acceptance. Phases 3 and 4 are not authorized.
 
 ## Convention
 
@@ -60,17 +60,57 @@ Validation recorded on 2026-09-13:
   `MapStepWiseEnums()` and checked `Database.HasPendingModelChanges()`: false.
   This did not connect to a database or start background workers.
 - `git diff --check` passed. No live application or database integration run was performed.
-- User agreement that Phase 1 is complete remains pending.
+- The user accepted Phase 1 and authorized Phase 2 after the separate written review.
 
-## Future phases — Not authorized
-
-### Phase 2 — Documents and Runbooks
+## Phase 2 — Documents and Runbooks
 
 Consolidate services, controllers, DTOs, models, and authorization handlers into
 their feature folders. Extract service/model registration and document hub mapping.
 Runbooks owns publication-to-snapshot configuration. Review Prose ownership before
 moving its registration. Keep shared search rewrite infrastructure distinct from
 Runbook-specific search mappings.
+
+Phase 2 implementation decisions:
+
+- Use `Documents/DocumentsFeature.cs` and `Runbooks/RunbooksFeature.cs`.
+- Move each feature's service, controller, DTOs, models, and authorization handlers
+  together; Documents also owns `DocHub.cs`. Keep existing type names and namespaces
+  to preserve controller discovery, route names, and EF entity identity.
+- Documents owns Prose options and singleton registration: its service and hub are
+  the direct consumers. Keep the existing `./lib/schemas` path.
+- Shared SignalR registration stays in Program; `MapDocuments()` maps `/hub/doc`.
+- Move existing mappings without changing their values. Runbooks owns publication
+  foreign keys/indexes and RunbookFts configuration; shared FtsRewrite mappings and
+  database extension declarations remain central.
+- Keep DbSets, migrations, shared authorization infrastructure, other feature files,
+  startup ordering, and worker lifecycle unchanged.
+- Validate the server tests, DI lifetimes, authorization registration, controller
+  discovery, document hub mapping, and absence of pending EF model changes.
+
+Phase 2 validation:
+
+- Server test suite: `dotnet test server/StepWise.Server.csproj -m:1 --no-restore --verbosity quiet -p:WarningLevel=0`
+  passed with 23 tests passed, 3 skipped, and 0 failures.
+- An isolated harness at `/tmp/stepwise-phase2-verification` resolved the real
+  Documents and Runbooks services with DI build/scope validation, verified their
+  scoped lifetimes, the Prose singleton and schema loading, and all six singleton
+  authorization handlers. Matching-organization authorization passed and
+  mismatched-organization authorization was denied for sampled operations.
+- The harness verified discovery of both controllers and authorization metadata on
+  `/hub/doc` and `/hub/doc/negotiate`. All 11 relocated files are byte-for-byte
+  unchanged from the Phase 1 baseline, including routes and authorization logic.
+- The actual PostgreSQL EF context reports no pending model changes.
+- `git diff --check` passed. No live database or HTTP integration run was performed.
+- The fresh written review, supplied by the user, reported no findings after reviewing
+  all tracked changes and all 13 new feature files. The reviewer independently reran
+  the server tests and verification harness with the same passing results.
+- Review limitations: no live PostgreSQL or HTTP/SignalR integration run; the harness
+  is external and is not a committed regression test. Prose schema loading requires
+  the existing server working directory; this relative-path behavior is unchanged.
+- Include all new feature files together with the old-path deletions in the eventual
+  commit. User acceptance of Phase 2 remains pending.
+
+## Future phases — Not authorized
 
 ### Phase 3 — Remaining features
 

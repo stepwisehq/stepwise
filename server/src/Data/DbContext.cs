@@ -18,6 +18,8 @@ using StepWise.Data.Converters;
 using StepWise.Server.Data.Extensions;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;
 using StepWise.Secrets;
+using StepWise.Documents;
+using StepWise.Runbooks;
 
 namespace StepWise.Data.Models;
 
@@ -159,31 +161,8 @@ public class StepWiseDbContext :
             .WithMany()
             .UsingEntity<UserOrgMembership>();
 
-        builder.Entity<DocSnapshot>()
-            .HasOne(s => s.Doc)
-            .WithMany(d => d.Snapshots)
-            .HasForeignKey(s => s.DocId);
-
-        builder.Entity<RunbookFts>()
-            .HasGeneratedTsVectorColumn(
-                p => p.SearchVector!,
-                "english",  // Text search config
-                p => new { p.Name, p.DocString })  // Included properties
-            .HasIndex(p => new {p.OrgId, p.WorkspaceId, p.Name, p.AuthorId, p.ContributorIds, p.RunbookCreatedAt, p.RunbookUpdatedAt, p.SearchVector})
-            .HasDatabaseName("ix_runbook_fts_search")
-            .HasMethod("GIN")
-            .HasOperators(null!, null!, "gin_trgm_ops", null!, null!, null!, null!, null!);
-
-        // Convention names exceed Postgres's 63-char identifier limit
-        builder.Entity<RunbookPublication>()
-            .HasOne(p => p.DocSnapshot)
-            .WithMany()
-            .HasForeignKey("DocSnapshotDocId", "DocSnapshotVersion")
-            .HasConstraintName("fk_runbook_publications_doc_snapshot");
-
-        builder.Entity<RunbookPublication>()
-            .HasIndex("DocSnapshotDocId", "DocSnapshotVersion")
-            .HasDatabaseName("ix_runbook_publications_doc_snapshot");
+        builder.ConfigureDocuments();
+        builder.ConfigureRunbooks();
 
         builder.Entity<FtsRewrite>()
             .Property(r => r.Target)
@@ -202,9 +181,6 @@ public class StepWiseDbContext :
         builder.Entity<FtsRewrite>()
             .HasIndex(r => r.Target)
             .HasMethod("GIST");
-
-        builder.Entity<RunbookFts>().HasOne(r => r.Runbook).WithOne().HasForeignKey<RunbookFts>(r => r.RunbookId);
-
 
         builder.Entity<StepWiseSystem>().HasData(new StepWiseSystem {
             Id = 1,
