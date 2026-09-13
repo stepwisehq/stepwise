@@ -4,10 +4,9 @@
 
 Phase 1 (Secrets, Orchestration, Runner) is accepted by the user.
 Phase 2 (Documents and Runbooks) is accepted after an independent review with no
-findings. Phase 3 is implemented, validated, and independently reviewed with no findings,
-pending user acceptance.
-The user will create the review chat with the appropriate subscription; provide a
-review prompt instead of creating a chat. Phase 4 is not authorized.
+findings. Phase 3 is accepted after independent review with no findings.
+Phase 4 is implemented, validated, and independently reviewed with no findings.
+All four phases have completed written review. Final user acceptance remains pending.
 
 ## Convention
 
@@ -177,15 +176,93 @@ Phase 3 validation:
 - Additional review limitations: the three infrastructure tests remain skipped;
   the external harness manually composes the actual feature registrations rather
   than running production startup.
-- User acceptance of Phase 3 remains pending. Phase 4 remains unstarted and unauthorized.
+- The user accepted Phase 3 and authorized Phase 4. Accepted Phase 3 baseline:
+  `1be5c36ec724cb2d2aa2d0e979a0e397df87c296`.
 
-## Future phases — Not authorized
-
-### Phase 4 — Startup and infrastructure
+## Phase 4 — Startup and infrastructure
 
 Extract shared database, mail, data protection, and API configuration. Move startup
 implementations to their owners while keeping execution order visible. Convert the
 Runner monitor to a BackgroundService with shutdown and test-host validation.
 Remove obsolete startup scaffolding.
 
-Refine each future phase before implementation.
+Phase 4 concrete ownership:
+
+- `Api/ApiConfiguration.cs`: MVC/JSON defaults, validation naming convention, API
+  versioning/explorer, SignalR/gRPC, link generation, forwarding/CORS options, and
+  Swagger registration/UI configuration.
+- `Data/DatabaseConfiguration.cs`: pooled PostgreSQL registration with the existing
+  override/interceptor/enum/history-table settings; migration/type reload, conditional
+  first-run initialization, and connection warmup.
+- `Data/DatabaseInitializer.cs`: first-run marker and transaction. `Search/SearchFeature.cs`
+  owns search rewrite model mappings and seed SQL; seed values and model stay unchanged.
+- `Services/Mail/MailConfiguration.cs` owns mail options and transient transport
+  registration; `Startup/DataProtection.cs` owns the unchanged EF/AWS key-storage choice.
+- `Plugins/PluginInitialization.cs` owns plugin loading through the existing core
+  plugin loader. Program explicitly awaits plugins, then database initialization,
+  before `RunAsync()` starts hosted workers.
+- `Runner/MonitorLoop.cs` is a BackgroundService, registered using the existing
+  singleton instance. It skips polling in the Test environment; removing hosted
+  services in the integration test factory also removes the monitor.
+- Polling delay is cancellable. Each task owns an async DI scope; plugins are created
+  through that scope instead of the root provider. Processing failures are logged
+  with the exception and retried on the next poll. Host shutdown waits for active
+  processing up to its shutdown timeout. Plugin Execute has no cancellation contract,
+  so active plugins cannot be forcibly cancelled by this refactor.
+- Remove unused startup scaffolding, inactive seed/naming helpers, and commented-out
+  startup alternatives. Keep middleware order and development-only endpoint behavior.
+- No deployments, frontend changes, task-plugin API redesign, or schema migrations.
+
+Phase 4 validation:
+
+- `dotnet test server/StepWise.Server.csproj -m:1 --no-restore --verbosity quiet -p:WarningLevel=0`:
+  27 passed, 3 existing infrastructure skips, 0 failed. Four new adjacent monitor tests
+  cover cancellation while polling, scope disposal on failure, waiting for active
+  scope disposal, and hosted registration/Test-environment suppression.
+- `dotnet build server/StepWise.Server.csproj -c Release -m:1 --verbosity quiet -p:WarningLevel=0` passed.
+- All four tests in `test/StepWise.Server.Test.csproj` passed against a newly created,
+  isolated PostgreSQL 18 database through production Program startup. The run used
+  `SW_ConnectionStrings__DefaultConnection` and matching `SW_Data__DbHost`,
+  `SW_Data__DbUsername`, `SW_Data__DbPassword`, and `SW_Data__AutoMigrate=true` overrides.
+  Migration history contains one migration, first-run marker is true, and search
+  rewrites contain eight rows.
+- `/tmp/stepwise-phase4-verification/Verification.csproj` uses the extracted API,
+  database, data-protection, and mail registrations and passes the prior DI/auth/cookie/
+  organization/Admin HTTP checks with Google configured and absent. Run from `server`
+  using `dotnet run --project /tmp/stepwise-phase4-verification/Verification.csproj -m:1 --no-restore --verbosity quiet -p:WarningLevel=0`.
+  This assumes Debug assets are restored. After a Release restore/build, first run
+  `dotnet restore /tmp/stepwise-phase4-verification/Verification.csproj -m:1 -p:Configuration=Debug`.
+- Its optional live database probes (set `STEPWISE_VALIDATION_CONNECTION`) verified
+  plugin loading, repeat initialization/seed stability, no pending EF model changes,
+  and AutoMigrate=false connection warmup without creating tables in a fresh database.
+  The probes expect a separate empty database named `stepwise_phase4_warmup` on the
+  same server. Both databases were isolated validation data.
+- A Release binary ran in Production against the isolated database with no queued
+  jobs. Logs showed plugin loading/database warmup before hosted monitor startup;
+  polling ran and Ctrl+C produced the monitor exit log and process exit code 0.
+- `git diff --check` passed. The validation server process was stopped and the
+  disposable PostgreSQL container removed after testing.
+- Limits: no external Google OAuth, AWS SSM persistence, browser/static-asset checks,
+  or real task-plugin workload execution. Static assets were absent from the build
+  workspace. Active plugins still have no cancellation API; host shutdown waits up
+  to its timeout. The external HTTP/database harness is not committed, while the
+  monitor lifecycle tests live alongside the monitor in the repository.
+
+Phase 4 independent review supplied by the user:
+
+- No findings after reviewing every tracked change and all nine untracked files
+  against accepted Phase 3 commit `1be5c36ec724cb2d2aa2d0e979a0e397df87c296`.
+- Independently confirmed configuration preservation, explicit startup ordering,
+  database initialization semantics, middleware/authentication/model preservation,
+  identical search-file relocations, and hosted monitor lifecycle/scope ownership.
+- Reran server tests (27 passed, 3 skipped), the external HTTP harness with Google
+  absent/configured after restoring Debug assets, the Release build, and diff checks;
+  all passed.
+- The reviewer did not rerun the four production-startup integration tests, live
+  PostgreSQL probes, or Release monitor Ctrl+C probe because the disposable service
+  had been removed. Those results remain implementation-stage validation evidence.
+- The external TestServer harness does not exercise live database or runner work
+  unless separately configured for its database probes. External OAuth, AWS SSM,
+  browser/static assets, and real task-plugin execution remain unverified.
+
+Final user acceptance remains pending. No further implementation phase is planned.

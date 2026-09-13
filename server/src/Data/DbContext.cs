@@ -1,11 +1,7 @@
-﻿using System.Globalization;
-
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata;
-using EFCore.NamingConventions.Internal;
 
 using StepWise.Data.Models.Interceptors;
 using StepWise.Data.Models.Quartz;
@@ -18,6 +14,7 @@ using StepWise.Data.Converters;
 using StepWise.Server.Data.Extensions;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;
 using StepWise.Secrets;
+using StepWise.Search;
 using StepWise.Auth;
 using StepWise.Organizations;
 using StepWise.Documents;
@@ -148,7 +145,6 @@ public class StepWiseDbContext :
         builder.HasPostgresExtension("btree_gin");
         builder.HasPostgresExtension("pg_trgm");
         base.OnModelCreating(builder);
-        // MigrateTablenamesToPostgres(builder);
 
         builder.ConfigureAuth();
         builder.ConfigureOrganizations();
@@ -156,23 +152,7 @@ public class StepWiseDbContext :
         builder.ConfigureDocuments();
         builder.ConfigureRunbooks();
 
-        builder.Entity<FtsRewrite>()
-            .Property(r => r.Target)
-            .HasColumnType("tsquery")
-            .HasConversion(
-                v => EF.Functions.ToTsQuery(v),
-                v => v.ToString());
-
-        builder.Entity<FtsRewrite>()
-            .Property(r => r.Substitute)
-            .HasColumnType("tsquery")
-            .HasConversion(
-                v => EF.Functions.ToTsQuery(v),
-                v => v.ToString());
-
-        builder.Entity<FtsRewrite>()
-            .HasIndex(r => r.Target)
-            .HasMethod("GIST");
+        builder.ConfigureSearch();
 
         builder.Entity<StepWiseSystem>().HasData(new StepWiseSystem {
             Id = 1,
@@ -181,96 +161,6 @@ public class StepWiseDbContext :
 
         builder.ConfigureOrchestration();
         builder.ConfigureSecrets();
-    }
-
-    private void SeedStepWiseOrg(ModelBuilder builder) {
-        Organization stepWise = new()
-        {
-            Id = 1,
-            Name = "StepWise",
-            Key = "stepwise",
-            EmailDomain = "stepwise.dev",
-        };
-
-        Workspace workspace = new()
-        {
-            Id = 1,
-            OrgId = 1,
-            Name = "Default",
-            Key = "default",
-            RunbookContainer = new()
-        };
-
-        builder.Entity<Organization>().HasData(stepWise);
-        builder.Entity<Workspace>().HasData(workspace);
-    }
-
-    private void SeedUsers(ModelBuilder builder) {
-        var userId = new Guid("b74ddd14-6340-4840-95c2-db12554843e5");
-
-        ApplicationUser user = new()
-        {
-            Id = userId,
-            OrgId = 1,
-            UserName = "admin@gmail.com",
-            NormalizedUserName = "ADMIN@GMAIL.COM",
-            Email = "admin@gmail.com",
-            EmailConfirmed = true,
-            LockoutEnabled = false,
-            SecurityStamp = userId.ToString(),
-        };
-
-        IdentityUserClaim<Guid> claim = new () {
-            Id = 1,
-            UserId = userId,
-            ClaimType = "org",
-            ClaimValue = "1",
-        };
-
-        PasswordHasher<ApplicationUser> passwordHasher = new();
-        user.PasswordHash = passwordHasher.HashPassword(user, "admin");
-
-        builder.Entity<ApplicationUser>().HasData(user);
-        builder.Entity<IdentityUserClaim<Guid>>().HasData(claim);
-    }
-
-    private void MigrateTablenamesToPostgres(ModelBuilder builder) {
-        var rewriter = new SnakeCaseNameRewriter(CultureInfo.InvariantCulture);
-
-        var rewriteName = (string? name) => {
-            return name == null ? name : rewriter.RewriteName(name);
-        };
-
-        foreach (var entity in builder.Model.GetEntityTypes()) {
-            // if (!entity.Name.StartsWith("Microsoft.AspNetCore")) continue;
-
-            // Replace table names
-            entity.SetTableName(rewriteName(entity.GetTableName()));
-
-            // Replace column names
-            foreach (var property in entity.GetProperties())
-            {
-                var tableName = property.DeclaringType.GetTableName();
-                if (tableName == null) continue;
-                var columnName = property.GetColumnName(StoreObjectIdentifier.Table(tableName, null));
-                property.SetColumnName(rewriteName(columnName));
-            }
-
-            foreach (var key in entity.GetKeys())
-            {
-                key.SetName(rewriteName(key.GetName()));
-            }
-
-            foreach (var key in entity.GetForeignKeys())
-            {
-                key.SetConstraintName(rewriteName(key.GetConstraintName()));
-            }
-
-            foreach (var index in entity.GetIndexes())
-            {
-                index.SetDatabaseName(rewriteName(index.GetDatabaseName()));
-            }
-        }
     }
 
     private static void UpdateTimestamps(object? sender, EntityEntryEventArgs e) {
