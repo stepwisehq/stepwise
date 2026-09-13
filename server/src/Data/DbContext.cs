@@ -18,6 +18,8 @@ using StepWise.Data.Converters;
 using StepWise.Server.Data.Extensions;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;
 using StepWise.Secrets;
+using StepWise.Auth;
+using StepWise.Organizations;
 using StepWise.Documents;
 using StepWise.Runbooks;
 
@@ -148,18 +150,8 @@ public class StepWiseDbContext :
         base.OnModelCreating(builder);
         // MigrateTablenamesToPostgres(builder);
 
-        builder.Entity<ApplicationUser>().ToTable("users");
-        builder.Entity<IdentityUserClaim<Guid>>().ToTable("user_claims");
-        builder.Entity<IdentityUserLogin<Guid>>().ToTable("user_logins");
-        builder.Entity<IdentityUserToken<Guid>>().ToTable("user_tokens");
-        builder.Entity<IdentityUserRole<Guid>>().ToTable("user_role_memberships");
-        builder.Entity<IdentityRole<Guid>>().ToTable("user_roles");
-        builder.Entity<IdentityRoleClaim<Guid>>().ToTable("user_role_claims");
-
-        builder.Entity<ApplicationUser>()
-            .HasMany(u => u.Orgs)
-            .WithMany()
-            .UsingEntity<UserOrgMembership>();
+        builder.ConfigureAuth();
+        builder.ConfigureOrganizations();
 
         builder.ConfigureDocuments();
         builder.ConfigureRunbooks();

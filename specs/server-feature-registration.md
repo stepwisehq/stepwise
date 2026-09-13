@@ -3,8 +3,11 @@
 ## Status and scope
 
 Phase 1 (Secrets, Orchestration, Runner) is accepted by the user.
-Phase 2 (Documents and Runbooks) is implemented, validated, and independently reviewed
-with no findings, pending user acceptance. Phases 3 and 4 are not authorized.
+Phase 2 (Documents and Runbooks) is accepted after an independent review with no
+findings. Phase 3 is implemented, validated, and independently reviewed with no findings,
+pending user acceptance.
+The user will create the review chat with the appropriate subscription; provide a
+review prompt instead of creating a chat. Phase 4 is not authorized.
 
 ## Convention
 
@@ -107,16 +110,76 @@ Phase 2 validation:
 - Review limitations: no live PostgreSQL or HTTP/SignalR integration run; the harness
   is external and is not a committed regression test. Prose schema loading requires
   the existing server working directory; this relative-path behavior is unchanged.
-- Include all new feature files together with the old-path deletions in the eventual
-  commit. User acceptance of Phase 2 remains pending.
+- The user accepted Phase 2 and authorized Phase 3. Accepted Phase 2 baseline:
+  `acc3cf85b180dff69c17855f897e4ab6751cf598`.
 
-## Future phases — Not authorized
-
-### Phase 3 — Remaining features
+## Phase 3 — Remaining features
 
 Migrate Files, Organizations/Workspaces, Jobs, Auth, and Admin in reviewable slices.
 Move resource authorization handlers with their owning features before final Auth
 extraction. Preserve routes and authentication behavior.
+
+Phase 3 concrete ownership:
+
+- Files: file controller/DTOs, blob and attachment models, FileSystem, PgBlobStorage,
+  and the three existing file authorization handlers.
+- Organizations: organization controller/DTOs, service, OrgAccessor, existing org
+  authorization handler, UserOrgMembership model and membership mapping, and
+  `UseOrganizationContext()` at the original middleware position. The shared
+  Organization entity stays in `core`.
+- Workspaces: controller/DTOs, Workspace model, existing authorization handler.
+- Jobs: JobService, Job model, existing authorization handler. Quartz and runner
+  lifecycle changes remain out of scope.
+- Auth: auth and users controllers/DTOs, AuthService, ApplicationUser, user accessor,
+  auth options, claims types/factory, authentication handlers, Identity registration
+  and table mappings, JWT/anonymous/conditional Google schemes, application-cookie
+  events, registration validator, and the existing MVC authenticated-user policy
+  excluding the StepWise.Anonymous scheme.
+- Admin: Razor/MudBlazor service registration and the existing `/admin` branch in
+  `UseAdmin()`. Middleware order, Razor namespaces, and SysAdmin protection stay intact.
+- Preserve existing namespaces and type names. UserOrgMembership and auth option
+  records move to their owners without changing their declarations. No new resource
+  handlers are enabled; only previously registered handlers move to each feature.
+- No empty model/mapping hooks for features whose model attributes already suffice.
+  Shared DbSets, migrations, database setup, mail transport, startup initialization,
+  and legacy inactive seed helpers remain central for the future infrastructure phase.
+
+Phase 3 validation:
+
+- `dotnet test server/StepWise.Server.csproj -m:1 --no-restore --verbosity quiet -p:WarningLevel=0`:
+  23 passed, 3 skipped, 0 failed.
+- External verification project: `/tmp/stepwise-phase3-verification/Verification.csproj`.
+  Run from the `server` directory with
+  `dotnet run --project /tmp/stepwise-phase3-verification/Verification.csproj -m:1 --no-restore --verbosity quiet -p:WarningLevel=0`.
+- The harness uses TestServer and the actual feature registrations, with DI build
+  and scope validation, real Identity stores, and ephemeral data-protection keys.
+  It passes with Google both configured and absent.
+- Verified service lifetimes, user/org accessor aliases, request ClaimsPrincipal,
+  the six relocated resource handlers' singleton lifetimes, controller discovery,
+  Google scheme/callback configuration, and no pending EF model changes.
+- Verified MVC policy acceptance of authenticated users and rejection of unauthenticated
+  users and the StepWise.Anonymous scheme. HTTP checks cover application/anonymous
+  401/403 responses without redirects, the AllowAnonymous auth endpoint, organization
+  context for valid/invalid/missing headers, application/client cookies on sign-in
+  and sign-out, and Bearer forwarding even when an application cookie is present.
+- Admin HTTP checks: anonymous access returns 401, a non-admin user gets 403, and
+  a SysAdmin can render `/admin/` successfully. Razor code and branch ordering are unchanged.
+- 27 relocated files are byte-for-byte identical to the accepted baseline. Splitting
+  ApplicationUser/UserOrgMembership preserved their declarations. `git diff --check` passes.
+- Limitations: no live PostgreSQL operations, external Google authentication, browser
+  asset verification, or runner background execution. The external harness is not a
+  committed regression test and requires the existing server working directory.
+- The completed written review supplied by the user reported no findings after
+  reviewing all tracked changes and 36 untracked files against the accepted Phase 2
+  baseline. The reviewer independently confirmed the 27 identical relocations,
+  feature composition, DI/authentication behavior, middleware order, routes, and EF
+  mappings, and reran the server tests and harness with the same passing results.
+- Additional review limitations: the three infrastructure tests remain skipped;
+  the external harness manually composes the actual feature registrations rather
+  than running production startup.
+- User acceptance of Phase 3 remains pending. Phase 4 remains unstarted and unauthorized.
+
+## Future phases — Not authorized
 
 ### Phase 4 — Startup and infrastructure
 
