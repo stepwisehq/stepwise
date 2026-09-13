@@ -1,26 +1,30 @@
 # Workflow engine
 
-Status: current implementation  
-Documented: 2026-09-10  
-Primary scope: `server/src/Orchestration`  
-Supporting scope: backend orchestration services and controllers, EF Core persistence, the runner and job queue, shared contracts, and runbook integration  
+Status: high-level design and current implementation\
+Documented: 2026-09-13\
+Primary scope: `server/src/Orchestration`\
+Supporting scope: backend orchestration services and controllers, EF Core persistence, the runner and job queue, shared contracts, and runbook integration\
 Out of scope: frontend architecture and behavior
 
 ## Purpose
 
-The workflow engine turns a versioned workflow definition into a durable execution. Workflows can be managed and started through the orchestration API, and each runbook also owns a workflow that is executed with a snapshot of the runbook's published document. The engine coordinates immediate JSON transformations, human wait points, and named backend tasks while retaining the selected workflow revision and runtime state needed to resume later.
+The workflow engine coordinates JSON transformations, human input and review, and backend tasks as durable workflow runs. Workflows can be managed and started through the orchestration API. Each runbook also owns a workflow, executed with a snapshot of its published document.
 
-The engine is currently a linear, single-cursor interpreter. A workflow chooses one starting step, and each nonterminal step names one next step. A run advances through that chain until it succeeds, fails, or reaches work that must be completed externally.
+This document starts with the design intent, then explains the architecture and current execution model. Debugging and recovery goals are distinguished from implemented capabilities in [Debugging, retry, and forks](#debugging-retry-and-forks). Implementation details and current limitations follow.
 
-The implemented architecture centers on:
+## Guiding principles
 
-- executing the exact workflow revision selected when a run starts;
-- transforming JSON data between steps;
-- pausing for a human submission marker or individual-user review;
-- scheduling a task plugin and resuming with its result;
-- rendering JSONPath expressions and Fluid templates into task and Pass step data;
-- persisting run, step, timing, error, attachment, and inter-step data state;
-- serializing concurrent commands against a run and distributing task work between workers.
+### Paused by default
+
+A workflow waits as durable state until an external signal gives it work to do. Each signal “cranks” the engine: advance as far as possible, persist the result, and await the next signal. Waiting is the normal mode of operation.
+
+### Resume from explicit state
+
+A workflow should be reentrant: each invocation can reconstruct its context from stored state and continue where it left off. Previous step outputs and incoming signal inputs supply the data for the next state, interpreted against the run's selected workflow definition.
+
+### Make iteration and debugging practical
+
+Debugging a later step should not require starting the workflow over and repeating successful work. Preserve inputs and outputs so engineers can inspect what happened, retry a failed step, and explore an alternative execution from saved context. These goals guide the engine's design and its debugging features.
 
 ## Vocabulary
 
@@ -39,6 +43,12 @@ The implemented architecture centers on:
 The code still uses “execution” in API and service names. In the orchestration domain, that concept is represented by `Run`.
 
 ## Architecture
+
+The engine is a linear, single-cursor interpreter. A workflow chooses one starting step, and each nonterminal step names one next step. The architecture separates three responsibilities:
+
+- **Workflow definition:** versioned JSON describes the steps and their transitions. Each run pins one revision so later edits do not change an in-flight execution.
+- **Execution state:** the `Run` and `Step` domain entities own transitions and waiting rules. EF Core persists those same entities, keeping state and behavior together.
+- **External work:** the engine emits task scheduling intent. The orchestration service and job queue persist that intent, and a worker executes the task plugin and returns its result as a new signal.
 
 ```mermaid
 flowchart LR
@@ -114,6 +124,16 @@ The run itself is Running, Succeeded, or Failed in implemented paths. TimedOut a
 
 ## Execution lifecycle
 
+### One signal, one invocation
+
+The lifecycle is **signal → advance → persist → await another signal**, ending when the run reaches a terminal outcome. Starting a run supplies the initial signal. User submissions, review decisions, and task results trigger subsequent invocations; webhooks are a future signal source.
+
+For an existing run, the service loads its durable state and pinned definition, applies the signal, invokes the interpreter, and saves the resulting state and job changes. One invocation can traverse multiple immediately satisfiable steps before reaching a wait or terminal outcome. The [transaction details](#transactions-and-concurrency) describe the current persistence boundaries.
+
+Signals currently enter through specific service methods: `Respond`, `Review`, and `TaskSucceed` (which accepts both successful and failed task results). They update the addressed step's fields before calling `Run.Execute`; there is no generic signal envelope or persisted signal log.
+
+Paused describes execution, not a separate run status: a waiting run remains `Running`, with no interpreter invocation kept alive for it. Task workers operate independently while the workflow awaits a result.
+
 ### Starting a run
 
 `OrchestrationService.CreateExecution` loads the latest workflow revision, resolves users referenced by input-step reviews, builds a `Run`, and invokes `Run.Execute`. This first invocation selects `StartAt` and continues until it reaches a hold or terminal result.
@@ -141,7 +161,11 @@ The command vocabulary is:
 | `Fail` | Mark the run Failed |
 | `Error` | Mark the run Failed |
 
-`Run.Execute` is therefore not a resident workflow process. It is a short-lived interpreter invocation. Durable state in PostgreSQL is the continuity between invocations.
+### Human commands and stop
+
+Bulk response and review endpoints reload the run under `FOR UPDATE`, mutate the addressed step, resume execution, translate its report into job operations, and save in one transaction. Stop reloads the run under the same lock, marks running steps and the run failed, deletes task jobs, and saves. These command paths do not currently reject already-terminal runs or enforce that the addressed human step is the current step.
+
+## Step behavior
 
 ### Pass steps
 
@@ -170,9 +194,25 @@ Completion reloads and locks the run, finds the task step with that token, appli
 
 For a nonterminal Task step, output rendering determines the data passed to the next step. For a terminal Task step, the current implementation stores the raw task output as terminal run data and bypasses the rendered output.
 
-### Human commands and stop
+## Debugging, retry, and forks
 
-Bulk response and review endpoints reload the run under `FOR UPDATE`, mutate the addressed step, resume execution, translate its report into job operations, and save in one transaction. Stop reloads the run under the same lock, marks running steps and the run failed, deletes task jobs, and saves. These command paths do not currently reject already-terminal runs or enforce that the addressed human step is the current step.
+Retained step inputs and outputs provide the context for inspecting failures and continuing from work already completed. The intended debugging operations build on that foundation:
+
+| Operation | Intent |
+| --- | --- |
+| Inspect | See the inputs, outputs, and state that explain a step's outcome |
+| Retry | Reattempt a failed step using its saved context without repeating successful predecessors |
+| Fork | Start an alternative execution from a chosen step boundary, preserving the original run for comparison |
+
+The goal is to make a workflow forkable at any point where the necessary execution context can be reconstructed. A fork here is a separate execution from saved context, not parallel branches within one run.
+
+### Current support
+
+Normal resumption and persisted inter-step data are implemented. Arbitrary rewind, retry of a failed step, and historical forking are not currently exposed as complete engine operations. Breakpoint types exist, but their persistence configuration is commented out.
+
+In particular, a failed task result marks the task complete, records its error, fails the run, and removes its job. Supplying a later successful result does not clear the task's earlier error. Recovery needs an explicit reset and rescheduling operation; calling `Execute` again does not provide that operation. `RunReport` also accumulates task intents for the lifetime of a loaded `Run`, so repeated calls on the same object do not produce independent reports. The production resume path loads the aggregate and reconstructs its cursor for each command.
+
+The stored model is a mutable run snapshot plus inter-step data; it does not preserve every historical signal or attempt. Reconstructing a past boundary requires sufficient history. Retrying an external task also needs to account for effects it may already have produced. The queue's lease-based redelivery, described under [Task steps](#task-steps), is a delivery mechanism rather than a complete debugging or failed-step recovery operation.
 
 ## Data transformation and templates
 
@@ -210,7 +250,11 @@ EF's runtime-step discriminator currently maps Input and Task. Pass is not mappe
 
 `RunData` records the producing step ID and/or consuming step ID. On transition, the output from the old current step becomes the input associated with the new current step. Terminal output has an output step ID and no input step ID.
 
+This preserves the JSON transferred between steps, not every intermediate value used to execute them. Rendered task parameters are computed by the worker without a separate persisted snapshot. `TaskStep.TaskOutput` retains the latest raw task result, while review and submission fields retain their latest values; submitted value dictionaries are currently ignored. A failed step does not append transition output to `RunData`. These boundaries matter when using saved data for debugging or reconstructing a prior execution context.
+
 ## Transactions and concurrency
+
+Reentrancy means resumption across separate invocations. Commands against the same run are serialized; reentrancy does not itself guarantee idempotency when a signal is delivered twice or an external task is repeated.
 
 Run-changing service methods open a transaction when the caller has not already supplied one. They acquire a PostgreSQL row lock on the run ID before loading the full aggregate. This serializes concurrent response, review, task-result, and stop commands for the same run.
 
@@ -233,28 +277,6 @@ The orchestration controller exposes backend operations for:
 The API generally authorizes organization operations before delegating. Several queries and service loads currently use only a workflow/run ID after that authorization rather than including `OrgId` in the resource query.
 
 A code-first gRPC workflow service and a separate runner project exist, but the gRPC task-success and task-failure methods are stubs. Actual task execution currently occurs in the server process through `MonitorLoop`.
-
-## Design philosophy
-
-### Workflow as data
-
-Definitions are polymorphic JSON rather than executable application code. This separates authoring, transport, revision history, and inspection from task implementations.
-
-### Versioned definition, mutable run
-
-Workflow updates append revisions by convention. A run pins one revision and stores mutable execution state separately, keeping later definition edits from changing an in-flight run.
-
-### Advance until an external boundary
-
-Each step returns a small command and the run owns the cursor. Immediate steps execute synchronously; human and task steps persist a wait. External events re-enter the same aggregate.
-
-### Persist coordination, isolate external effects
-
-The state machine emits task scheduling intent instead of running task plugins itself. The orchestration service and job queue own persistence, while the monitor owns plugin execution. This keeps external task execution out of step transition logic.
-
-### Cohesive domain model
-
-Behavior lives directly on `Run` and `Step` entities, with EF Core mapping those entities rather than wrapping them in repositories. The implementation favors locality and a small domain vocabulary over additional service or interface layers.
 
 ## Current behavioral constraints
 
