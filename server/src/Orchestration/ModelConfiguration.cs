@@ -4,13 +4,13 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace StepWise.Orchestration;
 
-public class OrchestrationEntityConfiguration {
+internal static class OrchestrationModelConfiguration {
 
-    private void ConfigureWorkflow(EntityTypeBuilder<Workflow> builder) {
+    private static void ConfigureWorkflow(EntityTypeBuilder<Workflow> builder) {
         builder.Property(w => w.Id).ValueGeneratedNever();
     }
 
-    private void ConfigureWorkflowRevision(EntityTypeBuilder<WorkflowRevision> builder) {
+    private static void ConfigureWorkflowRevision(EntityTypeBuilder<WorkflowRevision> builder) {
         builder.ToTable("wf_revisions");
         builder.HasKey(w => new { w.WorkflowId, w.Revision });
         builder.Property(w => w.Definition)
@@ -20,7 +20,7 @@ public class OrchestrationEntityConfiguration {
                 v => WorkflowSpec.FromJson(v));
     }
 
-    private void Configure(EntityTypeBuilder<Run> builder) {
+    private static void Configure(EntityTypeBuilder<Run> builder) {
         builder.ToTable("wf_runs");
         builder.Property(e => e.Id).ValueGeneratedNever();
         builder.Ignore(e => e.CurrentStep);
@@ -31,7 +31,7 @@ public class OrchestrationEntityConfiguration {
         //     .HasForeignKey<Execution>(e => e.OutputId);
     }
 
-    private void Configure(EntityTypeBuilder<Step> builder) {
+    private static void Configure(EntityTypeBuilder<Step> builder) {
         builder.ToTable("wf_steps");
         builder.HasIndex(e => new { e.RunId, e.Key }).IsUnique();
         builder.Property(e => e.Id).ValueGeneratedNever();
@@ -62,7 +62,7 @@ public class OrchestrationEntityConfiguration {
     //     builder.HasKey("ExecutionId", "Step", "Status");
     // }
 
-    private void ConfigureInputs(ModelBuilder builder) {
+    private static void ConfigureInputs(ModelBuilder builder) {
         builder.Entity<Input>()
             .HasIndex(p => new { p.StepId, p.Key }).IsUnique();
         builder.Entity<Input>()
@@ -80,7 +80,7 @@ public class OrchestrationEntityConfiguration {
     }
 
 
-    public void Configure(ModelBuilder builder) {
+    public static void Configure(ModelBuilder builder) {
         ConfigureWorkflow(builder.Entity<Workflow>());
         ConfigureWorkflowRevision(builder.Entity<WorkflowRevision>());
         Configure(builder.Entity<Run>());

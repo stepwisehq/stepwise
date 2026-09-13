@@ -1,5 +1,5 @@
-public static class RunnerServiceExtensions {
-    public static IServiceCollection AddRunner(this IServiceCollection services) {
+public static class RunnerFeature {
+    public static IServiceCollection AddStepWiseRunner(this IServiceCollection services) {
         services.AddSingleton<MonitorLoop>();
         services.AddHostedService<QueuedHostedService>();
         services.AddSingleton<IBackgroundTaskQueue>(ctx => {

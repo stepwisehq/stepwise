@@ -211,7 +211,7 @@ public class StepWiseDbContext :
             IsInitialized = false
         });
 
-        new OrchestrationEntityConfiguration().Configure(builder);
+        builder.ConfigureOrchestration();
         builder.ConfigureSecrets();
     }
 

@@ -65,7 +65,7 @@ Use `-m:1` with `dotnet` commands; ie `dotnet restore -m:1`. Socket creation is 
 
 ### ASP.NET Core & Blazor
 - Use minimal API style where appropriate
-- Configure services directly in `Program.cs` using the builder pattern
+- Keep feature composition explicit in `Program.cs`; feature-owned service registration belongs in `<Feature>Feature.cs` (see `specs/server-feature-registration.md`).
 - Use `AddServiceDefaults()` from Aspire for consistent configuration
 - For Blazor components, prefer inline `@code` blocks unless the code is substantial
 - Use Fluent UI components (`Microsoft.FluentUI.AspNetCore.Components`)
