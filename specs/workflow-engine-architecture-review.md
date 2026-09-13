@@ -6,7 +6,7 @@ Primary scope: `server/src/Orchestration`
 Supporting scope: orchestration services and controllers, EF Core persistence, the backend runner and job queue, shared contracts, and runbook integration  
 Out of scope: frontend architecture and behavior
 
-System documentation: [Workflow engine](workflow-engine.md)
+System documentation: [Workflow engine](../server/src/Orchestration/README.md)
 
 ## Executive assessment
 
@@ -22,7 +22,7 @@ The implementation is not yet a dependable multi-tenant workflow engine. Several
 
 The right direction is evolutionary rather than a rewrite: keep the definition, run aggregate, tick-to-hold loop, and database-backed jobs. First make their contracts explicit and complete, then add reliability features at the service/job boundary.
 
-This review evaluates the backend documented in [Workflow engine](workflow-engine.md). It is intentionally separate from the descriptive system documentation so that current behavior is not confused with architectural judgment or a proposed target state. Accepted changes should be captured in focused ADRs or implementation specs.
+This review evaluates the backend documented in [Workflow engine](../server/src/Orchestration/README.md). It is intentionally separate from the descriptive system documentation so that current behavior is not confused with architectural judgment or a proposed target state. Accepted changes should be captured in focused ADRs or implementation specs.
 
 ## What is good
 
@@ -89,13 +89,13 @@ Choose and complete a small initial contract—probably Text, Boolean, and appro
 
 ### Critical: in-memory and persisted step-type support disagree
 
-The JSON converter, builder, runtime dispatch, and unit tests all support `PassStep`. EF Core's TPH discriminator maps only `InputStep` and `TaskStep` ([entity configuration](../server/src/Orchestration/EntityConfiguration.cs#L34)); the generated migration likewise has no pass subtype. A workflow that uses the engine's simplest step can execute in memory and then fail when its run graph is added to EF.
+The JSON converter, builder, runtime dispatch, and unit tests all support `PassStep`. EF Core's TPH discriminator maps only `InputStep` and `TaskStep` ([entity configuration](../server/src/Orchestration/ModelConfiguration.cs#L34)); the generated migration likewise has no pass subtype. A workflow that uses the engine's simplest step can execute in memory and then fail when its run graph is added to EF.
 
 There should be one explicit supported-step catalog consumed by serialization, validation, materialization, persistence, and API metadata, or at minimum one integration test that persists and reloads every supported step type. This does not require a large plugin abstraction for control-flow steps; it requires one source of truth and an end-to-end compatibility test.
 
 ### High: task delivery is leased but not yet reliable
 
-The job table and `SKIP LOCKED` checkout suggest an at-least-once delivery design. Checkout assigns a reservation and fixed 30-second visibility window ([job checkout](../server/src/Services/Job/JobService.cs#L26)). The worker provides no heartbeat, attempt count, timeout, backoff, dead-letter state, or cancellation token to the task ([monitor](../server/src/Runner/MonitorLoop.cs#L36)). A task running longer than 30 seconds can be leased and executed again. The later checkout overwrites the step token, so the first worker's valid completion may then be rejected. External side effects may already have occurred twice.
+The job table and `SKIP LOCKED` checkout suggest an at-least-once delivery design. Checkout assigns a reservation and fixed 30-second visibility window ([job checkout](../server/src/Jobs/JobService.cs#L26)). The worker provides no heartbeat, attempt count, timeout, backoff, dead-letter state, or cancellation token to the task ([monitor](../server/src/Runner/MonitorLoop.cs#L36)). A task running longer than 30 seconds can be leased and executed again. The later checkout overwrites the step token, so the first worker's valid completion may then be rejected. External side effects may already have occurred twice.
 
 The contract needs an explicit delivery guarantee. A pragmatic design is at-least-once delivery with:
 

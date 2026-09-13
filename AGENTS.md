@@ -65,7 +65,7 @@ Use `-m:1` with `dotnet` commands; ie `dotnet restore -m:1`. Socket creation is 
 
 ### ASP.NET Core & Blazor
 - Use minimal API style where appropriate
-- Configure services directly in `Program.cs` using the builder pattern
+- Keep feature composition explicit in `Program.cs`; feature-owned service registration belongs in `<Feature>Feature.cs` (see `specs/server-feature-conventions.md`).
 - Use `AddServiceDefaults()` from Aspire for consistent configuration
 - For Blazor components, prefer inline `@code` blocks unless the code is substantial
 - Use Fluent UI components (`Microsoft.FluentUI.AspNetCore.Components`)
@@ -156,7 +156,8 @@ public sealed class OrderService { }
 
 - **Feature folders** - Group related code by feature (e.g., `Ordering/`, `Calling/`, `Admin/`)
 - **Tests alongside code** - Use `.test.cs` suffix, excluded from Release builds via `.csproj`
-- **Spec files** - Place spec/design documents in the `/specs` folder
+- **Design documentation** - Keep designs spanning features in `/specs`; put lasting feature-specific guidance in that feature's `README.md` when useful.
+- **Work records** - Track scoped work in `specs/work/YYYY-MM-DD-short-name/README.md`, using its start date. Keep scope, phases, status, validation, and reviews there; record lessons and suggested follow-ups in `retro.md`. Keep the path stable after completion and mark the status in the README.
 
 ## Testing
 

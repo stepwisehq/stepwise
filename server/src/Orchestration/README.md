@@ -59,16 +59,16 @@ flowchart LR
 
 The major backend responsibilities are divided as follows:
 
-- [`WorkflowSpec`](../server/src/Orchestration/WorkflowSpec.cs) defines the serialized workflow language and data-rendering settings.
-- [`BuilderExtensions`](../server/src/Orchestration/Run/Builder.cs) materializes one runtime step per definition step and maps configured reviewer names through a supplied build context.
-- [`Run`](../server/src/Orchestration/Run/Run.cs) owns the execution cursor, transition loop, run status, and inter-step data creation.
-- [`Step`](../server/src/Orchestration/Run/Step.cs) and its subclasses own type-specific waiting and completion rules.
-- [`OrchestrationService`](../server/src/Services/Orchestration/OrchestrationService.cs) is the persistence and command boundary. It loads and locks aggregates, invokes them, and translates run reports into job changes.
-- [`EntityConfiguration`](../server/src/Orchestration/EntityConfiguration.cs) maps workflow revisions, runs, runtime steps, inputs, and run data to EF Core.
-- [`JobService`](../server/src/Services/Job/JobService.cs) persists task work and checks it out with PostgreSQL row locking.
-- [`MonitorLoop`](../server/src/Runner/MonitorLoop.cs) polls for task workloads, activates task plugins, and submits task results.
-- [`OrchestrationController`](../server/src/Controllers/Orchestration.cs) exposes workflow, run, response, review, attachment, and reporting endpoints.
-- [`RunbookService`](../server/src/Services/Runbook/RunbookService.cs) starts a workflow run together with a snapshot of a runbook's published document.
+- [`WorkflowSpec`](WorkflowSpec.cs) defines the serialized workflow language and data-rendering settings.
+- [`BuilderExtensions`](Run/Builder.cs) materializes one runtime step per definition step and maps configured reviewer names through a supplied build context.
+- [`Run`](Run/Run.cs) owns the execution cursor, transition loop, run status, and inter-step data creation.
+- [`Step`](Run/Step.cs) and its subclasses own type-specific waiting and completion rules.
+- [`OrchestrationService`](../Services/Orchestration/OrchestrationService.cs) is the persistence and command boundary. It loads and locks aggregates, invokes them, and translates run reports into job changes.
+- [`OrchestrationModelConfiguration`](ModelConfiguration.cs) maps workflow revisions, runs, runtime steps, inputs, and run data to EF Core.
+- [`JobService`](../Jobs/JobService.cs) persists task work and checks it out with PostgreSQL row locking.
+- [`MonitorLoop`](../Runner/MonitorLoop.cs) polls for task workloads, activates task plugins, and submits task results.
+- [`OrchestrationController`](../Controllers/Orchestration.cs) exposes workflow, run, response, review, attachment, and reporting endpoints.
+- [`RunbookService`](../Runbooks/RunbookService.cs) starts a workflow run together with a snapshot of a runbook's published document.
 
 ## Workflow definitions and revisions
 
@@ -272,4 +272,4 @@ The backend should presently be understood with these constraints:
 - mutating commands do not require a running run, and human commands do not require the addressed step to be current;
 - operational history is a current-state snapshot plus run data, not a transition event log.
 
-These constraints and their consequences are assessed separately in the [workflow engine architectural review](workflow-engine-architecture-review.md).
+These constraints and their consequences are assessed separately in the [workflow engine architectural review](../../../specs/workflow-engine-architecture-review.md).

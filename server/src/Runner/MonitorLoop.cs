@@ -1,79 +1,69 @@
-using StepWise.Data.Models;
 using StepWise.Orchestration;
 using StepWise.Orchestration.Tasks;
 using StepWise.Server;
 using StepWise.Services;
 
-public class MonitorLoop
+public partial class MonitorLoop(
+    IServiceScopeFactory scopes,
+    IHostEnvironment environment,
+    ILogger<MonitorLoop> logger,
+    TaskRegistry tasks) : BackgroundService
 {
-    private readonly IBackgroundTaskQueue _taskQueue;
-    private readonly ILogger _logger;
-    private readonly CancellationToken _cancellationToken;
-    private readonly IServiceProvider _services;
-    private readonly TaskRegistry _tasks;
-
-    public MonitorLoop(IBackgroundTaskQueue taskQueue,
-        ILogger<MonitorLoop> logger,
-        IHostApplicationLifetime applicationLifetime,
-        IServiceProvider services,
-        TaskRegistry tasks)
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        _taskQueue = taskQueue;
-        _logger = logger;
-        _cancellationToken = applicationLifetime.ApplicationStopping;
-        _services = services;
-        _tasks = tasks;
-    }
+        if (environment.IsEnvironment("Test")) return;
 
-    public void StartMonitorLoop()
-    {
-        _logger.LogInformation("MonitorAsync Loop is starting.");
-
-        // Run a console user input loop in a background thread
-        Task.Run(async () => await MonitorAsync());
-    }
-
-    private async ValueTask MonitorAsync()
-    {
-        _logger.LogInformation("Starting monitor loop");
-        while (!_cancellationToken.IsCancellationRequested)
-        {
-            await Task.Delay(1000);
-            await using var scope = _services.CreateAsyncScope();
-
-            var _db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
-            var _orch = scope.ServiceProvider.GetRequiredService<OrchestrationService>();
-            var _auth = scope.ServiceProvider.GetRequiredService<AuthService>();
-            var _user = scope.ServiceProvider.GetRequiredService<UserAccessor>();
-
-            try {
-                var taskWorkloads = await _orch.GetTasks();
-                if (taskWorkloads is { Count: 0}) continue;
-
-                var work = taskWorkloads[0];
-                var exec = work.Execution;
-                var step = work.TaskStep;
-                var ctx = exec.GetContextSet(new());
-                var spec = (TaskStepSpec)step.Spec;
-                var input = work.Input;
-
-                var claims = await _auth.GetClaimsPrincipalFor(exec.AuthorId);
-                _user.SetUser(claims);
-
-
-                var task = _tasks.Create(spec.Task, _services);
-                var props = spec.RenderInput(input, ctx);
-                var result = await task.Execute(new() {
-                    Props = props,
-                    TaskId = work.Token
-                });
-
-
-                await _orch.TaskSucceed(exec.Id, work.Token, result);
-            } catch (Exception e) {
-                _logger.LogError(e.StackTrace);
+        MonitorStarted(logger);
+        try {
+            while (!stoppingToken.IsCancellationRequested) {
+                await Task.Delay(TimeSpan.FromSeconds(1), stoppingToken);
+                try {
+                    await ProcessNextTaskAsync();
+                } catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) {
+                    break;
+                } catch (Exception exception) {
+                    TaskProcessingFailed(logger, exception);
+                }
             }
+        } catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) {
+            // Cancellation interrupts the polling delay during host shutdown.
+        } finally {
+            MonitorStopped(logger);
         }
-        _logger.LogInformation("Exiting monitor loop");
     }
+
+    private async Task ProcessNextTaskAsync()
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var orchestration = scope.ServiceProvider.GetRequiredService<OrchestrationService>();
+        var auth = scope.ServiceProvider.GetRequiredService<AuthService>();
+        var user = scope.ServiceProvider.GetRequiredService<UserAccessor>();
+
+        var workloads = await orchestration.GetTasks();
+        if (workloads is { Count: 0 }) return;
+
+        var work = workloads[0];
+        var execution = work.Execution;
+        var context = execution.GetContextSet(new());
+        var spec = (TaskStepSpec)work.TaskStep.Spec;
+
+        user.SetUser(await auth.GetClaimsPrincipalFor(execution.AuthorId));
+        var task = tasks.Create(spec.Task, scope.ServiceProvider);
+        var props = spec.RenderInput(work.Input, context);
+        // Plugins have no cancellation contract; keep their scope alive until execution completes.
+        var result = await task.Execute(new() {
+            Props = props,
+            TaskId = work.Token
+        });
+        await orchestration.TaskSucceed(execution.Id, work.Token, result);
+    }
+
+    [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "Starting monitor loop")]
+    private static partial void MonitorStarted(ILogger logger);
+
+    [LoggerMessage(EventId = 2, Level = LogLevel.Error, Message = "Monitor task processing failed")]
+    private static partial void TaskProcessingFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(EventId = 3, Level = LogLevel.Information, Message = "Exiting monitor loop")]
+    private static partial void MonitorStopped(ILogger logger);
 }
