@@ -18,6 +18,19 @@ export const AuthInfoDto: coreClient.CompositeMapper = {
           },
         },
       },
+      developmentUsers: {
+        serializedName: "developmentUsers",
+        required: true,
+        type: {
+          name: "Sequence",
+          element: {
+            type: {
+              name: "Composite",
+              className: "DevelopmentUserDto",
+            },
+          },
+        },
+      },
     },
   },
 };
@@ -48,11 +61,28 @@ export const AuthMethodDto: coreClient.CompositeMapper = {
   },
 };
 
-export const AuthLoginDto: coreClient.CompositeMapper = {
+export const DevelopmentUserDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
-    className: "AuthLoginDto",
+    className: "DevelopmentUserDto",
     modelProperties: {
+      id: {
+        serializedName: "id",
+        required: true,
+        type: {
+          name: "Uuid",
+        },
+      },
+      displayName: {
+        constraints: {
+          MinLength: 1,
+        },
+        serializedName: "displayName",
+        required: true,
+        type: {
+          name: "String",
+        },
+      },
       userName: {
         constraints: {
           MinLength: 1,
@@ -63,20 +93,27 @@ export const AuthLoginDto: coreClient.CompositeMapper = {
           name: "String",
         },
       },
-      password: {
-        constraints: {
-          MinLength: 1,
-        },
-        serializedName: "password",
+      isSysAdmin: {
+        serializedName: "isSysAdmin",
         required: true,
         type: {
-          name: "String",
+          name: "Boolean",
         },
       },
-      rememberMe: {
-        serializedName: "rememberMe",
+    },
+  },
+};
+
+export const DevelopmentLoginDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "DevelopmentLoginDto",
+    modelProperties: {
+      userId: {
+        serializedName: "userId",
+        required: true,
         type: {
-          name: "Boolean",
+          name: "Uuid",
         },
       },
     },
@@ -120,6 +157,86 @@ export const UserDto: coreClient.CompositeMapper = {
         required: true,
         type: {
           name: "String",
+        },
+      },
+    },
+  },
+};
+
+export const ProblemDetails: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "ProblemDetails",
+    additionalProperties: { type: { name: "Object" } },
+    modelProperties: {
+      type: {
+        serializedName: "type",
+        nullable: true,
+        type: {
+          name: "String",
+        },
+      },
+      title: {
+        serializedName: "title",
+        nullable: true,
+        type: {
+          name: "String",
+        },
+      },
+      status: {
+        serializedName: "status",
+        nullable: true,
+        type: {
+          name: "Number",
+        },
+      },
+      detail: {
+        serializedName: "detail",
+        nullable: true,
+        type: {
+          name: "String",
+        },
+      },
+      instance: {
+        serializedName: "instance",
+        nullable: true,
+        type: {
+          name: "String",
+        },
+      },
+    },
+  },
+};
+
+export const AuthLoginDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "AuthLoginDto",
+    modelProperties: {
+      userName: {
+        constraints: {
+          MinLength: 1,
+        },
+        serializedName: "userName",
+        required: true,
+        type: {
+          name: "String",
+        },
+      },
+      password: {
+        constraints: {
+          MinLength: 1,
+        },
+        serializedName: "password",
+        required: true,
+        type: {
+          name: "String",
+        },
+      },
+      rememberMe: {
+        serializedName: "rememberMe",
+        type: {
+          name: "Boolean",
         },
       },
     },

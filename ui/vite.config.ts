@@ -18,44 +18,43 @@ export default defineConfig(({mode}) => {
       pool: 'forks'
     }
   }
-  else return  {
-    plugins: [react({ tsDecorators: true, plugins: [["@swc/plugin-styled-components", {}]] }), visualizer()],
-    build: {
-      target: 'esnext',
-      manifest: true,
-      sourcemap: true
-    },
-    resolve: {
-      alias: [{ find: '@', replacement: '/src' }],
-    },
-    server: {
-      port: 5001,
-      https: {
-        cert: '../stepwise.local.crt',
-        key: '../stepwise.local.key'
+  else {
+    const serverUrl = process.env.services__server__https__0 ?? 'https://localhost:5000'
+    const serverProxy = {
+      target: serverUrl,
+      xfwd: true,
+      // Aspire terminates this internal development hop with an ephemeral certificate.
+      secure: false,
+    }
+
+    return {
+      plugins: [react({ tsDecorators: true, plugins: [["@swc/plugin-styled-components", {}]] }), visualizer()],
+      build: {
+        target: 'esnext',
+        manifest: true,
+        sourcemap: true
       },
-      proxy: {
-        '/_framework': {
-          target: 'https://localhost:5000',
-          xfwd: true,
+      resolve: {
+        alias: [{ find: '@', replacement: '/src' }],
+      },
+      server: {
+        port: 5001,
+        https: {
+          cert: '../stepwise.local.crt',
+          key: '../stepwise.local.key'
         },
-        '/admin': {
-          target: 'https://localhost:5000',
-          ws: true,
-          xfwd: true,
-        },
-        '/api': {
-          target: 'https://localhost:5000',
-          xfwd: true,
-        },
-        '/f/': {
-          target: 'https://localhost:5000',
-          xfwd: true,
-        },
-        '/hub': {
-          target: 'https://localhost:5000',
-          ws: true,
-          xfwd: true,
+        proxy: {
+          '/_framework': {...serverProxy},
+          '/admin': {
+            ...serverProxy,
+            ws: true,
+          },
+          '/api': {...serverProxy},
+          '/f/': {...serverProxy},
+          '/hub': {
+            ...serverProxy,
+            ws: true,
+          }
         }
       }
     }

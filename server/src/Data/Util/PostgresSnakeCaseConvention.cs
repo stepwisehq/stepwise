@@ -82,6 +82,12 @@ public sealed class PostgresSnakeCaseConvention
                             table);
                     }
                 }
+
+                // Upsert reads the default name without a store object identifier.
+                // Set it after table overrides so their original mappings stay intact.
+                var defaultColumnName = property.GetColumnName();
+                if (defaultColumnName is not null)
+                    property.SetColumnName(Rewrite(defaultColumnName));
             }
         }
     }

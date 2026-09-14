@@ -9,6 +9,7 @@ namespace StepWise.Dto;
 
 public record AuthInfoDto {
     [Required]public List<AuthMethodDto> Methods { get; set; } = [];
+    [Required]public List<DevelopmentUserDto> DevelopmentUsers { get; set; } = [];
 }
 
 public record AuthMethodDto {
@@ -45,6 +46,17 @@ public record AuthLoginDto {
 
     public bool
     RememberMe { get; init; } = false;
+}
+
+public record DevelopmentLoginDto {
+    [Required]public required Guid UserId { get; init; }
+}
+
+public record DevelopmentUserDto {
+    [Required]public required Guid Id { get; init; }
+    [Required]public required string DisplayName { get; init; }
+    [Required]public required string UserName { get; init; }
+    [Required]public required bool IsSysAdmin { get; init; }
 }
 
 public record AuthRegisterDto {

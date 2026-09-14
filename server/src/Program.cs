@@ -59,8 +59,7 @@ if (enableDevelopmentEndpoints) {
     app.UseStepWiseOpenApi();
 }
 
-await app.InitializePluginsAsync();
-await app.InitializeDatabaseAsync();
+await app.InitializeApplicationAsync();
 
 app.UseRouting();
 app.UseOrganizationContext();

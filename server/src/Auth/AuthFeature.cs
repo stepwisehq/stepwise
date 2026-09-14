@@ -25,6 +25,7 @@ public static class AuthFeature {
     public static IServiceCollection AddStepWiseAuth(this IServiceCollection services, IConfiguration configuration) {
         services.Configure<AuthOptions>(configuration.GetSection("Auth"));
         services.AddScoped<AuthService>();
+        services.AddScoped<DevelopmentUserProvisioner>();
         services.AddScoped<IUserAccessor>(x => x.GetRequiredService<UserAccessor>());
         services.AddScoped<UserAccessor>();
         services.AddScoped(s => s.GetRequiredService<IHttpContextAccessor>().HttpContext!.User);

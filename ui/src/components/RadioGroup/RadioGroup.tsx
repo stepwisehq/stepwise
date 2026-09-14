@@ -3,7 +3,7 @@ import type {
     RadioGroupProps as AriaRadioGroupProps,
     RadioProps as AriaRadioProps
 } from 'react-aria-components'
-import {Text} from 'react-aria-components'
+import {Label, Text} from 'react-aria-components'
 
 import './RadioGroup.css'
 
@@ -23,7 +23,7 @@ export const SwRadioGroup = ({
 }: RadioGroupProps) => {
     return (
         <AriaRadioGroup {...props}>
-            {label}
+            {label && <Label>{label}</Label>}
             {children}
             {description && <Text slot="description">{description}</Text>}
             {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}

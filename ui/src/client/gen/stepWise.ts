@@ -5,6 +5,9 @@ import {
   StepWiseOptionalParams,
   AuthGetOptionalParams,
   AuthGetResponse,
+  DevelopmentLoginDto,
+  AuthDevelopmentLoginOptionalParams,
+  AuthDevelopmentLoginResponse,
   AuthLoginDto,
   AuthLoginOptionalParams,
   AuthLoginResponse,
@@ -174,6 +177,20 @@ export class StepWise extends coreClient.ServiceClient {
   /** @param options The options parameters. */
   authGet(options?: AuthGetOptionalParams): Promise<AuthGetResponse> {
     return this.sendOperationRequest({ options }, authGetOperationSpec);
+  }
+
+  /**
+   * @param body
+   * @param options The options parameters.
+   */
+  authDevelopmentLogin(
+    body: DevelopmentLoginDto,
+    options?: AuthDevelopmentLoginOptionalParams,
+  ): Promise<AuthDevelopmentLoginResponse> {
+    return this.sendOperationRequest(
+      { body, options },
+      authDevelopmentLoginOperationSpec,
+    );
   }
 
   /**
@@ -992,6 +1009,30 @@ const authGetOperationSpec: coreClient.OperationSpec = {
   headerParameters: [Parameters.accept, Parameters.xSwOrgId],
   serializer,
 };
+const authDevelopmentLoginOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/auth/dev-login",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: Mappers.UserDto,
+    },
+    400: {
+      bodyMapper: Mappers.ProblemDetails,
+    },
+    404: {
+      bodyMapper: Mappers.ProblemDetails,
+    },
+  },
+  requestBody: Parameters.body,
+  urlParameters: [Parameters.$host, Parameters.apiVersion],
+  headerParameters: [
+    Parameters.accept,
+    Parameters.xSwOrgId,
+    Parameters.contentType,
+  ],
+  mediaType: "json",
+  serializer,
+};
 const authLoginOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/auth/login",
   httpMethod: "POST",
@@ -1006,7 +1047,7 @@ const authLoginOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.ErrorDto,
     },
   },
-  requestBody: Parameters.body,
+  requestBody: Parameters.body1,
   urlParameters: [Parameters.$host, Parameters.apiVersion],
   headerParameters: [
     Parameters.accept,
@@ -1057,7 +1098,7 @@ const authRegisterOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.ErrorDto,
     },
   },
-  requestBody: Parameters.body1,
+  requestBody: Parameters.body2,
   urlParameters: [Parameters.$host, Parameters.apiVersion],
   headerParameters: [
     Parameters.accept,
@@ -1223,7 +1264,7 @@ const workflowUpdateOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.WorkflowDto,
     },
   },
-  requestBody: Parameters.body2,
+  requestBody: Parameters.body3,
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
@@ -1246,7 +1287,7 @@ const workflowCreateOperationSpec: coreClient.OperationSpec = {
       bodyMapper: { type: { name: "Boolean" } },
     },
   },
-  requestBody: Parameters.body2,
+  requestBody: Parameters.body3,
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
   headerParameters: [
     Parameters.accept,
@@ -1346,7 +1387,7 @@ const executionResponseBulkCreateOperationSpec: coreClient.OperationSpec = {
       bodyMapper: { type: { name: "Boolean" } },
     },
   },
-  requestBody: Parameters.body3,
+  requestBody: Parameters.body4,
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
@@ -1369,7 +1410,7 @@ const executionReviewCreateOperationSpec: coreClient.OperationSpec = {
       bodyMapper: { type: { name: "Boolean" } },
     },
   },
-  requestBody: Parameters.body4,
+  requestBody: Parameters.body5,
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
@@ -1595,7 +1636,7 @@ const runbookCreateOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.RunbookDto,
     },
   },
-  requestBody: Parameters.body5,
+  requestBody: Parameters.body6,
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
@@ -1635,7 +1676,7 @@ const runbookUpdateOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.RunbookDto,
     },
   },
-  requestBody: Parameters.body6,
+  requestBody: Parameters.body7,
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
@@ -1684,7 +1725,7 @@ const runbookMoveOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.RunbookDto,
     },
   },
-  requestBody: Parameters.body7,
+  requestBody: Parameters.body8,
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
@@ -1825,7 +1866,7 @@ const secretCreateInOrgOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.ErrorDto,
     },
   },
-  requestBody: Parameters.body9,
+  requestBody: Parameters.body10,
   urlParameters: [Parameters.$host, Parameters.apiVersion],
   headerParameters: [
     Parameters.accept,
@@ -1920,7 +1961,7 @@ const workspaceUpdateOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/workspaces/{workspaceId}",
   httpMethod: "PUT",
   responses: { 200: {} },
-  requestBody: Parameters.body10,
+  requestBody: Parameters.body11,
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
@@ -1938,7 +1979,7 @@ const workspaceCreateOperationSpec: coreClient.OperationSpec = {
       bodyMapper: Mappers.WorkspaceDto,
     },
   },
-  requestBody: Parameters.body11,
+  requestBody: Parameters.body12,
   urlParameters: [Parameters.$host, Parameters.apiVersion, Parameters.orgId],
   headerParameters: [
     Parameters.accept,

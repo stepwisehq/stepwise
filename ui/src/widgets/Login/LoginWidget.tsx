@@ -49,23 +49,20 @@ export const LoginWidget = observer(({onLogin}: LoginWidgetProps) => {
     const _onSubmit = useCallback(async (e: IChangeEvent<{username: string, password: string}>) => {
         if (!e.formData) return
 
-        console.log("Login:", e)
-
         const {username, password} = e.formData
         try {
-            const user = await auth.login(username, password)
+            await auth.login(username, password)
+            onLogin()
         } catch (e) {
             const ex = e as ErrorDto
             setSwError(ex)
         }
-        onLogin()
-    }, [])
+    }, [auth, onLogin])
 
     return (
     <SchemaForm
         className="w-full"
         onSubmit={_onSubmit}
-        onChange={(e) => {console.log('Change', e)}}
         schema={schema}
         validator={validator}
         uiSchema={uiSchema}

@@ -4,6 +4,7 @@ import {
   OperationQueryParameter,
 } from "@azure/core-client";
 import {
+  DevelopmentLoginDto as DevelopmentLoginDtoMapper,
   AuthLoginDto as AuthLoginDtoMapper,
   AuthRegisterDto as AuthRegisterDtoMapper,
   WorkflowCreateDto as WorkflowCreateDtoMapper,
@@ -77,6 +78,11 @@ export const contentType: OperationParameter = {
 
 export const body: OperationParameter = {
   parameterPath: "body",
+  mapper: DevelopmentLoginDtoMapper,
+};
+
+export const body1: OperationParameter = {
+  parameterPath: "body",
   mapper: AuthLoginDtoMapper,
 };
 
@@ -100,7 +106,7 @@ export const returnUrl: OperationQueryParameter = {
   },
 };
 
-export const body1: OperationParameter = {
+export const body2: OperationParameter = {
   parameterPath: "body",
   mapper: AuthRegisterDtoMapper,
 };
@@ -267,7 +273,7 @@ export const revision: OperationQueryParameter = {
   },
 };
 
-export const body2: OperationParameter = {
+export const body3: OperationParameter = {
   parameterPath: "body",
   mapper: WorkflowCreateDtoMapper,
 };
@@ -294,12 +300,12 @@ export const executionId: OperationURLParameter = {
   },
 };
 
-export const body3: OperationParameter = {
+export const body4: OperationParameter = {
   parameterPath: "body",
   mapper: BulkResponseCreateDtoMapper,
 };
 
-export const body4: OperationParameter = {
+export const body5: OperationParameter = {
   parameterPath: "body",
   mapper: ReviewCreateDtoMapper,
 };
@@ -326,7 +332,7 @@ export const workspaceId: OperationURLParameter = {
   },
 };
 
-export const body5: OperationParameter = {
+export const body6: OperationParameter = {
   parameterPath: "body",
   mapper: RunbookCreateDtoMapper,
 };
@@ -342,12 +348,12 @@ export const runbookId: OperationURLParameter = {
   },
 };
 
-export const body6: OperationParameter = {
+export const body7: OperationParameter = {
   parameterPath: "body",
   mapper: RunbookUpdateDtoMapper,
 };
 
-export const body7: OperationParameter = {
+export const body8: OperationParameter = {
   parameterPath: "body",
   mapper: RunbookMoveDtoMapper,
 };
@@ -363,12 +369,12 @@ export const search: OperationQueryParameter = {
   },
 };
 
-export const body8: OperationParameter = {
+export const body9: OperationParameter = {
   parameterPath: ["options", "body"],
   mapper: CreateSecretDtoMapper,
 };
 
-export const body9: OperationParameter = {
+export const body10: OperationParameter = {
   parameterPath: "body",
   mapper: CreateSecretDtoMapper,
 };
@@ -415,12 +421,12 @@ export const org: OperationURLParameter = {
   },
 };
 
-export const body10: OperationParameter = {
+export const body11: OperationParameter = {
   parameterPath: ["options", "body"],
   mapper: WorkspaceCreateDtoMapper,
 };
 
-export const body11: OperationParameter = {
+export const body12: OperationParameter = {
   parameterPath: "body",
   mapper: WorkspaceCreateDtoMapper,
 };
