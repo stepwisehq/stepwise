@@ -44,6 +44,104 @@
         }
       }
     },
+    "/api/v{apiVersion}/auth/dev-login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "AuthDevelopmentLogin",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          },
+          {
+            "$ref": "#/components/parameters/orgId"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DevelopmentLoginDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DevelopmentLoginDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DevelopmentLoginDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{apiVersion}/auth/login": {
       "post": {
         "tags": [
@@ -552,6 +650,61 @@
               "text/json": {
                 "schema": {
                   "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{apiVersion}/docs/{docId}/material": {
+      "get": {
+        "tags": [
+          "Docs"
+        ],
+        "operationId": "DocMaterialGet",
+        "parameters": [
+          {
+            "name": "docId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          },
+          {
+            "$ref": "#/components/parameters/orgId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocMaterialDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocMaterialDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocMaterialDto"
                 }
               }
             }
@@ -1084,22 +1237,13 @@
         }
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/executions/{id}": {
+    "/api/v{apiVersion}/executions/{id}": {
       "get": {
         "tags": [
           "Orchestration"
         ],
         "operationId": "ExecutionGet",
         "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
           {
             "name": "id",
             "in": "path",
@@ -1140,22 +1284,13 @@
         }
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/executions": {
+    "/api/v{apiVersion}/executions/user": {
       "get": {
         "tags": [
           "Orchestration"
         ],
         "operationId": "ExecutionGetForUser",
         "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
           {
             "$ref": "#/components/parameters/apiVersion"
           },
@@ -1196,31 +1331,13 @@
         }
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/responses": {
-      "post": {
+    "/api/v{apiVersion}/steps/user": {
+      "get": {
         "tags": [
           "Orchestration"
         ],
-        "operationId": "ExecutionResponseCreate",
+        "operationId": "StepActivityGetForUser",
         "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "executionId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
           {
             "$ref": "#/components/parameters/apiVersion"
           },
@@ -1228,43 +1345,32 @@
             "$ref": "#/components/parameters/orgId"
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ResponseCreateDto"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ResponseCreateDto"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/ResponseCreateDto"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "200": {
             "description": "Success",
             "content": {
               "text/plain": {
                 "schema": {
-                  "type": "boolean"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StepActivityDto"
+                  }
                 }
               },
               "application/json": {
                 "schema": {
-                  "type": "boolean"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StepActivityDto"
+                  }
                 }
               },
               "text/json": {
                 "schema": {
-                  "type": "boolean"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StepActivityDto"
+                  }
                 }
               }
             }
@@ -1319,6 +1425,73 @@
             "application/*+json": {
               "schema": {
                 "$ref": "#/components/schemas/BulkResponseCreateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{apiVersion}/executions/{executionId}/review": {
+      "post": {
+        "tags": [
+          "Orchestration"
+        ],
+        "operationId": "ExecutionReviewCreate",
+        "parameters": [
+          {
+            "name": "executionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          },
+          {
+            "$ref": "#/components/parameters/orgId"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewCreateDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewCreateDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewCreateDto"
               }
             }
           },
@@ -2673,6 +2846,194 @@
         }
       }
     },
+    "/api/v{apiVersion}/secrets": {
+      "get": {
+        "tags": [
+          "Secrets"
+        ],
+        "operationId": "SecretListInOrg",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          },
+          {
+            "$ref": "#/components/parameters/orgId"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSecretDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSecretDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSecretDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SecretDto"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SecretDto"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SecretDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Secrets"
+        ],
+        "operationId": "SecretCreateInOrg",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          },
+          {
+            "$ref": "#/components/parameters/orgId"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSecretDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSecretDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSecretDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{apiVersion}/secrets/{name}": {
+      "delete": {
+        "tags": [
+          "Secrets"
+        ],
+        "operationId": "SecretDeleteInOrg",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          },
+          {
+            "$ref": "#/components/parameters/orgId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{apiVersion}/orgs/{orgId}/users": {
       "post": {
         "tags": [
@@ -3026,6 +3387,7 @@
     "schemas": {
       "AuthInfoDto": {
         "required": [
+          "developmentUsers",
           "methods"
         ],
         "type": "object",
@@ -3034,6 +3396,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AuthMethodDto"
+            }
+          },
+          "developmentUsers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DevelopmentUserDto"
             }
           }
         },
@@ -3098,8 +3466,8 @@
       "AuthorDto": {
         "required": [
           "id",
-          "login",
-          "orgId"
+          "orgId",
+          "userName"
         ],
         "type": "object",
         "properties": {
@@ -3111,7 +3479,7 @@
             "type": "string",
             "format": "uuid"
           },
-          "login": {
+          "userName": {
             "minLength": 1,
             "type": "string"
           }
@@ -3128,12 +3496,92 @@
             "minLength": 1,
             "type": "string"
           },
-          "prompts": {
-            "type": "array",
-            "items": {
+          "values": {
+            "type": "object",
+            "additionalProperties": {
               "$ref": "#/components/schemas/ResponseDto"
             },
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateSecretDto": {
+        "required": [
+          "name",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "value": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DevelopmentLoginDto": {
+        "required": [
+          "userId"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DevelopmentUserDto": {
+        "required": [
+          "displayName",
+          "id",
+          "isSysAdmin",
+          "userName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "userName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "isSysAdmin": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DocMaterialDto": {
+        "required": [
+          "baseDoc",
+          "commits",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "baseDoc": { },
+          "commits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ICommit"
+            }
           }
         },
         "additionalProperties": false
@@ -3232,7 +3680,7 @@
             "format": "uuid"
           },
           "status": {
-            "$ref": "#/components/schemas/ExecutionStatus"
+            "$ref": "#/components/schemas/RunStatus"
           },
           "author": {
             "$ref": "#/components/schemas/AuthorDto"
@@ -3273,13 +3721,14 @@
         },
         "additionalProperties": false
       },
-      "ExecutionPromptDto": {
+      "ExecutionInputDto": {
         "required": [
+          "groups",
           "id",
           "isSatisfied",
           "key",
-          "responses",
-          "type"
+          "type",
+          "users"
         ],
         "type": "object",
         "properties": {
@@ -3288,7 +3737,7 @@
             "format": "uuid"
           },
           "type": {
-            "$ref": "#/components/schemas/PromptType"
+            "$ref": "#/components/schemas/InputType"
           },
           "key": {
             "minLength": 1,
@@ -3304,10 +3753,18 @@
           "value": {
             "nullable": true
           },
-          "responses": {
+          "users": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ResponseRecordDto"
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         },
@@ -3321,7 +3778,7 @@
             "format": "uuid"
           },
           "status": {
-            "$ref": "#/components/schemas/ExecutionStatus"
+            "$ref": "#/components/schemas/RunStatus"
           },
           "startedAt": {
             "type": "string",
@@ -3343,23 +3800,17 @@
         },
         "additionalProperties": false
       },
-      "ExecutionStatus": {
-        "enum": [
-          "Running",
-          "Succeeded",
-          "Failed",
-          "TimedOut",
-          "Aborted"
-        ],
-        "type": "string"
-      },
       "ExecutionStepDto": {
         "required": [
+          "end",
+          "error",
+          "errorCause",
           "id",
+          "inputs",
           "key",
           "orgId",
-          "prompts",
-          "status"
+          "status",
+          "type"
         ],
         "type": "object",
         "properties": {
@@ -3375,6 +3826,9 @@
             "type": "string",
             "nullable": true
           },
+          "type": {
+            "$ref": "#/components/schemas/StepType"
+          },
           "orgId": {
             "type": "integer",
             "format": "int32"
@@ -3382,11 +3836,36 @@
           "status": {
             "$ref": "#/components/schemas/StepStatus"
           },
-          "prompts": {
+          "error": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "errorCause": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "inputs": {
             "type": "object",
             "additionalProperties": {
-              "$ref": "#/components/schemas/ExecutionPromptDto"
+              "$ref": "#/components/schemas/ExecutionInputDto"
             }
+          },
+          "end": {
+            "type": "boolean"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "submitter": {
+            "$ref": "#/components/schemas/AuthorDto"
+          },
+          "review": {
+            "$ref": "#/components/schemas/ReviewDto"
+          },
+          "output": {
+            "$ref": "#/components/schemas/JsonNode"
           },
           "startedAt": {
             "type": "string",
@@ -3469,9 +3948,68 @@
         },
         "additionalProperties": false
       },
+      "ICommit": {
+        "required": [
+          "ref",
+          "steps",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ref": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "steps": { }
+        },
+        "additionalProperties": false
+      },
+      "InputType": {
+        "enum": [
+          "Boolean",
+          "Text",
+          "Doc",
+          "Number",
+          "Date",
+          "File",
+          "Approval",
+          "Ack",
+          "String",
+          "Float",
+          "Int"
+        ],
+        "type": "string"
+      },
+      "JsonNode": {
+        "type": "object",
+        "properties": {
+          "options": {
+            "$ref": "#/components/schemas/JsonNodeOptions"
+          },
+          "parent": {
+            "$ref": "#/components/schemas/JsonNode"
+          },
+          "root": {
+            "$ref": "#/components/schemas/JsonNode"
+          }
+        },
+        "additionalProperties": false
+      },
+      "JsonNodeOptions": {
+        "type": "object",
+        "properties": {
+          "propertyNameCaseInsensitive": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "OrgDto": {
         "required": [
-          "emailDomain",
           "id",
           "key",
           "name"
@@ -3491,8 +4029,8 @@
             "type": "string"
           },
           "emailDomain": {
-            "minLength": 1,
-            "type": "string"
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -3520,52 +4058,41 @@
         },
         "additionalProperties": false
       },
-      "PromptType": {
-        "enum": [
-          "Boolean",
-          "Text",
-          "Doc",
-          "Number",
-          "Date",
-          "File",
-          "Approval",
-          "Ack"
-        ],
-        "type": "string"
-      },
-      "ResponseCreateDto": {
-        "required": [
-          "prompt",
-          "step",
-          "value"
-        ],
+      "ProblemDetails": {
         "type": "object",
         "properties": {
-          "step": {
-            "minLength": 1,
-            "type": "string"
+          "type": {
+            "type": "string",
+            "nullable": true
           },
-          "prompt": {
-            "minLength": 1,
-            "type": "string"
+          "title": {
+            "type": "string",
+            "nullable": true
           },
-          "value": { }
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
         },
-        "additionalProperties": false
+        "additionalProperties": { }
       },
       "ResponseDto": {
         "required": [
-          "key",
           "type"
         ],
         "type": "object",
         "properties": {
           "type": {
-            "$ref": "#/components/schemas/PromptType"
-          },
-          "key": {
-            "minLength": 1,
-            "type": "string"
+            "$ref": "#/components/schemas/InputType"
           },
           "value": {
             "nullable": true
@@ -3573,24 +4100,53 @@
         },
         "additionalProperties": false
       },
-      "ResponseRecordDto": {
+      "ReviewCreateDto": {
         "required": [
-          "author",
-          "createdAt",
-          "value"
+          "decision",
+          "stepKey"
         ],
         "type": "object",
         "properties": {
-          "author": {
-            "$ref": "#/components/schemas/AuthorDto"
+          "stepKey": {
+            "minLength": 1,
+            "type": "string"
           },
-          "value": { },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
+          "decision": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
+      },
+      "ReviewDto": {
+        "required": [
+          "approved",
+          "reviewedAt",
+          "reviewer"
+        ],
+        "type": "object",
+        "properties": {
+          "approved": {
+            "type": "boolean"
+          },
+          "reviewedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewer": {
+            "$ref": "#/components/schemas/AuthorDto"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RunStatus": {
+        "enum": [
+          "Running",
+          "Succeeded",
+          "Failed",
+          "TimedOut",
+          "Aborted"
+        ],
+        "type": "string"
       },
       "RunbookCreateDto": {
         "required": [
@@ -3659,6 +4215,7 @@
       },
       "RunbookExecutionDto": {
         "required": [
+          "author",
           "createdAt",
           "docId",
           "docVersion",
@@ -3684,6 +4241,9 @@
             "type": "string",
             "format": "uuid"
           },
+          "author": {
+            "$ref": "#/components/schemas/AuthorDto"
+          },
           "docId": {
             "type": "string",
             "format": "uuid"
@@ -3700,7 +4260,7 @@
             "format": "uuid"
           },
           "executionStatus": {
-            "$ref": "#/components/schemas/ExecutionStatus"
+            "$ref": "#/components/schemas/RunStatus"
           },
           "createdAt": {
             "type": "string",
@@ -3781,6 +4341,113 @@
         },
         "additionalProperties": false
       },
+      "SecretDto": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "value": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "StepActivityDto": {
+        "required": [
+          "end",
+          "error",
+          "errorCause",
+          "id",
+          "inputs",
+          "key",
+          "orgId",
+          "runbookExecutionId",
+          "runbookName",
+          "status",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "key": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "type": {
+            "$ref": "#/components/schemas/StepType"
+          },
+          "orgId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StepStatus"
+          },
+          "error": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "errorCause": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ExecutionInputDto"
+            }
+          },
+          "end": {
+            "type": "boolean"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "submitter": {
+            "$ref": "#/components/schemas/AuthorDto"
+          },
+          "review": {
+            "$ref": "#/components/schemas/ReviewDto"
+          },
+          "output": {
+            "$ref": "#/components/schemas/JsonNode"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "finishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "runbookExecutionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "runbookName": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "StepReportDto": {
         "type": "object",
         "properties": {
@@ -3819,6 +4486,17 @@
         ],
         "type": "string"
       },
+      "StepType": {
+        "enum": [
+          "Task",
+          "Input",
+          "Pass",
+          "Success",
+          "Fail",
+          "Group"
+        ],
+        "type": "string"
+      },
       "TaskDto": {
         "required": [
           "name"
@@ -3838,6 +4516,7 @@
       },
       "UserDto": {
         "required": [
+          "avatarUrl",
           "id",
           "orgId",
           "userName"
@@ -3853,6 +4532,10 @@
             "format": "uuid"
           },
           "userName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "avatarUrl": {
             "minLength": 1,
             "type": "string"
           }

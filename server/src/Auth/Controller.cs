@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using MimeKit;
 using Scriban;
@@ -18,6 +19,7 @@ using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.Services.Mail;
 using StepWise.Services;
+using StepWise.Auth;
 
 
 namespace StepWise.Server.Controllers;
@@ -35,6 +37,7 @@ public class AuthController(
     IMailService mail,
     OrganizationService orgs,
     HttpContextLinkGenerator linkGen,
+    IWebHostEnvironment environment,
     IOptions<AuthOptions> options) : ControllerBase
 {
     private readonly StepWiseDbContext _db = db;
@@ -45,19 +48,66 @@ public class AuthController(
     private readonly IMailService _mail = mail;
     private readonly OrganizationService _orgs = orgs;
     private readonly HttpContextLinkGenerator _linkGen = linkGen;
+    private readonly IWebHostEnvironment _environment = environment;
     private readonly ILogger<AuthController> _logger = logger;
     private readonly AuthOptions _options = options.Value;
 
     [AllowAnonymous]
     [HttpGet(Name = "AuthGet")]
-    public ActionResult<AuthInfoDto> GetAuth([FromServices]ApiVersion apiVersion) {
+    public async Task<ActionResult<AuthInfoDto>> GetAuth([FromServices]ApiVersion apiVersion) {
         var authInfo = new AuthInfoDto();
 
         authInfo.Methods.Add(new() { Provider = "Password"});
         if (_options.Google is not null)
             authInfo.Methods.Add(new() { Provider = "Google", Entry = $"{Request.Scheme}://{Request.Host}/api/v1/auth/login-external?provider=Google"});
 
+        if (DevelopmentAuthentication.IsAvailable(_environment)) {
+            var personaIds = DevelopmentAuthentication.Users.Select(persona => persona.Id).ToArray();
+            var users = await _db.Users
+                .AsNoTracking()
+                .Where(user => personaIds.Contains(user.Id))
+                .ToDictionaryAsync(user => user.Id);
+
+            authInfo.DevelopmentUsers = DevelopmentAuthentication.Users
+                .Where(persona => users.ContainsKey(persona.Id))
+                .Select(persona => {
+                    var user = users[persona.Id];
+                    return new DevelopmentUserDto {
+                        Id = user.Id,
+                        DisplayName = persona.DisplayName,
+                        UserName = user.UserName!,
+                        IsSysAdmin = user.IsSysAdmin,
+                    };
+                })
+                .ToList();
+        }
+
         return Ok(authInfo);
+    }
+
+    [AllowAnonymous]
+    [HttpPost("dev-login", Name = "AuthDevelopmentLogin")]
+    [ProducesResponseType(typeof(UserDto), 200)]
+    [ProducesResponseType(400)]
+    [ProducesResponseType(404)]
+    public async Task<ActionResult<UserDto>> PostDevelopmentLogin([FromBody, BindRequired]DevelopmentLoginDto? dto) {
+        if (!ModelState.IsValid) return ValidationProblem(ModelState);
+        if (dto is null) return BadRequest();
+
+        if (!DevelopmentAuthentication.IsAvailable(_environment) ||
+            !DevelopmentAuthentication.IsAllowedUser(dto.UserId)) {
+            return NotFound();
+        }
+
+        if (!DevelopmentAuthentication.IsSameOrigin(Request)) {
+            return StatusCode(StatusCodes.Status403Forbidden);
+        }
+
+        var user = await _userManager.FindByIdAsync(dto.UserId.ToString());
+        if (user is null) return NotFound();
+
+        await _signInManager.SignInAsync(user, isPersistent: false);
+        return Ok(UserDto.FromEntity(user));
     }
 
     [AllowAnonymous]

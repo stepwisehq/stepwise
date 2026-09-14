@@ -3,6 +3,7 @@ import * as coreRestPipeline from "@azure/core-rest-pipeline";
 
 export interface AuthInfoDto {
   methods: AuthMethodDto[];
+  developmentUsers: DevelopmentUserDto[];
 }
 
 export interface AuthMethodDto {
@@ -10,10 +11,15 @@ export interface AuthMethodDto {
   entry?: string;
 }
 
-export interface AuthLoginDto {
+export interface DevelopmentUserDto {
+  id: string;
+  displayName: string;
   userName: string;
-  password: string;
-  rememberMe?: boolean;
+  isSysAdmin: boolean;
+}
+
+export interface DevelopmentLoginDto {
+  userId: string;
 }
 
 export interface UserDto {
@@ -21,6 +27,22 @@ export interface UserDto {
   id: string;
   userName: string;
   avatarUrl: string;
+}
+
+export interface ProblemDetails {
+  /** Describes unknown properties. The value of an unknown property can be of "any" type. */
+  [property: string]: any;
+  type?: string;
+  title?: string;
+  status?: number;
+  detail?: string;
+  instance?: string;
+}
+
+export interface AuthLoginDto {
+  userName: string;
+  password: string;
+  rememberMe?: boolean;
 }
 
 export interface ErrorDto {
@@ -465,6 +487,13 @@ export interface AuthGetOptionalParams extends coreClient.OperationOptions {}
 
 /** Contains response data for the authGet operation. */
 export type AuthGetResponse = AuthInfoDto;
+
+/** Optional parameters. */
+export interface AuthDevelopmentLoginOptionalParams
+  extends coreClient.OperationOptions {}
+
+/** Contains response data for the authDevelopmentLogin operation. */
+export type AuthDevelopmentLoginResponse = UserDto;
 
 /** Optional parameters. */
 export interface AuthLoginOptionalParams extends coreClient.OperationOptions {}

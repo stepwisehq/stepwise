@@ -1,5 +1,5 @@
 import { action, computed, observable } from "mobx"
-import { ErrorDto, StepWiseClient } from "@/client"
+import { ErrorDto, StepWiseClient, UserDto } from "@/client"
 import { PipelineRequest, RestError, SendRequest } from "@azure/core-rest-pipeline"
 import { EvtHandler, EvtOptions } from "@/util/events"
 
@@ -37,13 +37,22 @@ export class AuthStore {
 
     async login(userName: string, password: string) {
         const user = await this.sw.authLogin({userName, password})
+        return this.completeLogin(user)
+    }
 
+    async developmentLogin(userId: string) {
+        const user = await this.sw.authDevelopmentLogin({userId})
+        return this.completeLogin(user)
+    }
+
+    @action private completeLogin(user: UserDto) {
         if (this.user)
             this.user.fromSpec(user)
         else
             this.user = new AuthUser(this, user)
 
-        this.eventTarget.dispatchEvent(new CustomEvent(AuthEvent.Login, {detail: user}))
+        this.eventTarget.dispatchEvent(new CustomEvent(AuthEvent.Login, {detail: this.user}))
+        return this.user
     }
 
     async passwordForgot(email: string) {
@@ -165,8 +174,6 @@ export interface LogoutEvent {
 export interface AuthLoginEvt extends CustomEvent<AuthUser> {}
 export interface AuthLogoutEvt extends CustomEvent<LogoutEvent> {}
 
-
-type AddEventListener<EvtName extends string, T extends CustomEvent> = (type: EvtName, listener: EvtHandler<T>, options?: AddEventListenerOptions | boolean) => void
 
 interface AuthEventTarget extends EventTarget {
     addEventListener(type: AuthEvent.Login, listener: EvtHandler<AuthLoginEvt>, options?: EvtOptions): void

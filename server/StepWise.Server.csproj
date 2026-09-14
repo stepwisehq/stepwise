@@ -22,7 +22,7 @@
     <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" VersionOverride="7.0.0" />
     <PackageReference Include="Docker.DotNet" VersionOverride="3.125.15" />
     <PackageReference Include="EFCore.NamingConventions" VersionOverride="10.0.1" />
-    <PackageReference Include="FlexLabs.EntityFrameworkCore.Upsert" VersionOverride="7.0.0" />
+    <PackageReference Include="FlexLabs.EntityFrameworkCore.Upsert" VersionOverride="10.1.0" />
     <PackageReference Include="FluentValidation" VersionOverride="11.6.0" />
     <PackageReference Include="Fluid.Core" />
     <PackageReference Include="GitVersion.MsBuild" VersionOverride="5.12.0">

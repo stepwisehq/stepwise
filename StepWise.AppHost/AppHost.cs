@@ -28,6 +28,7 @@ var server = builder.AddProject<Projects.StepWise_Server>("server")
 
 builder.AddViteApp("ui", "../ui")
     .WithPnpm(install: false)
+    .WithReference(server)
     // vite.config.ts terminates TLS with the repo's stepwise.local cert
     .WithEndpoint("http", e => { e.Port = 5001; e.UriScheme = "https"; })
     .WaitFor(server);

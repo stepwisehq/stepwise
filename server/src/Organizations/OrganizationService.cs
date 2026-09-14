@@ -17,17 +17,26 @@ public class OrganizationService {
             EmailDomain = dto.EmailDomain,
         };
 
-        var workspace = new Workspace {
+        _db.Workspaces.Add(CreateDefaultWorkspaceEntity(org));
+        _db.Orgs.Add(org);
+        await _db.SaveChangesAsync();
+        return org;
+    }
+
+    public async Task<Workspace> CreateDefaultWorkspace(Organization org) {
+        var workspace = CreateDefaultWorkspaceEntity(org);
+        _db.Workspaces.Add(workspace);
+        await _db.SaveChangesAsync();
+        return workspace;
+    }
+
+    private static Workspace CreateDefaultWorkspaceEntity(Organization org) {
+        return new Workspace {
             Name = "Default",
             Key = "default",
             Org = org,
             IsDefault = true,
             RunbookContainer = new()
         };
-
-        _db.Workspaces.Add(workspace);
-        _db.Orgs.Add(org);
-        await _db.SaveChangesAsync();
-        return org;
     }
 }
