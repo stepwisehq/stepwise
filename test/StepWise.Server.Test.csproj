@@ -7,6 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" />
+    <PackageReference Include="Aspire.Hosting.Testing" />
     <PackageReference Include="FluentAssertions" VersionOverride="6.11.0" />
     <PackageReference Include="ObjectDumper.NET" VersionOverride="3.5.6" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" VersionOverride="10.0.11" />
@@ -24,6 +26,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\StepWise.AppHost\StepWise.AppHost.csproj" Aliases="AppHost" />
     <ProjectReference Include="..\server\StepWise.Server.csproj" />
   </ItemGroup>
 

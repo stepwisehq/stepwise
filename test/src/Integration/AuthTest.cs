@@ -11,9 +11,9 @@ public class AuthControllerIntegrationTests
     private const string RegistrationPath = "/api/v1/auth/registration";
     private readonly CustomWebApplicationFactory<Program> _factory;
 
-    public AuthControllerIntegrationTests(CustomWebApplicationFactory<Program> factory)
+    public AuthControllerIntegrationTests(ServerIntegrationFixture fixture)
     {
-        _factory = factory;
+        _factory = fixture.Factory;
     }
 
     [Fact]

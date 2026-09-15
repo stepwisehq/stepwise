@@ -9,9 +9,9 @@ public class AuthInfoIntegrationTests
 {
     private readonly CustomWebApplicationFactory<Program> _factory;
 
-    public AuthInfoIntegrationTests(CustomWebApplicationFactory<Program> factory)
+    public AuthInfoIntegrationTests(ServerIntegrationFixture fixture)
     {
-        _factory = factory;
+        _factory = fixture.Factory;
     }
 
     [Fact]
