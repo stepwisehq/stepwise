@@ -1,17 +1,30 @@
+using Microsoft.Extensions.Configuration;
+
 var builder = DistributedApplication.CreateBuilder(args);
+var randomizePorts = builder.Configuration.GetValue("DcpPublisher:RandomizePorts", false);
 
 var username = builder.AddParameter("pgusername");
 var password = builder.AddParameter("pgpassword");
 var postgres = builder.AddPostgres("postgres", userName: username, password: password, port: 5432)
-    .WithContainerName("stepwise_postgres")
-    .WithEndpoint("tcp", ep =>
-    {
-        ep.IsProxied = false;
-        ep.TargetHost = "0.0.0.0";
-    })
-    .WithDataVolume(isReadOnly: false)
-    .WithLifetime(ContainerLifetime.Persistent)
     .WithImage("postgres:18");
+
+if (randomizePorts)
+{
+    postgres.WithContainerRuntimeArgs("--tmpfs", "/var/lib/postgresql");
+}
+else
+{
+    postgres
+        .WithContainerName("stepwise_postgres")
+        .WithEndpoint("tcp", endpoint =>
+        {
+            endpoint.IsProxied = false;
+            endpoint.TargetHost = "0.0.0.0";
+        })
+        .WithDataVolume(isReadOnly: false)
+        .WithLifetime(ContainerLifetime.Persistent);
+}
+
 var db = postgres.AddDatabase("stepwise");
 
 var smtp = builder.AddContainer("smtp", "rnwood/smtp4dev")
@@ -34,3 +47,5 @@ builder.AddViteApp("ui", "../ui")
     .WaitFor(server);
 
 builder.Build().Run();
+
+public partial class Program;
