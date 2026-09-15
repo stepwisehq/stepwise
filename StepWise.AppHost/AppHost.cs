@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Configuration;
 
+#pragma warning disable ASPIRECERTIFICATES001
+
 var builder = DistributedApplication.CreateBuilder(args);
 var randomizePorts = builder.Configuration.GetValue("DcpPublisher:RandomizePorts", false);
 
@@ -42,8 +44,8 @@ var server = builder.AddProject<Projects.StepWise_Server>("server")
 builder.AddViteApp("ui", "../ui")
     .WithPnpm(install: false)
     .WithReference(server)
-    // vite.config.ts terminates TLS with the repo's stepwise.local cert
-    .WithEndpoint("http", e => { e.Port = 5001; e.UriScheme = "https"; })
+    .WithHttpsDeveloperCertificate()
+    .WithEndpoint("http", endpoint => endpoint.Port = 5001)
     .WaitFor(server);
 
 builder.Build().Run();
