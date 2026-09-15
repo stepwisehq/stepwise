@@ -20,18 +20,33 @@ installing NodeJS
 * [Autorest](https://github.com/Azure/autorest/blob/main/docs/install/readme.md)
 for generating the TypeScript client
 * Docker
-* [mkcert](https://github.com/FiloSottile/mkcert)
 
 ### Setup steps
 
 From `./`:
-* Run `mkcert -key-file stepwise.local.key -cert-file stepwise.local.crt stepwise.local localhost 127.0.0.1`
+* Run `aspire certs trust` once per development machine.
 * Run `pnpm install`
 * Run `dotnet restore StepWise.sln -m:1`.
 
-The certificate files are ignored by Git and must exist in every linked worktree that
-runs the full app. The server applies migrations and provisions development users when
-it starts.
+Aspire and ASP.NET Core use the .NET HTTPS development certificate from your user
+certificate store. Aspire supplies Vite's HTTPS configuration and exports its certificate
+to a temporary directory outside the checkout. Linked worktrees share the user
+certificate; no certificate files or mkcert setup are needed in the repository.
+Use `localhost` URLs from the dashboard; this certificate does not cover `stepwise.local`.
+
+On Linux, OpenSSL also needs the .NET trust directory in `SSL_CERT_DIR`. Add this to
+your shell profile, then open a new terminal:
+
+```bash
+export SSL_CERT_DIR="${SSL_CERT_DIR:-/usr/lib/ssl/certs}:$HOME/.aspnet/dev-certs/trust"
+```
+
+Check trust with `dotnet dev-certs https --check --trust`. When browsing through
+SSH or WSL from another machine, the browser's machine must also trust the serving
+machine's development certificate. Trust only the public certificate there; keep its
+private key on the development machine.
+
+The server applies migrations and provisions development users when it starts.
 
 ### Run the distributed app
 
@@ -66,11 +81,14 @@ aspire resource ui restart --apphost StepWise.AppHost/StepWise.AppHost.csproj --
 aspire stop --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
 ```
 
+Aspire supplies the UI's HTTPS configuration. Running `pnpm --dir ui dev` directly
+uses HTTP; use Aspire for the full HTTPS development environment.
+
 ### Tests
 
 Integration tests start randomized, disposable PostgreSQL resources through Aspire;
 they do not require a database on localhost:5432. These tests do not start the full
-AppHost stack or Vite and do not require the local TLS certificate.
+AppHost stack or Vite and do not require a TLS certificate.
 
 ```bash
 dotnet test StepWise.sln -m:1 --configuration Debug --no-restore
