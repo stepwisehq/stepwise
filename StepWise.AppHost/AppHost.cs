@@ -29,6 +29,10 @@ else
 
 var db = postgres.AddDatabase("stepwise");
 
+var ollama = builder.AddOllama("ollama")
+    .WithDataVolume("stepwise-ollama-models");
+var featureEmbeddings = ollama.AddModel("feature-embeddings", "nomic-embed-text:v1.5");
+
 var smtp = builder.AddContainer("smtp", "rnwood/smtp4dev")
     .WithHttpEndpoint(port: 3000, targetPort: 80)
     .WithEndpoint(targetPort: 25, name: "smtp");
@@ -37,6 +41,8 @@ var smtpEndpoint = smtp.GetEndpoint("smtp");
 var server = builder.AddProject<Projects.StepWise_Server>("server")
     .WithReference(db, connectionName: "DefaultConnection")
     .WaitFor(db)
+    .WithReference(featureEmbeddings)
+    .WaitFor(featureEmbeddings)
     .WithEnvironment("SW_Mail__Smtp__Host", smtpEndpoint.Property(EndpointProperty.Host))
     .WithEnvironment("SW_Mail__Smtp__Port", smtpEndpoint.Property(EndpointProperty.Port))
     .WaitFor(smtp);
