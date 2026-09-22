@@ -1,4 +1,5 @@
 import type { StorybookConfig } from '@storybook/react-vite';
+import { createServerProxy } from '../vite.config';
 
 const config: StorybookConfig = {
   "stories": [
@@ -22,6 +23,10 @@ const config: StorybookConfig = {
   },
   "docs": {
     "autodocs": "tag"
+  },
+  viteFinal: async (config) => {
+    config.server = {...config.server, proxy: createServerProxy()};
+    return config;
   },
   typescript: {
     check: false,

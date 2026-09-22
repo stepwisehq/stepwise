@@ -6,7 +6,7 @@ import { RootStore } from '@/stores/Root'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
 import { OrgCtx } from '@/stores/OrgCtx'
 import { MemoryRouter, Route, RouterProvider, Routes, createBrowserRouter, createMemoryRouter } from 'react-router-dom'
-import { StoryClient } from '@/stories/StoryClient'
+import { StoryClient, loadStoryClient } from '@/stories/StoryClient'
 
 
 const rootStore = new RootStore(StoryClient, createMemoryRouter([]))
@@ -24,6 +24,7 @@ const meta = {
     title: 'Widgets/RunbookList',
     component: RunbookList,
     tags: ['autodocs'],
+    loaders: [loadStoryClient],
     decorators: [
         (Story) => (
         <MemoryRouter>

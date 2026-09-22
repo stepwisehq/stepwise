@@ -54,6 +54,15 @@ builder.AddViteApp("ui", "../ui")
     .WithEndpoint("http", endpoint => endpoint.Port = 5001)
     .WaitFor(server);
 
+if (builder.ExecutionContext.IsRunMode)
+{
+    builder.AddJavaScriptApp("storybook", "../ui", "storybook")
+        .WithPnpm(install: false)
+        .WithReference(server)
+        .WithHttpEndpoint(port: 6006, env: "SBCONFIG_PORT")
+        .WithExplicitStart();
+}
+
 builder.Build().Run();
 
 public partial class Program;

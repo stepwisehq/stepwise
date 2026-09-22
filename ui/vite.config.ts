@@ -19,14 +19,6 @@ export default defineConfig(({mode}) => {
     }
   }
   else {
-    const serverUrl = process.env.services__server__https__0 ?? 'https://localhost:5000'
-    const serverProxy = {
-      target: serverUrl,
-      xfwd: true,
-      // Aspire terminates this internal development hop with an ephemeral certificate.
-      secure: false,
-    }
-
     return {
       plugins: [react({ tsDecorators: true, plugins: [["@swc/plugin-styled-components", {}]] }), visualizer()],
       build: {
@@ -39,20 +31,33 @@ export default defineConfig(({mode}) => {
       },
       server: {
         port: 5001,
-        proxy: {
-          '/_framework': {...serverProxy},
-          '/admin': {
-            ...serverProxy,
-            ws: true,
-          },
-          '/api': {...serverProxy},
-          '/f/': {...serverProxy},
-          '/hub': {
-            ...serverProxy,
-            ws: true,
-          }
-        }
+        proxy: createServerProxy(),
       }
     }
   }
 })
+
+
+export function createServerProxy() {
+  const serverUrl = process.env.services__server__https__0 ?? 'https://localhost:5000'
+  const serverProxy = {
+    target: serverUrl,
+    xfwd: true,
+    // Aspire terminates this internal development hop with an ephemeral certificate.
+    secure: false,
+  }
+
+  return {
+    '/_framework': {...serverProxy},
+    '/admin': {
+      ...serverProxy,
+      ws: true,
+    },
+    '/api': {...serverProxy},
+    '/f/': {...serverProxy},
+    '/hub': {
+      ...serverProxy,
+      ws: true,
+    }
+  }
+}

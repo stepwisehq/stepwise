@@ -6,7 +6,7 @@ import { RootStore } from '@/stores/Root'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
 import { StepType, Workflow } from '@/stores/WorkflowDefinition'
 import { createMemoryRouter } from 'react-router-dom'
-import { StoryClient } from '@/stories/StoryClient'
+import { StoryClient, loadStoryClient } from '@/stories/StoryClient'
 
 
 const rootStore = new RootStore(StoryClient, createMemoryRouter([]))
@@ -17,6 +17,7 @@ const meta = {
     title: 'Widgets/Designer',
     component: Designer,
     tags: ['autodocs'],
+    loaders: [loadStoryClient],
     parameters: {
         layout: 'fullscreen'
     },

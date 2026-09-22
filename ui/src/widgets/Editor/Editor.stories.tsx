@@ -5,7 +5,7 @@ import { RootContext, WorkspaceContext } from '@/contexts'
 import { RootStore } from '@/stores/Root'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
 import { createMemoryRouter } from 'react-router-dom'
-import { StoryClient } from '@/stories/StoryClient'
+import { StoryClient, loadStoryClient } from '@/stories/StoryClient'
 
 
 const router = createMemoryRouter([{}])
@@ -18,6 +18,7 @@ const meta = {
     title: 'Widgets/Editor',
     component: Editor,
     tags: ['autodocs'],
+    loaders: [loadStoryClient],
     parameters: {
         layout: 'fullscreen'
     },

@@ -95,4 +95,40 @@ dotnet test StepWise.sln -m:1 --configuration Debug --no-restore
 pnpm --dir ui test:run
 ```
 
-Storybook remains available with `pnpm --dir ui storybook`.
+### Storybook
+
+Storybook is an on-demand Aspire resource. After starting the AppHost (with
+`--isolated` in linked worktrees), start it and discover its allocated HTTP URL:
+
+```bash
+aspire resource storybook start --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
+aspire wait storybook --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
+aspire describe --format Json --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
+```
+
+Open the `storybook` resource's URL from the dashboard or describe output. Aspire
+assigns separate proxy and process ports in isolated mode and passes the process
+port through Storybook's native `SBCONFIG_PORT` environment variable. Storybook
+does not wait for the backend and can be stopped or restarted independently:
+
+```bash
+aspire resource storybook stop --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
+```
+
+For standalone use, run `pnpm --dir ui storybook` (HTTP port 6006), or choose a free
+port with `pnpm --dir ui storybook --port 6007`. Startup disables browser auto-open,
+update checks, release notes, and telemetry so it works unattended without startup
+network requests.
+
+Connected stories use the same-origin API and SignalR proxies as the Vite app.
+Aspire supplies the selected worktree's server address through its service
+reference. Wait for `server` to be healthy before opening connected stories.
+Their shared `loadStoryClient` loader signs in as the provisioned **Developer**
+persona and selects that user's organization before rendering; no local JWT file
+is required. This needs a Debug/Development server with development login enabled.
+The login uses the browser's normal StepWise session cookie.
+
+For standalone Storybook, the proxy defaults to `https://localhost:5000`; set
+`services__server__https__0` to target another running server. Data-dependent stories
+still need appropriate records in that server's database; a fresh isolated database
+will produce empty charts and lists.
