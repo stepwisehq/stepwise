@@ -8,7 +8,7 @@ Out of scope: frontend architecture and behavior
 
 ## Purpose
 
-The workflow engine coordinates JSON transformations, human input and review, and backend tasks as durable workflow runs. Workflows can be managed and started through the orchestration API. Each runbook also owns a workflow, executed with a snapshot of its published document.
+The workflow engine coordinates JSON transformations, human input and review, and backend tasks as durable workflow runs. Workflows can be managed and started through the orchestration API. Each runbook also owns a workflow, executed with a snapshot of its published document. The feature folder owns its server-specific API DTOs and entity mappings, while shared transport contracts remain in the core project.
 
 This document starts with the design intent, then explains the architecture and current execution model. Debugging and recovery goals are distinguished from implemented capabilities in [Debugging, retry, and forks](#debugging-retry-and-forks). Implementation details and current limitations follow.
 
