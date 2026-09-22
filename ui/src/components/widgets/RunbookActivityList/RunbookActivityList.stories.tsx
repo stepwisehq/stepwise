@@ -9,7 +9,7 @@ import { createMemoryRouter } from 'react-router-dom'
 import { RunbookExecution } from '@/stores/Runbook'
 import { ExecutionStatus } from '@/stores/WorkflowDefinition'
 import { v4 } from 'uuid'
-import { StoryClient } from '@/stories/StoryClient'
+import { StoryClient, loadStoryClient } from '@/stories/StoryClient'
 
 
 const rootStore = new RootStore(StoryClient, createMemoryRouter([]))
@@ -27,6 +27,7 @@ const meta = {
     title: 'Widgets/RunbookActivityList',
     component: RunbookActivityList,
     tags: ['autodocs'],
+    loaders: [loadStoryClient],
     // decorators: [
     //     (Story) => (
     //     <MemoryRouter>

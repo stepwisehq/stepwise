@@ -5,7 +5,7 @@ import { UploadStore } from '@/stores/Upload'
 import { ExecutionReportDto } from '@/client'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { ThemeCtx, ThemeStore } from '@/stores/Theme'
-import { StoryClient } from '@/stories/StoryClient'
+import { StoryClient, loadStoryClient } from '@/stories/StoryClient'
 
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
@@ -13,6 +13,7 @@ const meta = {
     title: 'Widgets/Charts/WorkflowVariance',
     component: WorkflowVarianceContent,
     tags: ['autodocs'],
+    loaders: [loadStoryClient],
     parameters: {
         layout: 'fullscreen'
     },
@@ -45,7 +46,7 @@ export const Default = {
 
         useEffect(() => {
             (async () => {
-                const data = await client.workflowHistoryGet(1, '9d984484-b837-4f25-bc77-3d360520dce6')
+                const data = await client.workflowHistoryGet(client.xSwOrgId, '9d984484-b837-4f25-bc77-3d360520dce6')
                 setData(data)
             })()
         },[])

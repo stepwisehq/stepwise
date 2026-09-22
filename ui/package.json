@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:run": "vitest run",
-    "storybook": "storybook dev -p 6006",
+    "storybook": "storybook dev -p 6006 --ci --no-version-updates --no-release-notes --disable-telemetry",
     "build-storybook": "storybook build"
   },
   "dependencies": {
