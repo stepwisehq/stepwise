@@ -24,7 +24,7 @@ export const Default: Story = {
         onPrimaryAction: fn(),
         onSecondaryAction: fn(),
     },
-    render: (args) => (
+    render: ({isOpen: _isOpen, defaultOpen: _defaultOpen, onOpenChange: _onOpenChange, ...args}) => (
         <DialogTrigger>
             <SwButton>
                 <Icon icon={IconTrash}/>

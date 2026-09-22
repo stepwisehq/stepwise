@@ -1,12 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
-import { TreeGridListProps, TreeGridList } from './TreeGridList'
+import { TreeGridList } from './TreeGridList'
 import { SwButton } from '../Button/Button'
-import { Icon } from '../Icon'
-import { IconDots, IconDragDrop, IconInfoCircle } from '@tabler/icons-react'
-import { SwPopover } from '../Popover/Popover'
-import { SwMenu, SwMenuItem, SwMenuTrigger } from '../Menu/Menu'
-import { memo } from 'react'
+import { IconChevronRight, IconDragDrop } from '@tabler/icons-react'
 import { useDragAndDrop } from 'react-aria-components'
 
 
@@ -59,18 +55,27 @@ export const Tree = {
                 initialList={[
                     {name: "Pokemon Show", id: "Pokemon Show", children: [
                         {name: "Ash", id: "Ash", children: [
-                            {name: "Pikachu", id: "Pikachu"},
-                            {name: "Butterfree", id: "Butterfree"},
+                            {name: "Pikachu", id: "Pikachu", children: []},
+                            {name: "Butterfree", id: "Butterfree", children: []},
                         ]},
                         {name: "Tream Rocket", id: "Charizard", children: [
-                            {name: "Meowth", id: "Meowth"},
+                            {name: "Meowth", id: "Meowth", children: []},
                         ]},
                     ]}
                 ]}
             >
-                {(item, {}) => (<>
-                    <SwButton slot="drag">
-                    <IconDragDrop size={20}/></SwButton>{item.name}
+                {(item, {hasChildItems}) => (<>
+                    {hasChildItems && <SwButton
+                        aria-label={`Toggle ${item.name}`}
+                        variant="icon"
+                        slot="chevron"
+                    >
+                        <IconChevronRight size={16}/>
+                    </SwButton>}
+                    <SwButton aria-label={`Drag ${item.name}`} variant="icon" slot="drag">
+                        <IconDragDrop size={20}/>
+                    </SwButton>
+                    {item.name}
                 </>)}
             </TreeGridList>
         </>

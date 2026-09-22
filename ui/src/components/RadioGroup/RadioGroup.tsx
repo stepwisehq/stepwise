@@ -31,8 +31,4 @@ export const SwRadioGroup = ({
     )
 }
 
-export const SwRadio = ({children, ...props}: AriaRadioProps) => {
-    return <AriaRadio
-
-        {...props}>{children}</AriaRadio>
-}
+export const SwRadio = AriaRadio

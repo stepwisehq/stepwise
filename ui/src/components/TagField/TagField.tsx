@@ -1,15 +1,24 @@
-import { Key, useContext, useEffect, useRef, useState } from 'react'
-
+import { Key, useMemo, useRef, useState } from 'react'
 import type { ListBoxItemProps } from 'react-aria-components'
-import {Text, ListBoxItem, ListBox, Label, TagGroup, TagList, ComboBox, ComboBoxProps, ComboBoxStateContext } from 'react-aria-components'
+import {
+    ComboBox,
+    ComboBoxProps,
+    ComboBoxValue,
+    FieldError,
+    Label,
+    ListBox,
+    ListBoxItem,
+    TagGroup,
+    TagList,
+    Text,
+} from 'react-aria-components'
 import { IconSearch, IconX } from '@tabler/icons-react'
 
-import { SwPopover } from '../Popover/Popover'
 import { SwButton } from '..'
-import { SwInput } from '../TextField/Input'
-
-import '@/components/Select/Select.css'
 import { SwIcon } from '../Icon/Icon'
+import { SwPopover } from '../Popover/Popover'
+import { SwInput } from '../TextField/Input'
+import '@/components/Select/Select.css'
 
 export interface SwTagFieldItemBase {
     id: string
@@ -17,118 +26,134 @@ export interface SwTagFieldItemBase {
 }
 
 export interface SwTagFieldProps<T extends SwTagFieldItemBase>
-    extends Omit<ComboBoxProps<T>, 'children' | 'items'> {
-    items: T[]
+    extends Omit<ComboBoxProps<T, 'multiple'>, 'children' | 'items' | 'value' | 'defaultValue' | 'onChange'> {
+    items: Iterable<T>
     tagItems: T[]
     onChange?: (items: T[]) => void
-    onAdd?: (keys: Set<Key>) => void
-    onRemove?: (keys: Set<Key>) => void
-    label?: string;
-    description?: string | null;
-    errorMessage?: string | null;
-    children: [((item: T) => React.ReactNode), ((item: T) => React.ReactNode)];
+    label?: string
+    description?: string | null
+    errorMessage?: string | null
+    isLoading?: boolean
+    children: [((item: T) => React.ReactNode), ((item: T) => React.ReactNode)]
 }
 
-export function SwTagField<T extends SwTagFieldItemBase>(
-    { label, description, errorMessage, children, onChange, onSelectionChange, onInputChange, items, tagItems, ...props }: SwTagFieldProps<T>
-) {
+export function reconcileTagItems<T extends SwTagFieldItemBase>(selectedItems: T[], resultItems: Iterable<T>) {
+    const itemsById = new Map(selectedItems.map(item => [item.id, item]))
 
-    const [selectedKey, setSelectedKey] = useState<Nullable<Key>>(null)
-    const [inputValue, setInputValue] = useState("")
-
-    // let list = useListData<T>({
-    //     initialItems: [...defaultTagItems]
-    // })
-
-    const _onSelectionChange = (key: Key) => {
-        if (key) {
-            if (!key) return
-            const item = items.find(i => i.id == key)
-            const tag = tagItems.find(i => i.id == key)
-            if (!item || tag) return
-            tagItems.push(item)
-            onChange?.([...tagItems])
-        }
+    for (const item of resultItems) {
+        if (!itemsById.has(item.id)) itemsById.set(item.id, item)
     }
 
-    const _onRemove = (keys: Set<Key>) => {
-        for (let i = tagItems.length - 1; i >= 0; i--) {
-            if (keys.has(tagItems[i].id)) tagItems.splice(i, 1)
-        }
-        onChange?.([...tagItems])
+    return [...itemsById.values()]
+}
+
+export function SwTagField<T extends SwTagFieldItemBase>({
+    label = 'Tags',
+    description,
+    errorMessage,
+    children,
+    onChange,
+    onInputChange,
+    items,
+    tagItems,
+    isLoading = false,
+    isReadOnly,
+    isInvalid,
+    ...props
+}: SwTagFieldProps<T>) {
+    const [inputValue, setInputValue] = useState('')
+    const inputRef = useRef<HTMLInputElement>(null)
+    const collectionItems = useMemo(
+        () => reconcileTagItems(tagItems, items),
+        [items, tagItems],
+    )
+    const selectedKeys = tagItems.map(item => item.id)
+
+    const updateSelection = (keys: Key[]) => {
+        const selected = new Set(keys)
+        onChange?.(collectionItems.filter(item => selected.has(item.id)))
+        setInputValue('')
     }
 
-    const disabledKeys = tagItems.map(t => t.id)
+    const clear = () => onChange?.([])
 
-    const ref = useRef<HTMLInputElement>(null)
-
-    return <>
-        <div>
-            <Label>{label}</Label>
-            <div
-                className='border p-2 rounded-md overflow-hidden min-w-0 w-full flex items-center ring-1 ring-inset ring-gray-400'
-                onClick={() => ref.current?.focus()}
-            >
-                {!props.isReadOnly && <SwIcon className='m-2' size={15} icon={IconSearch}/>}
-                <ComboBox
-                    isReadOnly={!!props.isReadOnly}
-                    aria-labelledby='foo'
-                    className='flex-grow'
-                    {...props} menuTrigger='manual'
-                    items={items}
-                    selectedKey={null}
-                    disabledKeys={disabledKeys}
-                    onSelectionChange={(key) => {setInputValue(""); setSelectedKey(key); _onSelectionChange(key); onSelectionChange?.(key)}}
-                    onInputChange={(value) => {onInputChange?.(value); setInputValue(value)}}
-                    inputValue={inputValue}
-                    // @ts-ignore
-                    allowsEmptyCollection={true}
-                >
-                    <ABC inputValue={inputValue} selectedKey={selectedKey} />
-                    <TagGroup onRemove={_onRemove} aria-label='foo' className='w-full overflow-hidden min-w-0'>
-                            <TagList items={tagItems} className='flex gap-2 w-full overflow-hidden min-w-0 flex-wrap'>
-                                {children[0]}
-                            </TagList>
-                    </TagGroup>
-                    {!props.isReadOnly && <div className={`flex items-center relative ${tagItems.length && 'mt-2'}`}>
-                        <SwInput ref={ref} />
-                    </div>}
-                    {description && <Text slot="description">{description}</Text>}
-                    {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
-                    <SwPopover>
-                        <div className='max-h-[inherit] p-1 sw-scroller--slim'>
-                            <ListBox className="h-full overflow-y-auto">
-                            {items.length == 0 ? <></> : children[1] }
-                            </ListBox>
-                        </div>
-                    </SwPopover>
-                </ComboBox>
-                {!props.isReadOnly && <SwButton variant='icon' onPress={() => _onRemove(new Set(tagItems.map(i => i.id)))}><SwIcon icon={IconX}/></SwButton>}
+    return <ComboBox
+        {...props}
+        selectionMode="multiple"
+        items={collectionItems}
+        value={selectedKeys}
+        onChange={updateSelection}
+        inputValue={inputValue}
+        onInputChange={value => {
+            setInputValue(value)
+            onInputChange?.(value)
+        }}
+        isReadOnly={isReadOnly}
+        isInvalid={isInvalid ?? !!errorMessage}
+        allowsEmptyCollection
+        className="w-full"
+    >
+        <Label className="mb-1 block text-sm font-medium text-content">{label}</Label>
+        <div
+            className="flex min-w-0 w-full items-center overflow-hidden rounded-md border border-control-border bg-surface p-2 focus-within:ring-2 focus-within:ring-focus/30"
+            onClick={() => inputRef.current?.focus()}
+        >
+            {!isReadOnly && <SwIcon className="m-2 text-content-muted" size={15} icon={IconSearch}/>}
+            <div className="min-w-0 flex-1">
+                <ComboBoxValue<T>>
+                    {({selectedItems, state}) => <TagGroup
+                        aria-label={`${label} selected`}
+                        onRemove={keys => {
+                            if (Array.isArray(state.value)) {
+                                state.setValue(state.value.filter(key => !keys.has(key)))
+                            }
+                        }}
+                        className="w-full min-w-0 overflow-hidden"
+                    >
+                        <TagList
+                            items={selectedItems.filter((item): item is T => item !== null)}
+                            className="flex w-full min-w-0 flex-wrap gap-2"
+                        >
+                            {children[0]}
+                        </TagList>
+                    </TagGroup>}
+                </ComboBoxValue>
+                {!isReadOnly && <SwInput
+                    ref={inputRef}
+                    aria-label={`Search ${label.toLowerCase()}`}
+                    className="mt-2 border-0 px-1 shadow-none ring-0"
+                />}
             </div>
+            {!isReadOnly && tagItems.length > 0 && <SwButton
+                aria-label={`Clear ${label.toLowerCase()}`}
+                slot={null}
+                variant="icon"
+                onPress={clear}
+            >
+                <SwIcon icon={IconX}/>
+            </SwButton>}
         </div>
-    </>
+        {description && <Text slot="description">{description}</Text>}
+        <FieldError>{errorMessage}</FieldError>
+        {!isReadOnly && <SwPopover isNonModal>
+            <ListBox
+                className="sw-scroller--slim max-h-64 p-1"
+                renderEmptyState={() => (
+                    <div className="p-2 text-sm text-content-muted" role="status">
+                        {isLoading ? 'Loading…' : 'No results'}
+                    </div>
+                )}
+            >
+                {children[1]}
+            </ListBox>
+        </SwPopover>}
+    </ComboBox>
 }
 
 export function SearchItem(props: ListBoxItemProps) {
-    return (
-    <ListBoxItem
+    return <ListBoxItem
         {...props}
-        className={({ isFocused, isSelected }) =>
+        className={({isFocused, isSelected}) =>
             `my-item ${isFocused ? 'focused' : ''} ${isSelected ? 'selected' : ''}`}
     />
-    )
-}
-
-function ABC({inputValue, selectedKey}: {inputValue?: string, selectedKey: Nullable<Key>}) {
-    const state = useContext(ComboBoxStateContext)
-
-    useEffect(() => {
-        if (!state) return
-        if (inputValue != "")
-            state.open()
-        if (inputValue == "")
-            state.close()
-    }, [inputValue, selectedKey])
-
-    return <></>
 }

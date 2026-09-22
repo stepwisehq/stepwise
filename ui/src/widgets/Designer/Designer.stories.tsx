@@ -6,10 +6,10 @@ import { RootStore } from '@/stores/Root'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
 import { StepType, Workflow } from '@/stores/WorkflowDefinition'
 import { createMemoryRouter } from 'react-router-dom'
-import { StoryClient, loadStoryClient } from '@/stories/StoryClient'
+import { StoryClient } from '@/stories/StoryClient'
 
 
-const rootStore = new RootStore(StoryClient, createMemoryRouter([]))
+const rootStore = new RootStore(StoryClient, createMemoryRouter([{}]))
 rootStore.workspaceCtx.setMode(WorkspaceMode.Write)
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
@@ -17,7 +17,6 @@ const meta = {
     title: 'Widgets/Designer',
     component: Designer,
     tags: ['autodocs'],
-    loaders: [loadStoryClient],
     parameters: {
         layout: 'fullscreen'
     },

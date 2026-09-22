@@ -38,19 +38,22 @@ const templates: Partial<TemplatesType> = {
     BaseInputTemplate: (props: BaseInputTemplateProps) => {
         console.log('Base input', props)
         const _onChange = (value: string) => props.onChange(value === '' ? props.options.emptyValue : value)
+        const label = labelValue(props.label, props.hideLabel, undefined)
         return (
             <TextField
                 slot="rjsf"
                 autoFocus={props.autofocus}
                 id={props.id}
-                label={labelValue(props.label, props.hideLabel, undefined)}
+                label={label}
+                aria-label={!label ? props.label || props.placeholder || 'Value' : undefined}
                 name={props.id}
                 placeholder={props.placeholder}
                 type={props.type}
                 value={props.value ?? ''}
-                defaultValue={props.value}
                 onChange={_onChange}
                 isReadOnly={props.readonly}
+                isDisabled={props.disabled}
+                isRequired={props.required}
                 errorMessage={props.rawErrors?.join(', ')}
             />
         )
@@ -88,6 +91,7 @@ const templates: Partial<TemplatesType> = {
                 <div className='flex items-center'>
                     {hasRemove && (
                         <SwButton
+                            aria-label={`Remove item ${index + 1}`}
                             onPress={(e) => {
                                 const event = e as any
                                 event.preventDefault = () => {}
@@ -118,6 +122,7 @@ const templates: Partial<TemplatesType> = {
                 <div className='flex gap-2'>
                     <TextField
                         slot="rjsf"
+                        aria-label="Property name"
                         id={props.id}
                         name={props.id}
                         placeholder={placeholder}
@@ -126,7 +131,7 @@ const templates: Partial<TemplatesType> = {
                         onBlur={!readonly ? handleBlur : undefined}
                         isReadOnly={readonly}
                     />
-                    <SwButton isDisabled={disabled || readonly} onPress={(e) => {
+                    <SwButton aria-label={`Remove ${label}`} isDisabled={disabled || readonly} onPress={(e) => {
                         const event = e as any
                         event.preventDefault = () => {}
                         // @ts-ignore
@@ -244,9 +249,10 @@ const theme: ThemeProps = {
                     placeholder={props.placeholder}
                     type={props.type}
                     value={props.value ?? ""}
-                    defaultValue={props.value}
                     onChange={_onChange}
                     isReadOnly={props.readonly}
+                    isDisabled={props.disabled}
+                    isRequired={props.required}
                     errorMessage={props.rawErrors?.join(', ')}
                 />
             )
@@ -288,7 +294,12 @@ export const ThemedForm = withTheme(theme)
 export const SchemaForm = ({extraErrors, ...props}: SchemaFormProps) => {
     extraErrors = props.swError ? swErrorToExtraErrors(props.swError) : extraErrors
 
-    return <ThemedForm {...props} extraErrors={extraErrors} className="sw-schemaform" />
+    return <ThemedForm
+        {...props}
+        extraErrors={extraErrors}
+        noHtml5Validate
+        className="sw-schemaform"
+    />
 }
 
 export function swErrorToExtraErrors(error: ErrorDto) {

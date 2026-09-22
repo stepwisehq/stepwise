@@ -1,5 +1,4 @@
-import { OverlayTriggerProps } from '@react-types/overlays'
-import { Heading, Separator } from 'react-aria-components'
+import { Heading, ModalOverlayProps, Separator } from 'react-aria-components'
 import { SwButton } from '../Button/Button'
 import { Modal } from '../Modal'
 import { chain } from 'react-aria'
@@ -8,7 +7,7 @@ import './AlertDialog.css'
 import { Content } from '../Content/Content'
 import { Dialog, DialogProps } from '../Dialog/Dialog'
 
-export interface SwAlertDialogProps extends DialogProps, OverlayTriggerProps {
+export interface SwAlertDialogProps extends DialogProps, Pick<ModalOverlayProps, 'isOpen' | 'defaultOpen' | 'onOpenChange'> {
     variant?: 'confirmation' | 'destructive'
     title?: string
     primaryActionLabel?: string
@@ -37,9 +36,14 @@ export const SwAlertDialog = (props: SwAlertDialogProps) => {
     } = props
 
     const buttonVariant = variant == 'destructive' ? 'negative' : 'primary'
+    const modalProps = {
+        ...(isOpen !== undefined && {isOpen}),
+        ...(defaultOpen !== undefined && {defaultOpen}),
+        ...(onOpenChange && {onOpenChange}),
+    }
 
     return (
-        <Modal isOpen={isOpen} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
+        <Modal {...modalProps}>
             <Dialog className='sw-AlertDialog' {...dialogProps}>
                 {({close}) => <>
                     <Heading slot="title">{title}</Heading>

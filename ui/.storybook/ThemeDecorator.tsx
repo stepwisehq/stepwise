@@ -10,7 +10,6 @@ export const withStepWiseTheme = () => {
     initializeThemeState([UserPreference.dark, UserPreference.light], UserPreference.light);
     return (Story, context) => {
     const selectedTheme = pluckThemeFromContext(context)
-    console.log(context, selectedTheme)
     const { themeOverride } = context.parameters.themes ?? {};
 
     const selected = themeOverride || selectedTheme

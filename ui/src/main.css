@@ -1,13 +1,45 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@config "../tailwind.config.cjs";
+
+@theme inline {
+  --color-surface: var(--sw-color-surface);
+  --color-surface-muted: var(--sw-color-surface-muted);
+  --color-content: var(--sw-color-content);
+  --color-content-muted: var(--sw-color-content-muted);
+  --color-control-border: var(--sw-color-border);
+  --color-accent: var(--sw-color-accent);
+  --color-danger: var(--sw-color-danger);
+  --color-focus: var(--sw-color-focus);
+}
+
+:root {
+  --sw-color-surface: var(--color-white);
+  --sw-color-surface-muted: var(--color-gray-100);
+  --sw-color-content: var(--color-gray-900);
+  --sw-color-content-muted: var(--color-gray-600);
+  --sw-color-border: var(--color-gray-300);
+  --sw-color-accent: var(--color-indigo-600);
+  --sw-color-danger: var(--color-red-600);
+  --sw-color-focus: var(--color-indigo-500);
+}
+
+.dark {
+  --sw-color-surface: var(--color-zinc-900);
+  --sw-color-surface-muted: var(--color-zinc-800);
+  --sw-color-content: var(--color-gray-100);
+  --sw-color-content-muted: var(--color-gray-400);
+  --sw-color-border: var(--color-zinc-700);
+  --sw-color-accent: var(--color-indigo-400);
+  --sw-color-danger: var(--color-red-500);
+  --sw-color-focus: var(--color-indigo-400);
+}
 
 body {
   @apply overflow-hidden;
 }
 
 html.dark body{
-  @apply !bg-black;
+  @apply bg-black!;
 }
 
 .sw-aria-tab.primary[aria-selected="true"] {
@@ -22,7 +54,7 @@ html.dark body{
 
   @apply transition duration-150 ease-out;
   @apply  bg-gray-200 text-gray-900 border-gray-200;
-  @apply !no-underline;
+  @apply no-underline!;
 }
 
 .sw-aria-tab.secondary[aria-selected="true"]:hover{
@@ -53,21 +85,21 @@ html.dark body{
     border-top-width: 0;
 }
 .react-renderer[draggable="true"] .drag-component {
-  @apply cursor-grabbing !important;
+  @apply cursor-grabbing!;
 }
 .react-renderer .drag-component {
-  @apply cursor-grab !important;
+  @apply cursor-grab!;
 }
 .invert-tabs{
   .sw-aria-tab.sw-primary {
     @apply text-white transition duration-75 ease-out hover:ease-in;
-    @apply hover:bg-neutral-700 !important;
+    @apply hover:bg-neutral-700!;
   }
 }
 
 .invert-buttons{
   .sw-Button{
     @apply text-white;
-    @apply hover:bg-neutral-700 !important;
+    @apply hover:bg-neutral-700!;
   }
 }

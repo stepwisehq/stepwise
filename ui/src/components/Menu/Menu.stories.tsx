@@ -15,6 +15,9 @@ const meta = {
     title: 'Components/Menu',
     component: SwMenuTrigger,
     tags: ['autodocs'],
+    args: {
+        children: null as never,
+    },
 } satisfies Meta<typeof SwMenuTrigger>
 
 export default meta

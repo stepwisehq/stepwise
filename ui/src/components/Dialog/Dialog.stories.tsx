@@ -25,7 +25,7 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {
     render: (args) => (
         <Dialog {...args}>
-            <Heading slot="heading">Delete</Heading>
+            <Heading slot="title">Delete</Heading>
             <Separator slot="separator"/>
             <Content>Foo</Content>
             <SplitGroup>

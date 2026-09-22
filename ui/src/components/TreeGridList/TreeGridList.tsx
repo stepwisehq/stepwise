@@ -1,101 +1,92 @@
-import { createContext, memo, ReactNode, useCallback, useContext, useEffect, useState } from 'react'
-import { runInAction } from 'mobx'
-import { observer, useLocalObservable } from 'mobx-react-lite'
+import { CSSProperties, ReactNode, useContext } from 'react'
 import {
-    GridList,
-    GridListProps as AriaGridListProps,
-    ListBoxItem as AriaItem,
-    ListBoxItemRenderProps,
-    Selection
+    Collection,
+    DragAndDropContext,
+    Key,
+    Tree,
+    TreeItem,
+    TreeItemContent,
+    TreeItemContentRenderProps,
+    TreeProps,
 } from 'react-aria-components'
 
+import { cn } from '@/util/cn'
 import './TreeGridList.css'
-import { useHover } from 'react-aria'
 
-
-export interface GridListProps<T> extends AriaGridListProps<T> {}
-const Item = memo(AriaItem)
-
-export  interface ListItem<T> {
+export interface ListItem<T> {
     name: string
     id: string | number
-    children?: ListItem<T>[]
+    children?: T[]
 }
 
-export interface TreeGridListProps<T extends ListItem<T>> extends Omit<GridListProps<T>, "children"> {
-    initialList: Array<ListItem<T>>
-    nested?: boolean
-    isExpanded?: boolean
-    children: (item: T, renderProps: ListBoxItemRenderProps) => ReactNode
+export interface TreeGridListProps<T extends ListItem<T>>
+    extends Omit<TreeProps<T>, 'children' | 'items' | 'defaultItems'> {
+    initialList: T[]
+    children: (item: T, renderProps: TreeItemContentRenderProps) => ReactNode
 }
 
-interface TreeCtx {
-    selectedKeys: Selection
-}
+export function TreeGridList<T extends ListItem<T>>({
+    initialList,
+    children,
+    className,
+    ...props
+}: TreeGridListProps<T>) {
+    const renderItem = (item: T): ReactNode => (
+        <TreeItem
+            id={item.id}
+            textValue={item.name}
+            className={({isSelected, isFocusVisible}) => cn(
+                'sw-TreeItem relative rounded outline-hidden',
+                'data-[level]:pl-[calc((attr(data-level_number)-1)*1.25rem)]',
+                isSelected && 'border border-gray-300 bg-surface shadow-center before:absolute before:inset-y-2 before:left-1 before:w-1 before:rounded-full before:bg-pink-500',
+                isFocusVisible && 'ring-2 ring-focus',
+            )}
+        >
+            <TreeItemContent>
+                {renderProps => <>
+                    {children(item, renderProps)}
+                    <DropSubtreeBoundary itemKey={item.id}/>
+                </>}
+            </TreeItemContent>
+            {item.children && item.children.length > 0 &&
+                <Collection items={item.children}>{renderItem}</Collection>}
+        </TreeItem>
+    )
 
-const TreeContext = createContext<TreeCtx | null>(null)
-
-export const TreeGridList = observer((props: TreeGridListProps<any>) => {
-    const treeCtx = useLocalObservable(() => ({selectedKeys: new Set(props.selectedKeys)})) as TreeCtx
-
-    useEffect(() => {
-        runInAction(() => treeCtx.selectedKeys = new Set(props.selectedKeys))
-    }, [props.selectedKeys])
-
-    const onSelectionChange = useCallback((keys: Selection) => {
-        if (!props.selectedKeys)
-            runInAction(() => treeCtx.selectedKeys = keys)
-        props.onSelectionChange?.(keys)
-    }, [props.onSelectionChange])
-
-    return <TreeContext.Provider value={treeCtx}>
-        <DndGridList {...props} onSelectionChange={onSelectionChange} />
-    </TreeContext.Provider>
-})
-
-const DndGridList = observer((props: TreeGridListProps<any>) => {
-    const { isExpanded = false, nested = false, children } = props
-    const [expanded, setExpanded] = useState(isExpanded)
-
-    const treeCtx = useContext(TreeContext)!
-
-    return <GridList
+    return <Tree
         {...props}
-        className="sw-TreeGridList"
-        items={props.initialList}
-        selectedKeys={treeCtx.selectedKeys}
+        items={initialList}
+        className={renderProps => cn(
+            'sw-Tree min-h-0 text-content outline-hidden',
+            typeof className === 'function' ? className({...renderProps, defaultClassName: undefined}) : className,
+        )}
     >
-        {(item) =>
-            <Item textValue={item.name}>
-                { (itemProps) => <ItemInner item={item} props={props} renderProps={itemProps} children={children} /> }
-            </Item>}
-        </GridList>
-})
-
-interface ItemInnerProps {
-    props: TreeGridListProps<any>
-    item: any
-    children: (item: any, renderProps: ListBoxItemRenderProps) => ReactNode
-    renderProps: ListBoxItemRenderProps
+        {renderItem}
+    </Tree>
 }
 
-const ItemInner = memo(({item, props, renderProps, children}: ItemInnerProps) => {
+function DropSubtreeBoundary({itemKey}: {itemKey: Key}) {
+    const {dropState} = useContext(DragAndDropContext)
+    const target = dropState?.target
+    if (!dropState || target?.type !== 'item' || target.dropPosition !== 'on') return null
 
-    const {isHovered, hoverProps} = useHover({})
+    const targetNode = dropState.collection.getItem(target.key)
+    let itemNode = dropState.collection.getItem(itemKey)
+    if (!targetNode || !itemNode) return null
 
-    return <>
-        <div {...hoverProps} className='sw-gridlist__ItemControls flex' data-selected={renderProps.isSelected} data-pressed={renderProps.isPressed}>
-            {children(item, {...renderProps, isHovered})}
-        </div>
-        {item.children?.length > 0 && <div className="pl-6">
-            <DndGridList
-                {...props}
-                initialList={item.children}
-                aria-label={item.name}
-                nested
-            >
-                {children}
-            </DndGridList>
-        </div>}
-    </>
-})
+    while (itemNode.key !== target.key && itemNode.parentKey != null) {
+        itemNode = dropState.collection.getItem(itemNode.parentKey)!
+    }
+    if (itemNode.key !== target.key) return null
+
+    const nextKey = dropState.collection.getKeyAfter(itemKey)
+    const nextNode = nextKey == null ? null : dropState.collection.getItem(nextKey)
+    const isEnd = !nextNode || nextNode.level <= targetNode.level
+
+    return <span
+        className="sw-DropSubtreeBoundary"
+        data-root={itemKey === target.key || undefined}
+        data-end={isEnd || undefined}
+        style={{'--drop-subtree-level': targetNode.level + 1} as CSSProperties}
+    />
+}

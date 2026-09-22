@@ -399,6 +399,9 @@ test-results/
 # Icon must end with two \r
 Icon
 
+# Keep the UI component visible to tools that build temporary Git indexes.
+!/ui/src/components/Icon/
+
 
 # Thumbnails
 ._*

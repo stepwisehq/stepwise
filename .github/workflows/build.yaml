@@ -43,6 +43,12 @@ jobs:
       - name: Test UI
         run: pnpm --dir ui test:run
 
+      - name: Build UI
+        run: pnpm --dir ui build
+
+      - name: Build Storybook
+        run: pnpm --dir ui build-storybook --disable-telemetry
+
       - name: Build
         run: dotnet publish --configuration Release
         working-directory: server

@@ -152,9 +152,10 @@
     top: -2px;
     right: -2px;
   }
-  @apply !bg-blue-500 !h-[2px];
+  @apply bg-blue-500! h-[2px]!;
 }
 
 .prosemirror-dropcursor-inline {
-  @apply !bg-blue-600 h-[2px];
+  @apply bg-blue-600! h-[2px];
 }
+@reference "../../main.css";

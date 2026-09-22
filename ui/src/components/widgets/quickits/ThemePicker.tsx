@@ -6,7 +6,8 @@ import { useThemeCtx } from "@/stores/Theme"
 export const ThemePicker = observer(() => {
     const theme = useThemeCtx()
 
-    const onChange = (key: React.Key) => {
+    const onChange = (key: React.Key | null) => {
+        if (!key) return
         console.log('Changing theme to', key)
         theme.setUserPreference(key as any)
     }

@@ -78,7 +78,7 @@ const ActivityRow = observer( ({info}: {info: ActivityInfo}) => {
     const isActive = workspaceCtx.activeRunbookExecution?.id == execId
 
     return <Row key={step.id}>
-        <Cell><SwButton style={isActive ? 'fill' : 'outline'} onPress={() => {
+        <Cell><SwButton appearance={isActive ? 'fill' : 'outline'} onPress={() => {
             workspaceCtx.loadActiveRunbookExecution(execId)
             navigate(`/${workspaceCtx.orgCtx.orgId}/1/runbook-execution/${execId}`)
         }}><SwText>#{execId.split('-')[0]}</SwText><SwIcon icon={IconLink}/></SwButton></Cell>

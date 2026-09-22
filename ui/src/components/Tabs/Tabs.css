@@ -14,7 +14,7 @@
 .sw-aria-tab.secondary[data-selected="true"] {
   @apply transition duration-150 ease-out;
   @apply  bg-gray-200 text-gray-900 border-gray-200;
-  @apply !no-underline;
+  @apply no-underline!;
 }
 .sw-aria-tabs[data-orientation="horizontal"]{
   @apply flex-col;
@@ -35,7 +35,7 @@
     @apply  h-full flex flex-row justify-start dark:text-gray-100
   }
   .sw-aria-tab{
-    @apply py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-900 !no-underline flex items-center space-x-2;
+    @apply py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-900 no-underline! flex items-center space-x-2;
   }
 }
 .sw-aria-tabs.sw-secondary{
@@ -67,3 +67,4 @@
   @apply ease-in;
   @apply  bg-gray-300 text-gray-900 border-gray-300;
 }
+@reference "../../main.css";

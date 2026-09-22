@@ -1,15 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react'
-import { LegacyTextField } from '../Input/TextField'
-import { FormEvent, useState } from 'react'
+import { SwTextField } from '../TextField/TextField'
+import { useState } from 'react'
 import { SwButton } from '../Button'
 
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
     title: 'Components/Form',
-    component: LegacyTextField,
+    component: SwTextField,
     tags: ['autodocs'],
-} satisfies Meta<typeof LegacyTextField>
+} satisfies Meta<typeof SwTextField>
 
 export default meta
 type Story = StoryObj<typeof meta>;
@@ -23,7 +23,7 @@ export const Default = {
         return (
             <>
     <div style={{width: '300px'}}>
-        <LegacyTextField label='Input' placeholder='Placeholder' onChange={setValue}/>
+        <SwTextField label='Input' placeholder='Placeholder' onChange={setValue}/>
     </div>
     <div>
       Value is: [{value}]
@@ -39,10 +39,9 @@ export const Disabled = {
         console.log(Object.fromEntries(data.entries()))
         e.preventDefault()
     }}>
-      <LegacyTextField name='Foo' label='Input' />
-      <LegacyTextField name='Foo' label='Input' />
+      <SwTextField name='first' label='First input' />
+      <SwTextField name='second' label='Second input' />
       <SwButton type='submit'>Submit</SwButton>
     </form>
     )
 }
-

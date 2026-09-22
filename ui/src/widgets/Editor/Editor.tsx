@@ -42,9 +42,10 @@ export type Id = string
 export interface EditorProps {
     doc?: Nullable<IDoc>
     layout?: 'doc' | 'blog'
+    collaborative?: boolean
 }
 
-export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
+export const Editor = observer(({doc, layout = 'doc', collaborative = true}: EditorProps) => {
     const ref = React.useRef(null)
     const wrapperRef = React.useRef(null)
     const {dropProps} = useDrop({ref})
@@ -101,7 +102,7 @@ export const Editor = observer(({doc, layout = 'doc'}: EditorProps) => {
         ],
 
         content: doc?.content
-    }, [doc?.id])
+    }, [doc?.id], collaborative)
 
     workspaceCtx.setActiveEditor(editor)
 

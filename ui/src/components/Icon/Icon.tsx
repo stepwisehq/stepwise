@@ -1,30 +1,34 @@
-import { useSlotProps } from "@react-spectrum/utils"
-import { TablerIconsProps } from "@tabler/icons-react"
-import clsx from "clsx"
-import React from "react"
+import { TablerIconsProps } from '@tabler/icons-react'
+import React, { ForwardedRef, createContext, forwardRef } from 'react'
+import { ContextValue, SlotProps, useContextProps } from 'react-aria-components'
 
+import { cn } from '@/util/cn'
 
-interface IconProps extends TablerIconsProps {
-    children?: React.ReactElement
-    icon?: (props: TablerIconsProps) => React.ReactElement
+export interface IconProps extends TablerIconsProps, SlotProps {
+    children?: React.ReactElement<TablerIconsProps>
+    icon?: React.ElementType<TablerIconsProps>
 }
 
-export const SwIcon = (props: IconProps) => {
-    const { children, icon } = props
-    props = useSlotProps(props, 'icon')
-    // @ts-ignore
-    props.slot = 'icon'
+export const IconContext = createContext<ContextValue<IconProps, SVGSVGElement>>(null)
 
-    if (!icon && !children) throw new Error("Icon must have either an icon prop or children")
+export const SwIcon = forwardRef((props: IconProps, ref: ForwardedRef<SVGSVGElement>) => {
+    const [contextProps, contextRef] = useContextProps(props, ref, IconContext)
+    const {children, icon: ChildIcon, slot, className, ...iconProps} = contextProps
 
-    const ChildIcon = icon!
+    if (!ChildIcon && !children) throw new Error('Icon must have either an icon prop or children')
 
-    return children ? React.cloneElement(children, {
-        slot: 'icon',
-        focusable: 'false',
-        role: 'img',
-        className: clsx(
-            children.props.className,
-            props.className)
-    }) : <ChildIcon {...props} />
-}
+    const mergedProps = {
+        ...iconProps,
+        ref: contextRef,
+        focusable: false,
+        'aria-hidden': iconProps['aria-label'] ? undefined : true,
+        className,
+    }
+
+    return children
+        ? React.cloneElement(children, {
+            ...mergedProps,
+            className: cn(children.props.className, className),
+        })
+        : React.createElement(ChildIcon!, mergedProps)
+})

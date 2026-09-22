@@ -1,19 +1,19 @@
-import { ClearSlots, useSlotProps } from "@react-spectrum/utils"
+import { HTMLAttributes } from 'react'
+import { Provider, TextContext } from 'react-aria-components'
 
+import { IconContext } from '../Icon/Icon'
 
-export interface ContentProps {
+export interface ContentProps extends HTMLAttributes<HTMLElement> {
     slot?: string
-    children?: React.ReactNode
 }
 
-export const Content = (props: ContentProps) => {
-    props = useSlotProps(props, 'content')
-
-    return (
-        <section {...props} slot={props.slot ?? 'content'}>
-            <ClearSlots>
-                {props.children}
-            </ClearSlots>
-        </section>
-    )
-}
+export const Content = ({children, slot = 'content', ...props}: ContentProps) => (
+    <section {...props} slot={slot}>
+        <Provider values={[
+            [TextContext, null],
+            [IconContext, null],
+        ]}>
+            {children}
+        </Provider>
+    </section>
+)

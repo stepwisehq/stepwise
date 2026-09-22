@@ -1,9 +1,10 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react-swc'
+import tailwindcss from '@tailwindcss/vite'
 import { visualizer } from "rollup-plugin-visualizer"
 
 export default defineConfig(({mode}) => ({
-  plugins: [react({
+  plugins: [tailwindcss(), react({
     tsDecorators: true,
     useAtYourOwnRisk_mutateSwcOptions(options) {
       // MobX accessors use standard decorators, not TypeScript's legacy decorators.

@@ -99,8 +99,8 @@ export const BasicForm = {
             }
         }
 
-        return (
-        <SchemaForm readonly={false} schema={schema} uiSchema={uiSchema} formData={data} validator={validator} onChange={console.log} />
-        )
+        return <div className="h-screen overflow-auto p-4">
+            <SchemaForm readonly={false} schema={schema} uiSchema={uiSchema} formData={data} validator={validator} onChange={console.log} />
+        </div>
     }
 }
