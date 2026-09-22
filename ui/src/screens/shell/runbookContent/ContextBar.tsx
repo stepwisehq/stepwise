@@ -1,6 +1,5 @@
 import { observer } from "mobx-react-lite"
 
-import { SwActionButton } from "@/components/ActionButton"
 import { SwButton } from "@/components/Button"
 import { SwTab, SwTabList, SwTabs } from "@/components/Tabs/Tabs"
 import { Icon } from "@/components/Icon"
@@ -79,7 +78,7 @@ const LeftWriteControls = observer(() => {
 
     return (
         <div className="flex gap-2 items-center min-h-0">
-            <SwButton isQuiet style="outline" onPress={() => workspace.setMode(WorkspaceMode.Read)}>
+            <SwButton isQuiet appearance="outline" onPress={() => workspace.setMode(WorkspaceMode.Read)}>
                 <SwIcon icon={IconLogin}/>
                 <SwText className='mr-3 only:ml-3'>Exit</SwText>
             </SwButton>

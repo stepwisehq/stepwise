@@ -1,35 +1,40 @@
-import { useContext, useRef, useState } from 'react'
-
+import { useContext } from 'react'
 import DOMPurify from 'dompurify'
 import parse from 'html-react-parser'
-import type {ComboBoxProps } from 'react-aria-components'
-import {Text, ListBoxItem as AriaItem, ComboBox as AriaComboBox, ListBox, Label } from 'react-aria-components'
+import {
+    ComboBox as AriaComboBox,
+    ComboBoxProps,
+    Dialog,
+    DialogTrigger,
+    Label,
+    ListBox,
+    ListBoxItem,
+    Text,
+} from 'react-aria-components'
 import { useAsyncList } from 'react-stately'
 import { IconSearch } from '@tabler/icons-react'
-
-import { useRunbookCtx } from '@/stores/Runbook'
-import { OrgContext, useWorkspaceCtx } from '@/contexts'
-import { SwPopover } from '../../Popover/Popover'
-import { SwButton } from '../..'
-import { SwInput } from '../../TextField/Input'
-
-import '@/components/Select/Select.css'
 import { useNavigate } from 'react-router-dom'
 
-import '../../Select/Select.css'
-import { useResizeObserver } from '@react-spectrum/utils'
+import { OrgContext, useWorkspaceCtx } from '@/contexts'
+import { useRunbookCtx } from '@/stores/Runbook'
+import { SwButton } from '../..'
+import { SwIcon } from '../../Icon/Icon'
+import { SwPopover } from '../../Popover/Popover'
+import { SwInput } from '../../TextField/Input'
+import '@/components/Select/Select.css'
 
-type RunbookSearchProps = ComboBoxProps<SearchResult>
+type RunbookSearchProps = Omit<ComboBoxProps<SearchResult>, 'children'>
 
 interface SwComboBoxProps<T extends object>
     extends Omit<ComboBoxProps<T>, 'children'> {
-    label?: string;
-    description?: string | null;
-    errorMessage?: string | null;
-    children: React.ReactNode | ((item: T) => React.ReactNode);
+    label?: string
+    description?: string | null
+    errorMessage?: string | null
+    isLoading?: boolean
+    children: (item: T) => React.ReactNode
 }
 
-interface SearchResult {
+export interface SearchResult {
     id: string
     orgId: number
     workspaceId: number
@@ -38,125 +43,116 @@ interface SearchResult {
 }
 
 export function RunbookSearchBar(props: RunbookSearchProps) {
-    const [isOpen, setIsOpen] = useState(false)
-
-    const triggerRef = useRef<HTMLDivElement>(null)
-    const menuRef = useRef<HTMLDivElement>(null)
-    const width = useRef(0)
-
-    useResizeObserver({ref: triggerRef, onResize: () => {
-        width.current = triggerRef.current?.getBoundingClientRect().width ?? 0
-        const menu = menuRef.current
-        requestAnimationFrame(() => {
-            menu && (menu.style.width = `${width.current + 6}px`)
-        })
-    }})
-
-    return <div className='relative w-full'>
-            <div ref={triggerRef} className="flex items-center relative cursor-pointer rounded-lg border border-gray-300 dark:border-gray-900 h-8 bg-white" onClick={() => setIsOpen(true)}>
-                <SwButton variant='icon' className="absolute left-2 text-slate-600"><IconSearch size={16}/></SwButton>
-            </div>
-            <SwPopover offset={-35} triggerRef={triggerRef} isOpen={isOpen} onOpenChange={setIsOpen}>
-                <div ref={menuRef} className='p-2'>
-                    <RunbookSearch/>
-                </div>
-            </SwPopover>
-    </div>
+    return <DialogTrigger>
+        <SwButton
+            aria-label="Search runbooks"
+            className="h-8 w-full max-w-none justify-start border-gray-300 bg-white text-content dark:border-gray-900"
+        >
+            <SwIcon icon={IconSearch}/>
+            <span className="truncate text-content-muted">Search runbooks</span>
+        </SwButton>
+        <SwPopover
+            offset={4}
+            className="box-border w-[var(--trigger-width)] max-w-[calc(100vw-2rem)] p-2"
+        >
+            <Dialog aria-label="Search runbooks" className="outline-hidden">
+                <RunbookSearch {...props}/>
+            </Dialog>
+        </SwPopover>
+    </DialogTrigger>
 }
 
 export function RunbookSearch(props: RunbookSearchProps) {
     const orgCtx = useContext(OrgContext)
     const workspaceCtx = useWorkspaceCtx()
     const runbooks = useRunbookCtx()
-
     const navigate = useNavigate()
 
     const list = useAsyncList<SearchResult>({
-        async load({filterText}) {
-            const results = await runbooks.search(orgCtx!.orgId!, filterText || "")
-            const items = results.map(r => ({
-                id: r.runbookId,
-                orgId: r.orgId,
-                workspaceId: r.workspaceId,
-                name: r.name,
-                preview: r.text
-            }))
-            return {items}
-        }
+        async load({filterText, signal}) {
+            const results = await runbooks.search(orgCtx!.orgId!, filterText || '')
+            if (signal.aborted) return {items: []}
+
+            return {
+                items: results.map(result => ({
+                    id: result.runbookId,
+                    orgId: result.orgId,
+                    workspaceId: result.workspaceId,
+                    name: result.name,
+                    preview: result.text,
+                })),
+            }
+        },
     })
 
-    return (
-        <RunbookSearchComboBox
-            key={workspaceCtx.activeRunbook?.id}
-            {...props} items={list.items}
-            inputValue={list.filterText}
-            onInputChange={list.setFilterText}
-            onSelectionChange={item => {
-                if (!item) return
-                const runbook = list.getItem(item)
-                workspaceCtx.loadActiveRunbook(runbook.id)
-                list.setFilterText('')
-                navigate(`/${runbook.orgId}/${runbook.workspaceId}/${item}`)
-            }}
-        />
-    )
-}
-
-export function RunbookSearchComboBox(props: ComboBoxProps<SearchResult>) {
-    return (
-        <SwComboBox {...props}>
-            {item => <SearchItem item={item}/>}
-        </SwComboBox>
-    )
-}
-
-export function SwComboBox<T extends object>(props: SwComboBoxProps<T>) {
-    const { label, description, errorMessage, children, ...otherProps } = props
-
-    console.log('Combo', [...props.items!].length)
-
-    return (
-    <AriaComboBox
-        style={{width: '100%'}}
-        {...otherProps}
-        // @ts-ignore
-        allowsEmptyCollection={true}
-    >
-      <Label>{label}</Label>
-      <div className="flex items-center relative">
-        <SwInput autoFocus={true} placeholder='Search for Runbooks by title and content' />
-      </div>
-      {description && <Text slot="description">{description}</Text>}
-      {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
-      {/* <SwPopover> */}
-            <div className='p-2'>
-                <ListBox className="">
-                    {[...props.items!].length == 0 ? <PlaceHolder/> : children }
-                </ListBox>
-            </div>
-      {/* </SwPopover> */}
-    </AriaComboBox>
-    )
-}
-
-const PlaceHolder = () => {
-    return <AriaItem id="0">No results</AriaItem>
-}
-
-export function SearchItem({item, ...props}: {item: SearchResult}) {
-    return (
-    <AriaItem
-        className={({ isFocused, isSelected }) => `my-item cursor-pointer ${isFocused ? 'focused' : ''} ${isSelected ? 'selected' : ''}`}
-        key={item.id}
+    return <RunbookSearchComboBox
+        key={workspaceCtx.activeRunbook?.id}
         {...props}
-    >
-        <div className='text-lg'>
-            {item.name}
-        </div>
-        <div className="text-sm">
-            {parse(DOMPurify.sanitize(item.preview, {ALLOWED_TAGS: ['b']}))}
-        </div>
-    </AriaItem>
+        items={list.items}
+        inputValue={list.filterText}
+        onInputChange={list.setFilterText}
+        isLoading={list.loadingState === 'loading' || list.loadingState === 'filtering'}
+        onSelectionChange={key => {
+            if (!key) return
+            const runbook = list.getItem(key)
+            if (!runbook) return
 
-    )
+            workspaceCtx.loadActiveRunbook(runbook.id)
+            list.setFilterText('')
+            navigate(`/${runbook.orgId}/${runbook.workspaceId}/${runbook.id}`)
+        }}
+    />
+}
+
+export function RunbookSearchComboBox(props: Omit<SwComboBoxProps<SearchResult>, 'children'>) {
+    return <SwComboBox {...props}>
+        {item => <ListBoxItem
+            id={item.id}
+            textValue={item.name}
+            className={({isFocused}) => `my-item cursor-pointer ${isFocused ? 'focused' : ''}`}
+        >
+            <div className="text-lg">{item.name}</div>
+            <div className="text-sm">
+                {parse(DOMPurify.sanitize(item.preview, {ALLOWED_TAGS: ['b']}))}
+            </div>
+        </ListBoxItem>}
+    </SwComboBox>
+}
+
+export function SwComboBox<T extends object>({
+    label = 'Search runbooks',
+    description,
+    errorMessage,
+    children,
+    isLoading = false,
+    items,
+    defaultItems,
+    autoFocus = true,
+    ...comboBoxProps
+}: SwComboBoxProps<T>) {
+    return <AriaComboBox
+        {...comboBoxProps}
+        items={items}
+        defaultItems={defaultItems}
+        autoFocus={autoFocus}
+        allowsEmptyCollection
+        className="w-full"
+    >
+        <Label className="sr-only">{label}</Label>
+        <SwInput placeholder="Search by title and content"/>
+        {description && <Text slot="description">{description}</Text>}
+        {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
+        <SwPopover isNonModal className="box-border w-[var(--trigger-width)] p-2">
+            <ListBox
+                className="max-h-80 overflow-y-auto"
+                renderEmptyState={() => (
+                    <div className="p-2 text-sm text-content-muted" role="status">
+                        {isLoading ? 'Searching…' : 'No runbooks found'}
+                    </div>
+                )}
+            >
+                {children}
+            </ListBox>
+        </SwPopover>
+    </AriaComboBox>
 }

@@ -8,11 +8,12 @@ import { OrgCtx } from '@/stores/OrgCtx'
 import { createMemoryRouter } from 'react-router-dom'
 import { RunbookExecution } from '@/stores/Runbook'
 import { ExecutionStatus } from '@/stores/WorkflowDefinition'
-import { v4 } from 'uuid'
-import { StoryClient, loadStoryClient } from '@/stories/StoryClient'
+import { StoryClient } from '@/stories/StoryClient'
+import { WorkspaceContext } from '@/contexts'
+import { MemoryRouter } from 'react-router-dom'
 
 
-const rootStore = new RootStore(StoryClient, createMemoryRouter([]))
+const rootStore = new RootStore(StoryClient, createMemoryRouter([{}]))
 const orgCtx = new OrgCtx(rootStore.auth, rootStore.orgs)
 orgCtx.orgId = 1
 rootStore.workspaceCtx.setMode(WorkspaceMode.Write)
@@ -22,30 +23,33 @@ rootStore.runbooks.add(
     {orgId: 1, parentId: null, workspaceId: 1, id: '2', name: 'Bar', docId: "2", workflowRef: {id: 'foo', revision: 0}},
 )
 
+const statuses = [ExecutionStatus.Running, ExecutionStatus.Succeeded, ExecutionStatus.Failed]
+const executions = Array.from({length: 12}, (_, index) => new RunbookExecution({
+    id: `execution-${String(index + 1).padStart(2, '0')}`,
+    orgId: 1,
+    author: {orgId: 1, userName: 'demo'},
+    docId: `document-${String(index + 1).padStart(2, '0')}`,
+    docVersion: 1,
+    executionId: `workflow-${String(index + 1).padStart(2, '0')}`,
+    runbookId: 'a',
+    createdAt: new Date(`2026-09-22T${String(14 + Math.floor(index / 6)).padStart(2, '0')}:${String(index % 6 * 10).padStart(2, '0')}:00Z`),
+    updatedAt: new Date('2026-09-22T16:00:00Z'),
+    executionStatus: statuses[index % statuses.length],
+}))
+
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
     title: 'Widgets/RunbookActivityList',
     component: RunbookActivityList,
     tags: ['autodocs'],
-    loaders: [loadStoryClient],
-    // decorators: [
-    //     (Story) => (
-    //     <MemoryRouter>
-    //         <Routes>
-    //             <Route path="/*" element={<Story/>}/>
-    //         </Routes>
-    //     </MemoryRouter>
-    //     ),
-    //     (Story) => (
-    //   <RootContext.Provider value={rootStore}>
-    //   <WorkspaceContext.Provider value={rootStore.workspaceCtx}>
-    //     <OrgContext.Provider value={orgCtx}>
-    //         <Story/>
-    //     </OrgContext.Provider>
-    //   </WorkspaceContext.Provider>
-    //   </RootContext.Provider>
-    //     ),
-    // ]
+    decorators: [
+        (Story) => <MemoryRouter><Story/></MemoryRouter>,
+        (Story) => (
+            <WorkspaceContext.Provider value={rootStore.workspaceCtx}>
+                <Story/>
+            </WorkspaceContext.Provider>
+        ),
+    ],
 } satisfies Meta<typeof RunbookActivityList>
 
 export default meta
@@ -53,19 +57,6 @@ type Story = StoryObj<typeof meta>
 
 export const Default = {
     render: () => (<div style={{height: 300, overflow: 'hidden'}}>
-        <RunbookActivityList executions={[
-            new RunbookExecution({id: v4(), orgId: 1, author: {orgId: 1, userName: 'foo'}, docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Running}),
-            new RunbookExecution({id: v4(), orgId: 1, author: {orgId: 1, userName: 'foo'}, docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Succeeded}),
-            new RunbookExecution({id: v4(), orgId: 1, author: {orgId: 1, userName: 'foo'}, docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Failed}),
-            new RunbookExecution({id: v4(), orgId: 1, author: {orgId: 1, userName: 'foo'}, docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Running}),
-            new RunbookExecution({id: v4(), orgId: 1, author: {orgId: 1, userName: 'foo'}, docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Succeeded}),
-            new RunbookExecution({id: v4(), orgId: 1, author: {orgId: 1, userName: 'foo'}, docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Failed}),
-            new RunbookExecution({id: v4(), orgId: 1, author: {orgId: 1, userName: 'foo'}, docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Running}),
-            new RunbookExecution({id: v4(), orgId: 1, author: {orgId: 1, userName: 'foo'}, docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Succeeded}),
-            new RunbookExecution({id: v4(), orgId: 1, author: {orgId: 1, userName: 'foo'}, docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Failed}),
-            new RunbookExecution({id: v4(), orgId: 1, author: {orgId: 1, userName: 'foo'}, docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Running}),
-            new RunbookExecution({id: v4(), orgId: 1, author: {orgId: 1, userName: 'foo'}, docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Succeeded}),
-            new RunbookExecution({id: v4(), orgId: 1, author: {orgId: 1, userName: 'foo'}, docId: v4(), docVersion: 1, executionId: 'abcd', runbookId: 'a', createdAt: new Date(), updatedAt: new Date(), executionStatus: ExecutionStatus.Failed}),
-        ]}/>
+        <RunbookActivityList executions={executions}/>
     </div>)
 }

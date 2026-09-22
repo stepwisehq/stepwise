@@ -35,6 +35,13 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default = {
+    args: {
+        option: {
+            xAxis: {type: 'category', data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']},
+            yAxis: {type: 'value'},
+            series: [{type: 'line', data: [12, 20, 15, 28, 24]}],
+        },
+    },
     render: (args: any) => {
         return <EChart {...args}/>
     }

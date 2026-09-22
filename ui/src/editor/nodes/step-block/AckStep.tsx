@@ -68,7 +68,7 @@ const AckButton = observer(({step, active, onPress}: AckButtonProps) => {
         complete ? 'cta' : 'primary'
         : 'secondary'
 
-    const style = active ? 'fill' : 'outline'
+    const appearance = active ? 'fill' : 'outline'
 
     if(workspaceCtx.mode == WorkspaceMode.Write){
         return (
@@ -77,6 +77,6 @@ const AckButton = observer(({step, active, onPress}: AckButtonProps) => {
             </SwButton>
         )
     } else {
-        return (<SwButton onPress={onPress} size="sm" style={style} variant={variant}><SwText>{label}</SwText></SwButton>)
+        return (<SwButton onPress={onPress} size="sm" appearance={appearance} variant={variant}><SwText>{label}</SwText></SwButton>)
     }
 })

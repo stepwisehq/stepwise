@@ -14,3 +14,4 @@
     @apply mt-2 mb-4 border-0;
     border-top-width: 0;
 }
+@reference "../../main.css";

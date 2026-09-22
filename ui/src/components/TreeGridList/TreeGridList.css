@@ -1,178 +1,64 @@
-.sw-TreeGridList {
-    --highlight-background: slateblue;
-    --highlight-foreground: white;
-    --border-color: blue;
+.sw-TreeItem {
+    margin-block: 0.125rem;
+}
 
-    @apply p-1;
+.sw-TreeItem[data-level="2"] {
+    margin-left: 1.5rem;
+}
 
-    display: grid;
-    grid-template-columns: repeat(1, minmax(0, 1fr));
-    flex-direction: column;
+.sw-TreeItem[data-level="3"] {
+    margin-left: 3rem;
+}
 
-    overflow-x: hidden;
-    overflow-y: hidden;
+.react-aria-DropIndicator[data-drop-target] {
+    position: relative;
+    height: 0;
+}
 
-    /* Fix misaligned elements on right side of items */
-    & .sw-TreeGridList {
-        @apply p-0;
-        overflow-x: visible;
-        overflow-y: visible;
-    }
+.react-aria-DropIndicator[data-drop-target]::before {
+    position: absolute;
+    z-index: 10;
+    top: -1px;
+    right: 0;
+    left: calc(1rem + (var(--tree-item-level) - 1) * 1.5rem);
+    height: 2px;
+    background: var(--sw-color-accent);
+    content: "";
+    pointer-events: none;
+}
 
-    background: var(--background-color);
-    outline: none;
-    box-sizing: border-box;
-    button {
-        background-color: transparent !important;
-    }
-    button:hover {
-        background-color: auto !important;
-    }
-    &[data-empty] {
-        align-items: center;
-        justify-content: center;
-        font-style: italic;
-    }
+.sw-DropSubtreeBoundary {
+    position: absolute;
+    z-index: 10;
+    inset-block: -0.125rem;
+    right: 0;
+    left: calc((var(--drop-subtree-level) - var(--tree-item-level)) * 1.5rem);
+    border-inline: 2px solid var(--color-purple-500);
+    pointer-events: none;
+}
 
-    &[data-focus-visible] {
-        box-shadow: 0 0 0 1px var(--highlight-background);
-    }
+.sw-DropSubtreeBoundary[data-root] {
+    border-top: 2px solid var(--color-purple-500);
+    border-start-start-radius: 0.25rem;
+    border-start-end-radius: 0.25rem;
+}
 
-    .react-aria-GridListItem {
-        @apply min-h-[2.5rem];
-        /* Afford a tiny gap between highlighted items */
-        @apply my-0.5;
-        border-radius: 6px;
-        outline: none;
-        cursor: pointer;
-        position: relative;
-        transform: translateZ(0);
-        @apply dark:text-zinc-300;
-
-        @apply transition duration-100 ease-out hover:ease-in;
-
-        [role=gridcell] {
-            display: flex;
-            flex-direction: column;
-            min-height: 28px;
-            height: 100%;
-        }
-
-        .sw-gridlist__ItemControls {
-            @apply pl-2;
-            @apply grow;
-            @apply min-h-[2.5rem];
-            display: flex;
-            align-items: center;
-            border-radius: 6px;
-            outline: none;
-            cursor: pointer;
-            position: relative;
-            transform: translateZ(0);
-
-            &:hover {
-                @apply bg-zinc-200 dark:bg-zinc-700;
-            }
-
-            &[data-pressed=true] {
-                @apply bg-stone-200;
-            }
-
-            &[data-selected=true] {
-                @apply shadow-center;
-                @apply bg-white dark:bg-zinc-600 dark:text-white border border-gray-300;
-                @apply before:block before:absolute before:z-50 before:top-[8px] before:bottom-[8px] before:left-[5px] before:w-1 before:bg-pink-500;
-                @apply before:rounded-full;
-            }
-        }
-
-        &[data-focus-visible] {
-            @apply ring-2 ring-slate-400;
-        }
-
-        &[aria-selected=true] {
-            &[data-focus-visible] {
-                @apply ring-2 ring-slate-400;
-            }
-
-            .react-aria-Button {
-                color: var(--highlight-foreground);
-                --focus-ring-color: var(--highlight-foreground);
-                --hover-highlight: rgb(255 255 255 / 0.1);
-                --active-highlight: rgb(255 255 255 / 0.2);
-            }
-        }
-
-        &[aria-disabled] {
-            color: var(--text-color-disabled);
-        }
-
-        .sw-Button:not([slot]) {
-            margin-left: auto;
-            flex-shrink: 0;
-        }
-
-        &[data-drop-target] {
-            @apply outline outline-purple-500;
-        }
-    }
-
-    /* join selected items if :has selector is supported */
-    @supports selector(:has(.foo)) {
-        .react-aria-GridListItem[aria-selected=true]:has(+ [aria-selected=true]),
-        .react-aria-GridListItem[aria-selected=true]:has(+ .react-aria-DropIndicator + [aria-selected=true]) {
-            border-end-start-radius: 0;
-            border-end-end-radius: 0;
-        }
-
-        .react-aria-GridListItem[aria-selected=true] + [aria-selected=true],
-        .react-aria-GridListItem[aria-selected=true] + .react-aria-DropIndicator + [aria-selected=true] {
-            border-start-start-radius: 0;
-            border-start-end-radius: 0;
-        }
-    }
-
-    .react-aria-DropIndicator {
-        &[data-drop-target] {
-            @apply outline outline-purple-500;
-            @apply h-0 ml-4;
-        }
-    }
+.sw-DropSubtreeBoundary[data-end] {
+    border-bottom: 2px solid var(--color-purple-500);
+    border-end-start-radius: 0.25rem;
+    border-end-end-radius: 0.25rem;
 }
 
 @media (forced-colors: active) {
-    .sw-TreeGridList {
-        forced-color-adjust: none;
-
-        --highlight-background: Highlight;
-        --highlight-foreground: HighlightText;
-        --border-color: ButtonBorder;
-        --background-color: ButtonFace;
-        --text-color: ButtonText;
-        --text-color-disabled: GrayText;
+    .sw-TreeItem[data-focus-visible] {
+        outline: 2px solid Highlight;
     }
 
-    .react-aria-Checkbox {
-        forced-color-adjust: none;
-
-        --deselected-color: ButtonBorder;
-        --deselected-color-pressed: ButtonBorder;
-        --selected-color: ButtonFace;
-        --selected-color-pressed: ButtonFace;
-        --checkmark-color: ButtonText;
-        --spectrum-alias-background-color-default: Canvas;
-        --focus-ring-color: Highlight;
-
-        &[data-disabled] {
-            opacity: 1;
-            --deselected-color: GrayText;
-            --selected-color: GrayText;
-        }
+    .react-aria-DropIndicator[data-drop-target]::before {
+        background: Highlight;
     }
 
-    .react-aria-Button {
-        forced-color-adjust: none;
-        --focus-ring-color: Highlight;
+    .sw-DropSubtreeBoundary {
+        border-color: Highlight;
     }
-
 }

@@ -44,3 +44,4 @@ button {
 html.dark body{
   @apply bg-black;
 }
+@reference "./main.css";

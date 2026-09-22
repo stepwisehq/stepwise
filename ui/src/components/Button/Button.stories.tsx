@@ -5,6 +5,7 @@ import { Icon } from '../Icon'
 import { SwText } from '../Text/Text'
 import { IconBold } from '@tabler/icons-react'
 import { SwButtonProps } from './Props'
+import { expect, fn, userEvent, within } from 'storybook/test'
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
 const meta = {
@@ -13,7 +14,7 @@ const meta = {
     tags: ['autodocs'],
     parameters: {
         controls: {
-            include: ['size', 'variant', 'style', 'isQuiet', 'isDisabled', 'type']
+            include: ['size', 'variant', 'appearance', 'isQuiet', 'isDisabled', 'type']
         }
     }
 } satisfies Meta<typeof SwButton>
@@ -115,7 +116,7 @@ export const TextOnly: Story = {
 
 export const IconOnly: Story = {
     render: () => (
-        <SwButton>
+        <SwButton aria-label="Bold">
             <Icon icon={IconBold} />
         </SwButton>
     )
@@ -145,4 +146,32 @@ export const IconAfterLabel: Story = {
                 <Icon icon={IconBold} />
             </SwButton>)
     }
+}
+
+export const RenderPropComposition: Story = {
+    args: {
+        onPress: fn(),
+    },
+    render: args => (
+        <SwButton
+            {...args}
+            ref={element => element?.setAttribute('data-forwarded-ref', 'true')}
+            className={({isPressed}) => isPressed ? 'pressed-callback' : 'class-callback'}
+            style={{opacity: 0.95}}
+        >
+            {({isPressed}) => <SwText>{isPressed ? 'Pressed' : 'Ready'}</SwText>}
+        </SwButton>
+    ),
+    play: async ({args, canvasElement}) => {
+        const canvas = within(canvasElement)
+        const button = canvas.getByRole('button', {name: 'Ready'})
+
+        await expect(button).toHaveClass('class-callback')
+        await expect(button).toHaveStyle({opacity: '0.95'})
+        await expect(button).toHaveAttribute('data-forwarded-ref', 'true')
+
+        button.focus()
+        await userEvent.keyboard('{Enter}')
+        await expect(args.onPress).toHaveBeenCalledTimes(1)
+    },
 }

@@ -1,15 +1,17 @@
-import { PopoverProps as AriaPopoverProps, Popover as AriaPopover } from 'react-aria-components'
+import { PopoverProps as AriaPopoverProps, Popover as AriaPopover, composeRenderProps } from 'react-aria-components'
 
 import './Popover.css'
-import clsx from 'clsx'
+import { cn } from '@/util/cn'
 
 export interface PopoverProps extends AriaPopoverProps {}
 
-export function SwPopover({children, ...props}: PopoverProps) {
-    props.offset ||= 0
-    props.className = clsx(props.className, 'react-aria-Popover')
+export function SwPopover({children, className, offset = 0, ...props}: PopoverProps) {
     return (
-    <AriaPopover {...props}>
+    <AriaPopover
+        {...props}
+        offset={offset}
+        className={composeRenderProps(className, className => cn('react-aria-Popover', className))}
+    >
       {/* <OverlayArrow>
         <svg width={12} height={12}><path d="M0 0,L6 6,L12 0" /></svg>
       </OverlayArrow> */}

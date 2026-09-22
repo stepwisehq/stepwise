@@ -121,8 +121,8 @@ module.exports = {
     },
   },
   plugins: [
-    require('@tailwindcss/container-queries'),
     require('@tailwindcss/typography'),
+    require('tailwindcss-react-aria-components'),
     require('tailwindcss/plugin')(function ({addBase}) {
       addBase({
         '[type="search"]::-webkit-search-decoration': {display: 'none'},

@@ -236,23 +236,15 @@ export class Runbook {
     }
 
     @computed get prevousSibling(): Runbook | null {
-        const parent = this.parent
-
-        if (parent instanceof Runbook) {
-            const myIndex = parent.children.indexOf(this)
-            return myIndex > -1 ? parent.children[myIndex - 1] : null
-        }
-        return null
+        const siblings = this.parent instanceof Runbook ? this.parent.children : this.store.runbookRoots
+        const myIndex = siblings.indexOf(this)
+        return myIndex > 0 ? siblings[myIndex - 1] : null
     }
 
     @computed get nextSibling(): Runbook | null {
-        const parent = this.parent
-
-        if (parent instanceof Runbook) {
-            const myIndex = parent.children.indexOf(this)
-            return myIndex > -1 ? parent.children[myIndex + 1] : null
-        }
-        return null
+        const siblings = this.parent instanceof Runbook ? this.parent.children : this.store.runbookRoots
+        const myIndex = siblings.indexOf(this)
+        return myIndex >= 0 ? siblings[myIndex + 1] ?? null : null
     }
 
     @action addChild(child: Runbook) {

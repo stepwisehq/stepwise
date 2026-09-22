@@ -1,62 +1,57 @@
-import clsx from "clsx"
-import React, { InputHTMLAttributes, LabelHTMLAttributes, ReactElement, ReactNode, Ref, RefObject, TextareaHTMLAttributes, forwardRef, useEffect, useRef } from "react"
-import { useFocusRing } from "react-aria"
-import { Input, InputContext, Label, Text, TextField, TextFieldProps } from "react-aria-components"
+import { ReactNode, Ref, forwardRef } from 'react'
+import {
+    FieldError,
+    Label,
+    Text,
+    TextField,
+    TextFieldProps,
+} from 'react-aria-components'
+import { TablerIconsProps } from '@tabler/icons-react'
 
-import './TextField.css'
-import { Icon } from "../Icon"
-import { TablerIconsProps } from "@tabler/icons-react"
-import { SwInput } from "./Input"
-import { SwTextArea } from "./TextArea"
+import { Icon } from '../Icon'
+import { SwInput } from './Input'
+import { SwTextArea } from './TextArea'
 
-export interface SwTextFieldProps extends TextFieldProps {
-    label?: string
-    description?: string
-    errorMessage?: string
+export interface SwTextFieldProps extends Omit<TextFieldProps, 'children'> {
+    label?: ReactNode
+    description?: ReactNode
+    errorMessage?: ReactNode
     placeholder?: string
-    icon?: (props: TablerIconsProps) => React.ReactElement
+    icon?: React.ElementType<TablerIconsProps>
     fieldType?: 'input' | 'textarea'
 }
 
-export const SwTextField = forwardRef((props: SwTextFieldProps, ref: Ref<HTMLInputElement | HTMLTextAreaElement>) => {
-    const {
-        label,
-        description,
-        errorMessage,
-        ...otherProps
-    } = props
-
-    return (
-        <TextField {...otherProps}>
-            <InputInternals {...props} ref={ref}/>
-        </TextField>
-    )
-})
-
-const InputInternals = forwardRef((props: SwTextFieldProps, ref: Ref<HTMLInputElement | HTMLTextAreaElement>) => {
-    const {
-        label,
-        description,
-        errorMessage,
-        icon,
-        isReadOnly,
-        fieldType = 'input',
-        ...otherProps
-    } = props
-
-    const inputContext = React.useContext(InputContext)
-    // console.log("Input context", inputContext)
-
-    return (<>
-        <Label>{label}</Label>
-        <div className={clsx(
-            "textfield__input-wrapper relative flex items-center",
-        )}>
-            {fieldType == 'input' && <SwInput withIcon={!!icon} ref={ref as Ref<HTMLInputElement>} readOnly={!!isReadOnly} />}
-            {fieldType == 'textarea' && <SwTextArea ref={ref as Ref<HTMLTextAreaElement>} readOnly={!!isReadOnly} />}
-            {icon && <Icon className="absolute left-1 text-gray-500" icon={icon}/>}
+export const SwTextField = forwardRef(({
+    label,
+    description,
+    errorMessage,
+    placeholder,
+    icon,
+    fieldType = 'input',
+    isInvalid,
+    validationBehavior = 'aria',
+    ...fieldProps
+}: SwTextFieldProps, ref: Ref<HTMLInputElement | HTMLTextAreaElement>) => (
+    <TextField
+        {...fieldProps}
+        isInvalid={isInvalid ?? !!errorMessage}
+        validationBehavior={validationBehavior}
+    >
+        {label && <Label>{label}</Label>}
+        <div className="textfield__input-wrapper relative flex items-center">
+            {fieldType === 'input'
+                ? <SwInput
+                    ref={ref as Ref<HTMLInputElement>}
+                    withIcon={!!icon}
+                    placeholder={placeholder}
+                />
+                : <SwTextArea
+                    ref={ref as Ref<HTMLTextAreaElement>}
+                    placeholder={placeholder}
+                />}
+            {icon && <Icon className="absolute left-1 text-content-muted" icon={icon}/>}
         </div>
         {description && <Text slot="description">{description}</Text>}
-        {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
-    </>)
-})
+        <FieldError>{errorMessage}</FieldError>
+    </TextField>
+))

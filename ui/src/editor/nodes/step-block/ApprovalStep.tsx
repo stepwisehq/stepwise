@@ -74,9 +74,9 @@ const ApproveButton = observer(({step, active, onPress}: ApproveButtonProps) => 
         complete ? 'cta' : 'primary'
         : 'secondary'
 
-    const style = active ? 'fill' : 'outline'
+    const appearance = active ? 'fill' : 'outline'
 
-    return <SwButton onPress={() => onPress(true)} size="sm" style={style} variant={variant}><SwText>{label}</SwText></SwButton>
+    return <SwButton onPress={() => onPress(true)} size="sm" appearance={appearance} variant={variant}><SwText>{label}</SwText></SwButton>
 })
 
 const RejectButton = observer(({step, active, onPress}: ApproveButtonProps) => {
@@ -89,7 +89,7 @@ const RejectButton = observer(({step, active, onPress}: ApproveButtonProps) => {
         complete ? 'secondary' : 'negative'
         : 'secondary'
 
-    const style = active ? 'fill' : 'outline'
+    const appearance = active ? 'fill' : 'outline'
 
-    return <SwButton onPress={() => onPress(false)} size="sm" style={style} variant={variant}><SwText>{label}</SwText></SwButton>
+    return <SwButton onPress={() => onPress(false)} size="sm" appearance={appearance} variant={variant}><SwText>{label}</SwText></SwButton>
 })

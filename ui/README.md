@@ -1,11 +1,44 @@
-# Vue 3 + Typescript + Vite
+# StepWise UI
 
-This template should help get you started developing with Vue 3 and Typescript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+The StepWise UI is a React 18 application built with Vite, React Aria Components, MobX, React Router, Tailwind CSS 4, and Tailwind Variants.
 
-## Recommended IDE Setup
+## Development
 
-- [VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=johnsoncodehk.volar)
+Install dependencies from the repository root and use the UI scripts:
 
-## Type Support For `.vue` Imports in TS
+```sh
+pnpm install --frozen-lockfile
+pnpm --dir ui dev
+pnpm --dir ui test:run
+pnpm --dir ui build
+pnpm --dir ui storybook
+pnpm --dir ui build-storybook --disable-telemetry
+```
 
-Since TypeScript cannot handle type information for `.vue` imports, they are shimmed to be a generic Vue component type by default. In most cases this is fine if you don't really care about component prop types outside of templates. However, if you wish to get actual prop types in `.vue` imports (for example to get props validation when using manual `h(...)` calls), you can enable Volar's `.vue` type support plugin by running `Volar: Switch TS Plugin on/off` from VSCode command palette.
+Use the repository Aspire AppHost when the UI needs the server, authentication, or other distributed resources.
+
+## Component conventions
+
+React Aria Components own accessible interaction behavior, transient control state, keyboard navigation, selection, and overlay focus management. MobX stores continue to own application data and business rules.
+
+Thin StepWise wrappers may add product defaults, but they preserve the public React Aria prop contract:
+
+- Forward React 18 refs.
+- Keep native `style`, static or function `className`, and function children.
+- Apply wrapper classes with `composeRenderProps`, spreading other props first.
+- Use `appearance` for a visual axis instead of shadowing the native `style` prop.
+- Keep behavior slots such as `drag`, `remove`, and `chevron` intact.
+
+Use Tailwind Variants for controls with real design axes or multipart recipes. Use plain Tailwind classes for simple layout. The shared semantic colors are `surface`, `surface-muted`, `content`, `content-muted`, `control-border`, `accent`, `danger`, and `focus`. User-selected light and dark themes remain class driven.
+
+Compound controls use React Aria `Provider`, component contexts, and typed slot values. Text uses `TextContext`; Tabler icons use the local `IconContext`. Tailwind Variants slots compute classes and are separate from React Aria behavior/context slots.
+
+## Intentional hook and CSS usage
+
+Hooks remain appropriate where no component owns the interaction:
+
+- editor DOM integrations and image/panel resize handles use React Aria hooks;
+- ECharts keeps Spectrum's resize observer utility because the chart canvas needs container measurements;
+- asynchronous collection data stays on `useAsyncList` or `useListData`.
+
+Keep CSS for editor/prose content, animations, forced-colors rules, and structural selectors. A separately imported stylesheet that uses `@apply` must `@reference` the global theme in `src/main.css`.

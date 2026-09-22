@@ -1,34 +1,36 @@
-import clsx from "clsx"
-import { ForwardedRef, forwardRef } from "react"
-import { Input, InputProps } from "react-aria-components"
+import { ForwardedRef, forwardRef } from 'react'
+import { Input, InputProps, composeRenderProps } from 'react-aria-components'
+import { tv } from 'tailwind-variants'
 
-import './Input.css'
+export const fieldStyles = tv({
+    base: [
+        'form-input relative w-full appearance-none rounded border border-control-border bg-surface py-1 leading-tight text-content',
+        'transition duration-150 ease-in-out outline-hidden placeholder:text-content-muted',
+        'focus-visible:border-focus focus-visible:ring-2 focus-visible:ring-focus/30',
+        'disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-content-muted',
+    ],
+    variants: {
+        withIcon: {
+            true: 'px-10',
+            false: 'px-4',
+        },
+    },
+})
 
-const Styles = {
-    focusRing: 'ring-gray-300 dark:ring-gray-800 ring-2 shadow-outline',
-    focus: 'focus:ring-gray-300 focus:dark:ring-gray-400 focus:ring-1',
-    border: 'rounded border border-gray-300 dark:border-gray-900',
-    transition: 'transition ease-in-out duration-150'
-}
-
-
-export interface SWInputProps extends InputProps, React.RefAttributes<HTMLInputElement> {
+export interface SWInputProps extends InputProps {
     withIcon?: boolean
 }
 
-export const SwInput = forwardRef(({className, withIcon, spellCheck = false, ...props}: SWInputProps, ref: ForwardedRef<HTMLInputElement>) => (
+export const SwInput = forwardRef(({
+    className,
+    withIcon = false,
+    spellCheck = false,
+    ...props
+}: SWInputProps, ref: ForwardedRef<HTMLInputElement>) => (
     <Input
-        className={({isFocusVisible}) => clsx(
-            isFocusVisible ? Styles.focusRing : Styles.focus,
-            Styles.border,
-            Styles.transition,
-            "relative bg-white dark:bg-zinc-800 dark:text-gray-200 appearance-none w-full text-gray-700 leading-tight",
-            "form-input bg-transparent py-1 w-full outline-none rounded",
-            withIcon ? "px-10" : "px-4",
-            className)
-        }
-        spellCheck={spellCheck}
         {...props}
         ref={ref}
+        spellCheck={spellCheck}
+        className={composeRenderProps(className, className => fieldStyles({withIcon, className}))}
     />
 ))

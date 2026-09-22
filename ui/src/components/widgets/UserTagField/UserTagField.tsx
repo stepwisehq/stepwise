@@ -41,10 +41,17 @@ export interface UserTagFieldViewProps<T extends SwTagFieldItemBase> extends Omi
     items: AsyncListData<T>
 }
 
-export function UserTagFieldView<T extends SwTagFieldItemBase>({items, onChange, tagItems, label, isReadOnly}: UserTagFieldViewProps<T>) {
-    console.log(isReadOnly)
+export function UserTagFieldView<T extends SwTagFieldItemBase>({items, onChange, tagItems, label = 'Users', isReadOnly}: UserTagFieldViewProps<T>) {
     return <>
-        <SwTagField isReadOnly={isReadOnly} label={label} items={items.items} tagItems={tagItems} onChange={onChange} onInputChange={value => items.setFilterText(value)}>
+        <SwTagField
+            isReadOnly={isReadOnly}
+            isLoading={items.loadingState === 'loading' || items.loadingState === 'filtering'}
+            label={label}
+            items={items.items}
+            tagItems={tagItems}
+            onChange={onChange}
+            onInputChange={value => items.setFilterText(value)}
+        >
             {items => <Tag textValue={items.name} className={({isDisabled}) => `${isDisabled && 'text'}`}>
                 <div className={cn('flex items-center pl-2 pr-1 rounded-full border-[1.5px] border-gray-500 bg-white', isReadOnly && 'font-mono')}>
                     {items.name}

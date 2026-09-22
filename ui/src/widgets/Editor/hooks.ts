@@ -18,7 +18,12 @@ import { useRootStore } from '@/hooks/useStores'
 import { selectionStylePlugin } from '@/editor/plugins/selectionStyle'
 
 
-export const useStepWiseEditor = (doc?: Nullable<IDoc>, options: Partial<EditorOptions> = {}, deps: DependencyList = []) => {
+export const useStepWiseEditor = (
+    doc?: Nullable<IDoc>,
+    options: Partial<EditorOptions> = {},
+    deps: DependencyList = [],
+    collaborative = true,
+) => {
     // const [editor, setEditor] = useState<StepWiseEditor | null>(null)
     const sw = useRootStore().sw
     const workspaceCtx = useContext(WorkspaceContext)!
@@ -28,8 +33,6 @@ export const useStepWiseEditor = (doc?: Nullable<IDoc>, options: Partial<EditorO
 
     const [editor, hubClient] = useMemo(() => {
         if (!doc) return [null, null]
-        let isMounted = true
-
         // @ts-ignore
         const instance = new WorkspaceEditor(workspaceCtx, options)
         console.debug('Schema')
@@ -66,26 +69,26 @@ export const useStepWiseEditor = (doc?: Nullable<IDoc>, options: Partial<EditorO
 
         const swEditor = new StepWiseEditor(doc, instance)
 
-        const hubclient = new HubClient(doc, {
-            getState() { return instance.state as EditorState},
-            dispatch(tr) { instance.view.dispatch(tr) }},
-                [WorkspaceMode.Read, WorkspaceMode.Execute].includes(workspaceCtx.mode) ? DocMode.Read : DocMode.Write)
+        const hubclient = collaborative
+            ? new HubClient(doc, {
+                getState() { return instance.state as EditorState},
+                dispatch(tr) { instance.view.dispatch(tr) }},
+            [WorkspaceMode.Read, WorkspaceMode.Execute].includes(workspaceCtx.mode) ? DocMode.Read : DocMode.Write)
+            : null
 
-        instance.on('update', ()=> hubclient.update())
+        instance.on('update', ()=> hubclient?.update())
 
         return [swEditor, hubclient]
-    }, [...deps, workspaceCtx.mode, doc?.id, doc?.version])
+    }, [...deps, workspaceCtx.mode, doc?.id, doc?.version, collaborative])
 
     useEffect(() => {
-        if (!editor || !hubClient) return
+        if (!editor) return
 
         return () => {
             editor.destroy()
-            hubClient.close()
-            // isMounted = false
-            // disposeLogger()
+            hubClient?.close()
         }
-    }, [...deps, workspaceCtx.mode])
+    }, [...deps, workspaceCtx.mode, collaborative])
 
     return editor
 }

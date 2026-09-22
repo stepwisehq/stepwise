@@ -31,3 +31,4 @@
         @apply text-red-500 text-sm;
     }
 }
+@reference "../../main.css";

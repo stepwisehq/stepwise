@@ -1,5 +1,4 @@
-import { GridList, ListBoxItem } from "react-aria-components"
-import { useNavigate } from "react-router-dom"
+import { GridList, GridListItem } from "react-aria-components"
 
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
 import { useWorkspaceCtx } from "@/contexts"
@@ -13,7 +12,6 @@ import { observer } from "mobx-react-lite"
 
 export const RunbookActivityList = observer(({executions}: {executions: RunbookExecution[]}) => {
     const workspaceCtx = useWorkspaceCtx()
-    const navigate = useNavigate()
 
     const selectKeys = workspaceCtx.mode == WorkspaceMode.Execute ?
         [workspaceCtx.activeRunbookExecution?.id ?? ""] :
@@ -21,6 +19,7 @@ export const RunbookActivityList = observer(({executions}: {executions: RunbookE
 
     return <>
         <GridList
+            aria-label="Runbook executions"
             className="sw-activitylist"
             selectionMode="single"
             items={executions}
@@ -39,7 +38,11 @@ export const RunbookActivityList = observer(({executions}: {executions: RunbookE
 const ActivityRow = observer(({execution}: {execution: RunbookExecution}) => {
     const { executionStatus, id } = execution
 
-    return <ListBoxItem id={id} className="sw-activitylist-item bg-white">
+    return <GridListItem
+        id={id}
+        textValue={`Execution ${id}, ${executionStatus}, ${execution.createdAt.toLocaleString()}`}
+        className="sw-activitylist-item bg-white"
+    >
         <SplitGroup>
             <div>
                 <div>
@@ -59,5 +62,5 @@ const ActivityRow = observer(({execution}: {execution: RunbookExecution}) => {
                 </div>}
             </div>
         </SplitGroup>
-    </ListBoxItem>
+    </GridListItem>
 })

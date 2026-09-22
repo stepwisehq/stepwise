@@ -1,11 +1,4 @@
-import { useSlotProps } from "@react-spectrum/utils"
-import { ElementType, HTMLAttributes, ReactNode } from "react"
+import { Text, TextProps } from 'react-aria-components'
 
-export interface TextProps extends HTMLAttributes<HTMLElement> {
-    children?: ReactNode
-}
-
-export const SwText: React.FC<TextProps> = ({children, ...otherProps}) => {
-    const props = useSlotProps(otherProps, 'text')
-    return <span {...props}>{children}</span>
-}
+export type { TextProps }
+export const SwText = Text
