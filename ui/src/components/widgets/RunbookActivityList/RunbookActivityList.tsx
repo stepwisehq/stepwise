@@ -27,7 +27,7 @@ export const RunbookActivityList = observer(({executions}: {executions: RunbookE
             selectedKeys={selectKeys}
             onSelectionChange={id => {
                 if (id == 'all' || id.size == 0) return
-                const key = id.entries().next().value[0]
+                const key = id.values().next().value
                 workspaceCtx.setActiveRunbookExecution(executions.find(e => e.id == key)!)
             }}
         >

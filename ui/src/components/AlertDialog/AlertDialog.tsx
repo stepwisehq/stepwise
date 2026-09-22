@@ -31,22 +31,23 @@ export const SwAlertDialog = (props: SwAlertDialogProps) => {
         onSecondaryAction,
         children,
         onOpenChange,
-        isOpen = false,
+        isOpen,
+        defaultOpen,
         ...dialogProps
     } = props
 
     const buttonVariant = variant == 'destructive' ? 'negative' : 'primary'
 
     return (
-        <Modal isOpen={isOpen} onOpenChange={onOpenChange}>
+        <Modal isOpen={isOpen} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
             <Dialog className='sw-AlertDialog' {...dialogProps}>
                 {({close}) => <>
                     <Heading slot="title">{title}</Heading>
                     <Separator slot="separator"/>
                         <Content>{children}</Content>
                     <div className="mt-8 flex flex-row-reverse gap-x-4">
-                        <SwButton onPress={() => chain(close?.(), onSecondaryAction?.())}>{secondaryActionLabel}</SwButton>
-                        <SwButton variant={buttonVariant} onPress={() => chain(close?.(), onPrimaryAction?.())}>{primaryActionLabel}</SwButton>
+                        <SwButton onPress={chain(close, onSecondaryAction)}>{secondaryActionLabel}</SwButton>
+                        <SwButton variant={buttonVariant} onPress={chain(close, onPrimaryAction)}>{primaryActionLabel}</SwButton>
                     </div>
                 </>}
             </Dialog>

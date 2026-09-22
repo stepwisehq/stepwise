@@ -1,41 +1,31 @@
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react-swc'
 import { visualizer } from "rollup-plugin-visualizer"
 
-// https://vitejs.dev/config/
-export default defineConfig(({mode}) => {
-  if (mode == 'test') return {
-    plugins: [react({ tsDecorators: true, plugins: [["@swc/plugin-styled-components", {}]] }), visualizer()],
-    build: {
-      target: 'esnext',
-      manifest: true,
-      sourcemap: true
+export default defineConfig(({mode}) => ({
+  plugins: [react({
+    tsDecorators: true,
+    useAtYourOwnRisk_mutateSwcOptions(options) {
+      // MobX accessors use standard decorators, not TypeScript's legacy decorators.
+      options.jsc!.transform!.decoratorVersion = '2022-03'
     },
-    resolve: {
-      alias: [{ find: '@', replacement: '/src' }],
-    },
-    test: {
-      pool: 'forks'
-    }
+  }), visualizer()],
+  build: {
+    target: 'esnext',
+    manifest: 'manifest.json',
+    sourcemap: true
+  },
+  resolve: {
+    alias: [{ find: '@', replacement: '/src' }],
+  },
+  test: {
+    pool: 'forks'
+  },
+  server: mode === 'test' ? undefined : {
+    port: 5001,
+    proxy: createServerProxy(),
   }
-  else {
-    return {
-      plugins: [react({ tsDecorators: true, plugins: [["@swc/plugin-styled-components", {}]] }), visualizer()],
-      build: {
-        target: 'esnext',
-        manifest: true,
-        sourcemap: true
-      },
-      resolve: {
-        alias: [{ find: '@', replacement: '/src' }],
-      },
-      server: {
-        port: 5001,
-        proxy: createServerProxy(),
-      }
-    }
-  }
-})
+}))
 
 
 export function createServerProxy() {

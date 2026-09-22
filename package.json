@@ -1,9 +1,11 @@
 {
 	"pnpm": {
 		"patchedDependencies": {
-			"@vitejs/plugin-react-swc@3.3.2": "patches/@vitejs__plugin-react-swc@3.3.2.patch",
 			"@rjsf/core@5.17.1": "patches/@rjsf__core@5.17.1.patch"
 		}
 	},
-	"packageManager": "pnpm@8.15.4+sha1.c85a4305534f76d461407b59277b954bac97b5c4"
+	"packageManager": "pnpm@8.15.4+sha1.c85a4305534f76d461407b59277b954bac97b5c4",
+	"engines": {
+		"node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+	}
 }

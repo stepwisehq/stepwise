@@ -134,7 +134,7 @@ export const RunbookList = observer(() => {
                 dragAndDropHooks={dnd}
                 onSelectionChange={(id) => {
                     if (id == 'all' || id.size == 0) return
-                    const key = id.entries().next().value[0]
+                    const key = id.values().next().value
                     const runbook = runbooks.runbooks.find(r => r.id == key) ?? null
                     workspaceCtx.setActiveRunbook(runbook)
                     if (runbook) navigate(`/${runbook.orgId}/${runbook.workspaceId}/${runbook.id}`)
