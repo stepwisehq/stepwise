@@ -85,7 +85,7 @@ const ActivityRow = observer( ({info}: {info: ActivityInfo}) => {
         <Cell>{runbookName}</Cell>
         <Cell>{step.displayName}</Cell>
         <Cell>{step.displayType}</Cell>
-        <Cell>{humanizeDuration(Date.now() - startedAt!.getTime() ?? 0, {largest: 2})} ago</Cell>
+        <Cell>{humanizeDuration(startedAt ? Date.now() - startedAt.getTime() : 0, {largest: 2})} ago</Cell>
         <Cell>Requires your approval.</Cell>
     </Row>
 })

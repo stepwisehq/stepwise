@@ -1,9 +1,23 @@
 import { ExecutionDto, WorkflowDto } from '@/client'
 import { describe, expect, it } from 'vitest'
+import { autorun, runInAction } from 'mobx'
 
 import { ExecutionStatus, IWorkflowDefinition, StepStatus, StepType, Workflow } from './WorkflowDefinition'
 
 describe('WorkflowDefinition', () => {
+    it('Name_WhenChanged_NotifiesObservers', () => {
+        const workflow = new Workflow('Original', 1, { id: 'workflow-id', revision: 1 })
+        const names: string[] = []
+        const dispose = autorun(() => names.push(workflow.name))
+
+        try {
+            runInAction(() => { workflow.name = 'Updated' })
+            expect(names).toEqual(['Original', 'Updated'])
+        } finally {
+            dispose()
+        }
+    })
+
     it('FromWorkflowDto_WhenExecutionIsRunning_UpdatesWorkflowState', () => {
         const definition: IWorkflowDefinition = {
             startAt: 'collect-input',

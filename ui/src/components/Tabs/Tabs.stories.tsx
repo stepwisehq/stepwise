@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react'
+import { fn } from 'storybook/test'
 
 import { SwTab, SwTabs, SwTabList, SwTabPanel, SwTabStacked } from './Tabs'
 import { Icon } from '../Icon'
@@ -10,6 +11,7 @@ const meta = {
     title: 'Components/Tabs',
     component: SwTabs,
     tags: ['autodocs'],
+    args: { onSelectionChange: fn() },
     argTypes: {
         variant: {
             options: ['primary', 'secondary', 'compact'],

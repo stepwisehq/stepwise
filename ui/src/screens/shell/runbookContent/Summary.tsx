@@ -137,7 +137,7 @@ const StepSummary = ({step}: {step: Step}) => {
 const ItemStepSummary = ({step}: {step: InputStep}) => {
     return <>
         {step?.state?.submittedAt && <div className="flex justify-between">
-            <div class="flex items-center jusitfy-center">
+            <div className="flex items-center jusitfy-center">
                 <span className="bg-amber-100 text-amber-700 rounded px-2 py-1 mr-2 text-sm font-bold">Submitter</span>
                 <span className="font-semibold text-gray-800">{step?.state?.submitter?.userName}</span>
             </div>
@@ -145,7 +145,7 @@ const ItemStepSummary = ({step}: {step: InputStep}) => {
             <span className="font-mono">{step.state?.submittedAt?.toLocaleString()}</span>
         </div>}
         {step?.state?.review?.reviewedAt && <div className="flex justify-between">
-            <div class="flex items-start jusitfy-center">
+            <div className="flex items-start jusitfy-center">
                 <span className="bg-cyan-100 text-cyan-700 rounded px-2 py-1 mr-2 text-sm font-bold">Reviewer</span>
                 <div>
                     <div className="font-semibold text-gray-800">{step?.state?.review?.reviewer?.userName}</div>

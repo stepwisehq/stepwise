@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react'
+import { fn } from 'storybook/test'
 import { LoginWidget } from '.'
 import { StoryRoot } from '@/stories/StoryRoot'
 import { loadStoryClient } from '@/stories/StoryClient'
@@ -8,6 +9,7 @@ const meta = {
     title: 'Widgets/Login',
     component: LoginWidget,
     tags: ['autodocs'],
+    args: { onLogin: fn() },
     loaders: [loadStoryClient],
     decorators: [
         StoryRoot()

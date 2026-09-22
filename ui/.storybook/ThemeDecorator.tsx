@@ -3,7 +3,7 @@ import { Decorator } from '@storybook/react'
 import { DecoratorHelpers } from '@storybook/addon-themes'
 import { ThemeCtx, ThemeStore, UserPreference } from '../src/stores/Theme'
 
-const { initializeThemeState, pluckThemeFromContext, useThemeParameters } = DecoratorHelpers;
+const { initializeThemeState, pluckThemeFromContext } = DecoratorHelpers;
 
 
 export const withStepWiseTheme = () => {
@@ -11,7 +11,7 @@ export const withStepWiseTheme = () => {
     return (Story, context) => {
     const selectedTheme = pluckThemeFromContext(context)
     console.log(context, selectedTheme)
-    const { themeOverride } = useThemeParameters();
+    const { themeOverride } = context.parameters.themes ?? {};
 
     const selected = themeOverride || selectedTheme
 

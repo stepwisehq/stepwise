@@ -11,8 +11,8 @@
 
 ### Pre-requisites
 
-* NodeJS 20 or later installed via [nvm](https://github.com/nvm-sh/nvm)
-* [pnpm](https://pnpm.io/installation): Run `npm install -g pnpm` after
+* NodeJS 24 LTS (also supported: NodeJS 22.12+) installed via [nvm](https://github.com/nvm-sh/nvm)
+* [pnpm](https://pnpm.io/installation): Run `npm install -g pnpm@8.15.4` after
 installing NodeJS
 * [.NET 10](https://dotnet.microsoft.com/en-us/download)
 * [Aspire CLI](https://aspire.dev/get-started/install-cli/)
@@ -117,7 +117,7 @@ aspire resource storybook stop --apphost StepWise.AppHost/StepWise.AppHost.cspro
 
 For standalone use, run `pnpm --dir ui storybook` (HTTP port 6006), or choose a free
 port with `pnpm --dir ui storybook --port 6007`. Startup disables browser auto-open,
-update checks, release notes, and telemetry so it works unattended without startup
+update checks and telemetry so it works unattended without startup
 network requests.
 
 Connected stories use the same-origin API and SignalR proxies as the Vite app.

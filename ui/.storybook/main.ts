@@ -1,5 +1,5 @@
 import type { StorybookConfig } from '@storybook/react-vite';
-import { createServerProxy } from '../vite.config';
+import { createServerProxy } from '../vite.config.ts';
 
 const config: StorybookConfig = {
   "stories": [
@@ -8,8 +8,7 @@ const config: StorybookConfig = {
   ],
   "addons": [
     "@storybook/addon-links",
-    "@storybook/addon-essentials",
-    "@storybook/addon-interactions",
+    "@storybook/addon-docs",
     {
       name: "@storybook/addon-themes",
       options: {
@@ -21,15 +20,13 @@ const config: StorybookConfig = {
     "name": "@storybook/react-vite",
     "options": {}
   },
-  "docs": {
-    "autodocs": "tag"
-  },
   viteFinal: async (config) => {
     config.server = {...config.server, proxy: createServerProxy()};
     return config;
   },
   typescript: {
     check: false,
+    reactDocgen: 'react-docgen-typescript',
     reactDocgenTypescriptOptions: {
       shouldExtractLiteralValuesFromEnum: true,
       shouldRemoveUndefinedFromOptional: true,

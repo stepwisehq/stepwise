@@ -18,7 +18,7 @@ export interface SwTextFieldProps extends TextFieldProps {
     fieldType?: 'input' | 'textarea'
 }
 
-export const SwTextField = forwardRef((props: SwTextFieldProps, ref: Ref<HTMLInputElement>) => {
+export const SwTextField = forwardRef((props: SwTextFieldProps, ref: Ref<HTMLInputElement | HTMLTextAreaElement>) => {
     const {
         label,
         description,
@@ -33,7 +33,7 @@ export const SwTextField = forwardRef((props: SwTextFieldProps, ref: Ref<HTMLInp
     )
 })
 
-const InputInternals = forwardRef((props: SwTextFieldProps, ref: Ref<HTMLInputElement>) => {
+const InputInternals = forwardRef((props: SwTextFieldProps, ref: Ref<HTMLInputElement | HTMLTextAreaElement>) => {
     const {
         label,
         description,
@@ -52,8 +52,8 @@ const InputInternals = forwardRef((props: SwTextFieldProps, ref: Ref<HTMLInputEl
         <div className={clsx(
             "textfield__input-wrapper relative flex items-center",
         )}>
-            {fieldType == 'input' && <SwInput withIcon={!!icon} ref={ref} readOnly={!!isReadOnly} />}
-            {fieldType == 'textarea' && <SwTextArea ref={ref} readOnly={!!isReadOnly} />}
+            {fieldType == 'input' && <SwInput withIcon={!!icon} ref={ref as Ref<HTMLInputElement>} readOnly={!!isReadOnly} />}
+            {fieldType == 'textarea' && <SwTextArea ref={ref as Ref<HTMLTextAreaElement>} readOnly={!!isReadOnly} />}
             {icon && <Icon className="absolute left-1 text-gray-500" icon={icon}/>}
         </div>
         {description && <Text slot="description">{description}</Text>}
