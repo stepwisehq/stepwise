@@ -1,0 +1,7 @@
+SemanticNomicTokenizer.json is the tokenizer configuration for
+nomic-ai/nomic-embed-text-v1.5 at revision
+e9b6763023c676ca8431644204f50c2b100d9aab.
+
+Source: https://huggingface.co/nomic-ai/nomic-embed-text-v1.5/blob/e9b6763023c676ca8431644204f50c2b100d9aab/tokenizer.json
+Copyright: Nomic AI
+License: Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)

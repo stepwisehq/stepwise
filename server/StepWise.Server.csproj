@@ -22,6 +22,7 @@
     <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" VersionOverride="7.0.0" />
     <PackageReference Include="Docker.DotNet" VersionOverride="3.125.15" />
     <PackageReference Include="EFCore.NamingConventions" VersionOverride="10.0.1" />
+    <PackageReference Include="FastBertTokenizer" />
     <PackageReference Include="FlexLabs.EntityFrameworkCore.Upsert" VersionOverride="10.1.0" />
     <PackageReference Include="FluentValidation" VersionOverride="11.6.0" />
     <PackageReference Include="Fluid.Core" />
@@ -62,6 +63,12 @@
     <ProjectReference Include="../prose/prose.csproj" />
     <ProjectReference Include="../core/StepWise.Core.csproj" />
     <ProjectReference Include="../StepWise.ServiceDefaults/StepWise.ServiceDefaults.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The Web SDK includes JSON files as Content by default; normalize every resource through this convention. -->
+    <Content Remove="resources/**/*" />
+    <Content Include="resources/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder);$(DefaultWebContentItemExcludes)" />
   </ItemGroup>
 
   <!-- Do not include design-time assemblies in release builds. -->
