@@ -1006,6 +1006,23 @@ export const StepActivityDto: coreClient.CompositeMapper = {
     name: "Composite",
     className: "StepActivityDto",
     modelProperties: {
+      runbookExecutionId: {
+        serializedName: "runbookExecutionId",
+        required: true,
+        type: {
+          name: "Uuid",
+        },
+      },
+      runbookName: {
+        constraints: {
+          MinLength: 1,
+        },
+        serializedName: "runbookName",
+        required: true,
+        type: {
+          name: "String",
+        },
+      },
       id: {
         serializedName: "id",
         required: true,
@@ -1130,23 +1147,6 @@ export const StepActivityDto: coreClient.CompositeMapper = {
           name: "DateTime",
         },
       },
-      runbookExecutionId: {
-        serializedName: "runbookExecutionId",
-        required: true,
-        type: {
-          name: "Uuid",
-        },
-      },
-      runbookName: {
-        constraints: {
-          MinLength: 1,
-        },
-        serializedName: "runbookName",
-        required: true,
-        type: {
-          name: "String",
-        },
-      },
     },
   },
 };
@@ -1258,6 +1258,20 @@ export const ExecutionAttachmentDto: coreClient.CompositeMapper = {
     name: "Composite",
     className: "ExecutionAttachmentDto",
     modelProperties: {
+      executionId: {
+        serializedName: "executionId",
+        required: true,
+        type: {
+          name: "Uuid",
+        },
+      },
+      stepId: {
+        serializedName: "stepId",
+        required: true,
+        type: {
+          name: "Uuid",
+        },
+      },
       id: {
         serializedName: "id",
         required: true,
@@ -1298,20 +1312,6 @@ export const ExecutionAttachmentDto: coreClient.CompositeMapper = {
         required: true,
         type: {
           name: "DateTime",
-        },
-      },
-      executionId: {
-        serializedName: "executionId",
-        required: true,
-        type: {
-          name: "Uuid",
-        },
-      },
-      stepId: {
-        serializedName: "stepId",
-        required: true,
-        type: {
-          name: "Uuid",
         },
       },
     },

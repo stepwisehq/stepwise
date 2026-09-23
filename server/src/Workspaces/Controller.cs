@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Swashbuckle.AspNetCore.Annotations;
 
 using StepWise.Authorization;
 using StepWise.Data.Models;
@@ -25,7 +24,7 @@ public class WorkspacesController : ControllerBase {
     }
 
     [Tags("Workspaces", "Orgs")]
-    [SwaggerOperation(Summary = "List Workspaces by Org")]
+    [EndpointSummary("List Workspaces by Org")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{org:int}/[controller]", Name = "WorkspaceList")]
     public async Task<ActionResult<IEnumerable<WorkspaceDto>>> GetWorkspaceByOrg(int org) {
         var authResult = await _authorizationService.AuthorizeAsync(User, org, WorkspaceOperations.List);
@@ -41,7 +40,7 @@ public class WorkspacesController : ControllerBase {
             }).ToList();
     }
 
-    [SwaggerOperation(Summary = "Get Workspace by Id")]
+    [EndpointSummary("Get Workspace by Id")]
     [HttpGet("{workspaceId:int}", Name = "WorkspaceGet")]
     public async Task<ActionResult<WorkspaceDto>> GetWorkspaceById(int workspaceId) {
         var workspace = await _context.Workspaces.FindAsync(workspaceId);
@@ -60,7 +59,7 @@ public class WorkspacesController : ControllerBase {
     }
 
     [Tags("Workspaces", "Orgs")]
-    [SwaggerOperation(Summary = "Create Workspace in Org")]
+    [EndpointSummary("Create Workspace in Org")]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/[controller]", Name = "WorkspaceCreate")]
     [ProducesResponseType(typeof(WorkspaceDto), 201)]
     public async Task<ActionResult<WorkspaceDto>> PostWorkspace(int orgId, [Required]WorkspaceCreateDto dto) {
@@ -79,7 +78,7 @@ public class WorkspacesController : ControllerBase {
         return CreatedAtAction("GetWorkspaceById", new { id = workspace.Id, }, workspace);
     }
 
-    [SwaggerOperation(Summary = "Update Workspace by Id")]
+    [EndpointSummary("Update Workspace by Id")]
     [HttpPut("{workspaceId:int}", Name = "WorkspaceUpdate")]
     public async Task<IActionResult> PutWorkspace(int workspaceId, WorkspaceCreateDto dto) {
         var dbWorkspace = await _context.Workspaces.FindAsync(workspaceId);

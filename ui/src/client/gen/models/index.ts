@@ -176,6 +176,8 @@ export interface IBreakPoint {
 }
 
 export interface StepActivityDto {
+  runbookExecutionId: string;
+  runbookName: string;
   id: string;
   key: string;
   name?: string;
@@ -193,8 +195,6 @@ export interface StepActivityDto {
   output?: JsonNode;
   startedAt?: Date;
   finishedAt?: Date;
-  runbookExecutionId: string;
-  runbookName: string;
 }
 
 export interface BulkResponseCreateDto {
@@ -220,14 +220,14 @@ export interface TaskDto {
 }
 
 export interface ExecutionAttachmentDto {
+  executionId: string;
+  stepId: string;
   id: string;
   orgId: number;
   authorId: string;
   file: FileInfoDto;
   createdAt: Date;
   updatedAt: Date;
-  executionId: string;
-  stepId: string;
 }
 
 export interface ExecutionReportDto {
@@ -585,7 +585,6 @@ export type DocMaterialGetResponse = DocMaterialDto;
 export interface DocAttachmentCreateOptionalParams
   extends coreClient.OperationOptions {
   data?: coreRestPipeline.RequestBodyType;
-  xSwFilename?: string;
 }
 
 /** Contains response data for the docAttachmentCreate operation. */
@@ -598,7 +597,6 @@ export interface FileGetOptionalParams extends coreClient.OperationOptions {}
 export interface FileCreateInOrgOptionalParams
   extends coreClient.OperationOptions {
   data?: coreRestPipeline.RequestBodyType;
-  xSwFilename?: string;
 }
 
 /** Contains response data for the fileCreateInOrg operation. */
@@ -697,7 +695,6 @@ export type TaskListResponse = TaskDto[];
 export interface ExecutionAttachmentCreateOptionalParams
   extends coreClient.OperationOptions {
   data?: coreRestPipeline.RequestBodyType;
-  xSwFilename?: string;
 }
 
 /** Contains response data for the executionAttachmentCreate operation. */
@@ -714,7 +711,6 @@ export type ExecutionAttachmentListResponse = ExecutionAttachmentDto[];
 export interface ExecutionStepAttachmentCreateOptionalParams
   extends coreClient.OperationOptions {
   data?: coreRestPipeline.RequestBodyType;
-  xSwFilename?: string;
 }
 
 /** Contains response data for the executionStepAttachmentCreate operation. */

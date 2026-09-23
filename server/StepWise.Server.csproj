@@ -18,8 +18,9 @@
 
   <ItemGroup>
     <PackageReference Include="Amazon.AspNetCore.DataProtection.SSM" />
-    <PackageReference Include="Asp.Versioning.Mvc" VersionOverride="7.0.0" />
-    <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" VersionOverride="7.0.0" />
+    <PackageReference Include="Asp.Versioning.Mvc" />
+    <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" />
+    <PackageReference Include="Asp.Versioning.OpenApi" />
     <PackageReference Include="Docker.DotNet" VersionOverride="3.125.15" />
     <PackageReference Include="EFCore.NamingConventions" VersionOverride="10.0.1" />
     <PackageReference Include="FastBertTokenizer" />
@@ -42,6 +43,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" VersionOverride="10.0.11" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" VersionOverride="10.0.11" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.UI" VersionOverride="10.0.11" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="MudBlazor" VersionOverride="6.12.0" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" VersionOverride="10.0.3" />
     <PackageReference Include="ObjectDumper.NET" VersionOverride="3.5.6" />
@@ -56,8 +58,7 @@
     <PackageReference Include="Serilog" VersionOverride="2.12.0" />
     <PackageReference Include="Serilog.AspNetCore" VersionOverride="6.1.0" />
     <PackageReference Include="Serilog.Sinks.Console" VersionOverride="4.1.0" />
-    <PackageReference Include="Swashbuckle.AspNetCore" VersionOverride="6.5.0" />
-    <PackageReference Include="Swashbuckle.AspNetCore.Annotations" VersionOverride="6.5.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
     <PackageReference Include="System.CommandLine" VersionOverride="2.0.0-beta4.22272.1" />
     <PackageReference Include="StepWise.ProseMirror" VersionOverride="0.1.14" />
     <ProjectReference Include="../prose/prose.csproj" />

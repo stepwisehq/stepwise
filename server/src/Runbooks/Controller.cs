@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Swashbuckle.AspNetCore.Annotations;
 
 using StepWise.Authorization;
 using StepWise.Data.Extensions;
@@ -44,7 +43,7 @@ public class RunbooksController : ControllerBase {
         _orch = orch;
     }
 
-    [SwaggerOperation(Summary = "List Runbooks by Org")]
+    [EndpointSummary("List Runbooks by Org")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks", Name = "RunbookListByOrg")]
     public async Task<ActionResult<IEnumerable<RunbookDto>>> ListByOrg(int orgId) {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), RunbookOperations.List);
@@ -53,7 +52,7 @@ public class RunbooksController : ControllerBase {
         return (await _db.Runbooks.Where(r => r.OrgId == orgId).OrderByRank().ToListAsync()).Select(r => RunbookDto.FromEntity(r)).ToList();
     }
 
-    [SwaggerOperation(Summary = "List Runbooks by Org and Workspace")]
+    [EndpointSummary("List Runbooks by Org and Workspace")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/{workspaceId:int}/runbooks", Name = "RunbookListByOrgAndWorkspace")]
     public async Task<ActionResult<IEnumerable<RunbookDto>>> ListByOrgAndWorkspace(int orgId, int workspaceId) {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), RunbookOperations.List);
@@ -68,7 +67,7 @@ public class RunbooksController : ControllerBase {
             .Select(r => RunbookDto.FromEntity(r)).ToList();
     }
 
-    [SwaggerOperation(Summary = "Get Runbook by Id")]
+    [EndpointSummary("Get Runbook by Id")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/{runbookId:Guid}", Name = "RunbookGet")]
     public async Task<ActionResult<RunbookDto>> Get(int orgId, Guid runbookId) {
         var runbook = await _db.Runbooks.FindAsync(runbookId);
@@ -80,7 +79,7 @@ public class RunbooksController : ControllerBase {
         return RunbookDto.FromEntity(runbook);
     }
 
-    [SwaggerOperation(Summary = "Update Runbook")]
+    [EndpointSummary("Update Runbook")]
     [HttpPut("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/{runbookId:Guid}", Name = "RunbookUpdate")]
     public async Task<ActionResult<RunbookDto>> Update(int orgId, Guid runbookId, [Required]RunbookUpdateDto dto) {
         var dbRunbook = await _db.Runbooks.FindAsync(runbookId);
@@ -106,7 +105,7 @@ public class RunbooksController : ControllerBase {
     }
 
     [Tags("Runbooks", "Orgs")]
-    [SwaggerOperation(Summary = "Create Runbook in Org and Workspace")]
+    [EndpointSummary("Create Runbook in Org and Workspace")]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/{workspaceId:int}/[controller]", Name = "RunbookCreate")]
     [ProducesResponseType(typeof(RunbookDto), 201)]
     public async Task<ActionResult<RunbookDto>> Create(int orgId, int workspaceId, [Required]RunbookCreateDto dto) {
@@ -167,7 +166,7 @@ public class RunbooksController : ControllerBase {
         return CreatedAtAction(nameof(Get), new { orgId = orgId, runbookId = runbook.Id}, RunbookDto.FromEntity(runbook));
     }
 
-    [SwaggerOperation(Summary = "Delete Runbook")]
+    [EndpointSummary("Delete Runbook")]
     [HttpDelete("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/{runbookId:Guid}", Name = "RunbookDelete")]
     public async Task<IActionResult> Delete(int orgId, Guid runbookId) {
         var dbRunbook = await _db.Runbooks.FindAsync(runbookId);
@@ -182,7 +181,7 @@ public class RunbooksController : ControllerBase {
         return Ok();
     }
 
-    [SwaggerOperation(Summary = "Get ancestor path for runbook.")]
+    [EndpointSummary("Get ancestor path for runbook.")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/{runbookId:Guid}/path", Name = "RunbookPath")]
     public async Task<object> GetPath(int orgId, Guid runbookId) {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), RunbookOperations.List);
@@ -190,7 +189,7 @@ public class RunbooksController : ControllerBase {
         return await _db.Runbooks.Ancestors(runbookId);
     }
 
-    [SwaggerOperation(Summary = "Move Runbook")]
+    [EndpointSummary("Move Runbook")]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/{runbookId:Guid}/move", Name = "RunbookMove")]
     public async Task<ActionResult<RunbookDto>> Move(int orgId, Guid runbookId, [Required]RunbookMoveDto dto) {
         var dbRunbook = await _db.Runbooks.FindAsync(runbookId);
@@ -238,7 +237,7 @@ public class RunbooksController : ControllerBase {
         return RunbookDto.FromEntity(dbRunbook);
     }
 
-    [SwaggerOperation(Summary = "Execute Runbook")]
+    [EndpointSummary("Execute Runbook")]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/{runbookId:Guid}/execute", Name = "RunbookExecute")]
     public async Task<ActionResult<RunbookExecutionDto>> Execute(int orgId, Guid runbookId) {
         var dbRunbook = await _db.Runbooks.FindAsync(runbookId);
@@ -251,7 +250,7 @@ public class RunbooksController : ControllerBase {
         return RunbookExecutionDto.FromEntity(runbookEx);
     }
 
-    [SwaggerOperation(Summary = "Get Runbook Execution")]
+    [EndpointSummary("Get Runbook Execution")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbook-executions/{runbookId:Guid}", Name = "RunbookExecutionGet")]
     public async Task<ActionResult<RunbookExecutionDto>> GetRunbookExecution(int orgId, Guid runbookId) {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), RunbookOperations.List);
@@ -268,7 +267,7 @@ public class RunbooksController : ControllerBase {
         return dbRunbookEx;
     }
 
-    [SwaggerOperation(Summary = "List Runbook Executions")]
+    [EndpointSummary("List Runbook Executions")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/{runbookId:Guid}/executions", Name = "RunbookExecutionList")]
     public async Task<ActionResult<List<RunbookExecutionDto>>> ListRunbookExecutions(int orgId, Guid runbookId) {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), RunbookOperations.List);
@@ -284,7 +283,7 @@ public class RunbooksController : ControllerBase {
         return executions.Select(e => RunbookExecutionDto.FromEntity(e)).ToList();
     }
 
-    [SwaggerOperation(Summary = "Publish Runbook")]
+    [EndpointSummary("Publish Runbook")]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/{runbookId:Guid}/publish", Name = "RunbookPublish")]
     public async Task<ActionResult<bool>> PublishRunbook(int orgId, Guid runbookId) {
         var userId = User.GetId();
@@ -359,7 +358,7 @@ public class RunbooksController : ControllerBase {
         return true;
     }
 
-    [SwaggerOperation(Summary = "Search Runbooks")]
+    [EndpointSummary("Search Runbooks")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/search", Name = "RunbookSearch")]
     public async Task<ActionResult<List<RunbookFtsDto>>> SearchRunbook(int orgId, [Required, FromQuery]string search) {
         if (string.IsNullOrEmpty(search)) return new List<RunbookFtsDto>();

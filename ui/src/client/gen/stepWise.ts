@@ -324,6 +324,7 @@ export class StepWise extends coreClient.ServiceClient {
    * @param docId
    * @param contentType
    * @param contentLength
+   * @param xSwFilename
    * @param options The options parameters.
    */
   docAttachmentCreate(
@@ -331,10 +332,11 @@ export class StepWise extends coreClient.ServiceClient {
     docId: string,
     contentType: string,
     contentLength: number,
+    xSwFilename: string,
     options?: DocAttachmentCreateOptionalParams,
   ): Promise<DocAttachmentCreateResponse> {
     return this.sendOperationRequest(
-      { orgId, docId, contentType, contentLength, options },
+      { orgId, docId, contentType, contentLength, xSwFilename, options },
       docAttachmentCreateOperationSpec,
     );
   }
@@ -359,16 +361,18 @@ export class StepWise extends coreClient.ServiceClient {
    * @param orgId
    * @param contentType
    * @param contentLength
+   * @param xSwFilename
    * @param options The options parameters.
    */
   fileCreateInOrg(
     orgId: number,
     contentType: string,
     contentLength: number,
+    xSwFilename: string,
     options?: FileCreateInOrgOptionalParams,
   ): Promise<FileCreateInOrgResponse> {
     return this.sendOperationRequest(
-      { orgId, contentType, contentLength, options },
+      { orgId, contentType, contentLength, xSwFilename, options },
       fileCreateInOrgOperationSpec,
     );
   }
@@ -539,6 +543,7 @@ export class StepWise extends coreClient.ServiceClient {
    * @param executionId
    * @param contentType
    * @param contentLength
+   * @param xSwFilename
    * @param options The options parameters.
    */
   executionAttachmentCreate(
@@ -546,10 +551,11 @@ export class StepWise extends coreClient.ServiceClient {
     executionId: string,
     contentType: string,
     contentLength: number,
+    xSwFilename: string,
     options?: ExecutionAttachmentCreateOptionalParams,
   ): Promise<ExecutionAttachmentCreateResponse> {
     return this.sendOperationRequest(
-      { orgId, executionId, contentType, contentLength, options },
+      { orgId, executionId, contentType, contentLength, xSwFilename, options },
       executionAttachmentCreateOperationSpec,
     );
   }
@@ -576,6 +582,7 @@ export class StepWise extends coreClient.ServiceClient {
    * @param stepId
    * @param contentType
    * @param contentLength
+   * @param xSwFilename
    * @param options The options parameters.
    */
   executionStepAttachmentCreate(
@@ -584,10 +591,19 @@ export class StepWise extends coreClient.ServiceClient {
     stepId: string,
     contentType: string,
     contentLength: number,
+    xSwFilename: string,
     options?: ExecutionStepAttachmentCreateOptionalParams,
   ): Promise<ExecutionStepAttachmentCreateResponse> {
     return this.sendOperationRequest(
-      { orgId, executionId, stepId, contentType, contentLength, options },
+      {
+        orgId,
+        executionId,
+        stepId,
+        contentType,
+        contentLength,
+        xSwFilename,
+        options,
+      },
       executionStepAttachmentCreateOperationSpec,
     );
   }
