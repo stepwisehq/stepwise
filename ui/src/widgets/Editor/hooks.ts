@@ -44,7 +44,7 @@ export const useStepWiseEditor = (
         instance.registerPlugin(imageUpload({
             upload: async (file: File) => {
                 const fileInfo = await sw.docAttachmentCreate(
-                    doc.orgId, doc.id, file.type, file.size, {data: file, xSwFilename: `${nanoid()}-${file.name}`}
+                    doc.orgId, doc.id, file.type, file.size, `${nanoid()}-${file.name}`, {data: file}
                 )
                 console.log(fileInfo)
                 return fileInfo

@@ -19,7 +19,6 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" VersionOverride="10.0.3" />
     <PackageReference Include="PolyJson" VersionOverride="1.4.0" />
     <PackageReference Include="protobuf-net.Grpc" VersionOverride="1.1.1" />
-    <PackageReference Include="Swashbuckle.AspNetCore.Annotations" VersionOverride="6.5.0" />
     <PackageReference Include="Microsoft.Extensions.Logging" VersionOverride="10.0.11">
       <Private>false</Private>
       <ExcludeAssets>runtime</ExcludeAssets>

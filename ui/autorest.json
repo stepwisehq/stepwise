@@ -1,5 +1,5 @@
 {
-  "openapi": "3.0.1",
+  "openapi": "3.0.4",
   "info": {
     "title": "StepWise API",
     "description": "Agile automation platform.",
@@ -759,6 +759,7 @@
           {
             "name": "x-sw-filename",
             "in": "header",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -878,6 +879,7 @@
           {
             "name": "x-sw-filename",
             "in": "header",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -1624,6 +1626,7 @@
           {
             "name": "x-sw-filename",
             "in": "header",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -1785,6 +1788,7 @@
           {
             "name": "x-sw-filename",
             "in": "header",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -3624,6 +3628,14 @@
         ],
         "type": "object",
         "properties": {
+          "executionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -3646,14 +3658,6 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
-          },
-          "executionId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "stepId": {
-            "type": "string",
-            "format": "uuid"
           }
         },
         "additionalProperties": false
@@ -4374,6 +4378,14 @@
         ],
         "type": "object",
         "properties": {
+          "runbookExecutionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "runbookName": {
+            "minLength": 1,
+            "type": "string"
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -4436,14 +4448,6 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
-          },
-          "runbookExecutionId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "runbookName": {
-            "minLength": 1,
-            "type": "string"
           }
         },
         "additionalProperties": false
@@ -4687,5 +4691,34 @@
         }
       }
     }
-  }
+  },
+  "tags": [
+    {
+      "name": "Auth"
+    },
+    {
+      "name": "Users"
+    },
+    {
+      "name": "Orchestration"
+    },
+    {
+      "name": "Docs"
+    },
+    {
+      "name": "Files"
+    },
+    {
+      "name": "Orgs"
+    },
+    {
+      "name": "Runbooks"
+    },
+    {
+      "name": "Secrets"
+    },
+    {
+      "name": "Workspaces"
+    }
+  ]
 }

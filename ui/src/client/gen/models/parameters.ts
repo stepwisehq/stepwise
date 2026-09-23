@@ -232,9 +232,10 @@ export const contentLength: OperationParameter = {
 };
 
 export const xSwFilename: OperationParameter = {
-  parameterPath: ["options", "xSwFilename"],
+  parameterPath: "xSwFilename",
   mapper: {
     serializedName: "x-sw-filename",
+    required: true,
     type: {
       name: "String",
     },

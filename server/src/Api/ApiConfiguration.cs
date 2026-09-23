@@ -1,14 +1,14 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Asp.Versioning;
 using FluentValidation;
-using Json.Schema;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
+using Microsoft.AspNetCore.OpenApi;
 using Microsoft.Extensions.Options;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using ProtoBuf.Grpc.Server;
-using Swashbuckle.AspNetCore.SwaggerGen;
 using StepWise.FluentValidation;
 using StepWise.OpenApi;
 using StepWise.Server;
@@ -27,13 +27,22 @@ public static class ApiConfiguration {
         services.AddControllers(options => {
             options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider());
         }).AddJsonOptions(options => {
-            var enumConverter = new JsonStringEnumConverter();
-            options.JsonSerializerOptions.Converters.Add(enumConverter);
+            ConfigureJson(options.JsonSerializerOptions);
         });
-        services.AddApiVersioning(opts => {
-            opts.DefaultApiVersion = new ApiVersion(1);
-            opts.AssumeDefaultVersionWhenUnspecified = true;
-        }).AddMvc().AddApiExplorer();
+        services.ConfigureHttpJsonOptions(options => ConfigureJson(options.SerializerOptions));
+
+        services.AddApiVersioning(options => {
+            options.DefaultApiVersion = new ApiVersion(1);
+            options.AssumeDefaultVersionWhenUnspecified = true;
+        }).AddMvc().AddApiExplorer().AddOpenApi(options => {
+            options.Document.OpenApiVersion = OpenApiSpecVersion.OpenApi3_0;
+            var transformer = new StepWiseOpenApiTransformer(options.Description);
+            options.Document.AddSchemaTransformer(transformer);
+            options.Document.AddOperationTransformer(transformer);
+            options.Document.AddDocumentTransformer(transformer);
+        });
+        services.PostConfigureAll<OpenApiOptions>(options =>
+            options.AddDocumentTransformer(new StepWiseOpenApiFinalizer()));
         services.AddSignalR();
 
 
@@ -55,22 +64,13 @@ public static class ApiConfiguration {
             });
         });
 
-        services.AddTransient<IConfigureOptions<SwaggerGenOptions>, ConfigureSwaggerOptions>();
-        services.AddSwaggerGen(o => {
-            o.SwaggerDoc("v1", new OpenApiInfo { Title = "StepWise API", Version = "v1"});
-            o.DocumentFilter<GlobalParameterDocumentFilter>();
-            o.OperationFilter<SwaggerDefaultValues>();
-            o.OperationFilter<BinaryPayloadFilter>();
-            o.DocumentFilter<OrgIdDocumentFilter>();
-            o.OperationFilter<OrgIdOperationFilter>();
-            o.MapType<JsonSchema>(() => new OpenApiSchema { Type = "object" });
-            o.EnableAnnotations();
-        });
         return services;
     }
 
     public static IApplicationBuilder UseStepWiseOpenApi(this WebApplication app) {
-        app.UseSwagger();
+        app.MapGet("/swagger/v1/swagger.json", () => Results.Json(CreateLegacyV1Document()))
+            .ExcludeFromDescription();
+        app.MapOpenApi("/swagger/{documentName}/swagger.json").WithDocumentPerVersion();
         app.UseSwaggerUI(options => {
             foreach (var description in app.DescribeApiVersions()) {
                 var url = $"/swagger/{description.GroupName}/swagger.json";
@@ -79,4 +79,32 @@ public static class ApiConfiguration {
         });
         return app;
     }
+
+    private static void ConfigureJson(JsonSerializerOptions options) =>
+        options.Converters.Add(new JsonStringEnumConverter());
+
+    private static object CreateLegacyV1Document() => new {
+        openapi = "3.0.1",
+        info = new { title = "StepWise API", version = "v1" },
+        paths = new { },
+        components = new {
+            parameters = new Dictionary<string, object> {
+                ["apiVersion"] = new Dictionary<string, object> {
+                    ["name"] = "apiVersion",
+                    ["in"] = "path",
+                    ["description"] = "The API version",
+                    ["required"] = true,
+                    ["schema"] = new { type = "string", @default = "v1" },
+                    ["x-ms-client-default"] = "v1",
+                },
+                ["orgId"] = new {
+                    name = "x-sw-org-id",
+                    @in = "header",
+                    description = "The Org ID",
+                    required = true,
+                    schema = new { type = "integer" },
+                },
+            },
+        },
+    };
 }

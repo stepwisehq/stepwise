@@ -27,6 +27,9 @@ public class ServerIntegrationFixture : IAsyncLifetime
     public CustomWebApplicationFactory<Program> Factory =>
         _factory ?? throw new InvalidOperationException("The integration fixture has not started.");
 
+    public string ConnectionString =>
+        _database?.ConnectionString ?? throw new InvalidOperationException("The integration fixture has not started.");
+
     public async Task InitializeAsync()
     {
         try
@@ -112,12 +115,12 @@ public class AspirePostgres : IAsyncDisposable
 }
 
 public class CustomWebApplicationFactory<TProgram>
-    (string connectionString) : WebApplicationFactory<TProgram> where TProgram : class
+    (string connectionString, string environment = "Test") : WebApplicationFactory<TProgram> where TProgram : class
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         base.ConfigureWebHost(builder);
-        builder.UseEnvironment("Test");
+        builder.UseEnvironment(environment);
         builder.UseSetting("ConnectionStrings:DefaultConnection", connectionString);
         builder.ConfigureTestServices(services =>
         {

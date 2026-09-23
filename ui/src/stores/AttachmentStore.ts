@@ -40,12 +40,12 @@ export class ExecutionAttachmentStore {
         if (stepId) {
             attachment =  await this.sw.executionStepAttachmentCreate(
                 orgId, executionId, stepId, file.type, file.size,
-                { xSwFilename: file.name, data: file, requestOptions: reqOpts}
+                file.name, {data: file, requestOptions: reqOpts}
             )
         } else {
             attachment = await this.sw.executionAttachmentCreate(
                 orgId, executionId, file.type, file.size,
-                { xSwFilename: file.name, data: file, requestOptions: reqOpts}
+                file.name, {data: file, requestOptions: reqOpts}
             )
         }
         console.log(attachment)
