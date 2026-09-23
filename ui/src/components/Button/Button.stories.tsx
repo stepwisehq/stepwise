@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { SwButton } from './Button'
 import { Icon } from '../Icon'
 import { SwText } from '../Text/Text'
-import { IconBold } from '@tabler/icons-react'
+import { IconArrowRight, IconBold, IconCheck, IconPlus } from '@tabler/icons-react'
 import { SwButtonProps } from './Props'
 import { expect, fn, userEvent, within } from 'storybook/test'
 
@@ -33,45 +33,48 @@ export const Sizes: Story = {
     ),
 }
 
-const AligmentSheet = (args: SwButtonProps) => (
-    <div className="flex gap-2">
-        <div className="flex flex-col gap-1">
-            <SwButton {...args} >Label</SwButton>
-            <SwButton {...args} >
-                <Icon icon={IconBold} />
-                <SwText>Icon + Label</SwText>
-            </SwButton>
-            <SwButton {...args} >
-                <SwText>Label + Icon</SwText>
-                <Icon icon={IconBold} />
-            </SwButton>
-            <SwButton {...args} >
-                <Icon icon={IconBold} />
-            </SwButton>
-        </div>
-        <div className="flex gap-1">
-            <SwButton {...args} >Label</SwButton>
-            <SwButton {...args} >
-                <Icon icon={IconBold} />
-                <SwText>Icon + Label</SwText>
-            </SwButton>
-            <SwButton {...args} >
-                <SwText>Label + Icon</SwText>
-                <Icon icon={IconBold} />
-            </SwButton>
-            <SwButton {...args} >
-                <Icon icon={IconBold} />
-            </SwButton>
-        </div>
+const AlignmentSheet = (args: SwButtonProps) => (
+    <div className="flex flex-col items-start gap-2">
+        <SwButton {...args}>Hello world</SwButton>
+        <SwButton {...args}>
+            <Icon icon={IconBold} />
+            <SwText>Hello world</SwText>
+        </SwButton>
+        <SwButton {...args}>
+            <Icon icon={IconCheck} />
+            <SwText>Apply changes</SwText>
+        </SwButton>
+        <SwButton {...args}>
+            <Icon icon={IconPlus} />
+            <SwText>Add item</SwText>
+        </SwButton>
+        <SwButton {...args}>
+            <Icon icon={IconPlus} />Create Step
+        </SwButton>
+        <SwButton {...args}>
+            <SwText>Continue</SwText>
+            <Icon icon={IconArrowRight} />
+        </SwButton>
+        <SwButton {...args} aria-label="Bold">
+            <Icon icon={IconBold} />
+        </SwButton>
     </div>
 )
 
 export const Alignment: Story = {
-    render: ({...args}) => (
-        <div className="flex flex-col gap-3">
-            <AligmentSheet {...args} />
-            <AligmentSheet {...args} variant="primary" />
-            <AligmentSheet {...args} variant="primary" isDisabled />
+    parameters: {
+        controls: {exclude: ['size']},
+    },
+    render: args => (
+        <div className="flex max-h-dvh flex-wrap gap-6 overflow-auto p-1 text-content">
+            {(['xs', 'sm', 'md', 'lg'] as const).map(size => (
+                <section key={size} className="flex flex-col gap-4">
+                    <h2 className="text-sm font-medium">{size}</h2>
+                    <AlignmentSheet {...args} size={size} />
+                    <AlignmentSheet {...args} size={size} variant="primary" />
+                    <AlignmentSheet {...args} size={size} variant="primary" isDisabled />
+                </section>
+            ))}
         </div>
     ),
 }
