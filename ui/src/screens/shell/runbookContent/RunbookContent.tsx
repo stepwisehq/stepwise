@@ -92,7 +92,7 @@ const RunbookRightContent = observer(() => {
         <SwPanel
             id="main-panel-right"
             className="
-                grow-1
+                grow-0
                 shrink-1
                 min-w-[300px]
                 dark:bg-zinc-900

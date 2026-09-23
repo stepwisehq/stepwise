@@ -106,8 +106,8 @@ const PlacementStyles = {
 const ResizeHandle = forwardRef(({moveProps, axis, offset, isMoving = false}: ResizeHandleProps, ref: Ref<HTMLDivElement>) => (
     <div ref={ref} {...moveProps} className={clsx(
         PlacementStyles[axis][offset],
-        isMoving && "bg-blue-400 cursor-col-resize",
-        "absolute bg-transparent hover:bg-blue-400 hover:cursor-col-resize",
+        isMoving ? "bg-blue-400 cursor-col-resize" : "bg-transparent",
+        "absolute hover:bg-blue-400 hover:cursor-col-resize",
         "transition transition-colors hover:delay-100"
     )}/>
 ))
