@@ -46,13 +46,13 @@ public class SemanticChunker(SemanticEmbeddingProvider provider)
                 continue;
             }
 
-            var tokenCount = provider.CountTokens(text);
+            var tokenCount = provider.CountDocumentTokens(text);
             while (tokenCount > provider.MaxTokens && candidateEnd - childIndex > 1)
             {
                 candidateEnd--;
                 candidateTo = ChildEnd(node, nodeStart, candidateEnd);
                 text = Extract(document, candidateFrom, candidateTo);
-                tokenCount = provider.CountTokens(text);
+                tokenCount = provider.CountDocumentTokens(text);
             }
 
             if (string.IsNullOrWhiteSpace(text))
@@ -144,13 +144,13 @@ public class SemanticChunker(SemanticEmbeddingProvider provider)
             }
 
             var candidate = text[from..to];
-            var tokenCount = provider.CountTokens(candidate);
+            var tokenCount = provider.CountDocumentTokens(candidate);
 
             while (tokenCount > provider.MaxTokens && to - from > scalarLength)
             {
                 to = PreviousScalarBoundary(text, to);
                 candidate = text[from..to];
-                tokenCount = provider.CountTokens(candidate);
+                tokenCount = provider.CountDocumentTokens(candidate);
             }
 
             if (tokenCount > provider.MaxTokens)
@@ -176,7 +176,7 @@ public class SemanticChunker(SemanticEmbeddingProvider provider)
             return;
         }
 
-        var tokenCount = provider.CountTokens(text);
+        var tokenCount = provider.CountDocumentTokens(text);
         if (tokenCount > provider.MaxTokens)
         {
             throw new InvalidOperationException($"The token budget of {provider.MaxTokens} cannot fit this leaf node.");

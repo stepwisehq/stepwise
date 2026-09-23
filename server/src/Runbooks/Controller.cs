@@ -81,7 +81,11 @@ public class RunbooksController : ControllerBase {
 
     [EndpointSummary("Update Runbook")]
     [HttpPut("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/{runbookId:Guid}", Name = "RunbookUpdate")]
-    public async Task<ActionResult<RunbookDto>> Update(int orgId, Guid runbookId, [Required]RunbookUpdateDto dto) {
+    public async Task<ActionResult<RunbookDto>> Update(
+        int orgId,
+        Guid runbookId,
+        [Required]RunbookUpdateDto dto,
+        CancellationToken cancellationToken) {
         var dbRunbook = await _db.Runbooks.FindAsync(runbookId);
         if (dbRunbook == null) return NotFound();
 
@@ -92,7 +96,7 @@ public class RunbooksController : ControllerBase {
 
         try {
             await _db.SaveChangesAsync();
-            await _runbooks.IndexRunbook(dbRunbook);
+            await _runbooks.IndexRunbook(dbRunbook, cancellationToken: cancellationToken);
         }
         catch (DbUpdateConcurrencyException) {
             if (!RunbookExists(runbookId))
@@ -175,6 +179,9 @@ public class RunbooksController : ControllerBase {
         var authResult = await _auth.AuthorizeAsync(User, dbRunbook, RunbookOperations.Delete);
         if (!authResult.Succeeded) return Forbid();
 
+        var semanticEmbedding = await _db.SemanticEmbeddings
+            .SingleOrDefaultAsync(embedding => embedding.DocumentId == dbRunbook.DocId);
+        if (semanticEmbedding is not null) _db.SemanticEmbeddings.Remove(semanticEmbedding);
         _db.Runbooks.Remove(dbRunbook);
         await _db.SaveChangesAsync();
 
@@ -285,7 +292,10 @@ public class RunbooksController : ControllerBase {
 
     [EndpointSummary("Publish Runbook")]
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/{runbookId:Guid}/publish", Name = "RunbookPublish")]
-    public async Task<ActionResult<bool>> PublishRunbook(int orgId, Guid runbookId) {
+    public async Task<ActionResult<bool>> PublishRunbook(
+        int orgId,
+        Guid runbookId,
+        CancellationToken cancellationToken) {
         var userId = User.GetId();
         var dbRunbook = await _db.Runbooks.FindAsync(runbookId);
         if (dbRunbook is null) return NotFound();
@@ -353,8 +363,8 @@ public class RunbooksController : ControllerBase {
             WorkflowRevision = wfRevision.Revision,
         };
         _db.Add(publication);
-        await _runbooks.IndexRunbook(dbRunbook);
-        await tx.CommitAsync();
+        await _runbooks.IndexRunbook(dbRunbook, docNode, doc.Snapshot, cancellationToken);
+        await tx.CommitAsync(cancellationToken);
         return true;
     }
 

@@ -30,6 +30,6 @@ public class PostgresSnakeCaseConventionTests
 
     private static StepWiseDbContext CreateContext() => new(
         new DbContextOptionsBuilder<StepWiseDbContext>()
-            .UseNpgsql("Host=localhost;Database=unused", options => options.MapStepWiseEnums())
+            .UseNpgsql("Host=localhost;Database=unused", options => options.MapStepWiseEnums().UseVector())
             .Options);
 }

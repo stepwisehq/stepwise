@@ -24,6 +24,7 @@ public static partial class DatabaseConfiguration {
             .UseNpgsql(connStringBuilder.ToString(), options =>
                 options
                     .MapStepWiseEnums()
+                    .UseVector()
                     .MigrationsHistoryTable("__ef_migrations_history"))
             );
         if (environment.IsDevelopment()) {

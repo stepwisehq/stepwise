@@ -8,7 +8,7 @@ var randomizePorts = builder.Configuration.GetValue("DcpPublisher:RandomizePorts
 var username = builder.AddParameter("pgusername");
 var password = builder.AddParameter("pgpassword");
 var postgres = builder.AddPostgres("postgres", userName: username, password: password, port: 5432)
-    .WithImage("postgres:18");
+    .WithImage("pgvector/pgvector:0.8.1-pg18-trixie");
 
 if (randomizePorts)
 {

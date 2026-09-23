@@ -29,7 +29,7 @@ public class SemanticChunkerTests(ITestOutputHelper output)
             Assert.InRange(chunk.From, expected.From, expected.To);
             Assert.InRange(chunk.To, chunk.From + 1, expected.To);
             Assert.Equal(chunk.Text, document.TextBetween(chunk.From, chunk.To, "\n"));
-            Assert.Equal(provider.CountTokens(chunk.Text), chunk.TokenCount);
+            Assert.Equal(provider.CountDocumentTokens(chunk.Text), chunk.TokenCount);
             Assert.InRange(chunk.TokenCount, 1, provider.MaxTokens);
         }
 
@@ -99,6 +99,10 @@ public class SemanticChunkerTests(ITestOutputHelper output)
         Assert.Equal(2, provider.CountTokens(""));
         Assert.Equal(4, provider.CountTokens("Hello world"));
         Assert.Equal(5, provider.CountTokens("API service recovery"));
+        Assert.Equal(
+            provider.CountTokens(provider.PrepareDocumentInput("API service recovery")),
+            provider.CountDocumentTokens("API service recovery"));
+        Assert.True(provider.CountDocumentTokens("API service recovery") > provider.CountTokens("API service recovery"));
 
         var longText = string.Join(' ', Enumerable.Repeat("service", provider.MaxTokens + 100));
         Assert.True(provider.CountTokens(longText) > provider.MaxTokens);
