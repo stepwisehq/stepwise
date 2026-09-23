@@ -11,6 +11,7 @@ using StepWise.Orchestration;
 using StepWise.Organizations;
 using StepWise.Plugins;
 using StepWise.Runbooks;
+using StepWise.Search;
 using StepWise.Secrets;
 using StepWise.Services.Mail;
 using StepWise.Startup;
@@ -23,6 +24,7 @@ builder.Services.Configure<StepWiseOptions>(builder.Configuration);
 
 builder.Services.AddStepWiseApi();
 builder.Services.AddStepWiseDatabase(builder.Configuration, builder.Environment);
+builder.Services.AddStepWiseSearch(builder.Configuration);
 builder.Services.AddStepWiseDataProtection(builder.Configuration);
 builder.Services.AddStepWiseMail(builder.Configuration);
 

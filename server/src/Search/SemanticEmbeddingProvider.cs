@@ -5,7 +5,11 @@ namespace StepWise.Search;
 
 public class SemanticEmbeddingProvider(BertTokenizer tokenizer, int maxTokens)
 {
-    public const int NomicMaxTokens = 8_192;
+    public const string NomicConnectionName = "feature-embeddings";
+    public const string NomicModel = "nomic-embed-text:v1.5";
+    public const string NomicDocumentPrefix = "search_document: ";
+    public const int NomicDimensions = 768;
+    public const int NomicMaxTokens = 2_048;
 
     public int MaxTokens { get; } = maxTokens > 0
         ? maxTokens
@@ -56,4 +60,8 @@ public class SemanticEmbeddingProvider(BertTokenizer tokenizer, int maxTokens)
             capacity = checked(capacity * 2);
         }
     }
+
+    public string PrepareDocumentInput(string text) => NomicDocumentPrefix + text;
+
+    public int CountDocumentTokens(string text) => CountTokens(PrepareDocumentInput(text));
 }

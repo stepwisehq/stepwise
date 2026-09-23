@@ -48,6 +48,7 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" VersionOverride="10.0.3" />
     <PackageReference Include="ObjectDumper.NET" VersionOverride="3.5.6" />
     <PackageReference Include="PolyJson" VersionOverride="1.4.0" />
+    <PackageReference Include="Pgvector.EntityFrameworkCore" />
     <PackageReference Include="protobuf-net.Grpc" VersionOverride="1.1.1" />
     <PackageReference Include="protobuf-net.Grpc.AspNetCore" VersionOverride="1.1.1" />
     <PackageReference Include="Quartz.AspNetCore" VersionOverride="3.6.2" />

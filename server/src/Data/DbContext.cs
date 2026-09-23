@@ -62,6 +62,10 @@ public class StepWiseDbContext :
 
     public DbSet<FtsRewrite>
     FtsRewrites { get; set; } = null!;
+    public DbSet<SemanticEmbedding>
+    SemanticEmbeddings { get; set; } = null!;
+    public DbSet<SemanticEmbeddingChunk>
+    SemanticEmbeddingChunks { get; set; } = null!;
 
     public DbSet<Blob>
     Files { get; set; } = null!;
@@ -136,7 +140,7 @@ public class StepWiseDbContext :
         if (InsideLINQPad) {
             optionsBuilder.UseSnakeCaseNamingConvention();
             optionsBuilder.EnableSensitiveDataLogging (true);
-            optionsBuilder.UseNpgsql(o => o.MapStepWiseEnums());
+            optionsBuilder.UseNpgsql(o => o.MapStepWiseEnums().UseVector());
         }
     }
 
