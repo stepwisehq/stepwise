@@ -23,7 +23,8 @@ else
             endpoint.IsProxied = false;
             endpoint.TargetHost = "0.0.0.0";
         })
-        .WithDataVolume(isReadOnly: false)
+        // pgvector tags start with the extension version, so Aspire cannot infer the PostgreSQL 18 data path.
+        .WithVolume(VolumeNameGenerator.Generate(postgres, "data"), "/var/lib/postgresql")
         .WithLifetime(ContainerLifetime.Persistent);
 }
 
