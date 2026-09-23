@@ -21,10 +21,10 @@ export const buttonStyles = tv({
     ],
     variants: {
         size: {
-            xs: 'rounded px-0.5 py-0.5 text-xs',
-            sm: 'h-full min-w-6 rounded py-0.5 text-xs',
+            xs: 'min-h-6 rounded px-0.5 py-0.5 text-xs',
+            sm: 'min-h-6 min-w-6 rounded py-0.5 text-xs',
             md: 'h-8 min-w-8 rounded py-1 text-sm',
-            lg: 'rounded px-3 py-2 text-base',
+            lg: 'min-h-10 rounded px-3 py-2 text-base',
         },
         variant: {
             cta: 'border-green-600 bg-green-600 text-white hover:border-green-900 hover:bg-green-900',
@@ -65,26 +65,35 @@ const iconSizes = {
     xs: '1rem',
     sm: '1rem',
     md: '1.125rem',
-    lg: '1.75rem',
+    lg: '1.25rem',
 } as const
 
 export function composeButtonChildren(children: unknown, size: SwButtonProps['size']): any {
     const resolvedSize = size ?? 'md'
+    const textProps = {className: 'first:ml-3 last:mr-3 [text-box:trim-both_cap_alphabetic]'}
+    const iconProps = {
+        className: 'mx-1 first:ml-2 last:mr-2 only:mx-0',
+        size: iconSizes[resolvedSize],
+    }
 
     return composeRenderProps(children as React.ReactNode, resolvedChildren => {
         const isTextOnly = React.Children.toArray(resolvedChildren).every(child => !React.isValidElement(child))
 
         return <Provider values={[
             [TextContext, {slots: {
-                [DEFAULT_SLOT]: {className: 'first:ml-3 last:mr-3'},
-                text: {className: 'first:ml-3 last:mr-3'},
+                [DEFAULT_SLOT]: textProps,
+                text: textProps,
             }}],
             [IconContext, {slots: {
-                [DEFAULT_SLOT]: {className: 'mx-1 first:ml-2 last:mr-2 only:mx-0', size: iconSizes[resolvedSize]},
-                icon: {className: 'mx-1 first:ml-2 last:mr-2 only:mx-0', size: iconSizes[resolvedSize]},
+                [DEFAULT_SLOT]: iconProps,
+                icon: iconProps,
             }}],
         ]}>
-            {isTextOnly ? <SwText>{resolvedChildren}</SwText> : resolvedChildren}
+            {isTextOnly ? <SwText>{resolvedChildren}</SwText> : React.Children.map(resolvedChildren, child =>
+                typeof child === 'string' || typeof child === 'number'
+                    ? <SwText>{child}</SwText>
+                    : child
+            )}
         </Provider>
     })
 }
