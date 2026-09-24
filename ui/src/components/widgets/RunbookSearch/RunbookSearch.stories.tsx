@@ -29,7 +29,14 @@ const results = [
         orgId: 1,
         workspaceId: 1,
         name: 'Incident response',
-        preview: 'Triage alerts and notify the on-call team.',
+        preview: '<b>Gateway timeout</b> recovery starts by checking upstream health.',
+    },
+    {
+        id: 'runbook-3',
+        orgId: 1,
+        workspaceId: 2,
+        name: 'Rotate database credentials',
+        preview: 'Create the replacement secret, update consumers, and revoke the old credential.',
     },
 ]
 

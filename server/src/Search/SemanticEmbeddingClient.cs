@@ -9,16 +9,26 @@ public class SemanticEmbeddingClient(HttpClient httpClient)
 
     public async Task<List<float[]>> EmbedDocumentsAsync(
         IReadOnlyCollection<string> documentInputs,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        await EmbedAsync(documentInputs, cancellationToken);
+
+    public async Task<float[]> EmbedQueryAsync(
+        string queryInput,
+        CancellationToken cancellationToken = default) =>
+        (await EmbedAsync([queryInput], cancellationToken))[0];
+
+    private async Task<List<float[]>> EmbedAsync(
+        IReadOnlyCollection<string> inputs,
+        CancellationToken cancellationToken)
     {
-        if (documentInputs.Count == 0)
+        if (inputs.Count == 0)
         {
             return [];
         }
 
         var request = new SemanticEmbedRequest(
             SemanticEmbeddingProvider.NomicModel,
-            documentInputs,
+            inputs,
             Truncate: false,
             new(SemanticEmbeddingProvider.NomicMaxTokens));
         using var response = await httpClient.PostAsJsonAsync("api/embed", request, cancellationToken);
@@ -35,10 +45,10 @@ public class SemanticEmbeddingClient(HttpClient httpClient)
         var embeddings = result?.Embeddings
             ?? throw new InvalidDataException("Ollama returned an empty embedding response.");
 
-        if (embeddings.Count != documentInputs.Count)
+        if (embeddings.Count != inputs.Count)
         {
             throw new InvalidDataException(
-                $"Ollama returned {embeddings.Count} embeddings for {documentInputs.Count} inputs.");
+                $"Ollama returned {embeddings.Count} embeddings for {inputs.Count} inputs.");
         }
 
         foreach (var embedding in embeddings)
