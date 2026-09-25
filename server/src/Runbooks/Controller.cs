@@ -370,10 +370,13 @@ public class RunbooksController : ControllerBase {
 
     [EndpointSummary("Search Runbooks")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbooks/search", Name = "RunbookSearch")]
-    public async Task<ActionResult<List<RunbookFtsDto>>> SearchRunbook(int orgId, [Required, FromQuery]string search) {
-        if (string.IsNullOrEmpty(search)) return new List<RunbookFtsDto>();
+    public async Task<ActionResult<List<RunbookFtsDto>>> SearchRunbook(
+        int orgId,
+        [Required, FromQuery]string search,
+        CancellationToken cancellationToken) {
+        if (string.IsNullOrWhiteSpace(search)) return new List<RunbookFtsDto>();
 
-        var results = await _runbooks.Search(orgId, search);
+        var results = await _runbooks.Search(orgId, search, cancellationToken);
 
         return results;
     }

@@ -210,6 +210,109 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
             .SingleAsync());
     }
 
+    [Fact]
+    public async Task Search_UsesBestPublishedChunkAndKeepsResultsUniqueAndTenantIsolated()
+    {
+        var bestChunkRunbook = await CreateRunbookAsync("semantic best chunk");
+        var otherRunbook = await CreateRunbookAsync(bestChunkRunbook, "semantic other result");
+        var isolatedRunbook = await CreateRunbookAsync("semantic isolated result");
+        const string winningChunk = "<script>alert(1)</script> & choose the standby route";
+
+        await PublishDraftAsync(bestChunkRunbook, CreateDocument("discarded chunk", winningChunk));
+        await PublishDraftAsync(otherRunbook, CreateDocument("another published document"));
+        await PublishDraftAsync(isolatedRunbook, CreateDocument("tenant-isolated document"));
+        await AddDraftAsync(bestChunkRunbook.Runbook.DocId, CreateDocument("draft-only secret"));
+
+        const string query = "xylophonic quasar procedure";
+        var provider = _factory.Services.GetRequiredService<SemanticEmbeddingProvider>();
+        var client = _factory.Services.GetRequiredService<SemanticEmbeddingClient>();
+        var queryVector = await client.EmbedQueryAsync(provider.PrepareQueryInput(query));
+        var oppositeVector = queryVector.Select(value => -value).ToArray();
+
+        await SetChunkVectorsAsync(bestChunkRunbook, oppositeVector, queryVector);
+        await SetChunkVectorsAsync(otherRunbook, oppositeVector);
+        await SetChunkVectorsAsync(isolatedRunbook, queryVector);
+
+        var response = await bestChunkRunbook.Client.GetAsync(SearchPath(bestChunkRunbook.OrgId, query));
+        response.EnsureSuccessStatusCode();
+        var results = await response.Content.ReadFromJsonAsync<List<RunbookFtsDto>>()
+            ?? throw new InvalidOperationException("Search did not return results.");
+
+        Assert.Equal(2, results.Count);
+        Assert.Equal(bestChunkRunbook.Runbook.Id, results[0].RunbookId);
+        Assert.Equal(results.Count, results.Select(result => result.RunbookId).Distinct().Count());
+        Assert.DoesNotContain(results, result => result.RunbookId == isolatedRunbook.Runbook.Id);
+        Assert.Contains("&lt;script&gt;", results[0].Text);
+        Assert.Contains("&amp;", results[0].Text);
+        Assert.DoesNotContain("draft-only secret", results[0].Text);
+    }
+
+    [Fact]
+    public async Task Search_QueryEmbeddingFailure_ReturnsRankedFullTextRunbookWithoutEmbedding()
+    {
+        var testRunbook = await CreateRunbookAsync("unindexed placeholder");
+        var rename = await testRunbook.Client.PutAsJsonAsync(
+            $"/api/v1/orgs/{testRunbook.OrgId}/runbooks/{testRunbook.Runbook.Id}",
+            new RunbookUpdateDto { Name = "semantic fallback title" });
+        rename.EnsureSuccessStatusCode();
+        Assert.Null(await ReadEmbeddingAsync(testRunbook.Runbook.DocId));
+
+        _factory.EmbeddingFailure.Enabled = true;
+        HttpResponseMessage response;
+        try
+        {
+            response = await testRunbook.Client.GetAsync(SearchPath(testRunbook.OrgId, "semantic fallback title"));
+        }
+        finally
+        {
+            _factory.EmbeddingFailure.Enabled = false;
+        }
+
+        response.EnsureSuccessStatusCode();
+        var results = await response.Content.ReadFromJsonAsync<List<RunbookFtsDto>>()
+            ?? throw new InvalidOperationException("Fallback search did not return results.");
+        var result = Assert.Single(results);
+        Assert.Equal(testRunbook.Runbook.Id, result.RunbookId);
+    }
+
+    [Fact]
+    public async Task Search_QueryTimeoutFallsBackButCallerCancellationPropagates()
+    {
+        var testRunbook = await CreateRunbookAsync("timeout placeholder");
+        var rename = await testRunbook.Client.PutAsJsonAsync(
+            $"/api/v1/orgs/{testRunbook.OrgId}/runbooks/{testRunbook.Runbook.Id}",
+            new RunbookUpdateDto { Name = "semantic timeout title" });
+        rename.EnsureSuccessStatusCode();
+
+        var failure = _factory.EmbeddingFailure;
+        failure.ResetObservations();
+        failure.Delay = TimeSpan.FromSeconds(10);
+        try
+        {
+            var response = await testRunbook.Client.GetAsync(SearchPath(testRunbook.OrgId, "semantic timeout title"));
+            response.EnsureSuccessStatusCode();
+            var results = await response.Content.ReadFromJsonAsync<List<RunbookFtsDto>>()
+                ?? throw new InvalidOperationException("Timeout fallback did not return results.");
+            Assert.Equal(testRunbook.Runbook.Id, Assert.Single(results).RunbookId);
+            await failure.CancellationObserved.WaitAsync(TimeSpan.FromSeconds(2));
+
+            failure.ResetObservations();
+            using var callerCancellation = new CancellationTokenSource();
+            var cancelledRequest = testRunbook.Client.GetAsync(
+                SearchPath(testRunbook.OrgId, "semantic timeout title"),
+                callerCancellation.Token);
+            await failure.RequestStarted.WaitAsync(TimeSpan.FromSeconds(2));
+            callerCancellation.Cancel();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => cancelledRequest);
+            await failure.CancellationObserved.WaitAsync(TimeSpan.FromSeconds(2));
+        }
+        finally
+        {
+            failure.Delay = TimeSpan.Zero;
+        }
+    }
+
     private async Task<SemanticTestRunbook> CreateRunbookAsync(string name)
     {
         var identity = Guid.NewGuid().ToString("N");
@@ -256,6 +359,19 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
             ?? throw new InvalidOperationException("Runbook creation did not return a runbook.");
 
         return new(client, orgId, workspaceId, runbook);
+    }
+
+    private static async Task<SemanticTestRunbook> CreateRunbookAsync(
+        SemanticTestRunbook owner,
+        string name)
+    {
+        var create = await owner.Client.PostAsJsonAsync(
+            $"/api/v1/orgs/{owner.OrgId}/{owner.WorkspaceId}/runbooks",
+            new RunbookCreateDto { Name = name });
+        create.EnsureSuccessStatusCode();
+        var runbook = await create.Content.ReadFromJsonAsync<RunbookDto>()
+            ?? throw new InvalidOperationException("Runbook creation did not return a runbook.");
+        return new(owner.Client, owner.OrgId, owner.WorkspaceId, runbook);
     }
 
     private async Task<int> PublishDraftAsync(SemanticTestRunbook testRunbook, JsonElement documentJson)
@@ -308,6 +424,25 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         await using var scope = _factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
         return await db.SemanticEmbeddingChunks.CountAsync(chunk => chunk.EmbeddingId == embeddingId);
+    }
+
+    private async Task SetChunkVectorsAsync(
+        SemanticTestRunbook testRunbook,
+        params float[][] vectors)
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
+        var chunks = await db.SemanticEmbeddingChunks
+            .Where(chunk => chunk.Embedding!.DocumentId == testRunbook.Runbook.DocId)
+            .OrderBy(chunk => chunk.Ordinal)
+            .ToListAsync();
+        Assert.Equal(vectors.Length, chunks.Count);
+
+        foreach (var (chunk, vector) in chunks.Zip(vectors))
+        {
+            db.Entry(chunk).Property(row => row.Vector).CurrentValue = new Vector(vector);
+        }
+        await db.SaveChangesAsync();
     }
 
     private async Task VerifyDocumentCascadeAsync(SemanticTestRunbook testRunbook)
@@ -378,6 +513,9 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
 
     private static string PublishPath(SemanticTestRunbook testRunbook) =>
         $"/api/v1/orgs/{testRunbook.OrgId}/runbooks/{testRunbook.Runbook.Id}/publish";
+
+    private static string SearchPath(int orgId, string query) =>
+        $"/api/v1/orgs/{orgId}/runbooks/search?search={Uri.EscapeDataString(query)}";
 
     private static void AssertEmbeddingEqual(
         SemanticEmbedding expected,

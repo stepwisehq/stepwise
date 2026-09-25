@@ -8,6 +8,7 @@ public class SemanticEmbeddingProvider(BertTokenizer tokenizer, int maxTokens)
     public const string NomicConnectionName = "feature-embeddings";
     public const string NomicModel = "nomic-embed-text:v1.5";
     public const string NomicDocumentPrefix = "search_document: ";
+    public const string NomicQueryPrefix = "search_query: ";
     public const int NomicDimensions = 768;
     public const int NomicMaxTokens = 2_048;
 
@@ -62,6 +63,8 @@ public class SemanticEmbeddingProvider(BertTokenizer tokenizer, int maxTokens)
     }
 
     public string PrepareDocumentInput(string text) => NomicDocumentPrefix + text;
+
+    public string PrepareQueryInput(string text) => NomicQueryPrefix + text;
 
     public int CountDocumentTokens(string text) => CountTokens(PrepareDocumentInput(text));
 }

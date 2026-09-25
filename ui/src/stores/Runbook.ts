@@ -81,8 +81,8 @@ export class RunbookStore {
         this.selected = runbook
     }
 
-    async search(org: number, query: string) {
-        return await this.sw.runbookSearch(org, query)
+    async search(org: number, query: string, abortSignal?: AbortSignal) {
+        return await this.sw.runbookSearch(org, query, {abortSignal})
     }
 
     async load(org: number) {

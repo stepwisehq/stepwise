@@ -70,8 +70,21 @@ export function RunbookSearch(props: RunbookSearchProps) {
 
     const list = useAsyncList<SearchResult>({
         async load({filterText, signal}) {
-            const results = await runbooks.search(orgCtx!.orgId!, filterText || '')
             if (signal.aborted) return {items: []}
+            const query = filterText ?? ''
+
+            await new Promise<void>(resolve => {
+                const finish = () => {
+                    clearTimeout(timer)
+                    signal.removeEventListener('abort', finish)
+                    resolve()
+                }
+                const timer = setTimeout(finish, 250)
+                signal.addEventListener('abort', finish, {once: true})
+            })
+            if (signal.aborted || !query.trim()) return {items: []}
+
+            const results = await runbooks.search(orgCtx!.orgId!, query, signal)
 
             return {
                 items: results.map(result => ({

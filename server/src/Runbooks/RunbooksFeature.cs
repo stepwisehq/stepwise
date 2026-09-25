@@ -9,6 +9,7 @@ namespace StepWise.Runbooks;
 public static class RunbooksFeature {
     public static IServiceCollection AddStepWiseRunbooks(this IServiceCollection services) {
         services.AddScoped<RunbookService>();
+        services.AddScoped<RunbookSearchService>();
         services.AddSingleton<IAuthorizationHandler, RunbookListHandler>();
         services.AddSingleton<IAuthorizationHandler, RunbookCreateHandler>();
         services.AddSingleton<IAuthorizationHandler, RunbookAuthorizationHandler>();

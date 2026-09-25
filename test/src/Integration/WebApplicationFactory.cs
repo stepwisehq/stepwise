@@ -289,14 +289,49 @@ public class SemanticWebApplicationFactory(
 public class SemanticEmbeddingFailureState
 {
     public bool Enabled { get; set; }
+    public TimeSpan Delay { get; set; }
+    public Task RequestStarted => _requestStarted.Task;
+    public Task CancellationObserved => _cancellationObserved.Task;
+
+    private TaskCompletionSource _requestStarted = CreateSignal();
+    private TaskCompletionSource _cancellationObserved = CreateSignal();
+
+    public void ResetObservations()
+    {
+        Interlocked.Exchange(ref _requestStarted, CreateSignal());
+        Interlocked.Exchange(ref _cancellationObserved, CreateSignal());
+    }
+
+    public void ObserveRequest() => _requestStarted.TrySetResult();
+
+    public void ObserveCancellation() => _cancellationObserved.TrySetResult();
+
+    private static TaskCompletionSource CreateSignal() =>
+        new(TaskCreationOptions.RunContinuationsAsynchronously);
 }
 
 public class SemanticEmbeddingFailureHandler(SemanticEmbeddingFailureState state) : DelegatingHandler
 {
-    protected override Task<HttpResponseMessage> SendAsync(
+    protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
-        CancellationToken cancellationToken) =>
-        state.Enabled
-            ? Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable))
-            : base.SendAsync(request, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        state.ObserveRequest();
+        try
+        {
+            if (state.Delay > TimeSpan.Zero)
+            {
+                await Task.Delay(state.Delay, cancellationToken);
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            state.ObserveCancellation();
+            throw;
+        }
+
+        return state.Enabled
+            ? new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable)
+            : await base.SendAsync(request, cancellationToken);
+    }
 }

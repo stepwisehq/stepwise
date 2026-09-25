@@ -2,8 +2,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
-using NpgsqlTypes;
 using StepWise.Authorization;
 using StepWise.Data.Models;
 using StepWise.Dto;
@@ -22,7 +20,8 @@ public class RunbookService(
     OrchestrationService orch,
     SemanticChunker semanticChunker,
     SemanticEmbeddingProvider semanticProvider,
-    SemanticEmbeddingClient semanticClient) {
+    SemanticEmbeddingClient semanticClient,
+    RunbookSearchService runbookSearch) {
     private readonly IAuthorizationService _auth = auth;
     private ClaimsPrincipal User => user.User;
     private readonly DocService _docs = docs;
@@ -142,41 +141,15 @@ public class RunbookService(
         await (transaction?.CommitAsync(cancellationToken) ?? Task.CompletedTask);
     }
 
-    public async Task<List<RunbookFtsDto>> Search(int org, string search) {
-        if (string.IsNullOrEmpty(search)) return new List<RunbookFtsDto>();
+    public async Task<List<RunbookFtsDto>> Search(
+        int org,
+        string search,
+        CancellationToken cancellationToken = default) {
+        if (string.IsNullOrWhiteSpace(search)) return [];
 
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(org), RunbookOperations.List);
         if (!authResult.Succeeded) throw new Exception("Unauthorized");
 
-        if (string.IsNullOrEmpty(search)) return new List<RunbookFtsDto>();
-
-        try {
-            var tsquery = (await _db.Database.SqlQuery<NpgsqlTsQuery>($@"
-                SELECT (ts_rewrite(
-                    (websearch_to_tsquery('english', {search} )::text || ':*')::tsquery,
-                    replace('SELECT target,substitute from fts_rewrites WHERE QUERY::tsquery @> target', 'QUERY', quote_literal(websearch_to_tsquery('english', {search} )::text || ':*') )
-                ))::tsquery;
-            ").ToListAsync()).First();
-
-            Console.WriteLine(tsquery);
-
-            var results = await (
-                from r in _db.RunbookFts
-                where r.OrgId == org && r.SearchVector.Matches(tsquery)
-                select new RunbookFtsDto {
-                    OrgId = r.OrgId,
-                    WorkspaceId = r.WorkspaceId,
-                    Name = r.Name,
-                    RunbookId = r.RunbookId,
-                    Text = tsquery.GetResultHeadline(r.DocString),
-                }).Take(10).ToListAsync();
-
-            return results;
-        } catch (PostgresException e) {
-            // Syntax error
-            if (e.SqlState == "42601")
-            return new List<RunbookFtsDto>();
-            else throw;
-        }
+        return await runbookSearch.SearchAsync(org, search, cancellationToken);
     }
 }
