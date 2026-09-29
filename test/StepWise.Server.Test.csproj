@@ -9,7 +9,6 @@
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.PostgreSQL" />
     <PackageReference Include="Aspire.Hosting.Testing" />
-    <PackageReference Include="CommunityToolkit.Aspire.Hosting.Ollama" />
     <PackageReference Include="FluentAssertions" VersionOverride="6.11.0" />
     <PackageReference Include="ObjectDumper.NET" VersionOverride="3.5.6" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" VersionOverride="10.0.11" />

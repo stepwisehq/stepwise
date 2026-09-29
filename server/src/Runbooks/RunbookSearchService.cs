@@ -6,6 +6,7 @@ using NpgsqlTypes;
 using Pgvector;
 using Pgvector.EntityFrameworkCore;
 using Polly;
+using System.ClientModel;
 using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.Search;
@@ -14,8 +15,8 @@ namespace StepWise.Services;
 
 public partial class RunbookSearchService(
     StepWiseDbContext db,
-    SemanticEmbeddingProvider embeddingProvider,
-    SemanticEmbeddingClient embeddingClient,
+    NomicEmbeddingProfile embeddingProvider,
+    OpenAiEmbeddingClient embeddingClient,
     ILogger<RunbookSearchService> logger)
 {
     private const int CandidateCount = 50;
@@ -238,7 +239,7 @@ public partial class RunbookSearchService(
     }
 
     internal static bool ShouldFallBackToFullText(Exception exception) =>
-        exception is HttpRequestException or InvalidDataException or JsonException or ExecutionRejectedException;
+        exception is HttpRequestException or ClientResultException or InvalidDataException or JsonException or ExecutionRejectedException;
 
     [LoggerMessage(
         Level = LogLevel.Warning,

@@ -13,7 +13,7 @@ public class SemanticChunkerTests(ITestOutputHelper output)
     public void Chunk_RepresentativeRunbook_ProducesTraceableTopLevelChunks()
     {
         var document = SemanticTestDocuments.CreateApiServiceRecoveryRunbook();
-        var provider = SemanticEmbeddingProvider.CreateNomic();
+        var provider = NomicEmbeddingProfile.Create();
         var chunks = new SemanticChunker(provider).Chunk(document);
         var expectedTopLevel = TopLevelText(document);
 
@@ -54,7 +54,7 @@ public class SemanticChunkerTests(ITestOutputHelper output)
                         li(p("nested recovery step one")),
                         li(p("nested recovery step two"))))),
             p("oversized paragraph " + string.Join(' ', Enumerable.Repeat("service", 12))));
-        var provider = SemanticEmbeddingProvider.CreateNomic(maxTokens: 8);
+        var provider = NomicEmbeddingProfile.Create(maxTokens: 8);
         var chunks = new SemanticChunker(provider).Chunk(document);
 
         Assert.NotEmpty(chunks);
@@ -78,14 +78,14 @@ public class SemanticChunkerTests(ITestOutputHelper output)
             }
         }
 
-        var tooSmall = new SemanticChunker(SemanticEmbeddingProvider.CreateNomic(maxTokens: 2));
+        var tooSmall = new SemanticChunker(NomicEmbeddingProfile.Create(maxTokens: 2));
         Assert.Throws<InvalidOperationException>(() => tooSmall.Chunk(doc(p("😀"))));
     }
 
     [Fact]
     public void Chunk_EmptyAndWhitespaceContent_ProducesNoChunks()
     {
-        var chunker = new SemanticChunker(SemanticEmbeddingProvider.CreateNomic());
+        var chunker = new SemanticChunker(NomicEmbeddingProfile.Create());
 
         Assert.Empty(chunker.Chunk(doc()));
         Assert.Empty(chunker.Chunk(doc(p("   \t"), p(br()))));
@@ -94,7 +94,7 @@ public class SemanticChunkerTests(ITestOutputHelper output)
     [Fact]
     public void CountTokens_KnownAndLongInputs_IncludesSpecialTokensWithoutTruncation()
     {
-        var provider = SemanticEmbeddingProvider.CreateNomic();
+        var provider = NomicEmbeddingProfile.Create();
 
         Assert.Equal(2, provider.CountTokens(""));
         Assert.Equal(4, provider.CountTokens("Hello world"));

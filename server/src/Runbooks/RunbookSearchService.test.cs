@@ -1,5 +1,6 @@
 using Polly.CircuitBreaker;
 using StepWise.Search;
+using System.ClientModel;
 using Xunit;
 
 namespace StepWise.Services;
@@ -64,7 +65,7 @@ public class RunbookSearchServiceTests
     [Fact]
     public void PrepareQueryInput_UsesQueryPrefixWithinCompleteTokenCount()
     {
-        var provider = SemanticEmbeddingProvider.CreateNomic();
+        var provider = NomicEmbeddingProfile.Create();
 
         var prepared = provider.PrepareQueryInput("recover the API");
 
@@ -77,6 +78,12 @@ public class RunbookSearchServiceTests
     public void ShouldFallBackToFullText_OpenCircuit_ReturnsTrue()
     {
         Assert.True(RunbookSearchService.ShouldFallBackToFullText(new BrokenCircuitException()));
+    }
+
+    [Fact]
+    public void ShouldFallBackToFullText_OpenAiHttpFailure_ReturnsTrue()
+    {
+        Assert.True(RunbookSearchService.ShouldFallBackToFullText(new ClientResultException("TEI failed")));
     }
 
     private static SearchCandidate Candidate(int id, string? semanticText = null) => new(

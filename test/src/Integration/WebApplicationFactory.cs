@@ -12,6 +12,7 @@ using StepWise.Configuration.Options;
 using StepWise.Search;
 using StepWise.Services.Mail;
 using AppHostProgram = AppHost::Program;
+using TeiEmbeddingResource = AppHost::StepWise.AppHost.TeiEmbeddingResource;
 
 namespace StepWise.Server.Test;
 
@@ -69,7 +70,7 @@ public class SemanticIntegrationCollection : ICollectionFixture<SemanticIntegrat
 public class SemanticIntegrationFixture : IAsyncLifetime
 {
     private AspirePostgres? _database;
-    private SemanticAspireOllama? _ollama;
+    private SemanticAspireTei? _tei;
     private SemanticWebApplicationFactory? _factory;
 
     public SemanticWebApplicationFactory Factory =>
@@ -80,8 +81,8 @@ public class SemanticIntegrationFixture : IAsyncLifetime
         try
         {
             _database = await AspirePostgres.StartAsync();
-            _ollama = await SemanticAspireOllama.StartAsync();
-            _factory = new(_database.ConnectionString, _ollama.ConnectionString);
+            _tei = await SemanticAspireTei.StartAsync();
+            _factory = new(_database.ConnectionString, _tei.ConnectionString);
         }
         catch
         {
@@ -97,9 +98,9 @@ public class SemanticIntegrationFixture : IAsyncLifetime
             await _factory.DisposeAsync();
         }
 
-        if (_ollama is not null)
+        if (_tei is not null)
         {
-            await _ollama.DisposeAsync();
+            await _tei.DisposeAsync();
         }
 
         if (_database is not null)
@@ -171,11 +172,11 @@ public class AspirePostgres : IAsyncDisposable
     public ValueTask DisposeAsync() => _builder.DisposeAsync();
 }
 
-public class SemanticAspireOllama : IAsyncDisposable
+public class SemanticAspireTei : IAsyncDisposable
 {
     private readonly IDistributedApplicationTestingBuilder _builder;
 
-    private SemanticAspireOllama(IDistributedApplicationTestingBuilder builder, string connectionString)
+    private SemanticAspireTei(IDistributedApplicationTestingBuilder builder, string connectionString)
     {
         _builder = builder;
         ConnectionString = connectionString;
@@ -183,7 +184,7 @@ public class SemanticAspireOllama : IAsyncDisposable
 
     public string ConnectionString { get; }
 
-    public static async Task<SemanticAspireOllama> StartAsync(CancellationToken cancellationToken = default)
+    public static async Task<SemanticAspireTei> StartAsync(CancellationToken cancellationToken = default)
     {
         const string modelResourceName = "semantic-test-embeddings";
         var builder = await DistributedApplicationTestingBuilder.CreateAsync<AppHostProgram>(
@@ -197,11 +198,10 @@ public class SemanticAspireOllama : IAsyncDisposable
         try
         {
             builder.Resources.Clear();
-            var ollama = builder.AddOllama("test-ollama")
-                .WithDataVolume("stepwise-test-ollama-models");
-            ollama.AddModel(
+            TeiEmbeddingResource.AddTeiEmbedding(
+                builder,
                 modelResourceName,
-                SemanticEmbeddingProvider.NomicModel);
+                "stepwise-test-tei-models");
 
             var application = await builder.BuildAsync(cancellationToken);
             await application.StartAsync(cancellationToken);
@@ -212,10 +212,8 @@ public class SemanticAspireOllama : IAsyncDisposable
                 modelResourceName,
                 timeout.Token);
 
-            var connectionString = await application.GetConnectionStringAsync(
-                modelResourceName,
-                cancellationToken)
-                ?? throw new InvalidOperationException("Aspire did not provide the Ollama connection string.");
+            var endpoint = application.GetEndpoint(modelResourceName, "http");
+            var connectionString = $"Endpoint={new Uri(endpoint, "/v1")};Model={TeiEmbeddingResource.ModelId}";
 
             return new(builder, connectionString);
         }
@@ -239,7 +237,7 @@ public class CustomWebApplicationFactory<TProgram>
     (
         string connectionString,
         string environment = "Test",
-        string embeddingConnectionString = "Endpoint=http://127.0.0.1:1;Model=nomic-embed-text:v1.5")
+        string embeddingConnectionString = "Endpoint=http://127.0.0.1:1/v1;Model=nomic-ai/nomic-embed-text-v1.5")
     : WebApplicationFactory<TProgram> where TProgram : class
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -279,7 +277,7 @@ public class SemanticWebApplicationFactory(
         {
             services.PostConfigure<AuthOptions>(options => options.AutoCreateUserOrg = true);
             services.Configure<HttpClientFactoryOptions>(
-                SemanticEmbeddingClient.HttpClientName,
+                OpenAiEmbeddingClient.HttpClientName,
                 options => options.HttpMessageHandlerBuilderActions.Add(httpBuilder =>
                     httpBuilder.AdditionalHandlers.Add(new SemanticEmbeddingFailureHandler(EmbeddingFailure))));
         });
@@ -289,20 +287,29 @@ public class SemanticWebApplicationFactory(
 public class SemanticEmbeddingFailureState
 {
     public bool Enabled { get; set; }
+    public string? ResponseBody { get; set; }
+    public int? FailAfterRequests { get; set; }
     public TimeSpan Delay { get; set; }
+    public int RequestCount => _requestCount;
     public Task RequestStarted => _requestStarted.Task;
     public Task CancellationObserved => _cancellationObserved.Task;
 
+    private int _requestCount;
     private TaskCompletionSource _requestStarted = CreateSignal();
     private TaskCompletionSource _cancellationObserved = CreateSignal();
 
     public void ResetObservations()
     {
+        Interlocked.Exchange(ref _requestCount, 0);
         Interlocked.Exchange(ref _requestStarted, CreateSignal());
         Interlocked.Exchange(ref _cancellationObserved, CreateSignal());
     }
 
-    public void ObserveRequest() => _requestStarted.TrySetResult();
+    public int ObserveRequest()
+    {
+        _requestStarted.TrySetResult();
+        return Interlocked.Increment(ref _requestCount);
+    }
 
     public void ObserveCancellation() => _cancellationObserved.TrySetResult();
 
@@ -316,7 +323,7 @@ public class SemanticEmbeddingFailureHandler(SemanticEmbeddingFailureState state
         HttpRequestMessage request,
         CancellationToken cancellationToken)
     {
-        state.ObserveRequest();
+        var requestNumber = state.ObserveRequest();
         try
         {
             if (state.Delay > TimeSpan.Zero)
@@ -330,7 +337,15 @@ public class SemanticEmbeddingFailureHandler(SemanticEmbeddingFailureState state
             throw;
         }
 
-        return state.Enabled
+        if (state.ResponseBody is { } body)
+        {
+            return new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json"),
+            };
+        }
+
+        return state.Enabled || requestNumber > state.FailAfterRequests
             ? new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable)
             : await base.SendAsync(request, cancellationToken);
     }

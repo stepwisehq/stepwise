@@ -19,8 +19,8 @@ public class RunbookService(
     StepWiseDbContext db,
     OrchestrationService orch,
     SemanticChunker semanticChunker,
-    SemanticEmbeddingProvider semanticProvider,
-    SemanticEmbeddingClient semanticClient,
+    NomicEmbeddingProfile semanticProvider,
+    OpenAiEmbeddingClient semanticClient,
     RunbookSearchService runbookSearch) {
     private readonly IAuthorizationService _auth = auth;
     private ClaimsPrincipal User => user.User;
