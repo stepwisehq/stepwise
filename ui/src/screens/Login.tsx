@@ -11,6 +11,7 @@ import { useEffect, useState } from "react"
 import { AuthInfoDto } from "@/client"
 import { useRootStore } from "@/hooks/useStores"
 import { SwRadio, SwRadioGroup } from "@/components/RadioGroup/RadioGroup"
+import { getAuthReturnPath } from "./auth/navigation"
 
 
 export const LoginScreen = () => {
@@ -34,12 +35,7 @@ export const LoginScreen = () => {
     }, [])
 
     const continueTo = () => {
-        const returnUrl = params.get('returnUrl')
-        if (returnUrl) {
-            navigate(returnUrl)
-        } else {
-            navigate('/')
-        }
+        navigate(getAuthReturnPath(params.get('returnUrl')))
     }
 
     const googleAuth = auth?.methods.find(m => m.provider == 'Google')

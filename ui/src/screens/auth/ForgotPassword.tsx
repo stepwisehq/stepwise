@@ -1,6 +1,7 @@
 import { useAuthStore } from "@/hooks/useStores"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { ForgotPasswordForm } from "./ForgotPasswordForm"
+import { getAuthReturnPath } from "./navigation"
 
 export const ForgotPasswordScreen = () => {
     const auth = useAuthStore()
@@ -12,12 +13,7 @@ export const ForgotPasswordScreen = () => {
     const navigate = useNavigate()
 
     const continueTo = () => {
-        const continueTo = params.get('continueTo')
-        if (continueTo) {
-            navigate(continueTo)
-        } else {
-            navigate('/')
-        }
+        navigate(getAuthReturnPath(params.get('continueTo')))
     }
 
     return (

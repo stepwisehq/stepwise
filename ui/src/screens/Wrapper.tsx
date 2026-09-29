@@ -1,10 +1,9 @@
 import { PropsWithChildren, useContext, useEffect, useMemo } from "react"
 import { Shell } from "./Shell"
-import { createSearchParams, useLocation, useMatches, useNavigate, useNavigationType, useParams } from "react-router-dom"
+import { createSearchParams, NavigationType, useLocation, useNavigate, useNavigationType, useParams } from "react-router-dom"
 import { OrgContext, WorkspaceContext } from "@/contexts"
 import { RoutePath } from "@/routes"
 import { useAppStore } from "@/stores/AppStore"
-import { Action } from "@remix-run/router"
 
 
 interface Props extends PropsWithChildren {
@@ -25,7 +24,7 @@ export const Wrapper = ({children, routePath}: Props) => {
             navigate({
                 pathname: '/auth/login',
                 search: createSearchParams({
-                    continueTo: location.pathname
+                    returnUrl: `${location.pathname}${location.search}${location.hash}`
                 }).toString()
             })
         }
@@ -34,7 +33,7 @@ export const Wrapper = ({children, routePath}: Props) => {
     useMemo(() => {
         console.timeEnd("Navigate")
 
-        if (navType != Action.Pop) return
+        if (navType != NavigationType.Pop) return
 
         if (routePath == RoutePath.WorkspaceActivity)
             app.setScreen('activity')
