@@ -2,18 +2,14 @@ import { useNavigate, useSearchParams } from "react-router-dom"
 import { RegistrationForm } from "./RegistrationForm"
 import { Logo } from "@/components/Logo"
 import { Link } from "@/components/Link"
+import { getAuthReturnPath } from "./navigation"
 
 export const RegistrationScreen = () => {
     const [params, _] = useSearchParams()
     const navigate = useNavigate()
 
     const continueTo = () => {
-        const continueTo = params.get('continueTo')
-        if (continueTo) {
-            navigate(continueTo)
-        } else {
-            navigate('/')
-        }
+        navigate(getAuthReturnPath(params.get('continueTo')))
     }
 
     return (

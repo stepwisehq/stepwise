@@ -2,12 +2,12 @@ import { StepWiseClient } from "@/client"
 import { action, observable } from "mobx"
 import { createUseStore } from "./util"
 
-import { Router } from '@remix-run/router'
+import type { DataRouter } from 'react-router-dom'
 import { OrgCtx } from "./OrgCtx"
 
 type Screen = 'runbook' | 'activity'
 
-export interface IAppRouter extends Pick<Router, 'navigate'> {}
+export interface IAppRouter extends Pick<DataRouter, 'navigate'> {}
 
 export class AppStore {
     @observable accessor screen: Screen = 'runbook'

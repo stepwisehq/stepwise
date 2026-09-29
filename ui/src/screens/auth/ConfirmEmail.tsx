@@ -3,6 +3,7 @@ import { RoutePath, Routes } from "@/routes"
 import { LoginWidget } from "@/widgets/Login"
 import { useEffect } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
+import { getAuthReturnPath } from "./navigation"
 
 export const ConfirmEmailScreen = () => {
     const auth = useAuthStore()
@@ -24,12 +25,7 @@ export const ConfirmEmailScreen = () => {
     const navigate = useNavigate()
 
     const continueTo = () => {
-        const continueTo = params.get('continueTo')
-        if (continueTo) {
-            navigate(continueTo)
-        } else {
-            navigate('/')
-        }
+        navigate(getAuthReturnPath(params.get('continueTo')))
     }
 
     return (

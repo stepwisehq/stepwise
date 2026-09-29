@@ -11,6 +11,8 @@ import { StoryClient } from '@/stories/StoryClient'
 const router = createMemoryRouter([{}])
 
 const rootStore = new RootStore(StoryClient, router)
+rootStore.orgCtx.orgId = 1
+StoryClient.xSwOrgId = 1
 rootStore.workspaceCtx.setMode(WorkspaceMode.Write)
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
@@ -48,7 +50,7 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
     args: {
-        doc: {id: "0", version: 0, orgId: 0, content: '<b>Foo</b>'},
+        doc: {id: "00000000-0000-0000-0000-000000000001", version: 0, orgId: 1, content: '<b>Foo</b>'},
         collaborative: false,
     },
 

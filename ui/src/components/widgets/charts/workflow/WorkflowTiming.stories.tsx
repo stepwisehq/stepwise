@@ -1,11 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
 import { WorkflowTimingContent } from './WorkflowTiming'
-import { UploadStore } from '@/stores/Upload'
-import { ExecutionReportDto } from '@/client'
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useLayoutEffect } from 'react'
 import { ThemeCtx, ThemeStore } from '@/stores/Theme'
-import { StoryClient, loadStoryClient } from '@/stories/StoryClient'
+import { workflowReportFixture } from './reportFixture'
 
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
@@ -13,7 +11,6 @@ const meta = {
     title: 'Widgets/Charts/WorkflowTiming',
     component: WorkflowTimingContent,
     tags: ['autodocs'],
-    loaders: [loadStoryClient],
     parameters: {
         layout: 'fullscreen'
     },
@@ -39,18 +36,5 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default = {
-    render: (args: any) => {
-        const client = StoryClient
-
-        const [data, setData] = useState<Nullable<ExecutionReportDto[]>>(null)
-
-        useEffect(() => {
-            (async () => {
-                const data = await client.workflowHistoryGet(client.xSwOrgId, '9d984484-b837-4f25-bc77-3d360520dce6')
-                setData(data)
-            })()
-        },[])
-
-        return <WorkflowTimingContent {...args} report={data}/>
-    }
+    render: (args: any) => <WorkflowTimingContent {...args} report={workflowReportFixture}/>
 }

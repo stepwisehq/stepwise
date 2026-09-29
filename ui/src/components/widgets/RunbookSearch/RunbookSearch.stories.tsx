@@ -61,3 +61,17 @@ export const Loading: Story = {
         autoFocus: false,
     },
 }
+
+export const HostileMarkup: Story = {
+    args: {
+        items: [{
+            id: 'hostile-result',
+            orgId: 1,
+            workspaceId: 1,
+            name: 'Sanitized search result',
+            preview: '<b>Highlighted</b><img src=x onerror="document.body.dataset.xss=\'true\'">'
+                + '<script>document.body.dataset.xss=\'true\'</script><a href="javascript:alert(1)">link</a>',
+        }],
+        autoFocus: false,
+    },
+}
