@@ -142,6 +142,7 @@ The shared lockfile changed only through targeted pnpm operations. The prose imp
 | Final `pnpm --dir ui test:run` | Passed: 8 files, 25 tests |
 | Final `pnpm --dir ui build` | Passed with the same source-map and chunk-size warnings |
 | Final `pnpm --dir ui build-storybook --disable-telemetry` | Passed with the same chunk-size warning |
+| Storybook `play` interactions | Passed: AlertDialog trigger actions, Button render-prop composition, and Panel resizing all finished without browser or Storybook errors |
 | Final `git diff --check` | Passed |
 | Audit | Improved from 79 findings (1 critical, 32 high, 40 moderate, 6 low) to 38 (0 critical, 21 high, 15 moderate, 2 low) |
 
