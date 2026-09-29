@@ -1,5 +1,9 @@
 using System.Data.Common;
+using System.ClientModel;
+using System.ClientModel.Primitives;
 using Microsoft.EntityFrameworkCore;
+using OpenAI;
+using OpenAI.Embeddings;
 using StepWise.Data.Models;
 using StepWise.Services.FullTextSearch;
 
@@ -10,17 +14,36 @@ public static class SearchFeature {
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString(SemanticEmbeddingProvider.NomicConnectionName)
+        var connectionString = configuration.GetConnectionString(NomicEmbeddingProfile.ConnectionName)
             ?? throw new InvalidOperationException(
-                $"Connection string '{SemanticEmbeddingProvider.NomicConnectionName}' is required.");
+                $"Connection string '{NomicEmbeddingProfile.ConnectionName}' is required.");
         var connection = new DbConnectionStringBuilder { ConnectionString = connectionString };
-        var endpoint = connection["Endpoint"] as string
-            ?? throw new InvalidOperationException("The Ollama connection string must contain an Endpoint.");
+        var endpoint = (connection.TryGetValue("Endpoint", out var endpointValue) ? endpointValue as string : null)
+            ?? throw new InvalidOperationException("The embedding connection string must contain an Endpoint.");
+        var model = (connection.TryGetValue("Model", out var modelValue) ? modelValue as string : null)
+            ?? throw new InvalidOperationException("The embedding connection string must contain a Model.");
+        var apiKey = connection.TryGetValue("ApiKey", out var apiKeyValue)
+            ? apiKeyValue as string ?? "local-tei"
+            : "local-tei";
 
-        services.AddSingleton(SemanticEmbeddingProvider.CreateNomic());
+        services.AddSingleton(NomicEmbeddingProfile.Create());
         services.AddSingleton<SemanticChunker>();
-        services.AddHttpClient<SemanticEmbeddingClient>(SemanticEmbeddingClient.HttpClientName, client =>
-            client.BaseAddress = new Uri(endpoint.EndsWith('/') ? endpoint : endpoint + "/"));
+        services.AddHttpClient(OpenAiEmbeddingClient.HttpClientName)
+            .AddAsKeyed(ServiceLifetime.Transient);
+        services.AddTransient<EmbeddingClient>(serviceProvider =>
+        {
+            var httpClient = serviceProvider
+                .GetRequiredKeyedService<HttpClient>(OpenAiEmbeddingClient.HttpClientName);
+            var options = new OpenAIClientOptions
+            {
+                Endpoint = new Uri(endpoint),
+                RetryPolicy = new ClientRetryPolicy(0),
+                Transport = new HttpClientPipelineTransport(httpClient),
+            };
+
+            return new EmbeddingClient(model, new ApiKeyCredential(apiKey), options);
+        });
+        services.AddTransient<OpenAiEmbeddingClient>();
         return services;
     }
 

@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using OpenAI.Embeddings;
 using Microsoft.Extensions.DependencyInjection;
 using Pgvector;
 using StepWise.Data.Models;
@@ -10,6 +11,7 @@ using StepWise.Prose;
 using StepWise.Prose.Model;
 using StepWise.Search;
 using StepWise.Services;
+using System.ClientModel;
 
 namespace StepWise.Server.Test;
 
@@ -27,7 +29,7 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         var version = await AddDraftAsync(testRunbook.Runbook.DocId, documentJson);
 
         var prose = _factory.Services.GetRequiredService<ProseMirror>();
-        var localChunks = new SemanticChunker(_factory.Services.GetRequiredService<SemanticEmbeddingProvider>())
+        var localChunks = new SemanticChunker(_factory.Services.GetRequiredService<NomicEmbeddingProfile>())
             .Chunk(Node.FromJSON(prose.Schemas["v0"], NodeDto.FromJson(documentJson)));
 
         var response = await testRunbook.Client.PostAsync(PublishPath(testRunbook), null);
@@ -60,7 +62,7 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
             Assert.Equal(localChunk.Text, storedChunk.Text);
             Assert.Equal(localChunk.From, storedChunk.FromPosition);
             Assert.Equal(localChunk.To, storedChunk.ToPosition);
-            Assert.Equal(SemanticEmbeddingProvider.NomicDimensions, storedChunk.Vector.ToArray().Length);
+            Assert.Equal(NomicEmbeddingProfile.Dimensions, storedChunk.Vector.ToArray().Length);
             Assert.All(storedChunk.Vector.ToArray(), value => Assert.True(float.IsFinite(value)));
             Assert.Equal(
                 storedChunk.Text,
@@ -211,6 +213,74 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
     }
 
     [Fact]
+    public async Task FailedLaterEmbeddingBatch_RollsBackPublicationFtsAndEmbeddings()
+    {
+        var testRunbook = await CreateRunbookAsync("semantic later batch rollback");
+        await PublishDraftAsync(testRunbook, CreateDocument("stable published content"));
+
+        var before = await ReadIndexStateAsync(testRunbook);
+        var paragraphs = Enumerable.Range(0, OpenAiEmbeddingClient.MaxBatchSize + 1)
+            .Select(index => new string((char)('a' + index % 26), 1_844))
+            .ToArray();
+        var documentJson = CreateDocument(paragraphs);
+        var prose = _factory.Services.GetRequiredService<ProseMirror>();
+        var chunks = new SemanticChunker(_factory.Services.GetRequiredService<NomicEmbeddingProfile>())
+            .Chunk(Node.FromJSON(prose.Schemas["v0"], NodeDto.FromJson(documentJson)));
+        Assert.Equal(OpenAiEmbeddingClient.MaxBatchSize + 1, chunks.Count);
+        await AddDraftAsync(testRunbook.Runbook.DocId, documentJson);
+
+        var failure = _factory.EmbeddingFailure;
+        failure.ResetObservations();
+        failure.FailAfterRequests = 1;
+        HttpResponseMessage response;
+        try
+        {
+            response = await testRunbook.Client.PostAsync(PublishPath(testRunbook), null);
+        }
+        finally
+        {
+            failure.FailAfterRequests = null;
+        }
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.True(failure.RequestCount > 1);
+        var after = await ReadIndexStateAsync(testRunbook);
+        Assert.Equal(before.PublishedVersion, after.PublishedVersion);
+        Assert.Equal(before.PublicationCount, after.PublicationCount);
+        Assert.Equal(before.FtsName, after.FtsName);
+        Assert.Equal(before.FtsDocument, after.FtsDocument);
+        AssertEmbeddingEqual(before.Embedding, after.Embedding);
+    }
+
+    [Fact]
+    public async Task TeiTokenUsage_RepresentativePreparedInputs_MatchesBundledTokenizer()
+    {
+        var provider = _factory.Services.GetRequiredService<NomicEmbeddingProfile>();
+        var client = _factory.Services.GetRequiredService<EmbeddingClient>();
+        var inputs = new[]
+        {
+            provider.PrepareDocumentInput("API service recovery"),
+            provider.PrepareQueryInput("recover the API"),
+        };
+
+        var generated = (await client.GenerateEmbeddingsAsync(inputs)).Value;
+
+        Assert.Equal(inputs.Sum(provider.CountTokens), generated.Usage.InputTokenCount);
+        Assert.All(generated, embedding => Assert.Equal(NomicEmbeddingProfile.Dimensions, embedding.ToFloats().Length));
+    }
+
+    [Fact]
+    public async Task TeiInputBeyondModelLimit_FailsWithoutTruncation()
+    {
+        var provider = _factory.Services.GetRequiredService<NomicEmbeddingProfile>();
+        var client = _factory.Services.GetRequiredService<EmbeddingClient>();
+        var input = provider.PrepareDocumentInput(string.Join(' ', Enumerable.Repeat("service", 8_200)));
+        Assert.True(provider.CountTokens(input) > 8_192);
+
+        await Assert.ThrowsAsync<ClientResultException>(() => client.GenerateEmbeddingsAsync([input]));
+    }
+
+    [Fact]
     public async Task Search_UsesBestPublishedChunkAndKeepsResultsUniqueAndTenantIsolated()
     {
         var bestChunkRunbook = await CreateRunbookAsync("semantic best chunk");
@@ -224,8 +294,8 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         await AddDraftAsync(bestChunkRunbook.Runbook.DocId, CreateDocument("draft-only secret"));
 
         const string query = "xylophonic quasar procedure";
-        var provider = _factory.Services.GetRequiredService<SemanticEmbeddingProvider>();
-        var client = _factory.Services.GetRequiredService<SemanticEmbeddingClient>();
+        var provider = _factory.Services.GetRequiredService<NomicEmbeddingProfile>();
+        var client = _factory.Services.GetRequiredService<OpenAiEmbeddingClient>();
         var queryVector = await client.EmbedQueryAsync(provider.PrepareQueryInput(query));
         var oppositeVector = queryVector.Select(value => -value).ToArray();
 
@@ -247,8 +317,10 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         Assert.DoesNotContain("draft-only secret", results[0].Text);
     }
 
-    [Fact]
-    public async Task Search_QueryEmbeddingFailure_ReturnsRankedFullTextRunbookWithoutEmbedding()
+    [Theory]
+    [InlineData(null)]
+    [InlineData("[]")]
+    public async Task Search_QueryEmbeddingFailure_ReturnsRankedFullTextRunbookWithoutEmbedding(string? responseBody)
     {
         var testRunbook = await CreateRunbookAsync("unindexed placeholder");
         var rename = await testRunbook.Client.PutAsJsonAsync(
@@ -258,6 +330,7 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         Assert.Null(await ReadEmbeddingAsync(testRunbook.Runbook.DocId));
 
         _factory.EmbeddingFailure.Enabled = true;
+        _factory.EmbeddingFailure.ResponseBody = responseBody;
         HttpResponseMessage response;
         try
         {
@@ -266,6 +339,7 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         finally
         {
             _factory.EmbeddingFailure.Enabled = false;
+            _factory.EmbeddingFailure.ResponseBody = null;
         }
 
         response.EnsureSuccessStatusCode();
@@ -466,7 +540,7 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
                     Text = "document cascade",
                     FromPosition = 0,
                     ToPosition = 1,
-                    Vector = new Vector(new float[SemanticEmbeddingProvider.NomicDimensions]),
+                    Vector = new Vector(new float[NomicEmbeddingProfile.Dimensions]),
                 },
             ],
         });

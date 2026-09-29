@@ -4,7 +4,7 @@ namespace StepWise.Search;
 
 public record SemanticChunk(string Text, int From, int To, int TokenCount);
 
-public class SemanticChunker(SemanticEmbeddingProvider provider)
+public class SemanticChunker(NomicEmbeddingProfile provider)
 {
     private readonly int _characterTarget = (int)Math.Floor(provider.MaxTokens * 0.9);
 

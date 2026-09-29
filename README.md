@@ -67,9 +67,26 @@ aspire start --isolated --apphost StepWise.AppHost/StepWise.AppHost.csproj --non
 Inspect the allocated endpoints and wait for readiness before using them:
 
 ```bash
+aspire wait feature-embeddings --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
 aspire wait server --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
 aspire wait ui --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
 aspire describe --format Json --include-hidden --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
+```
+
+Aspire runs the CPU build of Hugging Face Text Embeddings Inference (TEI) for
+semantic search and downloads the pinned `nomic-ai/nomic-embed-text-v1.5` revision
+into the `stepwise-tei-models` Docker volume on first startup. Model loading can take
+several minutes the first time; the server waits for TEI's `/health` endpoint. Aspire
+supplies the dynamically allocated OpenAI-compatible API base URL to the server as
+`ConnectionStrings__feature-embeddings`.
+
+For a server started without Aspire, set the complete API base URL ending in `/v1`
+and the served Hugging Face model ID:
+
+```bash
+dotnet user-secrets set --project server/StepWise.Server.csproj \
+  'ConnectionStrings:feature-embeddings' \
+  'Endpoint=http://localhost:8080/v1;Model=nomic-ai/nomic-embed-text-v1.5'
 ```
 
 Resource restarts retain the running database. Stop only the AppHost selected by its
@@ -87,8 +104,10 @@ uses HTTP; use Aspire for the full HTTPS development environment.
 ### Tests
 
 Integration tests start randomized, disposable PostgreSQL resources through Aspire;
-they do not require a database on localhost:5432. These tests do not start the full
-AppHost stack or Vite and do not require a TLS certificate.
+semantic integration tests also start the pinned TEI CPU container and reuse the
+`stepwise-test-tei-models` Docker volume. The first semantic test run downloads the
+container image and model. Tests do not require services on fixed localhost ports,
+the full AppHost stack, Vite, or a TLS certificate.
 
 ```bash
 dotnet test StepWise.sln -m:1 --configuration Debug --no-restore

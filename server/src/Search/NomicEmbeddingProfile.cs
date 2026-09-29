@@ -3,22 +3,22 @@ using FastBertTokenizer;
 
 namespace StepWise.Search;
 
-public class SemanticEmbeddingProvider(BertTokenizer tokenizer, int maxTokens)
+public class NomicEmbeddingProfile(BertTokenizer tokenizer, int maxTokens)
 {
-    public const string NomicConnectionName = "feature-embeddings";
-    public const string NomicModel = "nomic-embed-text:v1.5";
-    public const string NomicDocumentPrefix = "search_document: ";
-    public const string NomicQueryPrefix = "search_query: ";
-    public const int NomicDimensions = 768;
-    public const int NomicMaxTokens = 2_048;
+    public const string ConnectionName = "feature-embeddings";
+    public const string ModelId = "nomic-ai/nomic-embed-text-v1.5";
+    public const string DocumentPrefix = "search_document: ";
+    public const string QueryPrefix = "search_query: ";
+    public const int Dimensions = 768;
+    public const int DefaultMaxTokens = 2_048;
 
     public int MaxTokens { get; } = maxTokens > 0
         ? maxTokens
         : throw new ArgumentOutOfRangeException(nameof(maxTokens));
 
-    public static SemanticEmbeddingProvider CreateNomic() => CreateNomic(NomicMaxTokens);
+    public static NomicEmbeddingProfile Create() => Create(DefaultMaxTokens);
 
-    internal static SemanticEmbeddingProvider CreateNomic(int maxTokens)
+    internal static NomicEmbeddingProfile Create(int maxTokens)
     {
         var tokenizerPath = Path.Combine(
             AppContext.BaseDirectory,
@@ -62,9 +62,9 @@ public class SemanticEmbeddingProvider(BertTokenizer tokenizer, int maxTokens)
         }
     }
 
-    public string PrepareDocumentInput(string text) => NomicDocumentPrefix + text;
+    public string PrepareDocumentInput(string text) => DocumentPrefix + text;
 
-    public string PrepareQueryInput(string text) => NomicQueryPrefix + text;
+    public string PrepareQueryInput(string text) => QueryPrefix + text;
 
     public int CountDocumentTokens(string text) => CountTokens(PrepareDocumentInput(text));
 }

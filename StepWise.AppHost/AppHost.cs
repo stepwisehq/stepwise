@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Configuration;
+using StepWise.AppHost;
 
 #pragma warning disable ASPIRECERTIFICATES001
 
@@ -30,9 +31,9 @@ else
 
 var db = postgres.AddDatabase("stepwise");
 
-var ollama = builder.AddOllama("ollama")
-    .WithDataVolume("stepwise-ollama-models");
-var featureEmbeddings = ollama.AddModel("feature-embeddings", "nomic-embed-text:v1.5");
+var featureEmbeddings = builder.AddTeiEmbedding(
+    TeiEmbeddingResource.ConnectionName,
+    "stepwise-tei-models");
 
 var smtp = builder.AddContainer("smtp", "rnwood/smtp4dev")
     .WithHttpEndpoint(port: 3000, targetPort: 80)
@@ -42,7 +43,9 @@ var smtpEndpoint = smtp.GetEndpoint("smtp");
 var server = builder.AddProject<Projects.StepWise_Server>("server")
     .WithReference(db, connectionName: "DefaultConnection")
     .WaitFor(db)
-    .WithReference(featureEmbeddings)
+    .WithEnvironment(
+        $"ConnectionStrings__{TeiEmbeddingResource.ConnectionName}",
+        featureEmbeddings.GetConnectionString())
     .WaitFor(featureEmbeddings)
     .WithEnvironment("SW_Mail__Smtp__Host", smtpEndpoint.Property(EndpointProperty.Host))
     .WithEnvironment("SW_Mail__Smtp__Port", smtpEndpoint.Property(EndpointProperty.Port))
