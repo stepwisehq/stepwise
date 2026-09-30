@@ -71,7 +71,7 @@ export const LoginScreen = () => {
 
                     ) : <></>}
                     <Logo />
-                    <div className="my-6 text-[2rem] font-medium text-indigo-800 dark:text-indigo-500 leading-6">Login</div>
+                    <h1 className="my-6 text-[2rem] font-medium text-indigo-800 dark:text-indigo-500 leading-6">Login</h1>
                     <div className="mt-6 mb-6 text-gray-600 dark:text-zinc-100"><span className="text-black bg-yellow-300 py-1 px-2 font-bold">Log In</span> to your account or <Link to="/auth/register" className="underline">Register</Link> for a new one.</div>
                     {developmentUsers.length > 0 &&
                         <div className="mb-6 w-80 rounded-lg border border-indigo-200 bg-indigo-50/70 p-4 dark:border-indigo-800 dark:bg-indigo-950/40">

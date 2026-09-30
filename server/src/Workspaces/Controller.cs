@@ -27,17 +27,14 @@ public class WorkspacesController : ControllerBase {
     [EndpointSummary("List Workspaces by Org")]
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{org:int}/[controller]", Name = "WorkspaceList")]
     public async Task<ActionResult<IEnumerable<WorkspaceDto>>> GetWorkspaceByOrg(int org) {
-        var authResult = await _authorizationService.AuthorizeAsync(User, org, WorkspaceOperations.List);
+        var authResult = await _authorizationService.AuthorizeAsync(User, new OrgKey(org), WorkspaceOperations.List);
         if (!authResult.Succeeded) return Forbid();
 
         return (await _context.Workspaces
             .Where(w => w.OrgId == org)
             .ToListAsync())
-            .Select(w => new WorkspaceDto {
-                Id = w.Id,
-                OrgId = w.OrgId,
-                Name = w.Name,
-            }).ToList();
+            .Select(WorkspaceDto.FromEntity)
+            .ToList();
     }
 
     [EndpointSummary("Get Workspace by Id")]
@@ -49,13 +46,7 @@ public class WorkspacesController : ControllerBase {
         var authResult = await _authorizationService.AuthorizeAsync(User, workspace, WorkspaceOperations.Read);
         if (!authResult.Succeeded) return Forbid();
 
-        var dto = new WorkspaceDto {
-            Id = workspace.Id,
-            OrgId = workspace.OrgId,
-            Name = workspace.Name,
-        };
-
-        return dto;
+        return WorkspaceDto.FromEntity(workspace);
     }
 
     [Tags("Workspaces", "Orgs")]
@@ -63,7 +54,7 @@ public class WorkspacesController : ControllerBase {
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/[controller]", Name = "WorkspaceCreate")]
     [ProducesResponseType(typeof(WorkspaceDto), 201)]
     public async Task<ActionResult<WorkspaceDto>> PostWorkspace(int orgId, [Required]WorkspaceCreateDto dto) {
-        var authResult = await _authorizationService.AuthorizeAsync(User, orgId, WorkspaceOperations.Create);
+        var authResult = await _authorizationService.AuthorizeAsync(User, new OrgKey(orgId), WorkspaceOperations.Create);
         if (!authResult.Succeeded) return Forbid();
 
         var workspace = new Workspace {
@@ -75,7 +66,10 @@ public class WorkspacesController : ControllerBase {
         _context.Workspaces.Add(workspace);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction("GetWorkspaceById", new { id = workspace.Id, }, workspace);
+        return CreatedAtAction(
+            nameof(GetWorkspaceById),
+            new { workspaceId = workspace.Id },
+            WorkspaceDto.FromEntity(workspace));
     }
 
     [EndpointSummary("Update Workspace by Id")]

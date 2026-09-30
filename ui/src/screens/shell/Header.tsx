@@ -68,7 +68,7 @@ const UserMenu = observer(() => {
     }
 
     return (<SwMenuTrigger>
-        <SwButton variant="icon" ><UserAvatar user={auth.user ?? undefined} /></SwButton>
+        <SwButton aria-label="Account menu" variant="icon"><UserAvatar user={auth.user ?? undefined} /></SwButton>
         <SwPopover>
             <div className="p-2">
                 <SwMenu onAction={handleSelect}>

@@ -114,6 +114,11 @@ dotnet test StepWise.sln -m:1 --configuration Debug --no-restore
 pnpm --dir ui test:run
 ```
 
+The TypeScript browser suite attaches to a separately running Aspire stack and exercises
+the real Vite UI, server, PostgreSQL database, and embedding model. See the
+[Playwright package guide](StepWise.Playwright/README.md) for setup, endpoint discovery,
+TLS options, commands, and test-data ownership.
+
 ### Storybook
 
 Storybook is an on-demand Aspire resource. After starting the AppHost (with
