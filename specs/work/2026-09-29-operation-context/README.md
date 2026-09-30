@@ -1,6 +1,6 @@
 # Unified operation context
 
-Started: 2026-09-29  
+Started: 2026-09-29
 Status: Proposed; not started
 
 ## Brief
@@ -90,4 +90,3 @@ Each phase should be reviewable and behavior-preserving. Do not combine this wit
 - Resource authorization continues to use persisted ownership and existing claims.
 - Background and cross-organization jobs retain explicit trusted behavior.
 - Tests demonstrate HTTP route/header precedence, SignalR scoping, background context construction, and absence of authorization behavior changes.
-
