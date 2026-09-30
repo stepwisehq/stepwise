@@ -8,7 +8,7 @@ namespace StepWise.Authorization;
 
 public class FileOperationRequirement: OperationAuthorizationRequirement {}
 
-public class FileLisRequirement : IAuthorizationRequirement {}
+public class FileListRequirement : IAuthorizationRequirement {}
 public class FileCreateRequirement : IAuthorizationRequirement {}
 
 public static class FileOperations {
@@ -20,14 +20,14 @@ public static class FileOperations {
     Update = new (){Name=CrudlOperationNames.Update};
     public static readonly FileOperationRequirement
     Delete = new () {Name=CrudlOperationNames.Delete};
-    public static readonly FileLisRequirement
+    public static readonly FileListRequirement
     List = new ();
 }
 
-public class FileListHandler : AuthorizationHandler<FileLisRequirement, OrgKey> {
+public class FileListHandler : AuthorizationHandler<FileListRequirement, OrgKey> {
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
-        FileLisRequirement requirement,
+        FileListRequirement requirement,
         OrgKey orgKey) {
 
         if (context.User == null || orgKey.Id == null)
@@ -40,10 +40,10 @@ public class FileListHandler : AuthorizationHandler<FileLisRequirement, OrgKey> 
     }
 }
 
-public class FileCreateHandler : AuthorizationHandler<FileLisRequirement, OrgKey> {
+public class FileCreateHandler : AuthorizationHandler<FileCreateRequirement, OrgKey> {
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
-        FileLisRequirement requirement,
+        FileCreateRequirement requirement,
         OrgKey orgKey) {
 
         if (context.User == null || orgKey.Id == null)

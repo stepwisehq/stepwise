@@ -31,13 +31,15 @@ export class HubClient {
     commit?: Commit
     buffer = new CommitBuffer()
     hub: SignalR.HubConnection
+    private disposed = false
 
     get editor() { return this.stateProvider.getState() }
 
     constructor(
         readonly doc: IDoc,
         readonly stateProvider: IStateProvider,
-        readonly mode: DocMode = DocMode.Read
+        readonly mode: DocMode = DocMode.Read,
+        readonly onError: (error: Error) => void = console.error
     ) {
 
         const modeStr = mode == DocMode.Read ? 'read' : 'write'
@@ -52,10 +54,12 @@ export class HubClient {
 
         this.hub.on('Commit', this.handleCommit)
         this.hub.on('Init', this.handleInit)
-        this.hub.start().then(this.onStart)
+        this.hub.onclose(this.handleClose)
+        this.hub.start().then(this.onStart).catch(this.reportError)
     }
 
     async close() {
+        this.disposed = true
         return this.hub.stop()
     }
 
@@ -69,7 +73,7 @@ export class HubClient {
 
         // @ts-ignore
         if (!window.pause)
-            this.sendCommit(commit).catch(e => {console.error(e)})
+            this.sendCommit(commit).catch(() => undefined)
     }
 
     async sendCommit(commit: Commit) {
@@ -79,7 +83,12 @@ export class HubClient {
             ...commit.toJSON()
         }
 
-        return this.hub.send('Commit', runbookCommit)
+        try {
+            await this.hub.invoke('Commit', runbookCommit)
+        } catch (error) {
+            this.reportError(error)
+            throw error
+        }
     }
 
     onStart = async () => {
@@ -110,7 +119,9 @@ export class HubClient {
         try {
             this.doCommit(commits)
             this.update()
-        } catch(e) {console.error(e)}
+        } catch(error) {
+            this.reportError(error)
+        }
     }
 
     private doCommit(commits: DocCommit[]) {
@@ -128,7 +139,7 @@ export class HubClient {
             })
             let tr = this.buffer.receiveCommit(this.editor, firstCommit, {mapSelectionBackward: true})
             if (tr) this.stateProvider.dispatch(tr)
-            if (this.buffer.commits.size > 0) this.sync()
+            if (this.buffer.commits.size > 0) this.sync().catch(this.reportError)
             // let tr = receiveCommitTransaction(this.editor, firstCommit, {mapSelectionBackward: true})
             // console.log('Chaining commits')
             // preparedCommits.forEach(c => {
@@ -137,9 +148,8 @@ export class HubClient {
             // })
             // console.log(`Dispatching ${preparedCommits.length} chained commits`)
             // this.stateProvider.dispatch(tr)
-        } catch(e) {
-            console.error(e)
-            throw e
+        } catch(error) {
+            throw error
         }
 
     }
@@ -152,6 +162,15 @@ export class HubClient {
                 steps: c.steps
             })
         })
+    }
+
+    private reportError = (error: unknown) => {
+        if (this.disposed) return
+        this.onError(error instanceof Error ? error : new Error(String(error)))
+    }
+
+    private handleClose = (error?: Error) => {
+        this.reportError(error ?? new Error('Collaboration connection closed.'))
     }
 }
 

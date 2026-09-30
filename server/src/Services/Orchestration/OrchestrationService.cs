@@ -22,14 +22,14 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
     private readonly JobService _jobs = jobs;
     private readonly IValidator<WorkflowSpec> _wfValidator = wfValidator;
 
-    public async Task<Run> CreateExecution(int orgId, Guid workflowId) {
+    public async Task<Run?> CreateExecution(int orgId, Guid workflowId) {
         var workflow = await _db.WorkflowRevisions
-            .Where(w => w.WorkflowId == workflowId)
+            .Where(w => w.OrgId == orgId && w.WorkflowId == workflowId)
             .OrderByDescending(w => w.Revision)
             .Take(1)
             .FirstOrDefaultAsync();
 
-        if (workflow is null) throw new Exception($"Workflow {workflowId} not found.");
+        if (workflow is null) return null;
 
         // Console.WriteLine(workflow.Dump());
 
@@ -56,16 +56,15 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         return execution;
     }
 
-    public async Task<RunAttachment> CreateExecutionAttachment(Guid userId, int orgId, FileCreateDto dto, PipeReader reader, Guid executionId, Guid? stepId = null) {
+    public async Task<RunAttachment> CreateExecutionAttachment(Guid userId, Run execution, FileCreateDto dto, PipeReader reader, Guid? stepId = null) {
         await using var tx = await _db.Database.BeginTransactionAsync();
 
-
-        var prefixKey = stepId is null ? executionId : stepId;
+        var prefixKey = stepId is null ? execution.Id : stepId;
 
         var name = $"{prefixKey}/{dto.Name}";
 
         var file = await _fs.SaveAsync(new() {
-            OrgId = orgId,
+            OrgId = execution.OrgId,
             ContainerName = "execution-attachments",
             Size = dto.ContentLength,
             MediaType = dto.MediaType,
@@ -78,7 +77,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
             OrgId = file.OrgId,
             AuthorId = userId,
             FileId = file.Id,
-            RunId = executionId,
+            RunId = execution.Id,
             StepId = stepId,
             File = file,
         };
@@ -94,7 +93,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
 
         var dbWorkflow = await _db.WorkflowRevisions
             .TagWith(UpdateTags.ForUpdate)
-            .Where(w => w.WorkflowId == workflowId)
+            .Where(w => w.OrgId == orgId && w.WorkflowId == workflowId)
             .OrderByDescending(w => w.Revision)
             .FirstOrDefaultAsync();
 
@@ -105,7 +104,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
 
         var workflow = new WorkflowRevision() {
             WorkflowId = dbWorkflow.WorkflowId,
-            OrgId = orgId,
+            OrgId = dbWorkflow.OrgId,
             AuthorId = authorId,
             Name = dbWorkflow.Name,
             Definition = definition,
@@ -119,10 +118,12 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         return workflow;
     }
 
-    public async Task Respond(int orgId, Guid executionId, Response response) {
+    public async Task<bool> Respond(int orgId, Guid executionId, Response response) {
         await using var tx = await _db.Database.UseExistingOrNewTransaction();
 
-        var execution = await _LoadForUpdate(executionId);
+        var execution = await _LoadForUpdate(executionId, orgId);
+        if (execution is null) return false;
+
         execution.Respond(response);
 
         var env = new RunEnvironment();
@@ -131,12 +132,15 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         await _db.SaveChangesAsync();
 
         await (tx?.CommitAsync() ?? Task.CompletedTask);
+        return true;
     }
 
-    public async Task Review(int orgId, Guid executionId, Review review) {
+    public async Task<bool> Review(int orgId, Guid executionId, Review review) {
         await using var tx = await _db.Database.UseExistingOrNewTransaction();
 
-        var execution = await _LoadForUpdate(executionId);
+        var execution = await _LoadForUpdate(executionId, orgId);
+        if (execution is null) return false;
+
         execution.Review(review);
 
         var env = new RunEnvironment();
@@ -145,6 +149,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         await _db.SaveChangesAsync();
 
         await (tx?.CommitAsync() ?? Task.CompletedTask);
+        return true;
     }
 
     public async Task TaskSucceed(Guid executionId, Guid token, ITaskResult result) {
@@ -165,10 +170,12 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         await (tx?.CommitAsync() ?? Task.CompletedTask);
     }
 
-    public async Task Stop(Guid executionId) {
+    public async Task<bool> Stop(int orgId, Guid executionId) {
         await using var tx = await _db.Database.UseExistingOrNewTransaction();
 
-        var execution = await _LoadForUpdate(executionId);
+        var execution = await _LoadForUpdate(executionId, orgId);
+        if (execution is null) return false;
+
         execution.Stop();
 
         var taskIds = execution.Steps.Where(s => s is TaskStep).Select(s => s.Id).ToList();
@@ -178,6 +185,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
 
         await _db.SaveChangesAsync();
         await (tx?.CommitAsync() ?? Task.CompletedTask);
+        return true;
     }
 
     public async Task<List<TaskWorkload>> GetTasks(int limit = 1) {
@@ -225,20 +233,28 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         }
     }
 
-    private async Task<Run> _LoadForUpdate(Guid executionId) {
-        await _db.Runs
-            .Where(e => e.Id == executionId)
-            .Select(e => e.Id)
-            .TagWith(UpdateTags.ForUpdate)
-            .FirstAsync();
+    private async Task<Run> _LoadForUpdate(Guid executionId) =>
+        await _LoadForUpdate(executionId, null)
+        ?? throw new InvalidOperationException($"Execution {executionId} not found.");
 
-        var execution = await _db.Runs
+    private async Task<Run?> _LoadForUpdate(Guid executionId, int? orgId) {
+        IQueryable<Run> Scope(IQueryable<Run> query) =>
+            orgId is int selectedOrgId ? query.Where(e => e.OrgId == selectedOrgId) : query;
+
+        var lockedExecutionId = await Scope(_db.Runs)
+            .Where(e => e.Id == executionId)
+            .Select(e => (Guid?)e.Id)
+            .TagWith(UpdateTags.ForUpdate)
+            .FirstOrDefaultAsync();
+
+        if (lockedExecutionId is null) return null;
+
+        var execution = await Scope(_db.Runs)
             .Include(e => e.Data)
             .Include(e => e.Workflow)
             .Include(e => e.Steps)
             .ThenInclude(e => e.Inputs)
-            .Where(e => e.Id == executionId)
-            .FirstAsync();
+            .SingleAsync(e => e.Id == lockedExecutionId);
 
         // await _db.ExecutionResponses.Where(e => e.ExecutionId == executionId).LoadAsync();
         execution.Init();

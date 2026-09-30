@@ -23,6 +23,7 @@ export const useStepWiseEditor = (
     options: Partial<EditorOptions> = {},
     deps: DependencyList = [],
     collaborative = true,
+    onCollaborationError?: (error: Error) => void,
 ) => {
     // const [editor, setEditor] = useState<StepWiseEditor | null>(null)
     const sw = useRootStore().sw
@@ -73,13 +74,14 @@ export const useStepWiseEditor = (
             ? new HubClient(doc, {
                 getState() { return instance.state as EditorState},
                 dispatch(tr) { instance.view.dispatch(tr) }},
-            [WorkspaceMode.Read, WorkspaceMode.Execute].includes(workspaceCtx.mode) ? DocMode.Read : DocMode.Write)
+            [WorkspaceMode.Read, WorkspaceMode.Execute].includes(workspaceCtx.mode) ? DocMode.Read : DocMode.Write,
+            onCollaborationError)
             : null
 
         instance.on('update', ()=> hubclient?.update())
 
         return [swEditor, hubclient]
-    }, [...deps, workspaceCtx.mode, doc?.id, doc?.version, collaborative])
+    }, [...deps, workspaceCtx.mode, doc?.id, doc?.version, collaborative, onCollaborationError])
 
     useEffect(() => {
         if (!editor) return
@@ -88,7 +90,7 @@ export const useStepWiseEditor = (
             editor.destroy()
             hubClient?.close()
         }
-    }, [...deps, workspaceCtx.mode, collaborative])
+    }, [editor, hubClient])
 
     return editor
 }

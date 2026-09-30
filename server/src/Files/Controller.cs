@@ -39,8 +39,15 @@ public class FilesController : ControllerBase {
     [HttpGet("/f/{orgId:int}/{fileId:Guid}", Name="FileGet")]
     public async Task<ActionResult> GetFile(int orgId, [FromRoute]Guid fileId) {
         if (fileId == Guid.Empty) return BadRequest();
+
+        var orgAuth = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
+        if (!orgAuth.Succeeded) return Forbid();
+
         var blob = await _db.Files.FindAsync(fileId);
-        if (blob == null) return NotFound();
+        if (blob is null || blob.OrgId != orgId) return NotFound();
+
+        var fileAuth = await _auth.AuthorizeAsync(User, blob, FileOperations.Read);
+        if (!fileAuth.Succeeded) return NotFound();
 
         Response.ContentType = blob.MediaType;
         Response.ContentLength = blob.Size;
@@ -77,8 +84,9 @@ public class FilesController : ControllerBase {
         await tx.CommitAsync();
 
         var link = _linkGen.GetUriByAction(
+            controller: "Files",
             action: nameof(GetFile),
-            values: new {id = file.Id}
+            values: new {orgId, fileId = file.Id}
         );
 
         if (link == null) return BadRequest();
