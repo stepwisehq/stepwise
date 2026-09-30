@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using StepWise.Data.Models;
 
 
 namespace StepWise.Dto;
@@ -10,6 +11,14 @@ public record WorkspaceDto {
     Name { get; init; }
     [Required]public required int
     OrgId { get; init; }
+
+    public static WorkspaceDto FromEntity(Workspace workspace) {
+        return new WorkspaceDto {
+            Id = workspace.Id,
+            Name = workspace.Name,
+            OrgId = workspace.OrgId,
+        };
+    }
 }
 
 public record WorkspaceCreateDto {

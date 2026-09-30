@@ -46,7 +46,7 @@ export const RunbookItemMenu = observer(({runbook, workspace, isHidden = false, 
 
     return (
     <SwMenuTrigger {...otherProps}>
-        <SwButton isQuiet isHidden={isHidden}><Icon icon={IconDots}/></SwButton>
+        <SwButton aria-label={`Runbook actions for ${runbook.name}`} isQuiet isHidden={isHidden}><Icon icon={IconDots}/></SwButton>
         <SwPopover>
             <div className="p-2">
                 <SwMenu autoFocus={true} onAction={handleSelect}>
