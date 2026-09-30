@@ -33,7 +33,8 @@ public class RunbookService(
 
         await using var tx = _db.Database.BeginTransaction();
 
-        var execution = await _orch.CreateExecution(runbook.OrgId, runbook.WorkflowId);
+        var execution = await _orch.CreateExecution(runbook.OrgId, runbook.WorkflowId)
+            ?? throw new InvalidOperationException("Runbook workflow not found.");
 
         var runbookEx = new RunbookRun {
             OrgId = runbook.OrgId,

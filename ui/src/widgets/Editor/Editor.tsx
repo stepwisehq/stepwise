@@ -48,10 +48,16 @@ export interface EditorProps {
 export const Editor = observer(({doc, layout = 'doc', collaborative = true}: EditorProps) => {
     const ref = React.useRef(null)
     const wrapperRef = React.useRef(null)
+    const [collaborationError, setCollaborationError] = React.useState<string>()
     const {dropProps} = useDrop({ref})
 
     const workspaceCtx = useContext(WorkspaceContext)!
     const mode = workspaceCtx.mode
+    const handleCollaborationError = React.useCallback((error: Error) => {
+        setCollaborationError(error.message)
+    }, [])
+
+    React.useEffect(() => setCollaborationError(undefined), [doc?.id, doc?.version])
 
     const editor = useStepWiseEditor(doc, {
         editorProps: {
@@ -102,7 +108,7 @@ export const Editor = observer(({doc, layout = 'doc', collaborative = true}: Edi
         ],
 
         content: doc?.content
-    }, [doc?.id], collaborative)
+    }, [doc?.id], collaborative, handleCollaborationError)
 
     workspaceCtx.setActiveEditor(editor)
 
@@ -110,6 +116,11 @@ export const Editor = observer(({doc, layout = 'doc', collaborative = true}: Edi
         <StepWiseEditorContext.Provider value={editor}>
             <div className="flex flex-col h-full w-full grow" {...dropProps}>
             <FormatBar/>
+            {collaborationError && (
+                <div role="alert" className="bg-red-50 px-4 py-2 text-sm text-red-700">
+                    Changes could not be saved: {collaborationError}
+                </div>
+            )}
             <div className='w-full h-full sw-editor__scroller'>
                 <div className="sw-editor__header"/>
                 <EditorContent editor={editor?.tipTap || null} className={clsx(

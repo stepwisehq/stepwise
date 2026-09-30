@@ -57,12 +57,12 @@ public class OrchestrationController (
 
         if (revision is null)
             workflow = await _db.WorkflowRevisions
-                .Where(w => w.WorkflowId == workflowId)
+                .Where(w => w.OrgId == orgId && w.WorkflowId == workflowId)
                 .OrderByDescending(w => w.Revision)
                 .FirstOrDefaultAsync();
         else
             workflow = await _db.WorkflowRevisions
-                .Where(w => w.WorkflowId == workflowId && w.Revision == revision)
+                .Where(w => w.OrgId == orgId && w.WorkflowId == workflowId && w.Revision == revision)
                 .FirstOrDefaultAsync();
 
         if (workflow is null) return NotFound($"Workflow {workflowId} not found.");
@@ -84,7 +84,7 @@ public class OrchestrationController (
 
         var dbWorkflow = await _db.WorkflowRevisions
             .TagWith(UpdateTags.ForUpdate)
-            .Where(w => w.WorkflowId == workflowId)
+            .Where(w => w.OrgId == orgId && w.WorkflowId == workflowId)
             .OrderByDescending(w => w.Revision)
             .FirstOrDefaultAsync();
 
@@ -95,7 +95,7 @@ public class OrchestrationController (
 
         var workflow = new WorkflowRevision() {
             WorkflowId = dbWorkflow.WorkflowId,
-            OrgId = orgId,
+            OrgId = dbWorkflow.OrgId,
             AuthorId = authorId,
             Name = dto.Name,
             Definition = definition,
@@ -143,6 +143,7 @@ public class OrchestrationController (
         if (!authResult.Succeeded) return Forbid();
 
         var run = await _orch.CreateExecution(orgId, id);
+        if (run is null) return NotFound();
 
         return run.ToDto();
     }
@@ -152,7 +153,7 @@ public class OrchestrationController (
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authResult.Succeeded) return Forbid();
 
-        await _orch.Stop(executionId);
+        if (!await _orch.Stop(orgId, executionId)) return NotFound();
 
         return true;
     }
@@ -167,16 +168,16 @@ public class OrchestrationController (
             .Include(e => e.Workflow)
             .Include(e => e.Steps)
             .ThenInclude(e => e.Inputs)
-            .Where(e => e.Id == id)
+            .Where(e => e.OrgId == _org.Id && e.Id == id)
             .FirstOrDefaultAsync();
         // await _db.ExecutionResponses.
         //     Where(e => e.ExecutionId == id)
         //     .Include(e => e.Author)
         //     .LoadAsync();
 
-        await _db.RunData.Where(d => d.RunId == id).LoadAsync();
-
         if (execution is null) return NotFound($"Execution {id} not found.");
+
+        await _db.RunData.Where(d => d.RunId == execution.Id).LoadAsync();
 
         var dto = execution.ToDto();
         return dto;
@@ -189,7 +190,14 @@ public class OrchestrationController (
         if (!authRes.Succeeded) return Forbid();
 
         var userId = User.GetId();
-        var executions = await _db.Runs.Where(e => e.AuthorId == userId).ToListAsync();
+        var executions = await _db.Runs
+            .Where(e => e.OrgId == orgId && e.AuthorId == userId)
+            .Include(e => e.Author)
+            .Include(e => e.Workflow)
+            .Include(e => e.Steps)
+            .ThenInclude(e => e.Inputs)
+            .Include(e => e.Data)
+            .ToListAsync();
 
         return executions.Select(e => e.ToDto()).ToList();
     }
@@ -202,12 +210,23 @@ public class OrchestrationController (
 
         var userId = User.GetId();
 
-        var activity = _db.RunSteps
-            .Where(
-                s => ((InputStep)s).ReviewUsers.Contains(userId) && s.Status == StepStatus.Running)
-            .Join(_db.RunbookRuns, s => s.RunId, r => r.RunId, (Step, Execution) => new {Step, Execution})
-            .Join(_db.Runbooks, a => a.Execution.RunbookId, r => r.Id, (a, Runbook) => new {a.Step, a.Execution, Runbook})
-            .ToList();
+        var activity = await _db.RunSteps
+            .OfType<InputStep>()
+            .Where(s =>
+                s.OrgId == orgId &&
+                s.ReviewUsers.Contains(userId) &&
+                s.Status == StepStatus.Running)
+            .Join(
+                _db.RunbookRuns.Where(run => run.OrgId == orgId),
+                step => step.RunId,
+                run => run.RunId,
+                (Step, Execution) => new {Step, Execution})
+            .Join(
+                _db.Runbooks.Where(runbook => runbook.OrgId == orgId),
+                activity => activity.Execution.RunbookId,
+                runbook => runbook.Id,
+                (activity, Runbook) => new {activity.Step, activity.Execution, Runbook})
+            .ToListAsync();
 
         var stepsWithRunbookEx = activity.Select(a => new {a.Step, a.Execution, a.Runbook}).DistinctBy(a => a.Step).ToList();
 
@@ -243,7 +262,7 @@ public class OrchestrationController (
         if (!authResult.Succeeded) return Forbid();
 
         var userId = User.GetId();
-        await _orch.Respond(orgId, executionId, dto.ToResponses(userId));
+        if (!await _orch.Respond(orgId, executionId, dto.ToResponses(userId))) return NotFound();
 
         return true;
     }
@@ -257,7 +276,7 @@ public class OrchestrationController (
         var userId = User.GetId();
         var review = dto.ToReview(userId);
 
-        await _orch.Review(orgId, executionId, review);
+        if (!await _orch.Review(orgId, executionId, review)) return NotFound();
 
         return true;
     }
@@ -310,6 +329,8 @@ public class OrchestrationController (
         var userId = _userM.GetUserId(User);
         if (userId is null) return Unauthorized();
 
+        if (await FindExecutionResource(orgId, executionId) is null) return NotFound();
+
         var attachments = await _db.RunAttachments
             .Where(a => a.OrgId == orgId && a.RunId == executionId)
             .Include(a => a.File).ToListAsync();
@@ -318,7 +339,7 @@ public class OrchestrationController (
             var downloadUrl = _linkGen.GetUriByAction(
                 controller: "Files",
                 action: nameof(FilesController.GetFile),
-                values: new {id = a.FileId}
+                values: new {orgId = a.OrgId, fileId = a.FileId}
             )!.ToString();
 
             return ExecutionAttachmentDto.FromEntity(a, downloadUrl);
@@ -337,6 +358,8 @@ public class OrchestrationController (
         var userId = _userM.GetUserId(User);
         if (userId is null) return Unauthorized();
 
+        if (await FindExecutionResource(orgId, executionId, stepId) is null) return NotFound();
+
         var attachments = await _db.RunAttachments
             .Where(a => a.OrgId == orgId && a.RunId == executionId && a.StepId == stepId)
             .Include(a => a.File).ToListAsync();
@@ -345,7 +368,7 @@ public class OrchestrationController (
             var downloadUrl = _linkGen.GetUriByAction(
                 controller: "Files",
                 action: nameof(FilesController.GetFile),
-                values: new {id = a.FileId}
+                values: new {orgId = a.OrgId, fileId = a.FileId}
             )!.ToString();
 
             return ExecutionAttachmentDto.FromEntity(a, downloadUrl);
@@ -370,36 +393,20 @@ public class OrchestrationController (
     }
 
     private async Task<ActionResult<ExecutionAttachmentDto>> _CreateStepAttachment(int orgId, FileCreateDto dto, Guid executionId, Guid? stepId = null) {
-        var authRes = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
-        if (!authRes.Succeeded) return Forbid();
-
         var userId = _userM.GetUserId(User);
         if (userId is null) return Unauthorized();
 
-        var executionExists = await _db.Runs.Where(
-            e => e.OrgId == orgId &&
-            e.Id == executionId
-        ).AnyAsync();
-        if (!executionExists) return BadRequest();
-
-        if (stepId is not null) {
-            var stepExists = await _db.RunSteps.Where(
-                s => s.OrgId == orgId &&
-                s.RunId == executionId &&
-                s.Id == stepId
-            ).AnyAsync();
-
-            if (!stepExists) return BadRequest();
-        }
+        var execution = await FindExecutionResource(orgId, executionId, stepId);
+        if (execution is null) return NotFound();
 
         try {
-            var exAttachment = await _orch.CreateExecutionAttachment(Guid.Parse(userId), orgId, dto, Request.BodyReader, executionId, stepId);
+            var exAttachment = await _orch.CreateExecutionAttachment(Guid.Parse(userId), execution, dto, Request.BodyReader, stepId);
             var file = exAttachment.File;
 
             var link = _linkGen.GetUriByAction(
                 controller: "Files",
                 action: nameof(FilesController.GetFile),
-                values: new {id = file.Id}
+                values: new {orgId = execution.OrgId, fileId = file.Id}
             );
 
             if (link == null) return BadRequest();
@@ -411,6 +418,18 @@ public class OrchestrationController (
             }
             throw;
         }
+    }
+
+    private async Task<Run?> FindExecutionResource(int orgId, Guid executionId, Guid? stepId = null) {
+        var executions = _db.Runs.Where(execution =>
+            execution.OrgId == orgId && execution.Id == executionId);
+
+        if (stepId is Guid selectedStepId) {
+            executions = executions.Where(execution => execution.Steps.Any(step =>
+                step.OrgId == execution.OrgId && step.Id == selectedStepId));
+        }
+
+        return await executions.SingleOrDefaultAsync();
     }
 }
 

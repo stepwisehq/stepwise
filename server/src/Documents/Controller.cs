@@ -55,7 +55,10 @@ public class DocsController : ControllerBase {
         var authRes = await _auth.AuthorizeAsync(User,  new OrgKey(orgId), DocOperations.Update);
         if (!authRes.Succeeded) return Forbid();
 
-        await _docs.Publish(docId);
+        var doc = await FindAuthorizedDocument(orgId, docId, DocOperations.Update);
+        if (doc is null) return NotFound();
+
+        await _docs.Publish(doc.Id);
 
         return true;
     }
@@ -65,7 +68,10 @@ public class DocsController : ControllerBase {
         var authRes = await _auth.AuthorizeAsync(User, new OrgKey(_org.Id), DocOperations.Read);
         if (!authRes.Succeeded) return Forbid();
 
-        var doc = await _docs.GetDoc(docId, version ?? 0, true);
+        var authorizedDoc = await FindAuthorizedDocument(_org.Id, docId, DocOperations.Read);
+        if (authorizedDoc is null) return NotFound();
+
+        var doc = await _docs.GetDoc(authorizedDoc.Id, version ?? 0, true);
         return DocMaterialDto.FromEntity(doc);
     }
 
@@ -79,18 +85,16 @@ public class DocsController : ControllerBase {
         var authRes = await _auth.AuthorizeAsync(User, new OrgKey(orgId), DocOperations.Update);
         if (!authRes.Succeeded) return Forbid();
 
+        var doc = await FindAuthorizedDocument(orgId, docId, DocOperations.Update);
+        if (doc is null) return NotFound();
+
         var userId = _userM.GetUserId(User);
         if (userId is null) return Unauthorized();
 
         await using var tx = await _db.Database.BeginTransactionAsync();
 
-        var doc = await _db.Docs.FindAsync(docId);
-        if (doc is null) return BadRequest();
-
-        var name = $"{docId}/{dto.Name}";
-
         var file = await _fileSystem.SaveAsync(new() {
-            OrgId = orgId,
+            OrgId = doc.OrgId,
             ContainerName = "doc-attachments",
             Size = dto.ContentLength,
             MediaType = dto.MediaType,
@@ -100,7 +104,7 @@ public class DocsController : ControllerBase {
 
         doc.Attachments.Add(new() {
             Id = Guid.NewGuid(),
-            OrgId = file.OrgId,
+            OrgId = doc.OrgId,
             AuthorId = Guid.Parse(userId),
             FileId = file.Id,
             DocId = doc.Id,
@@ -112,7 +116,7 @@ public class DocsController : ControllerBase {
         var link = _linkGen.GetUriByAction(
             controller: "Files",
             action: nameof(FilesController.GetFile),
-            values: new { orgId, fileId = file.Id}
+            values: new { orgId = doc.OrgId, fileId = file.Id}
         );
 
         if (link == null) return BadRequest();
@@ -124,5 +128,17 @@ public class DocsController : ControllerBase {
             Size = file.Size,
             Url = link.ToString(),
         });
+    }
+
+    private async Task<Doc?> FindAuthorizedDocument(
+        int orgId,
+        Guid docId,
+        DocOperationRequirement operation)
+    {
+        var doc = await _db.Docs.FindAsync(docId);
+        if (doc is null || doc.OrgId != orgId) return null;
+
+        var authResult = await _auth.AuthorizeAsync(User, doc, operation);
+        return authResult.Succeeded ? doc : null;
     }
 }

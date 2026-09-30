@@ -26,6 +26,7 @@ public class ServerIntegrationFixture : IAsyncLifetime
 {
     private AspirePostgres? _database;
     private CustomWebApplicationFactory<Program>? _factory;
+    private AuthorizationTestContext? _authorization;
 
     public CustomWebApplicationFactory<Program> Factory =>
         _factory ?? throw new InvalidOperationException("The integration fixture has not started.");
@@ -33,12 +34,16 @@ public class ServerIntegrationFixture : IAsyncLifetime
     public string ConnectionString =>
         _database?.ConnectionString ?? throw new InvalidOperationException("The integration fixture has not started.");
 
+    public AuthorizationTestContext Authorization =>
+        _authorization ?? throw new InvalidOperationException("The authorization test context has not started.");
+
     public async Task InitializeAsync()
     {
         try
         {
             _database = await AspirePostgres.StartAsync();
             _factory = new(_database.ConnectionString);
+            _authorization = await AuthorizationTestContext.CreateAsync(_factory);
         }
         catch
         {
@@ -252,6 +257,7 @@ public class CustomWebApplicationFactory<TProgram>
             services.PostConfigure<AuthOptions>(options => options.AllowRegistration = true);
             services.RemoveAll<IMailService>();
             services.AddSingleton<IMailService>(new TestMailService());
+            services.AddAuthorizationTestAuthentication();
         });
     }
 

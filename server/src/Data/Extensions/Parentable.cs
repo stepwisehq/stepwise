@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using LinqToDB;
 using LinqToDB.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 using StepWise.Data.Models;
 
@@ -31,22 +32,33 @@ public static class ParentableExtensions {
     where TEntity : class, IParentable<Guid, Guid?>
     => set.AncestorsGeneric<TEntity, Guid, Guid?>(id);
 
-    public static async Task<List<GenericPHeirarchy<TId, TPId>>> AncestorsGeneric<TEntity, TId, TPId>(this DbSet<TEntity> set, TId id)
+    public static Task<List<GenericPHeirarchy<Guid, Guid?>>> Ancestors<TEntity>(
+        this DbSet<TEntity> set,
+        Guid id,
+        Expression<Func<TEntity, bool>> scope)
+    where TEntity : class, IParentable<Guid, Guid?>
+    => set.AncestorsGeneric<TEntity, Guid, Guid?>(id, scope);
+
+    public static async Task<List<GenericPHeirarchy<TId, TPId>>> AncestorsGeneric<TEntity, TId, TPId>(
+        this DbSet<TEntity> set,
+        TId id,
+        Expression<Func<TEntity, bool>>? scope = null)
     where TEntity : class, IParentable<TId, TPId>
     {
         var ctx = set.GetService<ICurrentDbContext>().Context;
         var linq2db = ctx.CreateLinqToDBConnection();
+        var entities = scope is null ? set : set.Where(scope);
 
         var cte = linq2db.GetCte<GenericPHeirarchy<TId, TPId>>(parentable => {
             return (
-                from e in set
+                from e in entities
                 where e.Id!.Equals(id)
                 select new GenericPHeirarchy<TId, TPId> {
                     Id = e.Id,
                     ParentId = e.ParentId
                 }
             ).Concat(
-                from e in set
+                from e in entities
                 from p in parentable.InnerJoin(p => p.ParentId != null && e.Id!.Equals(p.ParentId))
                 select new GenericPHeirarchy<TId, TPId> {
                     Id = e.Id,
