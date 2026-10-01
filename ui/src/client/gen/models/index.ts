@@ -259,35 +259,51 @@ export interface OrgStatusDto {
   pendingPromps: number;
 }
 
-export interface RunbookDto {
+export interface PageDto {
   id: string;
-  parentId: string;
+  parentId?: string;
   name: string;
   orgId: number;
   workspaceId: number;
   rank: string;
   docId: string;
-  workflowRef: WorkflowRef;
+  workflowRef?: WorkflowRef;
+  currentPublication?: PagePublicationDto;
+  isRunbook: boolean;
 }
 
-export interface RunbookCreateDto {
+export interface PagePublicationDto {
+  id: string;
+  doc: DocRefDto;
+  workflowRef?: WorkflowRef;
+  publishedAt: Date;
+}
+
+export interface DocRefDto {
+  id: string;
+  version: number;
+}
+
+export interface PageCreateDto {
   name: string;
   parentId?: string;
+  isRunbook?: boolean;
 }
 
-export interface RunbookUpdateDto {
+export interface PageUpdateDto {
   name?: string;
 }
 
-export interface RunbookMoveDto {
+export interface PageMoveDto {
   targetId: string;
-  operation: RunbookMoveOp;
+  operation: PageMoveOp;
 }
 
-export interface RunbookExecutionDto {
+export interface PageExecutionDto {
   id: string;
   orgId: number;
-  runbookId: string;
+  pageId: string;
+  publicationId: string;
   author: AuthorDto;
   docId: string;
   docVersion: number;
@@ -295,15 +311,16 @@ export interface RunbookExecutionDto {
   executionId: string;
   executionStatus: RunStatus;
   createdAt: Date;
-  updatedAt: Date;
+  updatedAt?: Date;
 }
 
-export interface RunbookFtsDto {
+export interface PageFtsDto {
   orgId: number;
   workspaceId: number;
   name: string;
-  runbookId: string;
+  pageId: string;
   text: string;
+  isRunbook: boolean;
 }
 
 export interface CreateSecretDto {
@@ -461,8 +478,8 @@ export enum KnownInputType {
  */
 export type InputType = string;
 
-/** Known values of {@link RunbookMoveOp} that the service accepts. */
-export enum KnownRunbookMoveOp {
+/** Known values of {@link PageMoveOp} that the service accepts. */
+export enum KnownPageMoveOp {
   /** InsertInto */
   InsertInto = "InsertInto",
   /** InsertBefore */
@@ -472,15 +489,15 @@ export enum KnownRunbookMoveOp {
 }
 
 /**
- * Defines values for RunbookMoveOp. \
- * {@link KnownRunbookMoveOp} can be used interchangeably with RunbookMoveOp,
+ * Defines values for PageMoveOp. \
+ * {@link KnownPageMoveOp} can be used interchangeably with PageMoveOp,
  *  this enum contains the known values that the service supports.
  * ### Known values supported by the service
  * **InsertInto** \
  * **InsertBefore** \
  * **InsertAfter**
  */
-export type RunbookMoveOp = string;
+export type PageMoveOp = string;
 
 /** Optional parameters. */
 export interface AuthGetOptionalParams extends coreClient.OperationOptions {}
@@ -744,91 +761,82 @@ export interface OrgGetStatusOptionalParams
 export type OrgGetStatusResponse = OrgStatusDto;
 
 /** Optional parameters. */
-export interface RunbookListByOrgOptionalParams
+export interface PageListByOrgOptionalParams
   extends coreClient.OperationOptions {}
 
-/** Contains response data for the runbookListByOrg operation. */
-export type RunbookListByOrgResponse = RunbookDto[];
+/** Contains response data for the pageListByOrg operation. */
+export type PageListByOrgResponse = PageDto[];
 
 /** Optional parameters. */
-export interface RunbookListByOrgAndWorkspaceOptionalParams
+export interface PageListByOrgAndWorkspaceOptionalParams
   extends coreClient.OperationOptions {}
 
-/** Contains response data for the runbookListByOrgAndWorkspace operation. */
-export type RunbookListByOrgAndWorkspaceResponse = RunbookDto[];
+/** Contains response data for the pageListByOrgAndWorkspace operation. */
+export type PageListByOrgAndWorkspaceResponse = PageDto[];
 
 /** Optional parameters. */
-export interface RunbookCreateOptionalParams
+export interface PageCreateOptionalParams extends coreClient.OperationOptions {}
+
+/** Contains response data for the pageCreate operation. */
+export type PageCreateResponse = PageDto;
+
+/** Optional parameters. */
+export interface PageGetOptionalParams extends coreClient.OperationOptions {}
+
+/** Contains response data for the pageGet operation. */
+export type PageGetResponse = PageDto;
+
+/** Optional parameters. */
+export interface PageUpdateOptionalParams extends coreClient.OperationOptions {}
+
+/** Contains response data for the pageUpdate operation. */
+export type PageUpdateResponse = PageDto;
+
+/** Optional parameters. */
+export interface PageDeleteOptionalParams extends coreClient.OperationOptions {}
+
+/** Optional parameters. */
+export interface PagePathOptionalParams extends coreClient.OperationOptions {}
+
+/** Optional parameters. */
+export interface PageMoveOptionalParams extends coreClient.OperationOptions {}
+
+/** Contains response data for the pageMove operation. */
+export type PageMoveResponse = PageDto;
+
+/** Optional parameters. */
+export interface PagePublishOptionalParams
   extends coreClient.OperationOptions {}
 
-/** Contains response data for the runbookCreate operation. */
-export type RunbookCreateResponse = RunbookDto;
+/** Contains response data for the pagePublish operation. */
+export type PagePublishResponse = PagePublicationDto;
 
 /** Optional parameters. */
-export interface RunbookGetOptionalParams extends coreClient.OperationOptions {}
-
-/** Contains response data for the runbookGet operation. */
-export type RunbookGetResponse = RunbookDto;
-
-/** Optional parameters. */
-export interface RunbookUpdateOptionalParams
+export interface PageExecuteOptionalParams
   extends coreClient.OperationOptions {}
 
-/** Contains response data for the runbookUpdate operation. */
-export type RunbookUpdateResponse = RunbookDto;
+/** Contains response data for the pageExecute operation. */
+export type PageExecuteResponse = PageExecutionDto;
 
 /** Optional parameters. */
-export interface RunbookDeleteOptionalParams
+export interface PageExecutionGetOptionalParams
   extends coreClient.OperationOptions {}
+
+/** Contains response data for the pageExecutionGet operation. */
+export type PageExecutionGetResponse = PageExecutionDto;
 
 /** Optional parameters. */
-export interface RunbookPathOptionalParams
+export interface PageExecutionListOptionalParams
   extends coreClient.OperationOptions {}
+
+/** Contains response data for the pageExecutionList operation. */
+export type PageExecutionListResponse = PageExecutionDto[];
 
 /** Optional parameters. */
-export interface RunbookMoveOptionalParams
-  extends coreClient.OperationOptions {}
+export interface PageSearchOptionalParams extends coreClient.OperationOptions {}
 
-/** Contains response data for the runbookMove operation. */
-export type RunbookMoveResponse = RunbookDto;
-
-/** Optional parameters. */
-export interface RunbookExecuteOptionalParams
-  extends coreClient.OperationOptions {}
-
-/** Contains response data for the runbookExecute operation. */
-export type RunbookExecuteResponse = RunbookExecutionDto;
-
-/** Optional parameters. */
-export interface RunbookExecutionGetOptionalParams
-  extends coreClient.OperationOptions {}
-
-/** Contains response data for the runbookExecutionGet operation. */
-export type RunbookExecutionGetResponse = RunbookExecutionDto;
-
-/** Optional parameters. */
-export interface RunbookExecutionListOptionalParams
-  extends coreClient.OperationOptions {}
-
-/** Contains response data for the runbookExecutionList operation. */
-export type RunbookExecutionListResponse = RunbookExecutionDto[];
-
-/** Optional parameters. */
-export interface RunbookPublishOptionalParams
-  extends coreClient.OperationOptions {}
-
-/** Contains response data for the runbookPublish operation. */
-export type RunbookPublishResponse = {
-  /** The parsed response body. */
-  body: boolean;
-};
-
-/** Optional parameters. */
-export interface RunbookSearchOptionalParams
-  extends coreClient.OperationOptions {}
-
-/** Contains response data for the runbookSearch operation. */
-export type RunbookSearchResponse = RunbookFtsDto[];
+/** Contains response data for the pageSearch operation. */
+export type PageSearchResponse = PageFtsDto[];
 
 /** Optional parameters. */
 export interface SecretListInOrgOptionalParams

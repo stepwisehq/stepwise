@@ -72,33 +72,33 @@ import {
   OrgGetByIdResponse,
   OrgGetStatusOptionalParams,
   OrgGetStatusResponse,
-  RunbookListByOrgOptionalParams,
-  RunbookListByOrgResponse,
-  RunbookListByOrgAndWorkspaceOptionalParams,
-  RunbookListByOrgAndWorkspaceResponse,
-  RunbookCreateDto,
-  RunbookCreateOptionalParams,
-  RunbookCreateResponse,
-  RunbookGetOptionalParams,
-  RunbookGetResponse,
-  RunbookUpdateDto,
-  RunbookUpdateOptionalParams,
-  RunbookUpdateResponse,
-  RunbookDeleteOptionalParams,
-  RunbookPathOptionalParams,
-  RunbookMoveDto,
-  RunbookMoveOptionalParams,
-  RunbookMoveResponse,
-  RunbookExecuteOptionalParams,
-  RunbookExecuteResponse,
-  RunbookExecutionGetOptionalParams,
-  RunbookExecutionGetResponse,
-  RunbookExecutionListOptionalParams,
-  RunbookExecutionListResponse,
-  RunbookPublishOptionalParams,
-  RunbookPublishResponse,
-  RunbookSearchOptionalParams,
-  RunbookSearchResponse,
+  PageListByOrgOptionalParams,
+  PageListByOrgResponse,
+  PageListByOrgAndWorkspaceOptionalParams,
+  PageListByOrgAndWorkspaceResponse,
+  PageCreateDto,
+  PageCreateOptionalParams,
+  PageCreateResponse,
+  PageGetOptionalParams,
+  PageGetResponse,
+  PageUpdateDto,
+  PageUpdateOptionalParams,
+  PageUpdateResponse,
+  PageDeleteOptionalParams,
+  PagePathOptionalParams,
+  PageMoveDto,
+  PageMoveOptionalParams,
+  PageMoveResponse,
+  PagePublishOptionalParams,
+  PagePublishResponse,
+  PageExecuteOptionalParams,
+  PageExecuteResponse,
+  PageExecutionGetOptionalParams,
+  PageExecutionGetResponse,
+  PageExecutionListOptionalParams,
+  PageExecutionListResponse,
+  PageSearchOptionalParams,
+  PageSearchResponse,
   SecretListInOrgOptionalParams,
   SecretListInOrgResponse,
   CreateSecretDto,
@@ -671,227 +671,214 @@ export class StepWise extends coreClient.ServiceClient {
   }
 
   /**
-   * List Runbooks by Org
    * @param orgId
    * @param options The options parameters.
    */
-  runbookListByOrg(
+  pageListByOrg(
     orgId: number,
-    options?: RunbookListByOrgOptionalParams,
-  ): Promise<RunbookListByOrgResponse> {
+    options?: PageListByOrgOptionalParams,
+  ): Promise<PageListByOrgResponse> {
     return this.sendOperationRequest(
       { orgId, options },
-      runbookListByOrgOperationSpec,
+      pageListByOrgOperationSpec,
     );
   }
 
   /**
-   * List Runbooks by Org and Workspace
    * @param orgId
    * @param workspaceId
    * @param options The options parameters.
    */
-  runbookListByOrgAndWorkspace(
+  pageListByOrgAndWorkspace(
     orgId: number,
     workspaceId: number,
-    options?: RunbookListByOrgAndWorkspaceOptionalParams,
-  ): Promise<RunbookListByOrgAndWorkspaceResponse> {
+    options?: PageListByOrgAndWorkspaceOptionalParams,
+  ): Promise<PageListByOrgAndWorkspaceResponse> {
     return this.sendOperationRequest(
       { orgId, workspaceId, options },
-      runbookListByOrgAndWorkspaceOperationSpec,
+      pageListByOrgAndWorkspaceOperationSpec,
     );
   }
 
   /**
-   * Create Runbook in Org and Workspace
    * @param orgId
    * @param workspaceId
    * @param body
    * @param options The options parameters.
    */
-  runbookCreate(
+  pageCreate(
     orgId: number,
     workspaceId: number,
-    body: RunbookCreateDto,
-    options?: RunbookCreateOptionalParams,
-  ): Promise<RunbookCreateResponse> {
+    body: PageCreateDto,
+    options?: PageCreateOptionalParams,
+  ): Promise<PageCreateResponse> {
     return this.sendOperationRequest(
       { orgId, workspaceId, body, options },
-      runbookCreateOperationSpec,
+      pageCreateOperationSpec,
     );
   }
 
   /**
-   * Get Runbook by Id
    * @param orgId
-   * @param runbookId
+   * @param pageId
    * @param options The options parameters.
    */
-  runbookGet(
+  pageGet(
     orgId: number,
-    runbookId: string,
-    options?: RunbookGetOptionalParams,
-  ): Promise<RunbookGetResponse> {
+    pageId: string,
+    options?: PageGetOptionalParams,
+  ): Promise<PageGetResponse> {
     return this.sendOperationRequest(
-      { orgId, runbookId, options },
-      runbookGetOperationSpec,
+      { orgId, pageId, options },
+      pageGetOperationSpec,
     );
   }
 
   /**
-   * Update Runbook
    * @param orgId
-   * @param runbookId
+   * @param pageId
    * @param body
    * @param options The options parameters.
    */
-  runbookUpdate(
+  pageUpdate(
     orgId: number,
-    runbookId: string,
-    body: RunbookUpdateDto,
-    options?: RunbookUpdateOptionalParams,
-  ): Promise<RunbookUpdateResponse> {
+    pageId: string,
+    body: PageUpdateDto,
+    options?: PageUpdateOptionalParams,
+  ): Promise<PageUpdateResponse> {
     return this.sendOperationRequest(
-      { orgId, runbookId, body, options },
-      runbookUpdateOperationSpec,
+      { orgId, pageId, body, options },
+      pageUpdateOperationSpec,
     );
   }
 
   /**
-   * Delete Runbook
    * @param orgId
-   * @param runbookId
+   * @param pageId
    * @param options The options parameters.
    */
-  runbookDelete(
+  pageDelete(
     orgId: number,
-    runbookId: string,
-    options?: RunbookDeleteOptionalParams,
+    pageId: string,
+    options?: PageDeleteOptionalParams,
   ): Promise<void> {
     return this.sendOperationRequest(
-      { orgId, runbookId, options },
-      runbookDeleteOperationSpec,
+      { orgId, pageId, options },
+      pageDeleteOperationSpec,
     );
   }
 
   /**
-   * Get ancestor path for runbook.
    * @param orgId
-   * @param runbookId
+   * @param pageId
    * @param options The options parameters.
    */
-  runbookPath(
+  pagePath(
     orgId: number,
-    runbookId: string,
-    options?: RunbookPathOptionalParams,
+    pageId: string,
+    options?: PagePathOptionalParams,
   ): Promise<void> {
     return this.sendOperationRequest(
-      { orgId, runbookId, options },
-      runbookPathOperationSpec,
+      { orgId, pageId, options },
+      pagePathOperationSpec,
     );
   }
 
   /**
-   * Move Runbook
    * @param orgId
-   * @param runbookId
+   * @param pageId
    * @param body
    * @param options The options parameters.
    */
-  runbookMove(
+  pageMove(
     orgId: number,
-    runbookId: string,
-    body: RunbookMoveDto,
-    options?: RunbookMoveOptionalParams,
-  ): Promise<RunbookMoveResponse> {
+    pageId: string,
+    body: PageMoveDto,
+    options?: PageMoveOptionalParams,
+  ): Promise<PageMoveResponse> {
     return this.sendOperationRequest(
-      { orgId, runbookId, body, options },
-      runbookMoveOperationSpec,
+      { orgId, pageId, body, options },
+      pageMoveOperationSpec,
     );
   }
 
   /**
-   * Execute Runbook
    * @param orgId
-   * @param runbookId
+   * @param pageId
    * @param options The options parameters.
    */
-  runbookExecute(
+  pagePublish(
     orgId: number,
-    runbookId: string,
-    options?: RunbookExecuteOptionalParams,
-  ): Promise<RunbookExecuteResponse> {
+    pageId: string,
+    options?: PagePublishOptionalParams,
+  ): Promise<PagePublishResponse> {
     return this.sendOperationRequest(
-      { orgId, runbookId, options },
-      runbookExecuteOperationSpec,
+      { orgId, pageId, options },
+      pagePublishOperationSpec,
     );
   }
 
   /**
-   * Get Runbook Execution
    * @param orgId
-   * @param runbookId
+   * @param pageId
    * @param options The options parameters.
    */
-  runbookExecutionGet(
+  pageExecute(
     orgId: number,
-    runbookId: string,
-    options?: RunbookExecutionGetOptionalParams,
-  ): Promise<RunbookExecutionGetResponse> {
+    pageId: string,
+    options?: PageExecuteOptionalParams,
+  ): Promise<PageExecuteResponse> {
     return this.sendOperationRequest(
-      { orgId, runbookId, options },
-      runbookExecutionGetOperationSpec,
+      { orgId, pageId, options },
+      pageExecuteOperationSpec,
     );
   }
 
   /**
-   * List Runbook Executions
    * @param orgId
-   * @param runbookId
+   * @param executionId
    * @param options The options parameters.
    */
-  runbookExecutionList(
+  pageExecutionGet(
     orgId: number,
-    runbookId: string,
-    options?: RunbookExecutionListOptionalParams,
-  ): Promise<RunbookExecutionListResponse> {
+    executionId: string,
+    options?: PageExecutionGetOptionalParams,
+  ): Promise<PageExecutionGetResponse> {
     return this.sendOperationRequest(
-      { orgId, runbookId, options },
-      runbookExecutionListOperationSpec,
+      { orgId, executionId, options },
+      pageExecutionGetOperationSpec,
     );
   }
 
   /**
-   * Publish Runbook
    * @param orgId
-   * @param runbookId
+   * @param pageId
    * @param options The options parameters.
    */
-  runbookPublish(
+  pageExecutionList(
     orgId: number,
-    runbookId: string,
-    options?: RunbookPublishOptionalParams,
-  ): Promise<RunbookPublishResponse> {
+    pageId: string,
+    options?: PageExecutionListOptionalParams,
+  ): Promise<PageExecutionListResponse> {
     return this.sendOperationRequest(
-      { orgId, runbookId, options },
-      runbookPublishOperationSpec,
+      { orgId, pageId, options },
+      pageExecutionListOperationSpec,
     );
   }
 
   /**
-   * Search Runbooks
    * @param orgId
    * @param search
    * @param options The options parameters.
    */
-  runbookSearch(
+  pageSearch(
     orgId: number,
     search: string,
-    options?: RunbookSearchOptionalParams,
-  ): Promise<RunbookSearchResponse> {
+    options?: PageSearchOptionalParams,
+  ): Promise<PageSearchResponse> {
     return this.sendOperationRequest(
       { orgId, search, options },
-      runbookSearchOperationSpec,
+      pageSearchOperationSpec,
     );
   }
 
@@ -1605,15 +1592,15 @@ const orgGetStatusOperationSpec: coreClient.OperationSpec = {
   headerParameters: [Parameters.accept, Parameters.xSwOrgId],
   serializer,
 };
-const runbookListByOrgOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{orgId}/runbooks",
+const pageListByOrgOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/pages",
   httpMethod: "GET",
   responses: {
     200: {
       bodyMapper: {
         type: {
           name: "Sequence",
-          element: { type: { name: "Composite", className: "RunbookDto" } },
+          element: { type: { name: "Composite", className: "PageDto" } },
         },
       },
     },
@@ -1622,15 +1609,15 @@ const runbookListByOrgOperationSpec: coreClient.OperationSpec = {
   headerParameters: [Parameters.accept, Parameters.xSwOrgId],
   serializer,
 };
-const runbookListByOrgAndWorkspaceOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{orgId}/{workspaceId}/runbooks",
+const pageListByOrgAndWorkspaceOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/{workspaceId}/pages",
   httpMethod: "GET",
   responses: {
     200: {
       bodyMapper: {
         type: {
           name: "Sequence",
-          element: { type: { name: "Composite", className: "RunbookDto" } },
+          element: { type: { name: "Composite", className: "PageDto" } },
         },
       },
     },
@@ -1644,12 +1631,12 @@ const runbookListByOrgAndWorkspaceOperationSpec: coreClient.OperationSpec = {
   headerParameters: [Parameters.accept, Parameters.xSwOrgId],
   serializer,
 };
-const runbookCreateOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{orgId}/{workspaceId}/runbooks",
+const pageCreateOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/{workspaceId}/pages",
   httpMethod: "POST",
   responses: {
     201: {
-      bodyMapper: Mappers.RunbookDto,
+      bodyMapper: Mappers.PageDto,
     },
   },
   requestBody: Parameters.body6,
@@ -1667,29 +1654,29 @@ const runbookCreateOperationSpec: coreClient.OperationSpec = {
   mediaType: "json",
   serializer,
 };
-const runbookGetOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}",
+const pageGetOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/pages/{pageId}",
   httpMethod: "GET",
   responses: {
     200: {
-      bodyMapper: Mappers.RunbookDto,
+      bodyMapper: Mappers.PageDto,
     },
   },
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.runbookId,
+    Parameters.pageId,
   ],
   headerParameters: [Parameters.accept, Parameters.xSwOrgId],
   serializer,
 };
-const runbookUpdateOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}",
+const pageUpdateOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/pages/{pageId}",
   httpMethod: "PUT",
   responses: {
     200: {
-      bodyMapper: Mappers.RunbookDto,
+      bodyMapper: Mappers.PageDto,
     },
   },
   requestBody: Parameters.body7,
@@ -1697,7 +1684,7 @@ const runbookUpdateOperationSpec: coreClient.OperationSpec = {
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.runbookId,
+    Parameters.pageId,
   ],
   headerParameters: [
     Parameters.accept,
@@ -1707,38 +1694,38 @@ const runbookUpdateOperationSpec: coreClient.OperationSpec = {
   mediaType: "json",
   serializer,
 };
-const runbookDeleteOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}",
+const pageDeleteOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/pages/{pageId}",
   httpMethod: "DELETE",
   responses: { 200: {} },
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.runbookId,
+    Parameters.pageId,
   ],
   headerParameters: [Parameters.xSwOrgId],
   serializer,
 };
-const runbookPathOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}/path",
+const pagePathOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/pages/{pageId}/path",
   httpMethod: "GET",
   responses: { 200: {} },
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.runbookId,
+    Parameters.pageId,
   ],
   headerParameters: [Parameters.xSwOrgId],
   serializer,
 };
-const runbookMoveOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}/move",
+const pageMoveOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/pages/{pageId}/move",
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: Mappers.RunbookDto,
+      bodyMapper: Mappers.PageDto,
     },
   },
   requestBody: Parameters.body8,
@@ -1746,7 +1733,7 @@ const runbookMoveOperationSpec: coreClient.OperationSpec = {
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.runbookId,
+    Parameters.pageId,
   ],
   headerParameters: [
     Parameters.accept,
@@ -1756,42 +1743,59 @@ const runbookMoveOperationSpec: coreClient.OperationSpec = {
   mediaType: "json",
   serializer,
 };
-const runbookExecuteOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}/execute",
+const pagePublishOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/pages/{pageId}/publish",
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: Mappers.RunbookExecutionDto,
+      bodyMapper: Mappers.PagePublicationDto,
     },
   },
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.runbookId,
+    Parameters.pageId,
   ],
   headerParameters: [Parameters.accept, Parameters.xSwOrgId],
   serializer,
 };
-const runbookExecutionGetOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{orgId}/runbook-executions/{runbookId}",
+const pageExecuteOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/pages/{pageId}/execute",
+  httpMethod: "POST",
+  responses: {
+    200: {
+      bodyMapper: Mappers.PageExecutionDto,
+    },
+  },
+  urlParameters: [
+    Parameters.$host,
+    Parameters.apiVersion,
+    Parameters.orgId,
+    Parameters.pageId,
+  ],
+  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
+  serializer,
+};
+const pageExecutionGetOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/page-executions/{executionId}",
   httpMethod: "GET",
   responses: {
     200: {
-      bodyMapper: Mappers.RunbookExecutionDto,
+      bodyMapper: Mappers.PageExecutionDto,
     },
   },
   urlParameters: [
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.runbookId,
+    Parameters.executionId,
   ],
   headerParameters: [Parameters.accept, Parameters.xSwOrgId],
   serializer,
 };
-const runbookExecutionListOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}/executions",
+const pageExecutionListOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/pages/{pageId}/executions",
   httpMethod: "GET",
   responses: {
     200: {
@@ -1799,7 +1803,7 @@ const runbookExecutionListOperationSpec: coreClient.OperationSpec = {
         type: {
           name: "Sequence",
           element: {
-            type: { name: "Composite", className: "RunbookExecutionDto" },
+            type: { name: "Composite", className: "PageExecutionDto" },
           },
         },
       },
@@ -1809,37 +1813,20 @@ const runbookExecutionListOperationSpec: coreClient.OperationSpec = {
     Parameters.$host,
     Parameters.apiVersion,
     Parameters.orgId,
-    Parameters.runbookId,
+    Parameters.pageId,
   ],
   headerParameters: [Parameters.accept, Parameters.xSwOrgId],
   serializer,
 };
-const runbookPublishOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}/publish",
-  httpMethod: "POST",
-  responses: {
-    200: {
-      bodyMapper: { type: { name: "Boolean" } },
-    },
-  },
-  urlParameters: [
-    Parameters.$host,
-    Parameters.apiVersion,
-    Parameters.orgId,
-    Parameters.runbookId,
-  ],
-  headerParameters: [Parameters.accept, Parameters.xSwOrgId],
-  serializer,
-};
-const runbookSearchOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{orgId}/runbooks/search",
+const pageSearchOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/pages/search",
   httpMethod: "GET",
   responses: {
     200: {
       bodyMapper: {
         type: {
           name: "Sequence",
-          element: { type: { name: "Composite", className: "RunbookFtsDto" } },
+          element: { type: { name: "Composite", className: "PageFtsDto" } },
         },
       },
     },

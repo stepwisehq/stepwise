@@ -95,9 +95,9 @@ export const WorkflowStepSettings = observer(() => {
         tasks.load(workspaceCtx.orgId)
     }, [])
 
-    const runbook = workspaceCtx.activeRunbook
-    if (!runbook) return <></>
-    // const workflow = workflows.workflowsByRef.get(workflows.refToKey(runbook.workflowRef))
+    const page = workspaceCtx.activePage
+    if (!page) return <></>
+    // const workflow = workflows.workflowsByRef.get(workflows.refToKey(page.workflowRef))
     const workflow = workspaceCtx.activeWorkflow
     const step = workflow?.selectedStep
     if (!step) return <></>

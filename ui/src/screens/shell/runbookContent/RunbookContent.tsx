@@ -3,7 +3,7 @@ import { PropsWithChildren, useContext } from "react"
 
 import { SwPanel } from "@/components/Panel/Panel"
 import { WorkspaceContext, useWorkspaceCtx } from "@/contexts"
-import { RunbookView, WorkspaceMode } from "@/stores/WorkspaceCtx"
+import { PageView, WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { Editor } from "@/widgets/Editor"
 import { Designer } from "@/widgets/Designer"
 
@@ -17,34 +17,36 @@ import { Insights } from "./Insights"
 import { Summary } from "./Summary"
 import { useDocStore } from "@/stores/DocStore"
 
-export const RunbookContent = observer(() => {
+export const PageContent = observer(() => {
     const workspaceCtx = useContext(WorkspaceContext)!
 
     if (workspaceCtx.mode == WorkspaceMode.Write) return <>
         <ContextBar/>
         <div  style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
-            <RunbookLeftContent/>
-            <RunbookCenterPanel>
-                <RunbookCenterContent/>
-            </RunbookCenterPanel>
-            <RunbookRightContent/>
+            <PageLeftContent/>
+            <PageCenterPanel>
+                <PageCenterContent/>
+            </PageCenterPanel>
+            <PageRightContent/>
         </div>
     </>
 
     else return (
         <div  style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
-            <RunbookLeftContent/>
-            <RunbookCenterPanel>
+            <PageLeftContent/>
+            <PageCenterPanel>
                 <ContextBar/>
-                <RunbookCenterContent/>
-            </RunbookCenterPanel>
-            <RunbookRightContent/>
+                <PageCenterContent/>
+            </PageCenterPanel>
+            <PageRightContent/>
         </div>
     )
 })
-RunbookContent.displayName = 'MainContent'
+PageContent.displayName = 'MainContent'
 
-const RunbookLeftContent = observer(() => {
+const PageLeftContent = observer(() => {
+    const workspace = useWorkspaceCtx()
+    if (workspace.mode == WorkspaceMode.Write && !workspace.activePage?.isRunbook) return null
     return (
         <div
             className="bg-neutral-100 lg:w-[200px] xl:w-[250px] 2xl:w-[300px] flex-none dark:bg-zinc-900 border-r border-gray-300 dark:border-zinc-700"
@@ -54,7 +56,7 @@ const RunbookLeftContent = observer(() => {
     )
 })
 
-const RunbookCenterPanel = observer(({children}: PropsWithChildren) => {
+const PageCenterPanel = observer(({children}: PropsWithChildren) => {
     return (
         <div
             id="main-content-center"
@@ -66,7 +68,7 @@ const RunbookCenterPanel = observer(({children}: PropsWithChildren) => {
     )
 })
 
-const RunbookCenterContent = observer(() => {
+const PageCenterContent = observer(() => {
     const workspaceCtx = useWorkspaceCtx()
     const docs = useDocStore()
     const workflow = workspaceCtx.activeWorkflow
@@ -79,15 +81,17 @@ const RunbookCenterContent = observer(() => {
             </div>
         </>}
         <div className="h-full min-h-0">
-            {workspaceCtx.view == RunbookView.Runbook && <Editor doc={activeDoc ? docs.getByRef(activeDoc) : null}/>}
-            {workflow && workspaceCtx.view == RunbookView.Workflow && <Designer workflow={workflow} />}
-            {workspaceCtx.view == RunbookView.Insights && <Insights/>}
-            {workspaceCtx.view == RunbookView.Summary && <Summary/>}
+            {workspaceCtx.view == PageView.Page && <Editor doc={activeDoc ? docs.getByRef(activeDoc) : null}/>}
+            {workflow && workspaceCtx.view == PageView.Workflow && <Designer workflow={workflow} />}
+            {workspaceCtx.view == PageView.Insights && <Insights/>}
+            {workspaceCtx.view == PageView.Summary && <Summary/>}
         </div>
     </>
 })
 
-const RunbookRightContent = observer(() => {
+const PageRightContent = observer(() => {
+    const workspace = useWorkspaceCtx()
+    if (!workspace.activePage?.isRunbook) return null
     return (
         <SwPanel
             id="main-panel-right"

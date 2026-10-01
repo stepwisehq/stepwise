@@ -2,7 +2,7 @@ import { SwBadge } from "@/components/Badge/Badge"
 import { SwIcon } from "@/components/Icon/Icon"
 import { SwText } from "@/components/Text/Text"
 import { useWorkspaceCtx } from "@/contexts"
-import { RunbookExecution } from "@/stores/Runbook"
+import { PageExecution } from "@/stores/Runbook"
 import { ExecutionStatus, Input, InputStep, ResponseRec, Step, StepStatus, StepType, Workflow, WorkflowState } from "@/stores/WorkflowDefinition"
 import { IconClock, IconKey, IconCircleCheck, IconCircleX, IconProgress } from "@tabler/icons-react"
 import humanizeDuration from "humanize-duration"
@@ -11,16 +11,16 @@ import { observer } from "mobx-react-lite"
 
 export const Summary = observer(() => {
     const workspaceCtx = useWorkspaceCtx()
-    const runbookEx = workspaceCtx.activeRunbookExecution
+    const pageEx = workspaceCtx.activePageExecution
     const workflow = workspaceCtx.activeWorkflow
     const wfState = workflow?.state
 
-    if (!workflow || !wfState || !runbookEx) return <></>
+    if (!workflow || !wfState || !pageEx) return <></>
 
     return  <div className="sw-scroller h-full xl:max-w-4xl 2xl:max-w-5xl 3xl:max-w-6xl mx-auto">
         <div className="flex flex-col py-4 px-2 gap-4 max-w-5xl mx-auto">
 
-            <QuickRef state={wfState} runbookEx={runbookEx}/>
+            <QuickRef state={wfState} pageEx={pageEx}/>
             <Steps workflow={workflow}/>
         </div>
     </div>
@@ -54,7 +54,7 @@ const StepStatusBadge = ({status}: {status: StepStatus}) => {
     </SwBadge>
 }
 
-const QuickRef = ({state, runbookEx}: {state: WorkflowState, runbookEx: RunbookExecution}) => {
+const QuickRef = ({state, pageEx}: {state: WorkflowState, pageEx: PageExecution}) => {
 
     const duration = (state.startedAt && state.finishedAt) ?
         `${humanizeDuration((state.finishedAt.getTime() - state.startedAt.getTime()), {maxDecimalPoints: 0, largest: 2, delimiter: ' '})}`
@@ -63,7 +63,7 @@ const QuickRef = ({state, runbookEx}: {state: WorkflowState, runbookEx: RunbookE
     return <div className="grid grid-cols-4 gap-2 rounded-md py-4">
         <QuickRefItem label="Duration" data={duration} />
         <QuickRefItem label="Trigger" data={"Manual"} />
-        <QuickRefItem label="Id" data={`#${runbookEx.id.split('-')[0].slice(0, 6)}`} />
+        <QuickRefItem label="Id" data={`#${pageEx.id.split('-')[0].slice(0, 6)}`} />
         <QuickRefItem label="Author" data={state.author.mentionName} />
     </div>
 }

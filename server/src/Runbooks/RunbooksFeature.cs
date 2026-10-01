@@ -7,38 +7,77 @@ using StepWise.Services;
 namespace StepWise.Runbooks;
 
 public static class RunbooksFeature {
-    public static IServiceCollection AddStepWiseRunbooks(this IServiceCollection services) {
-        services.AddScoped<RunbookService>();
-        services.AddScoped<RunbookSearchService>();
-        services.AddSingleton<IAuthorizationHandler, RunbookListHandler>();
-        services.AddSingleton<IAuthorizationHandler, RunbookCreateHandler>();
-        services.AddSingleton<IAuthorizationHandler, RunbookAuthorizationHandler>();
+    public static IServiceCollection AddStepWisePages(this IServiceCollection services) {
+        services.AddScoped<PageService>();
+        services.AddScoped<PageSearchService>();
+        services.AddSingleton<IAuthorizationHandler, PageListHandler>();
+        services.AddSingleton<IAuthorizationHandler, PageCreateHandler>();
+        services.AddSingleton<IAuthorizationHandler, PageAuthorizationHandler>();
         return services;
     }
 
-    public static ModelBuilder ConfigureRunbooks(this ModelBuilder builder) {
-        builder.Entity<RunbookFts>()
+    public static ModelBuilder ConfigurePages(this ModelBuilder builder) {
+        builder.Entity<PageFts>()
             .HasGeneratedTsVectorColumn(
                 p => p.SearchVector!,
                 "english",  // Text search config
                 p => new { p.Name, p.DocString })  // Included properties
-            .HasIndex(p => new {p.OrgId, p.WorkspaceId, p.Name, p.AuthorId, p.ContributorIds, p.RunbookCreatedAt, p.RunbookUpdatedAt, p.SearchVector})
-            .HasDatabaseName("ix_runbook_fts_search")
+            .HasIndex(p => new {p.OrgId, p.WorkspaceId, p.Name, p.AuthorId, p.ContributorIds, p.PageCreatedAt, p.PageUpdatedAt, p.SearchVector})
+            .HasDatabaseName("ix_page_fts_search")
             .HasMethod("GIN")
             .HasOperators(null!, null!, "gin_trgm_ops", null!, null!, null!, null!, null!);
 
-        // Convention names exceed Postgres's 63-char identifier limit
-        builder.Entity<RunbookPublication>()
-            .HasOne(p => p.DocSnapshot)
+        builder.Entity<Page>()
+            .HasOne(page => page.CurrentPublication)
             .WithMany()
-            .HasForeignKey("DocSnapshotDocId", "DocSnapshotVersion")
-            .HasConstraintName("fk_runbook_publications_doc_snapshot");
+            .HasForeignKey(page => new { page.Id, page.CurrentPublicationId })
+            .HasPrincipalKey(publication => new { publication.PageId, publication.Id })
+            .OnDelete(DeleteBehavior.Restrict);
 
-        builder.Entity<RunbookPublication>()
-            .HasIndex("DocSnapshotDocId", "DocSnapshotVersion")
-            .HasDatabaseName("ix_runbook_publications_doc_snapshot");
+        builder.Entity<PagePublication>()
+            .HasAlternateKey(publication => new { publication.PageId, publication.Id });
 
-        builder.Entity<RunbookFts>().HasOne(r => r.Runbook).WithOne().HasForeignKey<RunbookFts>(r => r.RunbookId);
+        builder.Entity<PagePublication>()
+            .HasOne(publication => publication.Page)
+            .WithMany(page => page.Publications)
+            .HasForeignKey(publication => publication.PageId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<PagePublication>()
+            .HasOne(publication => publication.DocSnapshot)
+            .WithMany()
+            .HasForeignKey(publication => new { publication.DocId, publication.DocVersion })
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<PagePublication>()
+            .HasOne(publication => publication.Workflow)
+            .WithMany()
+            .HasForeignKey(publication => new { publication.WorkflowId, publication.WorkflowRevision })
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<PagePublication>()
+            .ToTable(table => table.HasCheckConstraint(
+                "ck_page_publications_workflow_pair",
+                "(workflow_id IS NULL) = (workflow_revision IS NULL)"));
+
+        builder.Entity<PageExecution>()
+            .HasOne(execution => execution.Page)
+            .WithMany()
+            .HasForeignKey(execution => execution.PageId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<PageExecution>()
+            .HasOne(execution => execution.Publication)
+            .WithMany()
+            .HasForeignKey(execution => new { execution.PageId, execution.PublicationId })
+            .HasPrincipalKey(publication => new { publication.PageId, publication.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<PageFts>()
+            .HasOne(fts => fts.Page)
+            .WithOne()
+            .HasForeignKey<PageFts>(fts => fts.PageId)
+            .OnDelete(DeleteBehavior.Cascade);
         return builder;
     }
 }

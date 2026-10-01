@@ -23,7 +23,7 @@ public class StepWiseOpenApiTransformer(ApiVersionDescription description) :
     private const string RequiredPropertiesMarker = "x-stepwise-required-properties";
     private static readonly string[] UploadHeaders = ["Content-Type", "Content-Length", "x-sw-filename"];
     private static readonly string[] TagOrder =
-        ["Auth", "Docs", "Files", "Orchestration", "Orgs", "Runbooks", "Secrets", "Users", "Workspaces"];
+        ["Auth", "Docs", "Files", "Orchestration", "Orgs", "Pages", "Secrets", "Users", "Workspaces"];
 
     public Task TransformAsync(
         OpenApiSchema schema,

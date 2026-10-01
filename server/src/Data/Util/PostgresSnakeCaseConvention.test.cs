@@ -9,15 +9,15 @@ namespace StepWise.Data;
 public class PostgresSnakeCaseConventionTests
 {
     [Fact]
-    public void RunbookSearchColumns_DefaultAndTableNames_Agree()
+    public void PageSearchColumns_DefaultAndTableNames_Agree()
     {
         using var db = CreateContext();
-        var entity = db.Model.FindEntityType(typeof(RunbookFts))!;
+        var entity = db.Model.FindEntityType(typeof(PageFts))!;
         var table = StoreObjectIdentifier.Table(entity.GetTableName()!, entity.GetSchema());
 
         Assert.All(entity.GetProperties(), property =>
             Assert.Equal(property.GetColumnName(table), property.GetColumnName()));
-        Assert.Equal("runbook_id", entity.FindProperty(nameof(RunbookFts.RunbookId))!.GetColumnName());
+        Assert.Equal("page_id", entity.FindProperty(nameof(PageFts.PageId))!.GetColumnName());
     }
 
     [Fact]

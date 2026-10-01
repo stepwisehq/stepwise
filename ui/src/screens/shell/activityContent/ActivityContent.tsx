@@ -75,11 +75,11 @@ const ActivityRow = observer( ({info}: {info: ActivityInfo}) => {
     const workspaceCtx = useWorkspaceCtx()
     const navigate = useNavigate()
 
-    const isActive = workspaceCtx.activeRunbookExecution?.id == execId
+    const isActive = workspaceCtx.activePageExecution?.id == execId
 
     return <Row key={step.id}>
         <Cell><SwButton appearance={isActive ? 'fill' : 'outline'} onPress={() => {
-            workspaceCtx.loadActiveRunbookExecution(execId)
+            workspaceCtx.loadActivePageExecution(execId)
             navigate(`/${workspaceCtx.orgCtx.orgId}/1/runbook-execution/${execId}`)
         }}><SwText>#{execId.split('-')[0]}</SwText><SwIcon icon={IconLink}/></SwButton></Cell>
         <Cell>{runbookName}</Cell>

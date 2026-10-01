@@ -66,7 +66,7 @@ export const Editor = observer(({doc, layout = 'doc', collaborative = true}: Edi
             },
             handlePaste(view, evt, slice) { console.log('paste', slice) }
         },
-        editable: true,
+        editable: mode == 'Write',
         extensions: [
             Base,
             MetaData,
@@ -95,7 +95,6 @@ export const Editor = observer(({doc, layout = 'doc', collaborative = true}: Edi
             Highlight,
             Link.configure({openOnClick: false}),
             Alert,
-            WorkflowSync.configure({workspaceCtx}),
             Table.extend({group: 'top'}).configure({
                 resizable: false,
             }),
@@ -103,8 +102,11 @@ export const Editor = observer(({doc, layout = 'doc', collaborative = true}: Edi
             TableHeader,
             TableCell,
             TextAlign.configure({ types: ['heading', 'paragraph'] }),
-            WorkflowStepExt,
-            Step,
+            ...(workspaceCtx.activePage?.isRunbook ? [
+                WorkflowSync.configure({workspaceCtx}),
+                WorkflowStepExt,
+                Step,
+            ] : []),
         ],
 
         content: doc?.content

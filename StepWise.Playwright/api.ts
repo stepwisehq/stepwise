@@ -31,6 +31,7 @@ export interface RunbookDto {
   name: string
   orgId: number
   workspaceId: number
+  isRunbook: boolean
 }
 
 export class StepWiseApi {
@@ -76,8 +77,8 @@ export class StepWiseApi {
   }
 
   async createRunbook(session: AuthenticatedSession, workspaceId: number, name: string): Promise<RunbookDto> {
-    const response = await this.request.post(`/api/v1/orgs/${session.orgId}/${workspaceId}/runbooks`, {
-      data: { name },
+    const response = await this.request.post(`/api/v1/orgs/${session.orgId}/${workspaceId}/pages`, {
+      data: { name, isRunbook: true },
       headers: organizationHeaders(session.orgId),
     })
     await expectStatus(response, 201, "create test runbook")
@@ -85,7 +86,7 @@ export class StepWiseApi {
   }
 
   async getRunbook(session: AuthenticatedSession, runbookId: string): Promise<RunbookDto> {
-    const response = await this.request.get(`/api/v1/orgs/${session.orgId}/runbooks/${runbookId}`, {
+    const response = await this.request.get(`/api/v1/orgs/${session.orgId}/pages/${runbookId}`, {
       headers: organizationHeaders(session.orgId),
     })
     await expectStatus(response, 200, "read test runbook")
@@ -93,7 +94,7 @@ export class StepWiseApi {
   }
 
   async deleteRunbook(session: AuthenticatedSession, runbookId: string): Promise<void> {
-    const response = await this.request.delete(`/api/v1/orgs/${session.orgId}/runbooks/${runbookId}`, {
+    const response = await this.request.delete(`/api/v1/orgs/${session.orgId}/pages/${runbookId}`, {
       headers: organizationHeaders(session.orgId),
     })
     await expectStatus(response, 200, "clean up test runbook")

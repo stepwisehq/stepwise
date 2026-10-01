@@ -43,14 +43,14 @@ public class StepWiseDbContext :
     UserOrgMemberships { get; set; } = null!;
     public DbSet<Workspace>
     Workspaces { get; set; } = null!;
-    public DbSet<Runbook>
-    Runbooks { get; set; } = null!;
-    public DbSet<RunbookPublication>
-    RunbookPublications { get; set; } = null!;
-    public DbSet<RunbookRun>
-    RunbookRuns { get; set; } = null!;
-    public DbSet<RunbookFts>
-    RunbookFts { get; set; } = null!;
+    public DbSet<Page>
+    Pages { get; set; } = null!;
+    public DbSet<PagePublication>
+    PagePublications { get; set; } = null!;
+    public DbSet<PageExecution>
+    PageExecutions { get; set; } = null!;
+    public DbSet<PageFts>
+    PageFts { get; set; } = null!;
     public DbSet<Doc>
     Docs { get; set; } = null!;
     public DbSet<DocSnapshot>
@@ -154,7 +154,7 @@ public class StepWiseDbContext :
         builder.ConfigureOrganizations();
 
         builder.ConfigureDocuments();
-        builder.ConfigureRunbooks();
+        builder.ConfigurePages();
 
         builder.ConfigureSearch();
 

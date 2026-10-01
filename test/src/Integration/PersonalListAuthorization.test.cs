@@ -91,10 +91,10 @@ public class PersonalListAuthorizationTests(ServerIntegrationFixture fixture)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var activity = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Contains(activity.EnumerateArray(), item =>
-            item.GetProperty("runbookExecutionId").GetGuid() == activityA.RunbookExecutionId &&
+            item.GetProperty("runbookExecutionId").GetGuid() == activityA.PageExecutionId &&
             item.GetProperty("orgId").GetInt32() == _authorization.OrganizationAId);
         Assert.DoesNotContain(activity.EnumerateArray(), item =>
-            item.GetProperty("runbookExecutionId").GetGuid() == activityB.RunbookExecutionId);
+            item.GetProperty("runbookExecutionId").GetGuid() == activityB.PageExecutionId);
         Assert.All(activity.EnumerateArray(), item =>
             Assert.Equal(_authorization.OrganizationAId, item.GetProperty("orgId").GetInt32()));
     }
@@ -113,7 +113,7 @@ public class PersonalListAuthorizationTests(ServerIntegrationFixture fixture)
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.DoesNotContain(
-            activity.RunbookExecutionId.ToString(),
+            activity.PageExecutionId.ToString(),
             await response.Content.ReadAsStringAsync());
     }
 
@@ -155,41 +155,56 @@ public class PersonalListAuthorizationTests(ServerIntegrationFixture fixture)
             _authorization.BothOrganizationsUser,
             name,
             AuthorizationTestWorkflows.ReviewSpec(_authorization.BothOrganizationsUser.Email));
-        var runbook = await CreateRunbookAsync(organizationId, name);
+        var page = await CreatePageAsync(organizationId, name);
 
         await using var scope = _factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
         var execution = await db.Runs
             .Include(run => run.Workflow)
             .SingleAsync(run => run.Id == executionId);
-        var dbRunbook = await db.Runbooks.SingleAsync(candidate => candidate.Id == runbook.Id);
+        var dbPage = await db.Pages.SingleAsync(candidate => candidate.Id == page.Id);
         var snapshot = await db.DocSnapshots
-            .Where(candidate => candidate.DocId == dbRunbook.DocId && candidate.IsPublished)
+            .Where(candidate => candidate.DocId == dbPage.DocId && candidate.IsPublished)
             .OrderByDescending(candidate => candidate.Version)
             .FirstAsync();
-        var runbookExecution = new RunbookRun {
-            Id = Guid.NewGuid(),
+        var publication = new PagePublication {
             OrgId = organizationId,
-            RunbookId = dbRunbook.Id,
-            Runbook = dbRunbook,
+            PageId = dbPage.Id,
+            Page = dbPage,
+            DocId = snapshot.DocId,
+            DocVersion = snapshot.Version,
+            DocSnapshot = snapshot,
             WorkflowId = execution.Workflow.WorkflowId,
             WorkflowRevision = execution.Workflow.Revision,
-            DocSnapshot = snapshot,
+            Workflow = execution.Workflow,
+            PublishedById = _authorization.BothOrganizationsUser.Id,
+        };
+        db.PagePublications.Add(publication);
+        await db.SaveChangesAsync();
+        dbPage.CurrentPublicationId = publication.Id;
+        dbPage.CurrentPublication = publication;
+        var pageExecution = new PageExecution {
+            Id = Guid.NewGuid(),
+            OrgId = organizationId,
+            PageId = dbPage.Id,
+            Page = dbPage,
+            PublicationId = publication.Id,
+            Publication = publication,
             RunId = execution.Id,
             Run = execution,
         };
-        db.RunbookRuns.Add(runbookExecution);
+        db.PageExecutions.Add(pageExecution);
         await db.SaveChangesAsync();
-        return new(runbookExecution.Id);
+        return new(pageExecution.Id);
     }
 
-    private async Task<RunbookDto> CreateRunbookAsync(int organizationId, string name)
-        => await AuthorizationTestRunbooks.CreateAsync(
+    private async Task<PageDto> CreatePageAsync(int organizationId, string name)
+        => await AuthorizationTestPages.CreateAsync(
             _factory,
             _authorization,
             organizationId,
             _authorization.BothOrganizationsUser,
             name);
 
-    private sealed record ReviewActivity(Guid RunbookExecutionId);
+    private sealed record ReviewActivity(Guid PageExecutionId);
 }

@@ -8,28 +8,28 @@ import { SwPopover } from "@/components/Popover/Popover"
 import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
 import { SwText } from "@/components/Text/Text"
 import { RootContext, useWorkspaceCtx } from "@/contexts"
-import { Runbook } from "@/stores/Runbook"
+import { Page } from "@/stores/Runbook"
 import { WorkspaceCtx } from "@/stores/WorkspaceCtx"
 import { RJSFSchema, UiSchema } from "@rjsf/utils"
 import validator from '@rjsf/validator-ajv8'
-import { IconCursorText, IconDots, IconPencil, IconTrash } from "@tabler/icons-react"
+import { IconCursorText, IconDots, IconFileText, IconListCheck, IconTrash } from "@tabler/icons-react"
 import { observer } from "mobx-react-lite"
 import { createViewModel } from "mobx-utils"
 import { Key, useContext, useState } from "react"
 import { Heading, Separator } from "react-aria-components"
 import { MenuTriggerProps } from "react-stately"
 
-export interface RunbookItemMenuProps extends MenuTriggerProps {
-    runbook: Runbook
+export interface PageItemMenuProps extends MenuTriggerProps {
+    page: Page
     workspace: WorkspaceCtx
     isHidden?: boolean
 }
 
-export const RunbookItemMenu = observer(({runbook, workspace, isHidden = false, ...otherProps}: RunbookItemMenuProps) => {
+export const PageItemMenu = observer(({page, workspace, isHidden = false, ...otherProps}: PageItemMenuProps) => {
     const [isEditOpen, setIsEditOpen] = useState(false)
     const [isDeleteOpen, setIsDeleteOpen] = useState(false)
 
-    const canCreateChild = (runbook.ancestors.length < 2)
+    const canCreateChild = (page.ancestors.length < 2)
 
     const handleSelect = (id: Key) => {
         if (id == 'rename') {
@@ -39,14 +39,13 @@ export const RunbookItemMenu = observer(({runbook, workspace, isHidden = false, 
             setIsDeleteOpen(true)
         }
 
-        if (id == 'create') {
-            workspace.createRunbook(runbook)
-        }
+        if (id == 'create-document') workspace.createPage(false, page)
+        if (id == 'create-runbook') workspace.createPage(true, page)
     }
 
     return (
     <SwMenuTrigger {...otherProps}>
-        <SwButton aria-label={`Runbook actions for ${runbook.name}`} isQuiet isHidden={isHidden}><Icon icon={IconDots}/></SwButton>
+        <SwButton aria-label={`Page actions for ${page.name}`} isQuiet isHidden={isHidden}><Icon icon={IconDots}/></SwButton>
         <SwPopover>
             <div className="p-2">
                 <SwMenu autoFocus={true} onAction={handleSelect}>
@@ -54,9 +53,13 @@ export const RunbookItemMenu = observer(({runbook, workspace, isHidden = false, 
                         <Icon icon={IconCursorText}/>
                         <SwText slot="label">Rename</SwText>
                     </SwMenuItem>
-                    {canCreateChild && <SwMenuItem id="create">
-                        <Icon icon={IconPencil}/>
-                        <SwText slot="label">Create Child</SwText>
+                    {canCreateChild && <SwMenuItem id="create-document">
+                        <Icon icon={IconFileText}/>
+                        <SwText slot="label">New child document</SwText>
+                    </SwMenuItem>}
+                    {canCreateChild && <SwMenuItem id="create-runbook">
+                        <Icon icon={IconListCheck}/>
+                        <SwText slot="label">New child runbook</SwText>
                     </SwMenuItem>}
                     <SwMenuItem id="delete" data-danger="true">
                         <Icon icon={IconTrash}/>
@@ -65,8 +68,8 @@ export const RunbookItemMenu = observer(({runbook, workspace, isHidden = false, 
                 </SwMenu>
             </div>
         </SwPopover>
-        {isEditOpen && <RunbookRenameModal isOpen={isEditOpen} runbook={runbook} close={() => setIsEditOpen(false)}/>}
-        {isDeleteOpen && <RunbookDeleteModal isOpen={isDeleteOpen} runbook={runbook} close={() => setIsDeleteOpen(false)}/>}
+        {isEditOpen && <PageRenameModal isOpen={isEditOpen} page={page} close={() => setIsEditOpen(false)}/>}
+        {isDeleteOpen && <PageDeleteModal isOpen={isDeleteOpen} page={page} close={() => setIsDeleteOpen(false)}/>}
     </SwMenuTrigger>)
 })
 
@@ -92,44 +95,44 @@ const uiSchema: UiSchema = {
     }
 }
 
-interface RunbookActionProps {
+interface PageActionProps {
     isOpen?: boolean
-    runbook: Runbook
+    page: Page
     close?: () => void
 }
 
-export const RunbookDeleteModal = observer(({isOpen, runbook, close}: RunbookActionProps) => {
+export const PageDeleteModal = observer(({isOpen, page, close}: PageActionProps) => {
     const workspace = useWorkspaceCtx()
 
     const onSubmit = () => {
-        workspace.deleteRunbook(runbook)
+        workspace.deletePage(page)
     }
 
     return (
         <SwAlertDialog
             variant="destructive"
             onOpenChange={close}
-            title="Delete runbook"
+            title="Delete page"
             isOpen={isOpen}
             primaryActionLabel="Delete"
             secondaryActionLabel="Cancel"
             onPrimaryAction={onSubmit}
             onSecondaryAction={close}>
-            Are you sure you would like to delete this runbook? Deleting the runbook will also
+            Are you sure you would like to delete this page? Deleting the page will also
             delete all of its associated [stuff].
         </SwAlertDialog>
     )
 })
 
 
-export const RunbookRenameModal = observer(({isOpen, runbook, close}: RunbookActionProps) => {
-    const [vm] = useState(createViewModel(runbook))
+export const PageRenameModal = observer(({isOpen, page, close}: PageActionProps) => {
+    const [vm] = useState(createViewModel(page))
     const formData = { name: vm.name }
 
-    const runbooks = useContext(RootContext)!.runbooks
+    const pages = useContext(RootContext)!.pages
 
-    const onSubmit = (data: Partial<Runbook>) => {
-        runbooks.save(vm).then(() => vm.submit())
+    const onSubmit = (data: Partial<Page>) => {
+        pages.save(vm).then(() => vm.submit())
     }
 
     return (

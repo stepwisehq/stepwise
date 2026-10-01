@@ -72,6 +72,7 @@
     <!-- The Web SDK includes JSON files as Content by default; normalize every resource through this convention. -->
     <Content Remove="resources/**/*" />
     <Content Include="resources/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder);$(DefaultWebContentItemExcludes)" />
+    <Compile Remove="src/Data/CompiledModels/**/*.cs" />
   </ItemGroup>
 
   <!-- Do not include design-time assemblies in release builds. -->

@@ -1482,10 +1482,10 @@ export const OrgStatusDto: coreClient.CompositeMapper = {
   },
 };
 
-export const RunbookDto: coreClient.CompositeMapper = {
+export const PageDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
-    className: "RunbookDto",
+    className: "PageDto",
     modelProperties: {
       id: {
         serializedName: "id",
@@ -1496,7 +1496,7 @@ export const RunbookDto: coreClient.CompositeMapper = {
       },
       parentId: {
         serializedName: "parentId",
-        required: true,
+        nullable: true,
         type: {
           name: "Uuid",
         },
@@ -1549,14 +1549,88 @@ export const RunbookDto: coreClient.CompositeMapper = {
           className: "WorkflowRef",
         },
       },
+      currentPublication: {
+        serializedName: "currentPublication",
+        type: {
+          name: "Composite",
+          className: "PagePublicationDto",
+        },
+      },
+      isRunbook: {
+        serializedName: "isRunbook",
+        required: true,
+        type: {
+          name: "Boolean",
+        },
+      },
     },
   },
 };
 
-export const RunbookCreateDto: coreClient.CompositeMapper = {
+export const PagePublicationDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
-    className: "RunbookCreateDto",
+    className: "PagePublicationDto",
+    modelProperties: {
+      id: {
+        serializedName: "id",
+        required: true,
+        type: {
+          name: "Uuid",
+        },
+      },
+      doc: {
+        serializedName: "doc",
+        type: {
+          name: "Composite",
+          className: "DocRefDto",
+        },
+      },
+      workflowRef: {
+        serializedName: "workflowRef",
+        type: {
+          name: "Composite",
+          className: "WorkflowRef",
+        },
+      },
+      publishedAt: {
+        serializedName: "publishedAt",
+        required: true,
+        type: {
+          name: "DateTime",
+        },
+      },
+    },
+  },
+};
+
+export const DocRefDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "DocRefDto",
+    modelProperties: {
+      id: {
+        serializedName: "id",
+        required: true,
+        type: {
+          name: "Uuid",
+        },
+      },
+      version: {
+        serializedName: "version",
+        required: true,
+        type: {
+          name: "Number",
+        },
+      },
+    },
+  },
+};
+
+export const PageCreateDto: coreClient.CompositeMapper = {
+  type: {
+    name: "Composite",
+    className: "PageCreateDto",
     modelProperties: {
       name: {
         constraints: {
@@ -1575,14 +1649,20 @@ export const RunbookCreateDto: coreClient.CompositeMapper = {
           name: "Uuid",
         },
       },
+      isRunbook: {
+        serializedName: "isRunbook",
+        type: {
+          name: "Boolean",
+        },
+      },
     },
   },
 };
 
-export const RunbookUpdateDto: coreClient.CompositeMapper = {
+export const PageUpdateDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
-    className: "RunbookUpdateDto",
+    className: "PageUpdateDto",
     modelProperties: {
       name: {
         serializedName: "name",
@@ -1595,10 +1675,10 @@ export const RunbookUpdateDto: coreClient.CompositeMapper = {
   },
 };
 
-export const RunbookMoveDto: coreClient.CompositeMapper = {
+export const PageMoveDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
-    className: "RunbookMoveDto",
+    className: "PageMoveDto",
     modelProperties: {
       targetId: {
         serializedName: "targetId",
@@ -1618,10 +1698,10 @@ export const RunbookMoveDto: coreClient.CompositeMapper = {
   },
 };
 
-export const RunbookExecutionDto: coreClient.CompositeMapper = {
+export const PageExecutionDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
-    className: "RunbookExecutionDto",
+    className: "PageExecutionDto",
     modelProperties: {
       id: {
         serializedName: "id",
@@ -1637,8 +1717,15 @@ export const RunbookExecutionDto: coreClient.CompositeMapper = {
           name: "Number",
         },
       },
-      runbookId: {
-        serializedName: "runbookId",
+      pageId: {
+        serializedName: "pageId",
+        required: true,
+        type: {
+          name: "Uuid",
+        },
+      },
+      publicationId: {
+        serializedName: "publicationId",
         required: true,
         type: {
           name: "Uuid",
@@ -1695,7 +1782,7 @@ export const RunbookExecutionDto: coreClient.CompositeMapper = {
       },
       updatedAt: {
         serializedName: "updatedAt",
-        required: true,
+        nullable: true,
         type: {
           name: "DateTime",
         },
@@ -1704,10 +1791,10 @@ export const RunbookExecutionDto: coreClient.CompositeMapper = {
   },
 };
 
-export const RunbookFtsDto: coreClient.CompositeMapper = {
+export const PageFtsDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
-    className: "RunbookFtsDto",
+    className: "PageFtsDto",
     modelProperties: {
       orgId: {
         serializedName: "orgId",
@@ -1733,8 +1820,8 @@ export const RunbookFtsDto: coreClient.CompositeMapper = {
           name: "String",
         },
       },
-      runbookId: {
-        serializedName: "runbookId",
+      pageId: {
+        serializedName: "pageId",
         required: true,
         type: {
           name: "Uuid",
@@ -1748,6 +1835,13 @@ export const RunbookFtsDto: coreClient.CompositeMapper = {
         required: true,
         type: {
           name: "String",
+        },
+      },
+      isRunbook: {
+        serializedName: "isRunbook",
+        required: true,
+        type: {
+          name: "Boolean",
         },
       },
     },

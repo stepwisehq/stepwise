@@ -23,13 +23,8 @@ function renderPlaceholder() {return(
 )}
 
 export const Component =  observer((props: NodeViewProps) => {
-    const rootStore = useContext(RootContext)!
     const workspaceCtx = useContext(WorkspaceContext)!
-    const {runbooks, workflows} = rootStore
-
-    const runbook = workspaceCtx.activeRunbook!
-    console.log('Runbook', runbook)
-    const workflow = workflows.byRef.get(workflows.refToKey(runbook.workflowRef))
+    const workflow = workspaceCtx.activeWorkflow
 
     const stepId = props.node.attrs['step-id']
     const step = workflow?.stepsById.get(stepId) ?? null

@@ -10,17 +10,17 @@ import { IconBook, IconChartBar, IconEdit, IconListCheck, IconListDetails, IconL
 import { SwIcon } from "@/components/Icon/Icon"
 import { TriGroup } from "@/components/TriGroup/TriGroup"
 import { DialogTrigger } from "react-aria-components"
-import { RunbookRenameModal } from "@/components/widgets/RunbookList/RunbookItemMenu"
+import { PageRenameModal } from "@/components/widgets/RunbookList/RunbookItemMenu"
 import { useState } from "react"
 
 
 export const ContextBar = observer(() => {
     const workspaceCtx = useWorkspaceCtx()
 
-    const shouldShowViewTabs = !!workspaceCtx.activeRunbook
-    const shouldShowReadControls = workspaceCtx.mode == WorkspaceMode.Read && workspaceCtx.activeRunbook
-    const shouldShowWriteControls = workspaceCtx.mode == WorkspaceMode.Write && workspaceCtx.activeRunbook
-    const shouldShowSummaryTab = workspaceCtx.mode == WorkspaceMode.Execute
+    const shouldShowViewTabs = !!workspaceCtx.activePage?.isRunbook
+    const shouldShowReadControls = workspaceCtx.mode == WorkspaceMode.Read && workspaceCtx.activePage
+    const shouldShowWriteControls = workspaceCtx.mode == WorkspaceMode.Write && workspaceCtx.activePage
+    const shouldShowSummaryTab = workspaceCtx.mode == WorkspaceMode.Execute && !!workspaceCtx.activePage?.isRunbook
 
     return (
         <div
@@ -35,12 +35,12 @@ export const ContextBar = observer(() => {
                         <SwTabs
                             size="sm"
                             disabledKeys={['output']}
-                            onSelectionChange={(e: any) => workspaceCtx.setRunbookView(e)}
+                            onSelectionChange={(e: any) => workspaceCtx.setPageView(e)}
                         >
-                            <SwTabList aria-label="Runbook View" >
-                                <SwTab size="sm" id="Runbook">
+                            <SwTabList aria-label="Page View" >
+                                <SwTab size="sm" id="Page">
                                     <Icon icon={IconBook}/>
-                                    <div>Runbook</div>
+                                    <div>Page</div>
                                 </SwTab>
                                 <SwTab size="sm" id="Workflow">
                                     <Icon icon={IconListCheck}/>
@@ -56,8 +56,7 @@ export const ContextBar = observer(() => {
                                     <div>Summary</div>
                                 </SwTab>}
                             </SwTabList>
-                        </SwTabs> :
-                    <></>}
+                        </SwTabs> : <PageTitle workspace={workspaceCtx}/>}
                 </div>
                 <div className="flex items-center justify-end h-full">
                     {shouldShowReadControls ? rightReadControls(workspaceCtx) : <></>}
@@ -72,13 +71,13 @@ ContextBar.displayName = 'ContextBar'
 const LeftWriteControls = observer(() => {
     const workspace = useWorkspaceCtx()
 
-    const title = workspace.activeRunbook?.name ?? "--"
+    const title = workspace.activePage?.name ?? "--"
 
-    let path = (workspace.activeRunbook?.ancestors ?? []).map(r => r.name).join(" / ")
+    let path = (workspace.activePage?.ancestors ?? []).map(r => r.name).join(" / ")
 
     return (
         <div className="flex gap-2 items-center min-h-0">
-            <SwButton isQuiet appearance="outline" onPress={() => workspace.setMode(WorkspaceMode.Read)}>
+            <SwButton isQuiet appearance="outline" onPress={() => workspace.setActivePage(workspace.activePage, WorkspaceMode.Read)}>
                 <SwIcon icon={IconLogin}/>
                 <SwText className='mr-3 only:ml-3'>Exit</SwText>
             </SwButton>
@@ -88,7 +87,7 @@ const LeftWriteControls = observer(() => {
             </div>
             <DialogTrigger>
             <SwButton variant="icon"><SwIcon icon={IconEdit} /></SwButton>
-            <RunbookRenameModal runbook={workspace.activeRunbook!}/>
+            <PageRenameModal page={workspace.activePage!}/>
             </DialogTrigger>
         </div>
     )
@@ -97,7 +96,7 @@ const LeftWriteControls = observer(() => {
 function leftReadControls(workspace: WorkspaceCtx) {
     return (
         <div className="flex gap-2">
-            <SwButton isQuiet onPress={() => workspace.setMode(WorkspaceMode.Write)}>
+            <SwButton isQuiet onPress={() => workspace.setActivePage(workspace.activePage, WorkspaceMode.Write)}>
                 <Icon icon={IconEdit}/>
                 <SwText>Edit</SwText>
             </SwButton>
@@ -109,7 +108,7 @@ function rightWriteControls(workspace: WorkspaceCtx) {
 
     return (
         <div className="flex gap-2">
-            <SwButton variant="cta" onPress={() => workspace.publishActiveRunbook()}>
+            <SwButton variant="cta" onPress={() => workspace.publishActivePage()}>
                 <SwIcon icon={IconLogin}/>
                 <SwText className='mr-3 only:ml-3'>Publish</SwText>
             </SwButton>
@@ -118,14 +117,25 @@ function rightWriteControls(workspace: WorkspaceCtx) {
 }
 
 function rightReadControls(workspace: WorkspaceCtx) {
+    if (!workspace.activePage?.isRunbook) return null
     const workflow = workspace.activeWorkflow
 
     return (
     <div className="flex gap-2">
-        <SwButton variant="primary" onPress={() => workflow && workspace.executeRunbook(workspace.activeRunbook!)}>
+        <SwButton variant="primary" isDisabled={!workspace.activePage.currentPublication} onPress={() => workflow && workspace.executePage(workspace.activePage!)}>
             <SwIcon icon={IconPlayerPlay}/>
             <SwText>Run</SwText>
         </SwButton>
     </div>
     )
 }
+
+const PageTitle = observer(({workspace}: {workspace: WorkspaceCtx}) => {
+    const page = workspace.activePage
+    if (!page) return null
+    const path = page.ancestors.map(ancestor => ancestor.name).reverse().join(" / ")
+    return <div className="flex items-center gap-1 text-lg">
+        {path && <SwText className="text-content-muted">{path} /</SwText>}
+        <SwText>{page.name}</SwText>
+    </div>
+})

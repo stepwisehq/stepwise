@@ -1,6 +1,6 @@
 import { useAppStore } from "@/stores/AppStore"
 import { observer } from "mobx-react-lite"
-import { RunbookContent } from "./runbookContent/RunbookContent"
+import { PageContent } from "./runbookContent/RunbookContent"
 import { ActivityContent } from "./activityContent/ActivityContent"
 
 
@@ -8,8 +8,8 @@ export const MainContent = observer(() => {
     const app = useAppStore()
 
     switch (app.screen) {
-    case "runbook":
-        return <RunbookContent/>
+    case "page":
+        return <PageContent/>
     case "activity":
         return <ActivityContent/>
     }

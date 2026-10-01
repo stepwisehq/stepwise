@@ -13,18 +13,18 @@ using StepWise.Search;
 
 namespace StepWise.Services;
 
-public partial class RunbookSearchService(
+public partial class PageSearchService(
     StepWiseDbContext db,
     NomicEmbeddingProfile embeddingProvider,
     OpenAiEmbeddingClient embeddingClient,
-    ILogger<RunbookSearchService> logger)
+    ILogger<PageSearchService> logger)
 {
     private const int CandidateCount = 50;
     private const int ResultCount = 10;
     private const int RrfConstant = 60;
     private static readonly TimeSpan QueryEmbeddingTimeout = TimeSpan.FromSeconds(2);
 
-    public async Task<List<RunbookFtsDto>> SearchAsync(
+    public async Task<List<PageFtsDto>> SearchAsync(
         int orgId,
         string search,
         CancellationToken cancellationToken = default)
@@ -42,14 +42,15 @@ public partial class RunbookSearchService(
             ? []
             : await GetHeadlinesAsync(tsquery, fused, cancellationToken);
 
-        return fused.Select(result => new RunbookFtsDto
+        return fused.Select(result => new PageFtsDto
         {
             OrgId = result.Candidate.OrgId,
             WorkspaceId = result.Candidate.WorkspaceId,
             Name = result.Candidate.Name,
-            RunbookId = result.Candidate.RunbookId,
+            PageId = result.Candidate.PageId,
+            IsRunbook = result.Candidate.IsRunbook,
             Text = headlines.GetValueOrDefault(
-                result.Candidate.RunbookId,
+                result.Candidate.PageId,
                 CreateSemanticPreview(result.SemanticText)),
         }).ToList();
     }
@@ -81,26 +82,28 @@ public partial class RunbookSearchService(
         NpgsqlTsQuery tsquery,
         CancellationToken cancellationToken)
     {
-        var rows = await db.RunbookFts
+        var rows = await db.PageFts
             .AsNoTracking()
             .Where(row => row.OrgId == orgId && row.SearchVector!.Matches(tsquery))
             .OrderByDescending(row => row.SearchVector!.RankCoverDensity(tsquery))
-            .ThenBy(row => row.RunbookId)
+            .ThenBy(row => row.PageId)
             .Take(CandidateCount)
             .Select(row => new
             {
                 row.OrgId,
                 row.WorkspaceId,
                 row.Name,
-                row.RunbookId,
+                row.PageId,
+                row.IsRunbook,
             })
             .ToListAsync(cancellationToken);
 
         return rows.Select(row => new SearchCandidate(
-            row.RunbookId,
+            row.PageId,
             row.OrgId,
             row.WorkspaceId,
-            row.Name)).ToList();
+            row.Name,
+            IsRunbook: row.IsRunbook)).ToList();
     }
 
     private async Task<List<SearchCandidate>> GetSemanticCandidatesAsync(
@@ -130,11 +133,11 @@ public partial class RunbookSearchService(
         }
 
         var rows = await (
-            from runbook in db.Runbooks.AsNoTracking()
-            where runbook.OrgId == orgId
+            from page in db.Pages.AsNoTracking()
+            where page.OrgId == orgId
             join embedding in db.SemanticEmbeddings.AsNoTracking()
                 .Where(embedding => embedding.OrgId == orgId)
-                on runbook.DocId equals embedding.DocumentId
+                on page.DocId equals embedding.DocumentId
             from chunk in db.SemanticEmbeddingChunks.AsNoTracking()
                 .Where(chunk => chunk.EmbeddingId == embedding.Id)
                 .OrderBy(chunk => chunk.Vector.CosineDistance(queryVector))
@@ -142,10 +145,11 @@ public partial class RunbookSearchService(
                 .Take(1)
             select new
             {
-                runbook.Id,
-                runbook.OrgId,
-                runbook.WorkspaceId,
-                runbook.Name,
+                page.Id,
+                page.OrgId,
+                page.WorkspaceId,
+                page.Name,
+                IsRunbook = page.WorkflowId != null,
                 chunk.Text,
                 Distance = chunk.Vector.CosineDistance(queryVector),
             })
@@ -159,7 +163,8 @@ public partial class RunbookSearchService(
             row.OrgId,
             row.WorkspaceId,
             row.Name,
-            row.Text)).ToList();
+            row.Text,
+            row.IsRunbook)).ToList();
     }
 
     private async Task<Dictionary<Guid, string>> GetHeadlinesAsync(
@@ -169,19 +174,19 @@ public partial class RunbookSearchService(
     {
         var fullTextIds = results
             .Where(result => result.FullTextRank is not null)
-            .Select(result => result.Candidate.RunbookId)
+            .Select(result => result.Candidate.PageId)
             .ToList();
         if (fullTextIds.Count == 0) return [];
 
-        return await db.RunbookFts
+        return await db.PageFts
             .AsNoTracking()
-            .Where(row => fullTextIds.Contains(row.RunbookId))
+            .Where(row => fullTextIds.Contains(row.PageId))
             .Select(row => new
             {
-                row.RunbookId,
+                row.PageId,
                 Text = tsquery.GetResultHeadline(row.DocString),
             })
-            .ToDictionaryAsync(row => row.RunbookId, row => row.Text, cancellationToken);
+            .ToDictionaryAsync(row => row.PageId, row => row.Text, cancellationToken);
     }
 
     internal static List<FusedSearchCandidate> Fuse(
@@ -193,10 +198,10 @@ public partial class RunbookSearchService(
 
         return fullTextRanks.Keys
             .Union(semanticRanks.Keys)
-            .Select(runbookId =>
+            .Select(pageId =>
             {
-                var hasFullText = fullTextRanks.TryGetValue(runbookId, out var fullText);
-                var hasSemantic = semanticRanks.TryGetValue(runbookId, out var semantic);
+                var hasFullText = fullTextRanks.TryGetValue(pageId, out var fullText);
+                var hasSemantic = semanticRanks.TryGetValue(pageId, out var semantic);
                 var fullTextRank = hasFullText ? fullText!.Rank : (int?)null;
                 var semanticRank = hasSemantic ? semantic!.Rank : (int?)null;
                 var score = (fullTextRank is int ftsRank ? 1d / (RrfConstant + ftsRank) : 0) +
@@ -212,7 +217,7 @@ public partial class RunbookSearchService(
             .OrderByDescending(result => result.Score)
             .ThenBy(result => result.FullTextRank ?? int.MaxValue)
             .ThenBy(result => result.SemanticRank ?? int.MaxValue)
-            .ThenBy(result => result.Candidate.RunbookId)
+            .ThenBy(result => result.Candidate.PageId)
             .Take(ResultCount)
             .ToList();
     }
@@ -224,7 +229,7 @@ public partial class RunbookSearchService(
         var rank = 0;
         foreach (var candidate in candidates)
         {
-            if (!ranks.TryAdd(candidate.RunbookId, new(candidate, rank + 1))) continue;
+            if (!ranks.TryAdd(candidate.PageId, new(candidate, rank + 1))) continue;
             rank++;
         }
 
@@ -243,16 +248,17 @@ public partial class RunbookSearchService(
 
     [LoggerMessage(
         Level = LogLevel.Warning,
-        Message = "Semantic runbook search unavailable for organization {OrgId}; returning full-text results")]
+        Message = "Semantic page search unavailable for organization {OrgId}; returning full-text results")]
     private static partial void LogSemanticFallback(ILogger logger, int orgId, Exception exception);
 }
 
 internal record SearchCandidate(
-    Guid RunbookId,
+    Guid PageId,
     int OrgId,
     int WorkspaceId,
     string Name,
-    string? SemanticText = null);
+    string? SemanticText = null,
+    bool IsRunbook = false);
 
 internal record RankedSearchCandidate(SearchCandidate Candidate, int Rank);
 

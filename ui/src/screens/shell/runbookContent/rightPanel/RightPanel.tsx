@@ -11,10 +11,10 @@ import { RunbookActivityList } from "@/components/widgets/RunbookActivityList/Ru
 export const RightPanel = observer(() => {
     const workspaceCtx = useWorkspaceCtx()
 
-    const runbook = workspaceCtx.activeRunbook
-    const activeWorkflows = runbook?.executions.filter(obj => obj.executionStatus === 'Running').length
+    const page = workspaceCtx.activePage
+    const activeWorkflows = page?.executions.filter(obj => obj.executionStatus === 'Running').length
 
-    if (!workspaceCtx.activeRunbook) return <></>
+    if (!workspaceCtx.activePage) return <></>
 
     return <>
         <AriaTabs onSelectionChange={() => {}}>
@@ -44,26 +44,26 @@ export const RightPanel = observer(() => {
 const ActivityTab = observer(() => {
     const workspaceCtx = useWorkspaceCtx()
     const rootStore = useRootStore()
-    const runbooks = rootStore.runbooks
+    const pages = rootStore.pages
 
-    const runbook = workspaceCtx.activeRunbook
+    const page = workspaceCtx.activePage
 
     useEffect(() => {
-        runbooks.loadRunbookExecutions(runbook!)
-    }, [runbook])
+        pages.loadPageExecutions(page!)
+    }, [page])
 
-    if(runbook?.executions?.length || 0 > 0){
+    if(page?.executions?.length || 0 > 0){
         return (
         <div className="h-full sw-scroller--slim">
-            <RunbookActivityList executions={runbook?.executions || []}/>
+            <RunbookActivityList executions={page?.executions || []}/>
         </div>
         )
     } else {
         return (
             <div className="my-12 text-center">
                 <img src="/images/svg/pencilpointer.svg" className="mx-auto" />
-                <div className="font-bold mt-3">No Runbooks have been executed</div>
-                <div className="mt-1">Run this runbook to get started</div>
+                <div className="font-bold mt-3">No Pages have been executed</div>
+                <div className="mt-1">Run this page to get started</div>
             </div>
         )
     }

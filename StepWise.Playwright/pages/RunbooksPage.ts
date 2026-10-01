@@ -19,13 +19,13 @@ export class RunbooksPage {
   async rename(runbook: OwnedRunbook, newName: string): Promise<Response> {
     const row = this.row(runbook.runbook.name)
     await row.hover()
-    await row.getByRole("button", { name: `Runbook actions for ${runbook.runbook.name}` }).click()
+    await row.getByRole("button", { name: `Page actions for ${runbook.runbook.name}` }).click()
     await this.page.getByRole("menuitem", { name: "Rename" }).click()
 
     const dialog = this.page.getByRole("dialog", { name: "Rename" })
     await dialog.getByRole("textbox", { name: "Name" }).fill(newName)
 
-    const path = `/api/v1/orgs/${runbook.session.orgId}/runbooks/${runbook.runbook.id}`
+    const path = `/api/v1/orgs/${runbook.session.orgId}/pages/${runbook.runbook.id}`
     const response = this.page.waitForResponse(candidate =>
       candidate.request().method() === "PUT" && new URL(candidate.url()).pathname === path)
     await dialog.getByRole("button", { name: "Save" }).click()

@@ -6,28 +6,28 @@ using StepWise.Data.Models;
 
 namespace StepWise.Authorization;
 
-public class RunbookOperationRequirement: OperationAuthorizationRequirement {}
+public class PageOperationRequirement: OperationAuthorizationRequirement {}
 
-public class RunbookListRequirement : IAuthorizationRequirement {}
-public class RunbookCreateRequirement : IAuthorizationRequirement {}
+public class PageListRequirement : IAuthorizationRequirement {}
+public class PageCreateRequirement : IAuthorizationRequirement {}
 
-public static class RunbookOperations {
-    public static readonly RunbookCreateRequirement
+public static class PageOperations {
+    public static readonly PageCreateRequirement
     Create = new();
-    public static readonly RunbookOperationRequirement
+    public static readonly PageOperationRequirement
     Read =  new () {Name=CrudlOperationNames.Read};
-    public static readonly RunbookOperationRequirement
+    public static readonly PageOperationRequirement
     Update = new (){Name=CrudlOperationNames.Update};
-    public static readonly RunbookOperationRequirement
+    public static readonly PageOperationRequirement
     Delete = new () {Name=CrudlOperationNames.Delete};
-    public static readonly RunbookListRequirement
+    public static readonly PageListRequirement
     List = new ();
 }
 
-public class RunbookListHandler : AuthorizationHandler<RunbookListRequirement, OrgKey> {
+public class PageListHandler : AuthorizationHandler<PageListRequirement, OrgKey> {
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
-        RunbookListRequirement requirement,
+        PageListRequirement requirement,
         OrgKey orgKey) {
 
         if (context.User == null || orgKey.Id == null)
@@ -40,10 +40,10 @@ public class RunbookListHandler : AuthorizationHandler<RunbookListRequirement, O
     }
 }
 
-public class RunbookCreateHandler : AuthorizationHandler<RunbookCreateRequirement, OrgKey> {
+public class PageCreateHandler : AuthorizationHandler<PageCreateRequirement, OrgKey> {
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
-        RunbookCreateRequirement requirement,
+        PageCreateRequirement requirement,
         OrgKey orgKey) {
 
         if (context.User == null || orgKey.Id == null)
@@ -56,11 +56,11 @@ public class RunbookCreateHandler : AuthorizationHandler<RunbookCreateRequiremen
     }
 }
 
-public class RunbookAuthorizationHandler : AuthorizationHandler<RunbookOperationRequirement, Runbook> {
+public class PageAuthorizationHandler : AuthorizationHandler<PageOperationRequirement, Page> {
     protected override Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
-        RunbookOperationRequirement requirement,
-        Runbook resource) {
+        PageOperationRequirement requirement,
+        Page resource) {
         if (context.User == null || resource == null) {
             return Task.CompletedTask;
         }

@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using NpgsqlTypes;
+using Pgvector;
 using StepWise.Orchestration;
 
 #nullable disable
@@ -23,7 +24,8 @@ namespace StepWise.Data.Migrations
                 .Annotation("Npgsql:Enum:step_type", "fail,group,input,pass,success,task")
                 .Annotation("Npgsql:PostgresExtension:btree_gin", ",,")
                 .Annotation("Npgsql:PostgresExtension:citext", ",,")
-                .Annotation("Npgsql:PostgresExtension:pg_trgm", ",,");
+                .Annotation("Npgsql:PostgresExtension:pg_trgm", ",,")
+                .Annotation("Npgsql:PostgresExtension:vector", ",,");
 
             migrationBuilder.CreateTable(
                 name: "data_protection_keys",
@@ -426,7 +428,7 @@ namespace StepWise.Data.Migrations
                     key = table.Column<string>(type: "citext", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
                     is_default = table.Column<bool>(type: "boolean", nullable: false),
-                    runbook_container_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    page_container_id = table.Column<Guid>(type: "uuid", nullable: false),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
@@ -434,8 +436,8 @@ namespace StepWise.Data.Migrations
                 {
                     table.PrimaryKey("pk_workspaces", x => x.id);
                     table.ForeignKey(
-                        name: "fk_workspaces_item_containers_runbook_container_id",
-                        column: x => x.runbook_container_id,
+                        name: "fk_workspaces_item_containers_page_container_id",
+                        column: x => x.page_container_id,
                         principalTable: "item_containers",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
@@ -746,66 +748,22 @@ namespace StepWise.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "runbooks",
+                name: "semantic_embeddings",
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
-                    parent_id = table.Column<Guid>(type: "uuid", nullable: true),
-                    name = table.Column<string>(type: "text", nullable: false),
-                    author_id = table.Column<Guid>(type: "uuid", nullable: false),
                     org_id = table.Column<int>(type: "integer", nullable: false),
                     workspace_id = table.Column<int>(type: "integer", nullable: false),
-                    rank = table.Column<string>(type: "text", nullable: true),
-                    rank_container_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    item_container_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    doc_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    workflow_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    workflow_revision = table.Column<int>(type: "integer", nullable: false),
-                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                    document_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    indexed_snapshot_version = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_runbooks", x => x.id);
+                    table.PrimaryKey("pk_semantic_embeddings", x => x.id);
                     table.ForeignKey(
-                        name: "fk_runbooks_docs_doc_id",
-                        column: x => x.doc_id,
+                        name: "fk_semantic_embeddings_docs_document_id",
+                        column: x => x.document_id,
                         principalTable: "docs",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_runbooks_item_containers_item_container_id",
-                        column: x => x.item_container_id,
-                        principalTable: "item_containers",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_runbooks_orgs_org_id",
-                        column: x => x.org_id,
-                        principalTable: "orgs",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_runbooks_runbooks_parent_id",
-                        column: x => x.parent_id,
-                        principalTable: "runbooks",
-                        principalColumn: "id");
-                    table.ForeignKey(
-                        name: "fk_runbooks_users_author_id",
-                        column: x => x.author_id,
-                        principalTable: "users",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_runbooks_workflows_workflow_id",
-                        column: x => x.workflow_id,
-                        principalTable: "workflows",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_runbooks_workspaces_workspace_id",
-                        column: x => x.workspace_id,
-                        principalTable: "workspaces",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -886,130 +844,23 @@ namespace StepWise.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "runbook_fts",
+                name: "semantic_embedding_chunks",
                 columns: table => new
                 {
-                    runbook_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    org_id = table.Column<int>(type: "integer", nullable: false),
-                    author_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    contributor_ids = table.Column<List<Guid>>(type: "uuid[]", nullable: false),
-                    name = table.Column<string>(type: "text", nullable: false),
-                    workspace_id = table.Column<int>(type: "integer", nullable: false),
-                    doc_string = table.Column<string>(type: "text", nullable: false),
-                    search_vector = table.Column<NpgsqlTsVector>(type: "tsvector", nullable: true)
-                        .Annotation("Npgsql:TsVectorConfig", "english")
-                        .Annotation("Npgsql:TsVectorProperties", new[] { "name", "doc_string" }),
-                    runbook_created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    runbook_updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                    embedding_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    ordinal = table.Column<int>(type: "integer", nullable: false),
+                    text = table.Column<string>(type: "text", nullable: false),
+                    from_position = table.Column<int>(type: "integer", nullable: false),
+                    to_position = table.Column<int>(type: "integer", nullable: false),
+                    vector = table.Column<Vector>(type: "vector", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_runbook_fts", x => x.runbook_id);
+                    table.PrimaryKey("pk_semantic_embedding_chunks", x => new { x.embedding_id, x.ordinal });
                     table.ForeignKey(
-                        name: "fk_runbook_fts_orgs_org_id",
-                        column: x => x.org_id,
-                        principalTable: "orgs",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_runbook_fts_runbooks_runbook_id",
-                        column: x => x.runbook_id,
-                        principalTable: "runbooks",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_runbook_fts_workspaces_workspace_id",
-                        column: x => x.workspace_id,
-                        principalTable: "workspaces",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "runbook_publications",
-                columns: table => new
-                {
-                    id = table.Column<Guid>(type: "uuid", nullable: false),
-                    org_id = table.Column<int>(type: "integer", nullable: false),
-                    runbook_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    doc_snapshot_doc_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    doc_snapshot_version = table.Column<int>(type: "integer", nullable: false),
-                    workflow_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    workflow_revision = table.Column<int>(type: "integer", nullable: false),
-                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_runbook_publications", x => x.id);
-                    table.ForeignKey(
-                        name: "fk_runbook_publications_doc_snapshot",
-                        columns: x => new { x.doc_snapshot_doc_id, x.doc_snapshot_version },
-                        principalTable: "doc_snapshots",
-                        principalColumns: new[] { "doc_id", "version" },
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_runbook_publications_orgs_org_id",
-                        column: x => x.org_id,
-                        principalTable: "orgs",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_runbook_publications_runbooks_runbook_id",
-                        column: x => x.runbook_id,
-                        principalTable: "runbooks",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_runbook_publications_workflows_workflow_id",
-                        column: x => x.workflow_id,
-                        principalTable: "workflows",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "runbook_runs",
-                columns: table => new
-                {
-                    id = table.Column<Guid>(type: "uuid", nullable: false),
-                    org_id = table.Column<int>(type: "integer", nullable: false),
-                    runbook_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    workflow_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    workflow_revision = table.Column<int>(type: "integer", nullable: false),
-                    doc_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    doc_version = table.Column<int>(type: "integer", nullable: false),
-                    run_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_runbook_runs", x => x.id);
-                    table.ForeignKey(
-                        name: "fk_runbook_runs_doc_snapshots_doc_id_doc_version",
-                        columns: x => new { x.doc_id, x.doc_version },
-                        principalTable: "doc_snapshots",
-                        principalColumns: new[] { "doc_id", "version" },
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_runbook_runs_orgs_org_id",
-                        column: x => x.org_id,
-                        principalTable: "orgs",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_runbook_runs_runbooks_runbook_id",
-                        column: x => x.runbook_id,
-                        principalTable: "runbooks",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_runbook_runs_wf_runs_run_id",
-                        column: x => x.run_id,
-                        principalTable: "wf_runs",
+                        name: "fk_semantic_embedding_chunks_semantic_embeddings_embedding_id",
+                        column: x => x.embedding_id,
+                        principalTable: "semantic_embeddings",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -1091,6 +942,188 @@ namespace StepWise.Data.Migrations
                         name: "fk_wf_inputs_wf_steps_step_id",
                         column: x => x.step_id,
                         principalTable: "wf_steps",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "page_executions",
+                columns: table => new
+                {
+                    id = table.Column<Guid>(type: "uuid", nullable: false),
+                    org_id = table.Column<int>(type: "integer", nullable: false),
+                    page_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    publication_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    run_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_page_executions", x => x.id);
+                    table.ForeignKey(
+                        name: "fk_page_executions_orgs_org_id",
+                        column: x => x.org_id,
+                        principalTable: "orgs",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_page_executions_wf_runs_run_id",
+                        column: x => x.run_id,
+                        principalTable: "wf_runs",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "page_fts",
+                columns: table => new
+                {
+                    page_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    org_id = table.Column<int>(type: "integer", nullable: false),
+                    author_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    contributor_ids = table.Column<List<Guid>>(type: "uuid[]", nullable: false),
+                    name = table.Column<string>(type: "text", nullable: false),
+                    workspace_id = table.Column<int>(type: "integer", nullable: false),
+                    doc_string = table.Column<string>(type: "text", nullable: false),
+                    indexed_doc_version = table.Column<int>(type: "integer", nullable: true),
+                    is_runbook = table.Column<bool>(type: "boolean", nullable: false),
+                    search_vector = table.Column<NpgsqlTsVector>(type: "tsvector", nullable: true)
+                        .Annotation("Npgsql:TsVectorConfig", "english")
+                        .Annotation("Npgsql:TsVectorProperties", new[] { "name", "doc_string" }),
+                    page_created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    page_updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_page_fts", x => x.page_id);
+                    table.ForeignKey(
+                        name: "fk_page_fts_orgs_org_id",
+                        column: x => x.org_id,
+                        principalTable: "orgs",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_page_fts_workspaces_workspace_id",
+                        column: x => x.workspace_id,
+                        principalTable: "workspaces",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "page_publications",
+                columns: table => new
+                {
+                    id = table.Column<Guid>(type: "uuid", nullable: false),
+                    org_id = table.Column<int>(type: "integer", nullable: false),
+                    page_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    doc_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    doc_version = table.Column<int>(type: "integer", nullable: false),
+                    workflow_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    workflow_revision = table.Column<int>(type: "integer", nullable: true),
+                    published_by_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    published_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_page_publications", x => x.id);
+                    table.UniqueConstraint("ak_page_publications_page_id_id", x => new { x.page_id, x.id });
+                    table.CheckConstraint("ck_page_publications_workflow_pair", "(workflow_id IS NULL) = (workflow_revision IS NULL)");
+                    table.ForeignKey(
+                        name: "fk_page_publications_doc_snapshots_doc_id_doc_version",
+                        columns: x => new { x.doc_id, x.doc_version },
+                        principalTable: "doc_snapshots",
+                        principalColumns: new[] { "doc_id", "version" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "fk_page_publications_orgs_org_id",
+                        column: x => x.org_id,
+                        principalTable: "orgs",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_page_publications_users_published_by_id",
+                        column: x => x.published_by_id,
+                        principalTable: "users",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_page_publications_wf_revisions_workflow_id_workflow_revision",
+                        columns: x => new { x.workflow_id, x.workflow_revision },
+                        principalTable: "wf_revisions",
+                        principalColumns: new[] { "workflow_id", "revision" },
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "pages",
+                columns: table => new
+                {
+                    id = table.Column<Guid>(type: "uuid", nullable: false),
+                    parent_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    name = table.Column<string>(type: "text", nullable: false),
+                    author_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    org_id = table.Column<int>(type: "integer", nullable: false),
+                    workspace_id = table.Column<int>(type: "integer", nullable: false),
+                    rank = table.Column<string>(type: "text", nullable: true),
+                    rank_container_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    item_container_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    doc_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    workflow_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    current_publication_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_pages", x => x.id);
+                    table.ForeignKey(
+                        name: "fk_pages_docs_doc_id",
+                        column: x => x.doc_id,
+                        principalTable: "docs",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_pages_item_containers_item_container_id",
+                        column: x => x.item_container_id,
+                        principalTable: "item_containers",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_pages_orgs_org_id",
+                        column: x => x.org_id,
+                        principalTable: "orgs",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_pages_page_publications_id_current_publication_id",
+                        columns: x => new { x.id, x.current_publication_id },
+                        principalTable: "page_publications",
+                        principalColumns: new[] { "page_id", "id" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "fk_pages_pages_parent_id",
+                        column: x => x.parent_id,
+                        principalTable: "pages",
+                        principalColumn: "id");
+                    table.ForeignKey(
+                        name: "fk_pages_users_author_id",
+                        column: x => x.author_id,
+                        principalTable: "users",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "fk_pages_workflows_workflow_id",
+                        column: x => x.workflow_id,
+                        principalTable: "workflows",
+                        principalColumn: "id");
+                    table.ForeignKey(
+                        name: "fk_pages_workspaces_workspace_id",
+                        column: x => x.workspace_id,
+                        principalTable: "workspaces",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -1187,6 +1220,98 @@ namespace StepWise.Data.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "ix_page_executions_org_id",
+                table: "page_executions",
+                column: "org_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_page_executions_page_id_publication_id",
+                table: "page_executions",
+                columns: new[] { "page_id", "publication_id" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_page_executions_run_id",
+                table: "page_executions",
+                column: "run_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_page_fts_search",
+                table: "page_fts",
+                columns: new[] { "org_id", "workspace_id", "name", "author_id", "contributor_ids", "page_created_at", "page_updated_at", "search_vector" })
+                .Annotation("Npgsql:IndexMethod", "GIN")
+                .Annotation("Npgsql:IndexOperators", new[] { null, null, "gin_trgm_ops", null, null, null, null, null });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_page_fts_workspace_id",
+                table: "page_fts",
+                column: "workspace_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_page_publications_doc_id_doc_version",
+                table: "page_publications",
+                columns: new[] { "doc_id", "doc_version" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_page_publications_org_id",
+                table: "page_publications",
+                column: "org_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_page_publications_published_by_id",
+                table: "page_publications",
+                column: "published_by_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_page_publications_workflow_id_workflow_revision",
+                table: "page_publications",
+                columns: new[] { "workflow_id", "workflow_revision" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_pages_author_id",
+                table: "pages",
+                column: "author_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_pages_doc_id",
+                table: "pages",
+                column: "doc_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_pages_id_current_publication_id",
+                table: "pages",
+                columns: new[] { "id", "current_publication_id" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_pages_item_container_id",
+                table: "pages",
+                column: "item_container_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_pages_org_id",
+                table: "pages",
+                column: "org_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_pages_parent_id",
+                table: "pages",
+                column: "parent_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_pages_rank",
+                table: "pages",
+                column: "rank");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_pages_workflow_id",
+                table: "pages",
+                column: "workflow_id");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_pages_workspace_id",
+                table: "pages",
+                column: "workspace_id");
+
+            migrationBuilder.CreateIndex(
                 name: "ix_qrtz_fired_triggers_instance_name",
                 table: "qrtz_fired_triggers",
                 column: "instance_name");
@@ -1242,103 +1367,22 @@ namespace StepWise.Data.Migrations
                 column: "trigger_state");
 
             migrationBuilder.CreateIndex(
-                name: "ix_runbook_fts_search",
-                table: "runbook_fts",
-                columns: new[] { "org_id", "workspace_id", "name", "author_id", "contributor_ids", "runbook_created_at", "runbook_updated_at", "search_vector" })
-                .Annotation("Npgsql:IndexMethod", "GIN")
-                .Annotation("Npgsql:IndexOperators", new[] { null, null, "gin_trgm_ops", null, null, null, null, null });
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbook_fts_workspace_id",
-                table: "runbook_fts",
-                column: "workspace_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbook_publications_doc_snapshot",
-                table: "runbook_publications",
-                columns: new[] { "doc_snapshot_doc_id", "doc_snapshot_version" });
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbook_publications_org_id",
-                table: "runbook_publications",
-                column: "org_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbook_publications_runbook_id",
-                table: "runbook_publications",
-                column: "runbook_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbook_publications_workflow_id",
-                table: "runbook_publications",
-                column: "workflow_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbook_runs_doc_id_doc_version",
-                table: "runbook_runs",
-                columns: new[] { "doc_id", "doc_version" });
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbook_runs_org_id",
-                table: "runbook_runs",
-                column: "org_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbook_runs_run_id",
-                table: "runbook_runs",
-                column: "run_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbook_runs_runbook_id",
-                table: "runbook_runs",
-                column: "runbook_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbooks_author_id",
-                table: "runbooks",
-                column: "author_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbooks_doc_id",
-                table: "runbooks",
-                column: "doc_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbooks_item_container_id",
-                table: "runbooks",
-                column: "item_container_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbooks_org_id",
-                table: "runbooks",
-                column: "org_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbooks_parent_id",
-                table: "runbooks",
-                column: "parent_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbooks_rank",
-                table: "runbooks",
-                column: "rank");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbooks_workflow_id",
-                table: "runbooks",
-                column: "workflow_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_runbooks_workspace_id",
-                table: "runbooks",
-                column: "workspace_id");
-
-            migrationBuilder.CreateIndex(
                 name: "ix_secrets_org_id_workspace_id_name",
                 table: "secrets",
                 columns: new[] { "org_id", "workspace_id", "name" },
                 unique: true)
                 .Annotation("Npgsql:NullsDistinct", false);
+
+            migrationBuilder.CreateIndex(
+                name: "ix_semantic_embeddings_document_id",
+                table: "semantic_embeddings",
+                column: "document_id",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "ix_semantic_embeddings_org_id_workspace_id",
+                table: "semantic_embeddings",
+                columns: new[] { "org_id", "workspace_id" });
 
             migrationBuilder.CreateIndex(
                 name: "ix_user_claims_user_id",
@@ -1447,14 +1491,94 @@ namespace StepWise.Data.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "ix_workspaces_runbook_container_id",
+                name: "ix_workspaces_page_container_id",
                 table: "workspaces",
-                column: "runbook_container_id");
+                column: "page_container_id");
+
+            migrationBuilder.AddForeignKey(
+                name: "fk_page_executions_page_publications_page_id_publication_id",
+                table: "page_executions",
+                columns: new[] { "page_id", "publication_id" },
+                principalTable: "page_publications",
+                principalColumns: new[] { "page_id", "id" },
+                onDelete: ReferentialAction.Restrict);
+
+            migrationBuilder.AddForeignKey(
+                name: "fk_page_executions_pages_page_id",
+                table: "page_executions",
+                column: "page_id",
+                principalTable: "pages",
+                principalColumn: "id",
+                onDelete: ReferentialAction.Cascade);
+
+            migrationBuilder.AddForeignKey(
+                name: "fk_page_fts_pages_page_id",
+                table: "page_fts",
+                column: "page_id",
+                principalTable: "pages",
+                principalColumn: "id",
+                onDelete: ReferentialAction.Cascade);
+
+            migrationBuilder.AddForeignKey(
+                name: "fk_page_publications_pages_page_id",
+                table: "page_publications",
+                column: "page_id",
+                principalTable: "pages",
+                principalColumn: "id",
+                onDelete: ReferentialAction.Cascade);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropForeignKey(
+                name: "fk_doc_snapshots_docs_doc_id",
+                table: "doc_snapshots");
+
+            migrationBuilder.DropForeignKey(
+                name: "fk_pages_docs_doc_id",
+                table: "pages");
+
+            migrationBuilder.DropForeignKey(
+                name: "fk_page_publications_orgs_org_id",
+                table: "page_publications");
+
+            migrationBuilder.DropForeignKey(
+                name: "fk_pages_orgs_org_id",
+                table: "pages");
+
+            migrationBuilder.DropForeignKey(
+                name: "fk_users_orgs_org_id",
+                table: "users");
+
+            migrationBuilder.DropForeignKey(
+                name: "fk_wf_revisions_orgs_org_id",
+                table: "wf_revisions");
+
+            migrationBuilder.DropForeignKey(
+                name: "fk_workflows_orgs_org_id",
+                table: "workflows");
+
+            migrationBuilder.DropForeignKey(
+                name: "fk_workspaces_orgs_org_id",
+                table: "workspaces");
+
+            migrationBuilder.DropForeignKey(
+                name: "fk_page_publications_users_published_by_id",
+                table: "page_publications");
+
+            migrationBuilder.DropForeignKey(
+                name: "fk_pages_users_author_id",
+                table: "pages");
+
+            migrationBuilder.DropForeignKey(
+                name: "fk_pages_workspaces_workspace_id",
+                table: "pages");
+
+            migrationBuilder.DropForeignKey(
+                name: "fk_pages_page_publications_id_current_publication_id",
+                table: "pages");
+
             migrationBuilder.DropTable(
                 name: "attachments");
 
@@ -1472,6 +1596,12 @@ namespace StepWise.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "large_objects");
+
+            migrationBuilder.DropTable(
+                name: "page_executions");
+
+            migrationBuilder.DropTable(
+                name: "page_fts");
 
             migrationBuilder.DropTable(
                 name: "qrtz_blob_triggers");
@@ -1507,16 +1637,10 @@ namespace StepWise.Data.Migrations
                 name: "qrtz_triggers");
 
             migrationBuilder.DropTable(
-                name: "runbook_fts");
-
-            migrationBuilder.DropTable(
-                name: "runbook_publications");
-
-            migrationBuilder.DropTable(
-                name: "runbook_runs");
-
-            migrationBuilder.DropTable(
                 name: "secrets");
+
+            migrationBuilder.DropTable(
+                name: "semantic_embedding_chunks");
 
             migrationBuilder.DropTable(
                 name: "stepwise_system");
@@ -1549,10 +1673,7 @@ namespace StepWise.Data.Migrations
                 name: "files");
 
             migrationBuilder.DropTable(
-                name: "doc_snapshots");
-
-            migrationBuilder.DropTable(
-                name: "runbooks");
+                name: "semantic_embeddings");
 
             migrationBuilder.DropTable(
                 name: "user_roles");
@@ -1561,16 +1682,28 @@ namespace StepWise.Data.Migrations
                 name: "wf_steps");
 
             migrationBuilder.DropTable(
+                name: "wf_runs");
+
+            migrationBuilder.DropTable(
                 name: "docs");
 
             migrationBuilder.DropTable(
-                name: "wf_runs");
+                name: "orgs");
+
+            migrationBuilder.DropTable(
+                name: "users");
 
             migrationBuilder.DropTable(
                 name: "workspaces");
 
             migrationBuilder.DropTable(
-                name: "users");
+                name: "page_publications");
+
+            migrationBuilder.DropTable(
+                name: "doc_snapshots");
+
+            migrationBuilder.DropTable(
+                name: "pages");
 
             migrationBuilder.DropTable(
                 name: "wf_revisions");
@@ -1580,9 +1713,6 @@ namespace StepWise.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "workflows");
-
-            migrationBuilder.DropTable(
-                name: "orgs");
         }
     }
 }

@@ -78,33 +78,14 @@ public class OrchestrationController (
         var userId = _userM.GetUserId(User);
         if (userId is null) return Unauthorized();
 
+        var workflowExists = await _db.Workflows
+            .AnyAsync(workflow => workflow.OrgId == orgId && workflow.Id == workflowId);
+        if (!workflowExists) return NotFound($"Workflow {workflowId} not found.");
+
         var authorId = Guid.Parse(userId);
 
-        await using var tx = _db.Database.BeginTransaction();
-
-        var dbWorkflow = await _db.WorkflowRevisions
-            .TagWith(UpdateTags.ForUpdate)
-            .Where(w => w.OrgId == orgId && w.WorkflowId == workflowId)
-            .OrderByDescending(w => w.Revision)
-            .FirstOrDefaultAsync();
-
-        if (dbWorkflow is null) return NotFound($"Workflow {workflowId} not found.");
-
         var definition = WorkflowSpec.FromJson(dto.Definition);
-        var validation = _wfValidator.Validate(definition);
-
-        var workflow = new WorkflowRevision() {
-            WorkflowId = dbWorkflow.WorkflowId,
-            OrgId = dbWorkflow.OrgId,
-            AuthorId = authorId,
-            Name = dto.Name,
-            Definition = definition,
-            Revision = dbWorkflow.Revision + 1
-        };
-
-        _db.Add(workflow);
-        await _db.SaveChangesAsync();
-        await tx.CommitAsync();
+        var workflow = await _orch.CreateWorkflowRevision(orgId, workflowId, authorId, definition, dto.Name);
 
         return workflow.ToDto();
     }
@@ -217,13 +198,13 @@ public class OrchestrationController (
                 s.ReviewUsers.Contains(userId) &&
                 s.Status == StepStatus.Running)
             .Join(
-                _db.RunbookRuns.Where(run => run.OrgId == orgId),
+                _db.PageExecutions.Where(run => run.OrgId == orgId),
                 step => step.RunId,
                 run => run.RunId,
                 (Step, Execution) => new {Step, Execution})
             .Join(
-                _db.Runbooks.Where(runbook => runbook.OrgId == orgId),
-                activity => activity.Execution.RunbookId,
+                _db.Pages.Where(runbook => runbook.OrgId == orgId),
+                activity => activity.Execution.PageId,
                 runbook => runbook.Id,
                 (activity, Runbook) => new {activity.Step, activity.Execution, Runbook})
             .ToListAsync();

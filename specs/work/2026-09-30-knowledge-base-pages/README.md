@@ -1,13 +1,14 @@
 # Knowledge base pages and publications MVP
 
 Started: 2026-09-30  
-Status: Scoped — implementation not started
+Completed: 2026-10-01
+Status: Complete — implemented and validated
 
 ## Objective
 
 Evolve StepWise from a product where every navigable content item is a runbook into a knowledge base containing documents and executable runbooks. Keep one navigation tree, one search experience, and one content editor.
 
-This work record is the implementation handoff to Codex. This PR contains the agreed product direction and high-level decisions only; it does not implement the feature.
+This work record and the [implementation plan](implementation-plan.md) capture the agreed product direction, implementation, and validation results.
 
 ## Why
 
@@ -92,7 +93,7 @@ Pin resources required to reproduce the released page's content or procedure def
 - Rename the runbook navigation surface to **Knowledge**, with a single mixed page tree.
 - Provide **New document** and **New runbook** choices and distinct, restrained icons.
 - Support creating, renaming, moving, editing, publishing, and deleting ordinary pages using existing conventions.
-- Open both types in reading mode.
+- Open existing items in reading mode; preserve the existing creation flow that opens new items in edit mode.
 - Give documents a focused layout: breadcrumb, title, content, and Edit; publishing remains available in edit mode.
 - Expose Run, Workflow, and existing execution-specific views/panels only for runbooks and where the current mode supports them.
 - Reuse the rich-text editor, images, attachments, links, code content, and document infrastructure.
@@ -117,24 +118,28 @@ Paths below are starting points from the repository review; inspect the current 
 
 Follow AGENTS.md and specs/server-feature-conventions.md. Reuse existing feature boundaries, editor infrastructure, generated-client conventions, and migration practices. Avoid a parallel document product or duplicated CRUD/search pipelines.
 
-## Migration and compatibility
+## Database and behavior decisions
 
-Existing runbooks become pages with workflow associations. Preserve IDs, parent/order relationships, content, workflow associations, permissions, and execution history. Existing user-facing links must continue to resolve, using compatible routes or redirects as needed.
+Target a fresh database. The user explicitly removed the requirement to preserve or migrate existing data during planning. Earlier requirements for historical-data migration, backfills, legacy publication matching, and migration-specific reindexing are superseded.
 
-Inspect existing publications and executions before designing the migration. Preserve exact historical document/workflow revision pairs; do not backfill history using current/latest revisions. Where legacy records cannot establish an exact publication association, document the limitation and choose a lossless migration strategy rather than inventing historical facts.
+Use clean Page naming in the application and database without legacy table mappings or a separate API compatibility layer. Retain the existing browser URL shape and update API contracts and first-party callers together. Every new page execution must reference its publication; there is no nullable legacy exception.
 
-Adapt indexing to both page types and record any required reindex/backfill behavior. Keep the rollout bounded; internal naming and route choices should serve the new model without forcing unrelated rewrites.
+Continue using EF migrations for schema creation. Once the model settles, regenerating the initial migration is an option; it is not a prerequisite for implementation. Validate creation of a fresh database whichever migration layout is retained. No existing database reset is part of this planning handoff.
 
-## Suggested implementation phases
+Preserve existing authoring, prepublication content, hierarchy, authorization, and hard-delete behavior. Do not add draft-visibility or archival policies. Current deletion removes the container and search data, with dependent publication and runbook-execution-link cleanup; retaining revisions while publications reference them must not accidentally break that behavior.
 
-- [ ] Inspect persistence, publication, execution, authorization, search, and UI coupling; record concrete migration choices.
-- [ ] Introduce/generalize Page and PagePublication, migrate existing data, and preserve historical revision references.
-- [ ] Implement page operations, consistent publication, and publication-based execution.
-- [ ] Generalize workspace state, mixed navigation, creation, and the document reading/editing experience.
-- [ ] Generalize search while preserving publication and authorization behavior.
-- [ ] Validate the core scenarios, review scope, and record results and remaining limitations here.
+## Implementation phases
 
-Exact class names, EF mappings, route transitions, and migration sequencing remain implementation decisions. The semantic boundaries and MVP scope above are the handoff requirements.
+Read the [implementation plan](implementation-plan.md) for concrete changes, code references, dependencies, and completion checks.
+
+- [x] Phase 1: Generalized Page, PagePublication, execution references, and the database model.
+- [x] Phase 2: Implemented atomic publication and execution from exact released revisions.
+- [x] Phase 3: Generalized page APIs, editor validation, and generated contracts.
+- [x] Phase 4: Implemented Knowledge navigation and the shared page experience.
+- [x] Phase 5: Generalized search while preserving publication and authorization behavior.
+- [x] Phase 6: Validated fresh-database creation and product scenarios; results are recorded below.
+
+Phases 1–3 establish the contracts. Phases 4 and 5 can proceed in parallel after phase 3. Phase 6 integrates all phases; focused verification accompanies each phase.
 
 ## Acceptance and validation
 
@@ -143,20 +148,42 @@ Primary product scenario: create a "Production infrastructure" document, place a
 Focused behavioral coverage should establish:
 
 - A document can be authored, published, read, and found without creating/loading a workflow.
-- Mixed hierarchy, movement, and existing links work for migrated runbooks and new pages.
+- Mixed hierarchy, movement, and direct links work for both page types using the existing browser URL shape.
 - Document execution and workflow-dependent content are rejected at the appropriate server boundary.
 - Publishing pins the document and optional workflow together; a failed publication cannot expose a partial release.
 - Later draft edits or workflow revisions do not alter a released page, search content, or an existing execution.
 - Republishing changes the current release while preserving older publications and executions.
 - Search finds both page types and maintains current access boundaries.
-- Migration preserves existing content, hierarchy, and historical revision references.
+- A fresh database can be created through migrations with the required publication and revision constraints.
+- Existing deletion semantics remain usable with the new relationships.
 
-Use focused tests for publication consistency, execution, migration, and search, plus UI/build checks and a walkthrough of the primary scenario. Do not add exhaustive tests for trivial renamed CRUD. Record actual commands and outcomes when implementation occurs.
+Use focused tests for publication consistency, execution, fresh-schema integrity, and search, plus UI/build checks and a walkthrough of the primary scenario. Test history preservation using newly created publications and executions. Do not add exhaustive tests for trivial renamed CRUD. Record actual commands and outcomes when implementation occurs.
 
-Validation for this handoff PR: documentation reviewed against the discussion and repository work-record conventions. No application code changed; application tests were not run.
+### Actual validation
+
+- `dotnet build StepWise.sln -m:1 --no-restore` — passed with 18 existing warnings and no errors.
+- `dotnet test server/StepWise.Server.csproj -m:1 --no-restore` — passed 75, skipped 3.
+- `dotnet test test/StepWise.Server.Test.csproj -m:1 --no-restore` — passed all 132 PostgreSQL integration tests.
+- `pnpm --dir ui test:run` — passed 30 tests across 8 files.
+- `pnpm --dir ui build` — passed; retained the existing chunk-size and Tailwind sourcemap warnings.
+- `pnpm test:e2e:typecheck` — passed.
+- `STEPWISE_UI_ORIGIN=https://localhost:46235 STEPWISE_IGNORE_HTTPS_ERRORS=true pnpm test:e2e` — passed all 6 browser tests. The acceptance journey creates and publishes a document, creates a child runbook beneath it, verifies document-only capabilities and unified search, publishes and executes the runbook, republishes a later draft, and reloads the earlier execution to verify its pinned document revision and direct route.
+- The running API's `/swagger/1/swagger.json` matched the JSON in `ui/autorest.json` (the endpoint omits the file's final newline), and the regenerated client compiled in both the UI build and Playwright typecheck.
+- `git diff --check` — passed.
+
+The previous migrations were replaced by one regenerated initial migration. A new isolated Aspire stack started with a session-scoped empty PostgreSQL container, applied that migration, and reported both `server` and `ui` healthy before the full browser suite ran.
+
+### Remaining MVP limitations
+
+- Publication history has no user-facing browser, restore, or rollback UI.
+- Pages cannot be converted between document and runbook types.
+- Search exposes one unified result set with type indicators; type filters remain optional follow-up polish.
+- Hard deletion intentionally retains the underlying reusable Doc, Workflow, and orchestration Run records while removing the Page-owned navigation, publication, search, and execution-link records, matching the pre-existing lifecycle semantics.
 
 ## Out of scope
 
+- Existing-data migration, historical backfills, legacy compatibility layers, and migration-specific reindexing.
+- Archival, history-preserving deletion policies, and a new unpublished-page visibility policy.
 - Separate Runbook entity without a concrete additional responsibility.
 - Generic revisioned-resource registry or publication manifest framework.
 - Multiple executable workflows per page.

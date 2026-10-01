@@ -1,4 +1,4 @@
-import { useContext } from 'react'
+import { useContext, useState } from 'react'
 import DOMPurify from 'dompurify'
 import parse from 'html-react-parser'
 import {
@@ -16,14 +16,16 @@ import { IconSearch } from '@tabler/icons-react'
 import { useNavigate } from 'react-router-dom'
 
 import { OrgContext, useWorkspaceCtx } from '@/contexts'
-import { useRunbookCtx } from '@/stores/Runbook'
+import { usePageCtx } from '@/stores/Runbook'
 import { SwButton } from '../..'
 import { SwIcon } from '../../Icon/Icon'
 import { SwPopover } from '../../Popover/Popover'
 import { SwInput } from '../../TextField/Input'
 import '@/components/Select/Select.css'
 
-type RunbookSearchProps = Omit<ComboBoxProps<SearchResult>, 'children'>
+interface PageSearchProps extends Omit<ComboBoxProps<SearchResult>, 'children'> {
+    onPageSelected?: () => void
+}
 
 interface SwComboBoxProps<T extends object>
     extends Omit<ComboBoxProps<T>, 'children'> {
@@ -40,32 +42,35 @@ export interface SearchResult {
     workspaceId: number
     name: string
     preview: string
+    isRunbook: boolean
 }
 
-export function RunbookSearchBar(props: RunbookSearchProps) {
-    return <DialogTrigger>
+export function PageSearchBar(props: PageSearchProps) {
+    const [isOpen, setIsOpen] = useState(false)
+
+    return <DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
         <SwButton
-            aria-label="Search runbooks"
+            aria-label="Search pages"
             className="h-8 w-full max-w-none justify-start border-gray-300 bg-white text-content dark:border-gray-900"
         >
             <SwIcon icon={IconSearch}/>
-            <span className="truncate text-content-muted">Search runbooks</span>
+            <span className="truncate text-content-muted">Search pages</span>
         </SwButton>
         <SwPopover
             offset={4}
             className="box-border w-[var(--trigger-width)] max-w-[calc(100vw-2rem)] p-2"
         >
-            <Dialog aria-label="Search runbooks" className="outline-hidden">
-                <RunbookSearch {...props}/>
+            <Dialog aria-label="Search pages" className="outline-hidden">
+                <PageSearch {...props} onPageSelected={() => setIsOpen(false)}/>
             </Dialog>
         </SwPopover>
     </DialogTrigger>
 }
 
-export function RunbookSearch(props: RunbookSearchProps) {
+export function PageSearch({onPageSelected, ...props}: PageSearchProps) {
     const orgCtx = useContext(OrgContext)
     const workspaceCtx = useWorkspaceCtx()
-    const runbooks = useRunbookCtx()
+    const pages = usePageCtx()
     const navigate = useNavigate()
 
     const list = useAsyncList<SearchResult>({
@@ -84,22 +89,23 @@ export function RunbookSearch(props: RunbookSearchProps) {
             })
             if (signal.aborted || !query.trim()) return {items: []}
 
-            const results = await runbooks.search(orgCtx!.orgId!, query, signal)
+            const results = await pages.search(orgCtx!.orgId!, query, signal)
 
             return {
                 items: results.map(result => ({
-                    id: result.runbookId,
+                    id: result.pageId,
                     orgId: result.orgId,
                     workspaceId: result.workspaceId,
                     name: result.name,
                     preview: result.text,
+                    isRunbook: result.isRunbook,
                 })),
             }
         },
     })
 
-    return <RunbookSearchComboBox
-        key={workspaceCtx.activeRunbook?.id}
+    return <PageSearchComboBox
+        key={workspaceCtx.activePage?.id}
         {...props}
         items={list.items}
         inputValue={list.filterText}
@@ -107,24 +113,28 @@ export function RunbookSearch(props: RunbookSearchProps) {
         isLoading={list.loadingState === 'loading' || list.loadingState === 'filtering'}
         onSelectionChange={key => {
             if (!key) return
-            const runbook = list.getItem(key)
-            if (!runbook) return
+            const page = list.getItem(key)
+            if (!page) return
 
-            workspaceCtx.loadActiveRunbook(runbook.id)
+            workspaceCtx.loadActivePage(page.id)
             list.setFilterText('')
-            navigate(`/${runbook.orgId}/${runbook.workspaceId}/${runbook.id}`)
+            navigate(`/${page.orgId}/${page.workspaceId}/${page.id}`)
+            onPageSelected?.()
         }}
     />
 }
 
-export function RunbookSearchComboBox(props: Omit<SwComboBoxProps<SearchResult>, 'children'>) {
+export function PageSearchComboBox(props: Omit<SwComboBoxProps<SearchResult>, 'children'>) {
     return <SwComboBox {...props}>
         {item => <ListBoxItem
             id={item.id}
             textValue={item.name}
             className={({isFocused}) => `my-item cursor-pointer ${isFocused ? 'focused' : ''}`}
         >
-            <div className="text-lg">{item.name}</div>
+            <div className="flex items-center gap-2 text-lg">
+                <span>{item.name}</span>
+                <span className="text-xs text-content-muted">{item.isRunbook ? 'Runbook' : 'Document'}</span>
+            </div>
             <div className="text-sm">
                 {parse(DOMPurify.sanitize(item.preview, {ALLOWED_TAGS: ['b']}))}
             </div>
@@ -133,7 +143,7 @@ export function RunbookSearchComboBox(props: Omit<SwComboBoxProps<SearchResult>,
 }
 
 export function SwComboBox<T extends object>({
-    label = 'Search runbooks',
+    label = 'Search pages',
     description,
     errorMessage,
     children,
@@ -160,7 +170,7 @@ export function SwComboBox<T extends object>({
                 className="max-h-80 overflow-y-auto"
                 renderEmptyState={() => (
                     <div className="p-2 text-sm text-content-muted" role="status">
-                        {isLoading ? 'Searching…' : 'No runbooks found'}
+                        {isLoading ? 'Searching…' : 'No pages found'}
                     </div>
                 )}
             >

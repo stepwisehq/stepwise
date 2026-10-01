@@ -36,7 +36,7 @@ builder.Services.AddStepWiseOrganizations();
 builder.Services.AddStepWiseWorkspaces();
 builder.Services.AddStepWiseJobs();
 builder.Services.AddStepWiseDocuments();
-builder.Services.AddStepWiseRunbooks();
+builder.Services.AddStepWisePages();
 builder.Services.AddStepWiseSecrets();
 builder.Services.AddStepWiseAuth(builder.Configuration);
 builder.Services.AddStepWiseOrchestration();
