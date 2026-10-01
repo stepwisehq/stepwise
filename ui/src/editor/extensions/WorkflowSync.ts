@@ -13,17 +13,23 @@ export interface WorkflowSyncOpts {
 const wfSyncKey = new PluginKey('wfSync')
 
 /** Syncs a Workflow with document updates. */
-export const WorkflowSync = Extension.create<WorkflowSyncOpts>({
+export const WorkflowSync = Extension.create<WorkflowSyncOpts, {dispose?: () => void}>({
     name: 'WorkflowSync',
 
     onCreate() {
-        this.options.workspaceCtx.workflows.onDidChange(({detail}) => {
+        this.storage.dispose = this.options.workspaceCtx.workflows.onDidChange(({detail}) => {
             queueMicrotask(() => {
                 const tr = syncWorkflowToDocTx(this.editor.state, detail)
                 this.editor.view.dispatch(tr)
             })
         })
     },
+
+    onDestroy() {
+        this.storage.dispose?.()
+    },
+
+    addStorage: () => ({}),
 
     addOptions: () => ({
         workspaceCtx: null! as WorkspaceCtx

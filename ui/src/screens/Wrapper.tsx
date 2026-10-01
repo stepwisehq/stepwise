@@ -39,8 +39,9 @@ export const Wrapper = ({children, routePath}: Props) => {
             app.setScreen('activity')
 
         if (params.org) orgCtx.orgId = Number(params.org)
-        if (routePath == RoutePath.EditRunbook) {
-            if (params.runbook) workspaceCtx.loadActiveRunbook(params.runbook)
+        if (params.workspace) workspaceCtx.setActiveWorkspace(Number(params.workspace))
+        if (routePath == RoutePath.EditPage) {
+            if (params.page) workspaceCtx.loadActivePage(params.page)
         } else if (routePath == RoutePath.Execution) {
             if (params.execution)
                 workspaceCtx.loadActiveRunbookExecution(params.execution)

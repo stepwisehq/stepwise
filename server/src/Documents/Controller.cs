@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 
 using StepWise.Authorization;
@@ -58,6 +59,9 @@ public class DocsController : ControllerBase {
         var doc = await FindAuthorizedDocument(orgId, docId, DocOperations.Update);
         if (doc is null) return NotFound();
 
+        if (await _db.Pages.AnyAsync(page => page.DocId == doc.Id))
+            return BadRequest("Pages must be published through the page publication endpoint.");
+
         await _docs.Publish(doc.Id);
 
         return true;
@@ -71,7 +75,9 @@ public class DocsController : ControllerBase {
         var authorizedDoc = await FindAuthorizedDocument(_org.Id, docId, DocOperations.Read);
         if (authorizedDoc is null) return NotFound();
 
-        var doc = await _docs.GetDoc(authorizedDoc.Id, version ?? 0, true);
+        var doc = version is int exactVersion
+            ? await _docs.GetDoc(authorizedDoc.Id, exactVersion)
+            : await _docs.GetLatestDoc(authorizedDoc.Id);
         return DocMaterialDto.FromEntity(doc);
     }
 

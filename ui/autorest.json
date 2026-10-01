@@ -2062,13 +2062,12 @@
         }
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/runbooks": {
+    "/api/v{apiVersion}/orgs/{orgId}/pages": {
       "get": {
         "tags": [
-          "Runbooks"
+          "Pages"
         ],
-        "summary": "List Runbooks by Org",
-        "operationId": "RunbookListByOrg",
+        "operationId": "PageListByOrg",
         "parameters": [
           {
             "name": "orgId",
@@ -2094,7 +2093,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/RunbookDto"
+                    "$ref": "#/components/schemas/PageDto"
                   }
                 }
               },
@@ -2102,7 +2101,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/RunbookDto"
+                    "$ref": "#/components/schemas/PageDto"
                   }
                 }
               },
@@ -2110,7 +2109,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/RunbookDto"
+                    "$ref": "#/components/schemas/PageDto"
                   }
                 }
               }
@@ -2119,13 +2118,12 @@
         }
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/{workspaceId}/runbooks": {
+    "/api/v{apiVersion}/orgs/{orgId}/{workspaceId}/pages": {
       "get": {
         "tags": [
-          "Runbooks"
+          "Pages"
         ],
-        "summary": "List Runbooks by Org and Workspace",
-        "operationId": "RunbookListByOrgAndWorkspace",
+        "operationId": "PageListByOrgAndWorkspace",
         "parameters": [
           {
             "name": "orgId",
@@ -2160,7 +2158,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/RunbookDto"
+                    "$ref": "#/components/schemas/PageDto"
                   }
                 }
               },
@@ -2168,7 +2166,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/RunbookDto"
+                    "$ref": "#/components/schemas/PageDto"
                   }
                 }
               },
@@ -2176,7 +2174,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/RunbookDto"
+                    "$ref": "#/components/schemas/PageDto"
                   }
                 }
               }
@@ -2186,11 +2184,9 @@
       },
       "post": {
         "tags": [
-          "Runbooks",
-          "Orgs"
+          "Pages"
         ],
-        "summary": "Create Runbook in Org and Workspace",
-        "operationId": "RunbookCreate",
+        "operationId": "PageCreate",
         "parameters": [
           {
             "name": "orgId",
@@ -2221,17 +2217,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RunbookCreateDto"
+                "$ref": "#/components/schemas/PageCreateDto"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/RunbookCreateDto"
+                "$ref": "#/components/schemas/PageCreateDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/RunbookCreateDto"
+                "$ref": "#/components/schemas/PageCreateDto"
               }
             }
           },
@@ -2243,17 +2239,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/RunbookDto"
+                  "$ref": "#/components/schemas/PageDto"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RunbookDto"
+                  "$ref": "#/components/schemas/PageDto"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RunbookDto"
+                  "$ref": "#/components/schemas/PageDto"
                 }
               }
             }
@@ -2261,13 +2257,12 @@
         }
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}": {
+    "/api/v{apiVersion}/orgs/{orgId}/pages/{pageId}": {
       "get": {
         "tags": [
-          "Runbooks"
+          "Pages"
         ],
-        "summary": "Get Runbook by Id",
-        "operationId": "RunbookGet",
+        "operationId": "PageGet",
         "parameters": [
           {
             "name": "orgId",
@@ -2279,7 +2274,7 @@
             }
           },
           {
-            "name": "runbookId",
+            "name": "pageId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2300,17 +2295,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/RunbookDto"
+                  "$ref": "#/components/schemas/PageDto"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RunbookDto"
+                  "$ref": "#/components/schemas/PageDto"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RunbookDto"
+                  "$ref": "#/components/schemas/PageDto"
                 }
               }
             }
@@ -2319,10 +2314,9 @@
       },
       "put": {
         "tags": [
-          "Runbooks"
+          "Pages"
         ],
-        "summary": "Update Runbook",
-        "operationId": "RunbookUpdate",
+        "operationId": "PageUpdate",
         "parameters": [
           {
             "name": "orgId",
@@ -2334,7 +2328,7 @@
             }
           },
           {
-            "name": "runbookId",
+            "name": "pageId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2353,17 +2347,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RunbookUpdateDto"
+                "$ref": "#/components/schemas/PageUpdateDto"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/RunbookUpdateDto"
+                "$ref": "#/components/schemas/PageUpdateDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/RunbookUpdateDto"
+                "$ref": "#/components/schemas/PageUpdateDto"
               }
             }
           },
@@ -2375,17 +2369,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/RunbookDto"
+                  "$ref": "#/components/schemas/PageDto"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RunbookDto"
+                  "$ref": "#/components/schemas/PageDto"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RunbookDto"
+                  "$ref": "#/components/schemas/PageDto"
                 }
               }
             }
@@ -2394,10 +2388,9 @@
       },
       "delete": {
         "tags": [
-          "Runbooks"
+          "Pages"
         ],
-        "summary": "Delete Runbook",
-        "operationId": "RunbookDelete",
+        "operationId": "PageDelete",
         "parameters": [
           {
             "name": "orgId",
@@ -2409,7 +2402,7 @@
             }
           },
           {
-            "name": "runbookId",
+            "name": "pageId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2431,13 +2424,12 @@
         }
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}/path": {
+    "/api/v{apiVersion}/orgs/{orgId}/pages/{pageId}/path": {
       "get": {
         "tags": [
-          "Runbooks"
+          "Pages"
         ],
-        "summary": "Get ancestor path for runbook.",
-        "operationId": "RunbookPath",
+        "operationId": "PagePath",
         "parameters": [
           {
             "name": "orgId",
@@ -2449,7 +2441,7 @@
             }
           },
           {
-            "name": "runbookId",
+            "name": "pageId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2471,13 +2463,12 @@
         }
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}/move": {
+    "/api/v{apiVersion}/orgs/{orgId}/pages/{pageId}/move": {
       "post": {
         "tags": [
-          "Runbooks"
+          "Pages"
         ],
-        "summary": "Move Runbook",
-        "operationId": "RunbookMove",
+        "operationId": "PageMove",
         "parameters": [
           {
             "name": "orgId",
@@ -2489,7 +2480,7 @@
             }
           },
           {
-            "name": "runbookId",
+            "name": "pageId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2508,17 +2499,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RunbookMoveDto"
+                "$ref": "#/components/schemas/PageMoveDto"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/RunbookMoveDto"
+                "$ref": "#/components/schemas/PageMoveDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/RunbookMoveDto"
+                "$ref": "#/components/schemas/PageMoveDto"
               }
             }
           },
@@ -2530,17 +2521,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/RunbookDto"
+                  "$ref": "#/components/schemas/PageDto"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RunbookDto"
+                  "$ref": "#/components/schemas/PageDto"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RunbookDto"
+                  "$ref": "#/components/schemas/PageDto"
                 }
               }
             }
@@ -2548,13 +2539,12 @@
         }
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}/execute": {
+    "/api/v{apiVersion}/orgs/{orgId}/pages/{pageId}/publish": {
       "post": {
         "tags": [
-          "Runbooks"
+          "Pages"
         ],
-        "summary": "Execute Runbook",
-        "operationId": "RunbookExecute",
+        "operationId": "PagePublish",
         "parameters": [
           {
             "name": "orgId",
@@ -2566,7 +2556,63 @@
             }
           },
           {
-            "name": "runbookId",
+            "name": "pageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          },
+          {
+            "$ref": "#/components/parameters/orgId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagePublicationDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagePublicationDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagePublicationDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{apiVersion}/orgs/{orgId}/pages/{pageId}/execute": {
+      "post": {
+        "tags": [
+          "Pages"
+        ],
+        "operationId": "PageExecute",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2605,12 +2651,11 @@
         }
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/runbook-executions/{runbookId}": {
+    "/api/v{apiVersion}/orgs/{orgId}/runbook-executions/{executionId}": {
       "get": {
         "tags": [
-          "Runbooks"
+          "Pages"
         ],
-        "summary": "Get Runbook Execution",
         "operationId": "RunbookExecutionGet",
         "parameters": [
           {
@@ -2623,7 +2668,7 @@
             }
           },
           {
-            "name": "runbookId",
+            "name": "executionId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2662,12 +2707,11 @@
         }
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}/executions": {
+    "/api/v{apiVersion}/orgs/{orgId}/pages/{pageId}/executions": {
       "get": {
         "tags": [
-          "Runbooks"
+          "Pages"
         ],
-        "summary": "List Runbook Executions",
         "operationId": "RunbookExecutionList",
         "parameters": [
           {
@@ -2680,7 +2724,7 @@
             }
           },
           {
-            "name": "runbookId",
+            "name": "pageId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2728,70 +2772,12 @@
         }
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/runbooks/{runbookId}/publish": {
-      "post": {
-        "tags": [
-          "Runbooks"
-        ],
-        "summary": "Publish Runbook",
-        "operationId": "RunbookPublish",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "runbookId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
-          },
-          {
-            "$ref": "#/components/parameters/orgId"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "boolean"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "boolean"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v{apiVersion}/orgs/{orgId}/runbooks/search": {
+    "/api/v{apiVersion}/orgs/{orgId}/pages/search": {
       "get": {
         "tags": [
-          "Runbooks"
+          "Pages"
         ],
-        "summary": "Search Runbooks",
-        "operationId": "RunbookSearch",
+        "operationId": "PageSearch",
         "parameters": [
           {
             "name": "orgId",
@@ -2825,7 +2811,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/RunbookFtsDto"
+                    "$ref": "#/components/schemas/PageFtsDto"
                   }
                 }
               },
@@ -2833,7 +2819,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/RunbookFtsDto"
+                    "$ref": "#/components/schemas/PageFtsDto"
                   }
                 }
               },
@@ -2841,7 +2827,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/RunbookFtsDto"
+                    "$ref": "#/components/schemas/PageFtsDto"
                   }
                 }
               }
@@ -3590,6 +3576,24 @@
         },
         "additionalProperties": false
       },
+      "DocRefDto": {
+        "required": [
+          "id",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "ErrorDto": {
         "required": [
           "code",
@@ -4062,6 +4066,242 @@
         },
         "additionalProperties": false
       },
+      "PageCreateDto": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "isRunbook": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PageDto": {
+        "required": [
+          "docId",
+          "id",
+          "isRunbook",
+          "name",
+          "orgId",
+          "rank",
+          "workspaceId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "orgId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rank": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "docId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workflowRef": {
+            "$ref": "#/components/schemas/WorkflowRef"
+          },
+          "currentPublication": {
+            "$ref": "#/components/schemas/PagePublicationDto"
+          },
+          "isRunbook": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RunbookExecutionDto": {
+        "required": [
+          "author",
+          "createdAt",
+          "docId",
+          "docVersion",
+          "executionId",
+          "executionStatus",
+          "id",
+          "orgId",
+          "pageId",
+          "publicationId",
+          "workflowRef"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orgId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "publicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "author": {
+            "$ref": "#/components/schemas/AuthorDto"
+          },
+          "docId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "docVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "workflowRef": {
+            "$ref": "#/components/schemas/WorkflowRef"
+          },
+          "executionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "executionStatus": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PageFtsDto": {
+        "required": [
+          "isRunbook",
+          "name",
+          "orgId",
+          "pageId",
+          "text",
+          "workspaceId"
+        ],
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "pageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "text": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "isRunbook": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PageMoveDto": {
+        "required": [
+          "operation",
+          "targetId"
+        ],
+        "type": "object",
+        "properties": {
+          "targetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "operation": {
+            "$ref": "#/components/schemas/PageMoveOp"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PageMoveOp": {
+        "enum": [
+          "InsertInto",
+          "InsertBefore",
+          "InsertAfter"
+        ],
+        "type": "string"
+      },
+      "PagePublicationDto": {
+        "required": [
+          "doc",
+          "id",
+          "publishedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "doc": {
+            "$ref": "#/components/schemas/DocRefDto"
+          },
+          "workflowRef": {
+            "$ref": "#/components/schemas/WorkflowRef"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PageUpdateDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
@@ -4151,199 +4391,6 @@
           "Aborted"
         ],
         "type": "string"
-      },
-      "RunbookCreateDto": {
-        "required": [
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "parentId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "RunbookDto": {
-        "required": [
-          "docId",
-          "id",
-          "name",
-          "orgId",
-          "parentId",
-          "rank",
-          "workflowRef",
-          "workspaceId"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "parentId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "orgId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "workspaceId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "rank": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "docId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "workflowRef": {
-            "$ref": "#/components/schemas/WorkflowRef"
-          }
-        },
-        "additionalProperties": false
-      },
-      "RunbookExecutionDto": {
-        "required": [
-          "author",
-          "createdAt",
-          "docId",
-          "docVersion",
-          "executionId",
-          "executionStatus",
-          "id",
-          "orgId",
-          "runbookId",
-          "updatedAt",
-          "workflowRef"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "orgId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "runbookId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "author": {
-            "$ref": "#/components/schemas/AuthorDto"
-          },
-          "docId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "docVersion": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "workflowRef": {
-            "$ref": "#/components/schemas/WorkflowRef"
-          },
-          "executionId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "executionStatus": {
-            "$ref": "#/components/schemas/RunStatus"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "additionalProperties": false
-      },
-      "RunbookFtsDto": {
-        "required": [
-          "name",
-          "orgId",
-          "runbookId",
-          "text",
-          "workspaceId"
-        ],
-        "type": "object",
-        "properties": {
-          "orgId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "workspaceId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "name": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "runbookId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "text": {
-            "minLength": 1,
-            "type": "string"
-          }
-        },
-        "additionalProperties": false
-      },
-      "RunbookMoveDto": {
-        "required": [
-          "operation",
-          "targetId"
-        ],
-        "type": "object",
-        "properties": {
-          "targetId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "operation": {
-            "$ref": "#/components/schemas/RunbookMoveOp"
-          }
-        },
-        "additionalProperties": false
-      },
-      "RunbookMoveOp": {
-        "enum": [
-          "InsertInto",
-          "InsertBefore",
-          "InsertAfter"
-        ],
-        "type": "string"
-      },
-      "RunbookUpdateDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
       },
       "SecretDto": {
         "required": [
@@ -4712,7 +4759,7 @@
       "name": "Orgs"
     },
     {
-      "name": "Runbooks"
+      "name": "Pages"
     },
     {
       "name": "Secrets"

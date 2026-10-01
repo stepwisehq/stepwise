@@ -78,7 +78,7 @@ pnpm test:e2e:report
 Forward Playwright arguments after `--`, for example:
 
 ```bash
-pnpm test:e2e -- tests/runbooks.spec.ts
+pnpm test:e2e -- tests/pages.spec.ts
 pnpm test:e2e -- --repeat-each=3
 ```
 
@@ -98,6 +98,12 @@ uses the UI for the mutation under test. Fixture teardown deletes only that owne
 including after a failed assertion. The workspace API has no delete operation, so an empty
 test workspace remains until the validation-owned disposable database is stopped. The suite
 does not modify the shared default workspace, persona profiles, or organization settings.
+
+The publication journeys use the shared owned-workspace fixture and create document and runbook
+pages through the UI. Both variants publish an empty page, edit and publish prose without steps,
+and reload to check the released content and publication references. Each deletes its created
+page in a `finally` block, including after a failed assertion. The runbook variant also checks
+that Run is disabled and that a direct execution request returns HTTP 400.
 
 Keep journey assertions in test files. Page objects should remain small and own only repeated
 semantic locators and UI interactions. API helpers should cover setup, persistence checks, and

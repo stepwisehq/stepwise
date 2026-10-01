@@ -2,7 +2,7 @@ import { GridList, GridListItem } from "react-aria-components"
 
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
 import { useWorkspaceCtx } from "@/contexts"
-import { RunbookExecution } from "@/stores/Runbook"
+import { RunbookExecution } from "@/stores/Page"
 import { ExecutionStatus } from "@/stores/WorkflowDefinition"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { IconProgress, IconProgressCheck, IconProgressX } from "@tabler/icons-react"

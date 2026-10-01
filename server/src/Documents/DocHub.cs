@@ -87,7 +87,7 @@ public class DocHub : Hub<IDocClient>
             ValidateVersion(version);
             ValidateMode(mode);
             var doc = await AuthorizeDocument(docId, DocOperations.Read);
-            var material = await _docs.GetDocMaterial(doc.Id, version, mode == "read");
+            var material = await _docs.GetDocMaterial(doc.Id, mode == "read" ? version : null);
             await AddToDocumentGroup(doc.Id, mode);
             await Clients.Caller.Init(material);
         } catch (HubException) {
@@ -106,7 +106,12 @@ public class DocHub : Hub<IDocClient>
 
         var userId = Guid.Parse(_userManager.GetUserId(Context.User!)!);
 
-        var mappedCommit = await _docs.Commit(dto, userId);
+        ICommit mappedCommit;
+        try {
+            mappedCommit = await _docs.Commit(dto, userId);
+        } catch (InvalidOperationException exception) when (exception.Message == DocService.WorkflowStepError) {
+            throw new HubException(exception.Message);
+        }
 
         await Clients.Group($"write:{doc.Id}").Commit([mappedCommit]);
     }
@@ -121,7 +126,7 @@ public class DocHub : Hub<IDocClient>
         ValidateVersion(version);
         ValidateMode(mode);
         var doc = await AuthorizeDocument(docId, DocOperations.Read);
-        return await _docs.GetDocMaterial(doc.Id, version, mode == "read");
+        return await _docs.GetDocMaterial(doc.Id, mode == "read" ? version : null);
     }
 
     private async Task<Doc> AuthorizeDocument(Guid docId, DocOperationRequirement operation) {

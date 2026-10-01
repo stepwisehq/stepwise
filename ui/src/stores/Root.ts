@@ -5,7 +5,7 @@ import { AuthStore } from "./AuthStore.js"
 import { DocStore } from "./DocStore.js"
 import { OrgCtx } from "./OrgCtx.js"
 import { OrgStore } from "./OrgStore.js"
-import { RunbookStore } from "./Runbook.js"
+import { PageStore } from "./Page.js"
 import { SecretStore } from "./SecretStore"
 import { TaskStore } from "./Tasks.js"
 import { ThemeStore } from "./Theme.js"
@@ -27,7 +27,7 @@ export class RootStore {
     orgCtx: OrgCtx
     theme: ThemeStore
     docs: DocStore
-    runbooks: RunbookStore
+    pages: PageStore
     workflows: WorkflowStore
     executionAttachments: ExecutionAttachmentStore
     secrets: SecretStore
@@ -46,11 +46,11 @@ export class RootStore {
         this.executionAttachments = this.register(new ExecutionAttachmentStore(this.sw))
         this.workflows = this.register(new WorkflowStore(this.sw, this.executionAttachments))
         this.tasks = this.register(new TaskStore(this.sw))
-        this.runbooks = this.register(new RunbookStore(this.sw, this.workflows, this.docs))
+        this.pages = this.register(new PageStore(this.sw, this.workflows, this.docs))
         this.uploads = this.register(new UploadStore())
         this.orgs = this.register(new OrgStore(this.sw))
         this.orgCtx = this.register(new OrgCtx(this.auth, this.orgs))
-        this.workspaceCtx = this.register(new WorkspaceCtx(this.orgCtx, this.docs, this.runbooks, this.workflows, router))
+        this.workspaceCtx = this.register(new WorkspaceCtx(this.orgCtx, this.docs, this.pages, this.workflows, router))
         this.utilityBar = this.register(new UtilityBar)
         this.users = this.register(new UserStore(this.sw))
         this.app = this.register(new AppStore(this.sw, router, this.orgCtx))

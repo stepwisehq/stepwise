@@ -78,13 +78,13 @@ export class HubClient {
 
     async sendCommit(commit: Commit) {
 
-        const runbookCommit: DocCommit = {
+        const docCommit: DocCommit = {
             docId: this.doc.id,
             ...commit.toJSON()
         }
 
         try {
-            await this.hub.invoke('Commit', runbookCommit)
+            await this.hub.invoke('Commit', docCommit)
         } catch (error) {
             this.reportError(error)
             throw error

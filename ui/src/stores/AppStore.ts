@@ -5,12 +5,12 @@ import { createUseStore } from "./util"
 import type { DataRouter } from 'react-router-dom'
 import { OrgCtx } from "./OrgCtx"
 
-type Screen = 'runbook' | 'activity'
+type Screen = 'page' | 'activity'
 
 export interface IAppRouter extends Pick<DataRouter, 'navigate'> {}
 
 export class AppStore {
-    @observable accessor screen: Screen = 'runbook'
+    @observable accessor screen: Screen = 'page'
 
     constructor(readonly sw: StepWiseClient, readonly router: IAppRouter, readonly org: OrgCtx) {}
 
@@ -25,8 +25,8 @@ export class AppStore {
         })
     }
 
-    @action navigateToRunbooks() {
-        this.setScreen('runbook')
+    @action navigateToPages() {
+        this.setScreen('page')
         this.router.navigate({
             pathname: `/${this.org.orgId}/1`,
         })

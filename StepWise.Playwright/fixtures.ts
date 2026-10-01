@@ -4,17 +4,20 @@ import {
   StepWiseApi,
   type AuthenticatedSession,
   type PersonaName,
-  type RunbookDto,
+  type PageDto,
   type WorkspaceDto,
 } from "./api"
 import { LoginPage } from "./pages/LoginPage"
-import { RunbooksPage } from "./pages/RunbooksPage"
+import { KnowledgePage } from "./pages/KnowledgePage"
 import { uiOrigin } from "./settings"
 
-export interface OwnedRunbook {
+export interface OwnedWorkspace {
   session: AuthenticatedSession
   workspace: WorkspaceDto
-  runbook: RunbookDto
+}
+
+export interface OwnedRunbook extends OwnedWorkspace {
+  runbook: PageDto
 }
 
 interface StepWiseFixtures {
@@ -22,9 +25,10 @@ interface StepWiseFixtures {
   api: StepWiseApi
   session: AuthenticatedSession
   authenticatedPage: Page
+  ownedWorkspace: OwnedWorkspace
   ownedRunbook: OwnedRunbook
   loginPage: LoginPage
-  runbooksPage: RunbooksPage
+  knowledgePage: KnowledgePage
 }
 
 export const test = base.extend<StepWiseFixtures>({
@@ -43,17 +47,21 @@ export const test = base.extend<StepWiseFixtures>({
     await use(page)
   },
 
-  ownedRunbook: async ({ api, session }, use, testInfo) => {
-    const suffix = randomUUID()
-    const workspace = await api.createWorkspace(session, `E2E workspace ${suffix}`)
-    const runbook = await api.createRunbook(session, workspace.id, `E2E runbook ${suffix}`)
+  ownedWorkspace: async ({ api, session }, use) => {
+    const workspace = await api.createWorkspace(session, `E2E workspace ${randomUUID()}`)
+    await use({ session, workspace })
+  },
+
+  ownedRunbook: async ({ api, ownedWorkspace }, use, testInfo) => {
+    const { session, workspace } = ownedWorkspace
+    const runbook = await api.createRunbook(session, workspace.id, `E2E runbook ${randomUUID()}`)
 
     try {
       testInfo.annotations.push({ type: "runbook", description: runbook.id })
       await use({ session, workspace, runbook })
     } finally {
       try {
-        await api.deleteRunbook(session, runbook.id)
+        await api.deletePage(session, runbook.id)
       } catch (error) {
         throw new Error(`Failed to clean up owned runbook ${runbook.id}.`, { cause: error })
       }
@@ -64,8 +72,8 @@ export const test = base.extend<StepWiseFixtures>({
     await use(new LoginPage(page))
   },
 
-  runbooksPage: async ({ page }, use) => {
-    await use(new RunbooksPage(page))
+  knowledgePage: async ({ page }, use) => {
+    await use(new KnowledgePage(page))
   },
 })
 

@@ -61,7 +61,7 @@ public class WorkspacesController : ControllerBase {
             Name = dto.Name,
             Key = dto.Name,
             OrgId = orgId,
-            RunbookContainer = new ItemContainer(),
+            PageContainer = new ItemContainer(),
         };
         _context.Workspaces.Add(workspace);
         await _context.SaveChangesAsync();

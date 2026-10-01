@@ -22,14 +22,20 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
     private readonly JobService _jobs = jobs;
     private readonly IValidator<WorkflowSpec> _wfValidator = wfValidator;
 
-    public async Task<Run?> CreateExecution(int orgId, Guid workflowId) {
-        var workflow = await _db.WorkflowRevisions
-            .Where(w => w.OrgId == orgId && w.WorkflowId == workflowId)
-            .OrderByDescending(w => w.Revision)
-            .Take(1)
-            .FirstOrDefaultAsync();
+    public async Task<Run?> CreateExecution(
+        int orgId,
+        Guid workflowId,
+        int? revision = null,
+        CancellationToken cancellationToken = default) {
+        var revisions = _db.WorkflowRevisions
+            .Where(workflow => workflow.OrgId == orgId && workflow.WorkflowId == workflowId);
+        var workflow = revision is int exactRevision
+            ? await revisions.SingleOrDefaultAsync(workflow => workflow.Revision == exactRevision, cancellationToken)
+            : await revisions.OrderByDescending(workflow => workflow.Revision).FirstOrDefaultAsync(cancellationToken);
 
         if (workflow is null) return null;
+        if (workflow.Definition.Steps.Count == 0)
+            throw new InvalidOperationException("Workflows without steps cannot be executed.");
 
         // Console.WriteLine(workflow.Dump());
 
@@ -51,7 +57,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         await _Schedule(orgId, report);
 
         _db.Add(execution);
-        await _db.SaveChangesAsync();
+        await _db.SaveChangesAsync(cancellationToken);
 
         return execution;
     }
@@ -88,32 +94,40 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         return exAttachment;
     }
 
-    public async Task<WorkflowRevision> CreateWorkflowRevision(int orgId, Guid workflowId, Guid authorId, WorkflowSpec definition) {
+    public async Task<WorkflowRevision> CreateWorkflowRevision(
+        int orgId,
+        Guid workflowId,
+        Guid authorId,
+        WorkflowSpec definition,
+        string? name = null,
+        CancellationToken cancellationToken = default) {
         await using var tx = await _db.Database.UseExistingOrNewTransaction();
 
-        var dbWorkflow = await _db.WorkflowRevisions
+        var workflowOwner = await _db.Workflows
             .TagWith(UpdateTags.ForUpdate)
-            .Where(w => w.OrgId == orgId && w.WorkflowId == workflowId)
-            .OrderByDescending(w => w.Revision)
-            .FirstOrDefaultAsync();
-
-        if (dbWorkflow is null) throw new Exception("Workflow revision not found");
+            .SingleOrDefaultAsync(workflow => workflow.OrgId == orgId && workflow.Id == workflowId, cancellationToken)
+            ?? throw new InvalidOperationException("Workflow not found.");
+        var latestRevision = await _db.WorkflowRevisions
+            .Where(revision => revision.OrgId == orgId && revision.WorkflowId == workflowId)
+            .OrderByDescending(revision => revision.Revision)
+            .FirstAsync(cancellationToken);
 
         // var definition = WorkflowDefinition.FromJson(dto.Definition);
         var validation = _wfValidator.Validate(definition);
+        if (!validation.IsValid) throw new ValidationException(validation.Errors);
 
         var workflow = new WorkflowRevision() {
-            WorkflowId = dbWorkflow.WorkflowId,
-            OrgId = dbWorkflow.OrgId,
+            WorkflowId = workflowOwner.Id,
+            OrgId = workflowOwner.OrgId,
             AuthorId = authorId,
-            Name = dbWorkflow.Name,
+            Name = name ?? latestRevision.Name,
             Definition = definition,
-            Revision = dbWorkflow.Revision + 1
+            Revision = latestRevision.Revision + 1
         };
 
         _db.Add(workflow);
-        await _db.SaveChangesAsync();
-        await (tx?.CommitAsync() ?? Task.CompletedTask);
+        await _db.SaveChangesAsync(cancellationToken);
+        await (tx?.CommitAsync(cancellationToken) ?? Task.CompletedTask);
 
         return workflow;
     }
