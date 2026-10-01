@@ -91,10 +91,10 @@ public class PersonalListAuthorizationTests(ServerIntegrationFixture fixture)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var activity = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Contains(activity.EnumerateArray(), item =>
-            item.GetProperty("runbookExecutionId").GetGuid() == activityA.PageExecutionId &&
+            item.GetProperty("runbookExecutionId").GetGuid() == activityA.RunbookExecutionId &&
             item.GetProperty("orgId").GetInt32() == _authorization.OrganizationAId);
         Assert.DoesNotContain(activity.EnumerateArray(), item =>
-            item.GetProperty("runbookExecutionId").GetGuid() == activityB.PageExecutionId);
+            item.GetProperty("runbookExecutionId").GetGuid() == activityB.RunbookExecutionId);
         Assert.All(activity.EnumerateArray(), item =>
             Assert.Equal(_authorization.OrganizationAId, item.GetProperty("orgId").GetInt32()));
     }
@@ -113,7 +113,7 @@ public class PersonalListAuthorizationTests(ServerIntegrationFixture fixture)
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.DoesNotContain(
-            activity.PageExecutionId.ToString(),
+            activity.RunbookExecutionId.ToString(),
             await response.Content.ReadAsStringAsync());
     }
 
@@ -183,7 +183,7 @@ public class PersonalListAuthorizationTests(ServerIntegrationFixture fixture)
         await db.SaveChangesAsync();
         dbPage.CurrentPublicationId = publication.Id;
         dbPage.CurrentPublication = publication;
-        var pageExecution = new PageExecution {
+        var runbookExecution = new RunbookExecution {
             Id = Guid.NewGuid(),
             OrgId = organizationId,
             PageId = dbPage.Id,
@@ -193,9 +193,9 @@ public class PersonalListAuthorizationTests(ServerIntegrationFixture fixture)
             RunId = execution.Id,
             Run = execution,
         };
-        db.PageExecutions.Add(pageExecution);
+        db.RunbookExecutions.Add(runbookExecution);
         await db.SaveChangesAsync();
-        return new(pageExecution.Id);
+        return new(runbookExecution.Id);
     }
 
     private async Task<PageDto> CreatePageAsync(int organizationId, string name)
@@ -206,5 +206,5 @@ public class PersonalListAuthorizationTests(ServerIntegrationFixture fixture)
             _authorization.BothOrganizationsUser,
             name);
 
-    private sealed record ReviewActivity(Guid PageExecutionId);
+    private sealed record ReviewActivity(Guid RunbookExecutionId);
 }

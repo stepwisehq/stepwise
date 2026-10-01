@@ -1,6 +1,6 @@
 import { useAppStore } from "@/stores/AppStore"
 import { observer } from "mobx-react-lite"
-import { PageContent } from "./runbookContent/RunbookContent"
+import { PageContent } from "./pageContent/PageContent"
 import { ActivityContent } from "./activityContent/ActivityContent"
 
 

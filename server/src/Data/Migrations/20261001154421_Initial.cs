@@ -947,7 +947,7 @@ namespace StepWise.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "page_executions",
+                name: "runbook_executions",
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -960,15 +960,15 @@ namespace StepWise.Data.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_page_executions", x => x.id);
+                    table.PrimaryKey("pk_runbook_executions", x => x.id);
                     table.ForeignKey(
-                        name: "fk_page_executions_orgs_org_id",
+                        name: "fk_runbook_executions_orgs_org_id",
                         column: x => x.org_id,
                         principalTable: "orgs",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "fk_page_executions_wf_runs_run_id",
+                        name: "fk_runbook_executions_wf_runs_run_id",
                         column: x => x.run_id,
                         principalTable: "wf_runs",
                         principalColumn: "id",
@@ -1220,18 +1220,18 @@ namespace StepWise.Data.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "ix_page_executions_org_id",
-                table: "page_executions",
+                name: "ix_runbook_executions_org_id",
+                table: "runbook_executions",
                 column: "org_id");
 
             migrationBuilder.CreateIndex(
-                name: "ix_page_executions_page_id_publication_id",
-                table: "page_executions",
+                name: "ix_runbook_executions_page_id_publication_id",
+                table: "runbook_executions",
                 columns: new[] { "page_id", "publication_id" });
 
             migrationBuilder.CreateIndex(
-                name: "ix_page_executions_run_id",
-                table: "page_executions",
+                name: "ix_runbook_executions_run_id",
+                table: "runbook_executions",
                 column: "run_id");
 
             migrationBuilder.CreateIndex(
@@ -1496,16 +1496,16 @@ namespace StepWise.Data.Migrations
                 column: "page_container_id");
 
             migrationBuilder.AddForeignKey(
-                name: "fk_page_executions_page_publications_page_id_publication_id",
-                table: "page_executions",
+                name: "fk_runbook_executions_page_publications_page_id_publication_id",
+                table: "runbook_executions",
                 columns: new[] { "page_id", "publication_id" },
                 principalTable: "page_publications",
                 principalColumns: new[] { "page_id", "id" },
                 onDelete: ReferentialAction.Restrict);
 
             migrationBuilder.AddForeignKey(
-                name: "fk_page_executions_pages_page_id",
-                table: "page_executions",
+                name: "fk_runbook_executions_pages_page_id",
+                table: "runbook_executions",
                 column: "page_id",
                 principalTable: "pages",
                 principalColumn: "id",
@@ -1598,7 +1598,7 @@ namespace StepWise.Data.Migrations
                 name: "large_objects");
 
             migrationBuilder.DropTable(
-                name: "page_executions");
+                name: "runbook_executions");
 
             migrationBuilder.DropTable(
                 name: "page_fts");

@@ -2633,17 +2633,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageExecutionDto"
+                  "$ref": "#/components/schemas/RunbookExecutionDto"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageExecutionDto"
+                  "$ref": "#/components/schemas/RunbookExecutionDto"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageExecutionDto"
+                  "$ref": "#/components/schemas/RunbookExecutionDto"
                 }
               }
             }
@@ -2651,12 +2651,12 @@
         }
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/page-executions/{executionId}": {
+    "/api/v{apiVersion}/orgs/{orgId}/runbook-executions/{executionId}": {
       "get": {
         "tags": [
           "Pages"
         ],
-        "operationId": "PageExecutionGet",
+        "operationId": "RunbookExecutionGet",
         "parameters": [
           {
             "name": "orgId",
@@ -2689,17 +2689,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageExecutionDto"
+                  "$ref": "#/components/schemas/RunbookExecutionDto"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageExecutionDto"
+                  "$ref": "#/components/schemas/RunbookExecutionDto"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageExecutionDto"
+                  "$ref": "#/components/schemas/RunbookExecutionDto"
                 }
               }
             }
@@ -2712,7 +2712,7 @@
         "tags": [
           "Pages"
         ],
-        "operationId": "PageExecutionList",
+        "operationId": "RunbookExecutionList",
         "parameters": [
           {
             "name": "orgId",
@@ -2747,7 +2747,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/PageExecutionDto"
+                    "$ref": "#/components/schemas/RunbookExecutionDto"
                   }
                 }
               },
@@ -2755,7 +2755,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/PageExecutionDto"
+                    "$ref": "#/components/schemas/RunbookExecutionDto"
                   }
                 }
               },
@@ -2763,7 +2763,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/PageExecutionDto"
+                    "$ref": "#/components/schemas/RunbookExecutionDto"
                   }
                 }
               }
@@ -4140,7 +4140,7 @@
         },
         "additionalProperties": false
       },
-      "PageExecutionDto": {
+      "RunbookExecutionDto": {
         "required": [
           "author",
           "createdAt",

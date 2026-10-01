@@ -93,10 +93,10 @@ import {
   PagePublishResponse,
   PageExecuteOptionalParams,
   PageExecuteResponse,
-  PageExecutionGetOptionalParams,
-  PageExecutionGetResponse,
-  PageExecutionListOptionalParams,
-  PageExecutionListResponse,
+  RunbookExecutionGetOptionalParams,
+  RunbookExecutionGetResponse,
+  RunbookExecutionListOptionalParams,
+  RunbookExecutionListResponse,
   PageSearchOptionalParams,
   PageSearchResponse,
   SecretListInOrgOptionalParams,
@@ -839,14 +839,14 @@ export class StepWise extends coreClient.ServiceClient {
    * @param executionId
    * @param options The options parameters.
    */
-  pageExecutionGet(
+  runbookExecutionGet(
     orgId: number,
     executionId: string,
-    options?: PageExecutionGetOptionalParams,
-  ): Promise<PageExecutionGetResponse> {
+    options?: RunbookExecutionGetOptionalParams,
+  ): Promise<RunbookExecutionGetResponse> {
     return this.sendOperationRequest(
       { orgId, executionId, options },
-      pageExecutionGetOperationSpec,
+      runbookExecutionGetOperationSpec,
     );
   }
 
@@ -855,14 +855,14 @@ export class StepWise extends coreClient.ServiceClient {
    * @param pageId
    * @param options The options parameters.
    */
-  pageExecutionList(
+  runbookExecutionList(
     orgId: number,
     pageId: string,
-    options?: PageExecutionListOptionalParams,
-  ): Promise<PageExecutionListResponse> {
+    options?: RunbookExecutionListOptionalParams,
+  ): Promise<RunbookExecutionListResponse> {
     return this.sendOperationRequest(
       { orgId, pageId, options },
-      pageExecutionListOperationSpec,
+      runbookExecutionListOperationSpec,
     );
   }
 
@@ -1765,7 +1765,7 @@ const pageExecuteOperationSpec: coreClient.OperationSpec = {
   httpMethod: "POST",
   responses: {
     200: {
-      bodyMapper: Mappers.PageExecutionDto,
+      bodyMapper: Mappers.RunbookExecutionDto,
     },
   },
   urlParameters: [
@@ -1777,12 +1777,12 @@ const pageExecuteOperationSpec: coreClient.OperationSpec = {
   headerParameters: [Parameters.accept, Parameters.xSwOrgId],
   serializer,
 };
-const pageExecutionGetOperationSpec: coreClient.OperationSpec = {
-  path: "/api/v{apiVersion}/orgs/{orgId}/page-executions/{executionId}",
+const runbookExecutionGetOperationSpec: coreClient.OperationSpec = {
+  path: "/api/v{apiVersion}/orgs/{orgId}/runbook-executions/{executionId}",
   httpMethod: "GET",
   responses: {
     200: {
-      bodyMapper: Mappers.PageExecutionDto,
+      bodyMapper: Mappers.RunbookExecutionDto,
     },
   },
   urlParameters: [
@@ -1794,7 +1794,7 @@ const pageExecutionGetOperationSpec: coreClient.OperationSpec = {
   headerParameters: [Parameters.accept, Parameters.xSwOrgId],
   serializer,
 };
-const pageExecutionListOperationSpec: coreClient.OperationSpec = {
+const runbookExecutionListOperationSpec: coreClient.OperationSpec = {
   path: "/api/v{apiVersion}/orgs/{orgId}/pages/{pageId}/executions",
   httpMethod: "GET",
   responses: {
@@ -1803,7 +1803,7 @@ const pageExecutionListOperationSpec: coreClient.OperationSpec = {
         type: {
           name: "Sequence",
           element: {
-            type: { name: "Composite", className: "PageExecutionDto" },
+            type: { name: "Composite", className: "RunbookExecutionDto" },
           },
         },
       },

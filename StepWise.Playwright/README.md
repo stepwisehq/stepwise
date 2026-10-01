@@ -78,7 +78,7 @@ pnpm test:e2e:report
 Forward Playwright arguments after `--`, for example:
 
 ```bash
-pnpm test:e2e -- tests/runbooks.spec.ts
+pnpm test:e2e -- tests/pages.spec.ts
 pnpm test:e2e -- --repeat-each=3
 ```
 

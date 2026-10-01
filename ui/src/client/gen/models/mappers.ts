@@ -1698,10 +1698,10 @@ export const PageMoveDto: coreClient.CompositeMapper = {
   },
 };
 
-export const PageExecutionDto: coreClient.CompositeMapper = {
+export const RunbookExecutionDto: coreClient.CompositeMapper = {
   type: {
     name: "Composite",
-    className: "PageExecutionDto",
+    className: "RunbookExecutionDto",
     modelProperties: {
       id: {
         serializedName: "id",

@@ -108,13 +108,13 @@ Paths below are starting points from the repository review; inspect the current 
 | Area | Starting points | Intended change |
 | --- | --- | --- |
 | Content and revisions | server/src/Documents/Doc.cs | Preserve the content primitive; separate page publication semantics |
-| Page model and releases | server/src/Runbooks/Runbook.cs | Generalize container; optional workflow; immutable page publications |
-| API contracts | server/src/Runbooks/RunbookDto.cs and Controller.cs | Page CRUD/navigation contracts; optional workflow; publication-aware execution |
+| Page model and releases | server/src/Pages/Page.cs | Generalize container; optional workflow; immutable page publications |
+| API contracts | server/src/Pages/PageDto.cs and Controller.cs | Page CRUD/navigation contracts; optional workflow; publication-aware execution |
 | Publishing and execution | Runbooks controller/service and orchestration integration | Resolve one published revision set consistently |
-| Search | server/src/Runbooks/RunbookService.cs and RunbookSearchService.cs | Index/search pages of both types without indexing arbitrary Docs |
+| Search | server/src/Pages/PageService.cs and PageSearchService.cs | Index/search pages of both types without indexing arbitrary Docs |
 | Workspace state | ui/src/stores/WorkspaceCtx.ts and Runbook.ts | Active page state; conditional workflow loading |
-| Content shell | ui/src/screens/shell/runbookContent/ | Shared page shell with capability-specific controls |
-| Navigation and search UI | ui/src/components/widgets/RunbookList/ and RunbookSearch/ | Mixed tree and unified results |
+| Content shell | ui/src/screens/shell/pageContent/ | Shared page shell with capability-specific controls |
+| Navigation and search UI | ui/src/components/widgets/PageList/ and PageSearch/ | Mixed tree and unified results |
 
 Follow AGENTS.md and specs/server-feature-conventions.md. Reuse existing feature boundaries, editor infrastructure, generated-client conventions, and migration practices. Avoid a parallel document product or duplicated CRUD/search pipelines.
 
@@ -122,7 +122,7 @@ Follow AGENTS.md and specs/server-feature-conventions.md. Reuse existing feature
 
 Target a fresh database. The user explicitly removed the requirement to preserve or migrate existing data during planning. Earlier requirements for historical-data migration, backfills, legacy publication matching, and migration-specific reindexing are superseded.
 
-Use clean Page naming in the application and database without legacy table mappings or a separate API compatibility layer. Retain the existing browser URL shape and update API contracts and first-party callers together. Every new page execution must reference its publication; there is no nullable legacy exception.
+Use Page naming for the shared knowledge model and Runbook naming for workflow-specific execution behavior, without legacy table mappings or a separate API compatibility layer. Retain the existing browser URL shape and update API contracts and first-party callers together. Every new runbook execution must reference its page publication; there is no nullable legacy exception.
 
 Continue using EF migrations for schema creation. Once the model settles, regenerating the initial migration is an option; it is not a prerequisite for implementation. Validate creation of a fresh database whichever migration layout is retained. No existing database reset is part of this planning handoff.
 

@@ -41,7 +41,7 @@ const Top = () => {
 }
 
 
-type ActivityInfo = {id: string, step: Step, execId: string, runbookName: string, startedAt?: Date}
+type ActivityInfo = {id: string, step: Step, runbookExecutionId: string, runbookName: string, startedAt?: Date}
 
 export const UserRunbookActivityTable = observer(() => {
     const root = useRootStore()
@@ -49,7 +49,7 @@ export const UserRunbookActivityTable = observer(() => {
     const [data, setData] = useState<ActivityInfo[]>([])
     const load = async () => {
         const steps = await root.sw.stepActivityGetForUser()
-        setData( steps.map(s => ({id: s.id, step: AbstractStep.FromSpec(s.key, s as IStep), execId: s.runbookExecutionId, runbookName: s.runbookName, startedAt: s.startedAt})) )
+        setData(steps.map(s => ({id: s.id, step: AbstractStep.FromSpec(s.key, s as IStep), runbookExecutionId: s.runbookExecutionId, runbookName: s.runbookName, startedAt: s.startedAt})))
     }
     useEffect(() => {load()}, [])
 
@@ -71,17 +71,17 @@ export const UserRunbookActivityTable = observer(() => {
 })
 
 const ActivityRow = observer( ({info}: {info: ActivityInfo}) => {
-    const {step, execId, runbookName, startedAt} = info
+    const {step, runbookExecutionId, runbookName, startedAt} = info
     const workspaceCtx = useWorkspaceCtx()
     const navigate = useNavigate()
 
-    const isActive = workspaceCtx.activePageExecution?.id == execId
+    const isActive = workspaceCtx.activeRunbookExecution?.id == runbookExecutionId
 
     return <Row key={step.id}>
         <Cell><SwButton appearance={isActive ? 'fill' : 'outline'} onPress={() => {
-            workspaceCtx.loadActivePageExecution(execId)
-            navigate(`/${workspaceCtx.orgCtx.orgId}/1/runbook-execution/${execId}`)
-        }}><SwText>#{execId.split('-')[0]}</SwText><SwIcon icon={IconLink}/></SwButton></Cell>
+            workspaceCtx.loadActiveRunbookExecution(runbookExecutionId)
+            navigate(`/${workspaceCtx.orgCtx.orgId}/1/runbook-execution/${runbookExecutionId}`)
+        }}><SwText>#{runbookExecutionId.split('-')[0]}</SwText><SwIcon icon={IconLink}/></SwButton></Cell>
         <Cell>{runbookName}</Cell>
         <Cell>{step.displayName}</Cell>
         <Cell>{step.displayType}</Cell>

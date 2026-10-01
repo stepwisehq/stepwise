@@ -8,9 +8,9 @@ The [work record](README.md) owns scope, phase status, and actual validation res
 
 Generalize the navigable Runbook container into Page. Ordinary documents and executable runbooks share one Knowledge tree, editor, and search experience. A runbook is a Page with an explicitly associated workflow; do not introduce a separate Runbook wrapper or independently mutable type field. Doc remains reusable rich-text infrastructure. PagePublication owns the immutable released document snapshot and optional workflow revision.
 
-Target a fresh database. Existing-data preservation, migration backfills, historical publication matching, legacy table mappings, and migration-specific reindexing are unnecessary. Every new page execution references a publication. Use clean Page naming and update first-party API callers together; retain the existing browser URL shape without a separate legacy API layer.
+Target a fresh database. Existing-data preservation, migration backfills, historical publication matching, legacy table mappings, and migration-specific reindexing are unnecessary. Every new runbook execution references a page publication. Use Page naming for the shared knowledge model and Runbook naming for workflow-specific behavior; update first-party API callers together and retain the existing browser URL shape without a separate legacy API layer.
 
-Preserve existing authoring, prepublication content, hierarchy, authorization, and hard-delete behavior. Creation currently opens the working draft in edit mode; opening existing content normally enters reading mode. Do not introduce a new unpublished-page visibility or search policy. The required behavior change is that released reading and page execution resolve one recorded revision set.
+Preserve existing authoring, prepublication content, hierarchy, authorization, and hard-delete behavior. Creation currently opens the working draft in edit mode; opening existing content normally enters reading mode. Do not introduce a new unpublished-page visibility or search policy. The required behavior change is that released reading and runbook execution resolve one recorded revision set.
 
 Keep EF migrations for fresh-schema creation. Regenerating the initial migration after the model settles is an option, not a prerequisite or an instruction to reset an existing database.
 
@@ -19,9 +19,9 @@ Out of scope: archival, new permissions, document/runbook conversion, multiple w
 ## Research findings to carry forward
 
 - The shipped frontend is React, MobX, Tiptap, and React Aria. Extend it; do not introduce a new Blazor/Fluent frontend for this feature.
-- Existing `RunbookPublication` already records document/workflow revision pairs. Reuse its structural role; preserving its existing rows is unnecessary.
+- The prior publication model already recorded document/workflow revision pairs. Reuse its structural role; preserving its existing rows is unnecessary.
 - `PublishRunbook` compiles workflow steps from document content. Preserve this behavior rather than switching publication to the latest independent workflow-editor definition.
-- `RunbookService.Execute` currently selects the latest published document and latest workflow separately. Replace that selection with one publication reference.
+- The prior execution path selected the latest published document and latest workflow separately. Replace that selection with one publication reference.
 - `DocService.GetDoc` overloads version zero as “latest,” although snapshot zero is valid. Exact publication reads need unambiguous semantics through HTTP, SignalR, and client caches.
 - Workflow ownership currently includes an organization but no workspace. Preserve that model; enforce Page/Doc organization and workspace consistency and workflow organization consistency.
 - `WorkflowSync` is registered broadly and lacks scoped listener cleanup. Published reading and ordinary documents must not activate draft-workflow synchronization.
@@ -34,13 +34,13 @@ Dependencies: none. Establish the model before dependent API/UI work.
 
 1. Generalize Runbook into Page with existing identity, title, scope, hierarchy/rank, content, author, and timestamps. Make the workflow association optional and add `CurrentPublicationId`.
 2. Generalize the publication entity with explicit `PageId`, `DocId`, `DocVersion`, nullable `WorkflowId`/`WorkflowRevision`, and publisher/time fields. Keep publications immutable after insertion.
-3. Make every page execution reference its publication and resolve released resources through it. Do not add nullable legacy publication links. Preserve the existing orchestration Run relationship and external execution experience.
+3. Make every runbook execution reference its page publication and resolve released resources through it. Do not add nullable legacy publication links. Preserve the existing orchestration Run relationship and external execution experience.
 4. Configure foreign keys to exact document snapshots and workflow revisions, paired workflow nullability, and a current-publication relationship that cannot point to another page's release. Enforce resource association and scope consistency at the relevant service/database boundaries.
 5. Retain referenced revisions while publications exist. Preserve page hard-delete cleanup, including handling the current-publication relationship so it does not introduce a deletion cycle or restrictive-FK failure.
 6. Generalize page-owned full-text records and model registration. Keep feature composition explicit in Program and the shared DbContext, with mappings owned by the feature.
 7. Generate the schema migration and review it against the intended fresh model. After model stabilization, either retain incremental migrations or consolidate into a regenerated initial migration. Do not rewrite old migrations merely to rename historical CLR symbols.
 
-Starting points: [Runbook.cs](../../../server/src/Runbooks/Runbook.cs), [RunbooksFeature.cs](../../../server/src/Runbooks/RunbooksFeature.cs), [DbContext.cs](../../../server/src/Data/DbContext.cs), [migrations](../../../server/src/Data/Migrations), and [model snapshot](../../../server/src/Data/StepWiseDbContextModelSnapshot.cs). Update generated model artifacts if the active build/runtime uses them.
+Starting points: [Page.cs](../../../server/src/Pages/Page.cs), [PagesFeature.cs](../../../server/src/Pages/PagesFeature.cs), [DbContext.cs](../../../server/src/Data/DbContext.cs), [migrations](../../../server/src/Data/Migrations), and [model snapshot](../../../server/src/Data/StepWiseDbContextModelSnapshot.cs). Update generated model artifacts if the active build/runtime uses them.
 
 Completion check: create an empty PostgreSQL database through migrations and exercise both page types, valid/invalid publication references, execution references, and deletion. No old-data migration fixtures are required.
 
@@ -56,7 +56,7 @@ Depends on phase 1.
 6. Ensure page-owned content cannot bypass PagePublication through the low-level Doc publish endpoint. Retain low-level document facilities for other consumers without making every Doc a Page.
 7. On repeated publication, preserve earlier publications and executions. On validation, persistence, or indexing failure, leave the current release and search state unchanged.
 
-Starting points: `PublishRunbook` in [Controller.cs](../../../server/src/Runbooks/Controller.cs), `Execute`/`IndexRunbook` in [RunbookService.cs](../../../server/src/Runbooks/RunbookService.cs), [DocService.cs](../../../server/src/Documents/DocService.cs), [Documents controller](../../../server/src/Documents/Controller.cs), [OrchestrationService.cs](../../../server/src/Services/Orchestration/OrchestrationService.cs), and workflow editing in [Orchestration.cs](../../../server/src/Controllers/Orchestration.cs).
+Starting points: publication endpoints in [Controller.cs](../../../server/src/Pages/Controller.cs), execution and indexing in [PageService.cs](../../../server/src/Pages/PageService.cs), [DocService.cs](../../../server/src/Documents/DocService.cs), [Documents controller](../../../server/src/Documents/Controller.cs), [OrchestrationService.cs](../../../server/src/Services/Orchestration/OrchestrationService.cs), and workflow editing in [Orchestration.cs](../../../server/src/Controllers/Orchestration.cs).
 
 Completion check: exact snapshot-zero reads, later draft/workflow changes, repeated publication, publication/workflow-edit concurrency, failed-index rollback, and stable earlier executions. Create all history in the test itself.
 
@@ -72,7 +72,7 @@ Depends on phases 1–2. Freeze the DTOs before phases 4–5 proceed independent
 6. Give rejected content a usable error path through the existing editor/SignalR handling. Hide invalid insertion commands in the UI in phase 4, but keep server validation authoritative.
 7. Refresh the OpenAPI snapshot and regenerate the client using the existing pinned AutoRest configuration. Do not hand-edit generated contracts.
 
-Starting points: [Controller.cs](../../../server/src/Runbooks/Controller.cs), [RunbookDto.cs](../../../server/src/Runbooks/RunbookDto.cs), [Authorization.cs](../../../server/src/Runbooks/Authorization.cs), [DocService.cs](../../../server/src/Documents/DocService.cs), [DocHub.cs](../../../server/src/Documents/DocHub.cs), [AutoRest configuration](../../../ui/autorest.md), [OpenAPI snapshot](../../../ui/autorest.json), and [generated client](../../../ui/src/client/gen).
+Starting points: [Controller.cs](../../../server/src/Pages/Controller.cs), [PageDto.cs](../../../server/src/Pages/PageDto.cs), [Authorization.cs](../../../server/src/Pages/Authorization.cs), [DocService.cs](../../../server/src/Documents/DocService.cs), [DocHub.cs](../../../server/src/Documents/DocHub.cs), [AutoRest configuration](../../../ui/autorest.md), [OpenAPI snapshot](../../../ui/autorest.json), and [generated client](../../../ui/src/client/gen).
 
 Completion check: document creation without a workflow, both kinds of mixed nesting, access boundaries, ordinary-document execution rejection, and workflow-block rejection over actual write paths. Verify generated contracts match the running API.
 
@@ -89,7 +89,7 @@ Depends on phase 3; can run in parallel with phase 5.
 7. Enable workflow insertion and synchronization only where supported. Scope `WorkflowSync` to the active working runbook, dispose listeners, and preserve step rendering for published runbooks. Do not share mutable draft-workflow instances with pinned readers in a way that changes released rendering.
 8. Reuse images, attachments, links, tables, code content, and the rest of the editor. Keep styles in their existing ownership boundaries.
 
-Starting points: [WorkspaceCtx.ts](../../../ui/src/stores/WorkspaceCtx.ts), [Runbook.ts](../../../ui/src/stores/Runbook.ts), [Workflow.ts](../../../ui/src/stores/Workflow.ts), [DocStore.ts](../../../ui/src/stores/DocStore.ts), [HubClient.ts](../../../ui/src/hub-client/HubClient.ts), [routes.ts](../../../ui/src/routes.ts), [RunbookList](../../../ui/src/components/widgets/RunbookList), [content shell](../../../ui/src/screens/shell/runbookContent), [Editor.tsx](../../../ui/src/widgets/Editor/Editor.tsx), [FormatBar.tsx](../../../ui/src/widgets/Editor/FormatBar.tsx), and [WorkflowSync.ts](../../../ui/src/editor/extensions/WorkflowSync.ts).
+Starting points: [WorkspaceCtx.ts](../../../ui/src/stores/WorkspaceCtx.ts), [Page.ts](../../../ui/src/stores/Page.ts), [Workflow.ts](../../../ui/src/stores/Workflow.ts), [DocStore.ts](../../../ui/src/stores/DocStore.ts), [HubClient.ts](../../../ui/src/hub-client/HubClient.ts), [routes.ts](../../../ui/src/routes.ts), [PageList](../../../ui/src/components/widgets/PageList), [content shell](../../../ui/src/screens/shell/pageContent), [Editor.tsx](../../../ui/src/widgets/Editor/Editor.tsx), [FormatBar.tsx](../../../ui/src/widgets/Editor/FormatBar.tsx), and [WorkflowSync.ts](../../../ui/src/editor/extensions/WorkflowSync.ts).
 
 Completion check: focused workspace/editor tests for publication references, mode transitions, and runbook-to-document switching. Browser inspection confirms no workflow/execution requests for documents and no draft flashes in published reading.
 
@@ -103,7 +103,7 @@ Depends on phase 3; can run in parallel with phase 4.
 4. Return a derived document/runbook indicator and render it in unified search results. Defer filtering controls.
 5. Keep body-index replacement and publication advancement atomic. No old-data reindex/backfill or background indexing framework is needed.
 
-Starting points: [RunbookService.cs](../../../server/src/Runbooks/RunbookService.cs), [RunbookSearchService.cs](../../../server/src/Runbooks/RunbookSearchService.cs), and [RunbookSearch.tsx](../../../ui/src/components/widgets/RunbookSearch/RunbookSearch.tsx).
+Starting points: [PageService.cs](../../../server/src/Pages/PageService.cs), [PageSearchService.cs](../../../server/src/Pages/PageSearchService.cs), and [PageSearch.tsx](../../../ui/src/components/widgets/PageSearch/PageSearch.tsx).
 
 Completion check: find both types, exclude unrelated Docs/other organizations, keep draft body edits out of released results, and preserve old results on failed republish. Retain unchanged search algorithm tests.
 
@@ -114,8 +114,8 @@ Depends on all previous phases. Run focused checks throughout implementation, th
 ### Automated checks
 
 - Reuse [ServerIntegrationFixture and AspirePostgres](../../../test/src/Integration/WebApplicationFactory.cs) for real PostgreSQL behavior, transaction rollback, constraints, and fresh-schema creation.
-- Extend/adapt [RunbookAuthorization.test.cs](../../../test/src/Integration/RunbookAuthorization.test.cs), [DocHubAuthorization.test.cs](../../../test/src/Integration/DocHubAuthorization.test.cs), and [SemanticIndexing.test.cs](../../../test/src/Integration/SemanticIndexing.test.cs). Place focused new publication tests alongside the appropriate existing tests.
-- Preserve the behavioral coverage in [RunbookSearchService.test.cs](../../../server/src/Runbooks/RunbookSearchService.test.cs) and extend [RunbookList.spec.ts](../../../ui/src/components/widgets/RunbookList/RunbookList.spec.ts) for mixed types. Add focused workspace/editor tests for optional workflows and pinned reading.
+- Extend/adapt [PageAuthorization.test.cs](../../../test/src/Integration/PageAuthorization.test.cs), [DocHubAuthorization.test.cs](../../../test/src/Integration/DocHubAuthorization.test.cs), and [SemanticIndexing.test.cs](../../../test/src/Integration/SemanticIndexing.test.cs). Place focused new publication tests alongside the appropriate existing tests.
+- Preserve the behavioral coverage in [PageSearchService.test.cs](../../../server/src/Pages/PageSearchService.test.cs) and extend [PageList.spec.ts](../../../ui/src/components/widgets/PageList/PageList.spec.ts) for mixed types. Add focused workspace/editor tests for optional workflows and pinned reading.
 - Run `dotnet build StepWise.sln -m:1`, focused `dotnet test server/StepWise.Server.csproj -m:1 --filter ...` unit checks, and relevant `dotnet test test/StepWise.Server.Test.csproj -m:1 --filter ...` integration suites using the final class names. Include publication, authorization, DocHub, OpenAPI, and semantic-indexing coverage affected by the change.
 - Run `pnpm --dir ui test:run`, `pnpm --dir ui build`, and `pnpm test:e2e:typecheck`. Run the relevant `pnpm test:e2e` journeys against an isolated stack following the [Playwright instructions](../../../StepWise.Playwright/README.md); the suite attaches to an existing app and does not own its lifecycle.
 - If the initial migration is regenerated, include every required extension, index, and constraint from the final model and validate the entire schema from an empty PostgreSQL database.

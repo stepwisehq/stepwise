@@ -20,7 +20,7 @@ export const ExecutionStatusBar = observer(({execution}: {execution: Workflow}) 
     const workspaceCtx = useWorkspaceCtx()
     const workflows = useWorkflowStore()
     const page = workspaceCtx.activePage!
-    const pageEx = workspaceCtx.activePageExecution
+    const runbookExecution = workspaceCtx.activeRunbookExecution
     const navigate = useNavigate()
     const state = execution.state
 
@@ -35,7 +35,7 @@ export const ExecutionStatusBar = observer(({execution}: {execution: Workflow}) 
                     <SwText>Exit Execution</SwText>
                 </SwButton>
                 <div className="flex flex-col ml-4">
-                    <div className="font-mono font-[500]">#{pageEx?.id.split('-')[0]}</div>
+                    <div className="font-mono font-[500]">#{runbookExecution?.id.split('-')[0]}</div>
                     <div className="font-semibold">{execution.state?.author?.mentionName}</div>
                 </div>
             </div>

@@ -6,7 +6,7 @@ import { RootStore } from '@/stores/Root'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
 import { OrgCtx } from '@/stores/OrgCtx'
 import { createMemoryRouter } from 'react-router-dom'
-import { PageExecution } from '@/stores/Runbook'
+import { RunbookExecution } from '@/stores/Page'
 import { ExecutionStatus } from '@/stores/WorkflowDefinition'
 import { StoryClient } from '@/stories/StoryClient'
 import { WorkspaceContext } from '@/contexts'
@@ -24,7 +24,7 @@ rootStore.pages.add(
 )
 
 const statuses = [ExecutionStatus.Running, ExecutionStatus.Succeeded, ExecutionStatus.Failed]
-const executions = Array.from({length: 12}, (_, index) => new PageExecution({
+const executions = Array.from({length: 12}, (_, index) => new RunbookExecution({
     id: `execution-${String(index + 1).padStart(2, '0')}`,
     orgId: 1,
     author: {orgId: 1, userName: 'demo'},

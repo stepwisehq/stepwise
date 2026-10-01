@@ -4,17 +4,17 @@ import {
   StepWiseApi,
   type AuthenticatedSession,
   type PersonaName,
-  type RunbookDto,
+  type PageDto,
   type WorkspaceDto,
 } from "./api"
 import { LoginPage } from "./pages/LoginPage"
-import { RunbooksPage } from "./pages/RunbooksPage"
+import { KnowledgePage } from "./pages/KnowledgePage"
 import { uiOrigin } from "./settings"
 
 export interface OwnedRunbook {
   session: AuthenticatedSession
   workspace: WorkspaceDto
-  runbook: RunbookDto
+  runbook: PageDto
 }
 
 interface StepWiseFixtures {
@@ -24,7 +24,7 @@ interface StepWiseFixtures {
   authenticatedPage: Page
   ownedRunbook: OwnedRunbook
   loginPage: LoginPage
-  runbooksPage: RunbooksPage
+  knowledgePage: KnowledgePage
 }
 
 export const test = base.extend<StepWiseFixtures>({
@@ -53,7 +53,7 @@ export const test = base.extend<StepWiseFixtures>({
       await use({ session, workspace, runbook })
     } finally {
       try {
-        await api.deleteRunbook(session, runbook.id)
+        await api.deletePage(session, runbook.id)
       } catch (error) {
         throw new Error(`Failed to clean up owned runbook ${runbook.id}.`, { cause: error })
       }
@@ -64,8 +64,8 @@ export const test = base.extend<StepWiseFixtures>({
     await use(new LoginPage(page))
   },
 
-  runbooksPage: async ({ page }, use) => {
-    await use(new RunbooksPage(page))
+  knowledgePage: async ({ page }, use) => {
+    await use(new KnowledgePage(page))
   },
 })
 

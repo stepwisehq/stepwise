@@ -1112,7 +1112,7 @@ namespace StepWise.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("StepWise.Data.Models.PageExecution", b =>
+            modelBuilder.Entity("StepWise.Data.Models.RunbookExecution", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1144,18 +1144,18 @@ namespace StepWise.Data.Migrations
                         .HasColumnName("updated_at");
 
                     b.HasKey("Id")
-                        .HasName("pk_page_executions");
+                        .HasName("pk_runbook_executions");
 
                     b.HasIndex("OrgId")
-                        .HasDatabaseName("ix_page_executions_org_id");
+                        .HasDatabaseName("ix_runbook_executions_org_id");
 
                     b.HasIndex("RunId")
-                        .HasDatabaseName("ix_page_executions_run_id");
+                        .HasDatabaseName("ix_runbook_executions_run_id");
 
                     b.HasIndex("PageId", "PublicationId")
-                        .HasDatabaseName("ix_page_executions_page_id_publication_id");
+                        .HasDatabaseName("ix_runbook_executions_page_id_publication_id");
 
-                    b.ToTable("page_executions", t =>
+                    b.ToTable("runbook_executions", t =>
                         {
                             t.Property("Id")
                                 .HasColumnName("id");
@@ -3584,28 +3584,28 @@ namespace StepWise.Data.Migrations
                     b.Navigation("Workspace");
                 });
 
-            modelBuilder.Entity("StepWise.Data.Models.PageExecution", b =>
+            modelBuilder.Entity("StepWise.Data.Models.RunbookExecution", b =>
                 {
                     b.HasOne("StepWise.Data.Models.Organization", "Org")
                         .WithMany()
                         .HasForeignKey("OrgId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_page_executions_orgs_org_id");
+                        .HasConstraintName("fk_runbook_executions_orgs_org_id");
 
                     b.HasOne("StepWise.Data.Models.Page", "Page")
                         .WithMany()
                         .HasForeignKey("PageId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_page_executions_pages_page_id");
+                        .HasConstraintName("fk_runbook_executions_pages_page_id");
 
                     b.HasOne("StepWise.Orchestration.Run", "Run")
                         .WithMany()
                         .HasForeignKey("RunId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_page_executions_wf_runs_run_id");
+                        .HasConstraintName("fk_runbook_executions_wf_runs_run_id");
 
                     b.HasOne("StepWise.Data.Models.PagePublication", "Publication")
                         .WithMany()
@@ -3613,7 +3613,7 @@ namespace StepWise.Data.Migrations
                         .HasPrincipalKey("PageId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_page_executions_page_publications_page_id_publication_id");
+                        .HasConstraintName("fk_runbook_executions_page_publications_page_id_publication_id");
 
                     b.Navigation("Org");
 

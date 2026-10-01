@@ -2,7 +2,7 @@ import { GridList, GridListItem } from "react-aria-components"
 
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
 import { useWorkspaceCtx } from "@/contexts"
-import { PageExecution } from "@/stores/Runbook"
+import { RunbookExecution } from "@/stores/Page"
 import { ExecutionStatus } from "@/stores/WorkflowDefinition"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { IconProgress, IconProgressCheck, IconProgressX } from "@tabler/icons-react"
@@ -10,11 +10,11 @@ import { IconProgress, IconProgressCheck, IconProgressX } from "@tabler/icons-re
 import './RunbookActivityList.css'
 import { observer } from "mobx-react-lite"
 
-export const RunbookActivityList = observer(({executions}: {executions: PageExecution[]}) => {
+export const RunbookActivityList = observer(({executions}: {executions: RunbookExecution[]}) => {
     const workspaceCtx = useWorkspaceCtx()
 
     const selectKeys = workspaceCtx.mode == WorkspaceMode.Execute ?
-        [workspaceCtx.activePageExecution?.id ?? ""] :
+        [workspaceCtx.activeRunbookExecution?.id ?? ""] :
         []
 
     return <>
@@ -27,7 +27,7 @@ export const RunbookActivityList = observer(({executions}: {executions: PageExec
             onSelectionChange={id => {
                 if (id == 'all' || id.size == 0) return
                 const key = id.values().next().value
-                workspaceCtx.setActivePageExecution(executions.find(e => e.id == key)!)
+                workspaceCtx.setActiveRunbookExecution(executions.find(e => e.id == key)!)
             }}
         >
             {item => <ActivityRow execution={item}/>}
@@ -35,7 +35,7 @@ export const RunbookActivityList = observer(({executions}: {executions: PageExec
     </>
 })
 
-const ActivityRow = observer(({execution}: {execution: PageExecution}) => {
+const ActivityRow = observer(({execution}: {execution: RunbookExecution}) => {
     const { executionStatus, id } = execution
 
     return <GridListItem

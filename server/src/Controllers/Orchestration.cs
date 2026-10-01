@@ -198,20 +198,20 @@ public class OrchestrationController (
                 s.ReviewUsers.Contains(userId) &&
                 s.Status == StepStatus.Running)
             .Join(
-                _db.PageExecutions.Where(run => run.OrgId == orgId),
+                _db.RunbookExecutions.Where(run => run.OrgId == orgId),
                 step => step.RunId,
                 run => run.RunId,
                 (Step, Execution) => new {Step, Execution})
             .Join(
-                _db.Pages.Where(runbook => runbook.OrgId == orgId),
+                _db.Pages.Where(page => page.OrgId == orgId),
                 activity => activity.Execution.PageId,
-                runbook => runbook.Id,
-                (activity, Runbook) => new {activity.Step, activity.Execution, Runbook})
+                page => page.Id,
+                (activity, Page) => new {activity.Step, activity.Execution, Page})
             .ToListAsync();
 
-        var stepsWithRunbookEx = activity.Select(a => new {a.Step, a.Execution, a.Runbook}).DistinctBy(a => a.Step).ToList();
+        var stepsWithRunbookExecution = activity.Select(a => new {a.Step, a.Execution, a.Page}).DistinctBy(a => a.Step).ToList();
 
-        return stepsWithRunbookEx.Select(a => a.Step.ToStepActivityDto(a.Execution.Id, a.Runbook.Name)).ToList();
+        return stepsWithRunbookExecution.Select(a => a.Step.ToStepActivityDto(a.Execution.Id, a.Page.Name)).ToList();
     }
 
     // [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:guid}/responses", Name = "ExecutionResponseCreate")]

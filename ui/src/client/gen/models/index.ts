@@ -299,7 +299,7 @@ export interface PageMoveDto {
   operation: PageMoveOp;
 }
 
-export interface PageExecutionDto {
+export interface RunbookExecutionDto {
   id: string;
   orgId: number;
   pageId: string;
@@ -816,21 +816,21 @@ export interface PageExecuteOptionalParams
   extends coreClient.OperationOptions {}
 
 /** Contains response data for the pageExecute operation. */
-export type PageExecuteResponse = PageExecutionDto;
+export type PageExecuteResponse = RunbookExecutionDto;
 
 /** Optional parameters. */
-export interface PageExecutionGetOptionalParams
+export interface RunbookExecutionGetOptionalParams
   extends coreClient.OperationOptions {}
 
-/** Contains response data for the pageExecutionGet operation. */
-export type PageExecutionGetResponse = PageExecutionDto;
+/** Contains response data for the runbookExecutionGet operation. */
+export type RunbookExecutionGetResponse = RunbookExecutionDto;
 
 /** Optional parameters. */
-export interface PageExecutionListOptionalParams
+export interface RunbookExecutionListOptionalParams
   extends coreClient.OperationOptions {}
 
-/** Contains response data for the pageExecutionList operation. */
-export type PageExecutionListResponse = PageExecutionDto[];
+/** Contains response data for the runbookExecutionList operation. */
+export type RunbookExecutionListResponse = RunbookExecutionDto[];
 
 /** Optional parameters. */
 export interface PageSearchOptionalParams extends coreClient.OperationOptions {}

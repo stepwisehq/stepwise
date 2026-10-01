@@ -26,7 +26,7 @@ export interface WorkspaceDto {
   orgId: number
 }
 
-export interface RunbookDto {
+export interface PageDto {
   id: string
   name: string
   orgId: number
@@ -76,28 +76,28 @@ export class StepWiseApi {
     return await response.json() as WorkspaceDto
   }
 
-  async createRunbook(session: AuthenticatedSession, workspaceId: number, name: string): Promise<RunbookDto> {
+  async createRunbook(session: AuthenticatedSession, workspaceId: number, name: string): Promise<PageDto> {
     const response = await this.request.post(`/api/v1/orgs/${session.orgId}/${workspaceId}/pages`, {
       data: { name, isRunbook: true },
       headers: organizationHeaders(session.orgId),
     })
     await expectStatus(response, 201, "create test runbook")
-    return await response.json() as RunbookDto
+    return await response.json() as PageDto
   }
 
-  async getRunbook(session: AuthenticatedSession, runbookId: string): Promise<RunbookDto> {
-    const response = await this.request.get(`/api/v1/orgs/${session.orgId}/pages/${runbookId}`, {
+  async getPage(session: AuthenticatedSession, pageId: string): Promise<PageDto> {
+    const response = await this.request.get(`/api/v1/orgs/${session.orgId}/pages/${pageId}`, {
       headers: organizationHeaders(session.orgId),
     })
-    await expectStatus(response, 200, "read test runbook")
-    return await response.json() as RunbookDto
+    await expectStatus(response, 200, "read test page")
+    return await response.json() as PageDto
   }
 
-  async deleteRunbook(session: AuthenticatedSession, runbookId: string): Promise<void> {
-    const response = await this.request.delete(`/api/v1/orgs/${session.orgId}/pages/${runbookId}`, {
+  async deletePage(session: AuthenticatedSession, pageId: string): Promise<void> {
+    const response = await this.request.delete(`/api/v1/orgs/${session.orgId}/pages/${pageId}`, {
       headers: organizationHeaders(session.orgId),
     })
-    await expectStatus(response, 200, "clean up test runbook")
+    await expectStatus(response, 200, "clean up test page")
   }
 }
 

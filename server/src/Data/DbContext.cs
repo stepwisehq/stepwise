@@ -18,7 +18,7 @@ using StepWise.Search;
 using StepWise.Auth;
 using StepWise.Organizations;
 using StepWise.Documents;
-using StepWise.Runbooks;
+using StepWise.Pages;
 
 namespace StepWise.Data.Models;
 
@@ -47,8 +47,8 @@ public class StepWiseDbContext :
     Pages { get; set; } = null!;
     public DbSet<PagePublication>
     PagePublications { get; set; } = null!;
-    public DbSet<PageExecution>
-    PageExecutions { get; set; } = null!;
+    public DbSet<RunbookExecution>
+    RunbookExecutions { get; set; } = null!;
     public DbSet<PageFts>
     PageFts { get; set; } = null!;
     public DbSet<Doc>

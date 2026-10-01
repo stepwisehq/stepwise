@@ -44,7 +44,7 @@ export const Wrapper = ({children, routePath}: Props) => {
             if (params.page) workspaceCtx.loadActivePage(params.page)
         } else if (routePath == RoutePath.Execution) {
             if (params.execution)
-                workspaceCtx.loadActivePageExecution(params.execution)
+                workspaceCtx.loadActiveRunbookExecution(params.execution)
         }
     }, [params, location])
 
