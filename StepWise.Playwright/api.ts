@@ -32,6 +32,15 @@ export interface PageDto {
   orgId: number
   workspaceId: number
   isRunbook: boolean
+  docId: string
+  workflowRef?: { id: string; revision: number }
+  currentPublication?: PagePublicationDto
+}
+
+export interface PagePublicationDto {
+  id: string
+  doc: { id: string; version: number }
+  workflowRef?: { id: string; revision: number }
 }
 
 export class StepWiseApi {

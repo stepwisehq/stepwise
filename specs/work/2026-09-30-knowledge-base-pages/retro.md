@@ -21,7 +21,13 @@ Completed: 2026-10-01
 - Workflow-block validation belongs in the document commit path as well as the UI. Returning its expected rejection as a SignalR hub error keeps documents protected without swallowing unrelated failures.
 - The old compiled EF model was not wired into the application and had become stale. Excluding it from compilation and reverting mechanical edits kept this change on the active runtime model and regenerated migration only.
 
+- A published Page need not be executable. Ordinary documents have no workflow; an empty runbook retains its capability and publishes an empty revision. Validate execution readiness separately from publication.
+- A UI-created page needs its own route immediately so publishing and reloading refer to that page.
+
 ## Follow-ups
+
+- **Draft workflow isolation (open P1 review):** the working workflow reference uses revision 0, which resolves to the highest cached published revision. Step settings and document synchronization can mutate that cached publication. Reproduce by publishing a runbook, changing a draft step name, switching to Workflow, and exiting without publishing; the released diagram can retain the draft name. Resolve ownership of the mutable working workflow without changing editor lifetime, and add focused regression coverage for published reads and saved drafts.
+- **Editor initialization race:** a Write-mode editor can accept typing before SignalR's Init message arrives and replaces the document content. This was discovered during the create/edit/publish browser journey and predates the empty-page publishing change. Address readiness separately while preserving the intended editor instance/lifecycle. The attempted readiness and lifecycle refactor was backed out at the user's request. The post-rollback browser run passed 7 of 8 tests: empty publishing succeeded for both page types, but the document edit/publish journey failed when its edited publication still had document version 0. Keep the create/edit/publish assertions to expose this issue.
 
 - Add publication history/restore UI only when product requirements call for it.
 - Add document/runbook conversion only with explicit rules for creating or retiring workflow associations.

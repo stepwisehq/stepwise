@@ -11,9 +11,12 @@ import { LoginPage } from "./pages/LoginPage"
 import { KnowledgePage } from "./pages/KnowledgePage"
 import { uiOrigin } from "./settings"
 
-export interface OwnedRunbook {
+export interface OwnedWorkspace {
   session: AuthenticatedSession
   workspace: WorkspaceDto
+}
+
+export interface OwnedRunbook extends OwnedWorkspace {
   runbook: PageDto
 }
 
@@ -22,6 +25,7 @@ interface StepWiseFixtures {
   api: StepWiseApi
   session: AuthenticatedSession
   authenticatedPage: Page
+  ownedWorkspace: OwnedWorkspace
   ownedRunbook: OwnedRunbook
   loginPage: LoginPage
   knowledgePage: KnowledgePage
@@ -43,10 +47,14 @@ export const test = base.extend<StepWiseFixtures>({
     await use(page)
   },
 
-  ownedRunbook: async ({ api, session }, use, testInfo) => {
-    const suffix = randomUUID()
-    const workspace = await api.createWorkspace(session, `E2E workspace ${suffix}`)
-    const runbook = await api.createRunbook(session, workspace.id, `E2E runbook ${suffix}`)
+  ownedWorkspace: async ({ api, session }, use) => {
+    const workspace = await api.createWorkspace(session, `E2E workspace ${randomUUID()}`)
+    await use({ session, workspace })
+  },
+
+  ownedRunbook: async ({ api, ownedWorkspace }, use, testInfo) => {
+    const { session, workspace } = ownedWorkspace
+    const runbook = await api.createRunbook(session, workspace.id, `E2E runbook ${randomUUID()}`)
 
     try {
       testInfo.annotations.push({ type: "runbook", description: runbook.id })

@@ -34,6 +34,8 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
             : await revisions.OrderByDescending(workflow => workflow.Revision).FirstOrDefaultAsync(cancellationToken);
 
         if (workflow is null) return null;
+        if (workflow.Definition.Steps.Count == 0)
+            throw new InvalidOperationException("Workflows without steps cannot be executed.");
 
         // Console.WriteLine(workflow.Dump());
 

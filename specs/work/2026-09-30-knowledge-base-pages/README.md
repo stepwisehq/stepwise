@@ -2,7 +2,7 @@
 
 Started: 2026-09-30  
 Completed: 2026-10-01
-Status: Complete — implemented and validated
+Status: Implemented and validated; empty-page publication fixed, draft workflow isolation and editor initialization deferred
 
 ## Objective
 
@@ -172,6 +172,28 @@ Use focused tests for publication consistency, execution, fresh-schema integrity
 - `git diff --check` — passed.
 
 The previous migrations were replaced by one regenerated initial migration. A new isolated Aspire stack started with a session-scoped empty PostgreSQL container, applied that migration, and reported both `server` and `ui` healthy before the full browser suite ran.
+
+### Publication regression follow-up — 2026-10-01
+
+Publishing does not require executable workflow steps. Ordinary document pages publish without an associated workflow; runbooks with no steps publish an empty workflow revision and retain their runbook capability. Empty workflows cannot execute: the Run control is disabled and the server returns HTTP 400 before creating an execution.
+
+The new focused Playwright journey runs for both document and runbook pages. It creates the page through the UI, publishes it empty, reloads it, edits and publishes prose without adding steps, and reloads again to verify the released content and publication references. This journey reproduced the empty-runbook HTTP 500 before the validation rule was corrected. It also exposed two creation/editing issues: creation did not update the page URL, and the editor could accept input before collaboration initialization replaced its content. Creation now installs the page URL so the new page can be reloaded. The editor initialization race and draft workflow isolation are separate follow-ups recorded in the retro; their attempted fixes were backed out at the user's request. The original editor behavior and lifecycle remain.
+
+An integration case publishes and executes a runbook, removes all steps, and republishes it. It verifies the new empty revision, retention of both publications and the earlier execution's pinned references, and rejection of a new execution without creating an execution link.
+
+Follow-up validation:
+
+- `dotnet test test/StepWise.Server.Test.csproj -m:1 --no-restore --filter 'FullyQualifiedName~PageAuthorizationTests'` — passed all 12 tests.
+- `dotnet test server/StepWise.Server.csproj -m:1 --no-restore --no-build` — passed 75, skipped 3.
+- `pnpm --dir ui test:run` — passed all 30 tests.
+- `pnpm --dir ui build` — passed with the existing chunk-size and Tailwind sourcemap warnings.
+- `pnpm test:e2e:typecheck` — passed.
+
+Before the editor changes were backed out, the full browser run passed all 8 tests. After rollback, all 30 UI unit tests and both TypeScript checks passed; the browser run passed 7 of 8 tests. Both empty-page publications succeeded, but the document edit/publish journey failed because its document version remained 0 after typing, exposing the deferred initialization race. The assertions remain in place. `git diff --check` passed.
+
+### Deferred review issues — 2026-10-01
+
+The draft workflow isolation implementation and editor initialization/lifecycle changes were backed out at the user's request to keep this fix focused. The P1 review finding about mutable draft workflows sharing cached published objects remains open. The newly observed editor initialization race also remains open. Both are described in retro.md for separate work. Empty-page publication, execution readiness checks, and the document/runbook create/edit/publish coverage remain.
 
 ### Remaining MVP limitations
 

@@ -99,6 +99,12 @@ including after a failed assertion. The workspace API has no delete operation, s
 test workspace remains until the validation-owned disposable database is stopped. The suite
 does not modify the shared default workspace, persona profiles, or organization settings.
 
+The publication journeys use the shared owned-workspace fixture and create document and runbook
+pages through the UI. Both variants publish an empty page, edit and publish prose without steps,
+and reload to check the released content and publication references. Each deletes its created
+page in a `finally` block, including after a failed assertion. The runbook variant also checks
+that Run is disabled and that a direct execution request returns HTTP 400.
+
 Keep journey assertions in test files. Page objects should remain small and own only repeated
 semantic locators and UI interactions. API helpers should cover setup, persistence checks, and
 targeted cleanup rather than wrapping the generated application client.

@@ -87,6 +87,7 @@ export class WorkspaceCtx {
         if (!workspaceId) throw new Error("No active workspace")
         const [page] = await this.pages.create(this.orgId, workspaceId, isRunbook, name, parent)
         this.setActivePage(page, WorkspaceMode.Write)
+        this.router.navigate(`/${page.orgId}/${page.workspaceId}/${page.id}`)
     }
 
     @action setActiveWorkspace(workspaceId: number) {

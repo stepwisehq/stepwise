@@ -1,4 +1,68 @@
 import { expect, test } from "../fixtures"
+import { organizationHeaders } from "../api"
+
+for (const isRunbook of [false, true]) {
+  const pageType = isRunbook ? "runbook" : "document"
+
+  test(`${pageType} page can be created, edited and published without workflow steps`, async ({ api, ownedWorkspace, page, knowledgePage }) => {
+    await knowledgePage.gotoWorkspace(ownedWorkspace)
+    const created = await knowledgePage.create(ownedWorkspace, isRunbook)
+
+    try {
+      expect(created.isRunbook).toBe(isRunbook)
+      expect(Boolean(created.workflowRef)).toBe(isRunbook)
+      await expect(page).toHaveURL(new RegExp(`/${created.orgId}/${created.workspaceId}/${created.id}$`))
+      const editor = page.locator(".ProseMirror")
+      await expect(editor).toHaveAttribute("contenteditable", "true")
+
+      const emptyPublication = await test.step("publish the empty page", async () => {
+        const publication = await knowledgePage.publish(created)
+        expect(publication.doc.id).toBe(created.docId)
+        expect(Boolean(publication.workflowRef)).toBe(isRunbook)
+        await expect(editor).toHaveAttribute("contenteditable", "false")
+        await knowledgePage.reload()
+        await expect(editor).toHaveText("")
+        expect((await api.getPage(ownedWorkspace.session, created.id)).currentPublication?.id).toBe(publication.id)
+        return publication
+      })
+
+      const text = `Published ${pageType} content ${crypto.randomUUID()}`
+      await test.step("edit and publish prose without creating steps", async () => {
+        await page.getByRole("button", { name: "Edit", exact: true }).click()
+        await expect(editor).toHaveAttribute("contenteditable", "true")
+        await editor.fill(text)
+        const publication = await knowledgePage.publish(created)
+        expect(publication.id).not.toBe(emptyPublication.id)
+        expect(publication.doc.version).toBeGreaterThan(emptyPublication.doc.version)
+        expect(Boolean(publication.workflowRef)).toBe(isRunbook)
+        await expect(editor).toHaveAttribute("contenteditable", "false")
+        await expect(editor).toContainText(text)
+
+        await knowledgePage.reload()
+        await expect(editor).toContainText(text)
+        await expect(editor).toHaveAttribute("contenteditable", "false")
+        const persisted = await api.getPage(ownedWorkspace.session, created.id)
+        expect(persisted.currentPublication).toMatchObject({ id: publication.id, doc: publication.doc })
+        expect(persisted.currentPublication?.workflowRef).toEqual(publication.workflowRef)
+        expect(Boolean(persisted.workflowRef)).toBe(isRunbook)
+      })
+
+      if (isRunbook) {
+        await expect(page.getByRole("button", { name: "Run", exact: true })).toBeDisabled()
+        const execute = await page.request.post(`/api/v1/orgs/${created.orgId}/pages/${created.id}/execute`, {
+          headers: organizationHeaders(created.orgId),
+        })
+        expect(execute.status()).toBe(400)
+        expect(await execute.text()).toContain("without steps")
+      } else {
+        await expect(page.getByRole("tab", { name: "Workflow", exact: true })).toHaveCount(0)
+        await expect(page.getByRole("button", { name: "Run", exact: true })).toHaveCount(0)
+      }
+    } finally {
+      await api.deletePage(ownedWorkspace.session, created.id)
+    }
+  })
+}
 
 test("runbook rename persists through reload and the API", async ({ api, ownedRunbook, knowledgePage }) => {
   const renamed = `Renamed ${crypto.randomUUID()}`
@@ -27,24 +91,17 @@ test("document and runbook publishing keep capabilities and execution revisions 
   await knowledgePage.goto(ownedRunbook)
   await expect(knowledgePage.row(ownedRunbook.runbook.name)).toBeVisible()
 
-  const createDocument = page.waitForResponse(response =>
-    response.request().method() === "POST" && new URL(response.url()).pathname === createPath)
-  await page.getByRole("button", { name: "Create knowledge item" }).click()
-  await page.getByRole("menuitem", { name: "New document" }).click()
-  const documentResponse = await createDocument
-  expect(documentResponse.ok()).toBeTruthy()
-  const documentId = ((await documentResponse.json()) as { id: string }).id
+  const document = await knowledgePage.create(ownedRunbook, false)
+  const documentId = document.id
 
   await expect(page.getByRole("button", { name: "Create Step" })).toHaveCount(0)
   await expect(page.getByRole("tab", { name: "Workflow" })).toHaveCount(0)
   await expect(page.getByRole("button", { name: "Run" })).toHaveCount(0)
 
   const editor = page.locator(".ProseMirror")
+  await expect(editor).toHaveAttribute("contenteditable", "true")
   await editor.fill(documentText)
-  const publishDocument = page.waitForResponse(response =>
-    response.request().method() === "POST" && new URL(response.url()).pathname.endsWith(`/pages/${documentId}/publish`))
-  await page.getByRole("button", { name: "Publish" }).click()
-  expect((await publishDocument).ok()).toBeTruthy()
+  await knowledgePage.publish(document)
   await expect(editor).toContainText(documentText)
 
   await page.getByRole("button", { name: "Search pages" }).click()
@@ -69,14 +126,12 @@ test("document and runbook publishing keep capabilities and execution revisions 
 
   await knowledgePage.row(ownedRunbook.runbook.name).click()
   await page.getByRole("button", { name: "Edit" }).click()
+  await expect(editor).toHaveAttribute("contenteditable", "true")
   await editor.fill("Runbook browser acceptance step")
   await editor.press("Control+a")
   await page.getByRole("button", { name: "Create Step from selection" }).click()
 
-  const publishRunbook = page.waitForResponse(response =>
-    response.request().method() === "POST" && new URL(response.url()).pathname.endsWith(`/pages/${ownedRunbook.runbook.id}/publish`))
-  await page.getByRole("button", { name: "Publish" }).click()
-  expect((await publishRunbook).ok()).toBeTruthy()
+  await knowledgePage.publish(ownedRunbook.runbook)
   await expect(page.getByRole("tab", { name: "Workflow" })).toBeVisible()
 
   const executeRunbook = page.waitForResponse(response =>
@@ -98,10 +153,7 @@ test("document and runbook publishing keep capabilities and execution revisions 
   await editor.press("Enter")
   await editor.type("Draft change after execution")
   await expect(editor).toContainText("Draft change after execution")
-  const republishRunbook = page.waitForResponse(response =>
-    response.request().method() === "POST" && new URL(response.url()).pathname.endsWith(`/pages/${ownedRunbook.runbook.id}/publish`))
-  await page.getByRole("button", { name: "Publish" }).click()
-  expect((await republishRunbook).ok()).toBeTruthy()
+  await knowledgePage.publish(ownedRunbook.runbook)
 
   await page.getByRole("tab", { name: /Activity/ }).click()
   await page.getByText(`#${executionId.substring(0, 6)}`, { exact: true }).click()

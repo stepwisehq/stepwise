@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using StepWise.Data.Models;
@@ -174,6 +175,58 @@ public class PageAuthorizationTests(ServerIntegrationFixture fixture)
         Assert.Equal(secondPublication.WorkflowRef!.Id, secondWorkflow.GetProperty("id").GetGuid());
         Assert.Equal(secondPublication.WorkflowRef.Revision, secondWorkflow.GetProperty("revision").GetInt32());
         Assert.True(secondWorkflow.GetProperty("revision").GetInt32() > firstWorkflow.GetProperty("revision").GetInt32());
+    }
+
+    [Fact]
+    public async Task PublishRunbook_AfterRemovingAllSteps_PreservesEarlierPublicationAndExecution()
+    {
+        var page = await CreatePageAsync(_authorization.OrganizationAId, "empty-runbook-release");
+        await AddRunbookStepAsync(page);
+        using var client = _authorization.CreateClient(_factory, _authorization.OrganizationAUser);
+
+        var firstPublish = await client.PostAsync($"{PagePath(page.OrgId, page.Id)}/publish", null);
+        firstPublish.EnsureSuccessStatusCode();
+        var firstPublication = (await firstPublish.Content.ReadFromJsonAsync<PagePublicationDto>())!;
+        var execute = await client.PostAsync($"{PagePath(page.OrgId, page.Id)}/execute", null);
+        execute.EnsureSuccessStatusCode();
+        JsonSerializerOptions jsonOptions = new(JsonSerializerDefaults.Web) {
+            Converters = { new JsonStringEnumConverter() },
+        };
+        var firstExecution = (await execute.Content.ReadFromJsonAsync<RunbookExecutionDto>(jsonOptions))!;
+
+        await AddDraftSnapshotAsync(page.DocId, JsonSerializer.SerializeToElement(new { type = "doc" }));
+        var republish = await client.PostAsync($"{PagePath(page.OrgId, page.Id)}/publish", null);
+        republish.EnsureSuccessStatusCode();
+        var emptyPublication = (await republish.Content.ReadFromJsonAsync<PagePublicationDto>())!;
+        Assert.NotEqual(firstPublication.Id, emptyPublication.Id);
+        Assert.True(emptyPublication.Doc.Version > firstPublication.Doc.Version);
+        Assert.NotNull(emptyPublication.WorkflowRef);
+        Assert.True(emptyPublication.WorkflowRef.Revision > firstPublication.WorkflowRef!.Revision);
+
+        var rejectedExecution = await client.PostAsync($"{PagePath(page.OrgId, page.Id)}/execute", null);
+        Assert.Equal(HttpStatusCode.BadRequest, rejectedExecution.StatusCode);
+        Assert.Contains("without steps", await rejectedExecution.Content.ReadAsStringAsync());
+        var retainedExecution = await client.GetFromJsonAsync<RunbookExecutionDto>(
+            RunbookExecutionPath(page.OrgId, firstExecution.Id), jsonOptions);
+        Assert.Equivalent(new {
+            firstExecution.PublicationId,
+            firstExecution.DocId,
+            firstExecution.DocVersion,
+            firstExecution.WorkflowRef,
+            firstExecution.ExecutionId,
+        }, retainedExecution);
+
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
+        var currentPublicationId = await db.Pages.Where(candidate => candidate.Id == page.Id)
+            .Select(candidate => candidate.CurrentPublicationId).SingleAsync();
+        Assert.Equal(emptyPublication.Id, currentPublicationId);
+        Assert.Equal(2, await db.PagePublications.CountAsync(candidate => candidate.PageId == page.Id));
+        Assert.Equal(1, await db.RunbookExecutions.CountAsync(candidate => candidate.PageId == page.Id));
+        var revision = await db.WorkflowRevisions.SingleAsync(candidate =>
+            candidate.WorkflowId == emptyPublication.WorkflowRef.Id && candidate.Revision == emptyPublication.WorkflowRef.Revision);
+        Assert.Empty(revision.Definition.Steps);
+        Assert.Null(revision.Definition.StartAt);
     }
 
     [Fact]
@@ -380,13 +433,18 @@ public class PageAuthorizationTests(ServerIntegrationFixture fixture)
             },
         });
 
+        await AddDraftSnapshotAsync(page.DocId, document);
+    }
+
+    private async Task AddDraftSnapshotAsync(Guid docId, JsonElement document)
+    {
         await using var scope = _factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
         var version = await db.DocSnapshots
-            .Where(snapshot => snapshot.DocId == page.DocId)
+            .Where(snapshot => snapshot.DocId == docId)
             .MaxAsync(snapshot => snapshot.Version) + 1;
         db.DocSnapshots.Add(new() {
-            DocId = page.DocId,
+            DocId = docId,
             Version = version,
             IsPublished = false,
             DocJson = document,

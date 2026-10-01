@@ -122,7 +122,7 @@ function rightReadControls(workspace: WorkspaceCtx) {
 
     return (
     <div className="flex gap-2">
-        <SwButton variant="primary" isDisabled={!workspace.activePage.currentPublication} onPress={() => workflow && workspace.executeRunbook(workspace.activePage!)}>
+        <SwButton variant="primary" isDisabled={!workspace.activePage.currentPublication || !workflow?.stepList.length} onPress={() => workflow && workspace.executeRunbook(workspace.activePage!)}>
             <SwIcon icon={IconPlayerPlay}/>
             <SwText>Run</SwText>
         </SwButton>
