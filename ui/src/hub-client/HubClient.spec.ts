@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { Commit } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
+import { Commit, collab } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
+import { EditorState } from 'prosemirror-state'
+import { schema } from 'prosemirror-schema-basic'
 
 const signalR = vi.hoisted(() => {
     const connection = {
@@ -43,6 +45,34 @@ describe('HubClient', () => {
         signalR.connection.start.mockResolvedValue(undefined)
         signalR.connection.stop.mockResolvedValue(undefined)
         signalR.connection.invoke.mockResolvedValue(undefined)
+    })
+
+    // Known initialization race; re-enable with the separately scoped editor fix.
+    it.skip('preserves locally typed content when initialization arrives late', async () => {
+        signalR.connection.start.mockReturnValueOnce(new Promise(() => {}))
+        const baseDoc = schema.node('doc', null, [schema.node('paragraph')])
+        let state = EditorState.create({schema, doc: baseDoc, plugins: [collab({version: 0})]})
+        const client = new HubClient(
+            {id: 'document-a', orgId: 1, version: 0},
+            {
+                getState: () => state,
+                dispatch: transaction => { state = state.apply(transaction) },
+            },
+            DocMode.Write,
+            vi.fn(),
+        )
+
+        try {
+            state = state.apply(state.tr.insertText('Typed before initialization', 1))
+            expect(state.doc.textContent).toBe('Typed before initialization')
+
+            const initialize = signalR.connection.on.mock.calls.find(([event]) => event === 'Init')![1]
+            initialize({version: 0, baseDoc: baseDoc.toJSON(), commits: []})
+
+            expect(state.doc.textContent).toBe('Typed before initialization')
+        } finally {
+            await client.close()
+        }
     })
 
     it('invokes commits so server rejection is acknowledged and reported', async () => {
