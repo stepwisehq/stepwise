@@ -13,7 +13,7 @@ namespace StepWise.Data.Models;
 [Table("Docs")]
 public class Doc {
     public Guid
-    Id { get; init; } = Guid.NewGuid();
+    Id { get; init; } = Guid.CreateVersion7();
     public Organization?
     Org { get; init; }
     public required int OrgId { get; set; }

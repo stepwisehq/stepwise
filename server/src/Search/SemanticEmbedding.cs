@@ -4,7 +4,7 @@ namespace StepWise.Search;
 
 public class SemanticEmbedding
 {
-    public Guid Id { get; init; } = Guid.NewGuid();
+    public Guid Id { get; init; } = Guid.CreateVersion7();
     public required int OrgId { get; set; }
     public required int WorkspaceId { get; set; }
     public required Guid DocumentId { get; init; }

@@ -79,7 +79,7 @@ public class RunbookService(
                 chunks.Select(chunk => semanticProvider.PrepareDocumentInput(chunk.Text)).ToList(),
                 cancellationToken);
 
-            var embeddingId = Guid.NewGuid();
+            var embeddingId = Guid.CreateVersion7();
             semanticEmbedding = new() {
                 Id = embeddingId,
                 OrgId = documentOwner.OrgId,

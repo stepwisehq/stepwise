@@ -1,7 +1,7 @@
 namespace StepWise.Orchestration;
 
 public abstract class Step {
-    public Guid Id { get; protected set; } = Guid.NewGuid();
+    public Guid Id { get; protected set; } = Guid.CreateVersion7();
     public StepType Type { get; private set; }
     public string Key { get; init; }
     public string? Name { get; protected set; }

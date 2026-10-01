@@ -36,7 +36,7 @@ public class BreakPoint {
 
 public class Run : IHasInit {
     public Guid
-    Id { get; init; } = Guid.NewGuid();
+    Id { get; init; } = Guid.CreateVersion7();
     public int
     OrgId { get; private set; }
     public RunStatus

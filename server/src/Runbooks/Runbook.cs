@@ -13,7 +13,7 @@ namespace StepWise.Data.Models;
 [Index(nameof(OrgId))]
 public class Runbook : IRankable, IParentable<Guid, Guid?>, ITemporal {
     public Guid
-    Id { get; init; } = Guid.NewGuid();
+    Id { get; init; } = Guid.CreateVersion7();
 
     public Runbook?
     Parent { get; set; }
