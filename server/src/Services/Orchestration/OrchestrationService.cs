@@ -73,7 +73,6 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         if (file is null) throw new Exception("Failed to save file.");
 
         var exAttachment = new RunAttachment() {
-            Id = Guid.NewGuid(),
             OrgId = file.OrgId,
             AuthorId = userId,
             FileId = file.Id,

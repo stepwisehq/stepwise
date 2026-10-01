@@ -10,14 +10,14 @@ public static class BuilderExtensions {
                 InputStepSpec input => input.Create(k.Key, ctx),
                 TaskStepSpec task => new TaskStep(
                     orgId: ctx.OrgId,
-                    id: Guid.NewGuid(),
+                    id: Guid.CreateVersion7(),
                     key: k.Key,
                     task: task.Task,
                     spec: task
                 ),
                 PassStepSpec pass => new PassStep(
                     orgId: ctx.OrgId,
-                    id: Guid.NewGuid(),
+                    id: Guid.CreateVersion7(),
                     key: k.Key,
                     step: pass
                 ),
@@ -52,7 +52,7 @@ public static class BuilderExtensions {
 
         var step = new InputStep(
             orgId: ctx.OrgId,
-            id: Guid.NewGuid(),
+            id: Guid.CreateVersion7(),
             key: key,
             spec: spec,
             inputs: inputs

@@ -4,7 +4,7 @@ namespace StepWise.Orchestration;
 
 public class Workflow {
     public Guid
-    Id { get; init; } = Guid.NewGuid();
+    Id { get; init; } = Guid.CreateVersion7();
     public Organization?
     Org { get; init; }
     public required int

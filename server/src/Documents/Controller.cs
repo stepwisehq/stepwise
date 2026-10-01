@@ -103,7 +103,6 @@ public class DocsController : ControllerBase {
         if (file is null) return BadRequest();
 
         doc.Attachments.Add(new() {
-            Id = Guid.NewGuid(),
             OrgId = doc.OrgId,
             AuthorId = Guid.Parse(userId),
             FileId = file.Id,

@@ -47,8 +47,8 @@ public class LargeObjectBlob {
 
 public class Attachment : ITemporal {
     [DatabaseGenerated(DatabaseGeneratedOption.None)]
-    public required Guid
-    Id { get; init; } = Guid.NewGuid();
+    public Guid
+    Id { get; init; } = Guid.CreateVersion7();
 
     public required int OrgId { get; set; }
     public Organization?

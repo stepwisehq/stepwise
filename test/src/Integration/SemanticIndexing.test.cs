@@ -523,7 +523,7 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
     {
         await using var scope = _factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
-        var embeddingId = Guid.NewGuid();
+        var embeddingId = Guid.CreateVersion7();
         db.SemanticEmbeddings.Add(new SemanticEmbedding
         {
             Id = embeddingId,
