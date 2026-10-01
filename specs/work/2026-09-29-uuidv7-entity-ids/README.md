@@ -90,8 +90,8 @@ Move newly created persisted entity primary keys from UUIDv4 to UUIDv7 using `Gu
 ### Validation
 
 - `dotnet build StepWise.sln -m:1` — passed with 20 existing warnings and no errors.
-- `dotnet test server/StepWise.Server.csproj -m:1` — passed: 51 passed, 3 skipped, 0 failed.
-- `dotnet test test/StepWise.Server.Test.csproj -m:1 --filter FullyQualifiedName~SemanticIndexing` — passed: 6 passed, 0 failed.
+- `dotnet test server/StepWise.Server.csproj -m:1` — passed: 75 passed, 3 skipped, 0 failed.
+- `dotnet test test/StepWise.Server.Test.csproj -m:1 --filter FullyQualifiedName~SemanticIndexing` — passed: 10 passed, 0 failed.
 - `dnx dotnet-ef@10.0.11 -- migrations has-pending-model-changes --project server/StepWise.Server.csproj --startup-project server/StepWise.Server.csproj` — passed; no pending model changes.
 - `git diff --check` — passed.
 - Migration/model snapshot diff check — passed; no changes.
