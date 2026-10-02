@@ -35,21 +35,10 @@ public class AuthController(
     IUserStore<ApplicationUser> userStore,
     ILogger<AuthController> logger,
     IMailService mail,
-    OrganizationService orgs,
     HttpContextLinkGenerator linkGen,
     IWebHostEnvironment environment,
     IOptions<AuthOptions> options) : ControllerBase
 {
-    private readonly StepWiseDbContext _db = db;
-    private readonly AuthService _auth = auth;
-    private readonly SignInManager<ApplicationUser> _signInManager = signInManager;
-    private readonly UserManager<ApplicationUser> _userManager = userManager;
-    private readonly IUserStore<ApplicationUser> _userStore = userStore;
-    private readonly IMailService _mail = mail;
-    private readonly OrganizationService _orgs = orgs;
-    private readonly HttpContextLinkGenerator _linkGen = linkGen;
-    private readonly IWebHostEnvironment _environment = environment;
-    private readonly ILogger<AuthController> _logger = logger;
     private readonly AuthOptions _options = options.Value;
 
     [AllowAnonymous]
@@ -61,9 +50,9 @@ public class AuthController(
         if (_options.Google is not null)
             authInfo.Methods.Add(new() { Provider = "Google", Entry = $"{Request.Scheme}://{Request.Host}/api/v1/auth/login-external?provider=Google"});
 
-        if (DevelopmentAuthentication.IsAvailable(_environment)) {
+        if (DevelopmentAuthentication.IsAvailable(environment)) {
             var personaIds = DevelopmentAuthentication.Users.Select(persona => persona.Id).ToArray();
-            var users = await _db.Users
+            var users = await db.Users
                 .AsNoTracking()
                 .Where(user => personaIds.Contains(user.Id))
                 .ToDictionaryAsync(user => user.Id);
@@ -94,7 +83,7 @@ public class AuthController(
         if (!ModelState.IsValid) return ValidationProblem(ModelState);
         if (dto is null) return BadRequest();
 
-        if (!DevelopmentAuthentication.IsAvailable(_environment) ||
+        if (!DevelopmentAuthentication.IsAvailable(environment) ||
             !DevelopmentAuthentication.IsAllowedUser(dto.UserId)) {
             return NotFound();
         }
@@ -103,10 +92,10 @@ public class AuthController(
             return StatusCode(StatusCodes.Status403Forbidden);
         }
 
-        var user = await _userManager.FindByIdAsync(dto.UserId.ToString());
+        var user = await userManager.FindByIdAsync(dto.UserId.ToString());
         if (user is null) return NotFound();
 
-        await _signInManager.SignInAsync(user, isPersistent: false);
+        await signInManager.SignInAsync(user, isPersistent: false);
         return Ok(UserDto.FromEntity(user));
     }
 
@@ -116,10 +105,10 @@ public class AuthController(
     [ProducesResponseType(typeof(bool), 401)]
     [ProducesDefaultResponseType(typeof(ErrorDto))]
     public async Task<ActionResult<UserDto>> PostLogin([BindRequired]AuthLoginDto dto) {
-        var user = await _userManager.FindByNameAsync(dto.UserName);
+        var user = await userManager.FindByNameAsync(dto.UserName);
         if (user is null) return Unauthorized(false);
 
-        var result = await _signInManager.PasswordSignInAsync(dto.UserName, dto.Password, dto.RememberMe, lockoutOnFailure: false);
+        var result = await signInManager.PasswordSignInAsync(dto.UserName, dto.Password, dto.RememberMe, lockoutOnFailure: false);
 
         if (!result.Succeeded) return Unauthorized(false);
 
@@ -134,7 +123,7 @@ public class AuthController(
 
     [HttpPost("logout", Name = "AuthLogout")]
     public async Task<ActionResult<bool>> PostLogout() {
-        await _signInManager.SignOutAsync();
+        await signInManager.SignOutAsync();
         return Ok(true);
     }
 
@@ -142,26 +131,26 @@ public class AuthController(
     [HttpPost("login-external", Name = "AuthLoginExternal")]
     public ActionResult PostLoginExternal([FromQuery]string? provider, [FromQuery]string? returnUrl = null) {
         // Request a redirect to the external login provider.
-        var redirectUrl = _linkGen.GetUriByAction(action: nameof(GetExternalCallback), values: new {returnUrl});
-        var properties = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
+        var redirectUrl = linkGen.GetUriByAction(action: nameof(GetExternalCallback), values: new {returnUrl});
+        var properties = signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
         return new ChallengeResult(GoogleDefaults.AuthenticationScheme, properties);
     }
 
     [HttpGet("external-callback", Name = "AuthRemoteCallback")]
     public async Task<ActionResult> GetExternalCallback(string? returnUrl = null) {
         returnUrl = returnUrl ?? Url.Content("~/");
-        var info = await _signInManager.GetExternalLoginInfoAsync();
+        var info = await signInManager.GetExternalLoginInfoAsync();
         if (info is null) return RedirectToPage("/auth/login");
-        var result = await _signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);
+        var result = await signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);
         if (result.Succeeded)
         {
             var email = info.Principal.FindFirst("email")?.Value;
             var picture = info.Principal.FindFirst("picture")?.Value;
             var profile = info.Principal.FindFirst("profile")?.Value;
-            var dbUser = await _userManager.FindByEmailAsync(email!);
+            var dbUser = await userManager.FindByEmailAsync(email!);
             dbUser!.AvatarUrl = picture ?? profile;
-            await _userManager.UpdateAsync(dbUser);
-            _logger.LogInformation("{Name} logged in with {LoginProvider} provider.", info.Principal?.Identity?.Name, info.LoginProvider);
+            await userManager.UpdateAsync(dbUser);
+            logger.LogInformation("{Name} logged in with {LoginProvider} provider.", info.Principal?.Identity?.Name, info.LoginProvider);
             return LocalRedirect(returnUrl);
         }
         if (result.IsLockedOut)
@@ -173,10 +162,10 @@ public class AuthController(
             var email = info.Principal.FindFirst("email")?.Value;
             var picture = info.Principal.FindFirst("picture")?.Value;
             var profile = info.Principal.FindFirst("profile")?.Value;
-            var dbUser = await _userManager.FindByEmailAsync(email!);
+            var dbUser = await userManager.FindByEmailAsync(email!);
             if (dbUser is not null) {
                 dbUser.AvatarUrl = picture ?? profile;
-                await _userManager.AddLoginAsync(dbUser, info);
+                await userManager.AddLoginAsync(dbUser, info);
                 return Redirect(Request.GetEncodedUrl());
             }
             return Redirect("/auth/register");
@@ -205,7 +194,7 @@ public class AuthController(
             });
         }
 
-        return await _auth.RegisterUser(dto.Email, dto.Password, $"{Request.Scheme}://{Request.Host}", Url.Content("~/"));
+        return await auth.RegisterUser(dto.Email, dto.Password, $"{Request.Scheme}://{Request.Host}", Url.Content("~/"));
     }
 
     [HttpGet("registration/confirmation", Name = "AuthEmailConfirm")]
@@ -215,7 +204,7 @@ public class AuthController(
         [Required]string userId,
         [Required]string code)
     {
-        var user = await _userManager.FindByIdAsync(userId);
+        var user = await userManager.FindByIdAsync(userId);
         if (user is null)
             return NotFound(new ErrorDto {
                 Message = "User not found",
@@ -223,7 +212,7 @@ public class AuthController(
             });
 
         code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
-        var result = await _userManager.ConfirmEmailAsync(user, code);
+        var result = await userManager.ConfirmEmailAsync(user, code);
 
         if (!result.Succeeded)
             return NotFound(new ErrorDto {
@@ -231,20 +220,20 @@ public class AuthController(
                 Code = "UserNotFound",
             });
 
-        // await _signInManager.SignInAsync(user, isPersistent: true);
+        // await signInManager.SignInAsync(user, isPersistent: true);
         return Ok(true);
     }
 
     [HttpPost("password/forgot", Name = "AuthPasswordForgot")]
     public async Task<ActionResult<bool>> PostPasswordForgot([Required]string email) {
-        var user = await _userManager.FindByEmailAsync(email);
-        if (user == null || !await _userManager.IsEmailConfirmedAsync(user)) {
+        var user = await userManager.FindByEmailAsync(email);
+        if (user == null || !await userManager.IsEmailConfirmedAsync(user)) {
             return Ok(true);
         }
 
         // For more information on how to enable account confirmation and password reset please
         // visit https://go.microsoft.com/fwlink/?LinkID=532713
-        var code = await _userManager.GeneratePasswordResetTokenAsync(user);
+        var code = await userManager.GeneratePasswordResetTokenAsync(user);
         code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
 
         var callbackUrl = $"{Request.Scheme}://{Request.Host}/auth/reset-password?email={user.Email}&code={code}";
@@ -258,16 +247,16 @@ public class AuthController(
             CallbackUrl = callbackUrl
         });
 
-        var mail = new MimeMessage();
-        mail.From.Add(new MailboxAddress("StepWise", "notifications@stepwisehq.com"));
-        mail.ReplyTo.Add(new MailboxAddress("StepWise", "reply@reply.stepwisehq.com"));
-        mail.To.Add(new MailboxAddress("User", user.Email));
-        mail.Subject = "Reset password";
-        mail.Body = new TextPart("html") {
+        var message = new MimeMessage();
+        message.From.Add(new MailboxAddress("StepWise", "notifications@stepwisehq.com"));
+        message.ReplyTo.Add(new MailboxAddress("StepWise", "reply@reply.stepwisehq.com"));
+        message.To.Add(new MailboxAddress("User", user.Email));
+        message.Subject = "Reset password";
+        message.Body = new TextPart("html") {
             Text = bodyText
         };
 
-        await _mail.Send(mail, new CancellationToken());
+        await mail.Send(message, new CancellationToken());
 
         return Ok(true);
     }
@@ -278,12 +267,12 @@ public class AuthController(
         [Required]string code,
         [Required]string password)
     {
-        var user = await _userManager.FindByEmailAsync(email);
+        var user = await userManager.FindByEmailAsync(email);
         if (user == null) return Ok(true);
 
         code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
 
-        var result = await _userManager.ResetPasswordAsync(user, code, password);
+        var result = await userManager.ResetPasswordAsync(user, code, password);
         if (result.Succeeded) return Ok(true);
 
         return Ok(true);
@@ -301,9 +290,9 @@ public class AuthController(
     }
 
     private IUserEmailStore<ApplicationUser> GetEmailStore() {
-        if (!_userManager.SupportsUserEmail) {
+        if (!userManager.SupportsUserEmail) {
             throw new NotSupportedException("The default UI requires a user store with email support.");
         }
-        return (IUserEmailStore<ApplicationUser>)_userStore;
+        return (IUserEmailStore<ApplicationUser>)userStore;
     }
 }

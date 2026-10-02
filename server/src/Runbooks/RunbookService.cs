@@ -22,18 +22,14 @@ public class RunbookService(
     NomicEmbeddingProfile semanticProvider,
     OpenAiEmbeddingClient semanticClient,
     RunbookSearchService runbookSearch) {
-    private readonly IAuthorizationService _auth = auth;
     private ClaimsPrincipal User => user.User;
-    private readonly DocService _docs = docs;
-    private readonly OrchestrationService _orch = orch;
-    private readonly StepWiseDbContext _db = db;
 
     public async Task<RunbookRun> Execute(Runbook runbook) {
-        var doc = await _docs.GetPublishedDoc(runbook.DocId);
+        var doc = await docs.GetPublishedDoc(runbook.DocId);
 
-        await using var tx = _db.Database.BeginTransaction();
+        await using var tx = db.Database.BeginTransaction();
 
-        var execution = await _orch.CreateExecution(runbook.OrgId, runbook.WorkflowId)
+        var execution = await orch.CreateExecution(runbook.OrgId, runbook.WorkflowId)
             ?? throw new InvalidOperationException("Runbook workflow not found.");
 
         var runbookEx = new RunbookRun {
@@ -45,9 +41,9 @@ public class RunbookService(
             WorkflowRevision = execution.Workflow.Revision,
         };
 
-        _db.RunbookRuns.Add(runbookEx);
+        db.RunbookRuns.Add(runbookEx);
 
-        await _db.SaveChangesAsync();
+        await db.SaveChangesAsync();
         await tx.CommitAsync();
 
         return runbookEx;
@@ -59,8 +55,8 @@ public class RunbookService(
         DocSnapshot? snapshot = null,
         CancellationToken cancellationToken = default) {
 
-        await using var transaction = await _db.Database.UseExistingOrNewTransaction();
-        var documentOwner = await _db.Docs
+        await using var transaction = await db.Database.UseExistingOrNewTransaction();
+        var documentOwner = await db.Docs
             .Where(doc => doc.Id == runbook.DocId)
             .Select(doc => new { doc.OrgId, doc.WorkspaceId })
             .SingleAsync(cancellationToken);
@@ -109,7 +105,7 @@ public class RunbookService(
             RunbookUpdatedAt = runbook.UpdatedAt,
         };
 
-        await _db.RunbookFts
+        await db.RunbookFts
             .Upsert(fts)
             .On(f => f.RunbookId)
             .WhenMatched(f => new RunbookFts {
@@ -125,12 +121,12 @@ public class RunbookService(
             }).RunAsync(cancellationToken);
 
         if (semanticEmbedding is not null) {
-            await _db.SemanticEmbeddings
+            await db.SemanticEmbeddings
                 .Where(embedding => embedding.DocumentId == runbook.DocId)
                 .ExecuteDeleteAsync(cancellationToken);
-            _db.SemanticEmbeddings.Add(semanticEmbedding);
+            db.SemanticEmbeddings.Add(semanticEmbedding);
         } else {
-            await _db.SemanticEmbeddings
+            await db.SemanticEmbeddings
                 .Where(embedding => embedding.DocumentId == runbook.DocId)
                 .ExecuteUpdateAsync(setters => setters
                     .SetProperty(embedding => embedding.OrgId, documentOwner.OrgId)
@@ -138,7 +134,7 @@ public class RunbookService(
                     cancellationToken);
         }
 
-        await _db.SaveChangesAsync(cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
         await (transaction?.CommitAsync(cancellationToken) ?? Task.CompletedTask);
     }
 
@@ -148,7 +144,7 @@ public class RunbookService(
         CancellationToken cancellationToken = default) {
         if (string.IsNullOrWhiteSpace(search)) return [];
 
-        var authResult = await _auth.AuthorizeAsync(User, new OrgKey(org), RunbookOperations.List);
+        var authResult = await auth.AuthorizeAsync(User, new OrgKey(org), RunbookOperations.List);
         if (!authResult.Succeeded) throw new Exception("Unauthorized");
 
         return await runbookSearch.SearchAsync(org, search, cancellationToken);

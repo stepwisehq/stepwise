@@ -56,13 +56,13 @@ Severity reflects what should block relying on the engine for real multi-tenant 
 
 ### Critical: authorization and aggregate lookup are not bound together
 
-Controllers authorize access to an organization and then load workflows or runs by globally supplied IDs without including that organization in the query. The service repeats the same pattern: execution creation selects a workflow by `WorkflowId` alone, while run mutation locks and loads by `executionId` alone. Examples include [workflow reads](../server/src/Controllers/Orchestration.cs#L51), [run reads](../server/src/Controllers/Orchestration.cs#L160), [execution creation](../server/src/Services/Orchestration/OrchestrationService.cs#L25), and [run reload](../server/src/Services/Orchestration/OrchestrationService.cs#L228).
+Controllers authorize access to an organization and then load workflows or runs by globally supplied IDs without including that organization in the query. The service repeats the same pattern: execution creation selects a workflow by `WorkflowId` alone, while run mutation locks and loads by `executionId` alone. Examples include [workflow reads](../server/src/Orchestration/Controller.cs#L51), [run reads](../server/src/Orchestration/Controller.cs#L160), [execution creation](../server/src/Orchestration/OrchestrationService.cs#L25), and [run reload](../server/src/Orchestration/OrchestrationService.cs#L228).
 
 The apparent invariant is “the authorized org owns the loaded aggregate,” but it is not enforced at the data boundary. A user with access to one organization and knowledge of another resource ID may be able to read or mutate the other organization's workflow/run. Every organization-owned lookup and command should include `OrgId`, or authorize the loaded resource itself. This is the first issue to fix.
 
 ### Critical: executable graph invariants are neither validated nor enforced
 
-The validator only checks that `StartAt` is non-empty and the per-step validator is empty ([validator](../server/src/Orchestration/Validators.cs#L6)). Worse, create/update paths compute a validation result and discard it ([controller](../server/src/Controllers/Orchestration.cs#L93), [service](../server/src/Services/Orchestration/OrchestrationService.cs#L92)).
+The validator only checks that `StartAt` is non-empty and the per-step validator is empty ([validator](../server/src/Orchestration/Validators.cs#L6)). Worse, create/update paths compute a validation result and discard it ([controller](../server/src/Orchestration/Controller.cs#L93), [service](../server/src/Orchestration/OrchestrationService.cs#L92)).
 
 The runtime assumes that the start and every `Next` key exist, dereferencing a missing next step ([transition](../server/src/Orchestration/Run/Run.cs#L210)). `Execute` has no transition budget or cycle detection ([loop](../server/src/Orchestration/Run/Run.cs#L112)), so a cycle made only of pass steps can occupy a request indefinitely and continually append `RunData`. The runbook creation path intentionally starts with a null `StartAt`, which is reasonable for a draft but means draft validity and executable validity must be separate concepts.
 
@@ -106,7 +106,7 @@ The contract needs an explicit delivery guarantee. A pragmatic design is at-leas
 - bounded attempts with retry/backoff and terminal failure;
 - stale-job reconciliation and metrics.
 
-The run transition and job insertion/deletion should commit atomically. Most resume paths already use a shared transaction, but direct `CreateExecution` schedules before attaching and saving the new run ([creation order](../server/src/Services/Orchestration/OrchestrationService.cs#L49)), leaving an avoidable orphan/race window.
+The run transition and job insertion/deletion should commit atomically. Most resume paths already use a shared transaction, but direct `CreateExecution` schedules before attaching and saving the new run ([creation order](../server/src/Orchestration/OrchestrationService.cs#L49)), leaving an avoidable orphan/race window.
 
 ### High: the secret/template execution context is not wired in production
 

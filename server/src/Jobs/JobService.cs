@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using StepWise.Data.Extensions;
 using StepWise.Data.Interceptors;
@@ -8,27 +7,25 @@ using StepWise.Server;
 
 namespace StepWise.Services;
 
-public class JobService(IUserAccessor user, IAuthorizationService auth, StepWiseDbContext db) {
-    private readonly IAuthorizationService _auth = auth;
+public class JobService(IUserAccessor user, StepWiseDbContext db) {
     private ClaimsPrincipal User => user.User;
-    private readonly StepWiseDbContext _db = db;
 
 
     public async Task Schedule(int orgId, string kind, string key) {
-        _db.Jobs.Add(new Job {
+        db.Jobs.Add(new Job {
             OrgId = orgId,
             Kind = kind,
             Key = key
         });
-        await _db.SaveChangesAsync();
+        await db.SaveChangesAsync();
     }
 
     public async Task<List<Job>> Checkout(int limit = 1) {
         var nextVisibleAt = DateTime.UtcNow.AddSeconds(30);
 
-        await using var tx = await _db.Database.UseExistingOrNewTransaction();
+        await using var tx = await db.Database.UseExistingOrNewTransaction();
 
-        var jobs = await _db.Jobs
+        var jobs = await db.Jobs
             .Where(j =>
                 j.VisibleAt <= DateTime.UtcNow)
             .TagWith(UpdateTags.ForUpdateSkipLocked)
@@ -36,32 +33,32 @@ public class JobService(IUserAccessor user, IAuthorizationService auth, StepWise
             .ToListAsync() ?? [];
         jobs.ForEach(j => { j.Reservation = Guid.NewGuid(); j.VisibleAt = nextVisibleAt; });
 
-        await _db.SaveChangesAsync();
+        await db.SaveChangesAsync();
         await (tx?.CommitAsync() ?? Task.CompletedTask);
 
         return jobs;
     }
 
     public async Task Delete(string key) {
-        // var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), JobOperations.Delete);
+        // var authResult = await auth.AuthorizeAsync(User, new OrgKey(orgId), JobOperations.Delete);
         // if (!authResult.Succeeded) throw new Exception("Unauthorized!");
 
-        await _db.Jobs.Where(j => j.Key == key).ExecuteDeleteAsync();
+        await db.Jobs.Where(j => j.Key == key).ExecuteDeleteAsync();
     }
 
     public async Task ChangeVisibility(int orgId, Guid jobId) {
-        // var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), JobOperations.Update);
+        // var authResult = await auth.AuthorizeAsync(User, new OrgKey(orgId), JobOperations.Update);
         var nextVisibleAt = DateTime.UtcNow.AddSeconds(30);
 
-        await using var tx = await _db.Database.UseExistingOrNewTransaction();
+        await using var tx = await db.Database.UseExistingOrNewTransaction();
 
-        var job = await _db.Jobs
+        var job = await db.Jobs
             .Where(j => j.OrgId == orgId && j.Id == jobId)
             .TagWith(UpdateTags.ForUpdateSkipLocked)
             .SingleAsync();
 
         job.VisibleAt = nextVisibleAt;
-        await _db.SaveChangesAsync();
+        await db.SaveChangesAsync();
         await (tx?.CommitAsync() ?? Task.CompletedTask);
     }
 }
