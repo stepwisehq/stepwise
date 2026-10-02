@@ -54,7 +54,7 @@ jobs:
         working-directory: server
 
       - name: Upload StepWise Server artifact
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v4
         with:
           name: stepwise_server
           path: server/bin/${{ env.DOTNET_CONFIGURATION }}/${{ env.DOTNET_FRAMEWORK }}/linux-x64/publish
@@ -70,7 +70,7 @@ jobs:
           fetch-depth: 0
 
       - name: Download StepWise Server artifact
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: stepwise_server
           path: server/bin/${{ env.DOTNET_CONFIGURATION }}/${{ env.DOTNET_FRAMEWORK }}/linux-x64/publish

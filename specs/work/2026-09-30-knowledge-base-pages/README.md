@@ -242,3 +242,7 @@ The previously deferred draft-workflow isolation and editor-initialization issue
 This scope reflects the progression from a generic knowledge base to a Page with an optional workflow, with Doc preserved as infrastructure and PagePublication responsible for pinning released resources. Earlier suggestions of a stored Doc/Runbook Kind field are superseded by the workflow-derived capability decision.
 
 Keep implementation status and validation in this README. Record lessons and suggested follow-ups in retro.md when there are actual implementation findings.
+
+### CI setup follow-up — 2026-10-02
+
+The first push after conflict resolution was rejected during GitHub Actions job setup because `actions/upload-artifact@v2` is retired. Updated the upload/download artifact pair to v4, following the [official migration guidance](https://github.com/actions/upload-artifact/blob/main/docs/MIGRATION.md), so the existing build workflow can execute.
