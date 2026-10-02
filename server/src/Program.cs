@@ -19,7 +19,7 @@ using StepWise.Workspaces;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
-builder.Configuration.AddEnvironmentVariables(prefix: "SW_");
+builder.Configuration.AddEnvironmentVariables(prefix: "SW_").AddCommandLine(args);
 builder.Services.Configure<StepWiseOptions>(builder.Configuration);
 
 builder.Services.AddStepWiseApi();

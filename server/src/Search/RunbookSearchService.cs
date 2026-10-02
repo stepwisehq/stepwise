@@ -8,21 +8,113 @@ using Pgvector.EntityFrameworkCore;
 using Polly;
 using System.ClientModel;
 using StepWise.Data.Models;
+using StepWise.Data.Extensions;
+using StepWise.Prose.Model;
 using StepWise.Dto;
-using StepWise.Search;
 
-namespace StepWise.Services;
+namespace StepWise.Search;
 
 public partial class RunbookSearchService(
     StepWiseDbContext db,
-    NomicEmbeddingProfile embeddingProvider,
-    OpenAiEmbeddingClient embeddingClient,
-    ILogger<RunbookSearchService> logger)
+    ILogger<RunbookSearchService> logger,
+    SemanticChunker? semanticChunker = null,
+    NomicEmbeddingProfile? embeddingProfile = null,
+    OpenAiEmbeddingClient? embeddingClient = null)
 {
     private const int CandidateCount = 50;
     private const int ResultCount = 10;
     private const int RrfConstant = 60;
     private static readonly TimeSpan QueryEmbeddingTimeout = TimeSpan.FromSeconds(2);
+
+    public async Task IndexAsync(
+        Runbook runbook,
+        Node? document = null,
+        DocSnapshot? snapshot = null,
+        CancellationToken cancellationToken = default) {
+
+        await using var transaction = await db.Database.UseExistingOrNewTransaction();
+        var documentOwner = await db.Docs
+            .Where(doc => doc.Id == runbook.DocId)
+            .Select(doc => new { doc.OrgId, doc.WorkspaceId })
+            .SingleAsync(cancellationToken);
+
+        string? text = null;
+        List<Guid>? contributorIds = null;
+        SemanticEmbedding? semanticEmbedding = null;
+
+        if (document is not null) {
+            if (snapshot is null) throw new ArgumentNullException(nameof(snapshot));
+            text = document.TextBetween(0, document.NodeSize - 2, "\n");
+            contributorIds = snapshot.ContributorIds;
+
+            if (semanticChunker is not null && embeddingProfile is not null && embeddingClient is not null) {
+                var chunks = semanticChunker.Chunk(document);
+                var vectors = await embeddingClient.EmbedDocumentsAsync(
+                    chunks.Select(chunk => embeddingProfile.PrepareDocumentInput(chunk.Text)).ToList(),
+                    cancellationToken);
+                var embeddingId = Guid.CreateVersion7();
+                semanticEmbedding = new() {
+                    Id = embeddingId,
+                    OrgId = documentOwner.OrgId,
+                    WorkspaceId = documentOwner.WorkspaceId,
+                    DocumentId = snapshot.DocId,
+                    IndexedSnapshotVersion = snapshot.Version,
+                    Chunks = chunks.Select((chunk, ordinal) => new SemanticEmbeddingChunk {
+                        EmbeddingId = embeddingId,
+                        Ordinal = ordinal,
+                        Text = chunk.Text,
+                        FromPosition = chunk.From,
+                        ToPosition = chunk.To,
+                        Vector = new(vectors[ordinal]),
+                    }).ToList(),
+                };
+            }
+        }
+
+        var fts = new RunbookFts {
+            Name = runbook.Name,
+            OrgId = runbook.OrgId,
+            WorkspaceId = runbook.WorkspaceId,
+            AuthorId = runbook.AuthorId,
+            RunbookId = runbook.Id,
+            DocString = text ?? "",
+            ContributorIds = contributorIds ?? new(),
+            RunbookCreatedAt = runbook.CreatedAt,
+            RunbookUpdatedAt = runbook.UpdatedAt,
+        };
+
+        await db.RunbookFts
+            .Upsert(fts)
+            .On(f => f.RunbookId)
+            .WhenMatched(f => new RunbookFts {
+                Name = fts.Name,
+                OrgId = fts.OrgId,
+                WorkspaceId = fts.WorkspaceId,
+                AuthorId = fts.AuthorId,
+                RunbookId = fts.RunbookId,
+                DocString =  text ?? f.DocString,
+                ContributorIds = contributorIds ?? f.ContributorIds,
+                RunbookCreatedAt = fts.RunbookCreatedAt,
+                RunbookUpdatedAt = fts.RunbookUpdatedAt,
+            }).RunAsync(cancellationToken);
+
+        if (document is not null) {
+            await db.SemanticEmbeddings
+                .Where(embedding => embedding.DocumentId == runbook.DocId)
+                .ExecuteDeleteAsync(cancellationToken);
+            if (semanticEmbedding is not null) db.SemanticEmbeddings.Add(semanticEmbedding);
+        } else {
+            await db.SemanticEmbeddings
+                .Where(embedding => embedding.DocumentId == runbook.DocId)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(embedding => embedding.OrgId, documentOwner.OrgId)
+                    .SetProperty(embedding => embedding.WorkspaceId, documentOwner.WorkspaceId),
+                    cancellationToken);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        await (transaction?.CommitAsync(cancellationToken) ?? Task.CompletedTask);
+    }
 
     public async Task<List<RunbookFtsDto>> SearchAsync(
         int orgId,
@@ -108,8 +200,10 @@ public partial class RunbookSearchService(
         string search,
         CancellationToken cancellationToken)
     {
-        var queryInput = embeddingProvider.PrepareQueryInput(search);
-        if (embeddingProvider.CountTokens(queryInput) > embeddingProvider.MaxTokens) return [];
+        if (embeddingProfile is null || embeddingClient is null) return [];
+
+        var queryInput = embeddingProfile.PrepareQueryInput(search);
+        if (embeddingProfile.CountTokens(queryInput) > embeddingProfile.MaxTokens) return [];
 
         Vector queryVector;
         try
