@@ -11,7 +11,7 @@ namespace StepWise.Data.Models;
 [Index(nameof(Rank))]
 [Index(nameof(OrgId))]
 public class Page : IRankable, IParentable<Guid, Guid?>, ITemporal {
-    public Guid Id { get; init; } = Guid.NewGuid();
+    public Guid Id { get; init; } = Guid.CreateVersion7();
     public Page? Parent { get; set; }
     public Guid? ParentId { get; set; }
     [Required] public required string Name { get; set; }
@@ -37,7 +37,7 @@ public class Page : IRankable, IParentable<Guid, Guid?>, ITemporal {
 }
 
 public class PagePublication {
-    public Guid Id { get; init; } = Guid.NewGuid();
+    public Guid Id { get; init; } = Guid.CreateVersion7();
     public int OrgId { get; init; }
     public Organization? Org { get; init; }
     public Guid PageId { get; init; }
@@ -55,7 +55,7 @@ public class PagePublication {
 
 [Table("runbook_executions")]
 public class RunbookExecution : ITemporal {
-    public Guid Id { get; init; } = Guid.NewGuid();
+    public Guid Id { get; init; } = Guid.CreateVersion7();
     public Organization? Org { get; init; }
     public required int OrgId { get; init; }
     public Guid PageId { get; init; }

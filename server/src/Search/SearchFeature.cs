@@ -14,14 +14,37 @@ public static class SearchFeature {
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        services.AddScoped<PageSearchService>();
+        var section = configuration.GetSection(SearchOptions.SectionName);
+        services.Configure<SearchOptions>(section);
+        var searchOptions = section.Get<SearchOptions>() ?? new();
+        if (!searchOptions.SemanticEnabled) return services;
+
         var connectionString = configuration.GetConnectionString(NomicEmbeddingProfile.ConnectionName)
             ?? throw new InvalidOperationException(
                 $"Connection string '{NomicEmbeddingProfile.ConnectionName}' is required.");
-        var connection = new DbConnectionStringBuilder { ConnectionString = connectionString };
+        DbConnectionStringBuilder connection;
+        try
+        {
+            connection = new() { ConnectionString = connectionString };
+        }
+        catch (ArgumentException exception)
+        {
+            throw new InvalidOperationException("The embedding connection string is invalid.", exception);
+        }
         var endpoint = (connection.TryGetValue("Endpoint", out var endpointValue) ? endpointValue as string : null)
             ?? throw new InvalidOperationException("The embedding connection string must contain an Endpoint.");
         var model = (connection.TryGetValue("Model", out var modelValue) ? modelValue as string : null)
             ?? throw new InvalidOperationException("The embedding connection string must contain a Model.");
+        if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var endpointUri) ||
+            endpointUri.Scheme is not ("http" or "https") || string.IsNullOrWhiteSpace(endpointUri.Host))
+        {
+            throw new InvalidOperationException("The embedding Endpoint must be an absolute HTTP or HTTPS URL.");
+        }
+        if (model != NomicEmbeddingProfile.ModelId)
+        {
+            throw new InvalidOperationException($"The embedding Model must be '{NomicEmbeddingProfile.ModelId}'.");
+        }
         var apiKey = connection.TryGetValue("ApiKey", out var apiKeyValue)
             ? apiKeyValue as string ?? "local-tei"
             : "local-tei";
@@ -36,7 +59,7 @@ public static class SearchFeature {
                 .GetRequiredKeyedService<HttpClient>(OpenAiEmbeddingClient.HttpClientName);
             var options = new OpenAIClientOptions
             {
-                Endpoint = new Uri(endpoint),
+                Endpoint = endpointUri,
                 RetryPolicy = new ClientRetryPolicy(0),
                 Transport = new HttpClientPipelineTransport(httpClient),
             };

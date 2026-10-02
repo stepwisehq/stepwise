@@ -1,6 +1,6 @@
 # Knowledge base pages and publications MVP
 
-Started: 2026-09-30  
+Started: 2026-09-30
 Completed: 2026-10-01
 Status: Implemented and validated; empty-page publication fixed, draft workflow isolation and editor initialization deferred
 
@@ -198,6 +198,24 @@ The document create/edit/publish browser journey is quarantined with Playwright 
 A separate deterministic regression in [HubClient.spec.ts](../../../ui/src/hub-client/HubClient.spec.ts), `preserves locally typed content when initialization arrives late`, delivers the registered SignalR Init callback after a local ProseMirror edit. Running it enabled reproduced the loss: expected typed text, received an empty document. It is quarantined with `it.skip` until the editor follow-up; the browser journey remains quarantined because it can still encounter the same race. No production editor code was changed.
 
 The draft workflow isolation implementation and editor initialization/lifecycle changes were backed out at the user's request to keep this fix focused. The P1 review finding about mutable draft workflows sharing cached published objects remains open. The newly observed editor initialization race also remains open. Both are described in retro.md for separate work. Empty-page publication, execution readiness checks, and the document/runbook create/edit/publish coverage remain.
+
+### Main integration — 2026-10-02
+
+Merged current `main` into PR #88 without rewriting its published history. The Page implementation now retains UUIDv7 identifiers, the current server feature layout and direct primary-constructor injection, optional semantic search, and the Playwright ESLint conventions. `PageSearchService` owns indexing and search in the Search feature; Page publication remains atomic with indexing. Keyword-only publication removes stale vectors, while metadata-only edits preserve existing vectors. The newer keyword and semantic-mode transition regressions now exercise Pages.
+
+Validation on the integrated tree:
+
+- `dotnet restore StepWise.sln -m:1` and `dotnet build StepWise.sln -m:1 --no-restore` — passed.
+- `dotnet test server/StepWise.Server.csproj -m:1 --no-build --no-restore` — 80 passed, 3 existing skips.
+- `dotnet test test/StepWise.Server.Test.csproj -m:1 --no-build --no-restore` — all 136 PostgreSQL/TEI integration tests passed.
+- `pnpm --dir ui test:run` — 30 passed, 1 existing editor-race skip.
+- `pnpm --dir ui build` and `pnpm --dir ui build-storybook --disable-telemetry` — passed with existing bundle/sourcemap warnings.
+- `pnpm test:e2e:lint` and `pnpm test:e2e:typecheck` — passed; the parameterized publication journey retains conditional-assertion lint warnings.
+- `STEPWISE_UI_ORIGIN=https://localhost:45215 STEPWISE_IGNORE_HTTPS_ERRORS=true pnpm test:e2e` — 7 passed, 1 existing document-editor quarantine, using a fresh isolated Aspire database. The validation stack was stopped afterward.
+- The running OpenAPI schema matches the generated client input apart from top-level tag ordering after the controller moves.
+- `git diff --check origin/main` — passed. The merge also carries an existing Markdown hard-break whitespace warning from main's server-folder work record.
+
+The previously deferred draft-workflow isolation and editor-initialization issues remain separate follow-ups.
 
 ### Remaining MVP limitations
 

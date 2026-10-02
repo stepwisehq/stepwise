@@ -17,17 +17,13 @@ namespace StepWise.Services;
 
 public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobService jobs, FileSystem fs, IValidator<WorkflowSpec> wfValidator) {
     private ClaimsPrincipal User => user.User;
-    private readonly StepWiseDbContext _db = db;
-    private readonly FileSystem _fs = fs;
-    private readonly JobService _jobs = jobs;
-    private readonly IValidator<WorkflowSpec> _wfValidator = wfValidator;
 
     public async Task<Run?> CreateExecution(
         int orgId,
         Guid workflowId,
         int? revision = null,
         CancellationToken cancellationToken = default) {
-        var revisions = _db.WorkflowRevisions
+        var revisions = db.WorkflowRevisions
             .Where(workflow => workflow.OrgId == orgId && workflow.WorkflowId == workflowId);
         var workflow = revision is int exactRevision
             ? await revisions.SingleOrDefaultAsync(workflow => workflow.Revision == exactRevision, cancellationToken)
@@ -40,7 +36,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         // Console.WriteLine(workflow.Dump());
 
         var wfInfo = workflow.Definition.Info();
-        var users = await _db.Users
+        var users = await db.Users
             .Include(u => u.OrgMemberships)
             .Where(
                 u => u.OrgMemberships.Any(m => m.OrgId == orgId)
@@ -56,20 +52,20 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         var report = await execution.Execute(env);
         await _Schedule(orgId, report);
 
-        _db.Add(execution);
-        await _db.SaveChangesAsync(cancellationToken);
+        db.Add(execution);
+        await db.SaveChangesAsync(cancellationToken);
 
         return execution;
     }
 
     public async Task<RunAttachment> CreateExecutionAttachment(Guid userId, Run execution, FileCreateDto dto, PipeReader reader, Guid? stepId = null) {
-        await using var tx = await _db.Database.BeginTransactionAsync();
+        await using var tx = await db.Database.BeginTransactionAsync();
 
         var prefixKey = stepId is null ? execution.Id : stepId;
 
         var name = $"{prefixKey}/{dto.Name}";
 
-        var file = await _fs.SaveAsync(new() {
+        var file = await fs.SaveAsync(new() {
             OrgId = execution.OrgId,
             ContainerName = "execution-attachments",
             Size = dto.ContentLength,
@@ -79,7 +75,6 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         if (file is null) throw new Exception("Failed to save file.");
 
         var exAttachment = new RunAttachment() {
-            Id = Guid.NewGuid(),
             OrgId = file.OrgId,
             AuthorId = userId,
             FileId = file.Id,
@@ -87,8 +82,8 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
             StepId = stepId,
             File = file,
         };
-        _db.Add(exAttachment);
-        await _db.SaveChangesAsync();
+        db.Add(exAttachment);
+        await db.SaveChangesAsync();
         await tx.CommitAsync();
 
         return exAttachment;
@@ -101,19 +96,19 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         WorkflowSpec definition,
         string? name = null,
         CancellationToken cancellationToken = default) {
-        await using var tx = await _db.Database.UseExistingOrNewTransaction();
+        await using var tx = await db.Database.UseExistingOrNewTransaction();
 
-        var workflowOwner = await _db.Workflows
+        var workflowOwner = await db.Workflows
             .TagWith(UpdateTags.ForUpdate)
             .SingleOrDefaultAsync(workflow => workflow.OrgId == orgId && workflow.Id == workflowId, cancellationToken)
             ?? throw new InvalidOperationException("Workflow not found.");
-        var latestRevision = await _db.WorkflowRevisions
+        var latestRevision = await db.WorkflowRevisions
             .Where(revision => revision.OrgId == orgId && revision.WorkflowId == workflowId)
             .OrderByDescending(revision => revision.Revision)
             .FirstAsync(cancellationToken);
 
         // var definition = WorkflowDefinition.FromJson(dto.Definition);
-        var validation = _wfValidator.Validate(definition);
+        var validation = wfValidator.Validate(definition);
         if (!validation.IsValid) throw new ValidationException(validation.Errors);
 
         var workflow = new WorkflowRevision() {
@@ -125,15 +120,15 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
             Revision = latestRevision.Revision + 1
         };
 
-        _db.Add(workflow);
-        await _db.SaveChangesAsync(cancellationToken);
+        db.Add(workflow);
+        await db.SaveChangesAsync(cancellationToken);
         await (tx?.CommitAsync(cancellationToken) ?? Task.CompletedTask);
 
         return workflow;
     }
 
     public async Task<bool> Respond(int orgId, Guid executionId, Response response) {
-        await using var tx = await _db.Database.UseExistingOrNewTransaction();
+        await using var tx = await db.Database.UseExistingOrNewTransaction();
 
         var execution = await _LoadForUpdate(executionId, orgId);
         if (execution is null) return false;
@@ -143,14 +138,14 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         var env = new RunEnvironment();
         var report = await execution.Execute(env);
         await _Schedule(orgId, report);
-        await _db.SaveChangesAsync();
+        await db.SaveChangesAsync();
 
         await (tx?.CommitAsync() ?? Task.CompletedTask);
         return true;
     }
 
     public async Task<bool> Review(int orgId, Guid executionId, Review review) {
-        await using var tx = await _db.Database.UseExistingOrNewTransaction();
+        await using var tx = await db.Database.UseExistingOrNewTransaction();
 
         var execution = await _LoadForUpdate(executionId, orgId);
         if (execution is null) return false;
@@ -160,14 +155,14 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         var env = new RunEnvironment();
         var report = await execution.Execute(env);
         await _Schedule(orgId, report);
-        await _db.SaveChangesAsync();
+        await db.SaveChangesAsync();
 
         await (tx?.CommitAsync() ?? Task.CompletedTask);
         return true;
     }
 
     public async Task TaskSucceed(Guid executionId, Guid token, ITaskResult result) {
-        await using var tx = await _db.Database.UseExistingOrNewTransaction();
+        await using var tx = await db.Database.UseExistingOrNewTransaction();
 
         var execution = await _LoadForUpdate(executionId);
 
@@ -178,14 +173,14 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         var report = await execution.Execute(env);
         await _Schedule(task.OrgId, report);
 
-        await _db.SaveChangesAsync();
-        await _jobs.Delete(task.Id.ToString());
+        await db.SaveChangesAsync();
+        await jobs.Delete(task.Id.ToString());
 
         await (tx?.CommitAsync() ?? Task.CompletedTask);
     }
 
     public async Task<bool> Stop(int orgId, Guid executionId) {
-        await using var tx = await _db.Database.UseExistingOrNewTransaction();
+        await using var tx = await db.Database.UseExistingOrNewTransaction();
 
         var execution = await _LoadForUpdate(executionId, orgId);
         if (execution is null) return false;
@@ -194,31 +189,31 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
 
         var taskIds = execution.Steps.Where(s => s is TaskStep).Select(s => s.Id).ToList();
         foreach (var id in taskIds) {
-            await _jobs.Delete(id.ToString());
+            await jobs.Delete(id.ToString());
         }
 
-        await _db.SaveChangesAsync();
+        await db.SaveChangesAsync();
         await (tx?.CommitAsync() ?? Task.CompletedTask);
         return true;
     }
 
     public async Task<List<TaskWorkload>> GetTasks(int limit = 1) {
-        await using var tx = await _db.Database.UseExistingOrNewTransaction();
+        await using var tx = await db.Database.UseExistingOrNewTransaction();
 
-        var jobs = await _jobs.Checkout(limit);
+        var checkedOutJobs = await jobs.Checkout(limit);
 
-        var stepGuids = jobs.Select(j => Guid.Parse(j.Key)).ToList();
+        var stepGuids = checkedOutJobs.Select(j => Guid.Parse(j.Key)).ToList();
 
-        List<Guid> stepKeys = jobs.Select(j => Guid.Parse(j.Key)).ToList();
-        var s = await _db.RunSteps
+        List<Guid> stepKeys = checkedOutJobs.Select(j => Guid.Parse(j.Key)).ToList();
+        var s = await db.RunSteps
             .Where(s => stepKeys.Contains(s.Id))
-            .Join(_db.RunData, e => e.Id, d => d.InputStepId, (s, d) => new {Input = d, Step = s})
-            .Join(_db.Runs, e => e.Step.RunId, e => e.Id, (s, Execution) => new { s.Input, s.Step, Execution})
+            .Join(db.RunData, e => e.Id, d => d.InputStepId, (s, d) => new {Input = d, Step = s})
+            .Join(db.Runs, e => e.Step.RunId, e => e.Id, (s, Execution) => new { s.Input, s.Step, Execution})
             .ToListAsync();
 
         List<TaskWorkload> workloads = [];
 
-        foreach (var job in jobs) {
+        foreach (var job in checkedOutJobs) {
             var taskInfo = s.First(s => s.Step.Id == Guid.Parse(job.Key));
             if (taskInfo is null) continue;
             if (taskInfo.Step is not TaskStep task) continue;
@@ -231,7 +226,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
             });
         }
 
-        await _db.SaveChangesAsync();
+        await db.SaveChangesAsync();
         await (tx?.CommitAsync() ?? Task.CompletedTask);
 
         return workloads;
@@ -239,11 +234,11 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
 
     private async Task _Schedule(int orgId, RunReport report) {
         foreach (var completed in report.CompletedTasks) {
-            await _jobs.Delete(completed.Id.ToString());
+            await jobs.Delete(completed.Id.ToString());
         }
 
         foreach (var newTask in report.ScheduledTasks) {
-            await _jobs.Schedule(orgId, "task", newTask.Id.ToString());
+            await jobs.Schedule(orgId, "task", newTask.Id.ToString());
         }
     }
 
@@ -255,7 +250,7 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         IQueryable<Run> Scope(IQueryable<Run> query) =>
             orgId is int selectedOrgId ? query.Where(e => e.OrgId == selectedOrgId) : query;
 
-        var lockedExecutionId = await Scope(_db.Runs)
+        var lockedExecutionId = await Scope(db.Runs)
             .Where(e => e.Id == executionId)
             .Select(e => (Guid?)e.Id)
             .TagWith(UpdateTags.ForUpdate)
@@ -263,14 +258,14 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
 
         if (lockedExecutionId is null) return null;
 
-        var execution = await Scope(_db.Runs)
+        var execution = await Scope(db.Runs)
             .Include(e => e.Data)
             .Include(e => e.Workflow)
             .Include(e => e.Steps)
             .ThenInclude(e => e.Inputs)
             .SingleAsync(e => e.Id == lockedExecutionId);
 
-        // await _db.ExecutionResponses.Where(e => e.ExecutionId == executionId).LoadAsync();
+        // await db.ExecutionResponses.Where(e => e.ExecutionId == executionId).LoadAsync();
         execution.Init();
 
         return execution;

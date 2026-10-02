@@ -32,3 +32,8 @@ Completed: 2026-10-01
 - Add publication history/restore UI only when product requirements call for it.
 - Add document/runbook conversion only with explicit rules for creating or retiring workflow associations.
 - Consider type filters in Knowledge search if result volume makes the unified list difficult to scan.
+
+## Integration follow-up — 2026-10-02
+
+- PR #90 targeted the specification branch, so merging it did not merge the feature into main. Update the parent PR's title and description when it becomes the implementation PR, and verify the destination branch at final merge.
+- A clean textual merge can still leave newly added tests on renamed APIs. Search for retired model and route names, and validate optional service registration as well as the semantic-enabled path.

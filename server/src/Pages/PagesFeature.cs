@@ -9,7 +9,6 @@ namespace StepWise.Pages;
 public static class PagesFeature {
     public static IServiceCollection AddStepWisePages(this IServiceCollection services) {
         services.AddScoped<PageService>();
-        services.AddScoped<PageSearchService>();
         services.AddSingleton<IAuthorizationHandler, PageListHandler>();
         services.AddSingleton<IAuthorizationHandler, PageCreateHandler>();
         services.AddSingleton<IAuthorizationHandler, PageAuthorizationHandler>();

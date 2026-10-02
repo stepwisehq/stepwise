@@ -21,9 +21,6 @@ public class PageService(
     DocService docs,
     StepWiseDbContext db,
     OrchestrationService orchestration,
-    SemanticChunker semanticChunker,
-    NomicEmbeddingProfile semanticProvider,
-    OpenAiEmbeddingClient semanticClient,
     PageSearchService pageSearch) {
     private ClaimsPrincipal User => user.User;
 
@@ -117,87 +114,12 @@ public class PageService(
         await transaction.CommitAsync(cancellationToken);
     }
 
-    public async Task IndexPage(
+    public Task IndexPage(
         Page page,
         Node? document = null,
         DocSnapshot? snapshot = null,
-        CancellationToken cancellationToken = default) {
-        await using var transaction = await db.Database.UseExistingOrNewTransaction();
-        var owner = await db.Docs
-            .Where(doc => doc.Id == page.DocId)
-            .Select(doc => new { doc.OrgId, doc.WorkspaceId })
-            .SingleAsync(cancellationToken);
-
-        string? text = null;
-        List<Guid>? contributors = null;
-        SemanticEmbedding? semanticEmbedding = null;
-        if (document is not null) {
-            if (snapshot is null) throw new ArgumentNullException(nameof(snapshot));
-            text = document.TextBetween(0, document.NodeSize - 2, "\n");
-            contributors = snapshot.ContributorIds;
-            var chunks = semanticChunker.Chunk(document);
-            var embeddings = await semanticClient.EmbedDocumentsAsync(
-                chunks.Select(chunk => semanticProvider.PrepareDocumentInput(chunk.Text)).ToList(), cancellationToken);
-            var embeddingId = Guid.NewGuid();
-            semanticEmbedding = new() {
-                Id = embeddingId,
-                OrgId = owner.OrgId,
-                WorkspaceId = owner.WorkspaceId,
-                DocumentId = snapshot.DocId,
-                IndexedSnapshotVersion = snapshot.Version,
-                Chunks = chunks.Select((chunk, ordinal) => new SemanticEmbeddingChunk {
-                    EmbeddingId = embeddingId,
-                    Ordinal = ordinal,
-                    Text = chunk.Text,
-                    FromPosition = chunk.From,
-                    ToPosition = chunk.To,
-                    Vector = new(embeddings[ordinal]),
-                }).ToList(),
-            };
-        }
-
-        var fts = new PageFts {
-            Name = page.Name,
-            OrgId = page.OrgId,
-            WorkspaceId = page.WorkspaceId,
-            AuthorId = page.AuthorId,
-            PageId = page.Id,
-            DocString = text ?? "",
-            ContributorIds = contributors ?? [],
-            IndexedDocVersion = snapshot?.Version,
-            IsRunbook = page.WorkflowId is not null,
-            PageCreatedAt = page.CreatedAt,
-            PageUpdatedAt = page.UpdatedAt,
-        };
-        var indexedDocVersion = snapshot?.Version;
-
-        await db.PageFts.Upsert(fts).On(row => row.PageId).WhenMatched(row => new PageFts {
-            Name = fts.Name,
-            OrgId = fts.OrgId,
-            WorkspaceId = fts.WorkspaceId,
-            AuthorId = fts.AuthorId,
-            PageId = fts.PageId,
-            DocString = text ?? row.DocString,
-            ContributorIds = contributors ?? row.ContributorIds,
-            IndexedDocVersion = indexedDocVersion ?? row.IndexedDocVersion,
-            IsRunbook = fts.IsRunbook,
-            PageCreatedAt = fts.PageCreatedAt,
-            PageUpdatedAt = fts.PageUpdatedAt,
-        }).RunAsync(cancellationToken);
-
-        if (semanticEmbedding is not null) {
-            await db.SemanticEmbeddings.Where(candidate => candidate.DocumentId == page.DocId).ExecuteDeleteAsync(cancellationToken);
-            db.SemanticEmbeddings.Add(semanticEmbedding);
-        } else {
-            await db.SemanticEmbeddings.Where(candidate => candidate.DocumentId == page.DocId)
-                .ExecuteUpdateAsync(setters => setters
-                    .SetProperty(candidate => candidate.OrgId, owner.OrgId)
-                    .SetProperty(candidate => candidate.WorkspaceId, owner.WorkspaceId), cancellationToken);
-        }
-
-        await db.SaveChangesAsync(cancellationToken);
-        await (transaction?.CommitAsync(cancellationToken) ?? Task.CompletedTask);
-    }
+        CancellationToken cancellationToken = default) =>
+        pageSearch.IndexAsync(page, document, snapshot, cancellationToken);
 
     public async Task<List<PageFtsDto>> Search(int orgId, string search, CancellationToken cancellationToken = default) {
         if (string.IsNullOrWhiteSpace(search)) return [];

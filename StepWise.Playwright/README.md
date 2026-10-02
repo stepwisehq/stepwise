@@ -16,7 +16,8 @@ documented below. Browser installation remains an explicit machine setup step.
 
 ## Fresh checkout
 
-Install the repository dependencies and matching Chromium browser:
+Use Node 22.13+ on the Node 22 line, Node 24, or Node 26+. Install the repository
+dependencies and matching Chromium browser:
 
 ```bash
 pnpm install
@@ -65,13 +66,28 @@ aspire stop --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
 
 ## Commands
 
+Static checks run without an application stack or `STEPWISE_UI_ORIGIN`:
+
+```bash
+pnpm test:e2e:lint
+pnpm test:e2e:typecheck
+pnpm --dir StepWise.Playwright lint:fix
+```
+
+ESLint uses the recommended JavaScript, type-checked TypeScript, and Playwright rules.
+The UI and this package share their style settings in [eslint.rules.mjs](../eslint.rules.mjs):
+no semicolons, four-space indentation (with the same conditional/JSX exceptions), and
+unused-variable warnings. Warnings do not fail the lint command.
+TypeScript checks cover configuration, fixtures, API helpers, page objects, and tests;
+Playwright rules apply to tests. Missing awaits fail linting, and
+generated reports and test results are ignored.
+
 Run these from the repository root after setting `STEPWISE_UI_ORIGIN`:
 
 ```bash
 pnpm test:e2e
 pnpm test:e2e:ui
 pnpm test:e2e:debug
-pnpm test:e2e:typecheck
 pnpm test:e2e:report
 ```
 

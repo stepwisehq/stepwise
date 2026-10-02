@@ -1,9 +1,8 @@
 using Polly.CircuitBreaker;
-using StepWise.Search;
 using System.ClientModel;
 using Xunit;
 
-namespace StepWise.Services;
+namespace StepWise.Search;
 
 public class PageSearchServiceTests
 {

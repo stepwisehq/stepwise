@@ -73,11 +73,11 @@ The major backend responsibilities are divided as follows:
 - [`BuilderExtensions`](Run/Builder.cs) materializes one runtime step per definition step and maps configured reviewer names through a supplied build context.
 - [`Run`](Run/Run.cs) owns the execution cursor, transition loop, run status, and inter-step data creation.
 - [`Step`](Run/Step.cs) and its subclasses own type-specific waiting and completion rules.
-- [`OrchestrationService`](../Services/Orchestration/OrchestrationService.cs) is the persistence and command boundary. It loads and locks aggregates, invokes them, and translates run reports into job changes.
+- [`OrchestrationService`](OrchestrationService.cs) is the persistence and command boundary. It loads and locks aggregates, invokes them, and translates run reports into job changes.
 - [`OrchestrationModelConfiguration`](ModelConfiguration.cs) maps workflow revisions, runs, runtime steps, inputs, and run data to EF Core.
 - [`JobService`](../Jobs/JobService.cs) persists task work and checks it out with PostgreSQL row locking.
 - [`MonitorLoop`](../Runner/MonitorLoop.cs) polls for task workloads, activates task plugins, and submits task results.
-- [`OrchestrationController`](../Controllers/Orchestration.cs) exposes workflow, run, response, review, attachment, and reporting endpoints.
+- [`OrchestrationController`](Controller.cs) exposes workflow, run, response, review, attachment, and reporting endpoints.
 - [`PageService`](../Pages/PageService.cs) starts a workflow run from the exact document and workflow revisions in a page publication.
 
 ## Workflow definitions and revisions

@@ -1,5 +1,6 @@
 import tsParser from '@typescript-eslint/parser'
 import tsPlugin from '@typescript-eslint/eslint-plugin'
+import sharedRules from '../eslint.rules.mjs'
 
 
 export default [
@@ -13,9 +14,9 @@ export default [
             parser: tsParser,
         },
         rules: {
-            ["ts/semi"]: ["error", "never"],
-            ["ts/indent"]: ["error", 4, { ignoredNodes: ["ConditionalExpression", "JSXElement"] }],
-            ["ts/no-unused-vars"]: ["warn"]
+            ["ts/semi"]: sharedRules.semi,
+            ["ts/indent"]: sharedRules.indent,
+            ["ts/no-unused-vars"]: sharedRules["no-unused-vars"]
         }
     }
 ];

@@ -25,7 +25,7 @@ Replace Ollama with Hugging Face Text Embeddings Inference (TEI) for semantic-se
 - [NomicEmbeddingProfile](../../../server/src/Search/NomicEmbeddingProfile.cs) owns Nomic preparation, token counting, dimensions, and token budget. [SemanticChunker](../../../server/src/Search/SemanticChunker.cs) consumes this contract.
 - [OpenAiEmbeddingClient](../../../server/src/Search/OpenAiEmbeddingClient.cs) exposes shared document/query generation and validates vectors.
 - [RunbookService.IndexRunbook](../../../server/src/Runbooks/RunbookService.cs) generates embeddings before replacing the persisted index within the publication flow.
-- [RunbookSearchService](../../../server/src/Runbooks/RunbookSearchService.cs) owns the query deadline and narrowly scoped inference-failure fallback.
+- [RunbookSearchService](../../../server/src/Search/RunbookSearchService.cs) owns the query deadline and narrowly scoped inference-failure fallback.
 - [ServiceDefaults](../../../StepWise.ServiceDefaults/Extensions.cs) adds HTTP resilience globally. [SemanticWebApplicationFactory](../../../test/src/Integration/WebApplicationFactory.cs) injects failures and delays through the embedding client's named HTTP pipeline.
 
 ## Implemented dependencies and runtime
@@ -76,7 +76,7 @@ Depends on phase 2.
 - Retain response cardinality, 768-dimensional shape, and finite-value validation. Leave outgoing dimensions unset; validate full model output locally.
 - Pass cancellation through every call. A failed later batch must fail the whole operation before index replacement; do not persist partial batches.
 - Update the Nomic model identifier in [NomicEmbeddingProfile.cs](../../../server/src/Search/NomicEmbeddingProfile.cs). Retain the tokenizer, prefixes, 2,048-token budget, and existing caller preparation flow.
-- Extend [RunbookSearchService.ShouldFallBackToFullText](../../../server/src/Runbooks/RunbookSearchService.cs) for `System.ClientModel.ClientResultException` from SDK HTTP failures. Keep existing transport/validation/resilience handling and the narrow inference boundary.
+- Extend [RunbookSearchService.ShouldFallBackToFullText](../../../server/src/Search/RunbookSearchService.cs) for `System.ClientModel.ClientResultException` from SDK HTTP failures. Keep existing transport/validation/resilience handling and the narrow inference boundary.
 - Preserve the linked two-second query timeout. Caller cancellation and database errors must still propagate. Publication failures must still roll back publication and both indexes.
 
 Verification: focused client and fallback tests pass without changing ranking, schema, or publication semantics.

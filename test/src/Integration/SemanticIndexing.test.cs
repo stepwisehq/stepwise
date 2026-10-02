@@ -21,6 +21,40 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
     private readonly SemanticWebApplicationFactory _factory = fixture.Factory;
 
     [Fact]
+    public async Task DisablePublishReenable_RemovesStaleSemanticContentAndReusesUnchangedVectors()
+    {
+        var changed = await CreatePageAsync("transition changed");
+        var unchanged = await CreatePageAsync(changed, "transition unchanged");
+        await PublishDraftAsync(changed, CreateDocument("retired semantic content"));
+        await PublishDraftAsync(unchanged, CreateDocument("unchanged semantic content"));
+        var changedEmbedding = (await ReadEmbeddingAsync(changed.Page.DocId))!;
+        var unchangedEmbedding = (await ReadEmbeddingAsync(unchanged.Page.DocId))!;
+
+        await using (var disabled = new CustomWebApplicationFactory<Program>(fixture.ConnectionString))
+        {
+            var auth = await AuthorizationTestContext.CreateAsync(disabled);
+            var user = auth.OrganizationAUser with { OrganizationIds = [changed.OrgId] };
+            using var client = auth.CreateClient(disabled, user);
+            await AddDraftAsync(changed.Page.DocId, CreateDocument("replacement published content"));
+            var publish = await client.PostAsync(PublishPath(changed), null);
+            publish.EnsureSuccessStatusCode();
+            var rename = await client.PutAsJsonAsync(
+                $"/api/v1/orgs/{unchanged.OrgId}/pages/{unchanged.Page.Id}",
+                new PageUpdateDto { Name = "transition unchanged renamed" });
+            rename.EnsureSuccessStatusCode();
+        }
+
+        Assert.Null(await ReadEmbeddingAsync(changed.Page.DocId));
+        Assert.Equal(0, await ReadChunkCountAsync(changedEmbedding.Id));
+        AssertEmbeddingEqual(unchangedEmbedding, (await ReadEmbeddingAsync(unchanged.Page.DocId))!);
+        var results = await changed.Client.GetFromJsonAsync<List<PageFtsDto>>(SearchPath(changed.OrgId, "retired"));
+        Assert.DoesNotContain(results!, result => result.PageId == changed.Page.Id);
+        Assert.Contains(results!, result => result.PageId == unchanged.Page.Id);
+        await PublishDraftAsync(changed, CreateDocument("newly embedded content"));
+        Assert.NotNull(await ReadEmbeddingAsync(changed.Page.DocId));
+    }
+
+    [Fact]
     public async Task PublishAndReadBack_PersistsTraceableNearLimitEmbeddingWithOrderedChunks()
     {
         var testPage = await CreatePageAsync("semantic readback");
@@ -556,7 +590,7 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
     {
         await using var scope = _factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
-        var embeddingId = Guid.NewGuid();
+        var embeddingId = Guid.CreateVersion7();
         db.SemanticEmbeddings.Add(new SemanticEmbedding
         {
             Id = embeddingId,

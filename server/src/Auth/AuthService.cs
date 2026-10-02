@@ -26,29 +26,23 @@ public class AuthService(
     IMailService mail)
 {
     private readonly AuthOptions opts = opts.Value;
-    private readonly StepWiseDbContext _db = db;
-    private readonly OrganizationService _orgs = orgs;
-    private readonly UserManager<ApplicationUser> _userM = userM;
-    private readonly SignInManager<ApplicationUser> _signIn = signIn;
-    private readonly IUserStore<ApplicationUser> _userS = userStore;
     private IUserEmailStore<ApplicationUser> _emailStore => GetEmailStore();
-    private readonly IMailService _mail = mail;
 
     public async Task<ClaimsPrincipal> GetClaimsPrincipalFor(Guid userId) {
-        var user = await _userM.FindByIdAsync(userId.ToString()) ?? throw new Exception("User not found!");
-        var claims = await _signIn.CreateUserPrincipalAsync(user);
+        var user = await userM.FindByIdAsync(userId.ToString()) ?? throw new Exception("User not found!");
+        var claims = await signIn.CreateUserPrincipalAsync(user);
         return claims;
     }
 
     public async Task<IActionResult> RegisterUser(string email, string password, string callbackBase, string? returnUrl) {
         var emailAddress = MailboxAddress.Parse(email);
 
-        var dbOrg = await _db.Orgs.Where(o => o.EmailDomain == emailAddress.Domain && o.EmailDomain != null).FirstOrDefaultAsync();
+        var dbOrg = await db.Orgs.Where(o => o.EmailDomain == emailAddress.Domain && o.EmailDomain != null).FirstOrDefaultAsync();
 
-        await using var tx = await _db.Database.BeginTransactionAsync();
+        await using var tx = await db.Database.BeginTransactionAsync();
 
         if (opts.AutoCreateUserOrg) {
-            dbOrg ??= await _orgs.CreateOrg(new Dto.OrgCreateDto {
+            dbOrg ??= await orgs.CreateOrg(new Dto.OrgCreateDto {
                 Name = emailAddress.Domain,
                 Key = emailAddress.Domain.Split(".")[0],
                 EmailDomain = emailAddress.Domain,
@@ -63,15 +57,15 @@ public class AuthService(
             user.OrgMemberships.Add(new() {OrgId = dbOrg!.Id, IsPrimary = true });
         }
 
-        await _userS.SetUserNameAsync(user, email, CancellationToken.None);
+        await userStore.SetUserNameAsync(user, email, CancellationToken.None);
         await _emailStore.SetEmailAsync(user, email, CancellationToken.None);
-        var result = await _userM.CreateAsync(user, password);
+        var result = await userM.CreateAsync(user, password);
 
         if (result.Succeeded) {
             await tx.CommitAsync();
 
-            var userId = await _userM.GetUserIdAsync(user);
-            var code = await _userM.GenerateEmailConfirmationTokenAsync(user);
+            var userId = await userM.GetUserIdAsync(user);
+            var code = await userM.GenerateEmailConfirmationTokenAsync(user);
 
 
             code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
@@ -87,16 +81,16 @@ public class AuthService(
                 CallbackUrl = callbackUrl
             });
 
-            var mail = new MimeMessage();
-            mail.From.Add(new MailboxAddress("StepWise", "notifications@stepwisehq.com"));
-            mail.ReplyTo.Add(new MailboxAddress("StepWise", "reply@reply.stepwisehq.com"));
-            mail.To.Add(new MailboxAddress("User", email));
-            mail.Body = new TextPart("html") {
+            var message = new MimeMessage();
+            message.From.Add(new MailboxAddress("StepWise", "notifications@stepwisehq.com"));
+            message.ReplyTo.Add(new MailboxAddress("StepWise", "reply@reply.stepwisehq.com"));
+            message.To.Add(new MailboxAddress("User", email));
+            message.Body = new TextPart("html") {
                 Text = bodyText
             };
-            mail.Subject = "New user";
+            message.Subject = "New user";
 
-            await _mail.Send(mail, new CancellationToken());
+            await mail.Send(message, new CancellationToken());
 
             return new ObjectResult(true) {
                 StatusCode = 201,
@@ -124,10 +118,10 @@ public class AuthService(
     }
 
     private IUserEmailStore<ApplicationUser> GetEmailStore() {
-        if (!_userM.SupportsUserEmail) {
+        if (!userM.SupportsUserEmail) {
             throw new NotSupportedException("The default UI requires a user store with email support.");
         }
-        return (IUserEmailStore<ApplicationUser>)_userS;
+        return (IUserEmailStore<ApplicationUser>)userStore;
     }
 
     private ApplicationUser CreateUser() {

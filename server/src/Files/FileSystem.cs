@@ -75,7 +75,7 @@ public class FileSystem {
         var npg = (NpgsqlConnection)_db.Database.GetDbConnection();
         if (npg.State != ConnectionState.Open) await npg.OpenAsync();
 
-        var fileId = Guid.NewGuid();
+        var fileId = Guid.CreateVersion7();
 
         var file = new Blob() {
             Id = fileId,
