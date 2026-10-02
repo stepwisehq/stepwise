@@ -1,9 +1,9 @@
 import { action, computed, observable, runInAction } from "mobx"
-import { Runbook, RunbookExecution, RunbookStore } from "./Runbook"
+import { Page, RunbookExecution, PageStore } from "./Page"
 import { WorkflowStore } from "./Workflow"
 import { ExecutionStatus, Workflow } from "./WorkflowDefinition"
 import { OrgCtx } from "./OrgCtx"
-import { Doc, DocRef, DocStore } from "./DocStore"
+import { DocRef, DocStore } from "./DocStore"
 import { StepWiseEditor } from "./StepWiseEditor"
 import { IAppRouter } from "./AppStore"
 
@@ -14,9 +14,9 @@ export enum WorkspaceMode {
     Execute = "Execute"
 }
 
-export enum RunbookView {
+export enum PageView {
     Workflow = "Workflow",
-    Runbook = "Runbook",
+    Page = "Page",
     Insights = "Insights",
     Summary = "Summary"
 }
@@ -42,23 +42,24 @@ class WorkspaceEventTarget extends EventTarget {}
 export class WorkspaceCtx {
     orgCtx: OrgCtx
     docs: DocStore
-    runbooks: RunbookStore
+    pages: PageStore
     workflows: WorkflowStore
     router: IAppRouter
 
     @observable accessor mode: WorkspaceMode = WorkspaceMode.Read
-    @observable accessor view: RunbookView = RunbookView.Runbook
-    @observable accessor activeRunbook: Nullable<Runbook> = null
-    @observable accessor activeDoc: Nullable<Doc> = null
+    @observable accessor view: PageView = PageView.Page
+    @observable accessor activeWorkspaceId: number | null = null
+    @observable accessor activePage: Nullable<Page> = null
+    @observable accessor activeDoc: Nullable<DocRef> = null
     @observable accessor activeRunbookExecution: Nullable<RunbookExecution> = null
     @observable accessor editor: Nullable<StepWiseEditor> = null
 
     private eventTarget: WorkspaceEventTarget = new WorkspaceEventTarget
 
-    constructor(orgCtx: OrgCtx, docs: DocStore, runbooks: RunbookStore, workflows: WorkflowStore, router: IAppRouter) {
+    constructor(orgCtx: OrgCtx, docs: DocStore, pages: PageStore, workflows: WorkflowStore, router: IAppRouter) {
         this.orgCtx = orgCtx
         this.docs = docs
-        this.runbooks = runbooks
+        this.pages = pages
         this.workflows = workflows
         this.router = router
         this.workflowRefresh()
@@ -73,19 +74,24 @@ export class WorkspaceCtx {
     }
 
     @computed get activeWorkflow() {
-        if (this.mode == WorkspaceMode.Execute) {
-            if (!this.activeRunbookExecution) return null
-            return this.workflows.getByRef(this.activeRunbookExecution.workflowRef)
-        } else {
-            if (!this.activeRunbook) return null
-            else return this.workflows.getByRef(this.activeRunbook.workflowRef)
-        }
+        const ref = this.mode == WorkspaceMode.Execute
+            ? this.activeRunbookExecution?.workflowRef
+            : this.mode == WorkspaceMode.Read
+                ? this.activePage?.currentPublication?.workflowRef ?? this.activePage?.workflowRef
+                : this.activePage?.workflowRef
+        return ref ? this.workflows.getByRef(ref) : null
     }
 
-    async createRunbook(parent?: Runbook, name?: string) {
-        const [runbook] = await this.runbooks.create(this.orgId, 1, name, parent)
-        this.workflows.load(runbook.orgId, runbook.workflowRef.id)
-        this.setActiveRunbook(runbook, WorkspaceMode.Write)
+    async createPage(isRunbook: boolean, parent?: Page, name?: string) {
+        const workspaceId = parent?.workspaceId ?? this.activeWorkspaceId
+        if (!workspaceId) throw new Error("No active workspace")
+        const [page] = await this.pages.create(this.orgId, workspaceId, isRunbook, name, parent)
+        this.setActivePage(page, WorkspaceMode.Write)
+        this.router.navigate(`/${page.orgId}/${page.workspaceId}/${page.id}`)
+    }
+
+    @action setActiveWorkspace(workspaceId: number) {
+        this.activeWorkspaceId = workspaceId
     }
 
     @action setActiveEditor(editor: Nullable<StepWiseEditor>) {
@@ -93,17 +99,28 @@ export class WorkspaceCtx {
     }
 
     @action setActiveDoc(doc: Nullable<DocRef>) {
-        if (!doc) { this.activeDoc = null; return }
-        this.activeDoc?.fromSpec(doc) ?? (this.activeDoc = new Doc(doc))
+        this.activeDoc = doc
     }
 
-    @action setActiveRunbook(runbook: Nullable<Runbook>, mode = WorkspaceMode.Read) {
-        if (runbook) {
-            this.docs.preLoad(runbook.doc)
-            this.workflows.load(runbook.orgId, runbook.workflowRef.id)
-            this.activeRunbook = runbook
+    @action setActivePage(page: Nullable<Page>, mode = WorkspaceMode.Read) {
+        if (page) {
+            this.activePage = page
+            this.activeWorkspaceId = page.workspaceId
+            if (!page.isRunbook) this.view = PageView.Page
         }
-        this.setActiveDoc(runbook?.doc ?? null)
+        if (mode != WorkspaceMode.Execute) this.activeRunbookExecution = null
+        const doc = !page ? null
+            : mode == WorkspaceMode.Write ? page.workingDoc
+            : mode == WorkspaceMode.Execute ? this.activeRunbookExecution?.doc ?? page.publishedDoc ?? page.workingDoc
+            : page.publishedDoc ?? page.workingDoc
+        if (doc) this.docs.preLoad(doc)
+        this.setActiveDoc(doc)
+
+        const workflowRef = !page ? null
+            : mode == WorkspaceMode.Execute ? this.activeRunbookExecution?.workflowRef
+            : mode == WorkspaceMode.Read ? page.currentPublication?.workflowRef ?? page.workflowRef
+            : page.workflowRef
+        if (workflowRef) this.workflows.load(page!.orgId, workflowRef.id, workflowRef.revision)
         this.setMode(mode)
     }
 
@@ -115,15 +132,15 @@ export class WorkspaceCtx {
             this.workflows.loadExecution(execution.orgId, execution.executionId)
         })
         this.setMode(WorkspaceMode.Execute)
-        this.router.navigate(`/${this.orgId}/1/runbook-execution/${execution.id}`)
+        this.router.navigate(`/${this.orgId}/${this.activePage?.workspaceId}/runbook-execution/${execution.id}`)
     }
 
-    async deleteRunbook(runbook: Runbook) {
-        await this.runbooks.delete(runbook)
+    async deletePage(page: Page) {
+        await this.pages.delete(page)
         runInAction(() => {
-            if (this.activeRunbook != runbook) return
-            console.log('Setting active runbook null')
-            this.setActiveRunbook(null)
+            if (this.activePage != page) return
+            console.log('Setting active page null')
+            this.setActivePage(null)
         })
     }
 
@@ -132,40 +149,38 @@ export class WorkspaceCtx {
         this.eventTarget.dispatchEvent(new CustomEvent(WorkspaceEvent.ModeChanged, {detail: mode}))
     }
 
-    @action setRunbookView(view: RunbookView) {
+    @action setPageView(view: PageView) {
         this.view = view
     }
 
-    async publishActiveRunbook() {
-        if (!this.activeRunbook) return
+    async publishActivePage() {
+        if (!this.activePage) return
 
-        await this.runbooks.publish(this.activeRunbook)
-        this.docs.preLoad(this.activeRunbook.doc)
-        this.setMode(WorkspaceMode.Read)
+        await this.pages.publish(this.activePage)
+        this.setActivePage(this.activePage, WorkspaceMode.Read)
     }
 
     @action async loadActiveRunbookExecution(executionId: string) {
-        if (this.orgId == null) throw new Error(`Unable to load Runbook for null org`)
+        if (this.orgId == null) throw new Error(`Unable to load runbook execution for null org`)
 
-        const runbookExecution = await this.runbooks.loadRunbookExecution(this.orgId, executionId)
-        const runbook = await this.runbooks.loadById(this.orgId, runbookExecution.runbookId)
-        await this.workflows.load(runbook.orgId, runbookExecution.workflowRef.id, runbookExecution.workflowRef.revision)
+        const runbookExecution = await this.pages.loadRunbookExecution(this.orgId, executionId)
+        const page = await this.pages.loadById(this.orgId, runbookExecution.pageId)
         runInAction(() => {
-            this.setActiveRunbook(runbook, WorkspaceMode.Execute)
+            this.setActivePage(page, WorkspaceMode.Execute)
             this.setActiveRunbookExecution(runbookExecution)
         })
     }
 
-    async loadActiveRunbook(id: string, mode = WorkspaceMode.Read) {
-        if (this.orgId == null) throw new Error(`Unable to load Runbook for null org`)
+    async loadActivePage(id: string, mode = WorkspaceMode.Read) {
+        if (this.orgId == null) throw new Error(`Unable to load Page for null org`)
 
-        const runbook = await this.runbooks.loadById(this.orgId, id)
-        this.setActiveRunbook(runbook, mode)
-        await this.workflows.load(runbook.orgId, runbook.workflowRef.id)
+        const page = await this.pages.loadById(this.orgId, id)
+        this.setActivePage(page, mode)
     }
 
-    async executeRunbook(runbook: Runbook) {
-        const execution = await this.runbooks.execute(runbook)
+    async executeRunbook(page: Page) {
+        if (!page.isRunbook) return
+        const execution = await this.pages.executeRunbook(page)
         this.setActiveRunbookExecution(execution)
     }
 

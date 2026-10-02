@@ -18,6 +18,8 @@ public class DocService(
         StepWiseDbContext db,
         ProseMirror prose)
 {
+    public const string WorkflowStepError = "Documents cannot contain workflow steps.";
+
     // Create a snapshot after this many commits build up.
     private static readonly int OUTSTANDING_COMMIT_THRESHOLD = 100;
 
@@ -50,21 +52,25 @@ public class DocService(
         return doc;
     }
 
-    public async Task<Doc> Publish(Guid docId) {
-        var watch = Stopwatch.StartNew();
+    public Task<Doc> Publish(Guid docId, CancellationToken cancellationToken = default) =>
+        CaptureSnapshot(docId, markPublished: true, cancellationToken);
+
+    public async Task<Doc> CaptureSnapshot(
+        Guid docId,
+        bool markPublished = false,
+        CancellationToken cancellationToken = default) {
         await using var transaction = await db.Database.UseExistingOrNewTransaction();
         var dbDoc = await GetLatestDoc(docId);
 
-        if (dbDoc.Commits.Count == 0) dbDoc.Snapshot.IsPublished = true;
+        if (dbDoc.Commits.Count == 0 && markPublished) dbDoc.Snapshot.IsPublished = true;
 
         if (dbDoc.Commits.Count > 0 ) {
             var schema = prose.Schemas["v0"];
-            dbDoc.MakeSnapshot(schema, true);
+            dbDoc.MakeSnapshot(schema, markPublished);
         }
 
-        await db.SaveChangesAsync();
-        await (transaction?.CommitAsync() ?? Task.CompletedTask);
-        Console.WriteLine($"Publish timexs {watch.Elapsed.TotalMicroseconds}us");
+        await db.SaveChangesAsync(cancellationToken);
+        await (transaction?.CommitAsync(cancellationToken) ?? Task.CompletedTask);
         return dbDoc;
     }
 
@@ -127,16 +133,8 @@ public class DocService(
         return doc;
     }
 
-    public async Task<Doc> GetDoc(Guid docId, int version, bool published = false) {
-        return (version, published) switch {
-            (0, true) => await GetPublishedDoc(docId),
-            (0, false) => await GetLatestDoc(docId),
-            _ => await GetDoc(docId, version)
-        };
-    }
-
-    public async Task<Prose.DocMaterial> GetDocMaterial(Guid docId, int version, bool published = false) {
-        var doc = await GetDoc(docId, version, published);
+    public async Task<Prose.DocMaterial> GetDocMaterial(Guid docId, int? version = null) {
+        var doc = version is int exactVersion ? await GetDoc(docId, exactVersion) : await GetLatestDoc(docId);
 
         return new Prose.DocMaterial {
             Schema = "v0",
@@ -219,6 +217,9 @@ public class DocService(
             mapCommitToCollabCommit(dto)
         );
 
+        if (await db.Pages.AnyAsync(page => page.DocId == dto.DocId && page.WorkflowId == null))
+            ValidateDocumentContent(newDoc.BaseDoc);
+
         if (shouldSnapshot) {
             var snapshot = new DocSnapshot {
                 Version = newDoc.Version,
@@ -249,5 +250,14 @@ public class DocService(
         Console.WriteLine($"Elapsed timexs {watch.Elapsed.TotalMicroseconds}us");
 
         return commit;
+    }
+
+    private static void ValidateDocumentContent(Node document) {
+        var invalid = false;
+        document.Descendants((node, _, _, _) => {
+            invalid |= node.Type.Name is "swStep" or "workflowStep";
+            return !invalid;
+        });
+        if (invalid) throw new InvalidOperationException(WorkflowStepError);
     }
 }

@@ -23,50 +23,50 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
     [Fact]
     public async Task DisablePublishReenable_RemovesStaleSemanticContentAndReusesUnchangedVectors()
     {
-        var changed = await CreateRunbookAsync("transition changed");
-        var unchanged = await CreateRunbookAsync(changed, "transition unchanged");
+        var changed = await CreatePageAsync("transition changed");
+        var unchanged = await CreatePageAsync(changed, "transition unchanged");
         await PublishDraftAsync(changed, CreateDocument("retired semantic content"));
         await PublishDraftAsync(unchanged, CreateDocument("unchanged semantic content"));
-        var changedEmbedding = (await ReadEmbeddingAsync(changed.Runbook.DocId))!;
-        var unchangedEmbedding = (await ReadEmbeddingAsync(unchanged.Runbook.DocId))!;
+        var changedEmbedding = (await ReadEmbeddingAsync(changed.Page.DocId))!;
+        var unchangedEmbedding = (await ReadEmbeddingAsync(unchanged.Page.DocId))!;
 
         await using (var disabled = new CustomWebApplicationFactory<Program>(fixture.ConnectionString))
         {
             var auth = await AuthorizationTestContext.CreateAsync(disabled);
             var user = auth.OrganizationAUser with { OrganizationIds = [changed.OrgId] };
             using var client = auth.CreateClient(disabled, user);
-            await AddDraftAsync(changed.Runbook.DocId, CreateDocument("replacement published content"));
+            await AddDraftAsync(changed.Page.DocId, CreateDocument("replacement published content"));
             var publish = await client.PostAsync(PublishPath(changed), null);
             publish.EnsureSuccessStatusCode();
             var rename = await client.PutAsJsonAsync(
-                $"/api/v1/orgs/{unchanged.OrgId}/runbooks/{unchanged.Runbook.Id}",
-                new RunbookUpdateDto { Name = "transition unchanged renamed" });
+                $"/api/v1/orgs/{unchanged.OrgId}/pages/{unchanged.Page.Id}",
+                new PageUpdateDto { Name = "transition unchanged renamed" });
             rename.EnsureSuccessStatusCode();
         }
 
-        Assert.Null(await ReadEmbeddingAsync(changed.Runbook.DocId));
+        Assert.Null(await ReadEmbeddingAsync(changed.Page.DocId));
         Assert.Equal(0, await ReadChunkCountAsync(changedEmbedding.Id));
-        AssertEmbeddingEqual(unchangedEmbedding, (await ReadEmbeddingAsync(unchanged.Runbook.DocId))!);
-        var results = await changed.Client.GetFromJsonAsync<List<RunbookFtsDto>>(SearchPath(changed.OrgId, "retired"));
-        Assert.DoesNotContain(results!, result => result.RunbookId == changed.Runbook.Id);
-        Assert.Contains(results!, result => result.RunbookId == unchanged.Runbook.Id);
+        AssertEmbeddingEqual(unchangedEmbedding, (await ReadEmbeddingAsync(unchanged.Page.DocId))!);
+        var results = await changed.Client.GetFromJsonAsync<List<PageFtsDto>>(SearchPath(changed.OrgId, "retired"));
+        Assert.DoesNotContain(results!, result => result.PageId == changed.Page.Id);
+        Assert.Contains(results!, result => result.PageId == unchanged.Page.Id);
         await PublishDraftAsync(changed, CreateDocument("newly embedded content"));
-        Assert.NotNull(await ReadEmbeddingAsync(changed.Runbook.DocId));
+        Assert.NotNull(await ReadEmbeddingAsync(changed.Page.DocId));
     }
 
     [Fact]
     public async Task PublishAndReadBack_PersistsTraceableNearLimitEmbeddingWithOrderedChunks()
     {
-        var testRunbook = await CreateRunbookAsync("semantic readback");
+        var testPage = await CreatePageAsync("semantic readback");
         var nearLimitText = string.Concat(Enumerable.Repeat("a!", 980));
         var documentJson = CreateDocument("API service recovery", nearLimitText);
-        var version = await AddDraftAsync(testRunbook.Runbook.DocId, documentJson);
+        var version = await AddDraftAsync(testPage.Page.DocId, documentJson);
 
         var prose = _factory.Services.GetRequiredService<ProseMirror>();
         var localChunks = new SemanticChunker(_factory.Services.GetRequiredService<NomicEmbeddingProfile>())
             .Chunk(Node.FromJSON(prose.Schemas["v0"], NodeDto.FromJson(documentJson)));
 
-        var response = await testRunbook.Client.PostAsync(PublishPath(testRunbook), null);
+        var response = await testPage.Client.PostAsync(PublishPath(testPage), null);
         Assert.True(
             response.IsSuccessStatusCode,
             $"Local prepared counts: {string.Join(", ", localChunks.Select(chunk => chunk.TokenCount))}\n" +
@@ -76,18 +76,18 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
         var schema = scope.ServiceProvider.GetRequiredService<ProseMirror>().Schemas["v0"];
         var document = Node.FromJSON(schema, NodeDto.FromJson(documentJson));
-        var fts = await db.RunbookFts.AsNoTracking().SingleAsync(row => row.RunbookId == testRunbook.Runbook.Id);
+        var fts = await db.PageFts.AsNoTracking().SingleAsync(row => row.PageId == testPage.Page.Id);
         var embedding = await db.SemanticEmbeddings
             .Include(row => row.Chunks)
             .AsNoTracking()
-            .SingleAsync(row => row.DocumentId == testRunbook.Runbook.DocId);
+            .SingleAsync(row => row.DocumentId == testPage.Page.DocId);
         embedding.Chunks.Sort((left, right) => left.Ordinal.CompareTo(right.Ordinal));
 
         Assert.Contains("API service recovery", fts.DocString);
         Assert.Contains(localChunks, chunk => chunk.TokenCount >= 1_900);
-        Assert.Equal(testRunbook.OrgId, embedding.OrgId);
-        Assert.Equal(testRunbook.WorkspaceId, embedding.WorkspaceId);
-        Assert.Equal(testRunbook.Runbook.DocId, embedding.DocumentId);
+        Assert.Equal(testPage.OrgId, embedding.OrgId);
+        Assert.Equal(testPage.WorkspaceId, embedding.WorkspaceId);
+        Assert.Equal(testPage.Page.DocId, embedding.DocumentId);
         Assert.Equal(version, embedding.IndexedSnapshotVersion);
         Assert.Equal(localChunks.Count, embedding.Chunks.Count);
 
@@ -105,7 +105,7 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
 
         Assert.Null(db.Model.FindEntityType(typeof(SemanticEmbedding))!.FindProperty("TokenCount"));
         Assert.Null(db.Model.FindEntityType(typeof(SemanticEmbeddingChunk))!.FindProperty("TokenCount"));
-        Assert.Null(db.Model.FindEntityType(typeof(SemanticEmbedding))!.FindProperty("RunbookId"));
+        Assert.Null(db.Model.FindEntityType(typeof(SemanticEmbedding))!.FindProperty("PageId"));
         Assert.Null(db.Model.FindEntityType(typeof(SemanticEmbedding))!.FindProperty("EmbeddingSpace"));
         Assert.Null(db.Model.FindEntityType(typeof(SemanticEmbedding))!.FindProperty("Dimensions"));
     }
@@ -113,20 +113,20 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
     [Fact]
     public async Task LifecycleAndIsolation_ReplacePreserveAndCleanUpWithoutCrossTenantChanges()
     {
-        var first = await CreateRunbookAsync("semantic lifecycle one");
-        var second = await CreateRunbookAsync("semantic lifecycle two");
+        var first = await CreatePageAsync("semantic lifecycle one");
+        var second = await CreatePageAsync("semantic lifecycle two");
 
         await PublishDraftAsync(first, CreateDocument("first organization original content"));
         await PublishDraftAsync(second, CreateDocument("second organization isolated content"));
 
-        var firstBefore = await ReadEmbeddingAsync(first.Runbook.DocId)
+        var firstBefore = await ReadEmbeddingAsync(first.Page.DocId)
             ?? throw new InvalidOperationException("The first embedding was not created.");
-        var secondBefore = await ReadEmbeddingAsync(second.Runbook.DocId)
+        var secondBefore = await ReadEmbeddingAsync(second.Page.DocId)
             ?? throw new InvalidOperationException("The second embedding was not created.");
         var replacementVersion = await PublishDraftAsync(
             first,
             CreateDocument("first organization replacement", "with a second chunk"));
-        var firstReplacement = await ReadEmbeddingAsync(first.Runbook.DocId)
+        var firstReplacement = await ReadEmbeddingAsync(first.Page.DocId)
             ?? throw new InvalidOperationException("The replacement embedding was not created.");
 
         Assert.Equal(replacementVersion, firstReplacement.IndexedSnapshotVersion);
@@ -136,7 +136,7 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         Assert.Equal(0, await ReadChunkCountAsync(firstBefore.Id));
         AssertEmbeddingEqual(
             secondBefore,
-            await ReadEmbeddingAsync(second.Runbook.DocId)
+            await ReadEmbeddingAsync(second.Page.DocId)
                 ?? throw new InvalidOperationException("The neighboring embedding was removed."));
 
         var replacementVectors = firstReplacement.Chunks.ToDictionary(
@@ -146,8 +146,8 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         try
         {
             var renameResponse = await first.Client.PutAsJsonAsync(
-                $"/api/v1/orgs/{first.OrgId}/runbooks/{first.Runbook.Id}",
-                new RunbookUpdateDto { Name = "semantic lifecycle renamed" });
+                $"/api/v1/orgs/{first.OrgId}/pages/{first.Page.Id}",
+                new PageUpdateDto { Name = "semantic lifecycle renamed" });
             renameResponse.EnsureSuccessStatusCode();
         }
         finally
@@ -155,7 +155,7 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
             _factory.EmbeddingFailure.Enabled = false;
         }
 
-        var renamed = await ReadEmbeddingAsync(first.Runbook.DocId)
+        var renamed = await ReadEmbeddingAsync(first.Page.DocId)
             ?? throw new InvalidOperationException("The renamed embedding was removed.");
         Assert.Equal(firstReplacement.Id, renamed.Id);
         Assert.Equal(replacementVectors.Keys, renamed.Chunks.Select(row => row.Ordinal));
@@ -164,7 +164,7 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         await using (var scope = _factory.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
-            var fts = await db.RunbookFts.AsNoTracking().SingleAsync(row => row.RunbookId == first.Runbook.Id);
+            var fts = await db.PageFts.AsNoTracking().SingleAsync(row => row.PageId == first.Page.Id);
             Assert.Equal("semantic lifecycle renamed", fts.Name);
         }
 
@@ -177,51 +177,51 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         {
             _factory.EmbeddingFailure.Enabled = false;
         }
-        var emptyEmbedding = await ReadEmbeddingAsync(first.Runbook.DocId)
+        var emptyEmbedding = await ReadEmbeddingAsync(first.Page.DocId)
             ?? throw new InvalidOperationException("Empty content should retain its embedding parent.");
-        Assert.Equal(first.Runbook.DocId, emptyEmbedding.DocumentId);
+        Assert.Equal(first.Page.DocId, emptyEmbedding.DocumentId);
         Assert.Empty(emptyEmbedding.Chunks);
 
         await using (var scope = _factory.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
-            var fts = await db.RunbookFts.AsNoTracking().SingleAsync(row => row.RunbookId == first.Runbook.Id);
+            var fts = await db.PageFts.AsNoTracking().SingleAsync(row => row.PageId == first.Page.Id);
             Assert.Equal("", fts.DocString);
         }
 
-        var deleteFirst = await first.Client.DeleteAsync($"/api/v1/orgs/{first.OrgId}/runbooks/{first.Runbook.Id}");
+        var deleteFirst = await first.Client.DeleteAsync($"/api/v1/orgs/{first.OrgId}/pages/{first.Page.Id}");
         deleteFirst.EnsureSuccessStatusCode();
-        Assert.Null(await ReadEmbeddingAsync(first.Runbook.DocId));
-        Assert.True(await DocumentExistsAsync(first.Runbook.DocId));
+        Assert.Null(await ReadEmbeddingAsync(first.Page.DocId));
+        Assert.True(await DocumentExistsAsync(first.Page.DocId));
         await VerifyDocumentCascadeAsync(first);
         AssertEmbeddingEqual(
             secondBefore,
-            await ReadEmbeddingAsync(second.Runbook.DocId)
+            await ReadEmbeddingAsync(second.Page.DocId)
                 ?? throw new InvalidOperationException("The neighboring embedding was removed."));
 
-        var deleteSecond = await second.Client.DeleteAsync($"/api/v1/orgs/{second.OrgId}/runbooks/{second.Runbook.Id}");
+        var deleteSecond = await second.Client.DeleteAsync($"/api/v1/orgs/{second.OrgId}/pages/{second.Page.Id}");
         deleteSecond.EnsureSuccessStatusCode();
-        Assert.Null(await ReadEmbeddingAsync(second.Runbook.DocId));
-        Assert.True(await DocumentExistsAsync(second.Runbook.DocId));
+        Assert.Null(await ReadEmbeddingAsync(second.Page.DocId));
+        Assert.True(await DocumentExistsAsync(second.Page.DocId));
         Assert.Equal(0, await ReadChunkCountAsync(secondBefore.Id));
     }
 
     [Fact]
     public async Task FailedRepublish_RollsBackPublicationFtsAndEmbeddings()
     {
-        var testRunbook = await CreateRunbookAsync("semantic rollback");
-        await PublishDraftAsync(testRunbook, CreateDocument("stable published content"));
+        var testPage = await CreatePageAsync("semantic rollback");
+        await PublishDraftAsync(testPage, CreateDocument("stable published content"));
 
-        var before = await ReadIndexStateAsync(testRunbook);
+        var before = await ReadIndexStateAsync(testPage);
         var failedVersion = await AddDraftAsync(
-            testRunbook.Runbook.DocId,
+            testPage.Page.DocId,
             CreateDocument("content that must not publish"));
 
         _factory.EmbeddingFailure.Enabled = true;
         HttpResponseMessage response;
         try
         {
-            response = await testRunbook.Client.PostAsync(PublishPath(testRunbook), null);
+            response = await testPage.Client.PostAsync(PublishPath(testPage), null);
         }
         finally
         {
@@ -229,30 +229,24 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         }
 
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
-        var after = await ReadIndexStateAsync(testRunbook);
+        var after = await ReadIndexStateAsync(testPage);
 
+        Assert.Equal(before.PublicationId, after.PublicationId);
         Assert.Equal(before.PublishedVersion, after.PublishedVersion);
         Assert.NotEqual(failedVersion, after.PublishedVersion);
         Assert.Equal(before.PublicationCount, after.PublicationCount);
         Assert.Equal(before.FtsName, after.FtsName);
         Assert.Equal(before.FtsDocument, after.FtsDocument);
         AssertEmbeddingEqual(before.Embedding, after.Embedding);
-
-        await using var scope = _factory.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
-        Assert.False(await db.DocSnapshots
-            .Where(snapshot => snapshot.DocId == testRunbook.Runbook.DocId && snapshot.Version == failedVersion)
-            .Select(snapshot => snapshot.IsPublished)
-            .SingleAsync());
     }
 
     [Fact]
     public async Task FailedLaterEmbeddingBatch_RollsBackPublicationFtsAndEmbeddings()
     {
-        var testRunbook = await CreateRunbookAsync("semantic later batch rollback");
-        await PublishDraftAsync(testRunbook, CreateDocument("stable published content"));
+        var testPage = await CreatePageAsync("semantic later batch rollback");
+        await PublishDraftAsync(testPage, CreateDocument("stable published content"));
 
-        var before = await ReadIndexStateAsync(testRunbook);
+        var before = await ReadIndexStateAsync(testPage);
         var paragraphs = Enumerable.Range(0, OpenAiEmbeddingClient.MaxBatchSize + 1)
             .Select(index => new string((char)('a' + index % 26), 1_844))
             .ToArray();
@@ -261,7 +255,7 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         var chunks = new SemanticChunker(_factory.Services.GetRequiredService<NomicEmbeddingProfile>())
             .Chunk(Node.FromJSON(prose.Schemas["v0"], NodeDto.FromJson(documentJson)));
         Assert.Equal(OpenAiEmbeddingClient.MaxBatchSize + 1, chunks.Count);
-        await AddDraftAsync(testRunbook.Runbook.DocId, documentJson);
+        await AddDraftAsync(testPage.Page.DocId, documentJson);
 
         var failure = _factory.EmbeddingFailure;
         failure.ResetObservations();
@@ -269,7 +263,7 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         HttpResponseMessage response;
         try
         {
-            response = await testRunbook.Client.PostAsync(PublishPath(testRunbook), null);
+            response = await testPage.Client.PostAsync(PublishPath(testPage), null);
         }
         finally
         {
@@ -278,10 +272,42 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
 
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.True(failure.RequestCount > 1);
-        var after = await ReadIndexStateAsync(testRunbook);
+        var after = await ReadIndexStateAsync(testPage);
+        Assert.Equal(before.PublicationId, after.PublicationId);
         Assert.Equal(before.PublishedVersion, after.PublishedVersion);
         Assert.Equal(before.PublicationCount, after.PublicationCount);
         Assert.Equal(before.FtsName, after.FtsName);
+        Assert.Equal(before.FtsDocument, after.FtsDocument);
+        AssertEmbeddingEqual(before.Embedding, after.Embedding);
+    }
+
+    [Fact]
+    public async Task FailedRunbookRepublish_RollsBackPublicationAndWorkflowRevision()
+    {
+        var testPage = await CreatePageAsync("semantic runbook rollback", isRunbook: true);
+        await PublishDraftAsync(testPage, CreateRunbookDocument("stable runbook content"));
+
+        var before = await ReadIndexStateAsync(testPage);
+        var workflowRevisionsBefore = await CountWorkflowRevisionsAsync(testPage.Page.WorkflowRef!.Id);
+        await AddDraftAsync(testPage.Page.DocId, CreateRunbookDocument("runbook content that must not publish"));
+
+        _factory.EmbeddingFailure.Enabled = true;
+        HttpResponseMessage response;
+        try
+        {
+            response = await testPage.Client.PostAsync(PublishPath(testPage), null);
+        }
+        finally
+        {
+            _factory.EmbeddingFailure.Enabled = false;
+        }
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        var after = await ReadIndexStateAsync(testPage);
+        Assert.Equal(before.PublicationId, after.PublicationId);
+        Assert.Equal(before.PublishedVersion, after.PublishedVersion);
+        Assert.Equal(before.PublicationCount, after.PublicationCount);
+        Assert.Equal(workflowRevisionsBefore, await CountWorkflowRevisionsAsync(testPage.Page.WorkflowRef.Id));
         Assert.Equal(before.FtsDocument, after.FtsDocument);
         AssertEmbeddingEqual(before.Embedding, after.Embedding);
     }
@@ -317,15 +343,15 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
     [Fact]
     public async Task Search_UsesBestPublishedChunkAndKeepsResultsUniqueAndTenantIsolated()
     {
-        var bestChunkRunbook = await CreateRunbookAsync("semantic best chunk");
-        var otherRunbook = await CreateRunbookAsync(bestChunkRunbook, "semantic other result");
-        var isolatedRunbook = await CreateRunbookAsync("semantic isolated result");
+        var bestChunkPage = await CreatePageAsync("semantic best chunk");
+        var otherPage = await CreatePageAsync(bestChunkPage, "semantic other result");
+        var isolatedPage = await CreatePageAsync("semantic isolated result");
         const string winningChunk = "<script>alert(1)</script> & choose the standby route";
 
-        await PublishDraftAsync(bestChunkRunbook, CreateDocument("discarded chunk", winningChunk));
-        await PublishDraftAsync(otherRunbook, CreateDocument("another published document"));
-        await PublishDraftAsync(isolatedRunbook, CreateDocument("tenant-isolated document"));
-        await AddDraftAsync(bestChunkRunbook.Runbook.DocId, CreateDocument("draft-only secret"));
+        await PublishDraftAsync(bestChunkPage, CreateDocument("discarded chunk", winningChunk));
+        await PublishDraftAsync(otherPage, CreateDocument("another published document"));
+        await PublishDraftAsync(isolatedPage, CreateDocument("tenant-isolated document"));
+        await AddDraftAsync(bestChunkPage.Page.DocId, CreateDocument("draft-only secret"));
 
         const string query = "xylophonic quasar procedure";
         var provider = _factory.Services.GetRequiredService<NomicEmbeddingProfile>();
@@ -333,19 +359,19 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         var queryVector = await client.EmbedQueryAsync(provider.PrepareQueryInput(query));
         var oppositeVector = queryVector.Select(value => -value).ToArray();
 
-        await SetChunkVectorsAsync(bestChunkRunbook, oppositeVector, queryVector);
-        await SetChunkVectorsAsync(otherRunbook, oppositeVector);
-        await SetChunkVectorsAsync(isolatedRunbook, queryVector);
+        await SetChunkVectorsAsync(bestChunkPage, oppositeVector, queryVector);
+        await SetChunkVectorsAsync(otherPage, oppositeVector);
+        await SetChunkVectorsAsync(isolatedPage, queryVector);
 
-        var response = await bestChunkRunbook.Client.GetAsync(SearchPath(bestChunkRunbook.OrgId, query));
+        var response = await bestChunkPage.Client.GetAsync(SearchPath(bestChunkPage.OrgId, query));
         response.EnsureSuccessStatusCode();
-        var results = await response.Content.ReadFromJsonAsync<List<RunbookFtsDto>>()
+        var results = await response.Content.ReadFromJsonAsync<List<PageFtsDto>>()
             ?? throw new InvalidOperationException("Search did not return results.");
 
         Assert.Equal(2, results.Count);
-        Assert.Equal(bestChunkRunbook.Runbook.Id, results[0].RunbookId);
-        Assert.Equal(results.Count, results.Select(result => result.RunbookId).Distinct().Count());
-        Assert.DoesNotContain(results, result => result.RunbookId == isolatedRunbook.Runbook.Id);
+        Assert.Equal(bestChunkPage.Page.Id, results[0].PageId);
+        Assert.Equal(results.Count, results.Select(result => result.PageId).Distinct().Count());
+        Assert.DoesNotContain(results, result => result.PageId == isolatedPage.Page.Id);
         Assert.Contains("&lt;script&gt;", results[0].Text);
         Assert.Contains("&amp;", results[0].Text);
         Assert.DoesNotContain("draft-only secret", results[0].Text);
@@ -354,21 +380,21 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
     [Theory]
     [InlineData(null)]
     [InlineData("[]")]
-    public async Task Search_QueryEmbeddingFailure_ReturnsRankedFullTextRunbookWithoutEmbedding(string? responseBody)
+    public async Task Search_QueryEmbeddingFailure_ReturnsRankedFullTextPageWithoutEmbedding(string? responseBody)
     {
-        var testRunbook = await CreateRunbookAsync("unindexed placeholder");
-        var rename = await testRunbook.Client.PutAsJsonAsync(
-            $"/api/v1/orgs/{testRunbook.OrgId}/runbooks/{testRunbook.Runbook.Id}",
-            new RunbookUpdateDto { Name = "semantic fallback title" });
+        var testPage = await CreatePageAsync("unindexed placeholder");
+        var rename = await testPage.Client.PutAsJsonAsync(
+            $"/api/v1/orgs/{testPage.OrgId}/pages/{testPage.Page.Id}",
+            new PageUpdateDto { Name = "semantic fallback title" });
         rename.EnsureSuccessStatusCode();
-        Assert.Null(await ReadEmbeddingAsync(testRunbook.Runbook.DocId));
+        Assert.Null(await ReadEmbeddingAsync(testPage.Page.DocId));
 
         _factory.EmbeddingFailure.Enabled = true;
         _factory.EmbeddingFailure.ResponseBody = responseBody;
         HttpResponseMessage response;
         try
         {
-            response = await testRunbook.Client.GetAsync(SearchPath(testRunbook.OrgId, "semantic fallback title"));
+            response = await testPage.Client.GetAsync(SearchPath(testPage.OrgId, "semantic fallback title"));
         }
         finally
         {
@@ -377,19 +403,19 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         }
 
         response.EnsureSuccessStatusCode();
-        var results = await response.Content.ReadFromJsonAsync<List<RunbookFtsDto>>()
+        var results = await response.Content.ReadFromJsonAsync<List<PageFtsDto>>()
             ?? throw new InvalidOperationException("Fallback search did not return results.");
         var result = Assert.Single(results);
-        Assert.Equal(testRunbook.Runbook.Id, result.RunbookId);
+        Assert.Equal(testPage.Page.Id, result.PageId);
     }
 
     [Fact]
     public async Task Search_QueryTimeoutFallsBackButCallerCancellationPropagates()
     {
-        var testRunbook = await CreateRunbookAsync("timeout placeholder");
-        var rename = await testRunbook.Client.PutAsJsonAsync(
-            $"/api/v1/orgs/{testRunbook.OrgId}/runbooks/{testRunbook.Runbook.Id}",
-            new RunbookUpdateDto { Name = "semantic timeout title" });
+        var testPage = await CreatePageAsync("timeout placeholder");
+        var rename = await testPage.Client.PutAsJsonAsync(
+            $"/api/v1/orgs/{testPage.OrgId}/pages/{testPage.Page.Id}",
+            new PageUpdateDto { Name = "semantic timeout title" });
         rename.EnsureSuccessStatusCode();
 
         var failure = _factory.EmbeddingFailure;
@@ -397,17 +423,17 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         failure.Delay = TimeSpan.FromSeconds(10);
         try
         {
-            var response = await testRunbook.Client.GetAsync(SearchPath(testRunbook.OrgId, "semantic timeout title"));
+            var response = await testPage.Client.GetAsync(SearchPath(testPage.OrgId, "semantic timeout title"));
             response.EnsureSuccessStatusCode();
-            var results = await response.Content.ReadFromJsonAsync<List<RunbookFtsDto>>()
+            var results = await response.Content.ReadFromJsonAsync<List<PageFtsDto>>()
                 ?? throw new InvalidOperationException("Timeout fallback did not return results.");
-            Assert.Equal(testRunbook.Runbook.Id, Assert.Single(results).RunbookId);
+            Assert.Equal(testPage.Page.Id, Assert.Single(results).PageId);
             await failure.CancellationObserved.WaitAsync(TimeSpan.FromSeconds(2));
 
             failure.ResetObservations();
             using var callerCancellation = new CancellationTokenSource();
-            var cancelledRequest = testRunbook.Client.GetAsync(
-                SearchPath(testRunbook.OrgId, "semantic timeout title"),
+            var cancelledRequest = testPage.Client.GetAsync(
+                SearchPath(testPage.OrgId, "semantic timeout title"),
                 callerCancellation.Token);
             await failure.RequestStarted.WaitAsync(TimeSpan.FromSeconds(2));
             callerCancellation.Cancel();
@@ -421,7 +447,7 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         }
     }
 
-    private async Task<SemanticTestRunbook> CreateRunbookAsync(string name)
+    private async Task<SemanticTestPage> CreatePageAsync(string name, bool isRunbook = false)
     {
         var identity = Guid.NewGuid().ToString("N");
         var email = $"user-{identity}@org-{identity}.example";
@@ -460,32 +486,32 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         }
 
         var create = await client.PostAsJsonAsync(
-            $"/api/v1/orgs/{orgId}/{workspaceId}/runbooks",
-            new RunbookCreateDto { Name = name });
+            $"/api/v1/orgs/{orgId}/{workspaceId}/pages",
+            new PageCreateDto { Name = name, IsRunbook = isRunbook });
         create.EnsureSuccessStatusCode();
-        var runbook = await create.Content.ReadFromJsonAsync<RunbookDto>()
-            ?? throw new InvalidOperationException("Runbook creation did not return a runbook.");
+        var page = await create.Content.ReadFromJsonAsync<PageDto>()
+            ?? throw new InvalidOperationException("Page creation did not return a page.");
 
-        return new(client, orgId, workspaceId, runbook);
+        return new(client, orgId, workspaceId, page);
     }
 
-    private static async Task<SemanticTestRunbook> CreateRunbookAsync(
-        SemanticTestRunbook owner,
+    private static async Task<SemanticTestPage> CreatePageAsync(
+        SemanticTestPage owner,
         string name)
     {
         var create = await owner.Client.PostAsJsonAsync(
-            $"/api/v1/orgs/{owner.OrgId}/{owner.WorkspaceId}/runbooks",
-            new RunbookCreateDto { Name = name });
+            $"/api/v1/orgs/{owner.OrgId}/{owner.WorkspaceId}/pages",
+            new PageCreateDto { Name = name });
         create.EnsureSuccessStatusCode();
-        var runbook = await create.Content.ReadFromJsonAsync<RunbookDto>()
-            ?? throw new InvalidOperationException("Runbook creation did not return a runbook.");
-        return new(owner.Client, owner.OrgId, owner.WorkspaceId, runbook);
+        var page = await create.Content.ReadFromJsonAsync<PageDto>()
+            ?? throw new InvalidOperationException("Page creation did not return a page.");
+        return new(owner.Client, owner.OrgId, owner.WorkspaceId, page);
     }
 
-    private async Task<int> PublishDraftAsync(SemanticTestRunbook testRunbook, JsonElement documentJson)
+    private async Task<int> PublishDraftAsync(SemanticTestPage testPage, JsonElement documentJson)
     {
-        var version = await AddDraftAsync(testRunbook.Runbook.DocId, documentJson);
-        var response = await testRunbook.Client.PostAsync(PublishPath(testRunbook), null);
+        var version = await AddDraftAsync(testPage.Page.DocId, documentJson);
+        var response = await testPage.Client.PostAsync(PublishPath(testPage), null);
         response.EnsureSuccessStatusCode();
         return version;
     }
@@ -534,14 +560,21 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         return await db.SemanticEmbeddingChunks.CountAsync(chunk => chunk.EmbeddingId == embeddingId);
     }
 
+    private async Task<int> CountWorkflowRevisionsAsync(Guid workflowId)
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
+        return await db.WorkflowRevisions.CountAsync(revision => revision.WorkflowId == workflowId);
+    }
+
     private async Task SetChunkVectorsAsync(
-        SemanticTestRunbook testRunbook,
+        SemanticTestPage testPage,
         params float[][] vectors)
     {
         await using var scope = _factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
         var chunks = await db.SemanticEmbeddingChunks
-            .Where(chunk => chunk.Embedding!.DocumentId == testRunbook.Runbook.DocId)
+            .Where(chunk => chunk.Embedding!.DocumentId == testPage.Page.DocId)
             .OrderBy(chunk => chunk.Ordinal)
             .ToListAsync();
         Assert.Equal(vectors.Length, chunks.Count);
@@ -553,7 +586,7 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         await db.SaveChangesAsync();
     }
 
-    private async Task VerifyDocumentCascadeAsync(SemanticTestRunbook testRunbook)
+    private async Task VerifyDocumentCascadeAsync(SemanticTestPage testPage)
     {
         await using var scope = _factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
@@ -561,9 +594,9 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         db.SemanticEmbeddings.Add(new SemanticEmbedding
         {
             Id = embeddingId,
-            OrgId = testRunbook.OrgId,
-            WorkspaceId = testRunbook.WorkspaceId,
-            DocumentId = testRunbook.Runbook.DocId,
+            OrgId = testPage.OrgId,
+            WorkspaceId = testPage.WorkspaceId,
+            DocumentId = testPage.Page.DocId,
             IndexedSnapshotVersion = 0,
             Chunks =
             [
@@ -580,7 +613,7 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         });
         await db.SaveChangesAsync();
 
-        var document = await db.Docs.SingleAsync(doc => doc.Id == testRunbook.Runbook.DocId);
+        var document = await db.Docs.SingleAsync(doc => doc.Id == testPage.Page.DocId);
         db.Docs.Remove(document);
         await db.SaveChangesAsync();
 
@@ -588,22 +621,27 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         Assert.False(await db.SemanticEmbeddingChunks.AnyAsync(row => row.EmbeddingId == embeddingId));
     }
 
-    private async Task<SemanticIndexState> ReadIndexStateAsync(SemanticTestRunbook testRunbook)
+    private async Task<SemanticIndexState> ReadIndexStateAsync(SemanticTestPage testPage)
     {
         await using var scope = _factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
-        var fts = await db.RunbookFts.AsNoTracking().SingleAsync(row => row.RunbookId == testRunbook.Runbook.Id);
-        var publishedVersion = await db.DocSnapshots
-            .Where(snapshot => snapshot.DocId == testRunbook.Runbook.DocId && snapshot.IsPublished)
-            .MaxAsync(snapshot => snapshot.Version);
-        var publicationCount = await db.RunbookPublications
-            .CountAsync(publication => publication.Runbook.Id == testRunbook.Runbook.Id);
+        var fts = await db.PageFts.AsNoTracking().SingleAsync(row => row.PageId == testPage.Page.Id);
+        var currentPublication = await db.Pages
+            .Where(page => page.Id == testPage.Page.Id)
+            .Select(page => new
+            {
+                Id = page.CurrentPublicationId!.Value,
+                page.CurrentPublication!.DocVersion,
+            })
+            .SingleAsync();
+        var publicationCount = await db.PagePublications
+            .CountAsync(publication => publication.Page.Id == testPage.Page.Id);
         var embedding = await db.SemanticEmbeddings
             .Include(row => row.Chunks)
             .AsNoTracking()
-            .SingleAsync(row => row.DocumentId == testRunbook.Runbook.DocId);
+            .SingleAsync(row => row.DocumentId == testPage.Page.DocId);
         embedding.Chunks.Sort((left, right) => left.Ordinal.CompareTo(right.Ordinal));
-        return new(publishedVersion, publicationCount, fts.Name, fts.DocString, embedding);
+        return new(currentPublication.Id, currentPublication.DocVersion, publicationCount, fts.Name, fts.DocString, embedding);
     }
 
     private static JsonElement CreateDocument(params string[] paragraphs) =>
@@ -619,11 +657,47 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
 
     private static JsonElement CreateEmptyDocument() => JsonSerializer.SerializeToElement(new { type = "doc" });
 
-    private static string PublishPath(SemanticTestRunbook testRunbook) =>
-        $"/api/v1/orgs/{testRunbook.OrgId}/runbooks/{testRunbook.Runbook.Id}/publish";
+    private static JsonElement CreateRunbookDocument(string text)
+    {
+        var stepId = Guid.NewGuid();
+        return JsonSerializer.SerializeToElement(new
+        {
+            type = "doc",
+            content = new object[]
+            {
+                new
+                {
+                    type = "swStep",
+                    attrs = new
+                    {
+                        id = stepId,
+                        step = new
+                        {
+                            type = "Task",
+                            key = "Task",
+                            id = stepId,
+                            task = "TestTask",
+                            end = true,
+                        },
+                    },
+                    content = new[]
+                    {
+                        new
+                        {
+                            type = "paragraph",
+                            content = new[] { new { type = "text", text } },
+                        },
+                    },
+                },
+            },
+        });
+    }
+
+    private static string PublishPath(SemanticTestPage testPage) =>
+        $"/api/v1/orgs/{testPage.OrgId}/pages/{testPage.Page.Id}/publish";
 
     private static string SearchPath(int orgId, string query) =>
-        $"/api/v1/orgs/{orgId}/runbooks/search?search={Uri.EscapeDataString(query)}";
+        $"/api/v1/orgs/{orgId}/pages/search?search={Uri.EscapeDataString(query)}";
 
     private static void AssertEmbeddingEqual(
         SemanticEmbedding expected,
@@ -652,13 +726,14 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         }
     }
 
-    private record SemanticTestRunbook(
+    private record SemanticTestPage(
         HttpClient Client,
         int OrgId,
         int WorkspaceId,
-        RunbookDto Runbook);
+        PageDto Page);
 
     private record SemanticIndexState(
+        Guid PublicationId,
         int PublishedVersion,
         int PublicationCount,
         string FtsName,

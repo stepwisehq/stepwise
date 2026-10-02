@@ -14,7 +14,7 @@ public static class SearchFeature {
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        services.AddScoped<RunbookSearchService>();
+        services.AddScoped<PageSearchService>();
         var section = configuration.GetSection(SearchOptions.SectionName);
         services.Configure<SearchOptions>(section);
         var searchOptions = section.Get<SearchOptions>() ?? new();

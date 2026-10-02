@@ -25,7 +25,7 @@ export function getTypedParams<T extends string>(path: T, params: any) {
 }
 
 export const enum RoutePath {
-    EditRunbook = "/:org/:workspace/:runbook?",
+    EditPage = "/:org/:workspace/:page?",
     Execution = "/:org/:workspace/runbook-execution/:execution",
     AuthLogin = "/auth/login",
     AuthRegistration = "/auth/register",
@@ -33,7 +33,7 @@ export const enum RoutePath {
     AuthResetPassword = "/auth/reset-password",
     AuthForgotPassword = "/auth/forgot-password",
     WorkspaceActivity = "/:org/:workspace/activity",
-    WorkspaceRunbooks = "/:org/:workspace",
+    WorkspacePages = "/:org/:workspace",
 }
 
 
@@ -44,4 +44,3 @@ export interface Routes {
         }
     }
 }
-

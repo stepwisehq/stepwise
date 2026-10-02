@@ -12,7 +12,7 @@ import { observer } from "mobx-react-lite"
 import { Key, useContext, useState } from "react"
 import { Dialog, Heading, Separator } from "react-aria-components"
 import {LogoIcon} from "@/components/Logo/LogoIcon"
-import { RunbookSearchBar } from "@/components/widgets/RunbookSearch"
+import { PageSearchBar } from "@/components/widgets/PageSearch/PageSearch"
 import { SwToggleButton } from "@/components"
 import { useAppStore } from "@/stores/AppStore"
 import { useOrgCtx } from "@/stores/OrgStore"
@@ -34,10 +34,10 @@ export const Header = observer(() => {
                                 <OrgMenu/>
                             </div>
                             <div className="flex items-center shrink-0 h-full flex-grow px-16 max-w-[800px]">
-                                <RunbookSearchBar/>
+                                <PageSearchBar/>
                             </div>
                             <div className="flex gap-2 items-center ">
-                                <SwToggleButton isQuiet isSelected={app.screen == 'runbook'} onPress={() => app.navigateToRunbooks()}>Runbooks</SwToggleButton>
+                                <SwToggleButton isQuiet isSelected={app.screen == 'page'} onPress={() => app.navigateToPages()}>Knowledge</SwToggleButton>
                                 {/* <SwToggleButton isQuiet isSelected={app.screen == 'activity'} onPress={() => app.navigateToActivity()}>Activity</SwToggleButton> */}
                                 {/* <SwToggleButton isQuiet isDisabled>Vault</SwToggleButton>
                                 <SwToggleButton isQuiet isDisabled>Integrations</SwToggleButton> */}

@@ -10,9 +10,9 @@ import {
   WorkflowCreateDto as WorkflowCreateDtoMapper,
   BulkResponseCreateDto as BulkResponseCreateDtoMapper,
   ReviewCreateDto as ReviewCreateDtoMapper,
-  RunbookCreateDto as RunbookCreateDtoMapper,
-  RunbookUpdateDto as RunbookUpdateDtoMapper,
-  RunbookMoveDto as RunbookMoveDtoMapper,
+  PageCreateDto as PageCreateDtoMapper,
+  PageUpdateDto as PageUpdateDtoMapper,
+  PageMoveDto as PageMoveDtoMapper,
   CreateSecretDto as CreateSecretDtoMapper,
   WorkspaceCreateDto as WorkspaceCreateDtoMapper,
 } from "../models/mappers";
@@ -335,13 +335,13 @@ export const workspaceId: OperationURLParameter = {
 
 export const body6: OperationParameter = {
   parameterPath: "body",
-  mapper: RunbookCreateDtoMapper,
+  mapper: PageCreateDtoMapper,
 };
 
-export const runbookId: OperationURLParameter = {
-  parameterPath: "runbookId",
+export const pageId: OperationURLParameter = {
+  parameterPath: "pageId",
   mapper: {
-    serializedName: "runbookId",
+    serializedName: "pageId",
     required: true,
     type: {
       name: "Uuid",
@@ -351,12 +351,12 @@ export const runbookId: OperationURLParameter = {
 
 export const body7: OperationParameter = {
   parameterPath: "body",
-  mapper: RunbookUpdateDtoMapper,
+  mapper: PageUpdateDtoMapper,
 };
 
 export const body8: OperationParameter = {
   parameterPath: "body",
-  mapper: RunbookMoveDtoMapper,
+  mapper: PageMoveDtoMapper,
 };
 
 export const search: OperationQueryParameter = {

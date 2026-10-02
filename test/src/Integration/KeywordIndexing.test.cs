@@ -15,27 +15,27 @@ public class KeywordIndexingTests(ServerIntegrationFixture fixture)
     public async Task PublishAndRename_NoModel_PreservesKeywordSearchAndTenantIsolation()
     {
         var auth = fixture.Authorization;
-        var runbook = await AuthorizationTestRunbooks.CreateAsync(
+        var runbook = await AuthorizationTestPages.CreateAsync(
             fixture.Factory, auth, auth.OrganizationAId, auth.OrganizationAUser, "keyword initial title");
         using var client = auth.CreateClient(fixture.Factory, auth.OrganizationAUser);
 
         await PublishAsync(client, auth.OrganizationAId, runbook, "uniquepublishedword recovery instructions");
         var results = await SearchAsync(client, auth.OrganizationAId, "uniquepublishedword");
-        Assert.Contains(results, result => result.RunbookId == runbook.Id && result.Text.Contains("uniquepublishedword"));
+        Assert.Contains(results, result => result.PageId == runbook.Id && result.Text.Contains("uniquepublishedword"));
         await AssertNoEmbeddingAsync(runbook.DocId);
 
         var renamed = await client.PutAsJsonAsync(
-            $"/api/v1/orgs/{auth.OrganizationAId}/runbooks/{runbook.Id}",
-            new RunbookUpdateDto { Name = "uniquerenamedtitle" });
+            $"/api/v1/orgs/{auth.OrganizationAId}/pages/{runbook.Id}",
+            new PageUpdateDto { Name = "uniquerenamedtitle" });
         renamed.EnsureSuccessStatusCode();
-        Assert.Contains(await SearchAsync(client, auth.OrganizationAId, "uniquerenamedtitle"), result => result.RunbookId == runbook.Id);
-        Assert.Contains(await SearchAsync(client, auth.OrganizationAId, "uniquepublishedword"), result => result.RunbookId == runbook.Id);
+        Assert.Contains(await SearchAsync(client, auth.OrganizationAId, "uniquerenamedtitle"), result => result.PageId == runbook.Id);
+        Assert.Contains(await SearchAsync(client, auth.OrganizationAId, "uniquepublishedword"), result => result.PageId == runbook.Id);
 
         using var bothClient = auth.CreateClient(fixture.Factory, auth.BothOrganizationsUser);
-        Assert.DoesNotContain(await SearchAsync(bothClient, auth.OrganizationBId, "uniquepublishedword"), result => result.RunbookId == runbook.Id);
+        Assert.DoesNotContain(await SearchAsync(bothClient, auth.OrganizationBId, "uniquepublishedword"), result => result.PageId == runbook.Id);
         await PublishAsync(client, auth.OrganizationAId, runbook, "uniquereplacementword");
-        Assert.DoesNotContain(await SearchAsync(client, auth.OrganizationAId, "uniquepublishedword"), result => result.RunbookId == runbook.Id);
-        Assert.Contains(await SearchAsync(client, auth.OrganizationAId, "uniquereplacementword"), result => result.RunbookId == runbook.Id);
+        Assert.DoesNotContain(await SearchAsync(client, auth.OrganizationAId, "uniquepublishedword"), result => result.PageId == runbook.Id);
+        Assert.Contains(await SearchAsync(client, auth.OrganizationAId, "uniquereplacementword"), result => result.PageId == runbook.Id);
         await AssertNoEmbeddingAsync(runbook.DocId);
     }
 
@@ -43,13 +43,13 @@ public class KeywordIndexingTests(ServerIntegrationFixture fixture)
     public async Task ExistingVectors_DisabledMode_PreservesMetadataInvalidatesPublicationAndCleansDeletion()
     {
         var auth = fixture.Authorization;
-        var runbook = await AuthorizationTestRunbooks.CreateAsync(
+        var runbook = await AuthorizationTestPages.CreateAsync(
             fixture.Factory, auth, auth.OrganizationAId, auth.OrganizationAUser, "keyword vector lifecycle");
         using var client = auth.CreateClient(fixture.Factory, auth.OrganizationAUser);
         var embeddingId = await SeedEmbeddingAsync(runbook.DocId);
         var rename = await client.PutAsJsonAsync(
-            $"/api/v1/orgs/{auth.OrganizationAId}/runbooks/{runbook.Id}",
-            new RunbookUpdateDto { Name = "keyword preserved vectors" });
+            $"/api/v1/orgs/{auth.OrganizationAId}/pages/{runbook.Id}",
+            new PageUpdateDto { Name = "keyword preserved vectors" });
         rename.EnsureSuccessStatusCode();
         await using (var scope = fixture.Factory.Services.CreateAsyncScope())
         {
@@ -65,12 +65,12 @@ public class KeywordIndexingTests(ServerIntegrationFixture fixture)
         await AssertNoChunksAsync(embeddingId);
 
         embeddingId = await SeedEmbeddingAsync(runbook.DocId);
-        var delete = await client.DeleteAsync($"/api/v1/orgs/{auth.OrganizationAId}/runbooks/{runbook.Id}");
+        var delete = await client.DeleteAsync($"/api/v1/orgs/{auth.OrganizationAId}/pages/{runbook.Id}");
         delete.EnsureSuccessStatusCode();
         await AssertNoEmbeddingAsync(runbook.DocId);
         await AssertNoChunksAsync(embeddingId);
 
-        var documentOnly = await AuthorizationTestRunbooks.CreateAsync(
+        var documentOnly = await AuthorizationTestPages.CreateAsync(
             fixture.Factory, auth, auth.OrganizationAId, auth.OrganizationAUser, "keyword document cascade");
         embeddingId = await SeedEmbeddingAsync(documentOnly.DocId);
         await using (var scope = fixture.Factory.Services.CreateAsyncScope())
@@ -106,7 +106,7 @@ public class KeywordIndexingTests(ServerIntegrationFixture fixture)
         return id;
     }
 
-    private async Task PublishAsync(HttpClient client, int orgId, RunbookDto runbook, string text)
+    private async Task PublishAsync(HttpClient client, int orgId, PageDto runbook, string text)
     {
         await using (var scope = fixture.Factory.Services.CreateAsyncScope())
         {
@@ -122,12 +122,12 @@ public class KeywordIndexingTests(ServerIntegrationFixture fixture)
             });
             await db.SaveChangesAsync();
         }
-        var response = await client.PostAsync($"/api/v1/orgs/{orgId}/runbooks/{runbook.Id}/publish", null);
+        var response = await client.PostAsync($"/api/v1/orgs/{orgId}/pages/{runbook.Id}/publish", null);
         response.EnsureSuccessStatusCode();
     }
 
-    private static async Task<List<RunbookFtsDto>> SearchAsync(HttpClient client, int orgId, string query) =>
-        (await client.GetFromJsonAsync<List<RunbookFtsDto>>($"/api/v1/orgs/{orgId}/runbooks/search?search={query}"))!;
+    private static async Task<List<PageFtsDto>> SearchAsync(HttpClient client, int orgId, string query) =>
+        (await client.GetFromJsonAsync<List<PageFtsDto>>($"/api/v1/orgs/{orgId}/pages/search?search={query}"))!;
 
     private async Task AssertNoEmbeddingAsync(Guid documentId)
     {

@@ -87,7 +87,7 @@ public class OpenAiEmbeddingClientTests
         var exception = await Assert.ThrowsAsync<InvalidDataException>(() => services.GetRequiredService<OpenAiEmbeddingClient>()
             .EmbedQueryAsync("0"));
 
-        Assert.True(RunbookSearchService.ShouldFallBackToFullText(exception));
+        Assert.True(PageSearchService.ShouldFallBackToFullText(exception));
     }
 
     [Fact]

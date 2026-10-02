@@ -48,8 +48,8 @@ const router = createBrowserRouter([
         element: (<Wrapper/>)
     },
     {
-        path: RoutePath.EditRunbook,
-        element: <Wrapper routePath={RoutePath.EditRunbook}/>
+        path: RoutePath.EditPage,
+        element: <Wrapper routePath={RoutePath.EditPage}/>
     },
     {
         path: RoutePath.Execution,

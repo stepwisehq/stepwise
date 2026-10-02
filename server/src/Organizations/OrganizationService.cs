@@ -36,7 +36,7 @@ public class OrganizationService {
             Key = "default",
             Org = org,
             IsDefault = true,
-            RunbookContainer = new()
+            PageContainer = new()
         };
     }
 }

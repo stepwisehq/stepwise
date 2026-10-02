@@ -977,6 +977,421 @@ namespace StepWise.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("StepWise.Data.Models.Page", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CurrentPublicationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("current_publication_id");
+
+                    b.Property<Guid>("DocId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("doc_id");
+
+                    b.Property<Guid>("ItemContainerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("item_container_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("parent_id");
+
+                    b.Property<string>("Rank")
+                        .HasColumnType("text")
+                        .HasColumnName("rank");
+
+                    b.Property<Guid>("RankContainerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rank_container_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("WorkflowId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("workflow_id");
+
+                    b.Property<int>("WorkspaceId")
+                        .HasColumnType("integer")
+                        .HasColumnName("workspace_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pages");
+
+                    b.HasIndex("AuthorId")
+                        .HasDatabaseName("ix_pages_author_id");
+
+                    b.HasIndex("DocId")
+                        .HasDatabaseName("ix_pages_doc_id");
+
+                    b.HasIndex("ItemContainerId")
+                        .HasDatabaseName("ix_pages_item_container_id");
+
+                    b.HasIndex("OrgId")
+                        .HasDatabaseName("ix_pages_org_id");
+
+                    b.HasIndex("ParentId")
+                        .HasDatabaseName("ix_pages_parent_id");
+
+                    b.HasIndex("Rank")
+                        .HasDatabaseName("ix_pages_rank");
+
+                    b.HasIndex("WorkflowId")
+                        .HasDatabaseName("ix_pages_workflow_id");
+
+                    b.HasIndex("WorkspaceId")
+                        .HasDatabaseName("ix_pages_workspace_id");
+
+                    b.HasIndex("Id", "CurrentPublicationId")
+                        .HasDatabaseName("ix_pages_id_current_publication_id");
+
+                    b.ToTable("pages", t =>
+                        {
+                            t.Property("Id")
+                                .HasColumnName("id");
+
+                            t.Property("AuthorId")
+                                .HasColumnName("author_id");
+
+                            t.Property("CreatedAt")
+                                .HasColumnName("created_at");
+
+                            t.Property("CurrentPublicationId")
+                                .HasColumnName("current_publication_id");
+
+                            t.Property("DocId")
+                                .HasColumnName("doc_id");
+
+                            t.Property("ItemContainerId")
+                                .HasColumnName("item_container_id");
+
+                            t.Property("Name")
+                                .HasColumnName("name");
+
+                            t.Property("OrgId")
+                                .HasColumnName("org_id");
+
+                            t.Property("ParentId")
+                                .HasColumnName("parent_id");
+
+                            t.Property("Rank")
+                                .HasColumnName("rank");
+
+                            t.Property("RankContainerId")
+                                .HasColumnName("rank_container_id");
+
+                            t.Property("UpdatedAt")
+                                .HasColumnName("updated_at");
+
+                            t.Property("WorkflowId")
+                                .HasColumnName("workflow_id");
+
+                            t.Property("WorkspaceId")
+                                .HasColumnName("workspace_id");
+                        });
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.RunbookExecution", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.Property<Guid>("PageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("page_id");
+
+                    b.Property<Guid>("PublicationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("publication_id");
+
+                    b.Property<Guid>("RunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("run_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_runbook_executions");
+
+                    b.HasIndex("OrgId")
+                        .HasDatabaseName("ix_runbook_executions_org_id");
+
+                    b.HasIndex("RunId")
+                        .HasDatabaseName("ix_runbook_executions_run_id");
+
+                    b.HasIndex("PageId", "PublicationId")
+                        .HasDatabaseName("ix_runbook_executions_page_id_publication_id");
+
+                    b.ToTable("runbook_executions", t =>
+                        {
+                            t.Property("Id")
+                                .HasColumnName("id");
+
+                            t.Property("CreatedAt")
+                                .HasColumnName("created_at");
+
+                            t.Property("OrgId")
+                                .HasColumnName("org_id");
+
+                            t.Property("PageId")
+                                .HasColumnName("page_id");
+
+                            t.Property("PublicationId")
+                                .HasColumnName("publication_id");
+
+                            t.Property("RunId")
+                                .HasColumnName("run_id");
+
+                            t.Property("UpdatedAt")
+                                .HasColumnName("updated_at");
+                        });
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.PageFts", b =>
+                {
+                    b.Property<Guid>("PageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("page_id");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.PrimitiveCollection<List<Guid>>("ContributorIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("contributor_ids");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DocString")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("doc_string");
+
+                    b.Property<int?>("IndexedDocVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("indexed_doc_version");
+
+                    b.Property<bool>("IsRunbook")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_runbook");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.Property<DateTime>("PageCreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("page_created_at");
+
+                    b.Property<DateTime?>("PageUpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("page_updated_at");
+
+                    b.Property<NpgsqlTsVector>("SearchVector")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("tsvector")
+                        .HasColumnName("search_vector")
+                        .HasAnnotation("Npgsql:TsVectorConfig", "english")
+                        .HasAnnotation("Npgsql:TsVectorProperties", new[] { "Name", "DocString" });
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("WorkspaceId")
+                        .HasColumnType("integer")
+                        .HasColumnName("workspace_id");
+
+                    b.HasKey("PageId")
+                        .HasName("pk_page_fts");
+
+                    b.HasIndex("WorkspaceId")
+                        .HasDatabaseName("ix_page_fts_workspace_id");
+
+                    b.HasIndex("OrgId", "WorkspaceId", "Name", "AuthorId", "ContributorIds", "PageCreatedAt", "PageUpdatedAt", "SearchVector")
+                        .HasDatabaseName("ix_page_fts_search");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("OrgId", "WorkspaceId", "Name", "AuthorId", "ContributorIds", "PageCreatedAt", "PageUpdatedAt", "SearchVector"), "GIN");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("OrgId", "WorkspaceId", "Name", "AuthorId", "ContributorIds", "PageCreatedAt", "PageUpdatedAt", "SearchVector"), new[] { null, null, "gin_trgm_ops", null, null, null, null, null });
+
+                    b.ToTable("page_fts", t =>
+                        {
+                            t.Property("PageId")
+                                .HasColumnName("page_id");
+
+                            t.Property("AuthorId")
+                                .HasColumnName("author_id");
+
+                            t.Property("ContributorIds")
+                                .HasColumnName("contributor_ids");
+
+                            t.Property("CreatedAt")
+                                .HasColumnName("created_at");
+
+                            t.Property("DocString")
+                                .HasColumnName("doc_string");
+
+                            t.Property("IndexedDocVersion")
+                                .HasColumnName("indexed_doc_version");
+
+                            t.Property("IsRunbook")
+                                .HasColumnName("is_runbook");
+
+                            t.Property("Name")
+                                .HasColumnName("name");
+
+                            t.Property("OrgId")
+                                .HasColumnName("org_id");
+
+                            t.Property("PageCreatedAt")
+                                .HasColumnName("page_created_at");
+
+                            t.Property("PageUpdatedAt")
+                                .HasColumnName("page_updated_at");
+
+                            t.Property("SearchVector")
+                                .HasColumnName("search_vector");
+
+                            t.Property("UpdatedAt")
+                                .HasColumnName("updated_at");
+
+                            t.Property("WorkspaceId")
+                                .HasColumnName("workspace_id");
+                        });
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.PagePublication", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("DocId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("doc_id");
+
+                    b.Property<int>("DocVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("doc_version");
+
+                    b.Property<int>("OrgId")
+                        .HasColumnType("integer")
+                        .HasColumnName("org_id");
+
+                    b.Property<Guid>("PageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("page_id");
+
+                    b.Property<DateTime>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<Guid>("PublishedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("published_by_id");
+
+                    b.Property<Guid?>("WorkflowId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("workflow_id");
+
+                    b.Property<int?>("WorkflowRevision")
+                        .HasColumnType("integer")
+                        .HasColumnName("workflow_revision");
+
+                    b.HasKey("Id")
+                        .HasName("pk_page_publications");
+
+                    b.HasAlternateKey("PageId", "Id")
+                        .HasName("ak_page_publications_page_id_id");
+
+                    b.HasIndex("OrgId")
+                        .HasDatabaseName("ix_page_publications_org_id");
+
+                    b.HasIndex("PublishedById")
+                        .HasDatabaseName("ix_page_publications_published_by_id");
+
+                    b.HasIndex("DocId", "DocVersion")
+                        .HasDatabaseName("ix_page_publications_doc_id_doc_version");
+
+                    b.HasIndex("WorkflowId", "WorkflowRevision")
+                        .HasDatabaseName("ix_page_publications_workflow_id_workflow_revision");
+
+                    b.ToTable("page_publications", t =>
+                        {
+                            t.HasCheckConstraint("ck_page_publications_workflow_pair", "(workflow_id IS NULL) = (workflow_revision IS NULL)");
+
+                            t.Property("Id")
+                                .HasColumnName("id");
+
+                            t.Property("DocId")
+                                .HasColumnName("doc_id");
+
+                            t.Property("DocVersion")
+                                .HasColumnName("doc_version");
+
+                            t.Property("OrgId")
+                                .HasColumnName("org_id");
+
+                            t.Property("PageId")
+                                .HasColumnName("page_id");
+
+                            t.Property("PublishedAt")
+                                .HasColumnName("published_at");
+
+                            t.Property("PublishedById")
+                                .HasColumnName("published_by_id");
+
+                            t.Property("WorkflowId")
+                                .HasColumnName("workflow_id");
+
+                            t.Property("WorkflowRevision")
+                                .HasColumnName("workflow_revision");
+                        });
+                });
+
             modelBuilder.Entity("StepWise.Data.Models.Quartz.BlobTrigger", b =>
                 {
                     b.Property<string>("sched_name")
@@ -1703,424 +2118,6 @@ namespace StepWise.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("StepWise.Data.Models.Runbook", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<Guid>("AuthorId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("author_id");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<Guid>("DocId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("doc_id");
-
-                    b.Property<Guid>("ItemContainerId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("item_container_id");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("name");
-
-                    b.Property<int>("OrgId")
-                        .HasColumnType("integer")
-                        .HasColumnName("org_id");
-
-                    b.Property<Guid?>("ParentId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("parent_id");
-
-                    b.Property<string>("Rank")
-                        .HasColumnType("text")
-                        .HasColumnName("rank");
-
-                    b.Property<Guid>("RankContainerId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("rank_container_id");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at");
-
-                    b.Property<Guid>("WorkflowId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("workflow_id");
-
-                    b.Property<int>("WorkflowRevision")
-                        .HasColumnType("integer")
-                        .HasColumnName("workflow_revision");
-
-                    b.Property<int>("WorkspaceId")
-                        .HasColumnType("integer")
-                        .HasColumnName("workspace_id");
-
-                    b.HasKey("Id")
-                        .HasName("pk_runbooks");
-
-                    b.HasIndex("AuthorId")
-                        .HasDatabaseName("ix_runbooks_author_id");
-
-                    b.HasIndex("DocId")
-                        .HasDatabaseName("ix_runbooks_doc_id");
-
-                    b.HasIndex("ItemContainerId")
-                        .HasDatabaseName("ix_runbooks_item_container_id");
-
-                    b.HasIndex("OrgId")
-                        .HasDatabaseName("ix_runbooks_org_id");
-
-                    b.HasIndex("ParentId")
-                        .HasDatabaseName("ix_runbooks_parent_id");
-
-                    b.HasIndex("Rank")
-                        .HasDatabaseName("ix_runbooks_rank");
-
-                    b.HasIndex("WorkflowId")
-                        .HasDatabaseName("ix_runbooks_workflow_id");
-
-                    b.HasIndex("WorkspaceId")
-                        .HasDatabaseName("ix_runbooks_workspace_id");
-
-                    b.ToTable("runbooks", t =>
-                        {
-                            t.Property("Id")
-                                .HasColumnName("id");
-
-                            t.Property("AuthorId")
-                                .HasColumnName("author_id");
-
-                            t.Property("CreatedAt")
-                                .HasColumnName("created_at");
-
-                            t.Property("DocId")
-                                .HasColumnName("doc_id");
-
-                            t.Property("ItemContainerId")
-                                .HasColumnName("item_container_id");
-
-                            t.Property("Name")
-                                .HasColumnName("name");
-
-                            t.Property("OrgId")
-                                .HasColumnName("org_id");
-
-                            t.Property("ParentId")
-                                .HasColumnName("parent_id");
-
-                            t.Property("Rank")
-                                .HasColumnName("rank");
-
-                            t.Property("RankContainerId")
-                                .HasColumnName("rank_container_id");
-
-                            t.Property("UpdatedAt")
-                                .HasColumnName("updated_at");
-
-                            t.Property("WorkflowId")
-                                .HasColumnName("workflow_id");
-
-                            t.Property("WorkflowRevision")
-                                .HasColumnName("workflow_revision");
-
-                            t.Property("WorkspaceId")
-                                .HasColumnName("workspace_id");
-                        });
-                });
-
-            modelBuilder.Entity("StepWise.Data.Models.RunbookFts", b =>
-                {
-                    b.Property<Guid>("RunbookId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("runbook_id");
-
-                    b.Property<Guid>("AuthorId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("author_id");
-
-                    b.PrimitiveCollection<List<Guid>>("ContributorIds")
-                        .IsRequired()
-                        .HasColumnType("uuid[]")
-                        .HasColumnName("contributor_ids");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<string>("DocString")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("doc_string");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("name");
-
-                    b.Property<int>("OrgId")
-                        .HasColumnType("integer")
-                        .HasColumnName("org_id");
-
-                    b.Property<DateTime>("RunbookCreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("runbook_created_at");
-
-                    b.Property<DateTime?>("RunbookUpdatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("runbook_updated_at");
-
-                    b.Property<NpgsqlTsVector>("SearchVector")
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("tsvector")
-                        .HasColumnName("search_vector")
-                        .HasAnnotation("Npgsql:TsVectorConfig", "english")
-                        .HasAnnotation("Npgsql:TsVectorProperties", new[] { "Name", "DocString" });
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at");
-
-                    b.Property<int>("WorkspaceId")
-                        .HasColumnType("integer")
-                        .HasColumnName("workspace_id");
-
-                    b.HasKey("RunbookId")
-                        .HasName("pk_runbook_fts");
-
-                    b.HasIndex("WorkspaceId")
-                        .HasDatabaseName("ix_runbook_fts_workspace_id");
-
-                    b.HasIndex("OrgId", "WorkspaceId", "Name", "AuthorId", "ContributorIds", "RunbookCreatedAt", "RunbookUpdatedAt", "SearchVector")
-                        .HasDatabaseName("ix_runbook_fts_search");
-
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("OrgId", "WorkspaceId", "Name", "AuthorId", "ContributorIds", "RunbookCreatedAt", "RunbookUpdatedAt", "SearchVector"), "GIN");
-                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("OrgId", "WorkspaceId", "Name", "AuthorId", "ContributorIds", "RunbookCreatedAt", "RunbookUpdatedAt", "SearchVector"), new[] { null, null, "gin_trgm_ops", null, null, null, null, null });
-
-                    b.ToTable("runbook_fts", t =>
-                        {
-                            t.Property("RunbookId")
-                                .HasColumnName("runbook_id");
-
-                            t.Property("AuthorId")
-                                .HasColumnName("author_id");
-
-                            t.Property("ContributorIds")
-                                .HasColumnName("contributor_ids");
-
-                            t.Property("CreatedAt")
-                                .HasColumnName("created_at");
-
-                            t.Property("DocString")
-                                .HasColumnName("doc_string");
-
-                            t.Property("Name")
-                                .HasColumnName("name");
-
-                            t.Property("OrgId")
-                                .HasColumnName("org_id");
-
-                            t.Property("RunbookCreatedAt")
-                                .HasColumnName("runbook_created_at");
-
-                            t.Property("RunbookUpdatedAt")
-                                .HasColumnName("runbook_updated_at");
-
-                            t.Property("SearchVector")
-                                .HasColumnName("search_vector");
-
-                            t.Property("UpdatedAt")
-                                .HasColumnName("updated_at");
-
-                            t.Property("WorkspaceId")
-                                .HasColumnName("workspace_id");
-                        });
-                });
-
-            modelBuilder.Entity("StepWise.Data.Models.RunbookPublication", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<Guid>("DocSnapshotDocId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("doc_snapshot_doc_id");
-
-                    b.Property<int>("DocSnapshotVersion")
-                        .HasColumnType("integer")
-                        .HasColumnName("doc_snapshot_version");
-
-                    b.Property<int>("OrgId")
-                        .HasColumnType("integer")
-                        .HasColumnName("org_id");
-
-                    b.Property<Guid>("RunbookId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("runbook_id");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at");
-
-                    b.Property<Guid>("WorkflowId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("workflow_id");
-
-                    b.Property<int>("WorkflowRevision")
-                        .HasColumnType("integer")
-                        .HasColumnName("workflow_revision");
-
-                    b.HasKey("Id")
-                        .HasName("pk_runbook_publications");
-
-                    b.HasIndex("OrgId")
-                        .HasDatabaseName("ix_runbook_publications_org_id");
-
-                    b.HasIndex("RunbookId")
-                        .HasDatabaseName("ix_runbook_publications_runbook_id");
-
-                    b.HasIndex("WorkflowId")
-                        .HasDatabaseName("ix_runbook_publications_workflow_id");
-
-                    b.HasIndex("DocSnapshotDocId", "DocSnapshotVersion")
-                        .HasDatabaseName("ix_runbook_publications_doc_snapshot");
-
-                    b.ToTable("runbook_publications", t =>
-                        {
-                            t.Property("Id")
-                                .HasColumnName("id");
-
-                            t.Property("CreatedAt")
-                                .HasColumnName("created_at");
-
-                            t.Property("DocSnapshotDocId")
-                                .HasColumnName("doc_snapshot_doc_id");
-
-                            t.Property("DocSnapshotVersion")
-                                .HasColumnName("doc_snapshot_version");
-
-                            t.Property("OrgId")
-                                .HasColumnName("org_id");
-
-                            t.Property("RunbookId")
-                                .HasColumnName("runbook_id");
-
-                            t.Property("UpdatedAt")
-                                .HasColumnName("updated_at");
-
-                            t.Property("WorkflowId")
-                                .HasColumnName("workflow_id");
-
-                            t.Property("WorkflowRevision")
-                                .HasColumnName("workflow_revision");
-                        });
-                });
-
-            modelBuilder.Entity("StepWise.Data.Models.RunbookRun", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<Guid>("DocId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("doc_id");
-
-                    b.Property<int>("DocVersion")
-                        .HasColumnType("integer")
-                        .HasColumnName("doc_version");
-
-                    b.Property<int>("OrgId")
-                        .HasColumnType("integer")
-                        .HasColumnName("org_id");
-
-                    b.Property<Guid>("RunId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("run_id");
-
-                    b.Property<Guid>("RunbookId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("runbook_id");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at");
-
-                    b.Property<Guid>("WorkflowId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("workflow_id");
-
-                    b.Property<int>("WorkflowRevision")
-                        .HasColumnType("integer")
-                        .HasColumnName("workflow_revision");
-
-                    b.HasKey("Id")
-                        .HasName("pk_runbook_runs");
-
-                    b.HasIndex("OrgId")
-                        .HasDatabaseName("ix_runbook_runs_org_id");
-
-                    b.HasIndex("RunId")
-                        .HasDatabaseName("ix_runbook_runs_run_id");
-
-                    b.HasIndex("RunbookId")
-                        .HasDatabaseName("ix_runbook_runs_runbook_id");
-
-                    b.HasIndex("DocId", "DocVersion")
-                        .HasDatabaseName("ix_runbook_runs_doc_id_doc_version");
-
-                    b.ToTable("runbook_runs", t =>
-                        {
-                            t.Property("Id")
-                                .HasColumnName("id");
-
-                            t.Property("CreatedAt")
-                                .HasColumnName("created_at");
-
-                            t.Property("DocId")
-                                .HasColumnName("doc_id");
-
-                            t.Property("DocVersion")
-                                .HasColumnName("doc_version");
-
-                            t.Property("OrgId")
-                                .HasColumnName("org_id");
-
-                            t.Property("RunId")
-                                .HasColumnName("run_id");
-
-                            t.Property("RunbookId")
-                                .HasColumnName("runbook_id");
-
-                            t.Property("UpdatedAt")
-                                .HasColumnName("updated_at");
-
-                            t.Property("WorkflowId")
-                                .HasColumnName("workflow_id");
-
-                            t.Property("WorkflowRevision")
-                                .HasColumnName("workflow_revision");
-                        });
-                });
-
             modelBuilder.Entity("StepWise.Data.Models.StepWiseSystem", b =>
                 {
                     b.Property<int>("Id")
@@ -2218,9 +2215,9 @@ namespace StepWise.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("org_id");
 
-                    b.Property<Guid>("RunbookContainerId")
+                    b.Property<Guid>("PageContainerId")
                         .HasColumnType("uuid")
-                        .HasColumnName("runbook_container_id");
+                        .HasColumnName("page_container_id");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -2229,8 +2226,8 @@ namespace StepWise.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_workspaces");
 
-                    b.HasIndex("RunbookContainerId")
-                        .HasDatabaseName("ix_workspaces_runbook_container_id");
+                    b.HasIndex("PageContainerId")
+                        .HasDatabaseName("ix_workspaces_page_container_id");
 
                     b.HasIndex("OrgId", "Key")
                         .IsUnique()
@@ -2260,8 +2257,8 @@ namespace StepWise.Data.Migrations
                             t.Property("OrgId")
                                 .HasColumnName("org_id");
 
-                            t.Property("RunbookContainerId")
-                                .HasColumnName("runbook_container_id");
+                            t.Property("PageContainerId")
+                                .HasColumnName("page_container_id");
 
                             t.Property("UpdatedAt")
                                 .HasColumnName("updated_at");
@@ -3516,56 +3513,63 @@ namespace StepWise.Data.Migrations
                     b.Navigation("Blob");
                 });
 
-            modelBuilder.Entity("StepWise.Data.Models.Runbook", b =>
+            modelBuilder.Entity("StepWise.Data.Models.Page", b =>
                 {
                     b.HasOne("StepWise.Data.Models.ApplicationUser", "Author")
                         .WithMany()
                         .HasForeignKey("AuthorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_runbooks_users_author_id");
+                        .HasConstraintName("fk_pages_users_author_id");
 
                     b.HasOne("StepWise.Data.Models.Doc", "Doc")
                         .WithMany()
                         .HasForeignKey("DocId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_runbooks_docs_doc_id");
+                        .HasConstraintName("fk_pages_docs_doc_id");
 
                     b.HasOne("StepWise.Data.Models.ItemContainer", "ItemContainer")
                         .WithMany()
                         .HasForeignKey("ItemContainerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_runbooks_item_containers_item_container_id");
+                        .HasConstraintName("fk_pages_item_containers_item_container_id");
 
                     b.HasOne("StepWise.Data.Models.Organization", "Org")
                         .WithMany()
                         .HasForeignKey("OrgId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_runbooks_orgs_org_id");
+                        .HasConstraintName("fk_pages_orgs_org_id");
 
-                    b.HasOne("StepWise.Data.Models.Runbook", "Parent")
+                    b.HasOne("StepWise.Data.Models.Page", "Parent")
                         .WithMany()
                         .HasForeignKey("ParentId")
-                        .HasConstraintName("fk_runbooks_runbooks_parent_id");
+                        .HasConstraintName("fk_pages_pages_parent_id");
 
                     b.HasOne("StepWise.Orchestration.Workflow", "Workflow")
                         .WithMany()
                         .HasForeignKey("WorkflowId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_runbooks_workflows_workflow_id");
+                        .HasConstraintName("fk_pages_workflows_workflow_id");
 
                     b.HasOne("StepWise.Data.Models.Workspace", "Workspace")
                         .WithMany()
                         .HasForeignKey("WorkspaceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_runbooks_workspaces_workspace_id");
+                        .HasConstraintName("fk_pages_workspaces_workspace_id");
+
+                    b.HasOne("StepWise.Data.Models.PagePublication", "CurrentPublication")
+                        .WithMany()
+                        .HasForeignKey("Id", "CurrentPublicationId")
+                        .HasPrincipalKey("PageId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_pages_page_publications_id_current_publication_id");
 
                     b.Navigation("Author");
+
+                    b.Navigation("CurrentPublication");
 
                     b.Navigation("Doc");
 
@@ -3580,112 +3584,121 @@ namespace StepWise.Data.Migrations
                     b.Navigation("Workspace");
                 });
 
-            modelBuilder.Entity("StepWise.Data.Models.RunbookFts", b =>
+            modelBuilder.Entity("StepWise.Data.Models.RunbookExecution", b =>
                 {
                     b.HasOne("StepWise.Data.Models.Organization", "Org")
                         .WithMany()
                         .HasForeignKey("OrgId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_runbook_fts_orgs_org_id");
+                        .HasConstraintName("fk_runbook_executions_orgs_org_id");
 
-                    b.HasOne("StepWise.Data.Models.Runbook", "Runbook")
-                        .WithOne()
-                        .HasForeignKey("StepWise.Data.Models.RunbookFts", "RunbookId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_runbook_fts_runbooks_runbook_id");
-
-                    b.HasOne("StepWise.Data.Models.Workspace", "Workspace")
+                    b.HasOne("StepWise.Data.Models.Page", "Page")
                         .WithMany()
-                        .HasForeignKey("WorkspaceId")
+                        .HasForeignKey("PageId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_runbook_fts_workspaces_workspace_id");
-
-                    b.Navigation("Org");
-
-                    b.Navigation("Runbook");
-
-                    b.Navigation("Workspace");
-                });
-
-            modelBuilder.Entity("StepWise.Data.Models.RunbookPublication", b =>
-                {
-                    b.HasOne("StepWise.Data.Models.Organization", "Org")
-                        .WithMany()
-                        .HasForeignKey("OrgId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_runbook_publications_orgs_org_id");
-
-                    b.HasOne("StepWise.Data.Models.Runbook", "Runbook")
-                        .WithMany()
-                        .HasForeignKey("RunbookId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_runbook_publications_runbooks_runbook_id");
-
-                    b.HasOne("StepWise.Orchestration.Workflow", "Workflow")
-                        .WithMany()
-                        .HasForeignKey("WorkflowId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_runbook_publications_workflows_workflow_id");
-
-                    b.HasOne("StepWise.Data.Models.DocSnapshot", "DocSnapshot")
-                        .WithMany()
-                        .HasForeignKey("DocSnapshotDocId", "DocSnapshotVersion")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_runbook_publications_doc_snapshot");
-
-                    b.Navigation("DocSnapshot");
-
-                    b.Navigation("Org");
-
-                    b.Navigation("Runbook");
-
-                    b.Navigation("Workflow");
-                });
-
-            modelBuilder.Entity("StepWise.Data.Models.RunbookRun", b =>
-                {
-                    b.HasOne("StepWise.Data.Models.Organization", "Org")
-                        .WithMany()
-                        .HasForeignKey("OrgId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_runbook_runs_orgs_org_id");
+                        .HasConstraintName("fk_runbook_executions_pages_page_id");
 
                     b.HasOne("StepWise.Orchestration.Run", "Run")
                         .WithMany()
                         .HasForeignKey("RunId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_runbook_runs_wf_runs_run_id");
+                        .HasConstraintName("fk_runbook_executions_wf_runs_run_id");
 
-                    b.HasOne("StepWise.Data.Models.Runbook", "Runbook")
+                    b.HasOne("StepWise.Data.Models.PagePublication", "Publication")
                         .WithMany()
-                        .HasForeignKey("RunbookId")
+                        .HasForeignKey("PageId", "PublicationId")
+                        .HasPrincipalKey("PageId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_runbook_executions_page_publications_page_id_publication_id");
+
+                    b.Navigation("Org");
+
+                    b.Navigation("Page");
+
+                    b.Navigation("Publication");
+
+                    b.Navigation("Run");
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.PageFts", b =>
+                {
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
+                        .WithMany()
+                        .HasForeignKey("OrgId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_runbook_runs_runbooks_runbook_id");
+                        .HasConstraintName("fk_page_fts_orgs_org_id");
+
+                    b.HasOne("StepWise.Data.Models.Page", "Page")
+                        .WithOne()
+                        .HasForeignKey("StepWise.Data.Models.PageFts", "PageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_page_fts_pages_page_id");
+
+                    b.HasOne("StepWise.Data.Models.Workspace", "Workspace")
+                        .WithMany()
+                        .HasForeignKey("WorkspaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_page_fts_workspaces_workspace_id");
+
+                    b.Navigation("Org");
+
+                    b.Navigation("Page");
+
+                    b.Navigation("Workspace");
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.PagePublication", b =>
+                {
+                    b.HasOne("StepWise.Data.Models.Organization", "Org")
+                        .WithMany()
+                        .HasForeignKey("OrgId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_page_publications_orgs_org_id");
+
+                    b.HasOne("StepWise.Data.Models.Page", "Page")
+                        .WithMany("Publications")
+                        .HasForeignKey("PageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_page_publications_pages_page_id");
+
+                    b.HasOne("StepWise.Data.Models.ApplicationUser", "PublishedBy")
+                        .WithMany()
+                        .HasForeignKey("PublishedById")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_page_publications_users_published_by_id");
 
                     b.HasOne("StepWise.Data.Models.DocSnapshot", "DocSnapshot")
                         .WithMany()
                         .HasForeignKey("DocId", "DocVersion")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_runbook_runs_doc_snapshots_doc_id_doc_version");
+                        .HasConstraintName("fk_page_publications_doc_snapshots_doc_id_doc_version");
+
+                    b.HasOne("StepWise.Orchestration.WorkflowRevision", "Workflow")
+                        .WithMany()
+                        .HasForeignKey("WorkflowId", "WorkflowRevision")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_page_publications_wf_revisions_workflow_id_workflow_revision");
 
                     b.Navigation("DocSnapshot");
 
                     b.Navigation("Org");
 
-                    b.Navigation("Run");
+                    b.Navigation("Page");
 
-                    b.Navigation("Runbook");
+                    b.Navigation("PublishedBy");
+
+                    b.Navigation("Workflow");
                 });
 
             modelBuilder.Entity("StepWise.Data.Models.UserOrgMembership", b =>
@@ -3718,16 +3731,16 @@ namespace StepWise.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_workspaces_orgs_org_id");
 
-                    b.HasOne("StepWise.Data.Models.ItemContainer", "RunbookContainer")
+                    b.HasOne("StepWise.Data.Models.ItemContainer", "PageContainer")
                         .WithMany()
-                        .HasForeignKey("RunbookContainerId")
+                        .HasForeignKey("PageContainerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_workspaces_item_containers_runbook_container_id");
+                        .HasConstraintName("fk_workspaces_item_containers_page_container_id");
 
                     b.Navigation("Org");
 
-                    b.Navigation("RunbookContainer");
+                    b.Navigation("PageContainer");
                 });
 
             modelBuilder.Entity("StepWise.Orchestration.Input", b =>
@@ -3916,6 +3929,11 @@ namespace StepWise.Data.Migrations
                     b.Navigation("Commits");
 
                     b.Navigation("Snapshots");
+                });
+
+            modelBuilder.Entity("StepWise.Data.Models.Page", b =>
+                {
+                    b.Navigation("Publications");
                 });
 
             modelBuilder.Entity("StepWise.Orchestration.Run", b =>

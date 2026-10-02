@@ -7,10 +7,12 @@ import { StepWiseEditorContext } from "./context"
 import { SwButton } from "@/components"
 import { Link } from "./controls/Link"
 import { TableMenu } from "./controls/Table"
+import { useWorkspaceCtx } from "@/contexts"
 
 
 export const FormatBar = observer(() => {
     const editor = useContext(StepWiseEditorContext)
+    const workspace = useWorkspaceCtx()
 
     const isCursorInStep = editor?.proseCache.obj.containingNodeTypes.has(editor.state.schema.nodes['swStep'])
 
@@ -49,9 +51,14 @@ export const FormatBar = observer(() => {
                     <TableMenu/>
                 </div>
             </div>
-            <SwButton variant={isCursorInStep ? 'secondary' : 'primary'} size="sm" onPress={(evt) => {editor?.tipTap?.commands.toggleSwStep()}}>
+            {workspace.activePage?.isRunbook && <SwButton
+                aria-label={isCursorInStep ? 'Unwrap Step' : 'Create Step from selection'}
+                variant={isCursorInStep ? 'secondary' : 'primary'}
+                size="sm"
+                onPress={() => editor?.tipTap?.commands.toggleSwStep()}
+            >
                 {isCursorInStep ? 'Unwrap Step' : 'Create Step'}
-            </SwButton>
+            </SwButton>}
         </div>
 
     )

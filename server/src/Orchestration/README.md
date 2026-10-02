@@ -78,7 +78,7 @@ The major backend responsibilities are divided as follows:
 - [`JobService`](../Jobs/JobService.cs) persists task work and checks it out with PostgreSQL row locking.
 - [`MonitorLoop`](../Runner/MonitorLoop.cs) polls for task workloads, activates task plugins, and submits task results.
 - [`OrchestrationController`](Controller.cs) exposes workflow, run, response, review, attachment, and reporting endpoints.
-- [`RunbookService`](../Runbooks/RunbookService.cs) starts a workflow run together with a snapshot of a runbook's published document.
+- [`PageService`](../Pages/PageService.cs) starts a workflow run from the exact document and workflow revisions in a page publication.
 
 ## Workflow definitions and revisions
 
@@ -138,7 +138,7 @@ Paused describes execution, not a separate run status: a waiting run remains `Ru
 
 `OrchestrationService.CreateExecution` loads the latest workflow revision, resolves users referenced by input-step reviews, builds a `Run`, and invokes `Run.Execute`. This first invocation selects `StartAt` and continues until it reaches a hold or terminal result.
 
-Runbook execution wraps this operation with a snapshot of the published runbook document and stores the workflow ID and revision used by the resulting `RunbookRun`.
+Runbook execution wraps this operation with the selected page publication and stores the resulting run through `RunbookExecution`.
 
 ### Tick-to-hold execution
 

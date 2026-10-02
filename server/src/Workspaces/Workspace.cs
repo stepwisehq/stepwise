@@ -27,13 +27,13 @@ public class Workspace {
     IsDefault { get; set; } = false;
 
     public required ItemContainer
-    RunbookContainer { get; set; }
-    public Guid RunbookContainerId { get; set; }
+    PageContainer { get; set; }
+    public Guid PageContainerId { get; set; }
 
-    public void AddRunbook(Runbook runbook) {
-        runbook.Workspace = this;
-        if (runbook.Doc is not null) runbook.Doc.Workspace = this;
-        runbook.ItemContainer = RunbookContainer;
+    public void AddPage(Page page) {
+        page.Workspace = this;
+        if (page.Doc is not null) page.Doc.Workspace = this;
+        page.ItemContainer = PageContainer;
     }
 
     public DateTime

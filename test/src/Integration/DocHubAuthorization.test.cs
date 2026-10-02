@@ -110,6 +110,47 @@ public class DocHubAuthorizationTests(ServerIntegrationFixture fixture)
     }
 
     [Fact]
+    public async Task WorkflowStepCommit_DocumentPageRejectsAndRunbookAccepts()
+    {
+        var document = await AuthorizationTestPages.CreateAsync(
+            _factory,
+            _authorization,
+            _authorization.OrganizationAId,
+            _authorization.OrganizationAUser,
+            "document commit boundary",
+            isRunbook: false);
+        var runbook = await AuthorizationTestPages.CreateAsync(
+            _factory,
+            _authorization,
+            _authorization.OrganizationAId,
+            _authorization.OrganizationAUser,
+            "runbook commit boundary",
+            isRunbook: true);
+
+        await using var documentConnection = await ConnectToDocumentAsync(
+            _authorization.OrganizationAUser,
+            document.DocId,
+            mode: "write");
+        Assert.NotNull(await documentConnection.ReceiveInvocationAsync("Init", TimeSpan.FromSeconds(2)));
+        var documentCommit = CreateWorkflowStepCommit(document.DocId, $"document-{Guid.NewGuid():N}");
+        var rejected = await documentConnection.InvokeAsync("Commit", documentCommit);
+        Assert.Contains("Documents cannot contain workflow steps", rejected.GetProperty("error").GetString());
+
+        await using var runbookConnection = await ConnectToDocumentAsync(
+            _authorization.OrganizationAUser,
+            runbook.DocId,
+            mode: "write");
+        Assert.NotNull(await runbookConnection.ReceiveInvocationAsync("Init", TimeSpan.FromSeconds(2)));
+        var runbookCommit = CreateWorkflowStepCommit(runbook.DocId, $"runbook-{Guid.NewGuid():N}");
+        AssertCompletionSucceeded(await runbookConnection.InvokeAsync("Commit", runbookCommit));
+
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
+        Assert.False(await db.DocCommits.AnyAsync(candidate => candidate.Ref == documentCommit.Ref));
+        Assert.True(await db.DocCommits.AnyAsync(candidate => candidate.Ref == runbookCommit.Ref));
+    }
+
+    [Fact]
     public async Task HubMethods_WithoutMatchingClaim_DenyWithoutReadsWritesOrGroupMembership()
     {
         var documents = await CreateDocumentsAsync();
@@ -283,6 +324,51 @@ public class DocHubAuthorizationTests(ServerIntegrationFixture fixture)
             marker,
             content = new[] {new {type = "paragraph"}},
         });
+
+    private static CommitDto CreateWorkflowStepCommit(Guid documentId, string commitRef)
+    {
+        var stepId = Guid.NewGuid();
+        return new()
+        {
+            DocId = documentId,
+            Version = 0,
+            Ref = commitRef,
+            Steps = JsonSerializer.SerializeToElement(new object[]
+            {
+                new
+                {
+                    stepType = "replace",
+                    from = 0,
+                    to = 2,
+                    slice = new
+                    {
+                        content = new object[]
+                        {
+                            new
+                            {
+                                type = "swStep",
+                                attrs = new
+                                {
+                                    id = stepId,
+                                    step = new
+                                    {
+                                        type = "Task",
+                                        key = "Task",
+                                        id = stepId,
+                                        task = "TestTask",
+                                        end = true,
+                                    },
+                                },
+                                content = new[] {new {type = "paragraph"}},
+                            },
+                        },
+                        openStart = 0,
+                        openEnd = 0,
+                    },
+                },
+            }),
+        };
+    }
 
     private record TestDocuments(Guid OrganizationADocumentId, Guid OrganizationBDocumentId);
 }
