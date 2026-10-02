@@ -88,6 +88,7 @@ Use `-m:1` with `dotnet` commands; ie `dotnet restore -m:1`. Socket creation is 
 ### Dependency Injection
 - Register services with the appropriate lifetime (scoped for request-bound, singleton for stateless)
 - Use primary constructors for injection
+- Use primary-constructor parameters directly; avoid private fields or properties that merely alias them. Keep explicit members only for meaningful behavior, such as derived values or intentional snapshots. Don't reassign injected dependencies.
 - Don't create interfaces just because "you might need to mock it" - create them when you actually need them
 
 ### Microsoft.Extensions.AI
