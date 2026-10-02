@@ -11,12 +11,15 @@ public record WorkspaceDto {
     Name { get; init; }
     [Required]public required int
     OrgId { get; init; }
+    [Required]public required bool
+    IsDefault { get; init; }
 
     public static WorkspaceDto FromEntity(Workspace workspace) {
         return new WorkspaceDto {
             Id = workspace.Id,
             Name = workspace.Name,
             OrgId = workspace.OrgId,
+            IsDefault = workspace.IsDefault,
         };
     }
 }

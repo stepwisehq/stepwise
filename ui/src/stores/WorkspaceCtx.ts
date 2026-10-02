@@ -83,11 +83,19 @@ export class WorkspaceCtx {
     }
 
     async createPage(isRunbook: boolean, parent?: Page, name?: string) {
-        const workspaceId = parent?.workspaceId ?? this.activeWorkspaceId
-        if (!workspaceId) throw new Error("No active workspace")
+        const workspaceId = parent?.workspaceId ?? this.activeWorkspaceId ?? await this.loadDefaultWorkspaceId()
         const [page] = await this.pages.create(this.orgId, workspaceId, isRunbook, name, parent)
         this.setActivePage(page, WorkspaceMode.Write)
         this.router.navigate(`/${page.orgId}/${page.workspaceId}/${page.id}`)
+    }
+
+    // The org-level landing route has no workspace in its URL, so new pages go to the org's default workspace.
+    private async loadDefaultWorkspaceId() {
+        const workspaces = await this.pages.sw.workspaceList(this.orgId)
+        const workspace = workspaces.find(workspace => workspace.isDefault)
+        if (!workspace) throw new Error(`Org ${this.orgId} has no default workspace`)
+        this.setActiveWorkspace(workspace.id)
+        return workspace.id
     }
 
     @action setActiveWorkspace(workspaceId: number) {

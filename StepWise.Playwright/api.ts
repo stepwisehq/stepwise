@@ -24,6 +24,7 @@ export interface WorkspaceDto {
     id: number
     name: string
     orgId: number
+    isDefault: boolean
 }
 
 export interface PageDto {
@@ -83,6 +84,14 @@ export class StepWiseApi {
         })
         await expectStatus(response, 201, "create test workspace")
         return await response.json() as WorkspaceDto
+    }
+
+    async listWorkspaces(session: AuthenticatedSession): Promise<WorkspaceDto[]> {
+        const response = await this.request.get(`/api/v1/orgs/${session.orgId}/workspaces`, {
+            headers: organizationHeaders(session.orgId),
+        })
+        await expectStatus(response, 200, "list workspaces")
+        return await response.json() as WorkspaceDto[]
     }
 
     async createRunbook(session: AuthenticatedSession, workspaceId: number, name: string): Promise<PageDto> {

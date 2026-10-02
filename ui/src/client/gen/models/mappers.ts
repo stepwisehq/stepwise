@@ -1932,6 +1932,13 @@ export const WorkspaceDto: coreClient.CompositeMapper = {
           name: "Number",
         },
       },
+      isDefault: {
+        serializedName: "isDefault",
+        required: true,
+        type: {
+          name: "Boolean",
+        },
+      },
     },
   },
 };

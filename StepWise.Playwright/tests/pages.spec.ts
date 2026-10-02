@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures"
-import { organizationHeaders } from "../api"
+import { organizationHeaders, type PageDto } from "../api"
 
 for (const isRunbook of [false, true]) {
     const pageType = isRunbook ? "runbook" : "document"
@@ -66,7 +66,26 @@ for (const isRunbook of [false, true]) {
     })
 }
 
-test("runbook rename persists through reload and the API", async ({ api, ownedRunbook, knowledgePage }) => {
+test("runbook created from the org landing page goes to the default workspace", async ({ api, session, authenticatedPage: page }) => {
+    await page.goto("/")
+    const response = page.waitForResponse(candidate =>
+        candidate.request().method() === "POST" && /^\/api\/v1\/orgs\/\d+\/\d+\/pages$/.test(new URL(candidate.url()).pathname))
+    await page.getByRole("button", { name: "Create knowledge item" }).click()
+    await page.getByRole("menuitem", { name: "New runbook", exact: true }).click()
+    const created = await response
+    expect(created.status()).toBe(201)
+    const runbook = await created.json() as PageDto
+
+    try {
+        const defaultWorkspace = (await api.listWorkspaces(session)).find(workspace => workspace.isDefault)
+        expect(runbook.workspaceId).toBe(defaultWorkspace?.id)
+        await expect(page).toHaveURL(new RegExp(`/${runbook.orgId}/${runbook.workspaceId}/${runbook.id}$`))
+    } finally {
+        await api.deletePage(session, runbook.id)
+    }
+})
+
+test("runbook rename persists through reload and the API",async ({ api, ownedRunbook, knowledgePage }) => {
     const renamed = `Renamed ${crypto.randomUUID()}`
 
     await test.step("rename the owned runbook through the UI", async () => {
