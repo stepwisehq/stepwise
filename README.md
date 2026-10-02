@@ -92,11 +92,13 @@ unchanged vectors; republish documents changed while disabled to generate new ve
 There is no automatic backfill.
 
 When enabled, Aspire runs the CPU build of Hugging Face Text Embeddings Inference
-(TEI) for semantic search and downloads the pinned `nomic-ai/nomic-embed-text-v1.5` revision
+(TEI) for semantic search, using the native image for the host's architecture (amd64 or
+arm64), and downloads the pinned `nomic-ai/nomic-embed-text-v1.5` revision
 into the `stepwise-tei-models` Docker volume on first startup. Model loading can take
 several minutes the first time; the server waits for TEI's `/health` endpoint. Aspire
 supplies the dynamically allocated OpenAI-compatible API base URL to the server as
-`ConnectionStrings__feature-embeddings`.
+`ConnectionStrings__feature-embeddings`. To upgrade TEI or the model revision, change
+`Tei:Version` or `Tei:ModelRevision` in `StepWise.AppHost/appsettings.json`.
 
 For a server started without Aspire, supply these environment entries (use `env`
 or your deployment environment for the connection name containing a hyphen):

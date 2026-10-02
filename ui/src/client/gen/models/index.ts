@@ -321,6 +321,7 @@ export interface PageFtsDto {
   pageId: string;
   text: string;
   isRunbook: boolean;
+  similarity?: number;
 }
 
 export interface CreateSecretDto {

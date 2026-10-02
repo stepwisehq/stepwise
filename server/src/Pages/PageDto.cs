@@ -158,6 +158,8 @@ public record PageFtsDto {
     Text { get; init; }
     [Required]public required bool
     IsRunbook { get; init; }
+    // Cosine similarity (0–1) of the page's best-matching chunk; null when the page matched by keyword only.
+    public double? Similarity { get; init; }
 
     public static PageFtsDto FromEntity(PageFts fts) => new() {
         OrgId = fts.OrgId,

@@ -33,11 +33,17 @@ The endpoint must expose the OpenAI-compatible `/v1` API for the supported Nomic
 model, returning finite 768-dimensional vectors. Add `;ApiKey=...` if your external
 service needs authentication. Other models/providers/dimensions are unsupported.
 
-The pinned CPU TEI image, model revision and batch limits match Aspire. First use
+The default TEI image version, model revision and batch limits match Aspire. First use
 downloads and loads the model into the persistent `stepwise-tei-models` volume;
 allow several minutes and network access to Hugging Face. TEI's `/health` readiness
-check uses `curl`, verified in the pinned image. Compose waits for both PostgreSQL
-and TEI before starting the server.
+check uses `curl`, which both the amd64 and arm64 CPU images include. Compose waits for
+both PostgreSQL and TEI before starting the server.
+
+TEI tags its CPU build per architecture: `cpu-<version>` for amd64 and
+`cpu-arm64-<version>` for arm64 hosts (Apple Silicon, ARM Linux, Windows on ARM). Both
+produce the same vectors. Compose defaults to the amd64 tag; on arm64, or to upgrade, set
+`TEI_TAG` to the tag you want, keeping it on the same version as `Tei:Version` in
+`StepWise.AppHost/appsettings.json`. Aspire selects the matching architecture automatically.
 
 For keyword-only operation, edit [docker-compose.yml](./docker-compose.yml):
 

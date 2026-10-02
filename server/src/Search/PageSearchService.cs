@@ -1,6 +1,7 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Npgsql;
 using NpgsqlTypes;
 using Pgvector;
@@ -17,6 +18,7 @@ namespace StepWise.Search;
 public partial class PageSearchService(
     StepWiseDbContext db,
     ILogger<PageSearchService> logger,
+    IOptions<SearchOptions> searchOptions,
     SemanticChunker? semanticChunker = null,
     NomicEmbeddingProfile? embeddingProfile = null,
     OpenAiEmbeddingClient? embeddingClient = null)
@@ -135,7 +137,7 @@ public partial class PageSearchService(
             : await GetFullTextCandidatesAsync(orgId, tsquery, cancellationToken);
 
         var semanticCandidates = await GetSemanticCandidatesAsync(orgId, search, cancellationToken);
-        var fused = Fuse(fullTextCandidates, semanticCandidates);
+        var fused = Fuse(fullTextCandidates, semanticCandidates, searchOptions.Value.MinSemanticSimilarity);
         var headlines = tsquery is null
             ? []
             : await GetHeadlinesAsync(tsquery, fused, cancellationToken);
@@ -147,6 +149,7 @@ public partial class PageSearchService(
             Name = result.Candidate.Name,
             PageId = result.Candidate.PageId,
             IsRunbook = result.Candidate.IsRunbook,
+            Similarity = result.Similarity,
             Text = headlines.GetValueOrDefault(
                 result.Candidate.PageId,
                 CreateSemanticPreview(result.SemanticText)),
@@ -264,7 +267,9 @@ public partial class PageSearchService(
             row.WorkspaceId,
             row.Name,
             row.Text,
-            row.IsRunbook)).ToList();
+            row.IsRunbook,
+            // Cosine similarity spans -1–1; clamp so an opposed vector can't surface as a negative match.
+            Math.Max(0, 1 - row.Distance))).ToList();
     }
 
     private async Task<Dictionary<Guid, string>> GetHeadlinesAsync(
@@ -291,7 +296,8 @@ public partial class PageSearchService(
 
     internal static List<FusedSearchCandidate> Fuse(
         IEnumerable<SearchCandidate> fullTextCandidates,
-        IEnumerable<SearchCandidate> semanticCandidates)
+        IEnumerable<SearchCandidate> semanticCandidates,
+        double minSemanticSimilarity = 0)
     {
         var fullTextRanks = RankUnique(fullTextCandidates);
         var semanticRanks = RankUnique(semanticCandidates);
@@ -310,10 +316,12 @@ public partial class PageSearchService(
                 return new FusedSearchCandidate(
                     hasFullText ? fullText!.Candidate : semantic!.Candidate,
                     hasSemantic ? semantic!.Candidate.SemanticText : null,
+                    hasSemantic ? semantic!.Candidate.Similarity : null,
                     fullTextRank,
                     semanticRank,
                     score);
             })
+            .Where(result => result.FullTextRank is not null || result.Similarity >= minSemanticSimilarity)
             .OrderByDescending(result => result.Score)
             .ThenBy(result => result.FullTextRank ?? int.MaxValue)
             .ThenBy(result => result.SemanticRank ?? int.MaxValue)
@@ -358,13 +366,15 @@ internal record SearchCandidate(
     int WorkspaceId,
     string Name,
     string? SemanticText = null,
-    bool IsRunbook = false);
+    bool IsRunbook = false,
+    double? Similarity = null);
 
 internal record RankedSearchCandidate(SearchCandidate Candidate, int Rank);
 
 internal record FusedSearchCandidate(
     SearchCandidate Candidate,
     string? SemanticText,
+    double? Similarity,
     int? FullTextRank,
     int? SemanticRank,
     double Score);
