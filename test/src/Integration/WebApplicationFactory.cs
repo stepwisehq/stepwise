@@ -81,6 +81,9 @@ public class SemanticIntegrationFixture : IAsyncLifetime
     public SemanticWebApplicationFactory Factory =>
         _factory ?? throw new InvalidOperationException("The semantic integration fixture has not started.");
 
+    public string ConnectionString =>
+        _database?.ConnectionString ?? throw new InvalidOperationException("The semantic integration fixture has not started.");
+
     public async Task InitializeAsync()
     {
         try
@@ -242,7 +245,7 @@ public class CustomWebApplicationFactory<TProgram>
     (
         string connectionString,
         string environment = "Test",
-        string embeddingConnectionString = "Endpoint=http://127.0.0.1:1/v1;Model=nomic-ai/nomic-embed-text-v1.5")
+        string? embeddingConnectionString = null)
     : WebApplicationFactory<TProgram> where TProgram : class
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -250,7 +253,9 @@ public class CustomWebApplicationFactory<TProgram>
         base.ConfigureWebHost(builder);
         builder.UseEnvironment(environment);
         builder.UseSetting("ConnectionStrings:DefaultConnection", connectionString);
-        builder.UseSetting("ConnectionStrings:feature-embeddings", embeddingConnectionString);
+        builder.UseSetting("Search:SemanticEnabled", (embeddingConnectionString is not null).ToString());
+        if (embeddingConnectionString is not null)
+            builder.UseSetting("ConnectionStrings:feature-embeddings", embeddingConnectionString);
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<IHostedService>();

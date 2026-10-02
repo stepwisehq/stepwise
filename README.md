@@ -73,21 +73,46 @@ aspire wait ui --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interact
 aspire describe --format Json --include-hidden --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
 ```
 
-Aspire runs the CPU build of Hugging Face Text Embeddings Inference (TEI) for
-semantic search and downloads the pinned `nomic-ai/nomic-embed-text-v1.5` revision
+Semantic search is **off in the base app settings** and **on in Development** via
+`appsettings.Development.json`, independently of Debug/Release builds. Set `Search:SemanticEnabled` or
+`SW_Search__SemanticEnabled=true|false` to override it. This is a startup setting;
+restart after changing it. AppHost reads the same setting and forwards the effective
+value to the server. To start Aspire without TEI or model downloads:
+
+```bash
+SW_Search__SemanticEnabled=false aspire start --isolated --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
+```
+
+Skip `aspire wait feature-embeddings` in that mode. Publishing and title/content
+keyword search still work, with no inference connection or model services required.
+PostgreSQL with pgvector remains required for the schema in both modes. Publication
+while disabled deletes the document's old vectors inside the publication transaction;
+metadata-only updates preserve vectors and synchronize ownership. Re-enabling reuses
+unchanged vectors; republish documents changed while disabled to generate new vectors.
+There is no automatic backfill.
+
+When enabled, Aspire runs the CPU build of Hugging Face Text Embeddings Inference
+(TEI) for semantic search and downloads the pinned `nomic-ai/nomic-embed-text-v1.5` revision
 into the `stepwise-tei-models` Docker volume on first startup. Model loading can take
 several minutes the first time; the server waits for TEI's `/health` endpoint. Aspire
 supplies the dynamically allocated OpenAI-compatible API base URL to the server as
 `ConnectionStrings__feature-embeddings`.
 
-For a server started without Aspire, set the complete API base URL ending in `/v1`
-and the served Hugging Face model ID:
+For a server started without Aspire, supply these environment entries (use `env`
+or your deployment environment for the connection name containing a hyphen):
 
-```bash
-dotnet user-secrets set --project server/StepWise.Server.csproj \
-  'ConnectionStrings:feature-embeddings' \
-  'Endpoint=http://localhost:8080/v1;Model=nomic-ai/nomic-embed-text-v1.5'
+```text
+SW_Search__SemanticEnabled=true
+ConnectionStrings__feature-embeddings=Endpoint=http://localhost:8080/v1;Model=nomic-ai/nomic-embed-text-v1.5
 ```
+
+Explicit enablement is required outside Development; the endpoint must serve the supported model.
+In the Development environment, the connection can also be stored with `dotnet user-secrets`.
+
+The connection supports an optional `;ApiKey=...`. Only the supported Nomic model
+and finite 768-dimensional embeddings are accepted. See the
+[Docker Zoo full application example](docker-zoo/README.md) for runnable Release image
+and Compose instructions, model cache/readiness, and PostgreSQL data migration notes.
 
 Resource restarts retain the running database. Stop only the AppHost selected by its
 project path when finished:
@@ -103,7 +128,9 @@ uses HTTP; use Aspire for the full HTTPS development environment.
 
 ### Tests
 
-Integration tests start randomized, disposable PostgreSQL resources through Aspire;
+Ordinary integration tests explicitly disable semantics and supply no embedding
+connection. Integration tests start randomized, disposable PostgreSQL resources
+through Aspire;
 semantic integration tests also start the pinned TEI CPU container and reuse the
 `stepwise-test-tei-models` Docker volume. The first semantic test run downloads the
 container image and model. Tests do not require services on fixed localhost ports,

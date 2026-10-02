@@ -5,7 +5,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using StepWise.Services;
 using Xunit;
 
 namespace StepWise.Search;
@@ -173,6 +172,7 @@ public class OpenAiEmbeddingClientTests
     {
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
+            ["Search:SemanticEnabled"] = "true",
             [$"ConnectionStrings:{NomicEmbeddingProfile.ConnectionName}"] =
                 $"Endpoint=http://embeddings.test/v1;Model={NomicEmbeddingProfile.ModelId}",
         }).Build();

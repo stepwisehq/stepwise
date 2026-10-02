@@ -4,6 +4,8 @@ using StepWise.AppHost;
 #pragma warning disable ASPIRECERTIFICATES001
 
 var builder = DistributedApplication.CreateBuilder(args);
+builder.Configuration.AddEnvironmentVariables(prefix: "SW_").AddCommandLine(args);
+var semanticEnabled = builder.Configuration.GetValue<bool>("Search:SemanticEnabled");
 var randomizePorts = builder.Configuration.GetValue("DcpPublisher:RandomizePorts", false);
 
 var username = builder.AddParameter("pgusername");
@@ -31,10 +33,6 @@ else
 
 var db = postgres.AddDatabase("stepwise");
 
-var featureEmbeddings = builder.AddTeiEmbedding(
-    TeiEmbeddingResource.ConnectionName,
-    "stepwise-tei-models");
-
 var smtp = builder.AddContainer("smtp", "rnwood/smtp4dev")
     .WithHttpEndpoint(port: 3000, targetPort: 80)
     .WithEndpoint(targetPort: 25, name: "smtp");
@@ -43,13 +41,21 @@ var smtpEndpoint = smtp.GetEndpoint("smtp");
 var server = builder.AddProject<Projects.StepWise_Server>("server")
     .WithReference(db, connectionName: "DefaultConnection")
     .WaitFor(db)
-    .WithEnvironment(
-        $"ConnectionStrings__{TeiEmbeddingResource.ConnectionName}",
-        featureEmbeddings.GetConnectionString())
-    .WaitFor(featureEmbeddings)
+    .WithEnvironment("SW_Search__SemanticEnabled", semanticEnabled.ToString())
     .WithEnvironment("SW_Mail__Smtp__Host", smtpEndpoint.Property(EndpointProperty.Host))
     .WithEnvironment("SW_Mail__Smtp__Port", smtpEndpoint.Property(EndpointProperty.Port))
     .WaitFor(smtp);
+
+if (semanticEnabled)
+{
+    var featureEmbeddings = builder.AddTeiEmbedding(
+        TeiEmbeddingResource.ConnectionName,
+        "stepwise-tei-models");
+    server.WithEnvironment(
+        $"ConnectionStrings__{TeiEmbeddingResource.ConnectionName}",
+        featureEmbeddings.GetConnectionString())
+        .WaitFor(featureEmbeddings);
+}
 
 builder.AddViteApp("ui", "../ui")
     .WithPnpm(install: false)

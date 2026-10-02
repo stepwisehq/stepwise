@@ -21,6 +21,40 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
     private readonly SemanticWebApplicationFactory _factory = fixture.Factory;
 
     [Fact]
+    public async Task DisablePublishReenable_RemovesStaleSemanticContentAndReusesUnchangedVectors()
+    {
+        var changed = await CreateRunbookAsync("transition changed");
+        var unchanged = await CreateRunbookAsync(changed, "transition unchanged");
+        await PublishDraftAsync(changed, CreateDocument("retired semantic content"));
+        await PublishDraftAsync(unchanged, CreateDocument("unchanged semantic content"));
+        var changedEmbedding = (await ReadEmbeddingAsync(changed.Runbook.DocId))!;
+        var unchangedEmbedding = (await ReadEmbeddingAsync(unchanged.Runbook.DocId))!;
+
+        await using (var disabled = new CustomWebApplicationFactory<Program>(fixture.ConnectionString))
+        {
+            var auth = await AuthorizationTestContext.CreateAsync(disabled);
+            var user = auth.OrganizationAUser with { OrganizationIds = [changed.OrgId] };
+            using var client = auth.CreateClient(disabled, user);
+            await AddDraftAsync(changed.Runbook.DocId, CreateDocument("replacement published content"));
+            var publish = await client.PostAsync(PublishPath(changed), null);
+            publish.EnsureSuccessStatusCode();
+            var rename = await client.PutAsJsonAsync(
+                $"/api/v1/orgs/{unchanged.OrgId}/runbooks/{unchanged.Runbook.Id}",
+                new RunbookUpdateDto { Name = "transition unchanged renamed" });
+            rename.EnsureSuccessStatusCode();
+        }
+
+        Assert.Null(await ReadEmbeddingAsync(changed.Runbook.DocId));
+        Assert.Equal(0, await ReadChunkCountAsync(changedEmbedding.Id));
+        AssertEmbeddingEqual(unchangedEmbedding, (await ReadEmbeddingAsync(unchanged.Runbook.DocId))!);
+        var results = await changed.Client.GetFromJsonAsync<List<RunbookFtsDto>>(SearchPath(changed.OrgId, "retired"));
+        Assert.DoesNotContain(results!, result => result.RunbookId == changed.Runbook.Id);
+        Assert.Contains(results!, result => result.RunbookId == unchanged.Runbook.Id);
+        await PublishDraftAsync(changed, CreateDocument("newly embedded content"));
+        Assert.NotNull(await ReadEmbeddingAsync(changed.Runbook.DocId));
+    }
+
+    [Fact]
     public async Task PublishAndReadBack_PersistsTraceableNearLimitEmbeddingWithOrderedChunks()
     {
         var testRunbook = await CreateRunbookAsync("semantic readback");

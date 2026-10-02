@@ -1,29 +1,57 @@
-version: "3.3"  # optional since v1.27.0
 services:
   stepwise:
-    image: stepwise
+    image: ${STEPWISE_IMAGE:-stepwise}
     ports:
-    - "5000:5000"
-    links:
-    - postgres
+      - "${STEPWISE_PORT:-5000}:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      tei:
+        condition: service_healthy
     environment:
-      StepWise_ConnectionStrings__DefaultConnection: Host=postgres;Database=stepwise;Username=postgres;Password=password;Minimum Pool Size=5;Maximum Pool Size=5;Application Name=StepWise;Max Auto Prepare=50;Auto Prepare Min Usages=1
-      StepWise_Kestrel__Endpoints__Http__Url: http://0.0.0.0:5000
-    command: "./StepWise.Server"
+      SW_ConnectionStrings__DefaultConnection: Host=postgres;Database=stepwise;Username=postgres;Password=password
+      # Override the existing endpoint; adding another would leave HTTPS enabled.
+      SW_Kestrel__Endpoints__https__Url: http://0.0.0.0:5000
+      SW_Data__AutoMigrate: "true"
+      SW_Search__SemanticEnabled: "true"
+      ConnectionStrings__feature-embeddings: Endpoint=http://tei:80/v1;Model=nomic-ai/nomic-embed-text-v1.5
   postgres:
-    image: postgres:14
-    expose:
-    - "5432"
-    # ports:
-    # - "5432:5432"
+    image: pgvector/pgvector:0.8.1-pg18-trixie
     volumes:
-      - stepwise-postgres:/var/lib/postgresql/data
+      - stepwise-postgres18:/var/lib/postgresql
     environment:
+      POSTGRES_DB: stepwise
       POSTGRES_PASSWORD: password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d stepwise"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
     shm_size: 1g
-  # redis:
-  #   image: redis
-  #   ports:
-  #   - 6379:6379
+  tei:
+    image: ghcr.io/huggingface/text-embeddings-inference@sha256:2538ea1c9640d3763b15af668039d24172d063b42337b0c27796fc2be180c78d
+    command:
+      - --model-id
+      - nomic-ai/nomic-embed-text-v1.5
+      - --revision
+      - e9b6763023c676ca8431644204f50c2b100d9aab
+      - --port
+      - "80"
+      - --max-client-batch-size
+      - "32"
+      - --max-batch-tokens
+      - "8192"
+    environment:
+      AUTO_TRUNCATE: "false"
+    volumes:
+      - stepwise-tei-models:/data
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:80/health"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10m
+      retries: 30
 
-volumes: { stepwise-postgres: {}}
+volumes:
+  stepwise-postgres18:
+  stepwise-tei-models:
