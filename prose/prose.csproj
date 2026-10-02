@@ -28,13 +28,13 @@
     </PackageReference>
   </ItemGroup>
 
-  <Target Name="BuildTypeScript" BeforeTargets="PrepareForBuild" Outputs="dist/bundle.js" Inputs="src/index.ts">
+  <Target Name="BuildTypeScript" BeforeTargets="CoreCompile" Outputs="dist/bundle.js" Inputs="src/index.ts">
     <Exec Command="pnpm install" />
     <Exec Command="pnpm build" />
   </Target>
 
   <ItemGroup>
-    <EmbeddedResource Include="dist/bundle.js" />
+    <EmbeddedResource Include="dist\**" />
     <EmbeddedResource Include="lib\**" />
     <Watch Include="src\**" />
   </ItemGroup>

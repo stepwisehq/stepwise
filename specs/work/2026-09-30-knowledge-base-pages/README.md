@@ -242,13 +242,3 @@ The previously deferred draft-workflow isolation and editor-initialization issue
 This scope reflects the progression from a generic knowledge base to a Page with an optional workflow, with Doc preserved as infrastructure and PagePublication responsible for pinning released resources. Earlier suggestions of a stored Doc/Runbook Kind field are superseded by the workflow-derived capability decision.
 
 Keep implementation status and validation in this README. Record lessons and suggested follow-ups in retro.md when there are actual implementation findings.
-
-### CI setup follow-up — 2026-10-02
-
-The first push after conflict resolution was rejected during GitHub Actions job setup because `actions/upload-artifact@v2` is retired. Updated the upload/download artifact pair to v4, following the [official migration guidance](https://github.com/actions/upload-artifact/blob/main/docs/MIGRATION.md), so the existing build workflow can execute.
-
-The next CI run exposed a clean-build defect in the Prose project: the `dist/**` embedded-resource glob was evaluated before the JavaScript bundle existed. Reproduced locally by removing the generated bundle before rebuilding: the bundle was generated but absent from the assembly. Declared `dist/bundle.js` explicitly and moved generation before `PrepareForBuild` so the first build embeds it.
-
-Validation of the Prose fix: generated the bundle from an absent output file, built the solution, verified its embedded manifest entry in both the Prose and integration-test output assemblies, and passed all 34 focused Page/Document/SignalR integration tests.
-
-With the clean-build fix, CI passed 135/136 integration tests; the near-limit embedding case exceeded the standard 30-second resilience timeout on the hosted CPU runner. The semantic integration factory now allows a one-minute inference attempt and a two-minute total request window. Production resilience settings and the application-owned two-second search timeout are unchanged.

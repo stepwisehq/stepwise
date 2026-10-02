@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Http;
-using Microsoft.Extensions.Http.Resilience;
 using MimeKit;
 using StepWise.Configuration.Options;
 using StepWise.Search;
@@ -288,13 +287,6 @@ public class SemanticWebApplicationFactory(
         builder.ConfigureTestServices(services =>
         {
             services.PostConfigure<AuthOptions>(options => options.AutoCreateUserOrg = true);
-            // Near-limit embeddings need more inference time on shared CPU-only CI runners.
-            services.PostConfigureAll<HttpStandardResilienceOptions>(options =>
-            {
-                options.AttemptTimeout.Timeout = TimeSpan.FromMinutes(1);
-                options.TotalRequestTimeout.Timeout = TimeSpan.FromMinutes(2);
-                options.CircuitBreaker.SamplingDuration = TimeSpan.FromMinutes(2);
-            });
             services.Configure<HttpClientFactoryOptions>(
                 OpenAiEmbeddingClient.HttpClientName,
                 options => options.HttpMessageHandlerBuilderActions.Add(httpBuilder =>
