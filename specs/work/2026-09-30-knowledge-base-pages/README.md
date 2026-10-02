@@ -250,3 +250,5 @@ The first push after conflict resolution was rejected during GitHub Actions job 
 The next CI run exposed a clean-build defect in the Prose project: the `dist/**` embedded-resource glob was evaluated before the JavaScript bundle existed. Reproduced locally by removing the generated bundle before rebuilding: the bundle was generated but absent from the assembly. Declared `dist/bundle.js` explicitly and moved generation before `PrepareForBuild` so the first build embeds it.
 
 Validation of the Prose fix: generated the bundle from an absent output file, built the solution, verified its embedded manifest entry in both the Prose and integration-test output assemblies, and passed all 34 focused Page/Document/SignalR integration tests.
+
+With the clean-build fix, CI passed 135/136 integration tests; the near-limit embedding case exceeded the standard 30-second resilience timeout on the hosted CPU runner. The semantic integration factory now allows a one-minute inference attempt and a two-minute total request window. Production resilience settings and the application-owned two-second search timeout are unchanged.
