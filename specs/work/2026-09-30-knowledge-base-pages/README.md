@@ -246,3 +246,7 @@ Keep implementation status and validation in this README. Record lessons and sug
 ### CI setup follow-up — 2026-10-02
 
 The first push after conflict resolution was rejected during GitHub Actions job setup because `actions/upload-artifact@v2` is retired. Updated the upload/download artifact pair to v4, following the [official migration guidance](https://github.com/actions/upload-artifact/blob/main/docs/MIGRATION.md), so the existing build workflow can execute.
+
+The next CI run exposed a clean-build defect in the Prose project: the `dist/**` embedded-resource glob was evaluated before the JavaScript bundle existed. Reproduced locally by removing the generated bundle before rebuilding: the bundle was generated but absent from the assembly. Declared `dist/bundle.js` explicitly and moved generation before `PrepareForBuild` so the first build embeds it.
+
+Validation of the Prose fix: generated the bundle from an absent output file, built the solution, verified its embedded manifest entry in both the Prose and integration-test output assemblies, and passed all 34 focused Page/Document/SignalR integration tests.
