@@ -338,6 +338,7 @@ export interface WorkspaceDto {
   id: number;
   name: string;
   orgId: number;
+  isDefault: boolean;
 }
 
 export interface WorkspaceCreateDto {

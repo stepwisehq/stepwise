@@ -1,4 +1,4 @@
-import { action, computed, observable, runInAction } from "mobx"
+import { action, computed, observable, reaction, runInAction } from "mobx"
 import { Page, RunbookExecution, PageStore } from "./Page"
 import { WorkflowStore } from "./Workflow"
 import { ExecutionStatus, Workflow } from "./WorkflowDefinition"
@@ -62,6 +62,11 @@ export class WorkspaceCtx {
         this.pages = pages
         this.workflows = workflows
         this.router = router
+        reaction(() => orgCtx.orgId, () => {
+            this.activeWorkspaceId = null
+            this.activePage = null
+            this.setActivePage(null)
+        })
         this.workflowRefresh()
         // @ts-ignore
         window.workspace = this
@@ -163,8 +168,13 @@ export class WorkspaceCtx {
     @action async loadActiveRunbookExecution(executionId: string) {
         if (this.orgId == null) throw new Error(`Unable to load runbook execution for null org`)
 
-        const runbookExecution = await this.pages.loadRunbookExecution(this.orgId, executionId)
-        const page = await this.pages.loadById(this.orgId, runbookExecution.pageId)
+        const orgId = this.orgId
+        const runbookExecution = await this.pages.loadRunbookExecution(orgId, executionId)
+        if (this.orgCtx.orgId != orgId) return
+
+        const page = await this.pages.loadById(orgId, runbookExecution.pageId)
+        if (this.orgCtx.orgId != orgId) return
+
         runInAction(() => {
             this.setActivePage(page, WorkspaceMode.Execute)
             this.setActiveRunbookExecution(runbookExecution)
@@ -174,7 +184,10 @@ export class WorkspaceCtx {
     async loadActivePage(id: string, mode = WorkspaceMode.Read) {
         if (this.orgId == null) throw new Error(`Unable to load Page for null org`)
 
-        const page = await this.pages.loadById(this.orgId, id)
+        const orgId = this.orgId
+        const page = await this.pages.loadById(orgId, id)
+        if (this.orgCtx.orgId != orgId) return
+
         this.setActivePage(page, mode)
     }
 

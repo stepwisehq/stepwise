@@ -113,7 +113,16 @@ The rename journey creates a UUID-named workspace and runbook through the public
 uses the UI for the mutation under test. Fixture teardown deletes only that owned runbook,
 including after a failed assertion. The workspace API has no delete operation, so an empty
 test workspace remains until the validation-owned disposable database is stopped. The suite
-does not modify the shared default workspace, persona profiles, or organization settings.
+does not modify persona profiles or organization settings.
+
+The login-to-creation journeys in `tests/login-page-creation.spec.ts` start signed out and use
+the development login UI, the landing page, and the Knowledge header button before creating
+a document or runbook. They do not use authenticated fixtures, direct workspace navigation,
+or reloads to prepare creation: those shortcuts can bypass workspace initialization bugs.
+They create only their own page in the workspace reached through the UI, then enter unique
+content, publish, reload, and verify persistence. A `finally` block deletes the created page.
+Run these journeys against the isolated disposable stack because they exercise the normal
+default-workspace flow. Keep the existing direct-navigation tests for focused feature coverage.
 
 The publication journeys use the shared owned-workspace fixture and create document and runbook
 pages through the UI. Both variants publish an empty page, edit and publish prose without steps,

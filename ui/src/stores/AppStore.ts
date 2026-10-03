@@ -4,6 +4,7 @@ import { createUseStore } from "./util"
 
 import type { DataRouter } from 'react-router-dom'
 import { OrgCtx } from "./OrgCtx"
+import type { WorkspaceCtx } from "./WorkspaceCtx"
 
 type Screen = 'page' | 'activity'
 
@@ -12,24 +13,36 @@ export interface IAppRouter extends Pick<DataRouter, 'navigate'> {}
 export class AppStore {
     @observable accessor screen: Screen = 'page'
 
-    constructor(readonly sw: StepWiseClient, readonly router: IAppRouter, readonly org: OrgCtx) {}
+    constructor(readonly sw: StepWiseClient, readonly router: IAppRouter, readonly org: OrgCtx, readonly workspace: WorkspaceCtx) {}
 
     @action setScreen(screen: Screen) {
         this.screen = screen
     }
 
-    @action navigateToActivity() {
-        this.setScreen('activity')
-        this.router.navigate({
-            pathname: `/${this.org.orgId}/1/activity`,
-        })
+    async resolveWorkspace(useActiveWorkspace = true) {
+        const orgId = this.org.orgId
+        if (!orgId) return null
+        if (useActiveWorkspace && this.workspace.activeWorkspaceId != null) return this.workspace.activeWorkspaceId
+
+        const workspaces = await this.sw.workspaceList(orgId)
+        if (this.org.orgId != orgId) return null
+        return workspaces.find(workspace => workspace.isDefault)?.id ?? null
     }
 
-    @action navigateToPages() {
-        this.setScreen('page')
-        this.router.navigate({
-            pathname: `/${this.org.orgId}/1`,
-        })
+    navigateToActivity() {
+        return this.navigateToWorkspace('activity')
+    }
+
+    navigateToPages() {
+        return this.navigateToWorkspace('page')
+    }
+
+    private async navigateToWorkspace(screen: Screen) {
+        const orgId = this.org.orgId
+        const workspaceId = await this.resolveWorkspace()
+        if (workspaceId == null || this.org.orgId != orgId) return
+        this.setScreen(screen)
+        this.router.navigate(`/${orgId}/${workspaceId}${screen == 'activity' ? '/activity' : ''}`)
     }
 }
 export const [AppCtx, useAppStore] = createUseStore(AppStore)
