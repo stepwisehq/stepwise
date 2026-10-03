@@ -9,5 +9,5 @@
     "exactOptionalPropertyTypes": true,
     "types": ["node", "@playwright/test"]
   },
-  "include": ["*.ts", "pages/**/*.ts", "tests/**/*.ts"]
+  "include": ["*.ts", "pages/**/*.ts", "tests/**/*.ts", "schema-form-tests/**/*.ts"]
 }

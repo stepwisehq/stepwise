@@ -1,20 +1,21 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
-using Json.Schema;
-using Json.Schema.Generation;
+using System.Text.Json.Schema;
+using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 
-using StepWise.Orchestration.Tasks.Json;
 
 
 namespace StepWise.Orchestration.Tasks;
 
 
 static class JsonOptions {
-    public static JsonSerializerOptions Default = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, Converters = {
-        new JsonStringEnumConverter()
-    }};
+    public static JsonSerializerOptions Default { get; } = new() {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
+        Converters = { new JsonStringEnumConverter() }
+    };
 }
 
 public class HttpReqPlugin : IPlugin {
@@ -52,30 +53,33 @@ public static class HttpReqMethodExtensions {
 }
 
 public class HttpReqParams {
-    [Title("Method"), Default("GET")]
     public required HttpReqMethod Method { get; init; }
-    [Title("Target URL")]
-    [UIPlaceholder("Url")]
     public required string Url { get; init; }
-    [Title("Capture Body")]
     public bool CaptureBody { get; init; }
-    [Title("Capture Data")]
     public bool CaptureData { get; init; }
-    [Title("Headers")]
-    public Dictionary<string, HttpHeaderValues> Headers { get; init; } = new();
-    // [Title("Match Regexes")]
-    // public List<string> Match { get; init; } = new();
+    public Dictionary<string, List<string>> Headers { get; init; } = [];
 
-    public static JsonSchema Schema() {
-        SchemaKeywordRegistry.Register<UIPlaceholderKeyword>();
-        var builder = new JsonSchemaBuilder();
-        return builder.FromType<HttpReqParams>(new() {PropertyNameResolver = PropertyNameResolvers.CamelCase}).Build();
+    public static JsonNode Schema() {
+        var schema = JsonOptions.Default.GetJsonSchemaAsNode(typeof(HttpReqParams), new() {
+            TreatNullObliviousAsNonNullable = true
+        });
+        var properties = schema["properties"]!;
+        (string Name, string Title)[] titles = [
+            ("method", "Method"), ("url", "Target URL"), ("captureBody", "Capture Body"),
+            ("captureData", "Capture Data"), ("headers", "Headers")
+        ];
+        foreach (var (name, title) in titles) {
+            properties[name]!["title"] = title;
+        }
+        properties["method"]!["default"] = JsonSerializer.SerializeToNode(HttpReqMethod.GET, JsonOptions.Default);
+        properties["url"]!["ui:placeholder"] = "Url";
+        var headerValues = properties["headers"]!["additionalProperties"]!;
+        headerValues["title"] = "Values";
+        headerValues["ui:placeholder"] = "Value";
+        headerValues["items"]!["ui:placeholder"] = "Value";
+        return schema;
     }
 }
-
-[Title("Values")]
-[UIPlaceholder("Value")]
-public class HttpHeaderValues : List<string> {}
 
 public class HttpReqOutput {
     public required int StatusCode { get; init; }

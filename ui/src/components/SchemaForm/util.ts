@@ -1,32 +1,46 @@
-import { cloneDeep } from "lodash-es"
+import { RJSFSchema, UiSchema, getUiOptions, deepEquals, getDefaultFormState } from '@rjsf/utils'
+import validator from '@rjsf/validator-ajv8'
+import { cloneDeep } from 'lodash-es'
 
-const handleObject = (node: any, path: any, cUiNode: any) =>
-    Object.fromEntries(Object.entries(node.properties).map(([prop, subschema]: any) => {
-        const fullCPath = [...path, prop]
-        return [prop, handleLayer(subschema, fullCPath, cUiNode[prop] ??= {})]
-    }))
-
-const handleArray = (node: any, path: any, cUiNode: any) => handleLayer(node.items, [...path, "items", cUiNode.items ??= {}])
-
-const handleOneOfAnyOf = (node: any, path: any, cUiNode: any, oneOf = node.oneOf) => {
-    oneOf.map((n: any) => handleLayer(n, path, cUiNode)).forEach((o: any) => Object.entries(o).forEach(([prop, subschema]) => cUiNode[prop] ??= subschema))
-    return cUiNode
+export function schemaAnnotations(schema: RJSFSchema, uiSchema: UiSchema = {}): UiSchema {
+    const annotations = Object.fromEntries(Object.entries(schema).filter(([key]) => key.startsWith('ui:')))
+    return {
+        ...annotations,
+        ...uiSchema,
+        'ui:options': {...getUiOptions(annotations), ...getUiOptions(uiSchema)},
+    }
 }
 
-const handleLayer = (node: any, path: any, cUiNode?: any): any => {
-    cUiNode ??= {}
-    Object.entries(node).forEach(([key, pVal]) => {
-        if (key.startsWith("ui:")) cUiNode[key] ??= pVal // Conflict Resolution: Keep UiSchema
-    })
-    console.log("Object", node, path, cUiNode)
-    if (node.type === "object" && !node.additionalProperties) return handleObject(node, path, cUiNode)
-    else if (node.type === "array") return handleArray(node, path, cUiNode)
-    else if (node.oneOf) return handleOneOfAnyOf(node, path, cUiNode, node.oneOf)
-    else if (node.anyOf) return handleOneOfAnyOf(node, path, cUiNode, node.anyOf)
-    // Any other type should not recurse
-    return cUiNode
+// Exporter references are relative to the task schema root, which moves when embedded in a step form.
+export function embedTaskSchema(schema: RJSFSchema): RJSFSchema {
+    const embedded = cloneDeep(schema)
+    const visit = (node: RJSFSchema) => {
+        if (node.$ref === '#' || node.$ref?.startsWith('#/')) {
+            node.$ref = `#/properties/parameters${node.$ref.slice(1)}`
+        }
+        for (const keyword of ['properties', 'patternProperties', '$defs', 'definitions', 'dependentSchemas'] as const) {
+            Object.values(node[keyword] ?? {}).forEach(child => {
+                if (child && typeof child === 'object') visit(child)
+            })
+        }
+        for (const keyword of ['items', 'additionalProperties', 'additionalItems', 'contains', 'not', 'if', 'then', 'else', 'propertyNames'] as const) {
+            const child = node[keyword]
+            if (Array.isArray(child)) child.forEach(item => { if (typeof item === 'object') visit(item) })
+            else if (child && typeof child === 'object') visit(child)
+        }
+        for (const keyword of ['allOf', 'anyOf', 'oneOf', 'prefixItems'] as const) {
+            node[keyword]?.forEach((child: RJSFSchema) => { if (child && typeof child === 'object') visit(child) })
+        }
+    }
+    visit(embedded)
+    return embedded
 }
 
-export const extendUiSchemaWithSchemaAnnotations = (schema: any, uiSchema = {}) => {
-    return handleLayer(cloneDeep(schema), [], cloneDeep(uiSchema))
+export const settingsDefaultFormStateBehavior = {
+    arrayMinItems: {populate: 'requiredOnly'},
+} as const
+
+export function settingsFormDataChanged(schema: RJSFSchema, current: unknown, updated: unknown): boolean {
+    const defaults = getDefaultFormState(validator, schema, current, schema, false, settingsDefaultFormStateBehavior)
+    return !deepEquals(defaults, updated)
 }

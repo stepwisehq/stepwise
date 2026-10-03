@@ -27,7 +27,7 @@ export default defineConfig([
         },
     },
     {
-        files: ["tests/**/*.ts"],
+        files: ["tests/**/*.ts", "schema-form-tests/**/*.ts"],
         extends: [playwright.configs["flat/recommended"]],
     },
 ])
