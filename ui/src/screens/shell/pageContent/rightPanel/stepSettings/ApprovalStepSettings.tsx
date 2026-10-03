@@ -1,4 +1,4 @@
-import { diff } from "deep-diff"
+import { settingsDefaultFormStateBehavior, settingsFormDataChanged } from "@/components/SchemaForm/util"
 import { runInAction, toJS } from "mobx"
 import { observer } from "mobx-react-lite"
 import validator from '@rjsf/validator-ajv8'
@@ -38,15 +38,12 @@ export const ApprovalStepSetting = observer(({step, onSubmit, reset, isDirty, se
             uiSchema={StepUiSchema}
             formData={formData}
             validator={validator}
+            experimental_defaultFormStateBehavior={settingsDefaultFormStateBehavior}
             readonly={readonly}
-            onChange={(e, id) => {
-                console.log(id)
-                if (!id) return
-                console.time("Update")
-                const diffs = diff(formData, e.formData)
+            onChange={(e) => {
+                if (!settingsFormDataChanged(stepSchema, formData, e.formData)) return
                 updatePromptStep(step, e.formData)
-                if (diffs) setIsDirty(true)
-                console.timeEnd("Update")
+                setIsDirty(true)
             }}
             onSubmit={({formData}) => {
                 console.log('Submitting step', toJS(step))

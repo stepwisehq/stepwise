@@ -13,8 +13,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="JsonSchema.Net" />
-    <PackageReference Include="JsonSchema.Net.Generation" />
     <PackageReference Include="Microsoft.Extensions.Hosting" VersionOverride="10.0.11" />
     <PackageReference Include="Grpc.Net.Client" />
     <PackageReference Include="protobuf-net.Grpc" VersionOverride="1.1.1" />

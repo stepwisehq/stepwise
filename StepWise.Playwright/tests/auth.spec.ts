@@ -48,3 +48,15 @@ test("authenticated user can log out visibly", async ({ authenticatedPage: page,
         expect(response.status()).toBe(401)
     })
 })
+
+test("registration surfaces server validation errors", async ({ page }) => {
+    await page.goto("/auth/register")
+    await page.getByRole("textbox", { name: "Email", exact: true }).fill("invalid-email")
+    await page.getByLabel("Password", { exact: true }).fill("short")
+    const response = page.waitForResponse(value => new URL(value.url()).pathname === "/api/v1/auth/registration" && value.request().method() === "POST")
+    await page.getByRole("button", { name: "Register", exact: true }).click()
+    const result = await response
+    expect(result.ok()).toBeFalsy()
+    const error = await result.json() as {message: string}
+    await expect(page.locator(".sw-schemaform")).toContainText(error.message)
+})

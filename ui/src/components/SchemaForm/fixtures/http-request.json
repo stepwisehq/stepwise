@@ -1,0 +1,48 @@
+{
+  "type": "object",
+  "properties": {
+    "method": {
+      "enum": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE",
+        "HEAD",
+        "OPTIONS",
+        "TRACE"
+      ],
+      "title": "Method",
+      "default": "GET"
+    },
+    "url": {
+      "type": "string",
+      "title": "Target URL",
+      "ui:placeholder": "Url"
+    },
+    "captureBody": {
+      "type": "boolean",
+      "title": "Capture Body"
+    },
+    "captureData": {
+      "type": "boolean",
+      "title": "Capture Data"
+    },
+    "headers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "ui:placeholder": "Value"
+        },
+        "title": "Values",
+        "ui:placeholder": "Value"
+      },
+      "title": "Headers"
+    }
+  },
+  "required": [
+    "method",
+    "url"
+  ]
+}

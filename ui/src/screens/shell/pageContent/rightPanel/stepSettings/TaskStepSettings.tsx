@@ -1,15 +1,14 @@
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
-import { ConcreteStepSettingsProps, PromptSchema, StepSchema, StepUiSchema } from "../StepSettings"
+import { ConcreteStepSettingsProps, StepSchema, StepUiSchema } from "../StepSettings"
 import { AbstractStep, TaskStep } from "@/stores/WorkflowDefinition"
 import { observer } from "mobx-react-lite"
 import { useTaskStore } from "@/stores/Tasks"
-import { cloneDeep, merge } from "lodash-es"
+import { cloneDeep } from "lodash-es"
 import { runInAction, toJS } from "mobx"
 import { SchemaForm } from "@/components/SchemaForm/SchemaForm"
 import validator from '@rjsf/validator-ajv8'
-import { diff } from "deep-diff"
 import { SwButton } from "@/components"
-import { extendUiSchemaWithSchemaAnnotations } from "@/components/SchemaForm/util"
+import { embedTaskSchema, settingsDefaultFormStateBehavior, settingsFormDataChanged } from "@/components/SchemaForm/util"
 
 interface TaskStepSettingsProps extends Omit<ConcreteStepSettingsProps, 'step'> {
     step: TaskStep
@@ -27,13 +26,13 @@ export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
 
     if (!task) return <></>
 
-    const stepSchema = merge(cloneDeep(StepSchema), {
-        $defs: task.inputSchema?.$defs,
+    const stepSchema = {
+        ...cloneDeep(StepSchema),
         properties: {
-            parameters: task.inputSchema,
-            // prompts: cloneDeep(PromptSchema)
+            ...StepSchema.properties,
+            parameters: task.inputSchema ? embedTaskSchema(task.inputSchema) : {},
         }
-    })
+    }
 
     const formData = {
         name: step.name,
@@ -49,17 +48,14 @@ export const TaskStepSettings = observer((props: TaskStepSettingsProps) => {
             uiSchema={StepUiSchema}
             formData={formData}
             validator={validator}
+            experimental_defaultFormStateBehavior={settingsDefaultFormStateBehavior}
             liveOmit={true}
             omitExtraData={true}
             readonly={readonly}
-            onChange={(e, id) => {
-                if (!id) return
-                console.log(id)
-                console.time("Update")
-                const diffs = diff(formData, e.formData)
+            onChange={(e) => {
+                if (!settingsFormDataChanged(stepSchema, formData, e.formData)) return
                 updateTaskStep(step, e.formData)
-                if (diffs) setIsDirty(true)
-                console.timeEnd("Update")
+                setIsDirty(true)
             }}
             onSubmit={({formData}) => {
                 onSubmit(step)

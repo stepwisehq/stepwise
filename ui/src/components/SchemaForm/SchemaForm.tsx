@@ -5,18 +5,16 @@ import {
     SubmitButtonProps,
     getSubmitButtonOptions,
     IconButtonProps,
-    WidgetProps,
     getUiOptions,
     getTemplate,
     WrapIfAdditionalTemplateProps,
     ADDITIONAL_PROPERTY_FLAG,
-    ArrayFieldTemplateProps,
     labelValue,
-    ArrayFieldTemplateItemType,
+    ArrayFieldItemTemplateProps,
     RegistryFieldsType,
     FieldProps,
     GenericObjectType} from '@rjsf/utils'
-import { FormProps, IChangeEvent, ThemeProps, withTheme } from '@rjsf/core'
+import { FormProps, IChangeEvent, ThemeProps, withTheme, getDefaultRegistry } from '@rjsf/core'
 
 import { SwTextField, SwTextField as TextField } from '../TextField/TextField'
 import { ErrorDto } from '@/client'
@@ -26,17 +24,14 @@ import { SwCheckbox } from '../Checkbox/Checkbox'
 
 import "./SchemaForm.css"
 import { SwSelectItem, SwSelect } from '../Select/Select'
-import { SwTagField } from '../TagField/TagField'
-import { useListData } from 'react-stately'
-import { Tag } from 'react-aria-components'
-import { FocusEvent, FormEvent } from 'react'
+import { FocusEvent, FormEvent, MouseEvent } from 'react'
 import { SwIcon } from '../Icon/Icon'
 import { IconTrash } from '@tabler/icons-react'
+import { schemaAnnotations } from './util'
 import { JSONSchema7 } from 'json-schema'
 
 const templates: Partial<TemplatesType> = {
     BaseInputTemplate: (props: BaseInputTemplateProps) => {
-        console.log('Base input', props)
         const _onChange = (value: string) => props.onChange(value === '' ? props.options.emptyValue : value)
         const label = labelValue(props.label, props.hideLabel, undefined)
         return (
@@ -59,9 +54,9 @@ const templates: Partial<TemplatesType> = {
         )
     },
     FieldTemplate: (props: FieldTemplateProps) => {
+        if (props.hidden) return <div hidden>{props.children}</div>
         const {registry, uiSchema} = props
         const uiOptions = getUiOptions(uiSchema)
-        // console.log("Field", props)
 
         const WrapIfAdditionalTemplate = getTemplate(
             'WrapIfAdditionalTemplate',
@@ -72,50 +67,37 @@ const templates: Partial<TemplatesType> = {
         return (
             <WrapIfAdditionalTemplate {...props}>
                 {props.children}
+                {props.description}
+                {props.errors}
+                {props.help}
             </WrapIfAdditionalTemplate>
         )
     },
-    // ArrayFieldTemplate: () => {
-    //     return <>Foo</>
-    // },
-    ArrayFieldItemTemplate: (props: ArrayFieldTemplateItemType) => {
-        const { readonly, hasToolbar, hasRemove, index, onDropIndexClick } = props
-
-        const displayToolbar = !readonly && hasToolbar
-
-        const drop = onDropIndexClick(index)
-
+    ArrayFieldItemTemplate: (props: ArrayFieldItemTemplateProps) => {
+        const { readonly, disabled, hasToolbar, index, buttonsProps } = props
         return <div className='flex items-center gap-2'>
             {props.children}
-            {displayToolbar && (
-                <div className='flex items-center'>
-                    {hasRemove && (
-                        <SwButton
-                            aria-label={`Remove item ${index + 1}`}
-                            onPress={(e) => {
-                                const event = e as any
-                                event.preventDefault = () => {}
-                                drop()
-                            }}
-                        >
-                            <SwIcon icon={IconTrash} />
-                        </SwButton>
-                    )}
-                </div>
+            {!readonly && hasToolbar && buttonsProps.hasRemove && (
+                <SwButton
+                    aria-label={`Remove item ${index + 1}`}
+                    isDisabled={disabled}
+                    onPress={() => buttonsProps.onRemoveItem()}
+                >
+                    <SwIcon icon={IconTrash} />
+                </SwButton>
             )}
         </div>
     },
     WrapIfAdditionalTemplate: (props: WrapIfAdditionalTemplateProps) => {
-        const { id, label, disabled, onKeyChange, onDropPropertyClick, schema, children, uiSchema = {}, registry, classNames, style, readonly } = props
+        const { id, label, disabled, onKeyRename, onRemoveProperty, schema, children, uiSchema = {}, registry, classNames, style, readonly } = props
         const additional = ADDITIONAL_PROPERTY_FLAG in schema
 
         if (!additional) return <>{children}</>
 
 
-        const placeholder = uiSchema["ui:placeholder"] ?? ""
+        const placeholder = getUiOptions(uiSchema).placeholder ?? ""
 
-        // @ts-ignore
-        const handleBlur = ({ target }: FocusEvent<Element, Element>) => onKeyChange(target.value)
+        const handleBlur = (event: FocusEvent<HTMLInputElement>) => onKeyRename(event.target.value)
 
         return (
             <div>
@@ -123,28 +105,24 @@ const templates: Partial<TemplatesType> = {
                     <TextField
                         slot="rjsf"
                         aria-label="Property name"
-                        id={props.id}
-                        name={props.id}
+                        id={`${id}-key`}
+                        name={`${id}-key`}
                         placeholder={placeholder}
+                        key={label}
                         defaultValue={label}
                         type="text"
                         onBlur={!readonly ? handleBlur : undefined}
                         isReadOnly={readonly}
+                        isDisabled={disabled}
                     />
-                    <SwButton aria-label={`Remove ${label}`} isDisabled={disabled || readonly} onPress={(e) => {
-                        const event = e as any
-                        event.preventDefault = () => {}
-                        // @ts-ignore
-                        onDropPropertyClick(label)(e)
-
-                    }}><SwIcon icon={IconTrash}/></SwButton>
+                    <SwButton aria-label={`Remove ${label}`} isDisabled={disabled || readonly} onPress={() => onRemoveProperty()}><SwIcon icon={IconTrash}/></SwButton>
                 </div>
                 <div className="pl-4 pt-2">{children}</div>
             </div>
         )
     },
-    // @ts-ignore
     ButtonTemplates: {
+        ...getDefaultRegistry().templates.ButtonTemplates,
         SubmitButton: (props: SubmitButtonProps) => {
             const { uiSchema } = props
             const { norender, submitText } = getSubmitButtonOptions(uiSchema)
@@ -152,17 +130,12 @@ const templates: Partial<TemplatesType> = {
                 return null
             }
             return (
-            //<Button type="submit">{submitText || 'Submit'}</Button>
             <SwButton type="submit" variant="primary" slot="rjsf">{submitText || 'Submit'}</SwButton>
             )
         },
         AddButton: (props: IconButtonProps) => {
             return (
-            <SwButton isDisabled={props.disabled} slot="rjsf" onPress={(e) => {
-                const event = e as any
-                event.preventDefault = () => {}
-                props.onClick!(e as any)
-            }}
+            <SwButton aria-label={props["aria-label"]} isDisabled={props.disabled} slot="rjsf" onClick={event => props.onClick?.(event as MouseEvent<HTMLButtonElement>)}
             >
                 Add
             </SwButton>
@@ -170,11 +143,7 @@ const templates: Partial<TemplatesType> = {
         },
         RemoveButton: (props: IconButtonProps) => {
             return (
-            <SwButton isDisabled={props.disabled} slot="rjsf" onPress={(e) => {
-                const event = e as any
-                event.preventDefault = () => {}
-                props.onClick!(e as any)
-            }}>
+            <SwButton aria-label={props["aria-label"]} isDisabled={props.disabled} slot="rjsf" onClick={event => props.onClick?.(event as MouseEvent<HTMLButtonElement>)}>
                 Remove
             </SwButton>
             )
@@ -182,15 +151,17 @@ const templates: Partial<TemplatesType> = {
     },
 }
 
+const DefaultSchemaField = getDefaultRegistry().fields.SchemaField
+
 const fields: RegistryFieldsType = {
+    SchemaField: (props: FieldProps) => {
+        const resolvedSchema = props.registry.schemaUtils.retrieveSchema(props.schema, props.formData)
+        return <DefaultSchemaField {...props} uiSchema={schemaAnnotations(resolvedSchema, props.uiSchema)} />
+    },
     ArraySchemaField: (props: FieldProps) => {
-        console.log("Array schema field props", props)
-        const { index, registry, schema } = props
-        const { SchemaField } = registry.fields
-
-        const name = schema.type == "string" ? "" : props.name
-
-        return <SchemaField {...props} label={false} name={name} />
+        const { SchemaField } = props.registry.fields
+        const name = props.schema.type === 'string' ? '' : props.name
+        return <SchemaField {...props} name={name} />
     }
 }
 
@@ -198,45 +169,20 @@ const theme: ThemeProps = {
     templates: templates,
     fields,
     widgets: {
-        // TagFieldWidget: (props: WidgetProps) => {
-
-        //     const items = useListData({initialItems: [{id: "foo", name: "foo"}]})
-
-        //     console.log('value', props.value)
-
-        //     return <SwTagField onChange={(data) => {console.log('data', data); props.onChange(data) }} items={items.items} >
-        //         {item => <Tag id={item.id}><div>{item.name}</div></Tag>}
-        //         {item => <Item id={item.id}>{item.name}</Item>}
-        //     </SwTagField>
-        // },
-        // UserTagFieldWidget: (props: WidgetProps) => {
-
-        //     const items = useListData({initialItems: [{id: "foo", name: "foo"}]})
-
-        //     console.log('value', props.value)
-
-        //     return <SwTagField onChange={(data) => {console.log('data', data); props.onChange(data) }} items={items.items} >
-        //         {item => <Tag id={item.id}><div>{item.name}</div></Tag>}
-        //         {item => <Item id={item.id}>{item.name}</Item>}
-        //     </SwTagField>
-        // },
         CheckboxWidget: (props) => {
-            const { label, value, onChange, readonly } = props
-            console.log("Checkbox", props)
+            const { label, value, onChange, readonly, disabled } = props
 
             const _onChange = (e: boolean) => {
-                console.log("Checkbox changed", e)
                 onChange(e)
             }
 
             return (
-                <SwCheckbox isReadOnly={readonly} isSelected={!!value} onChange={_onChange}>
+                <SwCheckbox isDisabled={disabled} isReadOnly={readonly} isSelected={!!value} onChange={_onChange}>
                     {label}
                 </SwCheckbox>
             )
         },
         TextareaWidget: (props) => {
-            console.log("Textarea", props)
             const _onChange = (value: string) => props.onChange(value === '' ? props.options.emptyValue : value)
             return (
                 <SwTextField
@@ -245,6 +191,7 @@ const theme: ThemeProps = {
                     autoFocus={props.autofocus}
                     id={props.id}
                     label={labelValue(props.label, props.hideLabel, undefined)}
+                    aria-label={props.hideLabel ? props.label || props.placeholder || 'Value' : undefined}
                     name={props.id}
                     placeholder={props.placeholder}
                     type={props.type}
@@ -259,14 +206,16 @@ const theme: ThemeProps = {
         },
         SelectWidget: (props) => {
             const { hideLabel, label, options, onChange, id } = props
-            console.log("Select ID", id)
             const { enumOptions, enumDisabled, emptyValue: optEmptyVal } = options
-            console.log("select props", props)
             return (
                 <SwSelect
                     key={id}
                     label={!hideLabel ? label : undefined}
-                    isDisabled={props.readonly}
+                    aria-label={hideLabel ? label || 'Value' : undefined}
+                    isDisabled={props.readonly || props.disabled}
+                    isRequired={props.required}
+                    isInvalid={!!props.rawErrors?.length}
+                    errorMessage={props.rawErrors?.join(', ')}
                     selectedKey={props.value}
                     onSelectionChange={onChange}
                 >
@@ -274,7 +223,7 @@ const theme: ThemeProps = {
                     enumOptions.map(({ value, label }, i: number) => {
                         const disabled: boolean = Array.isArray(enumDisabled) && enumDisabled.indexOf(value) !== -1
                         return (
-                        <SwSelectItem key={value} id={value}>
+                        <SwSelectItem key={value} id={value} isDisabled={disabled}>
                         {label}
                         </SwSelectItem>
                         )
@@ -296,6 +245,7 @@ export const SchemaForm = ({extraErrors, ...props}: SchemaFormProps) => {
 
     return <ThemedForm
         {...props}
+        uiSchema={schemaAnnotations(props.schema, props.uiSchema)}
         extraErrors={extraErrors}
         noHtml5Validate
         className="sw-schemaform"
@@ -303,14 +253,11 @@ export const SchemaForm = ({extraErrors, ...props}: SchemaFormProps) => {
 }
 
 export function swErrorToExtraErrors(error: ErrorDto) {
-    console.log(error)
-    console.log(error.errors)
     const errors = {
         "__errors": [error.message]
     } as any
     for (const err of error.errors ?? []) {
         const path = JSONPath.toPathArray(err.property)
-        console.log(path)
         let pointer = errors
         for (const part of path) {
             pointer[part] ??= {}

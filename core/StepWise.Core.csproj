@@ -13,8 +13,6 @@
     <PackageReference Include="Json.More.Net" />
     <PackageReference Include="JsonPath.Net" />
     <PackageReference Include="JsonPointer.Net" />
-    <PackageReference Include="JsonSchema.Net" />
-    <PackageReference Include="JsonSchema.Net.Generation" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" VersionOverride="10.0.11" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" VersionOverride="10.0.3" />
     <PackageReference Include="PolyJson" VersionOverride="1.4.0" />
@@ -26,6 +24,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(Configuration)' != 'Release'">
+    <EmbeddedResource Include="../ui/src/components/SchemaForm/fixtures/http-request.json" LogicalName="HttpReq.schema.json" />
     <PackageReference Include="BenchmarkDotNet" VersionOverride="0.13.5" />
     <PackageReference Include="FluentAssertions" VersionOverride="6.11.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" VersionOverride="17.5.0" />
@@ -39,6 +38,7 @@
 
   <ItemGroup Condition="'$(Configuration)' == 'Release'">
     <Compile Remove="**/*.Test.cs" />
+    <Compile Remove="**/*.test.cs" />
     <Compile Remove="Test/*" />
   </ItemGroup>
 

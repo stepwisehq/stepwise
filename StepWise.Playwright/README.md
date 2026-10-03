@@ -133,3 +133,14 @@ that Run is disabled and that a direct execution request returns HTTP 400.
 Keep journey assertions in test files. Page objects should remain small and own only repeated
 semantic locators and UI interactions. API helpers should cover setup, persistence checks, and
 targeted cleanup rather than wrapping the generated application client.
+
+## Schema form component verification
+
+The separate schema-form configuration attaches to Storybook and exercises the real task settings component using the schema fixture checked against .NET export. It does not start the application or Storybook. Start Storybook separately, then run:
+
+```bash
+pnpm --dir ui storybook --port 6016
+pnpm --dir StepWise.Playwright exec playwright test --config schema-form.config.ts
+```
+
+Set `STEPWISE_STORYBOOK_ORIGIN` to attach to another Storybook origin. These tests cover headers, save/reset/reopen, defaults, expression values, required-field errors, and readonly controls without database setup. The main application configuration separately verifies API schema serialization, authentication errors, and page rename against the isolated Aspire stack.

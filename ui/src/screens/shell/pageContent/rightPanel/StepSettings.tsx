@@ -1,6 +1,6 @@
 import { observer } from "mobx-react-lite"
 import { useContext, useEffect, useState } from "react"
-import { ArrayFieldTitleProps, ObjectFieldTemplateProps, RJSFSchema, UiSchema, titleId } from "@rjsf/utils"
+import { RJSFSchema, UiSchema } from "@rjsf/utils"
 
 import { WorkspaceContext } from "@/contexts"
 import { WorkspaceMode } from "@/stores/WorkspaceCtx"
@@ -55,28 +55,6 @@ export const PromptSchema: RJSFSchema = {
             },
         ]
     }
-}
-
-function ArrayFieldItemTemplate(props: ObjectFieldTemplateProps) {
-    const { properties, title, formData } = props
-    return <>
-        <fieldset><legend>{formData.name || title}</legend></fieldset>
-        {properties.map((element, index) =>
-            // Remove the <Grid> if the inner element is hidden as the <Grid>
-            // itself would otherwise still take up space.
-            element.hidden ? (
-            element.content
-            ) : (
-            element.content
-            )
-        )}
-    </>
-}
-
-function ArrayFieldTitleTemplate(props: ArrayFieldTitleProps) {
-    const { title, idSchema } = props
-    const id = titleId(idSchema)
-    return <h1 id={id}>Foo</h1>
 }
 
 export const StepUiSchema: UiSchema = {

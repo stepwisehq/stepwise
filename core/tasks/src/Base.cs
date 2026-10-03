@@ -1,7 +1,6 @@
 ﻿using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 
-using Json.Schema;
 using System.Text.Json.Nodes;
 
 
@@ -29,7 +28,7 @@ public record TaskResult : ITaskResult {
 }
 
 public interface IPluginHost {
-    public void RegisterTask<T>(string name, JsonSchema propSchema) where T : ITask;
+    public void RegisterTask<T>(string name, JsonNode propSchema) where T : ITask;
 }
 
 public interface IPlugin {
@@ -51,7 +50,7 @@ public class TaskRegistry {
         Tasks[name] = RegisteredTask.Create<T>(name, null);
     }
 
-    public void Register<T>(string name, JsonSchema? propSchema) where T : ITask {
+    public void Register<T>(string name, JsonNode? propSchema) where T : ITask {
         Tasks[name] = RegisteredTask.Create<T>(name, propSchema);
     }
 
@@ -68,9 +67,9 @@ public class TaskRegistry {
 public record RegisteredTask {
     public string Name { get; private init; } = null!;
     public Type Task { get; private init; } = null!;
-    public JsonSchema? PropSchema { get; private init; }
+    public JsonNode? PropSchema { get; private init; }
 
-    public static RegisteredTask Create<T>(string name, JsonSchema? propSchema) where T: ITask {
+    public static RegisteredTask Create<T>(string name, JsonNode? propSchema) where T: ITask {
         return new RegisteredTask {
             Name = name,
             Task = typeof(T),
@@ -86,7 +85,7 @@ public class PluginHost : IPluginHost {
         _tasks = tasks;
     }
 
-    public void RegisterTask<T>(string name, JsonSchema? propSchema) where T : ITask {
+    public void RegisterTask<T>(string name, JsonNode? propSchema) where T : ITask {
         Console.WriteLine($"Registering {typeof(T).Name}");
         _tasks.Register<T>(name, propSchema);
     }
