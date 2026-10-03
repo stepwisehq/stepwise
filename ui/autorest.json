@@ -4238,6 +4238,11 @@
           },
           "isRunbook": {
             "type": "boolean"
+          },
+          "similarity": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
           }
         },
         "additionalProperties": false

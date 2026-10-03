@@ -27,6 +27,39 @@ public class PageSearchServiceTests
     }
 
     [Fact]
+    public void Fuse_SemanticCandidates_CarrySimilarityAndKeywordOnlyHasNone()
+    {
+        var keywordOnly = Candidate(1);
+        var hybrid = Candidate(2);
+
+        var results = PageSearchService.Fuse(
+            [keywordOnly, hybrid],
+            [hybrid with { SemanticText = "chunk", Similarity = 0.82 }]);
+
+        Assert.Equivalent(
+            new[] {
+                new { Candidate = new { hybrid.PageId }, Similarity = (double?)0.82 },
+                new { Candidate = new { keywordOnly.PageId }, Similarity = (double?)null },
+            },
+            results);
+    }
+
+    [Fact]
+    public void Fuse_LowSimilarity_DropsSemanticOnlyButKeepsKeywordMatches()
+    {
+        var keywordMatch = Candidate(1);
+        var weakSemanticOnly = Candidate(2, "unrelated") with { Similarity = 0.52 };
+
+        var results = PageSearchService.Fuse(
+            [keywordMatch],
+            [keywordMatch with { Similarity = 0.52 }, weakSemanticOnly],
+            minSemanticSimilarity: 0.55);
+
+        Assert.Equal([keywordMatch.PageId], results.Select(result => result.Candidate.PageId));
+        Assert.Equal(0.52, results[0].Similarity);
+    }
+
+    [Fact]
     public void Fuse_EqualSingleListScores_PrefersFullTextThenPageId()
     {
         var lowerId = Candidate(1, "semantic");
@@ -90,5 +123,6 @@ public class PageSearchServiceTests
         OrgId: 1,
         WorkspaceId: 1,
         Name: $"Page {id}",
-        SemanticText: semanticText);
+        SemanticText: semanticText,
+        Similarity: semanticText is null ? null : 0.9);
 }

@@ -30,7 +30,7 @@ Replace Ollama with Hugging Face Text Embeddings Inference (TEI) for semantic-se
 
 ## Implemented dependencies and runtime
 
-- TEI image: `ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.4`, pinned by OCI index digest `sha256:2538ea1c9640d3763b15af668039d24172d063b42337b0c27796fc2be180c78d`.
+- TEI image: `ghcr.io/huggingface/text-embeddings-inference`, selected by the `Tei:Version` AppHost setting (currently 1.9.4) and the host architecture: `cpu-<version>` on amd64, `cpu-arm64-<version>` on arm64. Originally pinned by OCI index digest `sha256:2538ea1c9640d3763b15af668039d24172d063b42337b0c27796fc2be180c78d` (amd64 only); tags replaced the digest so upgrades are configuration-only and arm64 hosts run natively. The arm64 build returns the same vectors (cosine 1.000000 against the amd64 ONNX pipeline).
 - Model: `nomic-ai/nomic-embed-text-v1.5` at revision `e9b6763023c676ca8431644204f50c2b100d9aab`.
 - TEI settings: CPU, model cache mounted at `/data`, HTTP port 80, `MAX_CLIENT_BATCH_SIZE=32`, `MAX_BATCH_TOKENS=8192`, `AUTO_TRUNCATE=false`, `/health` readiness, and no default prompt or prompt name.
 - Application package: `OpenAI` 2.12.0. The initial `Microsoft.Extensions.AI.OpenAI` 10.8.0 dependency was removed during review; other existing MEAI usage is unchanged.

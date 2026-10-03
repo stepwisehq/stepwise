@@ -1844,6 +1844,13 @@ export const PageFtsDto: coreClient.CompositeMapper = {
           name: "Boolean",
         },
       },
+      similarity: {
+        serializedName: "similarity",
+        nullable: true,
+        type: {
+          name: "Number",
+        },
+      },
     },
   },
 };

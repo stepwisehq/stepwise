@@ -29,7 +29,8 @@ services:
       retries: 30
     shm_size: 1g
   tei:
-    image: ghcr.io/huggingface/text-embeddings-inference@sha256:2538ea1c9640d3763b15af668039d24172d063b42337b0c27796fc2be180c78d
+    # TEI tags its CPU build per architecture: cpu-<version> (amd64) or cpu-arm64-<version> (see README).
+    image: ghcr.io/huggingface/text-embeddings-inference:${TEI_TAG:-cpu-1.9.4}
     command:
       - --model-id
       - nomic-ai/nomic-embed-text-v1.5

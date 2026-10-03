@@ -43,6 +43,7 @@ export interface SearchResult {
     name: string
     preview: string
     isRunbook: boolean
+    similarity?: number
 }
 
 export function PageSearchBar(props: PageSearchProps) {
@@ -99,6 +100,7 @@ export function PageSearch({onPageSelected, ...props}: PageSearchProps) {
                     name: result.name,
                     preview: result.text,
                     isRunbook: result.isRunbook,
+                    similarity: result.similarity,
                 })),
             }
         },
@@ -134,6 +136,9 @@ export function PageSearchComboBox(props: Omit<SwComboBoxProps<SearchResult>, 'c
             <div className="flex items-center gap-2 text-lg">
                 <span>{item.name}</span>
                 <span className="text-xs text-content-muted">{item.isRunbook ? 'Runbook' : 'Document'}</span>
+                {item.similarity != null && <span className="ml-auto text-xs tabular-nums text-content-muted">
+                    {Math.round(item.similarity * 100)}% match
+                </span>}
             </div>
             <div className="text-sm">
                 {parse(DOMPurify.sanitize(item.preview, {ALLOWED_TAGS: ['b']}))}
