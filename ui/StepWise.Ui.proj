@@ -6,7 +6,7 @@
 </ItemGroup>
 
 <Target Name="BuildSpa" Inputs="@(SrcFiles)" Outputs="dist/index.html">
-    <Exec Command="pnpm install" />
+    <Exec Command="pnpm install --frozen-lockfile" />
     <Exec Command="pnpm build" />
 </Target>
 

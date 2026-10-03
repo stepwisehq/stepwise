@@ -49,7 +49,8 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         AssertEmbeddingEqual(unchangedEmbedding, (await ReadEmbeddingAsync(unchanged.Page.DocId))!);
         var results = await changed.Client.GetFromJsonAsync<List<PageFtsDto>>(SearchPath(changed.OrgId, "retired"));
         Assert.DoesNotContain(results!, result => result.PageId == changed.Page.Id);
-        Assert.Contains(results!, result => result.PageId == unchanged.Page.Id);
+        var unchangedResults = await changed.Client.GetFromJsonAsync<List<PageFtsDto>>(SearchPath(changed.OrgId, "unchanged"));
+        Assert.Contains(unchangedResults!, result => result.PageId == unchanged.Page.Id);
         await PublishDraftAsync(changed, CreateDocument("newly embedded content"));
         Assert.NotNull(await ReadEmbeddingAsync(changed.Page.DocId));
     }
@@ -341,15 +342,17 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
     }
 
     [Fact]
-    public async Task Search_UsesBestPublishedChunkAndKeepsResultsUniqueAndTenantIsolated()
+    public async Task Search_UsesBestPublishedChunkAndFiltersWeakAndCrossTenantResults()
     {
         var bestChunkPage = await CreatePageAsync("semantic best chunk");
         var otherPage = await CreatePageAsync(bestChunkPage, "semantic other result");
+        var weakPage = await CreatePageAsync(bestChunkPage, "semantic weak result");
         var isolatedPage = await CreatePageAsync("semantic isolated result");
         const string winningChunk = "<script>alert(1)</script> & choose the standby route";
 
         await PublishDraftAsync(bestChunkPage, CreateDocument("discarded chunk", winningChunk));
         await PublishDraftAsync(otherPage, CreateDocument("another published document"));
+        await PublishDraftAsync(weakPage, CreateDocument("unrelated published document"));
         await PublishDraftAsync(isolatedPage, CreateDocument("tenant-isolated document"));
         await AddDraftAsync(bestChunkPage.Page.DocId, CreateDocument("draft-only secret"));
 
@@ -360,7 +363,8 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         var oppositeVector = queryVector.Select(value => -value).ToArray();
 
         await SetChunkVectorsAsync(bestChunkPage, oppositeVector, queryVector);
-        await SetChunkVectorsAsync(otherPage, oppositeVector);
+        await SetChunkVectorsAsync(otherPage, queryVector);
+        await SetChunkVectorsAsync(weakPage, oppositeVector);
         await SetChunkVectorsAsync(isolatedPage, queryVector);
 
         var response = await bestChunkPage.Client.GetAsync(SearchPath(bestChunkPage.OrgId, query));
@@ -371,6 +375,8 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         Assert.Equal(2, results.Count);
         Assert.Equal(bestChunkPage.Page.Id, results[0].PageId);
         Assert.Equal(results.Count, results.Select(result => result.PageId).Distinct().Count());
+        Assert.Contains(results, result => result.PageId == otherPage.Page.Id);
+        Assert.DoesNotContain(results, result => result.PageId == weakPage.Page.Id);
         Assert.DoesNotContain(results, result => result.PageId == isolatedPage.Page.Id);
         Assert.Contains("&lt;script&gt;", results[0].Text);
         Assert.Contains("&amp;", results[0].Text);
