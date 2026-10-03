@@ -53,7 +53,7 @@ export class RootStore {
         this.workspaceCtx = this.register(new WorkspaceCtx(this.orgCtx, this.docs, this.pages, this.workflows, router))
         this.utilityBar = this.register(new UtilityBar)
         this.users = this.register(new UserStore(this.sw))
-        this.app = this.register(new AppStore(this.sw, router, this.orgCtx))
+        this.app = this.register(new AppStore(this.sw, router, this.orgCtx, this.workspaceCtx))
         this.secrets = this.register(new SecretStore(this.sw))
     }
 

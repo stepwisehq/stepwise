@@ -17,13 +17,14 @@ export class KnowledgePage {
         await this.page.goto(`/${workspace.session.orgId}/${workspace.workspace.id}`)
     }
 
-    async create(workspace: OwnedWorkspace, isRunbook: boolean): Promise<PageDto> {
-        const path = `/api/v1/orgs/${workspace.session.orgId}/${workspace.workspace.id}/pages`
-        const response = this.page.waitForResponse(candidate =>
-            candidate.request().method() === "POST" && new URL(candidate.url()).pathname === path)
+    async create(orgId: number, workspaceId: number, isRunbook: boolean): Promise<PageDto> {
+        const path = `/api/v1/orgs/${orgId}/${workspaceId}/pages`
         await this.page.getByRole("button", { name: "Create knowledge item" }).click()
-        await this.page.getByRole("menuitem", { name: isRunbook ? "New runbook" : "New document", exact: true }).click()
-        const created = await response
+        const [created] = await Promise.all([
+            this.page.waitForResponse(candidate =>
+                candidate.request().method() === "POST" && new URL(candidate.url()).pathname === path),
+            this.page.getByRole("menuitem", { name: isRunbook ? "New runbook" : "New document", exact: true }).click(),
+        ])
         if (created.status() !== 201) throw new Error(`Page creation failed: ${created.status()} ${(await created.text()).split("\n")[0]}`)
         return await created.json() as PageDto
     }

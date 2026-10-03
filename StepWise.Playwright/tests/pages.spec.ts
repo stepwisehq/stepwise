@@ -7,7 +7,7 @@ for (const isRunbook of [false, true]) {
     test(`${pageType} page can be created, edited and published without workflow steps`, async ({ api, ownedWorkspace, page, knowledgePage }) => {
         test.fixme(!isRunbook, "SignalR Init can overwrite typed document content; awaiting the editor initialization follow-up.")
         await knowledgePage.gotoWorkspace(ownedWorkspace)
-        const created = await knowledgePage.create(ownedWorkspace, isRunbook)
+        const created = await knowledgePage.create(ownedWorkspace.session.orgId, ownedWorkspace.workspace.id, isRunbook)
 
         try {
             expect(created.isRunbook).toBe(isRunbook)
@@ -93,7 +93,7 @@ test("document and runbook publishing keep capabilities and execution revisions 
     await knowledgePage.goto(ownedRunbook)
     await expect(knowledgePage.row(ownedRunbook.runbook.name)).toBeVisible()
 
-    const document = await knowledgePage.create(ownedRunbook, false)
+    const document = await knowledgePage.create(ownedRunbook.session.orgId, ownedRunbook.workspace.id, false)
     const documentId = document.id
 
     await expect(page.getByRole("button", { name: "Create Step" })).toHaveCount(0)

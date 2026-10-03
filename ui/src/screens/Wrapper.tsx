@@ -1,16 +1,18 @@
-import { PropsWithChildren, useContext, useEffect, useMemo } from "react"
+import { PropsWithChildren, useContext, useEffect, useLayoutEffect } from "react"
 import { Shell } from "./Shell"
 import { createSearchParams, NavigationType, useLocation, useNavigate, useNavigationType, useParams } from "react-router-dom"
 import { OrgContext, WorkspaceContext } from "@/contexts"
 import { RoutePath } from "@/routes"
 import { useAppStore } from "@/stores/AppStore"
+import { observer } from "mobx-react-lite"
+import { runInAction } from "mobx"
 
 
 interface Props extends PropsWithChildren {
     routePath?: RoutePath
 }
 
-export const Wrapper = ({children, routePath}: Props) => {
+export const Wrapper = observer(({routePath}: Props) => {
     const orgCtx = useContext(OrgContext)!
     const app = useAppStore()
     const workspaceCtx = useContext(WorkspaceContext)!
@@ -19,34 +21,48 @@ export const Wrapper = ({children, routePath}: Props) => {
     const navigate = useNavigate()
     const navType = useNavigationType()
 
+    const orgId = orgCtx.orgId
+
+    useLayoutEffect(() => {
+        if (!orgCtx.orgId) return
+        if (params.org) runInAction(() => { orgCtx.orgId = Number(params.org) })
+        if (params.workspace) workspaceCtx.setActiveWorkspace(Number(params.workspace))
+        app.setScreen(routePath == RoutePath.WorkspaceActivity ? 'activity' : 'page')
+    }, [params.org, params.workspace, location.key, routePath, orgCtx, workspaceCtx, app])
+
     useEffect(() => {
-        if (!orgCtx.orgId) {
+        if (!orgId) {
             navigate({
                 pathname: '/auth/login',
                 search: createSearchParams({
                     returnUrl: `${location.pathname}${location.search}${location.hash}`
                 }).toString()
             })
+            return
         }
-    }, [])
+        if (location.pathname != '/') return
 
-    useMemo(() => {
-        console.timeEnd("Navigate")
+        let cancelled = false
+        app.resolveWorkspace(false).then(workspaceId => {
+            if (!cancelled && workspaceId != null)
+                navigate(`/${orgId}/${workspaceId}`, {replace: true})
+        })
+        return () => { cancelled = true }
+    }, [orgId, location.pathname, location.search, location.hash, app, navigate])
 
-        if (navType != NavigationType.Pop) return
+    useEffect(() => {
+        if (!orgId || navType != NavigationType.Pop) return
 
-        if (routePath == RoutePath.WorkspaceActivity)
-            app.setScreen('activity')
-
-        if (params.org) orgCtx.orgId = Number(params.org)
-        if (params.workspace) workspaceCtx.setActiveWorkspace(Number(params.workspace))
         if (routePath == RoutePath.EditPage) {
             if (params.page) workspaceCtx.loadActivePage(params.page)
         } else if (routePath == RoutePath.Execution) {
             if (params.execution)
                 workspaceCtx.loadActiveRunbookExecution(params.execution)
         }
-    }, [params, location])
+    }, [orgId, params.page, params.execution, location.key, navType, routePath, workspaceCtx])
 
-    return <><Shell/></>
-}
+    if (!orgId || location.pathname == '/' ||
+        Number(params.org) != orgId || Number(params.workspace) != workspaceCtx.activeWorkspaceId) return null
+
+    return <Shell/>
+})
