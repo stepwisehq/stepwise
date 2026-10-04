@@ -1,97 +1,172 @@
 name: build
 
 on:
-  - push
-  - workflow_dispatch
+  pull_request:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/')) }}
 
 env:
   DOTNET_VERSION: 10.0.x
   NODE_VERSION: 24.x
-  DOTNET_CONFIGURATION: Release
-  DOTNET_FRAMEWORK: net10.0
+  PUBLISH_DIRECTORY: server/bin/Release/net10.0/linux-x64/publish
 
 jobs:
-  build:
+  frontend:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - name: Clone Repository
-        uses: actions/checkout@v3
-        with:
-          fetch-depth: 0
-
-      - name: Setup .NET Core SDK ${{ env.DOTNET_VERSION }}
-        uses: actions/setup-dotnet@v3
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-
-      - name: Use Node.js ${{ env.NODE_VERSION }}
-        uses: actions/setup-node@v3
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
-
-      - name: Install NodeJS dependencies
+      - name: Install dependencies
         run: |
+          mkdir -p artifacts/frontend
           npm install -g pnpm@8.15.4
           pnpm install --frozen-lockfile
-
-      - name: Install .Net dependencies
-        run: dotnet restore StepWise.sln -m:1
-
-      - name: Test .NET
-        run: dotnet test StepWise.sln -m:1 --configuration Debug --no-restore
-
       - name: Test UI
-        run: pnpm --dir ui test:run
-
+        run: pnpm --dir ui test:run 2>&1 | tee artifacts/frontend/tests.log
       - name: Build UI
-        run: pnpm --dir ui build
-
+        if: ${{ !cancelled() }}
+        run: pnpm --dir ui build 2>&1 | tee artifacts/frontend/build.log
       - name: Build Storybook
-        run: pnpm --dir ui build-storybook --disable-telemetry
-
-      - name: Build
-        run: dotnet publish --configuration Release
-        working-directory: server
-
-      - name: Upload StepWise Server artifact
-        uses: actions/upload-artifact@v2
+        if: ${{ !cancelled() }}
+        run: pnpm --dir ui build-storybook --disable-telemetry 2>&1 | tee artifacts/frontend/storybook.log
+      - name: Playwright lint
+        if: ${{ !cancelled() }}
+        run: pnpm test:e2e:lint 2>&1 | tee artifacts/frontend/playwright-lint.log
+      - name: Playwright typecheck
+        if: ${{ !cancelled() }}
+        run: pnpm test:e2e:typecheck 2>&1 | tee artifacts/frontend/playwright-typecheck.log
+      - name: Upload frontend diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
         with:
-          name: stepwise_server
-          path: server/bin/${{ env.DOTNET_CONFIGURATION }}/${{ env.DOTNET_FRAMEWORK }}/linux-x64/publish
+          name: frontend-diagnostics
+          path: artifacts/frontend
           retention-days: 5
 
-  publish:
+  dotnet:
     runs-on: ubuntu-latest
-    needs: build
+    timeout-minutes: 45
     steps:
-      - name: Clone Repository
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-
-      - name: Download StepWise Server artifact
-        uses: actions/download-artifact@v3
+      - uses: actions/setup-dotnet@v6
         with:
-          name: stepwise_server
-          path: server/bin/${{ env.DOTNET_CONFIGURATION }}/${{ env.DOTNET_FRAMEWORK }}/linux-x64/publish
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install dependencies
+        run: |
+          mkdir -p artifacts/dotnet
+          npm install -g pnpm@8.15.4
+          pnpm install --frozen-lockfile
+          dotnet restore StepWise.sln -m:1 2>&1 | tee artifacts/dotnet/restore.log
+      - name: Prebuild currently referenced legacy bundle
+        run: pnpm --dir prose build 2>&1 | tee artifacts/dotnet/document-bundle.log
+      - name: Test .NET
+        run: dotnet test StepWise.sln -m:1 --configuration Debug --no-restore --logger trx --results-directory "$GITHUB_WORKSPACE/artifacts/dotnet/results" 2>&1 | tee artifacts/dotnet/tests.log
+      - name: Publish Release server
+        run: dotnet publish server/StepWise.Server.csproj -m:1 --configuration Release 2>&1 | tee artifacts/dotnet/publish.log
+      - name: Archive publish output with executable permissions
+        run: |
+          test -x "$PUBLISH_DIRECTORY/StepWise.Server"
+          tar -C "$PUBLISH_DIRECTORY" -cf stepwise-server.tar .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: stepwise-server
+          path: stepwise-server.tar
+          if-no-files-found: error
+          retention-days: 5
+      - name: Upload .NET diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dotnet-diagnostics
+          path: artifacts/dotnet
+          retention-days: 5
 
-      - name: Docker meta
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [frontend, dotnet]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: stepwise-server
+          path: artifacts/package
+      - name: Extract publish output
+        run: |
+          mkdir -p "$PUBLISH_DIRECTORY"
+          tar -C "$PUBLISH_DIRECTORY" -xf artifacts/package/stepwise-server.tar
+          test -x "$PUBLISH_DIRECTORY/StepWise.Server"
+      - name: Build image
+        run: |
+          mkdir -p artifacts/image-smoke
+          docker build --tag stepwise-tested:${{ github.sha }} . 2>&1 | tee artifacts/image-smoke/build.log
+          docker image inspect --format '{{.Id}}' stepwise-tested:${{ github.sha }} > artifacts/image-smoke/tested-image-id.txt
+      - name: Smoke packaged Release image
+        run: bash scripts/ci/smoke-image.sh "$(cat artifacts/image-smoke/tested-image-id.txt)" artifacts/image-smoke
+      - name: Select publication refs
+        id: publication
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+        run: |
+          publish=false
+          if [[ "$EVENT" == push && ( "$REF" == refs/heads/main || "$REF" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ) ]]; then
+            publish=true
+          fi
+          echo "enabled=$publish" >> "$GITHUB_OUTPUT"
+      - name: Docker metadata
+        if: steps.publication.outputs.enabled == 'true'
         id: meta
-        uses: docker/metadata-action@v4
+        uses: docker/metadata-action@v6
         with:
           images: stepwisehq/stepwise
-
-      - name: Login to DockerHub
-        if: github.event_name != 'pull_request'
-        uses: docker/login-action@v2
+          tags: |
+            type=sha,format=long
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=ref,event=tag
+          flavor: latest=false
+      - name: Login to Docker Hub
+        if: steps.publication.outputs.enabled == 'true'
+        uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Build and push
-        uses: docker/build-push-action@v4
+      - name: Push the exact tested image
+        if: steps.publication.outputs.enabled == 'true'
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          tested_id=$(cat artifacts/image-smoke/tested-image-id.txt)
+          test "$(docker image inspect --format '{{.Id}}' stepwise-tested:${{ github.sha }})" = "$tested_id"
+          while IFS= read -r tag; do
+            docker tag "$tested_id" "$tag"
+            docker push "$tag" 2>&1 | tee -a artifacts/image-smoke/push.log
+          done <<< "$TAGS"
+      - name: Upload image diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
         with:
-          context: .
-          push: ${{ github.event_name != 'pull_request' }}
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          name: image-diagnostics
+          path: artifacts/image-smoke
+          retention-days: 5
