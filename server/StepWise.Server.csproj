@@ -36,6 +36,7 @@
     <PackageReference Include="LexoRank" VersionOverride="1.0.10" />
     <PackageReference Include="linq2db.EntityFrameworkCore" VersionOverride="10.5.0" />
     <PackageReference Include="MailKit" VersionOverride="4.16.0" />
+    <PackageReference Include="Markdig" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" VersionOverride="10.0.11" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" VersionOverride="10.0.11" />
@@ -73,6 +74,8 @@
     <!-- The Web SDK includes JSON files as Content by default; normalize every resource through this convention. -->
     <Content Remove="resources/**/*" />
     <Content Include="resources/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder);$(DefaultWebContentItemExcludes)" />
+    <Content Include="../README.md;../*/README.md;../server/src/**/README.md" Link="resources/docs/$([MSBuild]::MakeRelative('$(MSBuildProjectDirectory)/..', '%(FullPath)'))" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Exclude="../**/node_modules/**;$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
+    <Content Update="lib/schemas/v0.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- Do not include design-time assemblies in release builds. -->
