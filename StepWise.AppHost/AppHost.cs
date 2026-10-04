@@ -57,15 +57,28 @@ if (semanticEnabled)
         .WaitFor(featureEmbeddings);
 }
 
-builder.AddViteApp("ui", "../ui")
+var ui = builder.AddViteApp("ui", "../ui")
     .WithPnpm(install: false)
     .WithReference(server)
     .WithHttpsDeveloperCertificate()
     .WithEndpoint("http", endpoint => endpoint.Port = 5001)
     .WaitFor(server);
 
+server.WithEnvironment("SW_UiBaseUrl", ui.GetEndpoint("http"));
+
 if (builder.ExecutionContext.IsRunMode)
 {
+    builder.AddJavaScriptApp("mcp-inspector", "..", "mcp:inspect")
+        .WithPnpm(install: false)
+        .WithArgs("--server-url", ReferenceExpression.Create($"{server.GetEndpoint("https")}/mcp"))
+        .WithEnvironment("MCP_AUTO_OPEN_ENABLED", "false")
+        .WithEnvironment("MCP_INSPECTOR_SECRET_STORE", "memory")
+        .WithHttpEndpoint(name: "http", env: "CLIENT_PORT", isProxied: false)
+        .WithHttpEndpoint(name: "sandbox", env: "MCP_SANDBOX_PORT", isProxied: false)
+        .WithHttpEndpoint(name: "apps", env: "MCP_APP_ORIGIN_PORT", isProxied: false)
+        .WaitFor(server)
+        .WithExplicitStart();
+
     builder.AddJavaScriptApp("storybook", "../ui", "storybook")
         .WithPnpm(install: false)
         .WithReference(server)

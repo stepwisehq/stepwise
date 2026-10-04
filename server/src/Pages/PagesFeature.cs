@@ -7,12 +7,20 @@ using StepWise.Services;
 namespace StepWise.Pages;
 
 public static class PagesFeature {
+    public const string PageViewEndpointName = "PageView";
+
     public static IServiceCollection AddStepWisePages(this IServiceCollection services) {
         services.AddScoped<PageService>();
         services.AddSingleton<IAuthorizationHandler, PageListHandler>();
         services.AddSingleton<IAuthorizationHandler, PageCreateHandler>();
         services.AddSingleton<IAuthorizationHandler, PageAuthorizationHandler>();
         return services;
+    }
+
+    public static IEndpointRouteBuilder MapPages(this IEndpointRouteBuilder endpoints) {
+        endpoints.MapFallbackToFile("/{orgId:int}/{workspaceId:int}/{pageId:guid}", "index.html")
+            .WithName(PageViewEndpointName);
+        return endpoints;
     }
 
     public static ModelBuilder ConfigurePages(this ModelBuilder builder) {

@@ -31,6 +31,10 @@ Keep services, controllers, DTOs, models, and resource authorization handlers wi
 their feature. A feature README can explain responsibilities, dependencies, and
 non-obvious behavior when the code alone is insufficient; it is not required.
 
+MCP tools and their tests live in the owning feature's `Mcp/` directory. Shared
+transport, options, and request-context infrastructure live in `server/src/Mcp/`.
+Program explicitly registers feature tools with the SDK builder.
+
 Repository-wide design specifications live in `/specs`. Phased work, validation,
 and review history live in `specs/work/YYYY-MM-DD-short-name/README.md`, with lessons
 and suggested follow-ups in a neighboring `retro.md`. Use the work's start date and

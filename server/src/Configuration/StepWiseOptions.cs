@@ -2,6 +2,8 @@ namespace StepWise.Configuration.Options;
 
 public record StepWiseOptions
 {
+    public Uri? UiBaseUrl { get; set; }
+
     public StepWiseDataOptions
     Data { get; set; } = new();
     public MailOptions

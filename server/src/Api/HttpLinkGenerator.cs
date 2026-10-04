@@ -1,18 +1,15 @@
-public class HttpContextLinkGenerator {
-    private readonly IHttpContextAccessor _httpContextAccessor;
-    private readonly LinkGenerator _linkGen;
+using Microsoft.Extensions.Options;
+using StepWise.Configuration.Options;
 
-    public HttpContextLinkGenerator(
-        IHttpContextAccessor httpContextAccessor,
-        LinkGenerator linkGen) {
-        _httpContextAccessor = httpContextAccessor;
-        _linkGen = linkGen;
-    }
+public class HttpContextLinkGenerator(
+    IHttpContextAccessor http,
+    LinkGenerator links,
+    IOptions<StepWiseOptions> options) {
 
     public string? GetLink(string action, object values) {
         _ensureHttpContext();
-        var link = _linkGen.GetUriByAction(
-            _httpContextAccessor.HttpContext!,
+        var link = links.GetUriByAction(
+            http.HttpContext!,
             action: action,
             values: values
         );
@@ -22,8 +19,8 @@ public class HttpContextLinkGenerator {
 
     public string? GetLinkAbsolute(string action, object values) {
         _ensureHttpContext();
-        var link = _linkGen.GetUriByAction(
-            _httpContextAccessor.HttpContext!,
+        var link = links.GetUriByAction(
+            http.HttpContext!,
             action: action,
             values: values,
             scheme: Uri.UriSchemeHttps
@@ -34,16 +31,29 @@ public class HttpContextLinkGenerator {
 
     public string? GetUriByAction(string? action = null, string? controller = null, object? values = null, string? scheme = null, HostString? host = null, PathString? pathBase = null, FragmentString fragment = default(FragmentString), LinkOptions? options = null) {
         _ensureHttpContext();
-        var link = _linkGen.GetUriByAction(
-            _httpContextAccessor.HttpContext!,
+        var link = links.GetUriByAction(
+            http.HttpContext!,
             action, controller, values, scheme, host, pathBase, fragment, options
             );
 
         return link;
     }
 
+    public string? GetUiUriByName(string endpointName, object values) {
+        _ensureHttpContext();
+        var baseUri = options.Value.UiBaseUrl;
+        var pathBase = baseUri is null
+            ? (PathString?)null
+            : new PathString(PathString.FromUriComponent(baseUri).Value?.TrimEnd('/'));
+        return links.GetUriByName(
+            http.HttpContext!, endpointName, values,
+            scheme: baseUri?.Scheme,
+            host: baseUri is null ? null : HostString.FromUriComponent(baseUri.Authority),
+            pathBase: pathBase);
+    }
+
     private void _ensureHttpContext() {
-        if (_httpContextAccessor.HttpContext is null) {
+        if (http.HttpContext is null) {
             throw new InvalidOperationException("HttpContext is null");
         }
     }
