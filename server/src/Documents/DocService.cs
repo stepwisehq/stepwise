@@ -23,14 +23,14 @@ public class DocService(
     // Create a snapshot after this many commits build up.
     private static readonly int OUTSTANDING_COMMIT_THRESHOLD = 100;
 
-    public async Task<Doc> CreateDoc(int orgId, Guid userId, int workspaceId) {
+    public async Task<Doc> CreateDoc(int orgId, Guid userId, int workspaceId, Node? initialContent = null) {
         var doc = new Doc {
             AuthorId = userId,
             OrgId = orgId,
             WorkspaceId = workspaceId,
         };
 
-        var docJson = JsonSerializer.SerializeToElement(new {
+        var docJson = initialContent?.ToJSON().ToJsonElement() ?? JsonSerializer.SerializeToElement(new {
             type = "doc",
             content = new[] {
                 new { type = "paragraph"}

@@ -31,7 +31,7 @@ public class PageService(
             new { page.OrgId, page.WorkspaceId, pageId = page.PageId })!);
 
     public async Task<PagePublication> Publish(Page page, Guid actorId, CancellationToken cancellationToken = default) {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await using var transaction = await db.Database.UseExistingOrNewTransaction();
         var lockedPage = await db.Pages
             .TagWith(UpdateTags.ForUpdate)
             .SingleAsync(candidate => candidate.Id == page.Id && candidate.OrgId == page.OrgId, cancellationToken);
@@ -73,7 +73,7 @@ public class PageService(
         lockedPage.CurrentPublication = publication;
         await db.SaveChangesAsync(cancellationToken);
         await IndexPage(lockedPage, document, doc.Snapshot, cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
+        await (transaction?.CommitAsync(cancellationToken) ?? Task.CompletedTask);
         return publication;
     }
 
