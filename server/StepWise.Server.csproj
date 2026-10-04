@@ -44,6 +44,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" VersionOverride="10.0.11" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.UI" VersionOverride="10.0.11" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
     <PackageReference Include="MudBlazor" VersionOverride="6.12.0" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" VersionOverride="10.0.3" />
     <PackageReference Include="ObjectDumper.NET" VersionOverride="3.5.6" />

@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.OpenApi;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 using ProtoBuf.Grpc.Server;
+using StepWise.Configuration.Options;
 using StepWise.FluentValidation;
 using StepWise.OpenApi;
 using StepWise.Server;
@@ -17,6 +18,12 @@ namespace StepWise.Api;
 
 public static class ApiConfiguration {
     public static IServiceCollection AddStepWiseApi(this IServiceCollection services) {
+        services.AddOptions<StepWiseOptions>()
+            .Validate(options => options.UiBaseUrl is null ||
+                options.UiBaseUrl.IsAbsoluteUri && options.UiBaseUrl.Scheme is "http" or "https" &&
+                string.IsNullOrEmpty(options.UiBaseUrl.Query) && string.IsNullOrEmpty(options.UiBaseUrl.Fragment),
+                "UiBaseUrl must be an absolute HTTP(S) UI URL without a query or fragment.")
+            .ValidateOnStart();
         services.Configure<RouteOptions>(options => options.LowercaseUrls = true);
         services.Configure<ApiBehaviorOptions>(options => options.SuppressModelStateInvalidFilter = true);
         services.AddCodeFirstGrpc();

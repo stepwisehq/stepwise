@@ -7,10 +7,12 @@ using StepWise.Documents;
 using StepWise.Extensibility;
 using StepWise.Files;
 using StepWise.Jobs;
+using StepWise.Mcp;
 using StepWise.Orchestration;
 using StepWise.Organizations;
 using StepWise.Plugins;
 using StepWise.Pages;
+using StepWise.Pages.Mcp;
 using StepWise.Search;
 using StepWise.Secrets;
 using StepWise.Services.Mail;
@@ -40,6 +42,9 @@ builder.Services.AddStepWisePages();
 builder.Services.AddStepWiseSecrets();
 builder.Services.AddStepWiseAuth(builder.Configuration);
 builder.Services.AddStepWiseOrchestration();
+builder.Services.AddStepWiseMcp(builder.Configuration);
+if (builder.Configuration.GetValue<bool>("Mcp:Enabled"))
+    builder.Services.AddMcpServer().WithTools<PageSearchTool>();
 
 var app = builder.Build();
 
@@ -68,9 +73,12 @@ app.UseOrganizationContext();
 app.UseCors("Any");
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMcpContext();
 
 app.MapControllers();
 app.MapDocuments();
+app.MapPages();
+app.MapStepWiseMcp();
 app.MapDefaultEndpoints();
 app.MapFallbackToFile("index.html");
 

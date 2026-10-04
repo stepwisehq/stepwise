@@ -9,6 +9,7 @@ using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.Json.Extensions;
 using StepWise.Orchestration;
+using StepWise.Pages;
 using StepWise.Prose.Model;
 using StepWise.Search;
 using StepWise.Server;
@@ -21,8 +22,13 @@ public class PageService(
     DocService docs,
     StepWiseDbContext db,
     OrchestrationService orchestration,
-    PageSearchService pageSearch) {
+    PageSearchService pageSearch,
+    HttpContextLinkGenerator links) {
     private ClaimsPrincipal User => user.User;
+
+    public Uri GetUrl(PageFtsDto page) =>
+        new(links.GetUiUriByName(PagesFeature.PageViewEndpointName,
+            new { page.OrgId, page.WorkspaceId, pageId = page.PageId })!);
 
     public async Task<PagePublication> Publish(Page page, Guid actorId, CancellationToken cancellationToken = default) {
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
