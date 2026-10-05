@@ -1,28 +1,66 @@
+@reference "../../main.css";
+
+.sw-Tree {
+    --tree-indent: 1.5rem;
+}
+
 .sw-TreeItem {
+    @apply relative rounded border border-transparent outline-hidden;
     margin-block: 0.125rem;
+    margin-inline-start: calc((var(--tree-item-level) - 1) * var(--tree-indent));
 }
 
-.sw-TreeItem[data-level="2"] {
-    margin-left: 1.5rem;
+.sw-TreeItem[data-hovered]:not([data-selected]):not([data-pressed]) {
+    background: var(--color-zinc-200);
 }
 
-.sw-TreeItem[data-level="3"] {
-    margin-left: 3rem;
+.dark .sw-TreeItem[data-hovered]:not([data-selected]):not([data-pressed]) {
+    background: var(--color-zinc-700);
 }
 
-.react-aria-DropIndicator[data-drop-target] {
+.sw-TreeItem[data-pressed]:not([data-selected]) {
+    background: var(--color-stone-200);
+    color: var(--color-gray-900);
+}
+
+.sw-TreeItem[data-selected] {
+    @apply shadow-center;
+    background: var(--color-white);
+    border-color: var(--color-gray-300);
+}
+
+.dark .sw-TreeItem[data-selected] {
+    background: var(--color-zinc-600);
+    color: var(--color-white);
+}
+
+.sw-TreeItem[data-selected]::before {
+    position: absolute;
+    inset-block: 0.5rem;
+    inset-inline-start: 0.25rem;
+    width: 0.25rem;
+    border-radius: 9999px;
+    background: var(--color-pink-500);
+    content: "";
+}
+
+.sw-TreeItem[data-focus-visible] {
+    @apply ring-2 ring-slate-400;
+}
+
+.sw-Tree .react-aria-DropIndicator[data-drop-target] {
     position: relative;
     height: 0;
 }
 
-.react-aria-DropIndicator[data-drop-target]::before {
+.sw-Tree .react-aria-DropIndicator[data-drop-target]::before {
     position: absolute;
     z-index: 10;
     top: -1px;
-    right: 0;
-    left: calc(1rem + (var(--tree-item-level) - 1) * 1.5rem);
+    inset-inline-end: 0;
+    inset-inline-start: calc(1rem + (var(--tree-item-level) - 1) * var(--tree-indent));
     height: 2px;
-    background: var(--sw-color-accent);
+    background: var(--color-purple-500);
     content: "";
     pointer-events: none;
 }
@@ -31,8 +69,8 @@
     position: absolute;
     z-index: 10;
     inset-block: -0.125rem;
-    right: 0;
-    left: calc((var(--drop-subtree-level) - var(--tree-item-level)) * 1.5rem);
+    inset-inline-end: 0;
+    inset-inline-start: calc((var(--drop-subtree-level) - var(--tree-item-level)) * var(--tree-indent));
     border-inline: 2px solid var(--color-purple-500);
     pointer-events: none;
 }
@@ -54,7 +92,7 @@
         outline: 2px solid Highlight;
     }
 
-    .react-aria-DropIndicator[data-drop-target]::before {
+    .sw-Tree .react-aria-DropIndicator[data-drop-target]::before {
         background: Highlight;
     }
 

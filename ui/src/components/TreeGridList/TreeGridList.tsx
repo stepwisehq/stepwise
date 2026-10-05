@@ -35,12 +35,7 @@ export function TreeGridList<T extends ListItem<T>>({
         <TreeItem
             id={item.id}
             textValue={item.name}
-            className={({isSelected, isFocusVisible}) => cn(
-                'sw-TreeItem relative rounded outline-hidden',
-                'data-[level]:pl-[calc((attr(data-level_number)-1)*1.25rem)]',
-                isSelected && 'border border-gray-300 bg-surface shadow-center before:absolute before:inset-y-2 before:left-1 before:w-1 before:rounded-full before:bg-pink-500',
-                isFocusVisible && 'ring-2 ring-focus',
-            )}
+            className="sw-TreeItem"
         >
             <TreeItemContent>
                 {renderProps => <>
