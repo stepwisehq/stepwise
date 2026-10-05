@@ -11,7 +11,6 @@ import { DragItem } from 'react-aria'
 import {
     IconChevronRight,
     IconFileText,
-    IconGripVertical,
     IconListCheck,
 } from '@tabler/icons-react'
 
@@ -74,15 +73,7 @@ export const PageList = observer(() => {
     })
 
     const listItems = pages.pageRoots.map(toItem)
-    const [expandedKeys, setExpandedKeys] = useState<Set<Key>>(new Set())
-    const initializedExpansion = useRef(false)
     const draggedKey = useRef<Key>()
-
-    useEffect(() => {
-        if (initializedExpansion.current || pages.pages.length === 0) return
-        setExpandedKeys(new Set(pages.pages.filter(page => page.children.length > 0).map(page => page.id)))
-        initializedExpansion.current = true
-    }, [pages.pages.length])
 
     const movePage = (
         keys: Set<Key>,
@@ -137,8 +128,8 @@ export const PageList = observer(() => {
             aria-label="Pages"
             selectionMode="single"
             selectedKeys={selectedKeys}
-            expandedKeys={expandedKeys}
-            onExpandedChange={keys => setExpandedKeys(new Set(keys))}
+            expandedKeys={workspaceCtx.expandedPageIds}
+            onExpandedChange={keys => workspaceCtx.setExpandedPages(new Set([...keys].map(String)))}
             initialList={listItems}
             dragAndDropHooks={dragAndDropHooks}
             onSelectionChange={keys => {
@@ -174,11 +165,13 @@ const PageTreeRow = observer(({
 
     const displayMenu = renderProps.isHovered || menuOpen
 
-    return <div className="flex min-h-10 w-full items-center rounded px-1 hover:bg-zinc-200 dark:hover:bg-zinc-700">
+    return <div className="flex min-h-10 w-full items-center ps-3 pe-1">
         {renderProps.hasChildItems
             ? <SwButton
                 aria-label={renderProps.isExpanded ? `Collapse ${item.name}` : `Expand ${item.name}`}
                 variant="icon"
+                size="sm"
+                className="text-inherit"
                 slot="chevron"
             >
                 <SwIcon
@@ -186,12 +179,11 @@ const PageTreeRow = observer(({
                     className={renderProps.isExpanded ? 'rotate-90' : ''}
                 />
             </SwButton>
-            : <span className="w-6"/>}
-        <SwButton aria-label={`Drag ${item.name}`} variant="icon" slot="drag">
-            <SwIcon icon={IconGripVertical} size={15}/>
+            : <span className="w-6 shrink-0"/>}
+        <SwButton aria-label={`Drag ${item.name}`} variant="icon" size="sm" className="text-inherit" slot="drag">
+            <SwIcon icon={item.page.isRunbook ? IconListCheck : IconFileText} size={16} className="shrink-0"/>
         </SwButton>
-        <SwIcon icon={item.page.isRunbook ? IconListCheck : IconFileText} size={16}/>
-        <span className="min-w-0 flex-1 truncate px-2 text-sm" title={item.name}>{item.name}</span>
+        <span className="min-w-0 flex-1 truncate px-1 text-sm" title={item.name}>{item.name}</span>
         <PageItemMenu
             isHidden={!displayMenu}
             isOpen={menuOpen}

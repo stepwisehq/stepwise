@@ -53,6 +53,7 @@ export class WorkspaceCtx {
     @observable accessor activeDoc: Nullable<DocRef> = null
     @observable accessor activeRunbookExecution: Nullable<RunbookExecution> = null
     @observable accessor editor: Nullable<StepWiseEditor> = null
+    @observable accessor collapsedPageIds: Set<string> = new Set()
 
     private eventTarget: WorkspaceEventTarget = new WorkspaceEventTarget
 
@@ -63,6 +64,7 @@ export class WorkspaceCtx {
         this.workflows = workflows
         this.router = router
         reaction(() => orgCtx.orgId, () => {
+            this.collapsedPageIds.clear()
             this.activeWorkspaceId = null
             this.activePage = null
             this.setActivePage(null)
@@ -85,6 +87,20 @@ export class WorkspaceCtx {
                 ? this.activePage?.currentPublication?.workflowRef ?? this.activePage?.workflowRef
                 : this.activePage?.workflowRef
         return ref ? this.workflows.getByRef(ref) : null
+    }
+
+    @computed get expandedPageIds() {
+        return this.pages.pages
+            .filter(page => page.orgId === this.orgCtx.orgId && page.children.length > 0 && !this.collapsedPageIds.has(page.id))
+            .map(page => page.id)
+    }
+
+    @action setExpandedPages(expandedIds: Set<string>) {
+        for (const page of this.pages.pages) {
+            if (page.orgId !== this.orgCtx.orgId || page.children.length === 0) continue
+            if (expandedIds.has(page.id)) this.collapsedPageIds.delete(page.id)
+            else this.collapsedPageIds.add(page.id)
+        }
     }
 
     async createPage(isRunbook: boolean, parent?: Page, name?: string) {

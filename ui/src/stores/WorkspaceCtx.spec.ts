@@ -5,7 +5,7 @@ import { AuthStore } from './AuthStore'
 import { DocStore } from './DocStore'
 import { OrgCtx } from './OrgCtx'
 import { OrgStore } from './OrgStore'
-import { PageStore } from './Page'
+import { PageMoveOp, PageStore } from './Page'
 import { WorkflowStore } from './Workflow'
 import { WorkspaceCtx, WorkspaceMode } from './WorkspaceCtx'
 
@@ -24,7 +24,8 @@ const executionDto: RunbookExecutionDto = {
 function createWorkspace() {
     const pageGet = vi.fn().mockResolvedValue(pageDto)
     const runbookExecutionGet = vi.fn().mockResolvedValue(executionDto)
-    const client = { pageGet, runbookExecutionGet } as unknown as StepWiseClient
+    const pageMove = vi.fn().mockResolvedValue({ ...pageDto, rank: '2' })
+    const client = { pageGet, runbookExecutionGet, pageMove } as unknown as StepWiseClient
     const org = new OrgCtx(new AuthStore(client), new OrgStore(client))
     runInAction(() => { org.orgId = 1 })
     const docs = new DocStore(client)
@@ -41,7 +42,7 @@ function createWorkspace() {
         runInAction(() => { org.orgId = 2 })
         workspace.setActiveWorkspace(20)
     }
-    return { workspace, pageGet, runbookExecutionGet, router, switchOrganization }
+    return { workspace, pages, pageGet, runbookExecutionGet, router, switchOrganization }
 }
 
 const activeState = (workspace: WorkspaceCtx) => ({
@@ -137,5 +138,88 @@ describe('WorkspaceCtx active loading', () => {
         expect(pageGet).toHaveBeenCalledWith(1, pageDto.id)
         expect(activeState(workspace)).toEqual(switchedState)
         expect(router.navigate).not.toHaveBeenCalled()
+    })
+
+    const hierarchy: PageDto[] = [
+        pageDto,
+        { ...pageDto, id: 'child', parentId: pageDto.id },
+        { ...pageDto, id: 'grandchild', parentId: 'child' },
+        { ...pageDto, id: 'leaf' },
+    ]
+
+    it('expands branches for both preloaded and delayed hierarchies after a deep link', async () => {
+        const preloaded = createWorkspace()
+        preloaded.pages.add(...hierarchy)
+        expect(new Set(preloaded.workspace.expandedPageIds)).toEqual(new Set(['child', pageDto.id]))
+
+        const { workspace, pages, pageGet } = createWorkspace()
+        expect(workspace.expandedPageIds).toEqual([])
+        pageGet.mockResolvedValue(hierarchy[2])
+        await workspace.loadActivePage('grandchild')
+        expect(workspace.expandedPageIds).toEqual([])
+
+        pages.add(...hierarchy)
+        expect(new Set(workspace.expandedPageIds)).toEqual(new Set(preloaded.workspace.expandedPageIds))
+        expect(workspace.activePage?.id).toBe('grandchild')
+    })
+
+    it('expands a leaf when its first child arrives without reopening a manually collapsed branch', () => {
+        const { workspace, pages } = createWorkspace()
+        pages.add(...hierarchy)
+        workspace.setExpandedPages(new Set(['child']))
+        pages.add(
+            { ...pageDto, id: 'new-child', parentId: 'leaf' },
+            { ...pageDto, id: 'new-descendant', parentId: pageDto.id },
+        )
+
+        expect(new Set(workspace.expandedPageIds)).toEqual(new Set(['child', 'leaf']))
+    })
+
+    it('preserves a hidden descendant collapse through ancestor toggles and read/edit transitions', () => {
+        const { workspace, pages } = createWorkspace()
+        pages.add(...hierarchy)
+        workspace.setExpandedPages(new Set([pageDto.id]))
+        workspace.setExpandedPages(new Set())
+        workspace.setMode(WorkspaceMode.Write)
+        workspace.setMode(WorkspaceMode.Read)
+        workspace.setExpandedPages(new Set([pageDto.id]))
+
+        expect(workspace.expandedPageIds).toEqual([pageDto.id])
+        workspace.setExpandedPages(new Set([pageDto.id, 'child']))
+        expect(new Set(workspace.expandedPageIds)).toEqual(new Set([pageDto.id, 'child']))
+    })
+
+    it('keeps a manual collapse when other pages move and when a branch temporarily becomes a leaf', async () => {
+        const { workspace, pages } = createWorkspace()
+        pages.add(...hierarchy)
+        workspace.setExpandedPages(new Set())
+        await pages.movePage(pages.byId.get('leaf')!, pages.byId.get(pageDto.id)!, PageMoveOp.InsertInto)
+        expect(workspace.expandedPageIds).not.toContain(pageDto.id)
+
+        const grandchild = pages.byId.get('grandchild')!
+        await pages.movePage(grandchild, pages.byId.get('leaf')!, PageMoveOp.InsertInto)
+        expect(workspace.expandedPageIds).not.toContain('child')
+        expect(workspace.expandedPageIds).toContain('leaf')
+        await pages.movePage(grandchild, pages.byId.get('child')!, PageMoveOp.InsertInto)
+        expect(workspace.expandedPageIds).not.toContain('child')
+        expect(workspace.expandedPageIds).not.toContain(pageDto.id)
+    })
+
+    it('resets preferences on organization changes and new sessions and excludes other organizations', () => {
+        const { workspace, pages, switchOrganization } = createWorkspace()
+        pages.add(...hierarchy,
+            { ...pageDto, id: 'other-root', orgId: 2 },
+            { ...pageDto, id: 'other-child', orgId: 2, parentId: 'other-root' },
+        )
+        workspace.setExpandedPages(new Set())
+        expect(workspace.expandedPageIds).toEqual([])
+        switchOrganization()
+        expect(workspace.expandedPageIds).toEqual(['other-root'])
+        runInAction(() => { workspace.orgCtx.orgId = 1 })
+        expect(new Set(workspace.expandedPageIds)).toEqual(new Set([pageDto.id, 'child']))
+
+        const reloaded = createWorkspace()
+        reloaded.pages.add(...hierarchy)
+        expect(new Set(reloaded.workspace.expandedPageIds)).toEqual(new Set([pageDto.id, 'child']))
     })
 })
