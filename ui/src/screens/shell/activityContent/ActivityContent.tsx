@@ -41,14 +41,14 @@ const Top = () => {
 }
 
 
-type ActivityInfo = {id: string, step: Step, runbookExecutionId: string, runbookName: string, startedAt?: Date}
+type ActivityInfo = {id: string, step: Step, runbookExecutionId: string, runbookName: string, startedAt?: Date | null}
 
 export const UserRunbookActivityTable = observer(() => {
     const root = useRootStore()
 
     const [data, setData] = useState<ActivityInfo[]>([])
     const load = async () => {
-        const steps = await root.sw.stepActivityGetForUser()
+        const steps = (await root.sw.stepActivityGetForUser()).data
         setData(steps.map(s => ({id: s.id, step: AbstractStep.FromSpec(s.key, s as IStep), runbookExecutionId: s.runbookExecutionId, runbookName: s.runbookName, startedAt: s.startedAt})))
     }
     useEffect(() => {load()}, [])

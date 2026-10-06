@@ -26,7 +26,7 @@ export const LoginScreen = () => {
     const [developmentLoginError, setDevelopmentLoginError] = useState<string>()
 
     const getAuthMethods = async () => {
-        const authInfo = await root.sw.authGet()
+        const authInfo = (await root.sw.authGet()).data
         setAuth(authInfo)
     }
 

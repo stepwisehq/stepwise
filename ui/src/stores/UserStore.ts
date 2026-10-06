@@ -8,7 +8,7 @@ export class UserStore {
     constructor(readonly sw: StepWiseClient) {}
 
     async search(orgId: number, query: string) {
-        return await this.sw.userList(orgId, {query})
+        return (await this.sw.userList({ orgId, query })).data
     }
 }
 

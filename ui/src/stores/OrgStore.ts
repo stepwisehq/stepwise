@@ -28,12 +28,12 @@ export class OrgStore {
     }
 
     async load(id: number) {
-        const org = await this.sw.orgGetById(id)
+        const org = (await this.sw.orgGetById({ orgId: id })).data
         return new Org(org)
     }
 
     async loadUserOrgs() {
-        const orgs = await this.sw.userOrgList()
+        const orgs = (await this.sw.userOrgList({  })).data
         for (var org of orgs)
             this.add(new Org(org))
     }

@@ -43,7 +43,7 @@ export interface SearchResult {
     name: string
     preview: string
     isRunbook: boolean
-    similarity?: number
+    similarity?: number | null
 }
 
 export function PageSearchBar(props: PageSearchProps) {

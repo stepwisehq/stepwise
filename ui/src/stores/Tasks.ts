@@ -12,7 +12,7 @@ export class TaskStore {
     }
 
     async load(orgId: number) {
-        const tasks = await this.sw.taskList(orgId)
+        const tasks = (await this.sw.taskList({ orgId })).data
         this.add(...tasks)
     }
 

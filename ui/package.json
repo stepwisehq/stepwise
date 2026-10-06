@@ -10,12 +10,12 @@
     "test": "vitest",
     "test:run": "vitest run",
     "storybook": "storybook dev --ci --no-version-updates --disable-telemetry",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "api:capture": "node scripts/api.mjs capture",
+    "api:generate": "node scripts/api.mjs generate",
+    "api:check": "node scripts/api.mjs check"
   },
   "dependencies": {
-    "@azure/core-auth": "1.7.0",
-    "@azure/core-client": "1.7.3",
-    "@azure/core-rest-pipeline": "1.13.0",
     "@codemirror/autocomplete": "6.12.0",
     "@codemirror/lang-javascript": "6.2.1",
     "@codemirror/lang-json": "6.0.1",
@@ -100,6 +100,7 @@
     "uuid": "^11.1.1"
   },
   "devDependencies": {
+    "@hey-api/openapi-ts": "0.99.0",
     "@react-types/overlays": "3.10.0",
     "@react-types/shared": "3.36.1",
     "@storybook/addon-docs": "10.6.0",
@@ -123,7 +124,6 @@
     "@typescript-eslint/parser": "^6.3.0",
     "@vitejs/plugin-react-swc": "4.3.3",
     "eslint": "^8.47.0",
-    "nswag": "^13.18.2",
     "prop-types": "^15.8.1",
     "rollup-plugin-visualizer": "7.1.1",
     "storybook": "10.6.0",

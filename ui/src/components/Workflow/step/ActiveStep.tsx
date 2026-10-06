@@ -28,15 +28,11 @@ export const ActiveStep = observer(({step}: ActiveStepProps) => {
                             }
                         } else if (item.kind === 'file') {
                             console.log("Drop", item)
-                            await uploads.upload(new StepWiseUpload(await item.getFile()!, async ({file, fileInfo, onProgress}) => {
-                                const resp = await workflows.createStepAttachment(
-                                    step,
-                                    file,
-                                    {onDownloadProgress: (evt) => {
-                                        console.log("Progress", evt)
-                                        onProgress(evt)
-                                    }}
-                                )
+                            await uploads.upload(new StepWiseUpload(await item.getFile()!, async ({file, onProgress, abortSignal}) => {
+                                return await workflows.createStepAttachment(step, file, {
+                                    onUploadProgress: onProgress,
+                                    signal: abortSignal,
+                                })
                             }))
                         }
                     }}

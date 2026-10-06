@@ -2,7 +2,7 @@ import { action, computed, observable, runInAction } from "mobx"
 
 import { StepWiseClient } from "../client"
 import { DocRef, DocStore } from "./DocStore"
-import { PageDto, RunbookExecutionDto, PagePublicationDto, RunStatus, WorkflowRef } from "@/client/gen/index"
+import { PageDto, RunbookExecutionDto, PagePublicationDto, RunStatus, WorkflowRef } from "@/client"
 import { WorkflowLoadedEvt, WorkflowStore } from "./Workflow"
 import { Workflow } from "./WorkflowDefinition"
 import { createUseStore } from "./util"
@@ -34,11 +34,11 @@ export class PageStore {
     }
 
     async create(org: number, workspace: number, isRunbook: boolean, name?: string, parent?: Page) {
-        const page = await this.sw.pageCreate(org, workspace, {
+        const page = (await this.sw.pageCreate({ orgId: org, workspaceId: workspace, pageCreateDto: {
             name: name ?? (isRunbook ? "Untitled Runbook" : "Untitled Document"),
             parentId: parent?.id,
             isRunbook,
-        })
+        } })).data
         return this.add(page)
     }
 
@@ -83,11 +83,11 @@ export class PageStore {
     }
 
     async search(org: number, query: string, abortSignal?: AbortSignal) {
-        return await this.sw.pageSearch(org, query, {abortSignal})
+        return (await this.sw.pageSearch({ orgId: org, search: query }, { signal: abortSignal })).data
     }
 
     async load(org: number) {
-        const pages = await this.sw.pageListByOrg(org)
+        const pages = (await this.sw.pageListByOrg({ orgId: org })).data
         runInAction(() => {
             this.pages.forEach(oldRB => {
                 if (!pages.find(newRB => oldRB.id == newRB.id)) this.remove(oldRB)
@@ -102,37 +102,37 @@ export class PageStore {
     }
 
     async loadRunbookExecutions(page: Page) {
-        const executions = await this.sw.runbookExecutionList(page.orgId, page.id)
+        const executions = (await this.sw.runbookExecutionList({ orgId: page.orgId, pageId: page.id })).data
         page.executions = executions.map(e => new RunbookExecution(e))
     }
 
     async loadRunbookExecution(org: number, id: string) {
-        const resp = await this.sw.runbookExecutionGet(org, id)
+        const resp = (await this.sw.runbookExecutionGet({ orgId: org, executionId: id })).data
         return new RunbookExecution(resp)
     }
 
     async save(page: Page) {
-        await this.sw.pageUpdate(page.orgId, page.id, {name: page.name})
+        await this.sw.pageUpdate({ orgId: page.orgId, pageId: page.id, pageUpdateDto: {name: page.name} })
     }
 
     async delete(page: Page) {
-        await this.sw.pageDelete(page.orgId, page.id)
+        await this.sw.pageDelete({ orgId: page.orgId, pageId: page.id })
         this.remove(page)
     }
 
     async publish(page: Page) {
-        const publication = await this.sw.pagePublish(page.orgId, page.id)
+        const publication = (await this.sw.pagePublish({ orgId: page.orgId, pageId: page.id })).data
         runInAction(() => page.currentPublication = publication)
         return publication
     }
 
     async executeRunbook(page: Page) {
-        const ex = await this.sw.pageExecute(page.orgId, page.id)
+        const ex = (await this.sw.pageExecute({ orgId: page.orgId, pageId: page.id })).data
         return new RunbookExecution(ex)
     }
 
     async loadById(orgId: number, id: string) {
-        const pageDto = await this.sw.pageGet(orgId, id)
+        const pageDto = (await this.sw.pageGet({ orgId, pageId: id })).data
         this.add(pageDto)
         return this.byId.get(pageDto.id)!
     }
@@ -142,7 +142,7 @@ export class PageStore {
             targetId: target.id,
             operation
         }
-        const updated = await this.sw.pageMove(page.orgId, page.id, dto)
+        const updated = (await this.sw.pageMove({ orgId: page.orgId, pageId: page.id, pageMoveDto: dto })).data
 
         runInAction(() => {
             page.update({rank: updated.rank})

@@ -1,8 +1,8 @@
-import { ExecutionAttachmentDto, StepWiseClient } from "@/client"
+import { StepWiseClient } from "@/client"
 import { IObservableArray, makeAutoObservable, observable } from "mobx"
 import { ObservableGroupMap } from "mobx-utils"
 import { createUseStore } from "./util"
-import { OperationRequestOptions } from "@azure/core-client"
+import { UploadOptions } from "@/client"
 
 
 export class ExecutionAttachmentStore {
@@ -19,7 +19,7 @@ export class ExecutionAttachmentStore {
     }
 
     async load(orgId: number, executionId: string) {
-        const attachments = await this.sw.executionAttachmentList(orgId, executionId)
+        const attachments = (await this.sw.executionAttachmentList({ orgId, executionId })).data
         this.addExecutionAttachments(attachments)
     }
 
@@ -35,19 +35,16 @@ export class ExecutionAttachmentStore {
         }
     }
 
-    async createAttachment(file: File, orgId: number, executionId: string, stepId: string | null,  reqOpts?: OperationRequestOptions) {
-        let attachment: ExecutionAttachmentDto
-        if (stepId) {
-            attachment =  await this.sw.executionStepAttachmentCreate(
-                orgId, executionId, stepId, file.type, file.size,
-                file.name, {data: file, requestOptions: reqOpts}
-            )
-        } else {
-            attachment = await this.sw.executionAttachmentCreate(
-                orgId, executionId, file.type, file.size,
-                file.name, {data: file, requestOptions: reqOpts}
-            )
+    async createAttachment(file: File, orgId: number, executionId: string, stepId: string | null,  reqOpts?: UploadOptions) {
+        const parameters = {
+            orgId, executionId, body: file,
+            'Content-Type': file.type || 'application/octet-stream',
+            'x-sw-filename': file.name,
         }
+        const options = this.sw.uploadOptions(reqOpts)
+        const {data: attachment} = await (stepId
+            ? this.sw.executionStepAttachmentCreate({...parameters, stepId}, options)
+            : this.sw.executionAttachmentCreate(parameters, options))
         console.log(attachment)
         this.addExecutionAttachments([attachment])
         return attachment

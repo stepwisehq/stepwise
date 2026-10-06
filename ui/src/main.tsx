@@ -63,7 +63,7 @@ const router = createBrowserRouter([
 
 router.subscribe((state) => console.log('Router', state))
 
-const client = new StepWiseClient(location.origin, 0, {allowInsecureConnection: true})
+const client = new StepWiseClient(location.origin)
 const rootStore = new RootStore(client, router)
 autorun(() => {
     client.xSwOrgId = rootStore.orgCtx.orgId ?? 0

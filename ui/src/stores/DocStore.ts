@@ -15,7 +15,7 @@ export class DocStore {
     }
 
     async publish(doc: DocRef) {
-        await this.sw.docPublish(doc.id, doc.orgId)
+        await this.sw.docPublish({ docId: doc.id, orgId: doc.orgId })
     }
 
     @action async load(doc: DocRef) {
@@ -23,13 +23,13 @@ export class DocStore {
         this.byRef.set(this.docKey(doc), new Doc({
             id: doc.id,
             orgId: doc.orgId,
-            content: material.baseDoc,
+            content: material.baseDoc as NodeJSON,
             version: material.version,
             // commits: material.commits
         }))
     }
     @serial private async _load(docId: string, version?: number): Promise<DocMaterialDto> {
-        return await this.sw.docMaterialGet(docId, {version})
+        return (await this.sw.docMaterialGet({ docId, version })).data
     }
 
     async preLoad(doc: DocRef) {
