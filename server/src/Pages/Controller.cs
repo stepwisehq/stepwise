@@ -38,12 +38,13 @@ public class PagesController(
     }
 
     [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/pages/{pageId:Guid}", Name = "PageGet")]
-    public async Task<ActionResult<PageDto>> Get(int orgId, Guid pageId) {
-        if (!await IsAuthorized(orgId, PageOperations.List)) return Forbid();
-        var page = await FindPage(orgId, pageId);
-        if (page is null) return NotFound();
-        if (!(await auth.AuthorizeAsync(User, page, PageOperations.Read)).Succeeded) return Forbid();
-        return PageDto.FromEntity(page);
+    public async Task<ActionResult<PageDto>> Get(int orgId, Guid pageId, CancellationToken cancellationToken) {
+        try {
+            var page = await pages.Get(orgId, pageId, cancellationToken);
+            return page is null ? NotFound() : PageDto.FromEntity(page);
+        } catch (UnauthorizedAccessException) {
+            return Forbid();
+        }
     }
 
     [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/{workspaceId:int}/pages", Name = "PageCreate")]

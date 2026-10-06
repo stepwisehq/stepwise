@@ -44,7 +44,7 @@ builder.Services.AddStepWiseAuth(builder.Configuration);
 builder.Services.AddStepWiseOrchestration();
 builder.Services.AddStepWiseMcp(builder.Configuration);
 if (builder.Configuration.GetValue<bool>("Mcp:Enabled"))
-    builder.Services.AddMcpServer().WithTools<PageSearchTool>();
+    builder.Services.AddMcpServer().WithTools<PageSearchTool>().WithTools<PageReadTool>();
 
 var app = builder.Build();
 

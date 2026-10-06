@@ -29,7 +29,7 @@ public class PageLinksTests(ServerIntegrationFixture fixture) {
         };
         try {
             var pages = scope.ServiceProvider.GetRequiredService<PageService>();
-            Assert.Equal(new Uri($"{expectedBase}/7/8/{page.PageId}"), pages.GetUrl(page));
+            Assert.Equal(new Uri($"{expectedBase}/7/8/{page.PageId}"), pages.GetUrl(page.OrgId, page.WorkspaceId, page.PageId));
         }
         finally {
             http.HttpContext = previousContext;

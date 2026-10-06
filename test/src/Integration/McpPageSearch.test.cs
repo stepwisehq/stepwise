@@ -8,6 +8,7 @@ using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using StepWise.Data.Models;
 using StepWise.Dto;
+using StepWise.Pages.Mcp;
 
 namespace StepWise.Server.Test;
 
@@ -28,8 +29,7 @@ public class McpPageSearchTests(ServerIntegrationFixture fixture) {
         http.DefaultRequestHeaders.Add("x-sw-org-id", auth.OrganizationBId.ToString());
         await using var client = await ConnectAsync(http);
 
-        var tool = Assert.Single(await client.ListToolsAsync());
-        Assert.Equal("search_pages", tool.Name);
+        var tool = Assert.Single(await client.ListToolsAsync(), tool => tool.Name == "search_pages");
         Assert.True(tool.ProtocolTool.Annotations?.ReadOnlyHint);
         Assert.NotNull(tool.ProtocolTool.OutputSchema);
         Assert.Equal(["query"], tool.ProtocolTool.InputSchema.GetProperty("required").EnumerateArray().Select(value => value.GetString()));
@@ -73,6 +73,58 @@ public class McpPageSearchTests(ServerIntegrationFixture fixture) {
         Assert.Contains("does not have permission", Assert.IsType<TextContentBlock>(Assert.Single(denied.Content)).Text);
     }
 
+    [Fact]
+    public async Task GetPage_DraftEditedThenRepublished_ReturnsCurrentPublicationContentAndRevision() {
+        var auth = fixture.Authorization;
+        var query = $"read{Guid.NewGuid():N}";
+        var page = await CreateSearchablePageAsync(auth.OrganizationAId, auth.OrganizationAUser, query, true);
+        var firstPublication = await PublishAsync(page, auth.OrganizationAUser, "Published instructions");
+        await AddDraftAsync(page, "New draft instructions");
+        var userId = await CreateUserAsync(auth.OrganizationAId);
+        await using var factory = CreateFactory(userId, auth.OrganizationAId);
+        using var http = factory.CreateClient();
+        await using var client = await ConnectAsync(http);
+        var tool = Assert.Single(await client.ListToolsAsync(), tool => tool.Name == "get_page");
+        Assert.True(tool.ProtocolTool.Annotations?.ReadOnlyHint);
+
+        var search = await client.CallToolAsync("search_pages", new Dictionary<string, object?> { ["query"] = query });
+        var returnedId = search.StructuredContent!.Value.GetProperty("results")[0].GetProperty("id").GetGuid();
+        Assert.Equal(page.Id, returnedId);
+        var arguments = new Dictionary<string, object?> { ["pageId"] = returnedId };
+        var first = await ReadPageAsync(client, arguments);
+        Assert.Contains("Published instructions", first.Content);
+        Assert.DoesNotContain("New draft instructions", first.Content);
+        AssertPublication(firstPublication, first.Publication);
+
+        var secondPublication = await PublishAsync(page, auth.OrganizationAUser);
+        var second = await ReadPageAsync(client, arguments);
+        Assert.Contains("New draft instructions", second.Content);
+        Assert.DoesNotContain("Published instructions", second.Content);
+        AssertPublication(secondPublication, second.Publication);
+        Assert.NotEqual(first.Publication.Id, second.Publication.Id);
+        Assert.True(second.Publication.Doc.Version > first.Publication.Doc.Version);
+        Assert.True(second.Publication.WorkflowRef!.Revision > first.Publication.WorkflowRef!.Revision);
+    }
+
+    [Fact]
+    public async Task GetPage_UnpublishedPage_ReturnsClearErrorWithoutDraftContent() {
+        var auth = fixture.Authorization;
+        var page = await CreateSearchablePageAsync(auth.OrganizationAId, auth.OrganizationAUser, "Unpublished guide", false);
+        await AddDraftAsync(page, "Private draft instructions");
+        var userId = await CreateUserAsync(auth.OrganizationAId);
+        await using var factory = CreateFactory(userId, auth.OrganizationAId);
+        using var http = factory.CreateClient();
+        await using var client = await ConnectAsync(http);
+
+        var result = await client.CallToolAsync("get_page", new Dictionary<string, object?> { ["pageId"] = page.Id });
+
+        Assert.True(result.IsError);
+        Assert.Null(result.StructuredContent);
+        var error = Assert.IsType<TextContentBlock>(Assert.Single(result.Content)).Text;
+        Assert.Contains("has not been published", error);
+        Assert.DoesNotContain("Private draft instructions", error);
+    }
+
     [Theory]
     [InlineData("GET")]
     [InlineData("POST")]
@@ -111,22 +163,36 @@ public class McpPageSearchTests(ServerIntegrationFixture fixture) {
         return page;
     }
 
-    private async Task PublishAsync(PageDto page, AuthorizationTestUser user, string text) {
-        await using (var scope = fixture.Factory.Services.CreateAsyncScope()) {
-            var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
-            var version = await db.DocSnapshots.Where(snapshot => snapshot.DocId == page.DocId).MaxAsync(snapshot => snapshot.Version) + 1;
-            db.DocSnapshots.Add(new() {
-                DocId = page.DocId, Version = version,
-                DocJson = JsonSerializer.SerializeToElement(new {
-                    type = "doc", content = new[] { new { type = "paragraph", content = new[] { new { type = "text", text } } } },
-                }),
-            });
-            await db.SaveChangesAsync();
-        }
+    private async Task<PagePublicationDto> PublishAsync(PageDto page, AuthorizationTestUser user, string? text = null) {
+        if (text is not null) await AddDraftAsync(page, text);
         using var http = fixture.Authorization.CreateClient(fixture.Factory, user);
         var response = await http.PostAsync($"/api/v1/orgs/{page.OrgId}/pages/{page.Id}/publish", null);
         response.EnsureSuccessStatusCode();
+        var publishedPage = await http.GetFromJsonAsync<PageDto>($"/api/v1/orgs/{page.OrgId}/pages/{page.Id}");
+        return publishedPage!.CurrentPublication!;
     }
+
+    private async Task AddDraftAsync(PageDto page, string text) {
+        await using var scope = fixture.Factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
+        var version = await db.DocSnapshots.Where(snapshot => snapshot.DocId == page.DocId).MaxAsync(snapshot => snapshot.Version) + 1;
+        db.DocSnapshots.Add(new() {
+            DocId = page.DocId, Version = version,
+            DocJson = JsonSerializer.SerializeToElement(new {
+                type = "doc", content = new[] { new { type = "paragraph", content = new[] { new { type = "text", text } } } },
+            }),
+        });
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task<PageReadResponse> ReadPageAsync(McpClient client, Dictionary<string, object?> arguments) {
+        var result = await client.CallToolAsync("get_page", arguments);
+        Assert.False(result.IsError is true);
+        return result.StructuredContent!.Value.Deserialize<PageReadResponse>(new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+    }
+
+    private static void AssertPublication(PagePublicationDto expected, PagePublicationDto actual) =>
+        Assert.Equivalent(expected, actual, strict: true);
 
     private async Task<Guid> CreateUserAsync(params int[] organizationIds) {
         await using var scope = fixture.Factory.Services.CreateAsyncScope();
