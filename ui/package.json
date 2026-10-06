@@ -63,6 +63,7 @@
     "@typescript/vfs": "1.5.0",
     "@uiw/codemirror-theme-dracula": "^4.21.22",
     "@uiw/codemirror-theme-material": "^4.21.22",
+    "@xyflow/react": "12.12.0",
     "clsx": "^1.2.1",
     "codemirror": "^6.0.1",
     "deep-diff": "^1.0.2",
@@ -95,7 +96,6 @@
     "react-dom": "^18.2.0",
     "react-router-dom": "7.18.4",
     "react-stately": "3.50.0",
-    "reactflow": "^11.7.0",
     "tslib": "^2.2.0",
     "uuid": "^11.1.1"
   },
