@@ -30,7 +30,7 @@ for (const isRunbook of [false, true]) {
             const text = `Published ${pageType} content ${crypto.randomUUID()}`
 
             await test.step("edit and publish prose without creating steps", async () => {
-                await page.getByRole("button", { name: "Edit", exact: true }).click()
+                await knowledgePage.edit(created)
                 await expect(editor).toHaveAttribute("contenteditable", "true")
                 await editor.fill(text)
                 const publication = await knowledgePage.publish(created)
@@ -127,7 +127,7 @@ test("document and runbook publishing keep capabilities and execution revisions 
     await page.getByRole("button", { name: "Exit" }).click()
 
     await knowledgePage.row(ownedRunbook.runbook.name).click()
-    await page.getByRole("button", { name: "Edit" }).click()
+    await knowledgePage.edit(ownedRunbook.runbook)
     await expect(editor).toHaveAttribute("contenteditable", "true")
     await editor.fill("Runbook browser acceptance step")
     await editor.press("Control+a")
@@ -148,7 +148,7 @@ test("document and runbook publishing keep capabilities and execution revisions 
     await expect(editor).toContainText("Runbook browser acceptance step")
 
     await page.getByRole("button", { name: "Exit Execution" }).click()
-    await page.getByRole("button", { name: "Edit" }).click()
+    await knowledgePage.edit(ownedRunbook.runbook)
     await expect(editor).toHaveAttribute("contenteditable", "true")
     await editor.click()
     await editor.press("End")

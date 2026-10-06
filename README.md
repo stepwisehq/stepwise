@@ -17,8 +17,6 @@ installing NodeJS
 * [.NET 10](https://dotnet.microsoft.com/en-us/download)
 * [Aspire CLI](https://aspire.dev/get-started/install-cli/)
 * [Entity Framework Core Tools](https://learn.microsoft.com/en-us/ef/core/cli/dotnet)
-* [Autorest](https://github.com/Azure/autorest/blob/main/docs/install/readme.md)
-for generating the TypeScript client
 * Docker
 
 ### Setup steps
@@ -127,6 +125,18 @@ aspire stop --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
 
 Aspire supplies the UI's HTTPS configuration. Running `pnpm --dir ui dev` directly
 uses HTTP; use Aspire for the full HTTPS development environment.
+
+### TypeScript API generation
+
+The UI uses the pinned Hey API generator, installed by `pnpm install`, with generated DTOs and a per-instance Fetch/XHR client. Capture the real OpenAPI document from the server origin reported by Aspire, then generate and verify locally:
+
+```bash
+pnpm --dir ui api:capture <server-origin>
+pnpm --dir ui api:generate
+pnpm --dir ui api:check
+```
+
+Only capture needs a running server. Generation and frontend CI compare against the checked-in snapshot. See [UI API client guidance](ui/README.md#api-client) for flat call signatures, Date/error behavior, uploads, and development certificate configuration.
 
 ### MCP
 

@@ -2,7 +2,7 @@ import { StepWiseClient, WorkflowRef } from "@/client"
 import { makeAutoObservable } from "mobx"
 import { BulkResponse, AbstractStep, Workflow, Review } from "./WorkflowDefinition"
 import { createUseStore } from "./util"
-import { OperationRequestOptions } from "@azure/core-client"
+import { UploadOptions } from "@/client"
 import { ExecutionAttachmentStore } from "./AttachmentStore"
 import { EvtHandler } from "@/util/events"
 
@@ -56,7 +56,7 @@ export class WorkflowStore {
     }
 
     async execute(workflow: Workflow) {
-        const execution = await this.sw.executionCreate(1, workflow.ref!.id)
+        const execution = (await this.sw.executionCreate({ orgId: 1, id: workflow.ref!.id })).data
         workflow.updateFromExecutionDto(execution)
     }
 
@@ -71,30 +71,30 @@ export class WorkflowStore {
     }
 
     async load(org: number, id: string, revision?: number) {
-        const workflowDto = await this.sw.workflowGet(org, id, {revision})
+        const workflowDto = (await this.sw.workflowGet({ orgId: org, workflowId: id, revision })).data
 
         const workflow = Workflow.FromWorkflowDto(workflowDto)
         return this.add(workflow)
     }
 
     async loadExecution(orgId: number, executionId: string) {
-        const executionDto = await this.sw.executionGet(executionId)
+        const executionDto = (await this.sw.executionGet({ id: executionId })).data
         const wf = this.workflows.find(wf => wf.is(executionDto.workflow!))
         wf?.updateFromExecutionDto(executionDto)
     }
 
-    async createAttachment(wf: Workflow, file: File, opts?: OperationRequestOptions) {
+    async createAttachment(wf: Workflow, file: File, opts?: UploadOptions) {
         return await this.attachments.createAttachment(file, wf.orgId, wf.state!.executionId!, null, opts)
     }
 
     async stop(wf: Workflow) {
         const executionId = wf.state?.executionId!
-        await this.sw.executionStop(wf.orgId, executionId)
-        const executionDto = await this.sw.executionGet(executionId)
+        await this.sw.executionStop({ orgId: wf.orgId, executionId })
+        const executionDto = (await this.sw.executionGet({ id: executionId })).data
         wf.updateFromExecutionDto(executionDto)
     }
 
-    async createStepAttachment(step: AbstractStep, file: File, opts?: OperationRequestOptions) {
+    async createStepAttachment(step: AbstractStep, file: File, opts?: UploadOptions) {
         const wf = step.workflow!
         return await this.attachments.createAttachment(file, wf.orgId, wf.state!.executionId!, step.id, opts)
     }
@@ -106,7 +106,7 @@ export class WorkflowStore {
     async loadAttachments(orgId: number, executionId: string) {
         const wf = this.workflows.find(wf => wf.state!.executionId === executionId)
         if (!wf) return
-        const attachments = await this.sw.executionAttachmentList(orgId, executionId)
+        const attachments = (await this.sw.executionAttachmentList({ orgId, executionId })).data
         wf.attachments = attachments
         for (const attachment of attachments) {
             const step = wf.stepsById.get(attachment.stepId)
@@ -118,7 +118,7 @@ export class WorkflowStore {
 
     /** Update workflow with data from execution. */
     async refresh(wf: Workflow, executionId: string) {
-        const executionDto = await this.sw.executionGet(executionId)
+        const executionDto = (await this.sw.executionGet({ id: executionId })).data
         wf.updateFromExecutionDto(executionDto)
     }
 
@@ -128,29 +128,29 @@ export class WorkflowStore {
         //     input,
         //     value
         // })
-        const executionDto = await this.sw.executionGet(executionId)
+        const executionDto = (await this.sw.executionGet({ id: executionId })).data
         const workflow = this.byRef.get(this.refToKey(executionDto.workflow!))
         workflow?.updateFromExecutionDto(executionDto)
     }
 
     async bulkResponse(wf: Workflow, resp: BulkResponse) {
         const executionId = wf.state?.executionId!
-        await this.sw.executionResponseBulkCreate(wf.orgId, wf.state?.executionId!, resp)
-        const executionDto = await this.sw.executionGet(executionId)
+        await this.sw.executionResponseBulkCreate({ orgId: wf.orgId, executionId: wf.state?.executionId!, bulkResponseCreateDto: resp })
+        const executionDto = (await this.sw.executionGet({ id: executionId })).data
         wf.updateFromExecutionDto(executionDto)
     }
 
     async review(wf: Workflow, review: Review) {
         const executionId = wf.state?.executionId!
-        await this.sw.executionReviewCreate(executionId, review)
-        const executionDto = await this.sw.executionGet(executionId)
+        await this.sw.executionReviewCreate({ executionId, reviewCreateDto: review })
+        const executionDto = (await this.sw.executionGet({ id: executionId })).data
         wf.updateFromExecutionDto(executionDto)
     }
 
     async refreshWorkflow(wf: Workflow) {
         const executionId = wf?.state?.executionId
         if (!executionId) return
-        const executionDto = await this.sw.executionGet(executionId)
+        const executionDto = (await this.sw.executionGet({ id: executionId })).data
         wf.updateFromExecutionDto(executionDto)
     }
 

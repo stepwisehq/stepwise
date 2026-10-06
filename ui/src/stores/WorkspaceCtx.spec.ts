@@ -22,9 +22,9 @@ const executionDto: RunbookExecutionDto = {
 }
 
 function createWorkspace() {
-    const pageGet = vi.fn().mockResolvedValue(pageDto)
-    const runbookExecutionGet = vi.fn().mockResolvedValue(executionDto)
-    const pageMove = vi.fn().mockResolvedValue({ ...pageDto, rank: '2' })
+    const pageGet = vi.fn().mockResolvedValue({data: pageDto})
+    const runbookExecutionGet = vi.fn().mockResolvedValue({data: executionDto})
+    const pageMove = vi.fn().mockResolvedValue({data: { ...pageDto, rank: '2' }})
     const client = { pageGet, runbookExecutionGet, pageMove } as unknown as StepWiseClient
     const org = new OrgCtx(new AuthStore(client), new OrgStore(client))
     runInAction(() => { org.orgId = 1 })
@@ -81,12 +81,12 @@ describe('WorkspaceCtx active loading', () => {
 
     it('ignores a page response after switching organizations', async () => {
         const { workspace, pageGet, router, switchOrganization } = createWorkspace()
-        const response = Promise.withResolvers<PageDto>()
+        const response = Promise.withResolvers<{data: PageDto}>()
         pageGet.mockReturnValue(response.promise)
         const loading = workspace.loadActivePage(pageDto.id)
 
         switchOrganization()
-        response.resolve(pageDto)
+        response.resolve({data: pageDto})
         await loading
 
         expect(activeState(workspace)).toEqual(switchedState)
@@ -107,12 +107,12 @@ describe('WorkspaceCtx active loading', () => {
 
     it('ignores an execution response before requesting its page after switching organizations', async () => {
         const { workspace, runbookExecutionGet, pageGet, router, switchOrganization } = createWorkspace()
-        const response = Promise.withResolvers<RunbookExecutionDto>()
+        const response = Promise.withResolvers<{data: RunbookExecutionDto}>()
         runbookExecutionGet.mockReturnValue(response.promise)
         const loading = workspace.loadActiveRunbookExecution(executionDto.id)
 
         switchOrganization()
-        response.resolve(executionDto)
+        response.resolve({data: executionDto})
         await loading
 
         expect(activeState(workspace)).toEqual(switchedState)
@@ -122,7 +122,7 @@ describe('WorkspaceCtx active loading', () => {
 
     it('ignores an execution page response after switching organizations', async () => {
         const { workspace, pageGet, router, switchOrganization } = createWorkspace()
-        const response = Promise.withResolvers<PageDto>()
+        const response = Promise.withResolvers<{data: PageDto}>()
         const requested = Promise.withResolvers<void>()
         pageGet.mockImplementation(() => {
             requested.resolve()
@@ -132,10 +132,10 @@ describe('WorkspaceCtx active loading', () => {
         await requested.promise
 
         switchOrganization()
-        response.resolve(pageDto)
+        response.resolve({data: pageDto})
         await loading
 
-        expect(pageGet).toHaveBeenCalledWith(1, pageDto.id)
+        expect(pageGet).toHaveBeenCalledWith({orgId: 1, pageId: pageDto.id})
         expect(activeState(workspace)).toEqual(switchedState)
         expect(router.navigate).not.toHaveBeenCalled()
     })
@@ -154,7 +154,7 @@ describe('WorkspaceCtx active loading', () => {
 
         const { workspace, pages, pageGet } = createWorkspace()
         expect(workspace.expandedPageIds).toEqual([])
-        pageGet.mockResolvedValue(hierarchy[2])
+        pageGet.mockResolvedValue({data: hierarchy[2]})
         await workspace.loadActivePage('grandchild')
         expect(workspace.expandedPageIds).toEqual([])
 

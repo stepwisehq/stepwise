@@ -24,7 +24,7 @@ export class AppStore {
         if (!orgId) return null
         if (useActiveWorkspace && this.workspace.activeWorkspaceId != null) return this.workspace.activeWorkspaceId
 
-        const workspaces = await this.sw.workspaceList(orgId)
+        const workspaces = (await this.sw.workspaceList({ org: orgId })).data
         if (this.org.orgId != orgId) return null
         return workspaces.find(workspace => workspace.isDefault)?.id ?? null
     }

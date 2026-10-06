@@ -1,5 +1,5 @@
 import { StepWiseClient } from "@/client"
-import { TransferProgressEvent } from "@azure/core-rest-pipeline"
+import { TransferProgressEvent } from "@/client"
 import { makeAutoObservable } from "mobx"
 
 export class UploadStore {
@@ -91,8 +91,10 @@ export class StepWiseUpload<T> implements IUpload<T> {
         } catch (e) {
             const ex = e as Error
             this.error = ex
-            console.log("Woah error!")
-            this.setStatus(UploadStatus.Failed)
+            if (this.abortController.signal.aborted || ex.name === 'AbortError')
+                this.setStatus(UploadStatus.Aborted)
+            else
+                this.setStatus(UploadStatus.Failed)
             throw e
         }
     }
@@ -108,7 +110,6 @@ export class StepWiseUpload<T> implements IUpload<T> {
 
     private _handleProgress({loadedBytes}: TransferProgressEvent) {
         this.progressBytes = loadedBytes
-        console.log(loadedBytes, this.fileInfo.size)
         this.progress = Math.min(loadedBytes / this.fileInfo.size, 1)
     }
 }

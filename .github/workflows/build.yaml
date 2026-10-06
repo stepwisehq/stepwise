@@ -37,6 +37,8 @@ jobs:
           mkdir -p artifacts/frontend
           npm install -g pnpm@8.15.4
           pnpm install --frozen-lockfile
+      - name: Check generated API client
+        run: pnpm --dir ui api:check 2>&1 | tee artifacts/frontend/api-check.log
       - name: Test UI
         run: pnpm --dir ui test:run 2>&1 | tee artifacts/frontend/tests.log
       - name: Build UI

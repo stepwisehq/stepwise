@@ -29,7 +29,7 @@ const hierarchy = [
 type InitialHierarchy = 'preloaded' | 'empty' | 'deep-link'
 
 function createFixture(initial: InitialHierarchy) {
-    const client = new StepWiseClient(location.origin, 0, {allowInsecureConnection: true})
+    const client = new StepWiseClient(location.origin, {fetch: movePage})
     const root = new RootStore(client, createMemoryRouter([{path: '*', element: null}]))
     runInAction(() => { root.orgCtx.orgId = 1 })
     root.workspaceCtx.setMode(WorkspaceMode.Write)
@@ -37,7 +37,12 @@ function createFixture(initial: InitialHierarchy) {
     root.docs.preLoad = async () => {}
     root.workflows.load = async () => undefined
 
-    client.pageMove = async (orgId, pageId, move) => {
+    async function movePage(input: RequestInfo | URL): Promise<Response> {
+        const request = input as Request
+        const path = new URL(request.url).pathname.split('/')
+        const orgId = Number(path[4])
+        const pageId = path[6]
+        const move = await request.json()
         const source = root.pages.byId.get(pageId)!
         const target = root.pages.byId.get(move.targetId)!
         const targetSiblings = target.parent instanceof Page ? target.parent.children : root.pages.pageRoots
@@ -63,7 +68,9 @@ function createFixture(initial: InitialHierarchy) {
         }
         }
 
-        return {...source.toSpec(), orgId, rank: formatRank(rank)}
+        return new Response(JSON.stringify({...source.toSpec(), orgId, rank: formatRank(rank)}), {
+            headers: {'Content-Type': 'application/json'},
+        })
     }
 
     if (initial === 'preloaded') root.pages.add(...hierarchy)

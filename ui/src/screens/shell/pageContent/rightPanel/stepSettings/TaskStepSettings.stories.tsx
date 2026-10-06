@@ -18,7 +18,7 @@ const initialStep: ITaskStep = {
 
 const Editor = observer(({readonly = false, parameters = initialStep.parameters}: {readonly?: boolean, parameters?: object}) => {
     const [tasks] = useState(() => {
-        const store = new TaskStore(new StepWiseClient('http://localhost', 1))
+        const store = new TaskStore(new StepWiseClient('http://localhost'))
         store.add({name: 'HttpReq', propSchema: JSON.stringify(httpRequestSchema)})
         return store
     })

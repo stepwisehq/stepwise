@@ -5,7 +5,7 @@ import { SecretCtx, SecretStore } from '@/stores/SecretStore'
 import { CreateButton } from './Secrets'
 
 function SecretForm() {
-    const [secrets] = useState(() => new SecretStore(new StepWiseClient('http://localhost', 1)))
+    const [secrets] = useState(() => new SecretStore(new StepWiseClient('http://localhost')))
     return <SecretCtx.Provider value={secrets}><CreateButton /></SecretCtx.Provider>
 }
 

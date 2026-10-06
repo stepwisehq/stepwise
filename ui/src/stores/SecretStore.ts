@@ -1,12 +1,11 @@
-import { ErrorDto, StepWiseClient } from "@/client"
+import { StepWiseClient } from "@/client"
 import { action, observable, runInAction } from "mobx"
 import { createUseStore } from "./util"
-import { RestError } from "@azure/core-rest-pipeline"
 
 
 interface ISecretSpec {
     name: string
-    value?: string
+    value?: string | null
 }
 
 
@@ -16,7 +15,7 @@ export class SecretStore {
     constructor(readonly sw: StepWiseClient) {}
 
     async list() {
-        const remoteSecrets = await this.sw.secretListInOrg()
+        const remoteSecrets = (await this.sw.secretListInOrg({  })).data
         const secrets = remoteSecrets.map(s => new Secret(s))
         this.add(...secrets)
     }
@@ -35,22 +34,14 @@ export class SecretStore {
     }
 
     async delete(secret: {name: string}) {
-        await this.sw.secretDeleteInOrg(secret.name)
+        await this.sw.secretDeleteInOrg({ name: secret.name })
         this.remove(secret)
     }
 
     async create(name: string, value: string) {
-        try {
-            await this.sw.secretCreateInOrg({
-                name: name,
-                value: value
-            })
-            const secret = new Secret({name, value})
-            this.add(secret)
-        } catch(e) {
-            const ex = e as RestError
-            throw ex.details as ErrorDto
-        }
+        await this.sw.secretCreateInOrg({ createSecretDto: {name, value} })
+        this.add(new Secret({name, value}))
+
     }
 
 }
@@ -58,7 +49,7 @@ export const [SecretCtx, useSecretStore] = createUseStore(SecretStore)
 
 export class Secret {
     name: string
-    value?: string
+    value?: string | null
 
     constructor(spec: ISecretSpec) {
         this.name = spec.name

@@ -1,4 +1,4 @@
-import { StepWiseClient } from "../client/StepWiseClient"
+import { StepWiseClient } from "../client"
 import { AppStore, IAppRouter } from "./AppStore.js"
 import { ExecutionAttachmentStore } from "./AttachmentStore.js"
 import { AuthStore } from "./AuthStore.js"

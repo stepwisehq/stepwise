@@ -44,9 +44,11 @@ export const useStepWiseEditor = (
         instance.registerPlugin(cache({container: new MobxContainer}))
         instance.registerPlugin(imageUpload({
             upload: async (file: File) => {
-                const fileInfo = await sw.docAttachmentCreate(
-                    doc.orgId, doc.id, file.type, file.size, `${nanoid()}-${file.name}`, {data: file}
-                )
+                const {data: fileInfo} = await sw.docAttachmentCreate({
+                    orgId: doc.orgId, docId: doc.id, body: file,
+                    'Content-Type': file.type || 'application/octet-stream',
+                    'x-sw-filename': `${nanoid()}-${file.name}`,
+                })
                 console.log(fileInfo)
                 return fileInfo
             }

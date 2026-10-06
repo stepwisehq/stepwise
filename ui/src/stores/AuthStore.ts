@@ -1,6 +1,5 @@
 import { action, computed, observable } from "mobx"
-import { ErrorDto, StepWiseClient, UserDto } from "@/client"
-import { PipelineRequest, RestError, SendRequest } from "@azure/core-rest-pipeline"
+import { StepWiseClient, UserDto } from "@/client"
 import { EvtHandler, EvtOptions } from "@/util/events"
 
 
@@ -23,29 +22,25 @@ export class AuthStore {
     }
 
     async register(email: string, password: string) {
-        try {
-            await this.sw.authRegister({email, password})
-        } catch (e) {
-            const ex = e as RestError
-            throw ex.details as ErrorDto
-        }
+        await this.sw.authRegister({ authRegisterDto: {email, password} })
     }
 
     async confirmEmail(userId: string, code: string) {
-        return await this.sw.authEmailConfirm(userId, code)
+        return (await this.sw.authEmailConfirm({ userId, code })).data
     }
 
     async login(userName: string, password: string) {
-        const user = await this.sw.authLogin({userName, password})
+        const user = (await this.sw.authLogin({ authLoginDto: {userName, password} })).data
         return this.completeLogin(user)
     }
 
     async developmentLogin(userId: string) {
-        const user = await this.sw.authDevelopmentLogin({userId})
+        const user = (await this.sw.authDevelopmentLogin({ developmentLoginDto: {userId} })).data
         return this.completeLogin(user)
     }
 
     @action private completeLogin(user: UserDto) {
+        this.sw.resetUnauthorized()
         if (this.user)
             this.user.fromSpec(user)
         else
@@ -56,15 +51,19 @@ export class AuthStore {
     }
 
     async passwordForgot(email: string) {
-        return await this.sw.authPasswordForgot(email)
+        return (await this.sw.authPasswordForgot({ email })).data
     }
 
     async passwordReset(email: string, code: string, password: string) {
-        return await this.sw.authPasswordReset(email, code, password)
+        return (await this.sw.authPasswordReset({ email, code, password })).data
     }
 
     async logout(returnUrl?: string) {
         await this.sw.authLogout()
+        this.completeLogout(returnUrl)
+    }
+
+    @action private completeLogout(returnUrl?: string) {
         const user = this.user
         this.user = null
         this.eventTarget.dispatchEvent(new CustomEvent(AuthEvent.Logout, {detail: {user, returnUrl}}))
@@ -80,36 +79,22 @@ export class AuthStore {
         return () => this.eventTarget.removeEventListener(AuthEvent.Logout, handler)
     }
 
-    // Install a policy into the StepWise client to hook 403 responses and logout user
     private listenForBadCredentials() {
-        this.sw.pipeline.addPolicy({
-            name: "Bad Credentials Policy",
-            sendRequest: async (request: PipelineRequest, next: SendRequest) => {
-                try {
-                    const result = await next(request)
-                    return result
-                } catch (e) {
-                    const ex = e as RestError
-                    if (ex.statusCode == 401)
-                        this.logout.bind(this)(`${location.pathname}${location.search}${location.hash}`)
-                    throw e
-                }
-            }
-        })
+        this.sw.onUnauthorized = () => this.completeLogout(`${location.pathname}${location.search}${location.hash}`)
     }
 }
 
 
 export interface IUser {
     userName: string
-    avatarUrl?: string
+    avatarUrl?: string | null
     orgId: number
 }
 
 export class AuthUser implements IUser {
     private _store: AuthStore
 
-    avatarUrl?: string
+    avatarUrl?: string | null
     userName!: string
     orgId!: number
 
@@ -167,7 +152,7 @@ export enum AuthEvent {
 }
 
 export interface LogoutEvent {
-    user: AuthUser
+    user: AuthUser | null
     returnUrl?: string
 }
 

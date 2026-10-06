@@ -1,6 +1,6 @@
 import { EChart } from "@/components/EChart/EChart"
 import { EChartsOption } from 'echarts'
-import { ExecutionReportDto, StepReportDto } from '@/client/gen/models'
+import { ExecutionReportDto, StepReportDto } from '@/client'
 import { Duration } from 'luxon'
 import humanizeDuration from 'humanize-duration'
 import { useWorkspaceCtx } from "@/contexts"
@@ -92,7 +92,7 @@ export const WorkflowTiming = observer(() => {
     useEffect(() => {
         if (!workflow) return
         (async () => {
-            const data = await rootStore.sw.workflowHistoryGet(workflow!.orgId, workflow!.ref.id)
+            const data = (await rootStore.sw.workflowHistoryGet({ orgId: workflow!.orgId, workflowId: workflow!.ref.id })).data
             setData(data)
         })()
     },[workflow])

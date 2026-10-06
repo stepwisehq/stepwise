@@ -36,6 +36,7 @@ public class FilesController : ControllerBase {
         _linkGen = linkGen;
     }
 
+    [ApiExplorerSettings(IgnoreApi = true)]
     [HttpGet("/f/{orgId:int}/{fileId:Guid}", Name="FileGet")]
     public async Task<ActionResult> GetFile(int orgId, [FromRoute]Guid fileId) {
         if (fileId == Guid.Empty) return BadRequest();

@@ -32,7 +32,8 @@ export enum StepStatus {
     Pending = "Pending",
     Running = "Running",
     Succeeded = "Succeeded",
-    Failed = "Failed"
+    Failed = "Failed",
+    Aborted = "Aborted"
 }
 
 export type IStep = IInputStep | ITaskStep | IPassStep
@@ -68,8 +69,8 @@ export interface WorkflowState {
     executionId: string
     status: ExecutionStatus
     createdAt: Date
-    startedAt?: Date
-    finishedAt?: Date
+    startedAt?: Date | null
+    finishedAt?: Date | null
     attachments: Array<ExecutionAttachmentDto>
 }
 
@@ -78,11 +79,11 @@ export interface StepState {
     status: StepStatus
     error: Nullable<string>
     errorCause: Nullable<string>
-    startedAt?: Date
-    finishedAt?: Date
+    startedAt?: Date | null
+    finishedAt?: Date | null
     attachments: Array<ExecutionAttachmentDto>
     output: any
-    submittedAt?: Date
+    submittedAt?: Date | null
     submitter?: IUser
     review?: {
         reviewedAt: Date

@@ -49,6 +49,16 @@ public class OpenApiIntegrationTests(ServerIntegrationFixture fixture)
     }
 
     [Fact]
+    public async Task Documents_FileDownloadAction_IsExcludedWhileUploadRemains()
+    {
+        var document = await GetDocument("/swagger/1/swagger.json");
+        Assert.DoesNotContain("/f/{orgId}/{fileId}", document["paths"]!.AsObject().Select(path => path.Key));
+        var operations = GetOperations(document).Select(operation => operation.OperationId).ToArray();
+        Assert.DoesNotContain("FileGet", operations);
+        Assert.Contains("FileCreateInOrg", operations);
+    }
+
+    [Fact]
     public async Task Documents_SharedParametersAndUploads_PreserveClientShape()
     {
         var document = await GetDocument("/swagger/1/swagger.json");
