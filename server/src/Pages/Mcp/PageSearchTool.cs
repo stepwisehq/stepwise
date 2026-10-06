@@ -26,7 +26,7 @@ public partial class PageSearchTool(PageService pages, IOrgAccessor organization
             throw new McpException("The configured StepWise user does not have permission to search this organization.");
         }
 
-        return new(results.Select(page => ToResult(page, pages.GetUrl(page))).ToList());
+        return new(results.Select(page => ToResult(page, pages.GetUrl(page.OrgId, page.WorkspaceId, page.PageId))).ToList());
     }
 
     internal static PageSearchResult ToResult(PageFtsDto page, Uri url) {

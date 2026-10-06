@@ -1,11 +1,17 @@
 using System.Net;
+using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.Orchestration;
+using StepWise.Authorization;
+using StepWise.Security;
+using StepWise.Server;
+using StepWise.Services;
 
 namespace StepWise.Server.Test;
 
@@ -397,6 +403,30 @@ public class PageAuthorizationTests(ServerIntegrationFixture fixture)
         var response = await client.GetAsync(PagePath(_authorization.OrganizationAId, page.Id));
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetPage_ResourceReadDenied_ThrowsUnauthorizedAccess()
+    {
+        var page = await CreatePageAsync(_authorization.OrganizationAId, "read-denied");
+        await using var factory = _factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+            services.AddSingleton<IAuthorizationHandler, DenyPageReadHandler>()));
+        await using var scope = factory.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<UserAccessor>().SetUser(new ClaimsPrincipal(
+            new ClaimsIdentity([new Claim(SWClaimTypes.Org, page.OrgId.ToString())], "Test")));
+        var pages = scope.ServiceProvider.GetRequiredService<PageService>();
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => pages.Get(page.OrgId, page.Id));
+    }
+
+    private class DenyPageReadHandler : AuthorizationHandler<PageOperationRequirement, Page>
+    {
+        protected override Task HandleRequirementAsync(AuthorizationHandlerContext context,
+            PageOperationRequirement requirement, Page resource)
+        {
+            if (requirement == PageOperations.Read) context.Fail();
+            return Task.CompletedTask;
+        }
     }
 
     private Task<PageDto> CreatePageAsync(

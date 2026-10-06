@@ -26,9 +26,21 @@ public class PageService(
     HttpContextLinkGenerator links) {
     private ClaimsPrincipal User => user.User;
 
-    public Uri GetUrl(PageFtsDto page) =>
+    public Uri GetUrl(int orgId, int workspaceId, Guid pageId) =>
         new(links.GetUiUriByName(PagesFeature.PageViewEndpointName,
-            new { page.OrgId, page.WorkspaceId, pageId = page.PageId })!);
+            new { orgId, workspaceId, pageId })!);
+
+    public async Task<Page?> Get(int orgId, Guid pageId, CancellationToken cancellationToken = default) {
+        if (!(await auth.AuthorizeAsync(User, new OrgKey(orgId), PageOperations.List)).Succeeded)
+            throw new UnauthorizedAccessException();
+
+        var page = await db.Pages.Include(page => page.CurrentPublication)
+            .SingleOrDefaultAsync(page => page.OrgId == orgId && page.Id == pageId, cancellationToken);
+        if (page is null) return null;
+        if (!(await auth.AuthorizeAsync(User, page, PageOperations.Read)).Succeeded)
+            throw new UnauthorizedAccessException();
+        return page;
+    }
 
     public async Task<PagePublication> Publish(Page page, Guid actorId, CancellationToken cancellationToken = default) {
         await using var transaction = await db.Database.UseExistingOrNewTransaction();
