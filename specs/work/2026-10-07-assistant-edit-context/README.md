@@ -87,3 +87,18 @@ Follow-up browser exercise after a user reported trouble changing part of a head
   and mode errors. They do not identify the cause of the user's exact exchange,
   whose conversation transcript was not available.
 - No production behavior or shared-model configuration changed during this diagnosis.
+
+## Rebase onto provider configuration
+
+- Saved the POC and rebased onto main at `5269972` (named Inference models and local
+  settings support). The rebase applied cleanly; upstream provider selection and
+  generation defaults remain intact alongside the editor tools and instructions.
+- Updated the live-test startup guidance to the new named-connection setting.
+- Validation: 26 frontend assistant tests, 13 Inference tests, and 6 assistant
+  integration/hosting tests pass. Frontend and Playwright TypeScript checks pass.
+  .NET checks used a separate artifacts directory to leave the running app untouched.
+- Copying local settings is pending: neither a filename search including ignored
+  files nor a case-insensitive recursive search found `appsettings.Local.json` under
+  the main worktree at `/home/greg/projects/stepwise`. Requested the source location.
+- The existing app and shared model remain running; runtime reconfiguration awaits
+  the requested local settings files.

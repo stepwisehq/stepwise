@@ -135,7 +135,8 @@ stopping a response, and resetting the conversation. The 4B model can be verbose
 omit citation links despite its instructions; model answer quality remains experimental.
 
 The live editing checks are opt-in and use the configured shared model. After
-starting the isolated app with `SW_Assistant__Endpoint` pointing to that instance:
+starting the isolated app with `SW_Inference__Connections__local__Endpoint` pointing
+to that instance and `Assistant:DefaultModel=qwen-local`:
 
 ```bash
 STEPWISE_UI_ORIGIN=<ui-origin-from-aspire-describe> STEPWISE_ASSISTANT_LIVE=true \
