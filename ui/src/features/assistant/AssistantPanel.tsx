@@ -1,11 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { forwardRef, useEffect, useMemo, useRef, useState } from 'react'
 import { HttpAgent } from '@ag-ui/client'
 import { useAgUiRuntime } from '@assistant-ui/react-ag-ui'
 import {
     AssistantRuntimeProvider, ComposerPrimitive, MessagePrimitive, ThreadPrimitive,
-    useAssistantTool, type ToolCallMessagePartComponent,
+    useAui, useAssistantTool, type ToolCallMessagePartComponent,
 } from '@assistant-ui/react'
 import { MarkdownTextPrimitive } from '@assistant-ui/react-markdown'
+import { IconPlus, IconSend, IconSquare, IconX } from '@tabler/icons-react'
+import { SwButton, type SwButtonProps } from '@/components/Button'
+import { Icon } from '@/components/Icon'
+import { fieldStyles } from '@/components/TextField/Input'
 import { useRootStore } from '@/hooks/useStores'
 import { createAssistantTools } from './assistantTools'
 import './AssistantPanel.css'
@@ -13,7 +17,6 @@ import './AssistantPanel.css'
 export function AssistantPanel({ orgId, open, onClose }: { orgId: number, open: boolean, onClose: () => void }) {
     const root = useRootStore()
     const [error, setError] = useState<string | null>(null)
-    const input = useRef<HTMLTextAreaElement>(null)
     const agent = useMemo(() => new HttpAgent({
         url: '/api/assistant',
         headers: { 'x-sw-org-id': String(orgId) },
@@ -32,42 +35,68 @@ export function AssistantPanel({ orgId, open, onClose }: { orgId: number, open: 
         onError: () => setError('The assistant could not finish. Try again or start a new chat.'),
     })
 
-    useEffect(() => { if (open) input.current?.focus() }, [open])
-
     return <AssistantRuntimeProvider runtime={runtime}>
         <StoreTools orgId={orgId} />
-        <aside id="assistant-panel" className="assistant-panel" aria-label="Assistant" hidden={!open}>
-            <header className="assistant-header">
-                <strong>Assistant</strong>
-                <button type="button" onClick={async () => {
-                    await runtime.thread.cancelRun()
-                    runtime.thread.reset()
-                    setError(null)
-                }}>New chat</button>
-                <button type="button" aria-label="Close assistant" onClick={onClose}>×</button>
-            </header>
-            <ThreadPrimitive.Root className="assistant-thread">
-                <ThreadPrimitive.Viewport className="assistant-messages">
-                    <ThreadPrimitive.Empty>
-                        <div className="assistant-welcome">
-                            <h2>How can I help?</h2>
-                            <p>Find answers in your published pages or ask me to take you somewhere.</p>
-                            <ThreadPrimitive.Suggestion prompt="What page am I looking at?" send>What am I looking at?</ThreadPrimitive.Suggestion>
-                        </div>
-                    </ThreadPrimitive.Empty>
-                    <ThreadPrimitive.Messages components={{ UserMessage, AssistantMessage }} />
-                </ThreadPrimitive.Viewport>
-                {error && <p role="alert" className="assistant-error">{error}</p>}
-                <ComposerPrimitive.Root className="assistant-composer">
-                    <ComposerPrimitive.Input ref={input} aria-label="Message assistant" placeholder="Ask about your pages…" rows={2} />
-                    <ThreadPrimitive.If running={false}><ComposerPrimitive.Send>Send</ComposerPrimitive.Send></ThreadPrimitive.If>
-                    <ThreadPrimitive.If running><ComposerPrimitive.Cancel>Stop</ComposerPrimitive.Cancel></ThreadPrimitive.If>
-                </ComposerPrimitive.Root>
-                <p className="assistant-note">Answers use published pages. Chat clears when you reload.</p>
-            </ThreadPrimitive.Root>
-        </aside>
+        <AssistantThread open={open} onClose={onClose} error={error} onNewChat={() => setError(null)} />
     </AssistantRuntimeProvider>
 }
+
+export function AssistantThread({ open, onClose, error, onNewChat }: {
+    open: boolean, onClose: () => void, error?: string | null, onNewChat?: () => void,
+}) {
+    const aui = useAui()
+    const input = useRef<HTMLTextAreaElement>(null)
+
+    useEffect(() => { if (open) input.current?.focus() }, [open])
+
+    return <aside id="assistant-panel" className="assistant-panel" aria-label="Assistant" hidden={!open}>
+        <header className="flex items-center gap-2 border-b border-control-border px-4 py-3">
+            <strong className="flex-1">Assistant</strong>
+            <SwButton variant="link" onPress={() => {
+                aui.thread().cancelRun()
+                aui.thread().reset()
+                onNewChat?.()
+                input.current?.focus()
+            }}><Icon icon={IconPlus} />New chat</SwButton>
+            <SwButton variant="icon" aria-label="Close assistant" onPress={onClose}><Icon icon={IconX} /></SwButton>
+        </header>
+        <ThreadPrimitive.Root className="assistant-thread">
+            <ThreadPrimitive.Viewport className="assistant-messages sw-scroller--slim">
+                <ThreadPrimitive.Empty>
+                    <div className="assistant-welcome">
+                        <h2>How can I help?</h2>
+                        <p>Find answers in your published pages or ask me to take you somewhere.</p>
+                        <ThreadPrimitive.Suggestion prompt="What page am I looking at?" send asChild>
+                            <AssistantActionButton appearance="outline">What am I looking at?</AssistantActionButton>
+                        </ThreadPrimitive.Suggestion>
+                    </div>
+                </ThreadPrimitive.Empty>
+                <ThreadPrimitive.Messages components={{ UserMessage, AssistantMessage }} />
+            </ThreadPrimitive.Viewport>
+            {error && <p role="alert" className="assistant-error">{error}</p>}
+            <ComposerPrimitive.Root className="assistant-composer">
+                <ComposerPrimitive.Input ref={input} aria-label="Message assistant" placeholder="Ask about your pages…" rows={2}
+                    className={fieldStyles({ className: 'sw-scroller--slim min-w-0 flex-1 resize-none border-0 bg-transparent px-1 focus-visible:outline-none focus-visible:ring-0' })} />
+                <ThreadPrimitive.If running={false}>
+                    <ComposerPrimitive.Send asChild>
+                        <AssistantActionButton variant="primary"><Icon icon={IconSend} />Send</AssistantActionButton>
+                    </ComposerPrimitive.Send>
+                </ThreadPrimitive.If>
+                <ThreadPrimitive.If running>
+                    <ComposerPrimitive.Cancel asChild>
+                        <AssistantActionButton variant="secondary"><Icon icon={IconSquare} />Stop</AssistantActionButton>
+                    </ComposerPrimitive.Cancel>
+                </ThreadPrimitive.If>
+            </ComposerPrimitive.Root>
+            <p className="assistant-note">Answers use published pages. Chat clears when you reload.</p>
+        </ThreadPrimitive.Root>
+    </aside>
+}
+
+// assistant-ui supplies native disabled props; React Aria owns the interaction state.
+const AssistantActionButton = forwardRef<HTMLButtonElement, SwButtonProps & { disabled?: boolean }>(
+    ({ disabled, isDisabled, ...props }, ref) => <SwButton {...props} ref={ref} isDisabled={disabled || isDisabled} />,
+)
 
 function StoreTools({ orgId }: { orgId: number }) {
     const root = useRootStore()
