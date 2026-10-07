@@ -3,7 +3,7 @@ import { Icon } from "@/components/Icon"
 import { SwPopover } from "@/components/Popover/Popover"
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
 import { useUtilityBar, UtilityActionItem, UtilityWidgetItem } from "@/stores/UtilityBar"
-import { IconBell, IconDots } from "@tabler/icons-react"
+import { IconDots } from "@tabler/icons-react"
 import { observer } from "mobx-react-lite"
 import { Dialog, DialogTrigger } from "react-aria-components"
 
@@ -32,17 +32,18 @@ const BarGroup = observer(({group}: {group: string}) => {
     const utilityBar = useUtilityBar()
 
     return <>
-        {utilityBar.groupItems(group).map((item, idx) =>
+        {utilityBar.groupItems(group).map(item =>
         'action' in item ?
-        <UtilityBarAction key={idx} item={item} /> :
+        <UtilityBarAction key={item.id} item={item} /> :
         'widget' in item ?
-        <UtilityBarWidget key={idx} item={item} /> : <></>)}
+        <UtilityBarWidget key={item.id} item={item} /> : <></>)}
     </>
 })
 
 const UtilityBarAction = observer( ({item}: {item: UtilityActionItem}) => <>
-    <SwButton variant="link" size="xs" onPress={item.action} >
-        <IconBell size='16px' className='text-gray-950 dark:stroke-zinc-100 stroke-2' strokeWidth='0.1em'/>
+    <SwButton variant="link" size="xs" onPress={item.action} aria-label={item.label}
+        aria-expanded={item['aria-expanded']} aria-controls={item['aria-controls']}>
+        {item.icon ? <Icon icon={item.icon} size='16px' className='text-gray-950 dark:stroke-zinc-100 stroke-2' /> : item.label}
     </SwButton>
 </>)
 

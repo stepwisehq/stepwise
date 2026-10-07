@@ -1,5 +1,6 @@
 using StepWise.Admin;
 using StepWise.Api;
+using StepWise.Assistant;
 using StepWise.Auth;
 using StepWise.Configuration.Options;
 using StepWise.Data;
@@ -43,6 +44,7 @@ builder.Services.AddStepWiseSecrets();
 builder.Services.AddStepWiseAuth(builder.Configuration);
 builder.Services.AddStepWiseOrchestration();
 builder.Services.AddStepWiseMcp(builder.Configuration);
+builder.Services.AddStepWiseAssistant(builder.Configuration);
 if (builder.Configuration.GetValue<bool>("Mcp:Enabled"))
     builder.Services.AddMcpServer().WithTools<PageSearchTool>().WithTools<PageReadTool>();
 
@@ -79,6 +81,7 @@ app.MapControllers();
 app.MapDocuments();
 app.MapPages();
 app.MapStepWiseMcp();
+app.MapAssistant();
 app.MapDefaultEndpoints();
 app.MapFallbackToFile("index.html");
 

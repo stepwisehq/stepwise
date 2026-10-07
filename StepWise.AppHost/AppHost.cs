@@ -57,6 +57,29 @@ if (semanticEnabled)
         .WaitFor(featureEmbeddings);
 }
 
+if (builder.ExecutionContext.IsRunMode && builder.Configuration.GetValue<bool>("Assistant:Enabled")) {
+    server.WithEnvironment("SW_Assistant__Enabled", "true");
+    var endpoint = builder.Configuration["Assistant:Endpoint"];
+    if (!string.IsNullOrWhiteSpace(endpoint)) {
+        server.WithEnvironment("SW_Assistant__Endpoint", endpoint)
+            .WithEnvironment("SW_Assistant__Model", builder.Configuration["Assistant:Model"] ?? AssistantResource.Model)
+            .WithEnvironment("SW_Assistant__ApiKey", builder.Configuration["Assistant:ApiKey"] ?? "local");
+    }
+    else {
+        var model = builder.AddAssistantModel();
+        if (!randomizePorts) {
+            model.WithLifetime(ContainerLifetime.Persistent)
+                .WithEndpoint("http", endpoint => {
+                    endpoint.Port = 8000;
+                    endpoint.IsProxied = false;
+                });
+        }
+        server.WithEnvironment("SW_Assistant__Endpoint", ReferenceExpression.Create($"{model.GetEndpoint("http")}/v1"))
+            .WithEnvironment("SW_Assistant__Model", AssistantResource.Model)
+            .WaitFor(model);
+    }
+}
+
 var ui = builder.AddViteApp("ui", "../ui")
     .WithPnpm(install: false)
     .WithReference(server)
