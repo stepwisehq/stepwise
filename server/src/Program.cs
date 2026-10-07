@@ -7,6 +7,7 @@ using StepWise.Data;
 using StepWise.Documents;
 using StepWise.Extensibility;
 using StepWise.Files;
+using StepWise.Inference;
 using StepWise.Jobs;
 using StepWise.Mcp;
 using StepWise.Orchestration;
@@ -21,6 +22,7 @@ using StepWise.Startup;
 using StepWise.Workspaces;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
 builder.AddServiceDefaults();
 builder.Configuration.AddEnvironmentVariables(prefix: "SW_").AddCommandLine(args);
 builder.Services.Configure<StepWiseOptions>(builder.Configuration);
@@ -44,6 +46,7 @@ builder.Services.AddStepWiseSecrets();
 builder.Services.AddStepWiseAuth(builder.Configuration);
 builder.Services.AddStepWiseOrchestration();
 builder.Services.AddStepWiseMcp(builder.Configuration);
+builder.Services.AddStepWiseInference(builder.Configuration);
 builder.Services.AddStepWiseAssistant(builder.Configuration);
 if (builder.Configuration.GetValue<bool>("Mcp:Enabled"))
     builder.Services.AddMcpServer().WithTools<PageSearchTool>().WithTools<PageReadTool>();

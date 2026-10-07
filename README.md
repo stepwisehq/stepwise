@@ -140,11 +140,10 @@ memory for each checkout. Hosting it requires an NVIDIA GPU; see the
 [GPU setup instructions](server/src/Assistant/README.md#local-development) first.
 Worktrees connecting to an existing model need no GPU setup of their own.
 
-Start the model from your primary checkout without `--isolated`, leaving
-`SW_Assistant__Endpoint` unset:
+Start the model from your primary checkout without `--isolated`, enabling local hosting:
 
 ```bash
-SW_Assistant__Enabled=true aspire start --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
+SW_Assistant__Enabled=true SW_LocalModel__Enabled=true aspire start --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
 aspire wait assistant-model --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
 ```
 
@@ -162,22 +161,23 @@ aspire resource assistant-model stop --apphost StepWise.AppHost/StepWise.AppHost
 In each isolated worktree, point to that model:
 
 ```bash
-SW_Assistant__Enabled=true SW_Assistant__Endpoint=http://localhost:8000/v1 \
+SW_Assistant__Enabled=true SW_Inference__Connections__local__Endpoint=http://localhost:8000/v1 \
   aspire start --isolated --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
 aspire wait server --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
 ```
 
-With an endpoint configured, AppHost skips the model container and passes the
-endpoint to the backend. Databases, application servers, conversation state, and
-tool execution remain separate; inference capacity is shared. Start the model owner
+`LocalModel:Enabled` defaults to false, so consumer AppHosts skip the model container
+and pass the configured connection endpoint to the backend. Databases, application
+servers, conversation state, and tool execution remain separate; inference capacity is shared. Start the model owner
 first. Consumer AppHosts do not start, stop, or wait for the external model.
 
-An isolated run without an endpoint still starts its own temporary model container
-on an allocated port and stops it with the AppHost. The shared volume caches model
-files only; sharing an endpoint avoids loading another copy into GPU memory.
+An isolated run with `SW_LocalModel__Enabled=true` starts its own temporary model
+container on an allocated port and stops it with the AppHost. The shared volume
+caches model files only; sharing an endpoint avoids loading another copy into GPU memory.
 
-See the [assistant guide](server/src/Assistant/README.md) for model settings,
-other compatible endpoints, and the MVP's boundaries.
+See the [Inference guide](server/src/Inference/README.md) for named models, provider
+connections, and an OpenRouter `appsettings.Local.json` example. See the
+[assistant guide](server/src/Assistant/README.md) for the MVP's boundaries.
 
 ### TypeScript API generation
 

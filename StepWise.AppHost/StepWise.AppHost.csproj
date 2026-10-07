@@ -18,4 +18,8 @@
     <ProjectReference Include="../server/StepWise.Server.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="appsettings.Local.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
 </Project>

@@ -54,8 +54,13 @@ public class AssistantTests(ServerIntegrationFixture fixture) {
         protected override void ConfigureWebHost(IWebHostBuilder builder) {
             base.ConfigureWebHost(builder);
             builder.UseSetting("Assistant:Enabled", "true");
-            builder.UseSetting("Assistant:Endpoint", "http://localhost:1/v1");
-            builder.ConfigureTestServices(services => services.AddKeyedSingleton<IChatClient>("assistant", Chat));
+            builder.UseSetting("Assistant:DefaultModel", "test-model");
+            builder.UseSetting("Inference:Connections:test:ApiKind", "OpenAIChatCompletions");
+            builder.UseSetting("Inference:Connections:test:Endpoint", "http://localhost:1/v1");
+            builder.UseSetting("Inference:Models:test-model:Connection", "test");
+            builder.UseSetting("Inference:Models:test-model:ModelId", "upstream-test");
+            builder.UseSetting("Inference:Models:test-model:DisplayName", "Test model");
+            builder.ConfigureTestServices(services => services.AddKeyedSingleton<IChatClient>("test-model", Chat));
         }
     }
 
