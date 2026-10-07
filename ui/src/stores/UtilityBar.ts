@@ -1,5 +1,5 @@
 import { makeAutoObservable } from 'mobx'
-import { ReactNode } from 'react'
+import { ReactNode, type AriaAttributes } from 'react'
 import { createUseStore } from './util'
 import { TablerIconsProps } from '@tabler/icons-react'
 
@@ -27,6 +27,10 @@ export class UtilityBar {
 
     addItems(items: Array<UtilityBarItem>) {
         items.forEach(i => this.items.push(i))
+    }
+
+    removeItem(id: string) {
+        this.items = this.items.filter(item => item.id !== id)
     }
 
     containerGroupItems(container: string, group: string) {
@@ -60,7 +64,7 @@ export interface UtilityItem {
     count?: number
 }
 
-export interface UtilityActionItem extends UtilityItem {
+export interface UtilityActionItem extends UtilityItem, Pick<AriaAttributes, 'aria-expanded' | 'aria-controls'> {
     type: 'action',
     action: () => void
 }
@@ -69,4 +73,3 @@ export interface UtilityWidgetItem extends UtilityItem {
     type: 'widget'
     widget: ReactNode
 }
-

@@ -61,8 +61,7 @@ export const Wrapper = observer(({routePath}: Props) => {
         }
     }, [orgId, params.page, params.execution, location.key, navType, routePath, workspaceCtx])
 
-    if (!orgId || location.pathname == '/' ||
-        Number(params.org) != orgId || Number(params.workspace) != workspaceCtx.activeWorkspaceId) return null
+    if (!orgId || location.pathname == '/' || Number(params.org) != orgId) return null
 
     return <Shell/>
 })

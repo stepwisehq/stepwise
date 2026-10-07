@@ -38,6 +38,8 @@
     <PackageReference Include="linq2db.EntityFrameworkCore" VersionOverride="10.5.0" />
     <PackageReference Include="MailKit" VersionOverride="4.16.0" />
     <PackageReference Include="Markdig" />
+    <PackageReference Include="Microsoft.Agents.AI.Hosting.AGUI.AspNetCore" />
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" VersionOverride="10.0.11" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" VersionOverride="10.0.11" />
