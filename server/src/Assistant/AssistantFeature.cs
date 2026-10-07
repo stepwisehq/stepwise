@@ -1,4 +1,3 @@
-using System.ClientModel;
 using System.Text.Json.Serialization.Metadata;
 using AGUI.Abstractions;
 using AGUI.Server;
@@ -7,9 +6,9 @@ using Microsoft.Agents.AI.Hosting.AGUI.AspNetCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
-using OpenAI;
 using StepWise.Authorization;
 using StepWise.Data.Models;
+using StepWise.Inference;
 using StepWise.Pages.Mcp;
 using StepWise.Server;
 
@@ -19,9 +18,9 @@ public static class AssistantFeature {
     public static IServiceCollection AddStepWiseAssistant(this IServiceCollection services, IConfiguration configuration) {
         services.AddOptions<AssistantOptions>()
             .Bind(configuration.GetSection("Assistant"))
-            .Validate(options => !options.Enabled || options.Endpoint is { IsAbsoluteUri: true, Scheme: "http" or "https" },
-                "Assistant:Endpoint must be an absolute HTTP(S) URL.")
-            .Validate(options => !options.Enabled || !string.IsNullOrWhiteSpace(options.Model), "Assistant:Model is required.")
+            .Validate<IOptions<InferenceOptions>>((options, inference) => !options.Enabled ||
+                !string.IsNullOrWhiteSpace(options.DefaultModel) && inference.Value.Models.ContainsKey(options.DefaultModel),
+                "Assistant:DefaultModel must reference a configured Inference model when the assistant is enabled.")
             .ValidateOnStart();
 
         if (!configuration.GetValue<bool>("Assistant:Enabled")) return services;
@@ -37,13 +36,9 @@ public static class AssistantFeature {
         });
         services.AddScoped<PageSearchTool>();
         services.AddScoped<PageReadTool>();
-        services.AddKeyedSingleton<IChatClient>("assistant", (provider, _) => {
-            var options = provider.GetRequiredService<IOptions<AssistantOptions>>().Value;
-            return new OpenAIClient(new ApiKeyCredential(options.ApiKey), new() { Endpoint = options.Endpoint })
-                .GetChatClient(options.Model).AsIChatClient();
-        });
         services.AddScoped(provider => new ChatClientAgent(
-            provider.GetRequiredKeyedService<IChatClient>("assistant"),
+            provider.GetRequiredService<InferenceService>().GetChatClient(
+                provider.GetRequiredService<IOptions<AssistantOptions>>().Value.DefaultModel),
             new ChatClientAgentOptions {
                 Name = "StepWise assistant",
                 // Page tools share the request's DbContext, which cannot run concurrent operations.
@@ -58,9 +53,6 @@ public static class AssistantFeature {
                         Explain when a page is unpublished or unavailable. Do not claim to edit pages or run workflows.
                         Use names rather than internal IDs in answers. Keep answers concise, usually one or two paragraphs.
                         """,
-                    Temperature = 0.7f,
-                    TopP = 0.8f,
-                    MaxOutputTokens = 2048,
                     Tools = [
                         AIFunctionFactory.Create(provider.GetRequiredService<PageSearchTool>().SearchPages, "search_pages"),
                         AIFunctionFactory.Create(provider.GetRequiredService<PageReadTool>().GetPage, "get_page")
@@ -106,7 +98,5 @@ public static class AssistantFeature {
 
 public class AssistantOptions {
     public bool Enabled { get; set; }
-    public Uri? Endpoint { get; set; }
-    public string Model { get; set; } = "Qwen/Qwen3.5-4B";
-    public string ApiKey { get; set; } = "local";
+    public string DefaultModel { get; set; } = "";
 }

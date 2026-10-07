@@ -39,26 +39,23 @@ from the owning checkout.
 Thinking is disabled for responsive chat; vision is disabled to conserve memory.
 This model resource is local/run-mode only and is disabled unless explicitly enabled.
 
-### External model configuration
+### Model configuration
 
-For any separately hosted compatible model, configure the AppHost or server directly:
+[Inference](../Inference/README.md) owns named provider connections, model definitions,
+generation defaults, validation, and chat clients. Assistant selects one of those
+models with `Assistant:DefaultModel` and is enabled with `Assistant:Enabled`.
+Use the Inference guide's OpenRouter example in `appsettings.Local.json` in the
+AppHost or server directory. These optional local files are ignored by Git and
+excluded from publishing. Restart after changing inference or assistant settings.
 
-```text
-SW_Assistant__Enabled=true
-SW_Assistant__Endpoint=http://your-model-host:8000/v1
-SW_Assistant__Model=Qwen/Qwen3.5-4B
-SW_Assistant__ApiKey=local
-```
-
-`ApiKey` defaults to `local` for unauthenticated local vLLM. Use configuration or
-user secrets for a real provider key. The browser never receives model credentials.
-`Model` defaults to `Qwen/Qwen3.5-4B` for an external endpoint. Without an endpoint,
-AppHost starts the pinned local Qwen model. Keep the assistant disabled when it is
-not needed.
+AppHost hosts the pinned local Qwen container only when `LocalModel:Enabled=true`.
+It supplies that resource's endpoint to `Inference:Connections:local:Endpoint`.
+The server's default configuration defines `qwen-local` with the Qwen generation
+settings. Selecting an external model does not require local GPU hosting.
 
 ## Boundaries
 
-[AssistantFeature](AssistantFeature.cs) owns configuration, the chat client, agent,
+[AssistantFeature](AssistantFeature.cs) owns default model selection, instructions, the agent,
 and `/api/assistant`. GET reports enablement; POST streams AG-UI events. Both
 require a signed-in, non-anonymous user. POST also checks access to the organization
 selected through the existing `x-sw-org-id` header before calling the model.

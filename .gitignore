@@ -8,6 +8,7 @@ stepwise.local.crt
 stepwise.local.key
 
 # User-specific files
+appsettings.Local.json
 *.rsuser
 *.suo
 *.user

@@ -4,6 +4,7 @@ using StepWise.AppHost;
 #pragma warning disable ASPIRECERTIFICATES001
 
 var builder = DistributedApplication.CreateBuilder(args);
+builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
 builder.Configuration.AddEnvironmentVariables(prefix: "SW_").AddCommandLine(args);
 var semanticEnabled = builder.Configuration.GetValue<bool>("Search:SemanticEnabled");
 var randomizePorts = builder.Configuration.GetValue("DcpPublisher:RandomizePorts", false);
@@ -57,15 +58,15 @@ if (semanticEnabled)
         .WaitFor(featureEmbeddings);
 }
 
-if (builder.ExecutionContext.IsRunMode && builder.Configuration.GetValue<bool>("Assistant:Enabled")) {
-    server.WithEnvironment("SW_Assistant__Enabled", "true");
-    var endpoint = builder.Configuration["Assistant:Endpoint"];
-    if (!string.IsNullOrWhiteSpace(endpoint)) {
-        server.WithEnvironment("SW_Assistant__Endpoint", endpoint)
-            .WithEnvironment("SW_Assistant__Model", builder.Configuration["Assistant:Model"] ?? AssistantResource.Model)
-            .WithEnvironment("SW_Assistant__ApiKey", builder.Configuration["Assistant:ApiKey"] ?? "local");
+if (builder.ExecutionContext.IsRunMode) {
+    foreach (var section in new[] { "Inference", "Assistant" }) {
+        foreach (var setting in builder.Configuration.GetSection(section).AsEnumerable()) {
+            if (setting.Value is null) continue;
+            server.WithEnvironment($"SW_{setting.Key.Replace(":", "__")}", setting.Value);
+        }
     }
-    else {
+
+    if (builder.Configuration.GetValue<bool>("LocalModel:Enabled")) {
         var model = builder.AddAssistantModel();
         if (!randomizePorts) {
             model.WithLifetime(ContainerLifetime.Persistent)
@@ -74,8 +75,7 @@ if (builder.ExecutionContext.IsRunMode && builder.Configuration.GetValue<bool>("
                     endpoint.IsProxied = false;
                 });
         }
-        server.WithEnvironment("SW_Assistant__Endpoint", ReferenceExpression.Create($"{model.GetEndpoint("http")}/v1"))
-            .WithEnvironment("SW_Assistant__Model", AssistantResource.Model)
+        server.WithEnvironment("SW_Inference__Connections__local__Endpoint", ReferenceExpression.Create($"{model.GetEndpoint("http")}/v1"))
             .WaitFor(model);
     }
 }
