@@ -65,7 +65,7 @@ export function AssistantThread({ open, onClose, error, onNewChat }: {
                 <ThreadPrimitive.Empty>
                     <div className="assistant-welcome">
                         <h2>How can I help?</h2>
-                        <p>Find answers in your published pages or ask me to take you somewhere.</p>
+                        <p>Find answers in published pages, navigate, or make text edits in your document.</p>
                         <ThreadPrimitive.Suggestion prompt="What page am I looking at?" send asChild>
                             <AssistantActionButton appearance="outline">What am I looking at?</AssistantActionButton>
                         </ThreadPrimitive.Suggestion>
@@ -88,7 +88,7 @@ export function AssistantThread({ open, onClose, error, onNewChat }: {
                     </ComposerPrimitive.Cancel>
                 </ThreadPrimitive.If>
             </ComposerPrimitive.Root>
-            <p className="assistant-note">Answers use published pages. Chat clears when you reload.</p>
+            <p className="assistant-note">Experimental edits use Edit mode and can be undone in the document. Chat clears when you reload.</p>
         </ThreadPrimitive.Root>
     </aside>
 }
@@ -102,6 +102,8 @@ function StoreTools({ orgId }: { orgId: number }) {
     const root = useRootStore()
     const tools = useMemo(() => createAssistantTools(root, orgId), [root, orgId])
     useAssistantTool(tools.context)
+    useAssistantTool(tools.editorContext)
+    useAssistantTool(tools.replaceDocumentText)
     useAssistantTool(tools.openPage)
     useAssistantTool(tools.openWorkspace)
     return null
@@ -127,6 +129,7 @@ function MarkdownText() {
 const toolLabels: Record<string, string> = {
     search_pages: 'Search pages', get_page: 'Read page', get_app_context: 'Read app context',
     open_page: 'Open page', open_workspace: 'Switch workspace',
+    get_editor_context: 'Read cursor and selection', replace_document_text: 'Edit document text',
 }
 
 const ToolStatus: ToolCallMessagePartComponent = ({ toolName, status, isError }) =>
