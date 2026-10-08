@@ -17,3 +17,7 @@
 - After changing and then aligning ProseMirror dependencies while Vite was running,
   its cached bundles held incompatible class instances. Restarting just the UI with
   a fresh optimizer cache restored the existing editor without source changes.
+- Verify provider-bound tool schemas across client-tool continuations, not only
+  frontend declarations. AGUI 1.0.0 drops argument metadata when building result
+  proxies; strict generation alone cannot repair that lost contract. Keep the
+  regression around the real adapter's serialized HTTP payload.

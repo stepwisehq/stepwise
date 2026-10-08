@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using AGUI.Abstractions;
 using AGUI.Server;
@@ -44,6 +45,7 @@ public static class AssistantFeature {
                 // Page tools share the request's DbContext, which cannot run concurrent operations.
                 AllowConcurrentInvocation = false,
                 ChatOptions = new() {
+                    AdditionalProperties = new() { ["strict"] = true },
                     Instructions = """
                         Help the user find and understand StepWise pages, navigate, and make small document text edits.
                         Use search_pages and get_page for published knowledge. Cite page links in answers.
@@ -91,6 +93,7 @@ public static class AssistantFeature {
                 return Results.Forbid();
 
             var request = input.ToChatRequestContext(json.Value.SerializerOptions);
+            RestoreClientToolSchemas(request, input);
             var events = agent.RunStreamingAsync(request.Messages,
                     options: new ChatClientAgentRunOptions { ChatOptions = request.ChatOptions },
                     cancellationToken: cancellationToken)
@@ -99,6 +102,21 @@ public static class AssistantFeature {
             return (IResult)TypedResults.ServerSentEvents(events);
         });
         return app;
+    }
+
+    private static void RestoreClientToolSchemas(ChatRequestContext request, RunAgentInput input) {
+        if (request.ChatOptions.Tools is not { } tools || input.Tools is null) return;
+        var declarations = input.Tools.AsAITools().OfType<AIFunctionDeclaration>().ToDictionary(tool => tool.Name);
+        for (var i = 0; i < tools.Count; i++) {
+            if (tools[i] is not ApprovalRequiredAIFunction proxy || !declarations.TryGetValue(proxy.Name, out var declaration)) continue;
+            // AGUI 1.0.0 continuation proxies discard schemas and descriptions from client tools.
+            tools[i] = new ApprovalRequiredAIFunction(new ClientToolSchemaFunction(proxy, declaration));
+        }
+    }
+
+    private class ClientToolSchemaFunction(AIFunction inner, AIFunctionDeclaration declaration) : DelegatingAIFunction(inner) {
+        public override JsonElement JsonSchema => declaration.JsonSchema;
+        public override string Description => declaration.Description;
     }
 }
 

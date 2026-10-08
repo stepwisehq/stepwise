@@ -51,13 +51,13 @@ the smaller Qwen development model.
 
 ## Running playground
 
-The app is intentionally left running at <https://localhost:44771> at the user's
+The app is intentionally left running at <https://localhost:45817> at the user's
 request. A small sample page is available at
-<https://localhost:44771/1/9/01a11502-1f53-77c3-be39-336acf8b121d>.
+<https://localhost:45817/1/9/01a11502-1f53-77c3-be39-336acf8b121d>.
 Sign in with the Development persona, enter Edit mode, place the cursor or select
 text, then open Assistant.
 
-This worktree's server connects to the already-running shared model endpoint
+Initial Qwen evaluation connected to the already-running shared model endpoint
 `http://127.0.0.1:32771/v1`; no additional model instance was started. The README's
 `8000` example was unavailable; Docker's existing container mapping identified the
 live endpoint. Only this worktree's app was restarted to configure that connection.
@@ -97,8 +97,89 @@ Follow-up browser exercise after a user reported trouble changing part of a head
 - Validation: 26 frontend assistant tests, 13 Inference tests, and 6 assistant
   integration/hosting tests pass. Frontend and Playwright TypeScript checks pass.
   .NET checks used a separate artifacts directory to leave the running app untouched.
-- Copying local settings is pending: neither a filename search including ignored
-  files nor a case-insensitive recursive search found `appsettings.Local.json` under
-  the main worktree at `/home/greg/projects/stepwise`. Requested the source location.
-- The existing app and shared model remain running; runtime reconfiguration awaits
-  the requested local settings files.
+- Recovered the deleted provider-config worktree's effective local settings from
+  three matching Aspire runtime snapshots. Reconstructed the AppHost local file in
+  main and this checkout, including the OpenRouter credential and
+  `z-ai/glm-5.3-flash` model selection; explicitly disabled per-worktree model hosting.
+  Files remain Git-ignored with owner-only permissions. No separate original server
+  local file was found; AppHost forwards these settings to the server.
+- Added both project-local settings paths to VS Code's `git.worktreeIncludeFiles`
+  in main and this checkout so future worktrees inherit whichever files exist.
+- Restarted this checkout with the recovered OpenRouter configuration after a
+  successful AppHost build. Backed up and restored the isolated database across
+  the restart; the playground retains the user's added text. No new GPU model
+  resource was created and the shared vLLM container was left running.
+- Live OpenRouter validation: all three existing editing scenarios pass (heading
+  at cursor, selected heading text, and replacing a word elsewhere). An additional
+  browser check selects only `Recovery` in `Recovery procedure`, asks "Change this
+  to Incident.", and verifies `Incident procedure` with the paragraph unchanged.
+  This small sample demonstrates the recovered configuration and general tools
+  working together; it does not establish a long-run model reliability rate.
+
+## Position argument validation follow-up
+
+- User reported repeated append failures despite earlier successful heading edits.
+  Inspected the actual shared browser conversation through the integrated Playwright
+  tools: the heading edit used numeric positions, but all five failed append calls
+  contained `"from":"131"` and `"to":"131"`. Each tool result correctly reported
+  expected number / received string; retries repeated the same invalid arguments.
+- Retained strict integer arguments after user feedback: the schema declares integer
+  positions and rejects numeric strings rather than coercing them. Regression tests
+  cover the advertised schema and runtime validation.
+- Document-end insertion is covered as a normal ProseMirror range operation. Tool
+  guidance clarifies that it creates a new text block without a leading newline;
+  literal newlines do not split existing blocks. Added a live append scenario.
+- Validation: 35 focused frontend tests and frontend TypeScript pass. The
+  deterministic browser edit/undo/publication regression and live OpenRouter
+  paragraph append both pass with the restored integer-only schema.
+- Retried the user's three-sentence append in that same shared browser conversation.
+  Captured the incoming AG-UI response stream: its edit arguments were numeric
+  `from: 131, to: 131`, and the tool returned `applied: true`. The new paragraph is
+  visible in the playground. This confirms invalid argument types caused the earlier
+  validation failures, not the document-end position. The original provider response
+  was not captured, so model generation versus provider conversion is not established.
+
+## Strict provider schemas and continuation repair
+
+- Enabled the OpenAI adapter's `strict` tool option in the assistant's default
+  `ChatOptions`. Integer-only validation remains in the editor tool.
+- Found an additional concrete transport bug in AGUI.Server 1.0.0: after a client
+  tool result, continuation proxies replace the original description and parameter
+  schema with an empty, parameterless function contract. Enabling strict alone
+  would enforce that empty contract. Restored client declarations on those proxies
+  while retaining the SDK's approval and invocation behavior.
+- Added an endpoint integration regression using the actual OpenAI adapter and a
+  recording HTTP transport. It verifies serialized `strict: true`, closed object
+  schemas, required properties, and preserved integer parameters and description
+  on both the initial request and a tool-result continuation. All 7 assistant
+  integration/hosting tests pass.
+- Rebuilt only this worktree's server and exercised the current
+  `z-ai/glm-5.3-flash` OpenRouter configuration through the integrated browser.
+  In a scratch document, seven edit calls all returned `applied: true`: heading
+  replacement, two paragraph appends, an elsewhere word replacement, a word edit
+  from a partial-word selection, an exact selected-word replacement, and deletion
+  of a whole paragraph. Appends produced distinct paragraph nodes; the last append
+  preserved the existing heading and paragraph.
+- Captured incoming AG-UI tool-argument deltas and outgoing tool results. All seven
+  edits used integer `from` and `to` values; there were no validation or run errors.
+  One additional prompt described an outdated selection; the assistant read the
+  live context and correctly declined the already-satisfied replacement. That
+  no-op is excluded from the seven edit calls.
+- This is a small functional sample, not an A/B reliability benchmark. Strict mode
+  and preserved continuation schemas changed together; strict enforcement also
+  depends on the selected provider. The schema-loss bug is verified independently,
+  but the original failed provider payload was not captured, so it cannot prove
+  the sole cause of the earlier string arguments. Qwen was not retested in this run.
+- Removed the scratch test page, restored normal browser fetch behavior, and
+  returned the shared tabs to the original playground. The app remains running
+  at port 45817; the shared vLLM instance was untouched.
+
+## Review feedback: validation ownership
+
+- Removed duplicate integer and nonnegative-position checks from tool execution;
+  the assistant runtime validates the Zod schema before executing the tool. Range
+  ordering and document-size checks remain next to the editor operation.
+- Routed direct edit tests through schema parsing and reduced primitive-validation
+  coverage to the observed numeric-string regression and advertised integer schema.
+  Removed the unused dispatch assertion from the schema-only test.
+- Validation: all 27 focused frontend assistant tests and TypeScript checking pass.

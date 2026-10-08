@@ -59,7 +59,7 @@ export function createAssistantTools(root: RootStore, orgId: number) {
         },
         replaceDocumentText: {
             toolName: 'replace_document_text',
-            description: 'Insert, replace, or delete plain text at any document range after an explicit user request. Use contextId and ProseMirror positions from get_editor_context. The range is [from, to): equal positions insert, empty text deletes. Use a node’s contentFrom/contentTo to replace its contents while preserving its type and attributes. Text is literal, not Markdown or HTML. Uses normal editor collaboration and undo; does not publish. Read fresh context after every edit because positions change.',
+            description: 'Insert, replace, or delete plain text at any document range after an explicit user request. Use contextId and ProseMirror positions from get_editor_context. Positions must be JSON integers, not strings. The range is [from, to): equal positions insert, empty text deletes. Use a node’s contentFrom/contentTo to replace its contents while preserving its type and attributes. Insert at document.size to append a new text block, without a leading newline. Text is literal, not Markdown or HTML; newlines do not split existing blocks. Uses normal editor collaboration and undo; does not publish. Read fresh context after every edit because positions change.',
             parameters: z.object({
                 contextId: z.string(),
                 from: z.number().int().nonnegative(),
@@ -75,7 +75,7 @@ export function createAssistantTools(root: RootStore, orgId: number) {
                 if (!editContext || editContext.id !== contextId || editContext.editor !== editor
                     || editContext.state.doc !== state.doc || !editContext.state.selection.eq(state.selection))
                     throw new Error('Editor context changed. Read get_editor_context again before editing.')
-                if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < from || to > state.doc.content.size)
+                if (to < from || to > state.doc.content.size)
                     throw new Error('Invalid document range. Use positions from get_editor_context.')
                 const previousText = state.doc.textBetween(from, to, '\n', '\ufffc')
                 editContext = undefined

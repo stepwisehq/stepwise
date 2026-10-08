@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { z } from 'zod'
 import { schema } from 'prosemirror-schema-basic'
 import { EditorState, TextSelection, type Transaction } from 'prosemirror-state'
 import { history, undo } from 'prosemirror-history'
@@ -27,8 +28,8 @@ function setup() {
     }
     const tools = createAssistantTools(root as unknown as RootStore, 1)
     const read = () => tools.editorContext.execute({}, context())
-    const replace = (contextId: string, from: number, to: number, text: string) =>
-        tools.replaceDocumentText.execute({ contextId, from, to, text }, context())
+    const replace = async (contextId: string, from: number, to: number, text: string, executionContext = context()) =>
+        tools.replaceDocumentText.execute(tools.replaceDocumentText.parameters.parse({ contextId, from, to, text }), executionContext)
     return { root, editor, original, dispatch, read, replace, tools }
 }
 
@@ -90,6 +91,35 @@ describe('assistant editor tools', () => {
         })
     })
 
+    it('appends text as a new paragraph at the document boundary', async () => {
+        const { read, replace, editor, dispatch, original } = setup()
+        await replace((await read()).contextId, 35, 35, 'New paragraph.')
+        expect(editor.tipTap.state.doc.toJSON()).toEqual({ type: 'doc', content: [
+            ...original.toJSON().content,
+            { type: 'paragraph', content: [{ type: 'text', text: 'New paragraph.' }] },
+        ] })
+        expect(undo(editor.tipTap.state, dispatch)).toBe(true)
+        expect(editor.tipTap.state.doc.eq(original)).toBe(true)
+    })
+
+    it('advertises integer positions in the tool JSON schema', () => {
+        const { tools } = setup()
+        expect(z.toJSONSchema(tools.replaceDocumentText.parameters)).toMatchObject({
+            properties: {
+                from: { type: 'integer', minimum: 0 },
+                to: { type: 'integer', minimum: 0 },
+            },
+            required: ['contextId', 'from', 'to', 'text'],
+        })
+    })
+
+    it('rejects numeric strings for position arguments', () => {
+        const { tools } = setup()
+        expect(tools.replaceDocumentText.parameters.safeParse({
+            contextId: 'context', from: '131', to: '131', text: 'Wrong edit',
+        }).success).toBe(false)
+    })
+
     it.each(['document', 'selection', 'editor', 'token'] as const)('rejects stale %s context', async change => {
         const { read, replace, editor, dispatch, root } = setup()
         let { contextId } = await read()
@@ -141,18 +171,18 @@ describe('assistant editor tools', () => {
         expect(editor.tipTap.state.doc.firstChild!.textContent).toBe('Old new this paragraph.')
     })
 
-    it.each([[-1, 2], [4, 2], [1, 1000], [1.5, 3]])('rejects invalid range %s to %s', async (from, to) => {
+    it.each([[4, 2], [1, 1000]])('rejects invalid range %s to %s', async (from, to) => {
         const { read, replace, dispatch } = setup()
         await expect(replace((await read()).contextId, from, to, 'Wrong edit')).rejects.toThrow('Invalid document range')
         expect(dispatch).not.toHaveBeenCalled()
     })
 
     it('rejects cancelled edits', async () => {
-        const { read, tools, dispatch } = setup()
+        const { read, replace, dispatch } = setup()
         const { contextId } = await read()
         const controller = new AbortController()
         controller.abort()
-        await expect(tools.replaceDocumentText.execute({ contextId, from: 1, to: 12, text: 'Wrong edit' }, { abortSignal: controller.signal })).rejects.toThrow()
+        await expect(replace(contextId, 1, 12, 'Wrong edit', { abortSignal: controller.signal })).rejects.toThrow()
         expect(dispatch).not.toHaveBeenCalled()
     })
 })

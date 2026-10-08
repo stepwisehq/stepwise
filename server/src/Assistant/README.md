@@ -83,6 +83,16 @@ results. The experimental editor context tool also exposes the open working docu
 
 ### Experimental editor tools
 
+Assistant requests enable provider-side strict tool schemas through the OpenAI
+adapter's `strict` option. Local argument, range, and editor-context validation
+still applies. Providers must support strict function schemas to enforce them
+during generation.
+
+AGUI 1.0.0 replaces client tools with result-returning functions on continuations,
+losing their original descriptions and parameter schemas. The assistant restores
+that metadata while retaining the SDK's approval and invocation behavior, so later
+calls in the same conversation keep the same tool contract.
+
 - `get_editor_context` reads the live Tiptap/ProseMirror state: cursor/selection,
   selected text, cursor ancestor positions, and a flat document node list with
   types, attributes, text/marks, and ranges. Node `from`/`to` covers the node itself;
@@ -92,6 +102,10 @@ results. The experimental editor context tool also exposes the open working docu
   text. The model chooses the range; there are no heading-specific operations.
   It can edit away from the cursor and across block boundaries using normal
   ProseMirror replacement behavior. Text is not interpreted as Markdown or HTML.
+  Position arguments must be JSON integers; numeric strings are rejected.
+  Inserting at `document.size`
+  creates a trailing text block through normal ProseMirror fitting; no leading
+  newline is needed. Newlines in literal text do not split existing blocks.
 
 The editor cache tracks formatting and containing nodes; exact positions come from
 live editor state. ProseMirror retains its selection when focus moves to chat.

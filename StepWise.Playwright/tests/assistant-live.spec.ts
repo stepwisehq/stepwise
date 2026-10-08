@@ -4,6 +4,7 @@ const scenarios = [
     { name: 'heading at the cursor', prompt: 'Change this heading to Recovery procedure.', heading: 'Recovery procedure', paragraph: 'Keep this paragraph.' },
     { name: 'selected text', prompt: 'Replace the selected text with Updated selection.', heading: 'Updated selection', paragraph: 'Keep this paragraph.' },
     { name: 'text elsewhere', prompt: 'Replace the word Keep in the paragraph with Retain. Leave the heading unchanged.', heading: 'Old heading', paragraph: 'Retain this paragraph.' },
+    { name: 'a new paragraph at the end', prompt: 'Add a new paragraph at the end saying: Check the logs for errors.', heading: 'Old heading', paragraph: ['Keep this paragraph.', 'Check the logs for errors.'] },
 ]
 
 for (const scenario of scenarios) {
