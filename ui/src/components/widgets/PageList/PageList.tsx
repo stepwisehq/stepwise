@@ -72,7 +72,9 @@ export const PageList = observer(() => {
         children: page.children.map(toItem),
     })
 
-    const listItems = pages.pageRoots.map(toItem)
+    const listItems = pages.pageRoots
+        .filter(page => page.orgId === orgCtx.orgId && page.workspaceId === workspaceCtx.activeWorkspaceId)
+        .map(toItem)
     const draggedKey = useRef<Key>()
 
     const movePage = (

@@ -1,32 +1,33 @@
+using Microsoft.EntityFrameworkCore;
+using StepWise.Data.Extensions;
 using StepWise.Data.Models;
+using StepWise.Pages;
 using StepWise.Dto;
 
 namespace StepWise.Services;
 
-public class OrganizationService {
-    private readonly StepWiseDbContext _db;
-
-    public OrganizationService(StepWiseDbContext db) {
-        _db = db;
-    }
-
+public class OrganizationService(StepWiseDbContext db, DocumentationProvisioner documentation) {
     public async Task<Organization> CreateOrg(OrgCreateDto dto) {
+        await using var transaction = await db.Database.UseExistingOrNewTransaction();
         var org = new Organization {
             Name = dto.Name,
             Key = dto.Key,
             EmailDomain = dto.EmailDomain,
         };
 
-        _db.Workspaces.Add(CreateDefaultWorkspaceEntity(org));
-        _db.Orgs.Add(org);
-        await _db.SaveChangesAsync();
+        db.Workspaces.Add(CreateDefaultWorkspaceEntity(org));
+        db.Orgs.Add(org);
+        await db.SaveChangesAsync();
+        if (org.Id == await db.Orgs.MinAsync(existing => existing.Id))
+            await documentation.ProvisionAsync();
+        await (transaction?.CommitAsync() ?? Task.CompletedTask);
         return org;
     }
 
     public async Task<Workspace> CreateDefaultWorkspace(Organization org) {
         var workspace = CreateDefaultWorkspaceEntity(org);
-        _db.Workspaces.Add(workspace);
-        await _db.SaveChangesAsync();
+        db.Workspaces.Add(workspace);
+        await db.SaveChangesAsync();
         return workspace;
     }
 

@@ -4,12 +4,12 @@ import { SwMenu, SwMenuItem, SwMenuTrigger } from "@/components/Menu/Menu"
 import { Modal } from "@/components/Modal"
 import { SwPopover } from "@/components/Popover/Popover"
 import { SwText } from "@/components/Text/Text"
-import { OrgContext } from "@/contexts"
-import { useAuthStore } from "@/hooks/useStores"
+import { OrgContext, WorkspaceContext } from "@/contexts"
+import { useAuthStore, useRootStore } from "@/hooks/useStores"
 import { LoginWidget } from "@/widgets/Login"
 import { IconLogin, IconLogout } from "@tabler/icons-react"
 import { observer } from "mobx-react-lite"
-import { Key, useContext, useState } from "react"
+import { Key, useContext, useEffect, useState } from "react"
 import { Dialog, Heading, Separator } from "react-aria-components"
 import {LogoIcon} from "@/components/Logo/LogoIcon"
 import { PageSearchBar } from "@/components/widgets/PageSearch/PageSearch"
@@ -18,6 +18,7 @@ import { useAppStore } from "@/stores/AppStore"
 import { useOrgCtx } from "@/stores/OrgStore"
 import { SwSelectItem, SwSelect } from "@/components/Select/Select"
 import { useNavigate } from "react-router-dom"
+import type { WorkspaceDto } from "@/client"
 import { UserAvatar } from "@/components/widgets/user/UserAvatar"
 
 
@@ -32,6 +33,7 @@ export const Header = observer(() => {
                             <div className='flex items-center text-2xl font-extrabold space-x-2 block flex-none'>
                                 <LogoIcon/>
                                 <OrgMenu/>
+                                <WorkspaceMenu/>
                             </div>
                             <div className="flex items-center shrink-0 h-full flex-grow px-16 max-w-[800px]">
                                 <PageSearchBar/>
@@ -106,6 +108,39 @@ const OrgMenu = observer(() => {
                 {orgs.orgs.map(o => <SwSelectItem key={o.id} id={o.id.toString()}>{o.name}</SwSelectItem>)}
             </SwSelect>
         )
+})
+
+const WorkspaceMenu = observer(() => {
+    const navigate = useNavigate()
+    const orgCtx = useContext(OrgContext)!
+    const workspace = useContext(WorkspaceContext)!
+    const { sw } = useRootStore()
+    const orgId = orgCtx.orgId
+    const [workspaces, setWorkspaces] = useState<WorkspaceDto[]>([])
+
+    useEffect(() => {
+        let cancelled = false
+        setWorkspaces([])
+        if (orgId) {
+            sw.workspaceList({ org: orgId }).then(({ data }) => {
+                if (!cancelled) setWorkspaces(data)
+            })
+        }
+        return () => { cancelled = true }
+    }, [orgId, sw])
+
+    return (
+        <SwSelect
+            aria-label="Workspace"
+            selectedKey={workspace.activeWorkspaceId?.toString() ?? null}
+            isDisabled={workspaces.length === 0}
+            onSelectionChange={key => {
+                if (key && Number(key) !== workspace.activeWorkspaceId)
+                    navigate(`/${orgId}/${key}`)
+            }}>
+            {workspaces.map(item => <SwSelectItem key={item.id} id={item.id.toString()}>{item.name}</SwSelectItem>)}
+        </SwSelect>
+    )
 })
 
 interface LoginModalProps {

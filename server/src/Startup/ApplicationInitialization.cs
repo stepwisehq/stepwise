@@ -12,6 +12,6 @@ public static class ApplicationInitialization
         await app.InitializePluginsAsync();
         await app.InitializeDatabaseAsync();
         await app.InitializeDevelopmentUsersAsync();
-        await app.InitializeDevelopmentDocumentationAsync();
+        await app.InitializeDocumentationAsync();
     }
 }
