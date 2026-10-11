@@ -79,6 +79,67 @@ describe('WorkspaceCtx active loading', () => {
         })
     })
 
+    it('clears the page, document, and execution when switching workspaces', async () => {
+        const { workspace } = createWorkspace()
+        await workspace.loadActiveRunbookExecution(executionDto.id)
+
+        workspace.setActiveWorkspace(11)
+
+        expect(activeState(workspace)).toEqual({ ...switchedState, orgId: 1, workspaceId: 11 })
+    })
+
+    it('preserves current content when setting the same workspace', async () => {
+        const { workspace } = createWorkspace()
+        await workspace.loadActiveRunbookExecution(executionDto.id)
+        const previous = activeState(workspace)
+
+        workspace.setActiveWorkspace(10)
+
+        expect(activeState(workspace)).toEqual(previous)
+    })
+
+    it('clears the selected page when setting it to null', async () => {
+        const { workspace } = createWorkspace()
+        await workspace.loadActivePage(pageDto.id, WorkspaceMode.Write)
+
+        workspace.setActivePage(null)
+
+        expect(activeState(workspace)).toEqual({ ...switchedState, orgId: 1, workspaceId: 10 })
+    })
+
+    it('ignores a page response after switching workspaces', async () => {
+        const { workspace, pageGet } = createWorkspace()
+        const response = Promise.withResolvers<{data: PageDto}>()
+        pageGet.mockReturnValue(response.promise)
+        const loading = workspace.loadActivePage(pageDto.id)
+
+        workspace.setActiveWorkspace(11)
+        response.resolve({data: pageDto})
+        await loading
+
+        expect(activeState(workspace)).toEqual({ ...switchedState, orgId: 1, workspaceId: 11 })
+    })
+
+    it.each(['execution', 'page'])('ignores a late execution %s response after switching workspaces', async stage => {
+        const { workspace, pageGet, runbookExecutionGet, router } = createWorkspace()
+        const response = Promise.withResolvers<{data: PageDto | RunbookExecutionDto}>()
+        const requested = Promise.withResolvers<void>()
+        const request = stage === 'execution' ? runbookExecutionGet : pageGet
+        request.mockImplementation(() => {
+            requested.resolve()
+            return response.promise
+        })
+        const loading = workspace.loadActiveRunbookExecution(executionDto.id)
+        await requested.promise
+
+        workspace.setActiveWorkspace(11)
+        response.resolve({data: stage === 'execution' ? executionDto : pageDto})
+        await loading
+
+        expect(activeState(workspace)).toEqual({ ...switchedState, orgId: 1, workspaceId: 11 })
+        expect(router.navigate).not.toHaveBeenCalled()
+    })
+
     it('ignores a page response after switching organizations', async () => {
         const { workspace, pageGet, router, switchOrganization } = createWorkspace()
         const response = Promise.withResolvers<{data: PageDto}>()

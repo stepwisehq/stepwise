@@ -51,12 +51,13 @@ export const Wrapper = observer(({routePath}: Props) => {
     }, [orgId, location.pathname, location.search, location.hash, app, navigate])
 
     useEffect(() => {
-        if (!orgId || navType != NavigationType.Pop) return
+        if (!orgId) return
 
         if (routePath == RoutePath.EditPage) {
-            if (params.page) workspaceCtx.loadActivePage(params.page)
+            if (params.page && (navType == NavigationType.Pop || workspaceCtx.activePage?.id != params.page))
+                workspaceCtx.loadActivePage(params.page)
         } else if (routePath == RoutePath.Execution) {
-            if (params.execution)
+            if (params.execution && (navType == NavigationType.Pop || workspaceCtx.activeRunbookExecution?.id != params.execution))
                 workspaceCtx.loadActiveRunbookExecution(params.execution)
         }
     }, [orgId, params.page, params.execution, location.key, navType, routePath, workspaceCtx])

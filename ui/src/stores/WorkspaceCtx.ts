@@ -66,7 +66,6 @@ export class WorkspaceCtx {
         reaction(() => orgCtx.orgId, () => {
             this.collapsedPageIds.clear()
             this.activeWorkspaceId = null
-            this.activePage = null
             this.setActivePage(null)
         })
         this.workflowRefresh()
@@ -112,7 +111,9 @@ export class WorkspaceCtx {
     }
 
     @action setActiveWorkspace(workspaceId: number) {
+        if (this.activeWorkspaceId === workspaceId) return
         this.activeWorkspaceId = workspaceId
+        this.setActivePage(null)
     }
 
     @action setActiveEditor(editor: Nullable<StepWiseEditor>) {
@@ -124,8 +125,8 @@ export class WorkspaceCtx {
     }
 
     @action setActivePage(page: Nullable<Page>, mode = WorkspaceMode.Read) {
+        this.activePage = page
         if (page) {
-            this.activePage = page
             this.activeWorkspaceId = page.workspaceId
             if (!page.isRunbook) this.view = PageView.Page
         }
@@ -185,11 +186,12 @@ export class WorkspaceCtx {
         if (this.orgId == null) throw new Error(`Unable to load runbook execution for null org`)
 
         const orgId = this.orgId
+        const workspaceId = this.activeWorkspaceId
         const runbookExecution = await this.pages.loadRunbookExecution(orgId, executionId)
-        if (this.orgCtx.orgId != orgId) return
+        if (this.orgCtx.orgId != orgId || this.activeWorkspaceId != workspaceId) return
 
         const page = await this.pages.loadById(orgId, runbookExecution.pageId)
-        if (this.orgCtx.orgId != orgId) return
+        if (this.orgCtx.orgId != orgId || this.activeWorkspaceId != workspaceId) return
 
         runInAction(() => {
             this.setActivePage(page, WorkspaceMode.Execute)
@@ -201,8 +203,9 @@ export class WorkspaceCtx {
         if (this.orgId == null) throw new Error(`Unable to load Page for null org`)
 
         const orgId = this.orgId
+        const workspaceId = this.activeWorkspaceId
         const page = await this.pages.loadById(orgId, id)
-        if (this.orgCtx.orgId != orgId) return
+        if (this.orgCtx.orgId != orgId || this.activeWorkspaceId != workspaceId) return
 
         this.setActivePage(page, mode)
     }
