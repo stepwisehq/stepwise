@@ -26,10 +26,10 @@ export const LeftPanel = observer(() => {
     else return (
         <div className="flex flex-col h-full">
             <div className=" p-2 px-3 flex flex-row justify-between items-center">
-                <div className="tracking-wide text-3xl font-medium dark:text-zinc-200">Knowledge</div>
+                <div className="tracking-wide text-3xl font-medium text-content">Knowledge</div>
                 <SwMenuTrigger>
                     <SwButton variant="link" aria-label="Create knowledge item">
-                        <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-full bg-accent-fill text-accent-fill-on flex items-center justify-center">
                             <IconPlus size="18"/>
                         </div>
                     </SwButton>

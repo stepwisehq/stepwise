@@ -10,7 +10,7 @@ export interface MetricProps {
 
 export const Metric = observer((props: MetricProps) => {
     return <>
-        <div className="flex items-center border border-[2px] rounded-lg border-slate-600 h-full w-full">
+        <div className="flex items-center border border-[2px] rounded-lg border-control-border-hover h-full w-full">
             <MetricContent {...props}/>
         </div>
     </>

@@ -20,14 +20,14 @@ import { Column, Row, TableBody, TableHeader, Cell } from "react-aria-components
 
 export const ActivityContent = () =>
     <div className="flex bg-sky-50 h-full w-full gap-4 pt-6 px-4">
-        <div className="w-48 h-full grow-0 shrink-0 border border-red-500">Activity</div>
+        <div className="w-48 h-full grow-0 shrink-0 border border-danger">Activity</div>
         <div className="flex flex-col grow gap-4">
             <Top/>
             <div className="flex gap-4 h-48">
-                <div className="rounded-md grow bg-white">
+                <div className="rounded-md grow bg-surface">
                     <WorkflowMonthly/>
                 </div>
-                <div className="rounded-md grow bg-white">
+                <div className="rounded-md grow bg-surface">
                     <WorkflowHistory/>
                 </div>
             </div>
@@ -35,7 +35,7 @@ export const ActivityContent = () =>
     </div>
 
 const Top = () => {
-    return <div className="h-48 rounded-md bg-white">
+    return <div className="h-48 rounded-md bg-surface">
         <UserRunbookActivityTable/>
     </div>
 }

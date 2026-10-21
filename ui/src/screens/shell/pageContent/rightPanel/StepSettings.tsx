@@ -183,7 +183,7 @@ const StepSettings = observer(({step}: StepSettingProps) => {
 
             {/* {step instanceof PromptStep && workspaceCtx.mode == WorkspaceMode.Execute && Array.from(step.prompts.entries()).map( ([key, prompt]) => (<>
                 <div className="text-lg font-semibold">Prompts</div>
-                <div className="rounded border border-black p-2">
+                <div className="rounded-control border border-control-border p-2">
                     <SwTextField
                         label="Type"
                         value={prompt.type}

@@ -106,9 +106,9 @@ export const FileUploader = observer(({uploader, mediaTypes = [], ...otherProps}
             tabIndex={0}
             className={clsx(
                 "p-2 flex w-full min-h-[100px] border-dashed rounded border-2 overflow-hidden flex-wrap gap-2 outline-none",
-                rejected && dragOver ? "border-red-500" :
-                isDropTarget ? "border-blue-500" :
-                hasFocus ? "border-orange-500" : "border-slate-800",
+                rejected && dragOver ? "border-danger" :
+                isDropTarget ? "border-accent" :
+                hasFocus ? "border-focus" : "border-control-border",
             )}
             {...props}
 

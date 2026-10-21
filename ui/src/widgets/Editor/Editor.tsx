@@ -119,7 +119,7 @@ export const Editor = observer(({doc, layout = 'doc', collaborative = true}: Edi
             <div className="flex flex-col h-full w-full grow" {...dropProps}>
             <FormatBar/>
             {collaborationError && (
-                <div role="alert" className="bg-red-50 px-4 py-2 text-sm text-red-700">
+                <div role="alert" className="bg-danger-subtle px-4 py-2 text-sm text-danger">
                     Changes could not be saved: {collaborationError}
                 </div>
             )}
@@ -127,7 +127,7 @@ export const Editor = observer(({doc, layout = 'doc', collaborative = true}: Edi
                 <div className="sw-editor__header"/>
                 <EditorContent editor={editor?.tipTap || null} className={clsx(
                     'sw-editor',
-                    'dark:text-zinc-100',
+                    'text-content',
                 )}/>
             </div>
             </div>

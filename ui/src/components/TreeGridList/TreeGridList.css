@@ -5,47 +5,41 @@
 }
 
 .sw-TreeItem {
-    @apply relative rounded border border-transparent outline-hidden;
+    @apply relative rounded-control border border-transparent outline-hidden;
     margin-block: 0.125rem;
     margin-inline-start: calc((var(--tree-item-level) - 1) * var(--tree-indent));
 }
 
 .sw-TreeItem[data-hovered]:not([data-selected]):not([data-pressed]) {
-    background: var(--color-zinc-200);
+    background: var(--color-tree-hover);
 }
 
-.dark .sw-TreeItem[data-hovered]:not([data-selected]):not([data-pressed]) {
-    background: var(--color-zinc-700);
-}
 
 .sw-TreeItem[data-pressed]:not([data-selected]) {
-    background: var(--color-stone-200);
-    color: var(--color-gray-900);
+    background: var(--color-tree-pressed);
+    color: var(--color-tree-pressed-content);
 }
 
 .sw-TreeItem[data-selected] {
     @apply shadow-center;
-    background: var(--color-white);
-    border-color: var(--color-gray-300);
+    background: var(--color-tree-selection);
+    color: var(--color-tree-selection-content);
+    border-color: var(--color-tree-selection-border);
 }
 
-.dark .sw-TreeItem[data-selected] {
-    background: var(--color-zinc-600);
-    color: var(--color-white);
-}
 
 .sw-TreeItem[data-selected]::before {
     position: absolute;
     inset-block: 0.5rem;
     inset-inline-start: 0.25rem;
     width: 0.25rem;
-    border-radius: 9999px;
-    background: var(--color-pink-500);
+    border-radius: var(--radius-full);
+    background: var(--color-selection-marker);
     content: "";
 }
 
 .sw-TreeItem[data-focus-visible] {
-    @apply ring-2 ring-slate-400;
+    @apply ring-2 ring-tree-focus;
 }
 
 .sw-Tree .react-aria-DropIndicator[data-drop-target] {
@@ -60,7 +54,7 @@
     inset-inline-end: 0;
     inset-inline-start: calc(1rem + (var(--tree-item-level) - 1) * var(--tree-indent));
     height: 2px;
-    background: var(--color-purple-500);
+    background: var(--color-drop-target);
     content: "";
     pointer-events: none;
 }
@@ -71,18 +65,18 @@
     inset-block: -0.125rem;
     inset-inline-end: 0;
     inset-inline-start: calc((var(--drop-subtree-level) - var(--tree-item-level)) * var(--tree-indent));
-    border-inline: 2px solid var(--color-purple-500);
+    border-inline: 2px solid var(--color-drop-target);
     pointer-events: none;
 }
 
 .sw-DropSubtreeBoundary[data-root] {
-    border-top: 2px solid var(--color-purple-500);
+    border-top: 2px solid var(--color-drop-target);
     border-start-start-radius: 0.25rem;
     border-start-end-radius: 0.25rem;
 }
 
 .sw-DropSubtreeBoundary[data-end] {
-    border-bottom: 2px solid var(--color-purple-500);
+    border-bottom: 2px solid var(--color-drop-target);
     border-end-start-radius: 0.25rem;
     border-end-end-radius: 0.25rem;
 }

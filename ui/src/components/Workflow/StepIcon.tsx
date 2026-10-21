@@ -25,19 +25,19 @@ const BaseIconStyles = {
 export const iconMap = {
     'Confirmation': {
         icon: IconChecks,
-        color: 'bg-[#289217]',
+        color: 'bg-step-confirmation',
     },
     'Task': {
         icon: IconWebhook,
-        color: 'bg-[#8957BB]',
+        color: 'bg-step-task',
     },
     'Approval': {
         icon: IconUsers,
-        color: 'bg-[#E0891C]',
+        color: 'bg-step-approval',
     },
     'Unknown': {
         icon: IconUsers,
-        color: 'bg-[#E0891C]',
+        color: 'bg-step-approval',
     },
 }
 
@@ -55,12 +55,12 @@ export const StepIcon = ( props: StepIconProps) => {
             BaseIconStyles.size[size],
             "flex-none rounded justify-center flex items-center",
             iconMap[iconType].color,
-            (variant == 'quiet') && "bg-slate-500",
+            (variant == 'quiet') && "bg-content-muted",
             className
         )}
         // style={{ backgroundColor: iconMap[iconType].color }}
     >
-     <SwIcon icon={iconMap[iconType].icon} className="text-white w-full h-full p-1" />
+     <SwIcon icon={iconMap[iconType].icon} className="text-content-inverse w-full h-full p-1" />
     </div>
     )
 

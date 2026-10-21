@@ -16,10 +16,10 @@ const BaseLogoStyles = {
         xxxl: 'w-96',
     },
     color: {
-        white: 'fill-white dark:fill-black',
-        black: 'fill-black dark:fill-white',
-        pink: 'fill-pink-600',
-        brand: 'fill-indigo-600'
+        white: 'fill-logo-inverse',
+        black: 'fill-logo-foreground',
+        pink: 'fill-brand-mark',
+        brand: 'fill-logo-brand'
     }
 }
 

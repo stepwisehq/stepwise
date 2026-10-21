@@ -18,7 +18,7 @@ type CountColor = 'black' | 'green' | 'red' | 'yellow'
 
 export const CountGroup = observer((props: CountGroupProps) => {
     return <>
-        <div className="flex items-center border border-[2px] rounded-lg border-slate-600 h-full w-full">
+        <div className="flex items-center border border-[2px] rounded-lg border-control-border-hover h-full w-full">
             <MetricContent {...props}/>
         </div>
     </>
@@ -45,8 +45,8 @@ export const MetricContent = observer((props: CountGroupProps) => {
 const colorToClass = (color: CountColor) => {
     switch (color) {
     case 'black': return ''
-    case 'green': return "text-green-600"
-    case 'red': return "text-red-600"
-    case 'yellow': return "text-yellow-600"
+    case 'green': return "text-positive"
+    case 'red': return "text-danger"
+    case 'yellow': return "text-warning"
     }
 }

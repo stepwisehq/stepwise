@@ -28,7 +28,7 @@ export const Header = observer(() => {
     const app = useAppStore()
 
     return (
-                <div className="h-12 bg-neutral-100 flex-shrink-0 px-3 border-b border-gray-300 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white">
+                <div className="h-12 bg-shell-panel flex-shrink-0 px-3 border-b border-control-border text-content">
                         <div className="flex justify-between items-center h-full">
                             <div className='flex items-center text-2xl font-extrabold space-x-2 block flex-none'>
                                 <LogoIcon/>
@@ -95,7 +95,7 @@ const OrgMenu = observer(() => {
     const orgs = useOrgCtx()
 
     if (orgs.orgs.length <=1)
-        return <span className="uppercase font-medium text-gray-800 dark:text-gray-300 tracking-tightest text-lg">{orgCtx.org?.name ?? ""}</span>
+        return <span className="uppercase font-medium text-content-muted tracking-tightest text-lg">{orgCtx.org?.name ?? ""}</span>
     else
         return (
             <SwSelect

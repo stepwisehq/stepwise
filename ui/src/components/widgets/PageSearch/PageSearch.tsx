@@ -52,7 +52,7 @@ export function PageSearchBar(props: PageSearchProps) {
     return <DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
         <SwButton
             aria-label="Search pages"
-            className="h-8 w-full max-w-none justify-start border-gray-300 bg-white text-content dark:border-gray-900"
+            className="h-8 w-full max-w-none justify-start border-control-border bg-surface text-content"
         >
             <SwIcon icon={IconSearch}/>
             <span className="truncate text-content-muted">Search pages</span>

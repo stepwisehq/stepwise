@@ -60,35 +60,35 @@ export const LoginScreen = () => {
 
     return (
 
-        <div className="flex items-center px-3 w-screen h-screen justify-around radial-top-right  bg-gradient-to-r from-indigo-500/60 via-purple-400/60 to-pink-400/60 dark:from-indigo-900 dark:via-purple-900 dark:to-pink-900">
-        <div className="max-w-6xl mx-auto grid grid-cols-12 gap-12 bg-white dark:bg-zinc-900 rounded-xl p-12 shadow-xl">
+        <div className="flex items-center px-3 w-screen h-screen justify-around radial-top-right  bg-gradient-to-r from-login-gradient-start via-login-gradient-middle to-login-gradient-end">
+        <div className="max-w-6xl mx-auto grid grid-cols-12 gap-12 bg-surface rounded-xl p-12 shadow-xl">
             <div className="col-span-6 p-8 flex items-center">
                 <div>
                     {checkemail ? (
-                        <div className="bg-green-100 p-2 rounded px-2 text-green-700 text-center font-bold mb-6">
+                        <div className="bg-positive-subtle p-2 rounded-control px-2 text-positive text-center font-bold mb-6">
                                 <p>Check your Email for Confirmation!</p>
                         </div>
 
                     ) : <></>}
                     <Logo />
-                    <h1 className="my-6 text-[2rem] font-medium text-indigo-800 dark:text-indigo-500 leading-6">Login</h1>
-                    <div className="mt-6 mb-6 text-gray-600 dark:text-zinc-100"><span className="text-black bg-yellow-300 py-1 px-2 font-bold">Log In</span> to your account or <Link to="/auth/register" className="underline">Register</Link> for a new one.</div>
+                    <h1 className="my-6 text-[2rem] font-medium text-auth-heading leading-6">Login</h1>
+                    <div className="mt-6 mb-6 text-content-muted"><span className="text-auth-highlight-content bg-auth-highlight py-1 px-2 font-bold">Log In</span> to your account or <Link to="/auth/register" className="underline">Register</Link> for a new one.</div>
                     {developmentUsers.length > 0 &&
-                        <div className="mb-6 w-80 rounded-lg border border-indigo-200 bg-indigo-50/70 p-4 dark:border-indigo-800 dark:bg-indigo-950/40">
+                        <div className="mb-6 w-80 rounded-lg border border-control-border bg-accent-subtle p-4">
                             <SwRadioGroup
                                 label="Development user"
                                 value={selectedDevelopmentUser.id}
                                 onChange={setSelectedDevelopmentUserId}
-                                className="font-semibold text-indigo-950 dark:text-indigo-100">
+                                className="font-semibold text-content">
                                 {developmentUsers.map(user => <SwRadio key={user.id} value={user.id}>
                                     <span className="flex flex-col font-normal">
                                         <span className="font-semibold">
                                             {user.displayName}
-                                            <span className="ml-2 text-xs font-normal text-indigo-700 dark:text-indigo-300">
+                                            <span className="ml-2 text-xs font-normal text-accent">
                                                 {user.isSysAdmin ? "System administrator" : "Member"}
                                             </span>
                                         </span>
-                                        <span className="text-xs text-gray-600 dark:text-zinc-300">{user.userName}</span>
+                                        <span className="text-xs text-content-muted">{user.userName}</span>
                                     </span>
                                 </SwRadio>)}
                             </SwRadioGroup>
@@ -99,13 +99,13 @@ export const LoginScreen = () => {
                                 onPress={developmentLogin}>
                                 {developmentLoginPending ? "Signing in…" : `Sign in as ${selectedDevelopmentUser.displayName}`}
                             </SwButton>
-                            {developmentLoginError && <div className="mt-3 text-sm text-red-700 dark:text-red-300" role="alert">{developmentLoginError}</div>}
+                            {developmentLoginError && <div className="mt-3 text-sm text-danger" role="alert">{developmentLoginError}</div>}
                         </div>
                     }
                     {googleAuth && <form action={googleAuth.entry!} method="POST">
                         <SwButton type="submit"><SwIcon icon={GoogleLogo}/><SwText>Continue with Google</SwText></SwButton>
                     </form>}
-                    {(developmentUsers.length > 0 || googleAuth) && <div className="my-4 text-sm text-gray-500">or sign in with password</div>}
+                    {(developmentUsers.length > 0 || googleAuth) && <div className="my-4 text-sm text-content-subtle">or sign in with password</div>}
                     <div className="mt-4 w-72">
                         <LoginWidget onLogin={continueTo}/>
                     </div>
@@ -113,14 +113,14 @@ export const LoginScreen = () => {
 
             </div>
             <div className="col-span-6 flex items-center">
-                <div className="p-6 bg-[rgb(238,242,255,0.5)] rounded-lg">
+                <div className="p-6 bg-auth-aside rounded-lg">
                     <img src="/images/svg/login.svg" className="w-9/12 mx-auto"></img>
 
-                    <div className="bg-indigo-100 dark:bg-[rgb(238,242,255,0.3)] p-4 rounded-lg flex items-start">
-                        <IconBulbFilled className="text-indigo-600 mr-3 w-24"/>
+                    <div className="bg-auth-tip p-4 rounded-lg flex items-start">
+                        <IconBulbFilled className="text-accent mr-3 w-24"/>
                         <div>
-                        <div className="text-sm font-bold text-indigo-900 tracking-loose">ProTip: Did you know that most automated processes lack proper documentation?</div>
-                        <div className="text-sm mt-3 text-indigo-900">StepWise has been meticulously crafted with a "Documentation First" approach, ensuring that your processes are always contextualized and devoid of any ambiguity.</div>
+                        <div className="text-sm font-bold text-auth-tip-content tracking-loose">ProTip: Did you know that most automated processes lack proper documentation?</div>
+                        <div className="text-sm mt-3 text-auth-tip-content">StepWise has been meticulously crafted with a "Documentation First" approach, ensuring that your processes are always contextualized and devoid of any ambiguity.</div>
                         </div>
 
 

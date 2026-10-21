@@ -45,7 +45,7 @@ export const PageItemMenu = observer(({page, workspace, isHidden = false, ...oth
 
     return (
     <SwMenuTrigger {...otherProps}>
-        <SwButton aria-label={`Page actions for ${page.name}`} className="text-inherit dark:text-inherit" isQuiet isHidden={isHidden}><Icon icon={IconDots}/></SwButton>
+        <SwButton aria-label={`Page actions for ${page.name}`} className="text-inherit" isQuiet isHidden={isHidden}><Icon icon={IconDots}/></SwButton>
         <SwPopover>
             <div className="p-2">
                 <SwMenu autoFocus={true} onAction={handleSelect}>

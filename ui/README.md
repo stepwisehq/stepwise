@@ -75,3 +75,19 @@ Hooks remain appropriate where no component owns the interaction:
 - asynchronous collection data stays on `useAsyncList` or `useListData`.
 
 Keep CSS for editor/prose content, animations, forced-colors rules, and structural selectors. A separately imported stylesheet that uses `@apply` must `@reference` the global theme in `src/main.css`.
+
+## Design tokens
+
+[theme.css](src/theme.css) owns reusable design values and the light/dark color contract. It follows [Spectrum’s token tiers](https://spectrum.adobe.com/page/design-tokens): primitive values feed semantic roles; component-specific roles exist only for intentional differences such as the page tree selection palette and authentication illustration.
+
+Use semantic utilities (`bg-surface`, `text-content`, `border-control-border`) and matching CSS variables (`var(--color-surface)`). The `@theme inline` aliases resolve ordinary `--sw-color-*` variables at their point of use, so `.dark` changes mode without repeating color pairs in components. [ThemeStore](src/stores/Theme.ts) owns system and user preference; CSS owns the resulting values. Keep raw palette references inside the theme unless the value is user data or belongs to an external renderer.
+
+Keep layout constraints local. Promote repeated design choices, not every number, into the theme. Use the existing compact `text-xs` through `text-6xl` scale, `rounded-control`/`rounded-overlay`, and named shadows (`center`, `overlay`, `popover`, `assistant-panel`). Motion tokens preserve the existing fast, normal, control, and overlay timings. Font sizes intentionally inherit line-height; changing that is a design change.
+
+Use `accent`, `positive`, and `danger` for foreground emphasis. Filled controls use paired roles such as `bg-accent-fill text-accent-fill-on`; a foreground accent that becomes lighter in dark mode is not a suitable background for white text. Keep intentional logo, authentication, workflow-category, and page-tree differences in their named roles.
+
+Keep forced-colors rules in the owning component. Inline theme utilities resolve through `--sw-color-*`, so overriding only `--color-*` does not override a generated utility. Prefer browser system color adjustment for ordinary controls; use explicit system colors for custom indicators and focus outlines. Third-party chart/editor themes and embedded brand artwork retain their own color systems.
+
+[main.css](src/main.css) imports Tailwind v4, the theme, and the React Aria and typography plugins. `prose-doc` customizes documentation typography in CSS. Separate component stylesheets use `@reference` to this entry point. Add light and dark values together and review both modes, including hover, pressed, selected, disabled, invalid, and keyboard focus states, before changing a shared role.
+
+Positive content in light mode and positive fills use green700 to keep text readable: white on green700 has approximately 4.94:1 contrast, compared with 3.22:1 on green600. This intentional contrast correction applies to success badges and CTA buttons.

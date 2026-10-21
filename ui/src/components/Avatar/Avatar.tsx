@@ -17,12 +17,12 @@ export const SwAvatar = ({src, alt}: AvatarProps) => {
     return (
         <div
             className={cn(
-                "w-6 h-6 rounded-full border-[1px] border-black dark:border-white overflow-hidden",
+                "w-6 h-6 rounded-full border-[1px] border-content overflow-hidden",
                 useFallback && "border-[1.5px]"
             )}
         >
             {!useFallback && <img src={src} alt={alt} onError={() => setUseFallback(true)} />}
-            {useFallback && <IconUser className="w-6 h-6 dark:border-white pt-[0.8px]" />}
+            {useFallback && <IconUser className="w-6 h-6 border-content pt-[0.8px]" />}
         </div>
     )
 }

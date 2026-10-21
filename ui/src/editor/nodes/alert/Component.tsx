@@ -14,11 +14,11 @@ export const Component =  observer((props: NodeViewProps) => {
 
     switch(type) {
     case 'note':
-        color = "text-blue-600"; before = `before:bg-blue-800`; break
+        color = "text-accent"; before = `before:bg-accent`; break
     case 'important':
-        color = 'text-purple-600'; before = `before:bg-purple-800`; break
+        color = 'text-notice'; before = `before:bg-notice`; break
     case 'warning':
-        color = 'text-yellow-600'; before = `before:bg-yellow-800`; break
+        color = 'text-warning'; before = `before:bg-warning`; break
     }
 
     return (

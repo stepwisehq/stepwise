@@ -197,7 +197,7 @@ const PageTreeRow = observer(({
 })
 
 export const DragPreview = ({items}: {items: DragItem[]}) =>
-    <div className="flex max-w-[150px] items-center overflow-hidden rounded bg-purple-500 p-2 text-white">
+    <div className="flex max-w-[150px] items-center overflow-hidden rounded-control bg-page-drag-preview p-2 text-content-inverse">
         <span className="truncate text-sm">{items[0]['text/plain']}</span>
-        <span className="ml-4 min-w-5 rounded bg-white text-center text-black">{items.length}</span>
+        <span className="ml-4 min-w-5 rounded-control bg-content-inverse text-center text-surface-inverse">{items.length}</span>
     </div>

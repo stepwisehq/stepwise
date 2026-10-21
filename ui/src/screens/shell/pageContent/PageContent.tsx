@@ -49,7 +49,7 @@ const PageLeftContent = observer(() => {
     if (workspace.mode == WorkspaceMode.Write && !workspace.activePage?.isRunbook) return null
     return (
         <div
-            className="bg-neutral-100 lg:w-[200px] xl:w-[250px] 2xl:w-[300px] flex-none dark:bg-zinc-900 border-r border-gray-300 dark:border-zinc-700"
+            className="bg-shell-panel lg:w-[200px] xl:w-[250px] 2xl:w-[300px] flex-none border-r border-control-border"
         >
             <LeftPanel/>
         </div>
@@ -99,11 +99,9 @@ const PageRightContent = observer(() => {
                 grow-0
                 shrink-1
                 min-w-[300px]
-                dark:bg-zinc-900
                 border-l
-                border-gray-300
-                bg-neutral-100
-                dark:border-zinc-700"
+                border-control-border
+                bg-shell-panel"
             initX={400}
             axis="left"
         >

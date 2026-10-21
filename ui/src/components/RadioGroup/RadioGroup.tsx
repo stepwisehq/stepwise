@@ -3,7 +3,7 @@ import type {
     RadioGroupProps as AriaRadioGroupProps,
     RadioProps as AriaRadioProps
 } from 'react-aria-components'
-import {Label, Text} from 'react-aria-components'
+import {FieldError, Label, Text} from 'react-aria-components'
 
 import './RadioGroup.css'
 
@@ -26,7 +26,7 @@ export const SwRadioGroup = ({
             {label && <Label>{label}</Label>}
             {children}
             {description && <Text slot="description">{description}</Text>}
-            {errorMessage && <Text slot="errorMessage">{errorMessage}</Text>}
+            <FieldError className="text-sm text-danger">{errorMessage}</FieldError>
         </AriaRadioGroup>
     )
 }

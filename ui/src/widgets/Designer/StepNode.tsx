@@ -7,7 +7,7 @@ import type { WorkflowNode } from './util'
 export const StepNode = observer(({ data }: NodeProps<WorkflowNode>) => (
     <>
         <Handle type="target" position={Position.Top} />
-        <div className="rounded bg-slate-200 border border-black p-1">
+        <div className="rounded-control bg-editor-step border border-control-border p-1">
             <WorkflowStepInfo mode={WorkspaceMode.Read} step={data.step} />
         </div>
         <Handle type="source" position={Position.Bottom} id="a" />

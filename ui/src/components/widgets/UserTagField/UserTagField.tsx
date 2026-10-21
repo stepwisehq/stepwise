@@ -53,13 +53,13 @@ export function UserTagFieldView<T extends SwTagFieldItemBase>({items, onChange,
             onInputChange={value => items.setFilterText(value)}
         >
             {items => <Tag textValue={items.name} className={({isDisabled}) => `${isDisabled && 'text'}`}>
-                <div className={cn('flex items-center pl-2 pr-1 rounded-full border-[1.5px] border-gray-500 bg-white', isReadOnly && 'font-mono')}>
+                <div className={cn('flex items-center pl-2 pr-1 rounded-full border-[1.5px] border-control-border-hover bg-surface', isReadOnly && 'font-mono')}>
                     {items.name}
-                    {!isReadOnly && <SwButton className="bg-white" isDisabled={isReadOnly} size="xs" variant='icon' slot="remove"><SwIcon icon={IconX}/></SwButton>}
+                    {!isReadOnly && <SwButton className="bg-surface" isDisabled={isReadOnly} size="xs" variant='icon' slot="remove"><SwIcon icon={IconX}/></SwButton>}
                 </div>
             </Tag>}
-            {item => <SearchItem textValue={item.id} id={item.id} className={({isDisabled}) => `${isDisabled && 'text-slate-300'}`}>
-                {({isDisabled}) => <div className={`${isDisabled && 'text-slate-300'}`}>{item.name}</div>}
+            {item => <SearchItem textValue={item.id} id={item.id} className={({isDisabled}) => `${isDisabled && 'text-content-disabled'}`}>
+                {({isDisabled}) => <div className={`${isDisabled && 'text-content-disabled'}`}>{item.name}</div>}
             </SearchItem>}
         </SwTagField>
     </>

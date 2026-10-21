@@ -51,7 +51,7 @@ export const Component =  observer((props: NodeViewProps) => {
             data-drag-handle
         >
             <div
-                className={clsx("relative grow-0 shrink-0", displaySelectRing && 'ring-2 ring-blue-300')}
+                className={clsx("relative grow-0 shrink-0", displaySelectRing && 'ring-2 ring-focus')}
                 style={{maxWidth: isMoving ? `${x}%` : `${width}%`}}
                 {...hoverProps}
             >
@@ -121,7 +121,7 @@ const DragHandle = (props: DragHandleProps) => {
     return <div
         className={clsx(
             shouldDisplay ? "block" : "hidden",
-            "absolute bg-slate-600 w-2 h-2 cursor-pointer",
+            "absolute bg-content-muted w-2 h-2 cursor-pointer",
             position == DragHandlePosition.TopLeft ? "top-0 left-0" : "",
             position == DragHandlePosition.TopRight ? "top-0 right-0" : "",
             position == DragHandlePosition.BottomLeft ? "bottom-0 left-0" : "",

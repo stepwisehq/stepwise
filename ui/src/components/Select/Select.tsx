@@ -28,7 +28,7 @@ export function SwSelect<T extends object>(
 ) {
     return (
         <AriaSelect {...props}>
-            {label && <Label className="block text-gray-700 text-sm font-bold mb-2">{label}</Label>}
+            {label && <Label className="block text-content text-sm font-bold mb-2">{label}</Label>}
             {!isReadonly ?
             <SwButton>
                 <SwText><SelectValue /></SwText>

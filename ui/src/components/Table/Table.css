@@ -1,11 +1,12 @@
 .react-aria-Table {
+    --focus-ring-color: var(--color-focus);
     padding: 0.286rem;
-    @apply text-neutral-700;
+    @apply text-content;
     @apply border-separate rounded-md;
-    @apply bg-neutral-100;
+    @apply bg-surface-muted;
 
-    @apply border border-black border-separate rounded-md;
-    background: var(--overlay-background);
+    @apply border border-control-border border-separate rounded-md;
+    background: var(--color-surface-overlay);
 
     outline: none;
     border-spacing: 0;
@@ -28,7 +29,7 @@
     }
 
     .react-aria-TableHeader {
-      color: var(--text-color);
+      color: var(--color-content);
 
       &:after {
         content: '';
@@ -37,14 +38,14 @@
       }
 
       & tr:last-child .react-aria-Column {
-        border-bottom: 1px solid black;
+        border-bottom: 1px solid var(--color-control-border);
         cursor: default;
       }
     }
 
     .react-aria-Row {
-      --radius-top: 6px;
-      --radius-bottom: 6px;
+      --radius-top: var(--radius-overlay);
+      --radius-bottom: var(--radius-overlay);
       --radius: var(--radius-top) var(--radius-top) var(--radius-bottom) var(--radius-bottom);
       border-radius: var(--radius);
       clip-path: inset(0 round var(--radius)); /* firefox */
@@ -59,13 +60,13 @@
       }
 
       &[data-pressed] {
-        background: var(--gray-100);
+        background: var(--color-surface-muted);
       }
 
       &[data-selected] {
-        background: var(--highlight-background);
-        color: var(--highlight-foreground);
-        --focus-ring-color: var(--highlight-foreground);
+        background: var(--color-selection);
+        color: var(--color-selection-content);
+        --focus-ring-color: var(--color-selection-content);
 
         &[data-focus-visible],
         .react-aria-Cell[data-focus-visible] {
@@ -74,7 +75,7 @@
       }
 
       &[data-disabled] {
-        color: var(--text-color-disabled);
+        color: var(--color-content-disabled);
       }
     }
 
@@ -117,9 +118,29 @@
   }
 
   :where(.react-aria-Row) .react-aria-Checkbox {
-    --selected-color: var(--highlight-foreground);
-    --selected-color-pressed: var(--highlight-foreground-pressed);
-    --checkmark-color: var(--highlight-background);
-    --background-color: var(--highlight-background);
+    --selected-color: var(--color-selection-content);
+    --selected-color-pressed: var(--color-selection-content);
+    --checkmark-color: var(--color-selection);
+    --background-color: var(--color-selection);
   }
 @reference "../../main.css";
+
+@media (forced-colors: active) {
+  .react-aria-Table .sw-Button {
+    forced-color-adjust: auto;
+  }
+
+  .react-aria-Table {
+    color: CanvasText;
+    border-color: ButtonBorder;
+    background: Canvas;
+    --color-surface-overlay: Canvas;
+    --color-content: CanvasText;
+    --color-content-disabled: GrayText;
+    --color-control-border: ButtonBorder;
+    --color-selection: Highlight;
+    --color-selection-content: HighlightText;
+    --color-surface-muted: Canvas;
+    --focus-ring-color: Highlight;
+  }
+}

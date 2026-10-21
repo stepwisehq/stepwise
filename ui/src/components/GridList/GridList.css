@@ -1,7 +1,8 @@
 .react-aria-GridList {
-    --highlight-background: slateblue;
-    --highlight-foreground: white;
-    --border-color: blue;
+    --highlight-background: var(--color-selection);
+    --highlight-foreground: var(--color-selection-content);
+    --background-color: var(--color-surface);
+    --border-color: var(--color-control-border);
 
 
     display: grid;
@@ -32,14 +33,14 @@
     }
 
     &[data-focus-visible] {
-      box-shadow: 0 0 0 1px var(--highlight-background);
+      box-shadow: 0 0 0 1px var(--color-selection);
     }
 
     .react-aria-Item {
       @apply pl-6;
       @apply pr-2;
       @apply h-10;
-      border-radius: 6px;
+      border-radius: var(--radius-overlay);
       outline: none;
       cursor: pointer;
       position: relative;
@@ -48,39 +49,37 @@
       @apply transition duration-100 ease-out hover:ease-in;
 
       &:hover {
-        @apply bg-zinc-200;
+        @apply bg-tree-hover;
       }
 
       &[data-focus-visible] {
-        /* box-shadow: inset 0 0 0 2px var(--highlight-background); */
-        @apply ring-2 ring-slate-400;
+        /* box-shadow: inset 0 0 0 2px var(--color-selection); */
+        @apply ring-2 ring-focus;
       }
 
       &[data-pressed] {
-        @apply bg-stone-200;
+        @apply bg-tree-pressed text-tree-pressed-content;
       }
 
       &[aria-selected=true] {
-        @apply bg-gray-200;
+        @apply bg-tab-selection text-tab-selection-content;
       
-        @apply before:block before:absolute before:top-[8px] before:left-[5px] before:w-1 before:h-[60%] before:bg-pink-500;
+        @apply before:block before:absolute before:top-[8px] before:left-[5px] before:w-1 before:h-[60%] before:bg-selection-marker;
         @apply before:rounded-full;
 
         &[data-focus-visible] {
-          /* box-shadow: inset 0 0 0 2px var(--highlight-background), inset 0 0 0 4px var(--highlight-foreground); */
-          @apply ring-2 ring-slate-400;
+          /* box-shadow: inset 0 0 0 2px var(--color-selection), inset 0 0 0 4px var(--color-selection-content); */
+          @apply ring-2 ring-focus;
         }
 
         .react-aria-Button {
-          color: var(--highlight-foreground);
-          --focus-ring-color: var(--highlight-foreground);
-          --hover-highlight: rgb(255 255 255 / 0.1);
-          --active-highlight: rgb(255 255 255 / 0.2);
+          color: var(--color-selection-content);
+          --focus-ring-color: var(--color-selection-content);
         }
       }
 
       &[aria-disabled] {
-        color: var(--text-color-disabled);
+        color: var(--color-content-disabled);
       }
 
       [role=gridcell] {
@@ -114,39 +113,63 @@
     }
   }
 
-  @media (forced-colors: active) {
-    .react-aria-GridList {
-      forced-color-adjust: none;
+@media (forced-colors: active) {
+  .react-aria-GridList {
+    forced-color-adjust: none;
 
-      --highlight-background: Highlight;
-      --highlight-foreground: HighlightText;
-      --border-color: ButtonBorder;
-      --background-color: ButtonFace;
-      --text-color: ButtonText;
-      --text-color-disabled: GrayText;
-    }
+    --highlight-background: Highlight;
+    --highlight-foreground: HighlightText;
+    --border-color: ButtonBorder;
+    --background-color: ButtonFace;
+    --color-content: ButtonText;
+    --color-selection: Highlight;
+    --color-selection-content: HighlightText;
+    --color-focus: Highlight;
+    --color-tree-hover: Highlight;
+    --color-tree-pressed: Highlight;
+    --color-tree-pressed-content: HighlightText;
+    --color-selection-marker: Highlight;
+    --color-content-disabled: GrayText;
+  }
 
-    .react-aria-Checkbox {
-      forced-color-adjust: none;
+  .react-aria-GridList .react-aria-Checkbox {
+    forced-color-adjust: none;
 
-      --deselected-color: ButtonBorder;
-      --deselected-color-pressed: ButtonBorder;
-      --selected-color: ButtonFace;
-      --selected-color-pressed: ButtonFace;
-      --checkmark-color: ButtonText;
-      --spectrum-alias-background-color-default: Canvas;
-      --focus-ring-color: Highlight;
+    --deselected-color: ButtonBorder;
+    --deselected-color-pressed: ButtonBorder;
+    --selected-color: ButtonFace;
+    --selected-color-pressed: ButtonFace;
+    --checkmark-color: ButtonText;
+    --color-surface: Canvas;
+    --focus-ring-color: Highlight;
 
-      &[data-disabled] {
-        opacity: 1;
-        --deselected-color: GrayText;
-        --selected-color: GrayText;
-      }
-    }
-
-    .react-aria-Button {
-      forced-color-adjust: none;
-      --focus-ring-color: Highlight;
+    &[data-disabled] {
+      opacity: 1;
+      --deselected-color: GrayText;
+      --selected-color: GrayText;
     }
   }
+
+  .react-aria-GridList .react-aria-Button {
+    forced-color-adjust: none;
+    --focus-ring-color: Highlight;
+  }
+  .react-aria-GridList .sw-Button {
+    forced-color-adjust: auto;
+  }
+
+  .react-aria-GridList .react-aria-Item:hover,
+  .react-aria-GridList .react-aria-Item[data-pressed],
+  .react-aria-GridList .react-aria-Item[aria-selected=true] {
+    background: Highlight;
+    color: HighlightText;
+  }
+  .react-aria-GridList .react-aria-Item[aria-selected=true]::before {
+    background: HighlightText;
+  }
+  .react-aria-GridList .react-aria-Item[data-focus-visible] {
+    outline: 2px solid Highlight;
+  }
+}
+
 @reference "../../main.css";

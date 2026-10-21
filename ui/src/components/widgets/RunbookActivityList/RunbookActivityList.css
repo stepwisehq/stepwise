@@ -1,7 +1,9 @@
 .sw-activitylist {
-    --highlight-background: slateblue;
-    --highlight-foreground: white;
-    --border-color: blue;
+    --highlight-background: var(--color-selection);
+    --highlight-foreground: var(--color-selection-content);
+    --border-color: var(--color-control-border);
+    --background-color: var(--color-surface);
+    --text-color-disabled: var(--color-content-disabled);
 
     @apply p-3;
 
@@ -32,45 +34,45 @@
 
     .sw-activitylist-item {
       @apply p-3;
-      @apply border border-gray-400 rounded;
+      @apply border border-control-border-hover rounded-control;
       @apply my-2;
-      border-radius: 6px;
+      border-radius: var(--radius-overlay);
       outline: none;
       cursor: pointer;
       position: relative;
       transform: translateZ(0);
 
-      @apply transition duration-100 ease-out hover:ease-in;
+      @apply transition duration-(--sw-motion-fast) ease-out hover:ease-in;
 
       &:hover {
-        @apply bg-zinc-200;
+        @apply bg-secondary-hover;
       }
 
       &[data-focus-visible] {
         /* box-shadow: inset 0 0 0 2px var(--highlight-background); */
-        @apply ring-2 ring-slate-400;
+        @apply ring-2 ring-focus;
       }
 
       &[data-pressed] {
-        @apply bg-stone-200;
+        @apply bg-secondary-hover;
       }
 
       &[aria-selected=true] {
-        @apply bg-gray-200;
+        @apply bg-secondary;
 
-        @apply before:block before:absolute before:top-[8px] before:left-[5px] before:w-1 before:bottom-[8px] before:bg-pink-500;
+        @apply before:block before:absolute before:top-[8px] before:left-[5px] before:w-1 before:bottom-[8px] before:bg-selection-marker;
         @apply before:rounded-full;
 
         &[data-focus-visible] {
           /* box-shadow: inset 0 0 0 2px var(--highlight-background), inset 0 0 0 4px var(--highlight-foreground); */
-          @apply ring-2 ring-slate-400;
+          @apply ring-2 ring-focus;
         }
 
         .react-aria-Button {
           color: var(--highlight-foreground);
           --focus-ring-color: var(--highlight-foreground);
-          --hover-highlight: rgb(255 255 255 / 0.1);
-          --active-highlight: rgb(255 255 255 / 0.2);
+          --hover-highlight: color-mix(in oklab, var(--highlight-foreground) 10%, transparent);
+          --active-highlight: color-mix(in oklab, var(--highlight-foreground) 20%, transparent);
         }
       }
 
@@ -110,18 +112,40 @@
   }
 
   @media (forced-colors: active) {
-    .react-aria-GridList {
+    .sw-activitylist {
       forced-color-adjust: none;
 
+      --sw-color-surface: ButtonFace;
+      --sw-color-content: ButtonText;
+      --sw-color-content-disabled: GrayText;
+      --sw-color-control-border-hover: ButtonBorder;
+      --sw-color-secondary: Highlight;
+      --sw-color-secondary-hover: Highlight;
+      --sw-color-secondary-content: HighlightText;
+      --sw-color-selection-marker: HighlightText;
+      --sw-color-focus: Highlight;
+      --sw-color-positive-fill: Highlight;
+      --sw-color-positive-fill-on: HighlightText;
+      --sw-color-danger-fill: Highlight;
+      --sw-color-danger-fill-on: HighlightText;
+      --sw-color-warning: ButtonText;
+      --sw-color-warning-subtle: ButtonFace;
       --highlight-background: Highlight;
       --highlight-foreground: HighlightText;
       --border-color: ButtonBorder;
       --background-color: ButtonFace;
       --text-color: ButtonText;
       --text-color-disabled: GrayText;
+      color: ButtonText;
+
+      .sw-activitylist-item[aria-selected=true],
+      .sw-activitylist-item:hover,
+      .sw-activitylist-item[data-pressed] {
+        color: HighlightText;
+      }
     }
 
-    .react-aria-Checkbox {
+    .sw-activitylist .react-aria-Checkbox {
       forced-color-adjust: none;
 
       --deselected-color: ButtonBorder;
@@ -129,7 +153,6 @@
       --selected-color: ButtonFace;
       --selected-color-pressed: ButtonFace;
       --checkmark-color: ButtonText;
-      --spectrum-alias-background-color-default: Canvas;
       --focus-ring-color: Highlight;
 
       &[data-disabled] {
@@ -139,7 +162,8 @@
       }
     }
 
-    .react-aria-Button {
+    .sw-activitylist .react-aria-Button,
+    .sw-activitylist .sw-Button {
       forced-color-adjust: none;
       --focus-ring-color: Highlight;
     }

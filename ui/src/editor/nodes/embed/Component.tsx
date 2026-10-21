@@ -16,8 +16,8 @@ export const Component =  observer((props: NodeViewProps) => {
         <NodeViewWrapper
             draggable={true}
             className={clsx(
-                'text-white rounded bg-slate-600 w-fit overflow-hidden relative w-[80%]',
-                props.selected && 'ring-4 ring-blue-300'
+                'text-content-inverse rounded-control bg-surface-inverse w-fit overflow-hidden relative w-[80%]',
+                props.selected && 'ring-4 ring-focus'
             )}
             data-drag-handle
         >

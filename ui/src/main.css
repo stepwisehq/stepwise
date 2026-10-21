@@ -1,83 +1,14 @@
 @import "tailwindcss";
-@config "../tailwind.config.cjs";
-
-@theme inline {
-  --color-surface: var(--sw-color-surface);
-  --color-surface-muted: var(--sw-color-surface-muted);
-  --color-content: var(--sw-color-content);
-  --color-content-muted: var(--sw-color-content-muted);
-  --color-control-border: var(--sw-color-border);
-  --color-accent: var(--sw-color-accent);
-  --color-danger: var(--sw-color-danger);
-  --color-focus: var(--sw-color-focus);
-}
-
-:root {
-  --sw-color-surface: var(--color-white);
-  --sw-color-surface-muted: var(--color-gray-100);
-  --sw-color-content: var(--color-gray-900);
-  --sw-color-content-muted: var(--color-gray-600);
-  --sw-color-border: var(--color-gray-300);
-  --sw-color-accent: var(--color-indigo-600);
-  --sw-color-danger: var(--color-red-600);
-  --sw-color-focus: var(--color-indigo-500);
-}
-
-.dark {
-  --sw-color-surface: var(--color-zinc-900);
-  --sw-color-surface-muted: var(--color-zinc-800);
-  --sw-color-content: var(--color-gray-100);
-  --sw-color-content-muted: var(--color-gray-400);
-  --sw-color-border: var(--color-zinc-700);
-  --sw-color-accent: var(--color-indigo-400);
-  --sw-color-danger: var(--color-red-500);
-  --sw-color-focus: var(--color-indigo-400);
-}
+@import "./theme.css";
+@plugin "@tailwindcss/typography";
+@plugin "tailwindcss-react-aria-components";
 
 body {
   @apply overflow-hidden;
 }
 
 html.dark body{
-  @apply bg-black!;
-}
-
-.sw-aria-tab.primary[aria-selected="true"] {
-
-  @apply transition duration-150 ease-out;
-}
-.sw-aria-tab.primary[aria-selected="true"]:hover{
-  @apply ease-in;
-}
-
-.sw-aria-tab.secondary[aria-selected="true"] {
-
-  @apply transition duration-150 ease-out;
-  @apply  bg-gray-200 text-gray-900 border-gray-200;
-  @apply no-underline!;
-}
-
-.sw-aria-tab.secondary[aria-selected="true"]:hover{
-  @apply ease-in;
-  @apply  bg-gray-300 text-gray-900 border-gray-300;
-}
-
-html.dark body{
-  .sw-aria-tab.secondary[aria-selected="true"] {
-    @apply bg-gray-700 text-gray-200 border-gray-700;
-  }
-  .sw-aria-tab.secondary[aria-selected="true"]:hover {
-    @apply bg-gray-800;
-  }
-}
-
-html.dark body{
-  .sw-aria-tab.secondary[aria-selected="true"] {
-    @apply bg-gray-700 text-gray-200 border-gray-700;
-  }
-  .sw-aria-tab.secondary[aria-selected="true"]:hover {
-    @apply bg-gray-800;
-  }
+  @apply bg-surface-canvas!;
 }
 
 .react-aria-Separator {
@@ -92,14 +23,63 @@ html.dark body{
 }
 .invert-tabs{
   .sw-aria-tab.sw-primary {
-    @apply text-white transition duration-75 ease-out hover:ease-in;
-    @apply hover:bg-neutral-700!;
+    @apply text-content-inverse transition duration-(--sw-motion-fast) ease-out hover:ease-in;
+    @apply hover:bg-surface-inverse-hover!;
   }
 }
 
 .invert-buttons{
   .sw-Button{
-    @apply text-white;
-    @apply hover:bg-neutral-700!;
+    @apply text-content-inverse;
+    @apply hover:bg-surface-inverse-hover!;
   }
+}
+
+@layer base {
+  [type="search"]::-webkit-search-decoration,
+  [type="search"]::-webkit-search-cancel-button,
+  [type="search"]::-webkit-search-results-button,
+  [type="search"]::-webkit-search-results-decoration {
+    display: none;
+  }
+}
+
+@utility prose-doc {
+  --tw-prose-bullets: var(--color-prose-marker);
+  --tw-prose-counters: var(--color-prose-marker);
+  --tw-prose-code-bg: var(--color-prose-code);
+  --tw-prose-links: var(--color-prose-link);
+  --tw-prose-invert-links: var(--color-prose-link);
+  --tw-prose-invert-bullets: var(--color-prose-marker);
+  --tw-prose-invert-counters: var(--color-prose-marker);
+  line-height: 1.25;
+
+  :where(h1):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    margin-top: 1em;
+    margin-bottom: 0.4em;
+    font-size: 2em;
+    font-weight: 700;
+  }
+  :where(h2):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    margin-top: 1em;
+    margin-bottom: 0.7em;
+  }
+  :where(p, ul, li):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+  :where(:not(pre) > code):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    padding: 0.2em 0.4em;
+    border-radius: var(--radius-overlay);
+    color: inherit;
+    font-weight: inherit;
+    background: var(--tw-prose-code-bg);
+    font-size: 85%;
+  }
+  :where(code)::before,
+  :where(code)::after {
+    content: "";
+  }
+  > :first-child { margin-top: 0; }
+  > :last-child { margin-bottom: 0; }
 }

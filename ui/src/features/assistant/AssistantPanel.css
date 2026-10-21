@@ -9,24 +9,24 @@
     background: var(--color-surface);
     color: var(--color-content);
     border-left: 1px solid var(--color-control-border);
-    box-shadow: -4px 0 16px #0001;
-    font-size: 0.875rem;
+    box-shadow: var(--shadow-assistant-panel);
+    font-size: var(--text-assistant-body);
 }
 .assistant-panel[hidden] { display: none; }
 .assistant-thread { display: flex; flex: 1; flex-direction: column; min-height: 0; }
 .assistant-messages { flex: 1; min-height: 0; padding: 1rem; }
 .assistant-welcome { padding: 2rem 0; color: var(--color-content-muted); }
-.assistant-welcome h2 { color: var(--color-content); font-size: 1.15rem; font-weight: 600; }
+.assistant-welcome h2 { color: var(--color-content); font-size: var(--text-assistant-heading); font-weight: 600; }
 .assistant-welcome p { margin: 0.75rem 0 1.25rem; }
 .assistant-message { margin-bottom: 1.25rem; overflow-wrap: anywhere; line-height: 1.6; }
-.assistant-user { background: var(--color-surface-muted); border-radius: 0.75rem; padding: 0.6rem 0.85rem; margin-left: 2rem; white-space: pre-wrap; }
+.assistant-user { background: var(--color-surface-muted); border-radius: var(--radius-xl); padding: 0.6rem 0.85rem; margin-left: 2rem; white-space: pre-wrap; }
 .assistant-message p, .assistant-message ul, .assistant-message ol { margin: 0.5rem 0; }
 .assistant-message ul { list-style: disc; padding-left: 1.25rem; }
 .assistant-message ol { list-style: decimal; padding-left: 1.25rem; }
 .assistant-message a { color: var(--color-accent); text-decoration: underline; }
-.assistant-message pre { overflow-x: auto; padding: 0.75rem; background: var(--color-surface-muted); border-radius: 0.375rem; }
-.assistant-tool { color: var(--color-content-muted); font-size: 0.75rem; padding: 0.25rem 0; }
-.assistant-composer { display: flex; align-items: flex-end; gap: 0.5rem; margin: 0 0.75rem; padding: 0.5rem; border: 1px solid var(--color-control-border); border-radius: 0.75rem; }
+.assistant-message pre { overflow-x: auto; padding: 0.75rem; background: var(--color-surface-muted); border-radius: var(--radius-overlay); }
+.assistant-tool { color: var(--color-content-muted); font-size: var(--text-assistant-tool); padding: 0.25rem 0; }
+.assistant-composer { display: flex; align-items: flex-end; gap: 0.5rem; margin: 0 0.75rem; padding: 0.5rem; border: 1px solid var(--color-control-border); border-radius: var(--radius-xl); }
 .assistant-composer:has(textarea:focus-visible) {
     border-color: var(--color-focus);
     box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-focus) 30%, transparent);
@@ -34,5 +34,5 @@
     outline-offset: 2px;
 }
 .assistant-composer textarea { max-height: 10rem; }
-.assistant-note { text-align: center; color: var(--color-content-muted); font-size: 0.7rem; padding: 0.5rem; }
+.assistant-note { text-align: center; color: var(--color-content-muted); font-size: var(--text-assistant-note); padding: 0.5rem; }
 .assistant-error { color: var(--color-danger); padding: 0.5rem 0.75rem; }

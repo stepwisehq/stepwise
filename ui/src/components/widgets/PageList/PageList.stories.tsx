@@ -32,6 +32,7 @@ function createFixture(initial: InitialHierarchy) {
     const client = new StepWiseClient(location.origin, {fetch: movePage})
     const root = new RootStore(client, createMemoryRouter([{path: '*', element: null}]))
     runInAction(() => { root.orgCtx.orgId = 1 })
+    root.workspaceCtx.setActiveWorkspace(1)
     root.workspaceCtx.setMode(WorkspaceMode.Write)
     root.pages.load = async () => {}
     root.docs.preLoad = async () => {}

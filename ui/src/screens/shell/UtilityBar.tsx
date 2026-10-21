@@ -10,8 +10,8 @@ import { Dialog, DialogTrigger } from "react-aria-components"
 
 export const UtilityBar = observer(() => {
     return (
-        <div className='bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 dark:bg-zinc-900'>
-            <div className="h-[1px] w-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500">
+        <div className='bg-utility-surface bg-gradient-to-r from-utility-tint-start via-utility-tint-middle to-utility-tint-end'>
+            <div className="h-[1px] w-full bg-gradient-to-r from-utility-gradient-start via-utility-gradient-middle to-utility-gradient-end">
             </div>
             <div className="px-3" style={{ height: '24px', flexGrow: 0, flexShrink: 0, display: 'flex', alignItems: 'center'}}>
                 <SplitGroup>
@@ -43,14 +43,14 @@ const BarGroup = observer(({group}: {group: string}) => {
 const UtilityBarAction = observer( ({item}: {item: UtilityActionItem}) => <>
     <SwButton variant="link" size="xs" onPress={item.action} aria-label={item.label}
         aria-expanded={item['aria-expanded']} aria-controls={item['aria-controls']}>
-        {item.icon ? <Icon icon={item.icon} size='16px' className='text-gray-950 dark:stroke-zinc-100 stroke-2' /> : item.label}
+        {item.icon ? <Icon icon={item.icon} size='16px' className='text-content stroke-current stroke-2' /> : item.label}
     </SwButton>
 </>)
 
 const UtilityBarWidget = observer( ({item}: {item: UtilityWidgetItem}) => <>
     <DialogTrigger>
     <SwButton variant="link" size="xs" >
-        <Icon icon={item.icon || IconDots} size='16px' className='text-gray-950 dark:stroke-zinc-100 stroke-2' strokeWidth='0.1em' />
+        <Icon icon={item.icon || IconDots} size='16px' className='text-content stroke-current stroke-2' strokeWidth='0.1em' />
     </SwButton>
     <SwPopover>
         <Dialog>

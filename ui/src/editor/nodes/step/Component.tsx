@@ -41,8 +41,8 @@ export const Component =  observer((props: NodeViewProps) => {
         <NodeViewWrapper
             draggable={true}
             className={clsx(
-                'stepwise-step rounded-lg p-1 bg-gray-200 w-8/12',
-                props.selected ? 'ring-4 ring-blue-300' :
+                'stepwise-step rounded-lg p-1 bg-secondary w-8/12',
+                props.selected ? 'ring-4 ring-focus' :
                 selected ? '' : '',
             )}
             data-drag-handle

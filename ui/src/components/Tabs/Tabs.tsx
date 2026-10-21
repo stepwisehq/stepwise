@@ -30,7 +30,7 @@ export const BaseTabsStyles = {
         secondary: {
             tabs: 'sw-secondary sw-aria-tabs',
             tabList: 'sw-secondary sw-aria-tab-list flex justify-start',
-            tab: 'sw-secondary sw-aria-tab cursor-pointer items-center space-x-4 rounded py-3 text-content no-underline hover:no-underline',
+            tab: 'sw-secondary sw-aria-tab cursor-pointer items-center space-x-4 rounded-control py-3 text-content no-underline hover:no-underline',
             tabPanel: 'sw-secondary sw-aria-tab-panel h-full overflow-hidden',
         },
         compact: {

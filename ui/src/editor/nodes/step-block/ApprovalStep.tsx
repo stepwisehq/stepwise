@@ -31,8 +31,8 @@ export const ApprovalStep = observer(({step}: AckStepProps) => {
     }
 
     return <>
-        <div contentEditable={false} className='bg-slate-200 flex items-center p-2 justify-between rounded-b-md'>
-            <div className="flex justify-start items-center space-x-1 bg-neutral-50 rounded pr-2">
+        <div contentEditable={false} className='bg-editor-step flex items-center p-2 justify-between rounded-b-md'>
+            <div className="flex justify-start items-center space-x-1 bg-editor-label rounded-control pr-2">
 
                 <StepIcon iconType={step.displayType} size="sm" variant={isQuiet ? 'quiet' : 'loud'}/>
                 <StepName name={step.displayName} />

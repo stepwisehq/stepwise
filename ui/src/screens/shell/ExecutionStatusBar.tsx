@@ -41,15 +41,15 @@ export const ExecutionStatusBar = observer(({execution}: {execution: Workflow}) 
             </div>
             <div className='flex items-center gap-2'>
 
-                <div className={`h-full flex justify-start font-medium rounded-full px-3 py-1 ${execution.state?.status == 'Succeeded' ? 'bg-green-700 text-white' : execution.state?.status == 'Failed' ? 'bg-red-600 text-white' : execution.state?.status == 'Running' ? 'bg-amber-500 text-white' : ''}`}>
+                <div className={`h-full flex justify-start font-medium rounded-full px-3 py-1 ${execution.state?.status == 'Succeeded' ? 'bg-positive-fill text-positive-fill-on' : execution.state?.status == 'Failed' ? 'bg-danger-fill text-danger-fill-on' : execution.state?.status == 'Running' ? 'bg-warning-fill text-warning-fill-on' : ''}`}>
                 {execution.state?.status == ExecutionStatus.Running&& <div>
-                    <IconProgress className=" mr-2 bg-amber-600 text-amber-100 rounded-full animate-spin"/>
+                    <IconProgress className=" mr-2 bg-warning-fill text-warning-fill-on rounded-full animate-spin"/>
                 </div>}
                 {execution.state?.status == ExecutionStatus.Succeeded && <div>
-                    <IconCircleCheck className=" mr-2 bg-white text-green-600 rounded-full"/>
+                    <IconCircleCheck className=" mr-2 bg-surface text-positive rounded-full"/>
                 </div>}
                 {execution.state?.status == ExecutionStatus.Failed && <div>
-                    <IconProgressX className=" mr-2 bg-white text-red-600 rounded-full"/>
+                    <IconProgressX className=" mr-2 bg-surface text-danger rounded-full"/>
                 </div>}
                     {execution.state?.status}
                 </div>
@@ -65,7 +65,7 @@ export const ExecutionStatusBar = observer(({execution}: {execution: Workflow}) 
 
         <ProgressBar aria-label='Execution duration..' isIndeterminate={state?.status == ExecutionStatus.Running}>
             <div className="bar">
-                <div className={`h-full ${execution.state?.status == 'Succeeded' ? 'bg-green-700' : execution.state?.status == 'Failed' ? 'bg-red-600' : execution.state?.status == 'Running' ? 'fill' : ''}`} style={{width: '100%'}} />
+                <div className={`h-full ${execution.state?.status == 'Succeeded' ? 'bg-positive-fill' : execution.state?.status == 'Failed' ? 'bg-danger-fill' : execution.state?.status == 'Running' ? 'fill' : ''}`} style={{width: '100%'}} />
 
             </div>
         </ProgressBar>

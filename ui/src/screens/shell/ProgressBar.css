@@ -1,8 +1,8 @@
 .react-aria-ProgressBar {
-    @apply bg-slate-300;
-    --bar-color: var(--spectrum-global-color-gray-500);
+    @apply bg-control-border;
+    --bar-color: var(--color-control-border);
     --circle-color: var(--bar-color);
-    --fill-color: slateblue;
+    --fill-color: var(--color-accent);
 
     display: grid;
     grid-template-areas: "label value"
@@ -23,8 +23,8 @@
     }
 
     .fill {
-      @apply bg-gradient-to-r from-orange-300 to-purple-500;
-      /* background: var(--fill-color); */
+      @apply bg-gradient-to-r from-progress-gradient-start to-progress-gradient-end;
+
       height: 100%;
     }
 
@@ -53,6 +53,10 @@
       --bar-color: ButtonFace;
       --circle-color: ButtonBorder;
       --fill-color: Highlight;
+
+      .fill {
+        background: var(--fill-color);
+      }
 
       .bar {
         border: 1px solid ButtonBorder;

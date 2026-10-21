@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { SwTextField } from './TextField'
 import { useState } from 'react'
 import { IconSearch } from '@tabler/icons-react'
+import { expect, userEvent, within } from 'storybook/test'
 
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
@@ -75,4 +76,39 @@ export const TextArea: Story = {
         description: 'This is a text area.',
         fieldType: 'textarea'
     }
+}
+export const Invalid: Story = {
+    args: {
+        label: 'Page title',
+        defaultValue: '',
+        errorMessage: 'Enter a page title.',
+        isInvalid: true,
+    },
+}
+
+export const States: Story = {
+    render: () => <div className="grid max-w-sm gap-4">
+        <SwTextField label="Editable" defaultValue="Page title"/>
+        <SwTextField label="Read-only" defaultValue="Published title" isReadOnly/>
+        <SwTextField label="Disabled" defaultValue="Unavailable title" isDisabled/>
+        <SwTextField label="Invalid" errorMessage="Enter a page title." isInvalid/>
+    </div>,
+    play: async ({canvasElement}) => {
+        const canvas = within(canvasElement)
+        const editable = canvas.getByRole('textbox', {name: 'Editable'})
+        const readonly = canvas.getByRole('textbox', {name: 'Read-only'})
+        const disabled = canvas.getByRole('textbox', {name: 'Disabled'})
+        const invalid = canvas.getByRole('textbox', {name: 'Invalid'})
+
+        await expect(readonly).toHaveAttribute('readonly')
+        await expect(disabled).toBeDisabled()
+        await expect(invalid).toHaveAttribute('aria-invalid', 'true')
+        await userEvent.click(editable)
+        await userEvent.tab()
+        await expect(readonly).toHaveFocus()
+        await userEvent.keyboard('Changed')
+        await expect(readonly).toHaveValue('Published title')
+        await userEvent.tab()
+        await expect(invalid).toHaveFocus()
+    },
 }

@@ -41,7 +41,7 @@ const ActivityRow = observer(({execution}: {execution: RunbookExecution}) => {
     return <GridListItem
         id={id}
         textValue={`Execution ${id}, ${executionStatus}, ${execution.createdAt.toLocaleString()}`}
-        className="sw-activitylist-item bg-white"
+        className="sw-activitylist-item bg-surface"
     >
         <SplitGroup>
             <div>
@@ -52,13 +52,13 @@ const ActivityRow = observer(({execution}: {execution: RunbookExecution}) => {
             </div>
             <div className="ml-auto">
                 {executionStatus == ExecutionStatus.Running && <div>
-                    <IconProgress className="text-amber-600 bg-amber-100 rounded-full animate-spin"/>
+                    <IconProgress className="text-warning bg-warning-subtle rounded-full animate-spin"/>
                 </div>}
                 {executionStatus == ExecutionStatus.Succeeded && <div>
-                    <IconProgressCheck className="text-white bg-green-700 rounded-full"/>
+                    <IconProgressCheck className="text-positive-fill-on bg-positive-fill rounded-full"/>
                 </div>}
                 {executionStatus == ExecutionStatus.Failed && <div>
-                    <IconProgressX className="text-white bg-red-600 rounded-full"/>
+                    <IconProgressX className="text-danger-fill-on bg-danger-fill rounded-full"/>
                 </div>}
             </div>
         </SplitGroup>
