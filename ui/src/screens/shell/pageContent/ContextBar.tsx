@@ -24,7 +24,7 @@ export const ContextBar = observer(() => {
 
     return (
         <div
-            className={`px-4 h-12 border-b border-gray-300 grow-0 shrink-0 dark:border-zinc-700 dark:bg-zinc-900  dark:text-white ${workspaceCtx.mode == WorkspaceMode.Write ? 'bg-neutral-800 invert-tabs invert-buttons' : 'bg-neutral-100'}`}>
+            className={`px-4 h-12 border-b border-control-border grow-0 shrink-0 text-content ${workspaceCtx.mode == WorkspaceMode.Write ? 'bg-surface-inverse text-content-inverse invert-tabs invert-buttons' : 'bg-shell-panel'}`}>
             <TriGroup>
                 <div>
                     {shouldShowReadControls ? leftReadControls(workspaceCtx) : <></>}
@@ -82,8 +82,8 @@ const LeftWriteControls = observer(() => {
                 <SwText className='mr-3 only:ml-3'>Exit</SwText>
             </SwButton>
             <div className="ml-8">
-            {path && <SwText className="text-sm text-white font-sm">{path} / </SwText>}
-            <SwText className="text-2xl text-white font-sm">{title}</SwText>
+            {path && <SwText className="text-sm text-content-inverse font-sm">{path} / </SwText>}
+            <SwText className="text-2xl text-content-inverse font-sm">{title}</SwText>
             </div>
             <DialogTrigger>
             <SwButton variant="icon"><SwIcon icon={IconEdit} /></SwButton>

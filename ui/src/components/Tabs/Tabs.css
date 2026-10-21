@@ -2,7 +2,7 @@
   @apply transition duration-150 ease-out;
   @apply relative;
   &:after{
-    @apply absolute bottom-[-2px] left-0 w-full h-1 bg-indigo-500 rounded-lg;
+    @apply absolute bottom-[-2px] left-0 w-full h-1 bg-accent rounded-lg;
     content: "";
   }
 }
@@ -11,11 +11,6 @@
   @apply ease-in;
 }
 
-.sw-aria-tab.secondary[data-selected="true"] {
-  @apply transition duration-150 ease-out;
-  @apply  bg-gray-200 text-gray-900 border-gray-200;
-  @apply no-underline!;
-}
 .sw-aria-tabs[data-orientation="horizontal"]{
   @apply flex-col;
   .sw-aria-tab-list{
@@ -32,39 +27,38 @@
 .sw-aria-tabs.sw-primary[data-orientation="horizontal"]{
   @apply h-full;
   .sw-aria-tab-list{
-    @apply  h-full flex flex-row justify-start dark:text-gray-100
+    @apply  h-full flex flex-row justify-start text-content
   }
   .sw-aria-tab{
-    @apply py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-900 no-underline! flex items-center space-x-2;
+    @apply py-3 cursor-pointer hover:bg-surface-muted no-underline! flex items-center space-x-2;
   }
 }
 .sw-aria-tabs.sw-secondary{
 
-  .sw-aria-tab[aria-selected="true"], .sw-aria-tab[aria-selected="true"]:hover {
-    @apply bg-gray-200 text-gray-900 border-gray-200;
+  .sw-aria-tab[aria-selected="true"] {
+    @apply bg-secondary text-secondary-content border-secondary no-underline! transition duration-150 ease-out;
+  }
+  .sw-aria-tab[aria-selected="true"]:hover {
+    @apply bg-secondary-hover text-secondary-content border-secondary-hover;
   }
   .sw-aria-tab:hover{
-    @apply bg-gray-100 dark:bg-gray-900;
+    @apply bg-surface-muted;
   }
 }
 
 .sw-aria-tabs.sw-compact{
 
   .sw-aria-tab[aria-selected="true"], .sw-aria-tab[aria-selected="true"]:hover {
-    @apply bg-gray-200 text-gray-900 dark:bg-zinc-700 dark:text-gray-100;
+    @apply bg-tab-selection text-tab-selection-content;
     @apply relative;
     &:after{
-      @apply absolute left-0 top-0 bottom-0 w-1 bg-pink-500;
+      @apply absolute left-0 top-0 bottom-0 w-1 bg-selection-marker;
       content: "";
     }
   }
   .sw-aria-tab:hover{
-    @apply bg-pink-200 dark:bg-gray-900;
+    @apply bg-tab-hover;
   }
 }
 
-.sw-aria-tab.secondary[aria-selected="true"]:hover{
-  @apply ease-in;
-  @apply  bg-gray-300 text-gray-900 border-gray-300;
-}
 @reference "../../main.css";

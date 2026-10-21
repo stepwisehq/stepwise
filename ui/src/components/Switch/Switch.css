@@ -1,9 +1,9 @@
 .react-aria-Switch {
-    --deselected-color: lightgray;
-    --deselected-color-pressed: dimgray;
-    --selected-color: blue;
-    --selected-color-pressed: lch(from slateblue calc(l - 10%) c h);
-    --indicator-color: white;
+    --deselected-color: var(--color-secondary);
+    --deselected-color-pressed: var(--color-secondary-hover);
+    --selected-color: var(--color-accent-fill);
+    --selected-color-pressed: var(--color-accent-fill-pressed);
+    --indicator-color: var(--color-accent-fill-on);
     --indicator-color-pressed: var(--selected-color-pressed);
 
     display: flex;
@@ -19,7 +19,7 @@
         /* border: 1px solid black; */
         background: var(--deselected-color);
         border-radius: 1.143rem;
-        transition: all 200ms;
+        transition: all var(--sw-motion-control);
 
         &:before {
             content: '';
@@ -31,14 +31,12 @@
             border-radius: 16px;
             left: 2px;
             transform: translateX(0);
-            transition: all 200ms;
+            transition: all var(--sw-motion-control);
         }
     }
 
     &[data-pressed] .indicator {
-        border-color: var(--deselected-color-pressed);
-
-        &:before {}
+        background: var(--deselected-color-pressed);
     }
 
     &[data-selected] {
@@ -54,14 +52,13 @@
 
         &[data-pressed] {
             .indicator {
-                /* border-color: var(--selected-color-pressed);
-                background: var(--selected-color-pressed); */
+                background: var(--selected-color-pressed);
             }
         }
     }
 
     &[data-focus-visible] .indicator {
-        @apply ring-4;
+        @apply ring-2 ring-focus;
     }
 
     &[data-disabled] {
@@ -69,3 +66,22 @@
     }
 }
 @reference "../../main.css";
+
+@media (forced-colors: active) {
+    .react-aria-Switch {
+        forced-color-adjust: none;
+        --deselected-color: ButtonBorder;
+        --deselected-color-pressed: ButtonBorder;
+        --selected-color: Highlight;
+        --selected-color-pressed: Highlight;
+        --indicator-color: Canvas;
+        &[data-focus-visible] .indicator {
+            outline: 2px solid Highlight;
+        }
+        &[data-disabled] {
+            opacity: 1;
+            --deselected-color: GrayText;
+            --selected-color: GrayText;
+        }
+    }
+}

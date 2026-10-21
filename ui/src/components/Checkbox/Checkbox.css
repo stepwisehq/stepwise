@@ -1,12 +1,12 @@
 .react-aria-Checkbox {
-    --label-color: var(--spectrum-alias-text-color);
-    --deselected-color: gray;
-    --deselected-color-pressed: dimgray;
-    --selected-color: slateblue;
-    --selected-color-pressed: lch(from slateblue calc(l - 10%) c h);
-    --checkmark-color: white;
-    --invalid-color: var(--spectrum-global-color-static-red-600);
-    --invalid-color-pressed: var(--spectrum-global-color-static-red-700);
+    --label-color: var(--color-content);
+    --deselected-color: var(--color-control-border-hover);
+    --deselected-color-pressed: var(--color-control-border-pressed);
+    --selected-color: var(--color-accent-fill);
+    --selected-color-pressed: var(--color-accent-fill-pressed);
+    --checkmark-color: var(--color-accent-fill-on);
+    --invalid-color: var(--color-danger);
+    --invalid-color-pressed: var(--color-danger-hover);
 
     display: flex;
     align-items: center;
@@ -18,8 +18,8 @@
       width: 1.143rem;
       height: 1.143rem;
       border: 2px solid var(--deselected-color);
-      border-radius: 4px;
-      transition: all 200ms;
+      border-radius: var(--radius-control);
+      transition: all var(--sw-motion-control);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -33,7 +33,7 @@
       stroke-width: 3px;
       stroke-dasharray: 22px;
       stroke-dashoffset: 66;
-      transition: all 200ms;
+      transition: all var(--sw-motion-control);
     }
 
     &[data-pressed] .checkbox {
@@ -57,7 +57,7 @@
       }
     }
 
-    &[data-validation-state=invalid] {
+    &[data-invalid] {
       .checkbox {
         border-color: var(--invalid-color);
       }
@@ -69,11 +69,14 @@
       &[data-selected],
       &[data-indeterminate] {
         .checkbox {
-          background: var(--invalid-color);
+          border-color: var(--color-danger-fill);
+          background: var(--color-danger-fill);
+          --checkmark-color: var(--color-danger-fill-on);
         }
 
         &[data-pressed] .checkbox {
-          background: var(--invalid-color-pressed);
+          border-color: var(--color-danger-fill-hover);
+          background: var(--color-danger-fill-hover);
         }
       }
     }
@@ -86,7 +89,7 @@
     }
 
     &[data-focus-visible] .checkbox {
-      box-shadow: 0 0 0 2px var(--spectrum-alias-background-color-default), 0 0 0 4px var(--selected-color);
+      box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-focus);
     }
 
     &[data-disabled] {
@@ -106,7 +109,15 @@
       --checkmark-color: HighlightText;
       --invalid-color: LinkText;
       --invalid-color-pressed: LinkText;
-      --spectrum-alias-background-color-default: Canvas;
+      --color-surface: Canvas;
+      --color-danger-fill: LinkText;
+      --color-danger-fill-hover: LinkText;
+      --color-danger-fill-on: Canvas;
+
+      &[data-focus-visible] .checkbox {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+      }
 
       &[data-disabled] {
         opacity: 1;

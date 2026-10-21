@@ -15,3 +15,14 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
     render: () => <SwCheckbox>Select</SwCheckbox>
 }
+export const States: Story = {
+    render: () => <div className="grid gap-3">
+        <SwCheckbox>Unchecked</SwCheckbox>
+        <SwCheckbox defaultSelected>Checked</SwCheckbox>
+        <SwCheckbox isInvalid validationBehavior="aria">Invalid unchecked</SwCheckbox>
+        <SwCheckbox defaultSelected isInvalid validationBehavior="aria">Invalid checked</SwCheckbox>
+        <SwCheckbox isIndeterminate>Partially selected</SwCheckbox>
+        <SwCheckbox isDisabled>Disabled unchecked</SwCheckbox>
+        <SwCheckbox isDisabled defaultSelected>Disabled checked</SwCheckbox>
+    </div>,
+}

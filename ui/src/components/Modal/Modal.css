@@ -1,6 +1,6 @@
 .react-aria-ModalOverlay {
     /* @apply backdrop-blur-sm; */
-    @apply bg-slate-900/80;
+    @apply bg-surface-inverse/80;
     position: fixed;
     top: 0;
     left: 0;
@@ -11,17 +11,17 @@
     justify-content: center;
 
     &[data-entering] {
-        animation: fade 70ms;
+        animation: fade var(--sw-motion-overlay);
     }
 
     &[data-exiting] {
-        animation: fade 70ms reverse ease-in;
+        animation: fade var(--sw-motion-overlay) reverse ease-in;
     }
 }
 
 .react-aria-Modal {
-    @apply outline-none p-8 bg-white;
-    box-shadow: 0 8px 20px rgba(0 0 0 / 0.1);
+    @apply outline-none p-8 bg-surface-overlay text-content;
+    box-shadow: var(--shadow-overlay);
     @apply rounded-2xl;
     @apply w-[320px];
     &[data-entering] {
@@ -52,7 +52,7 @@
 .react-aria-Dialog {
     outline: none;
     .react-aria-Heading {
-        @apply my-4 text-4xl font-medium text-indigo-800 dark:text-indigo-500 leading-6;
+        @apply my-4 text-4xl font-medium text-accent leading-6;
     }
 
     .react-aria-Button {

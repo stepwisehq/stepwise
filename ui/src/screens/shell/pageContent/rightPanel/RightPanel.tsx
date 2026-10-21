@@ -18,11 +18,11 @@ export const RightPanel = observer(() => {
 
     return <>
         <AriaTabs onSelectionChange={() => {}}>
-            <div className="flex items-center justify-between px-4 bg-neutral-50 border-b border-neutral-200">
+            <div className="flex items-center justify-between px-4 bg-shell-panel-header border-b border-control-border">
                 <AriaTabList aria-label="Right Bar">
                     <SwTab id="options">Step Settings</SwTab>
                     <SwTab id="activity">Activity
-                    {activeWorkflows ? <span className="bg-red-500 text-white rounded-full px-2 ml-2 text-xs font-bold">{activeWorkflows}</span> : null}
+                    {activeWorkflows ? <span className="bg-danger-fill text-danger-fill-on rounded-full px-2 ml-2 text-xs font-bold">{activeWorkflows}</span> : null}
                     </SwTab>
                 </AriaTabList>
 

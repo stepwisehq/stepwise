@@ -11,8 +11,8 @@ export const StepLabel = observer(({step, variant = 'label', onClick}: {step: St
     return (
         <div
             className={cn(
-                "hover:cursor-pointer flex justify-start items-center space-x-1 bg-neutral-50 rounded pr-2 max-w-fit rounded-tl-none rounded-tr-none",
-                variant == "tab" && "border-none bg-slate-100")}
+                "hover:cursor-pointer flex justify-start items-center space-x-1 bg-editor-label rounded-control pr-2 max-w-fit rounded-tl-none rounded-tr-none",
+                variant == "tab" && "border-none bg-surface-muted")}
             onClick={onClick}
         >
             <StepIcon iconType={step.displayType} size="sm" variant={isRunning ? 'loud' : 'quiet'} className="rounded-tl-none"/>

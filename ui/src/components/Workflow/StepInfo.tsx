@@ -9,8 +9,8 @@ import { StepIcon } from "./StepIcon"
 import { Step } from "prosemirror-transform"
 
 const Styles = {
-    focus: 'focus:ring-gray-300 dark:focus:ring-gray-800 focus:ring-4',
-    selected: 'ring-gray-300 dark:ring-gray-800 ring-2',
+    focus: 'focus:ring-focus focus:ring-4',
+    selected: 'ring-focus ring-2',
     border: {
         default: 'rounded',
         chip: 'rounded-tl rounded-bl'
@@ -52,16 +52,16 @@ export const WorkflowStepInfo = observer(({mode, step, selected = false, ...prop
 export const StepStatusIcon = observer(({step}: {step: AbstractStep}) => {
     return <>
         {step.status == StepStatus.Running && <div>
-            <IconProgress className="text-green-600"/>
+            <IconProgress className="text-positive"/>
         </div>}
         {step.status == StepStatus.Pending && <div>
             <IconCircleDotted/>
         </div>}
         {step.status == StepStatus.Succeeded && <div>
-            <IconProgressCheck className="text-green-600"/>
+            <IconProgressCheck className="text-positive"/>
         </div>}
         {step.status == StepStatus.Failed && <div>
-            <IconProgressAlert className="text-red-600"/>
+            <IconProgressAlert className="text-danger"/>
         </div>}
     </>
 })

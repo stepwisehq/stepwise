@@ -6,7 +6,7 @@
 
     .react-aria-MenuItem {
         @apply p-1 outline-none text-sm;
-        border-radius: 6px;
+        border-radius: var(--radius-overlay);
         cursor: pointer;
         position: relative;
 
@@ -19,15 +19,14 @@
         @apply pr-6;
 
         &[data-focused] {
-            @apply bg-pink-100;
+            @apply bg-menu-hover text-menu-hover-content;
         }
         &[data-focused][data-danger] {
-            @apply bg-red-500;
-            @apply text-white;
+            @apply bg-danger-fill text-danger-fill-on;
         }
 
         &[aria-disabled] {
-            color: var(--text-color-disabled);
+            color: var(--color-content-disabled);
         }
 
         [slot=icon] {
@@ -81,23 +80,14 @@
       }
 }
 
-.my-item {
-        @apply p-1 outline-none text-xs;
-        border-radius: 6px;
-
-        position: relative;
-
-        &[data-focused=true] {
-            @apply bg-stone-50;
-        }
-        @apply cursor-pointer;
-
-}
-
 @media (forced-colors: active) {
-    .my-item[data-focused=true] {
+    .react-aria-Menu .react-aria-MenuItem[data-focused],
+    .react-aria-Menu .react-aria-MenuItem[data-focused][data-danger] {
         background: Highlight;
         color: HighlightText;
+    }
+    .react-aria-MenuItem[aria-disabled] {
+        color: GrayText;
     }
 }
 @reference "../../main.css";

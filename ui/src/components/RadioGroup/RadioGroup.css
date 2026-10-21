@@ -12,19 +12,19 @@
     }
 
     & [slot=errorMessage] {
-        color: var(--spectrum-global-color-red-600);
+        color: var(--color-danger);
     }
 }
 
 .react-aria-Radio {
-    --label-color: var(--spectrum-alias-text-color);
-    --deselected-color: gray;
-    --deselected-color-pressed: dimgray;
-    --background-color: var(--spectrum-global-color-gray-50);
-    --selected-color: slateblue;
-    --selected-color-pressed: lch(from slateblue calc(l - 10%) c h);
-    --invalid-color: var(--spectrum-global-color-static-red-600);
-    --invalid-color-pressed: var(--spectrum-global-color-static-red-700);
+    --label-color: var(--color-content);
+    --deselected-color: var(--color-control-border-hover);
+    --deselected-color-pressed: var(--color-control-border-pressed);
+    --background-color: var(--color-surface);
+    --selected-color: var(--color-accent-fill);
+    --selected-color-pressed: var(--color-accent-fill-pressed);
+    --invalid-color: var(--color-danger);
+    --invalid-color-pressed: var(--color-danger-hover);
 
     display: flex;
     align-items: center;
@@ -40,7 +40,7 @@
         border: 0.143rem solid var(--deselected-color);
         background: var(--background-color);
         border-radius: 1.286rem;
-        transition: all 200ms;
+        transition: all var(--sw-motion-control);
     }
 
     &[data-pressed]:before {
@@ -58,7 +58,7 @@
         }
     }
 
-    &[data-validation-state=invalid] {
+    &[data-invalid] {
         &:before {
             border-color: var(--invalid-color);
         }
@@ -69,7 +69,7 @@
     }
 
     &[data-focus-visible]:before {
-        box-shadow: 0 0 0 2px var(--spectrum-alias-background-color-default), 0 0 0 4px var(--selected-color);
+        box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-focus);
     }
 
     &[data-disabled] {
@@ -89,7 +89,12 @@
         --background-color: HighlightText;
         --invalid-color: LinkText;
         --invalid-color-pressed: LinkText;
-        --spectrum-alias-background-color-default: Canvas;
+        --color-surface: Canvas;
+
+        &[data-focus-visible]::before {
+            outline: 2px solid Highlight;
+            outline-offset: 2px;
+        }
 
         &[data-disabled] {
             opacity: 1;

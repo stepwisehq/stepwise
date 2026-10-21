@@ -15,10 +15,10 @@ const badgeStyles = tv({
     base: 'sw-Badge flex items-center justify-center',
     variants: {
         variant: {
-            info: 'bg-blue-700 text-white',
-            positive: 'bg-green-700 text-white',
-            negative: 'bg-red-700 text-white',
-            neutral: 'bg-slate-300 font-semibold text-black',
+            info: 'bg-accent-fill text-accent-fill-on',
+            positive: 'bg-positive-fill text-positive-fill-on',
+            negative: 'bg-danger-fill text-danger-fill-on',
+            neutral: 'bg-secondary font-semibold text-secondary-content',
         },
         roundedstyle: {
             'rounded-full': 'rounded-full',

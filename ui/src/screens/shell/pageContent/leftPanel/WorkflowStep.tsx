@@ -8,9 +8,9 @@ import { WorkflowStepInfo } from "../../../../components/Workflow/StepInfo"
 import { useWorkspaceCtx } from "@/contexts"
 
 const Styles = {
-    focus: 'focus:ring-gray-300 dark:focus:ring-gray-800 focus:ring-4',
-    dropTarget: 'after:ring-green-300 after:dark:ring-green-800 after:ring-2 after:absolute after:left-0 after:right-0 after:-bottom-1',
-    selected: 'ring-indigo-600 dark:ring-indigo-800 ring-2',
+    focus: 'focus:ring-focus focus:ring-4',
+    dropTarget: 'after:ring-positive after:ring-2 after:absolute after:left-0 after:right-0 after:-bottom-1',
+    selected: 'ring-focus ring-2',
 }
 
 interface Props extends React.PropsWithChildren<AriaButtonProps> {
@@ -59,7 +59,7 @@ export const WorkflowStepEntry = observer(({step, selected = false, edit = false
     return (
         <div
             className={clsx(
-                " w-full rounded bg-slate-200 p-1.5 outline-none flex items-center justify-between relative",
+                " w-full rounded-control bg-editor-step p-1.5 outline-none flex items-center justify-between relative",
                 isFocusVisible && Styles.focus,
                 selected && Styles.selected,
                 isDropTarget && Styles.dropTarget)}
@@ -87,8 +87,8 @@ export const WorkflowStepEntry = observer(({step, selected = false, edit = false
 
 function renderIcon() {
     return (
-        <div className="bg-orange-400 p-2.5 flex items-center relative" >
-            <IconUsers className="text-white" size={20}/>
+        <div className="bg-workflow-collaboration p-2.5 flex items-center relative" >
+            <IconUsers className="text-workflow-collaboration-on" size={20}/>
         </div>
     )
 }

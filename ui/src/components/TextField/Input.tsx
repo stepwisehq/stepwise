@@ -4,10 +4,10 @@ import { tv } from 'tailwind-variants'
 
 export const fieldStyles = tv({
     base: [
-        'form-input relative w-full appearance-none rounded border border-control-border bg-surface py-1 leading-tight text-content',
+        'form-input relative w-full appearance-none rounded-control border border-control-border bg-surface-input py-1 leading-tight text-content',
         'transition duration-150 ease-in-out outline-hidden placeholder:text-content-muted',
-        'focus-visible:border-focus focus-visible:ring-2 focus-visible:ring-focus/30',
-        'disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-content-muted',
+        'data-[invalid]:border-danger focus-visible:border-focus focus-visible:ring-2 focus-visible:ring-focus/30',
+        '[&[readonly]]:bg-surface-readonly [&[readonly]]:text-content-muted disabled:cursor-not-allowed disabled:bg-surface-disabled disabled:text-content-disabled',
     ],
     variants: {
         withIcon: {

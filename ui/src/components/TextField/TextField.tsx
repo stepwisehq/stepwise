@@ -52,6 +52,6 @@ export const SwTextField = forwardRef(({
             {icon && <Icon className="absolute left-1 text-content-muted" icon={icon}/>}
         </div>
         {description && <Text slot="description">{description}</Text>}
-        <FieldError>{errorMessage}</FieldError>
+        <FieldError className="text-sm text-danger">{errorMessage}</FieldError>
     </TextField>
 ))

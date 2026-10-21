@@ -10,11 +10,11 @@
     min-width: 49rem;
 
     ::selection {
-      @apply bg-blue-700 text-white;
+      @apply bg-selection text-selection-content;
     }
 
     .selected {
-      @apply bg-blue-700 text-white;
+      @apply bg-selection text-selection-content;
     }
 }
 
@@ -27,18 +27,11 @@
     width: 100%;
 }
 
-/*.sw-editor__header {
-    @apply h-8 bg-slate-100 dark:bg-zinc-800;
-    min-width: 49rem;
-}*/
-/* Rectangle 1527 */
-
-
 .sw-editor__header {
   margin-top: -33px;
   height: 94px;
   width: 100%;
-  background: radial-gradient(58.96% 61.02% at 50% 32.7%, rgba(255, 152, 210, 0.4) 0%, rgba(249, 249, 249, 0) 100%);
+  background: radial-gradient(58.96% 61.02% at 50% 32.7%, var(--color-editor-glow) 0%, transparent 100%);
 }
 
 
@@ -52,9 +45,9 @@
     }
 
     &::-webkit-scrollbar-thumb {
-        background-color: rgba(0,0,0,0.2);
+        background-color: var(--color-scrollbar);
         border: 5px solid transparent;
-        border-radius: 9px;
+        border-radius: var(--radius-scrollbar-slim);
         background-clip: content-box;
     }
 
@@ -73,7 +66,7 @@
 
       td,
       th {
-        border: 2px solid #ced4da;
+        border: 2px solid var(--color-control-border);
         box-sizing: border-box;
         min-width: 1em;
         padding: 3px 5px;
@@ -86,13 +79,13 @@
       }
 
       th {
-        background-color: #f1f3f5;
+        background-color: var(--color-surface-muted);
         font-weight: bold;
         text-align: left;
       }
 
       .selectedCell:after {
-        background: rgba(200, 200, 255, 0.4);
+        background: color-mix(in oklab, var(--color-selection) 40%, transparent);
         content: "";
         left: 0;
         right: 0;
@@ -104,7 +97,7 @@
       }
 
       .column-resize-handle {
-        background-color: #adf;
+        background-color: var(--color-focus);
         bottom: -2px;
         position: absolute;
         right: -2px;
@@ -134,8 +127,8 @@
     content: '';
     height: 6px;
     width: 6px;
-    border-radius: 1000px;
-    @apply bg-blue-500;
+    border-radius: var(--radius-full);
+    @apply bg-focus;
     display: block;
     position: absolute;
     top: -2px;
@@ -145,17 +138,17 @@
     content: '';
     height: 6px;
     width: 6px;
-    border-radius: 1000px;
-    @apply bg-blue-500;
+    border-radius: var(--radius-full);
+    @apply bg-focus;
     display: block;
     position: absolute;
     top: -2px;
     right: -2px;
   }
-  @apply bg-blue-500! h-[2px]!;
+  @apply bg-focus! h-[2px]!;
 }
 
 .prosemirror-dropcursor-inline {
-  @apply bg-blue-600! h-[2px];
+  @apply bg-accent! h-[2px];
 }
 @reference "../../main.css";

@@ -31,7 +31,7 @@ export const AckStep = observer(({step}: AckStepProps) => {
         })
     }
     return <>
-        <div contentEditable={false} className='bg-slate-200 flex items-center p-2 justify-between rounded-b-md'>
+        <div contentEditable={false} className='bg-editor-step flex items-center p-2 justify-between rounded-b-md'>
             <StepLabel step={step} onClick={() => {}}/>
             {workspaceCtx.mode == WorkspaceMode.Execute && <>
                 {isRunning && <AckButton onPress={onSubmit} step={step} active={workspaceCtx.mode == WorkspaceMode.Execute}/>}

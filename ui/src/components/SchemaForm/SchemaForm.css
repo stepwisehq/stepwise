@@ -16,10 +16,10 @@
         @apply mt-4;
     }
     label{
-        @apply block text-sm font-medium leading-6 text-gray-900 dark:text-zinc-100;
+        @apply block text-sm font-medium leading-6 text-content;
     }
     .panel.panel-danger.errors{
-        @apply text-red-500 text-sm py-2;
+        @apply text-danger text-sm py-2;
         .panel-title{
             @apply font-bold text-base;
         }
@@ -28,7 +28,7 @@
         }
     }
     [slot="errorMessage"]{
-        @apply text-red-500 text-sm;
+        @apply text-danger text-sm;
     }
 }
 @reference "../../main.css";

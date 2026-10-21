@@ -54,7 +54,7 @@ export const Component =  observer((props: NodeViewProps) => {
                 clsx(
                     "hover:drop-shadow-xl transition duration-75 ease-out hover:ease-in",
                     "rounded-md box-content",
-                    stepSelected ? 'ring-blue-400 ring-2' : 'border-gray-300'
+                    stepSelected ? 'ring-focus ring-2' : 'border-control-border'
                 )
             }
             data-drag-handle
@@ -62,11 +62,11 @@ export const Component =  observer((props: NodeViewProps) => {
             <div
                 ref={ref}
                 className={cn(
-                    "bg-white dark:bg-black border-x border-y rounded-t-md rounded-br-md overflow-hidden"
+                    "bg-surface-canvas border-x border-y rounded-t-md rounded-br-md overflow-hidden"
                 )}
             >
                 {/* {workflow && step ? renderStep(workflow, step) : renderPlaceholder()} */}
-                {/* <div className="h-2 bg-slate-100" contentEditable={false}></div> */}
+                {/* <div className="h-2 bg-surface-muted" contentEditable={false}></div> */}
                 <NodeViewContent className="max-w-none px-4 py-2"/>
             </div>
             {step && <StepFooter step={step} onClick={selectNode}/>}
