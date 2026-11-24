@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { runInAction } from 'mobx'
+import { RoutePath } from '@/routes'
 import { PageDto, RunbookExecutionDto, StepWiseClient } from '@/client'
 import { AuthStore } from './AuthStore'
 import { DocStore } from './DocStore'
 import { OrgCtx } from './OrgCtx'
 import { OrgStore } from './OrgStore'
-import { PageMoveOp, PageStore } from './Page'
+import { PageMoveOp, PageStore, RunbookExecution } from './Page'
 import { WorkflowStore } from './Workflow'
 import { WorkspaceCtx, WorkspaceMode } from './WorkspaceCtx'
 
@@ -154,7 +155,7 @@ describe('WorkspaceCtx active loading', () => {
         expect(router.navigate).not.toHaveBeenCalled()
     })
 
-    it('loads an execution while the organization is current', async () => {
+    it('restores an execution without navigating while the organization is current', async () => {
         const { workspace, router } = createWorkspace()
         await workspace.loadActiveRunbookExecution(executionDto.id)
 
@@ -163,7 +164,23 @@ describe('WorkspaceCtx active loading', () => {
             doc: { id: pageDto.docId, orgId: 1, version: 1 },
             execution: { id: executionDto.id, orgId: 1 }, mode: WorkspaceMode.Execute,
         })
-        expect(router.navigate).toHaveBeenCalledWith('/1/10/runbook-execution/execution-a')
+        expect(router.navigate).not.toHaveBeenCalled()
+    })
+
+    it('opens a selected execution and navigates to its workspace route', async () => {
+        const { workspace, pages, router } = createWorkspace()
+        const [page] = pages.add(pageDto)
+        workspace.setActivePage(page)
+
+        workspace.openRunbookExecution(new RunbookExecution(executionDto))
+
+        expect(activeState(workspace)).toMatchObject({
+            page: { id: pageDto.id }, execution: { id: executionDto.id }, mode: WorkspaceMode.Execute,
+        })
+        expect(router.navigate).toHaveBeenCalledExactlyOnceWith({
+            to: RoutePath.Execution,
+            params: { org: '1', workspace: '10', execution: 'execution-a' },
+        })
     })
 
     it('ignores an execution response before requesting its page after switching organizations', async () => {

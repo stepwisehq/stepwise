@@ -1,12 +1,12 @@
+import { createStoryRouter } from '@/stories/StoryRouter'
 import { RootStore } from "@/stores/Root"
 import { Decorator } from "@storybook/react"
 import { StoryClient } from "./StoryClient"
-import { createMemoryRouter } from "react-router-dom"
 import { RootContext } from "@/contexts"
 
 
 export const StoryRoot = (): Decorator => (Story) => {
-    const rootStore = new RootStore(StoryClient, createMemoryRouter([{}]))
+    const rootStore = new RootStore(StoryClient, createStoryRouter())
     console.log("StoryRoot")
     return <RootContext.Provider value={rootStore}>
         <Story/>

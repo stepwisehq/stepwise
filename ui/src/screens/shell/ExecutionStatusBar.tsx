@@ -1,3 +1,4 @@
+import { RoutePath } from '@/routes'
 import { DateTime, Duration } from 'luxon'
 
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"
@@ -11,7 +12,7 @@ import { IconArrowLeft, IconX } from '@tabler/icons-react'
 import { SwIcon } from '@/components/Icon/Icon'
 import { SwText } from '@/components/Text/Text'
 import { useWorkspaceCtx } from '@/contexts'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@tanstack/react-router'
 import { useWorkflowStore } from '@/stores/Workflow'
 import './ProgressBar.css'
 import { IconProgress, IconCircleCheck, IconProgressX } from "@tabler/icons-react"
@@ -29,7 +30,7 @@ export const ExecutionStatusBar = observer(({execution}: {execution: Workflow}) 
             <div className="flex items-center">
                 <SwButton onPress={() => {
                     workspaceCtx.setActivePage(workspaceCtx.activePage!)
-                    navigate(`/${page.orgId}/${page.workspaceId}/${page.id}`)
+                    navigate({to: RoutePath.EditPage, params: {org: String(page.orgId), workspace: String(page.workspaceId), page: page.id}})
                 }}>
                     <SwIcon icon={IconArrowLeft}/>
                     <SwText>Exit Execution</SwText>

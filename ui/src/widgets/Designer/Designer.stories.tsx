@@ -1,3 +1,4 @@
+import { createStoryRouter } from '@/stories/StoryRouter'
 import type { Meta, StoryObj } from '@storybook/react'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { runInAction } from 'mobx'
@@ -6,7 +7,6 @@ import { RootContext, WorkspaceContext } from '@/contexts'
 import { RootStore } from '@/stores/Root'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
 import { StepType, Workflow, type IWorkflowDefinition } from '@/stores/WorkflowDefinition'
-import { createMemoryRouter } from 'react-router-dom'
 import { StoryClient } from '@/stories/StoryClient'
 
 function createDefinition(): IWorkflowDefinition {
@@ -36,7 +36,7 @@ function createWorkflow(definition = createDefinition()) {
     return Workflow.FromDefinition('Foo', 0, { id: 'abcd', revision: 0 }, definition)
 }
 
-const rootStore = new RootStore(StoryClient, createMemoryRouter([{}]))
+const rootStore = new RootStore(StoryClient, createStoryRouter())
 rootStore.workspaceCtx.setMode(WorkspaceMode.Write)
 
 const meta = {

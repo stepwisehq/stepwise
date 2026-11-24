@@ -1,25 +1,25 @@
-import { PropsWithChildren, useContext, useEffect, useLayoutEffect } from "react"
+import { useContext, useEffect, useLayoutEffect } from "react"
 import { Shell } from "./Shell"
-import { createSearchParams, NavigationType, useLocation, useNavigate, useNavigationType, useParams } from "react-router-dom"
+import { useLocation, useNavigate, useRouter, useRouterState, useMatch, useParams } from "@tanstack/react-router"
 import { OrgContext, WorkspaceContext } from "@/contexts"
-import { RoutePath } from "@/routes"
+import { RoutePath, isHistoryNavigation } from "@/routes"
 import { useAppStore } from "@/stores/AppStore"
 import { observer } from "mobx-react-lite"
 import { runInAction } from "mobx"
 
 
-interface Props extends PropsWithChildren {
-    routePath?: RoutePath
-}
-
-export const Wrapper = observer(({routePath}: Props) => {
+export const Wrapper = observer(() => {
     const orgCtx = useContext(OrgContext)!
     const app = useAppStore()
     const workspaceCtx = useContext(WorkspaceContext)!
-    const params = useParams()
+    const match = useMatch({strict: false})
+    const params = useParams({strict: false})
     const location = useLocation()
     const navigate = useNavigate()
-    const navType = useNavigationType()
+    const router = useRouter()
+    const isPop = isHistoryNavigation(router.history)
+    // Global URL and history metadata can advance before the route match commits.
+    const isRouting = useRouterState({select: state => state.status !== 'idle'})
 
     const orgId = orgCtx.orgId
 
@@ -27,16 +27,15 @@ export const Wrapper = observer(({routePath}: Props) => {
         if (!orgCtx.orgId) return
         if (params.org) runInAction(() => { orgCtx.orgId = Number(params.org) })
         if (params.workspace) workspaceCtx.setActiveWorkspace(Number(params.workspace))
-        app.setScreen(routePath == RoutePath.WorkspaceActivity ? 'activity' : 'page')
-    }, [params.org, params.workspace, location.key, routePath, orgCtx, workspaceCtx, app])
+        app.setScreen(match.routeId == RoutePath.WorkspaceActivity ? 'activity' : 'page')
+    }, [params.org, params.workspace, match.routeId, orgCtx, workspaceCtx, app])
 
     useEffect(() => {
+        if (isRouting) return
         if (!orgId) {
             navigate({
-                pathname: '/auth/login',
-                search: createSearchParams({
-                    returnUrl: `${location.pathname}${location.search}${location.hash}`
-                }).toString()
+                to: RoutePath.AuthLogin,
+                search: {returnUrl: `${location.pathname}${location.searchStr}${location.hash ? '#' + location.hash : ''}`}
             })
             return
         }
@@ -45,24 +44,23 @@ export const Wrapper = observer(({routePath}: Props) => {
         let cancelled = false
         app.resolveWorkspace(false).then(workspaceId => {
             if (!cancelled && workspaceId != null)
-                navigate(`/${orgId}/${workspaceId}`, {replace: true})
+                navigate({to: RoutePath.EditPage, params: {org: String(orgId), workspace: String(workspaceId), page: undefined}, replace: true})
         })
         return () => { cancelled = true }
-    }, [orgId, location.pathname, location.search, location.hash, app, navigate])
+    }, [isRouting, orgId, location.pathname, location.searchStr, location.hash, app, navigate])
 
     useEffect(() => {
-        if (!orgId) return
-
-        if (routePath == RoutePath.EditPage) {
-            if (params.page && (navType == NavigationType.Pop || workspaceCtx.activePage?.id != params.page))
+        if (isRouting || !orgId) return
+        if (match.routeId == RoutePath.EditPage) {
+            if (params.page && (isPop || workspaceCtx.activePage?.id != params.page))
                 workspaceCtx.loadActivePage(params.page)
-        } else if (routePath == RoutePath.Execution) {
-            if (params.execution && (navType == NavigationType.Pop || workspaceCtx.activeRunbookExecution?.id != params.execution))
+        } else if (match.routeId == RoutePath.Execution) {
+            if (params.execution && (isPop || workspaceCtx.activeRunbookExecution?.id != params.execution))
                 workspaceCtx.loadActiveRunbookExecution(params.execution)
         }
-    }, [orgId, params.page, params.execution, location.key, navType, routePath, workspaceCtx])
+    }, [isRouting, orgId, params.page, params.execution, location.state.__TSR_key, isPop, match.routeId, workspaceCtx])
 
-    if (!orgId || location.pathname == '/' || Number(params.org) != orgId) return null
+    if (!orgId || match.pathname == '/' || Number(params.org) != orgId) return null
 
     return <Shell/>
 })

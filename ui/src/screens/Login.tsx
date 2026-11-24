@@ -1,5 +1,6 @@
+import { RoutePath } from '@/routes'
 import { LoginWidget } from "@/widgets/Login"
-import { useNavigate, useSearchParams } from "react-router-dom"
+import { useNavigate, useSearch } from "@tanstack/react-router"
 import { Logo } from "@/components/Logo"
 import { IconBulbFilled } from "@tabler/icons-react"
 import { Link } from "@/components/Link"
@@ -15,10 +16,10 @@ import { getAuthReturnPath } from "./auth/navigation"
 
 
 export const LoginScreen = () => {
-    const [params] = useSearchParams()
+    const params = useSearch({from: RoutePath.AuthLogin})
     const navigate = useNavigate()
     const root = useRootStore()
-    const checkemail = params.get('checkemail')
+    const checkemail = params.checkemail
 
     const [auth, setAuth] = useState<Nullable<AuthInfoDto>>(null)
     const [selectedDevelopmentUserId, setSelectedDevelopmentUserId] = useState<string>()
@@ -35,7 +36,7 @@ export const LoginScreen = () => {
     }, [])
 
     const continueTo = () => {
-        navigate(getAuthReturnPath(params.get('returnUrl')))
+        navigate({href: getAuthReturnPath(params.returnUrl)})
     }
 
     const googleAuth = auth?.methods.find(m => m.provider == 'Google')

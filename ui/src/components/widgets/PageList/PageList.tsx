@@ -1,6 +1,7 @@
+import { RoutePath } from '@/routes'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { observer } from 'mobx-react-lite'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@tanstack/react-router'
 import {
     DropPosition,
     Key,
@@ -139,7 +140,7 @@ export const PageList = observer(() => {
                 const key = keys.values().next().value
                 const page = key === undefined ? null : pages.byId.get(key.toString()) ?? null
                 workspaceCtx.setActivePage(page)
-                if (page) navigate(`/${page.orgId}/${page.workspaceId}/${page.id}`)
+                if (page) navigate({to: RoutePath.EditPage, params: {org: String(page.orgId), workspace: String(page.workspaceId), page: page.id}})
             }}
         >
             {(item, renderProps) => <PageTreeRow item={item} renderProps={renderProps}/>}

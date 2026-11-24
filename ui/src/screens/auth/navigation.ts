@@ -1,4 +1,4 @@
-export function getAuthReturnPath(value: string | null) {
+export function getAuthReturnPath(value: string | null | undefined) {
     if (!value?.startsWith('/') || value.startsWith('//') || value.includes('\\')) return '/'
 
     const base = new URL('https://stepwise.local')

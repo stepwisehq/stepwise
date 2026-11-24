@@ -2,13 +2,14 @@ import { StepWiseClient } from "@/client"
 import { action, observable } from "mobx"
 import { createUseStore } from "./util"
 
-import type { DataRouter } from 'react-router-dom'
+import type { AppRouter } from '@/routes'
+import { RoutePath } from '@/routes'
 import { OrgCtx } from "./OrgCtx"
 import type { WorkspaceCtx } from "./WorkspaceCtx"
 
 type Screen = 'page' | 'activity'
 
-export interface IAppRouter extends Pick<DataRouter, 'navigate'> {}
+export interface IAppRouter extends Pick<AppRouter, 'navigate'> {}
 
 export class AppStore {
     @observable accessor screen: Screen = 'page'
@@ -42,7 +43,10 @@ export class AppStore {
         const workspaceId = await this.resolveWorkspace()
         if (workspaceId == null || this.org.orgId != orgId) return
         this.setScreen(screen)
-        this.router.navigate(`/${orgId}/${workspaceId}${screen == 'activity' ? '/activity' : ''}`)
+        this.router.navigate({
+            to: screen == 'activity' ? RoutePath.WorkspaceActivity : RoutePath.EditPage,
+            params: {org: String(orgId), workspace: String(workspaceId), page: undefined}
+        })
     }
 }
 export const [AppCtx, useAppStore] = createUseStore(AppStore)
