@@ -19,9 +19,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/')) }}
 
 env:
-  DOTNET_VERSION: 10.0.x
+  DOTNET_VERSION: 11.0.x
   NODE_VERSION: 24.x
-  PUBLISH_DIRECTORY: server/bin/Release/net10.0/linux-x64/publish
+  PUBLISH_DIRECTORY: server/bin/Release/net11.0/linux-x64/publish
 
 jobs:
   frontend:

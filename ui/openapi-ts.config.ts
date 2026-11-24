@@ -1,7 +1,7 @@
 import { defineConfig } from '@hey-api/openapi-ts'
 import { readFileSync } from 'node:fs'
 
-import { apiVersion, generatedDirectory } from './scripts/api-config.mjs'
+import { generatedDirectory } from './scripts/api-config.mjs'
 
 export function projectDocument(document: any) {
   const projected = structuredClone(document)
@@ -10,8 +10,7 @@ export function projectDocument(document: any) {
     : parameter
   const keep = (parameter: any) => {
     const { name, in: location } = resolve(parameter)
-    return !(location === 'path' && name === 'apiVersion')
-      && !(location === 'header' && ['x-sw-org-id', 'content-length'].includes(name.toLowerCase()))
+    return !(location === 'header' && ['x-sw-org-id', 'content-length'].includes(name.toLowerCase()))
   }
   projected.paths = Object.fromEntries(Object.entries(projected.paths).map(([path, value]) => {
     const item = value as any
@@ -24,7 +23,7 @@ export function projectDocument(document: any) {
         operation.requestBody.content = { 'application/json': content['application/json'], ...content }
       }
     }
-    return [path.replace('{apiVersion}', apiVersion), item]
+    return [path, item]
   }))
   return projected
 }

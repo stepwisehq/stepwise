@@ -14,7 +14,7 @@
 * NodeJS 24 LTS (also supported: NodeJS 22.19+) installed via [nvm](https://github.com/nvm-sh/nvm)
 * [pnpm](https://pnpm.io/installation): Run `npm install -g pnpm@8.15.4` after
 installing NodeJS
-* [.NET 10](https://dotnet.microsoft.com/en-us/download)
+* [.NET 11](https://dotnet.microsoft.com/en-us/download)
 * [Aspire CLI](https://aspire.dev/get-started/install-cli/)
 * [Entity Framework Core Tools](https://learn.microsoft.com/en-us/ef/core/cli/dotnet)
 * Docker

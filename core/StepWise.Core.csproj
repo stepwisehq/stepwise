@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <EnableDynamicLoading>true</EnableDynamicLoading>
@@ -13,11 +13,11 @@
     <PackageReference Include="Json.More.Net" />
     <PackageReference Include="JsonPath.Net" />
     <PackageReference Include="JsonPointer.Net" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore" VersionOverride="10.0.11" />
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" VersionOverride="10.0.3" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" VersionOverride="11.0.0" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" VersionOverride="11.0.0" />
     <PackageReference Include="PolyJson" VersionOverride="1.4.0" />
     <PackageReference Include="protobuf-net.Grpc" VersionOverride="1.1.1" />
-    <PackageReference Include="Microsoft.Extensions.Logging" VersionOverride="10.0.11">
+    <PackageReference Include="Microsoft.Extensions.Logging" VersionOverride="11.0.0">
       <Private>false</Private>
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>

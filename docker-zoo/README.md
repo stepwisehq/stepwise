@@ -1,6 +1,6 @@
 # Full application example
 
-Build a Release image from the repository root (Node.js, pnpm, .NET 10 and Docker required):
+Build a Release image from the repository root (Node.js, pnpm, .NET 11 and Docker required):
 
 ```bash
 pnpm install

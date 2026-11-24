@@ -16,7 +16,7 @@ using StepWise.Services.Storage;
 
 namespace StepWise.Server.Controllers;
 
-[Route("api/v{apiVersion:apiVersion}/[controller]")]
+[Route("api/v1/[controller]")]
 [ApiController]
 public class DocsController : ControllerBase {
     private readonly IOrgAccessor _org;
@@ -48,7 +48,7 @@ public class DocsController : ControllerBase {
         _linkGen = linkGen;
     }
 
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/docs/{docId:Guid}/publication", Name="DocPublish")]
+    [HttpPost("/api/v1/orgs/{orgId:int}/docs/{docId:Guid}/publication", Name="DocPublish")]
     public async Task<ActionResult<bool>> Publish(
         [FromRoute][Required]Guid docId,
         [FromRoute][Required]int orgId)
@@ -67,7 +67,7 @@ public class DocsController : ControllerBase {
         return true;
     }
 
-    [HttpGet("/api/v{apiVersion:apiVersion}/docs/{docId:Guid}/material", Name="DocMaterialGet")]
+    [HttpGet("/api/v1/docs/{docId:Guid}/material", Name="DocMaterialGet")]
     public async Task<ActionResult<DocMaterialDto>> GetDocMaterial([Required]Guid docId, [FromQuery]int? version) {
         var authRes = await _auth.AuthorizeAsync(User, new OrgKey(_org.Id), DocOperations.Read);
         if (!authRes.Succeeded) return Forbid();
@@ -82,7 +82,7 @@ public class DocsController : ControllerBase {
     }
 
     [FileUpload]
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/docs/{docId:Guid}/attachments", Name="DocAttachmentCreate")]
+    [HttpPost("/api/v1/orgs/{orgId:int}/docs/{docId:Guid}/attachments", Name="DocAttachmentCreate")]
     public async Task<ActionResult<FileInfoDto>> CreateAttachment(
         [FromRoute][Required]int orgId,
         [FromRoute][Required]Guid docId,
