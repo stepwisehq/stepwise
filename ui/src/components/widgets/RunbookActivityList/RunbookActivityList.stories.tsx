@@ -1,3 +1,4 @@
+import { createStoryRouter, StoryRouter } from '@/stories/StoryRouter'
 import type { Meta, StoryObj } from '@storybook/react'
 
 import {RunbookActivityList } from './RunbookActivityList'
@@ -5,15 +6,13 @@ import {RunbookActivityList } from './RunbookActivityList'
 import { RootStore } from '@/stores/Root'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
 import { OrgCtx } from '@/stores/OrgCtx'
-import { createMemoryRouter } from 'react-router-dom'
 import { RunbookExecution } from '@/stores/Page'
 import { ExecutionStatus } from '@/stores/WorkflowDefinition'
 import { StoryClient } from '@/stories/StoryClient'
 import { WorkspaceContext } from '@/contexts'
-import { MemoryRouter } from 'react-router-dom'
 
 
-const rootStore = new RootStore(StoryClient, createMemoryRouter([{}]))
+const rootStore = new RootStore(StoryClient, createStoryRouter())
 const orgCtx = new OrgCtx(rootStore.auth, rootStore.orgs)
 orgCtx.orgId = 1
 rootStore.workspaceCtx.setMode(WorkspaceMode.Write)
@@ -45,7 +44,7 @@ const meta = {
     component: RunbookActivityList,
     tags: ['autodocs'],
     decorators: [
-        (Story) => <MemoryRouter><Story/></MemoryRouter>,
+        (Story) => <StoryRouter><Story/></StoryRouter>,
         (Story) => (
             <WorkspaceContext.Provider value={rootStore.workspaceCtx}>
                 <Story/>

@@ -1,3 +1,4 @@
+import { RoutePath } from '@/routes'
 import { SwButton } from "@/components/Button"
 import { Icon } from "@/components/Icon"
 import { SwMenu, SwMenuItem, SwMenuTrigger } from "@/components/Menu/Menu"
@@ -17,7 +18,7 @@ import { SwToggleButton } from "@/components"
 import { useAppStore } from "@/stores/AppStore"
 import { useOrgCtx } from "@/stores/OrgStore"
 import { SwSelectItem, SwSelect } from "@/components/Select/Select"
-import { useNavigate } from "react-router-dom"
+import { useNavigate } from "@tanstack/react-router"
 import type { WorkspaceDto } from "@/client"
 import { UserAvatar } from "@/components/widgets/user/UserAvatar"
 
@@ -102,7 +103,7 @@ const OrgMenu = observer(() => {
                 selectedKey={orgCtx.orgId?.toString()}
                 onSelectionChange={(key) => {
                     if (!key) return
-                    navigate("/")
+                    navigate({to: "/"})
                     orgCtx.orgId = Number.parseInt(key.toString())
                 }}>
                 {orgs.orgs.map(o => <SwSelectItem key={o.id} id={o.id.toString()}>{o.name}</SwSelectItem>)}
@@ -136,7 +137,7 @@ const WorkspaceMenu = observer(() => {
             isDisabled={workspaces.length === 0}
             onSelectionChange={key => {
                 if (key && Number(key) !== workspace.activeWorkspaceId)
-                    navigate(`/${orgId}/${key}`)
+                    navigate({to: RoutePath.EditPage, params: {org: String(orgId), workspace: String(key), page: undefined}})
             }}>
             {workspaces.map(item => <SwSelectItem key={item.id} id={item.id.toString()}>{item.name}</SwSelectItem>)}
         </SwSelect>

@@ -1,14 +1,14 @@
+import { createStoryRouter } from '@/stories/StoryRouter'
 import type { Meta, StoryObj } from '@storybook/react'
 import { Editor } from '.'
 import { useLayoutEffect } from 'react'
 import { RootContext, WorkspaceContext } from '@/contexts'
 import { RootStore } from '@/stores/Root'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
-import { createMemoryRouter } from 'react-router-dom'
 import { StoryClient } from '@/stories/StoryClient'
 
 
-const router = createMemoryRouter([{}])
+const router = createStoryRouter()
 
 const rootStore = new RootStore(StoryClient, router)
 rootStore.orgCtx.orgId = 1

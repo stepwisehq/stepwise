@@ -148,6 +148,16 @@ test("document and runbook publishing keep capabilities and execution revisions 
     await expect(editor).toContainText("Runbook browser acceptance step")
 
     await page.getByRole("button", { name: "Exit Execution" }).click()
+    const pagePath = `/${ownedRunbook.session.orgId}/${ownedRunbook.workspace.id}/${ownedRunbook.runbook.id}`
+    await expect(page).toHaveURL(pagePath)
+    const reloadedExecution = page.waitForResponse(response =>
+        response.request().method() === "GET" && new URL(response.url()).pathname === `/api/v1/orgs/${ownedRunbook.session.orgId}/runbook-executions/${executionId}`)
+    await page.goBack()
+    await expect(page).toHaveURL(new RegExp(`/runbook-execution/${executionId}$`))
+    expect((await reloadedExecution).ok()).toBeTruthy()
+    await expect(page.getByRole("button", { name: "Exit Execution" })).toBeVisible()
+    await page.goForward()
+    await expect(page).toHaveURL(pagePath)
     await knowledgePage.edit(ownedRunbook.runbook)
     await expect(editor).toHaveAttribute("contenteditable", "true")
     await editor.click()

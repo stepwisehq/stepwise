@@ -1,3 +1,4 @@
+import { RoutePath } from '@/routes'
 import { action, computed, observable, reaction, runInAction } from "mobx"
 import { Page, RunbookExecution, PageStore } from "./Page"
 import { WorkflowStore } from "./Workflow"
@@ -107,7 +108,7 @@ export class WorkspaceCtx {
         if (!workspaceId) throw new Error("No active workspace")
         const [page] = await this.pages.create(this.orgId, workspaceId, isRunbook, name, parent)
         this.setActivePage(page, WorkspaceMode.Write)
-        this.router.navigate(`/${page.orgId}/${page.workspaceId}/${page.id}`)
+        this.router.navigate({to: RoutePath.EditPage, params: {org: String(page.orgId), workspace: String(page.workspaceId), page: page.id}})
     }
 
     @action setActiveWorkspace(workspaceId: number) {
@@ -154,7 +155,11 @@ export class WorkspaceCtx {
             this.workflows.loadExecution(execution.orgId, execution.executionId)
         })
         this.setMode(WorkspaceMode.Execute)
-        this.router.navigate(`/${this.orgId}/${this.activePage?.workspaceId}/runbook-execution/${execution.id}`)
+    }
+
+    openRunbookExecution(execution: RunbookExecution) {
+        this.setActiveRunbookExecution(execution)
+        this.router.navigate({to: RoutePath.Execution, params: {org: String(this.orgId), workspace: String(this.activePage?.workspaceId), execution: execution.id}})
     }
 
     async deletePage(page: Page) {
@@ -213,7 +218,7 @@ export class WorkspaceCtx {
     async executeRunbook(page: Page) {
         if (!page.isRunbook) return
         const execution = await this.pages.executeRunbook(page)
-        this.setActiveRunbookExecution(execution)
+        this.openRunbookExecution(execution)
     }
 
     async executeWorkflow(workflow: Workflow) {

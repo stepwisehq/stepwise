@@ -1,6 +1,6 @@
 # StepWise UI
 
-The StepWise UI is a React 18 application built with Vite, React Aria Components, MobX, React Router, Tailwind CSS 4, and Tailwind Variants.
+The StepWise UI is a React 18 application built with Vite, React Aria Components, MobX, TanStack Router, Tailwind CSS 4, and Tailwind Variants.
 
 ## Development
 
@@ -16,6 +16,10 @@ pnpm --dir ui build-storybook --disable-telemetry
 ```
 
 Use the repository Aspire AppHost when the UI needs the server, authentication, or other distributed resources.
+
+## Routing
+
+The typed, code-based route tree lives in [routes.ts](src/routes.ts). Use TanStack Router navigation objects with `to`, `params`, and `search` for known destinations. Stores receive the router’s typed `navigate` method; Storybook uses an isolated memory history. Route components read their committed match and validated search through TanStack hooks. Restoring an execution updates store state; opening one through a user action also navigates.
 
 ## API client
 

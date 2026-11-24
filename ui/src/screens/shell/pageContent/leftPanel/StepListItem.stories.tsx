@@ -1,10 +1,10 @@
+import { createStoryRouter } from '@/stories/StoryRouter'
 import type { Meta, StoryObj } from '@storybook/react'
 import { WorkflowStepEntry } from './WorkflowStep'
 import { AbstractStep, StepType } from '@/stores/WorkflowDefinition'
 import { WorkspaceContext } from '@/contexts'
 import { RootStore } from '@/stores/Root'
 import { StoryClient } from '@/stories/StoryClient'
-import { createMemoryRouter } from 'react-router-dom'
 
 
 // More on how to set up stories at: https://storybook.js.org/docs/7.0/react/writing-stories/introduction
@@ -13,7 +13,7 @@ const meta = {
     tags: ['autodocs'],
     decorators: [
         (Story) => {
-            const rootStore = new RootStore(StoryClient, createMemoryRouter([{}]))
+            const rootStore = new RootStore(StoryClient, createStoryRouter())
             return <WorkspaceContext.Provider value={rootStore.workspaceCtx}>
                 <Story/>
             </WorkspaceContext.Provider>

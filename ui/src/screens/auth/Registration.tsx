@@ -1,15 +1,16 @@
-import { useNavigate, useSearchParams } from "react-router-dom"
+import { RoutePath } from '@/routes'
+import { useNavigate, useSearch } from "@tanstack/react-router"
 import { RegistrationForm } from "./RegistrationForm"
 import { Logo } from "@/components/Logo"
 import { Link } from "@/components/Link"
 import { getAuthReturnPath } from "./navigation"
 
 export const RegistrationScreen = () => {
-    const [params, _] = useSearchParams()
+    const params = useSearch({from: RoutePath.AuthRegistration})
     const navigate = useNavigate()
 
     const continueTo = () => {
-        navigate(getAuthReturnPath(params.get('continueTo')))
+        navigate({href: getAuthReturnPath(params.continueTo)})
     }
 
     return (

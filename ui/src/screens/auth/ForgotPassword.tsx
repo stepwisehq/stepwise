@@ -1,19 +1,20 @@
+import { RoutePath } from '@/routes'
 import { useAuthStore } from "@/hooks/useStores"
-import { useNavigate, useSearchParams } from "react-router-dom"
+import { useNavigate, useSearch } from "@tanstack/react-router"
 import { ForgotPasswordForm } from "./ForgotPasswordForm"
 import { getAuthReturnPath } from "./navigation"
 
 export const ForgotPasswordScreen = () => {
     const auth = useAuthStore()
-    const [params, _] = useSearchParams()
+    const params = useSearch({from: RoutePath.AuthForgotPassword})
 
-    const code = params.get('code')!
-    const email = params.get('email')!
+    const code = params.code!
+    const email = params.email!
 
     const navigate = useNavigate()
 
     const continueTo = () => {
-        navigate(getAuthReturnPath(params.get('continueTo')))
+        navigate({href: getAuthReturnPath(params.continueTo)})
     }
 
     return (

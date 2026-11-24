@@ -1,16 +1,16 @@
+import { RoutePath } from '@/routes'
 import { useAuthStore } from "@/hooks/useStores"
-import { RoutePath, Routes } from "@/routes"
 import { LoginWidget } from "@/widgets/Login"
 import { useEffect } from "react"
-import { useNavigate, useSearchParams } from "react-router-dom"
+import { useNavigate, useSearch } from "@tanstack/react-router"
 import { getAuthReturnPath } from "./navigation"
 
 export const ConfirmEmailScreen = () => {
     const auth = useAuthStore()
-    const [params, _] = useSearchParams()
+    const params = useSearch({from: RoutePath.AuthConfirmEmail})
 
-    const code = params.get('code')
-    const userId = params.get('userId')
+    const code = params.code
+    const userId = params.userId
 
     const confirm = async () => {
         await auth.confirmEmail(userId!, code!)
@@ -25,7 +25,7 @@ export const ConfirmEmailScreen = () => {
     const navigate = useNavigate()
 
     const continueTo = () => {
-        navigate(getAuthReturnPath(params.get('continueTo')))
+        navigate({href: getAuthReturnPath(params.continueTo)})
     }
 
     return (

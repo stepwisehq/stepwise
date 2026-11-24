@@ -1,3 +1,4 @@
+import { RoutePath } from '@/routes'
 import { useContext, useState } from 'react'
 import DOMPurify from 'dompurify'
 import parse from 'html-react-parser'
@@ -13,7 +14,7 @@ import {
 } from 'react-aria-components'
 import { useAsyncList } from 'react-stately'
 import { IconSearch } from '@tabler/icons-react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@tanstack/react-router'
 
 import { OrgContext, useWorkspaceCtx } from '@/contexts'
 import { usePageCtx } from '@/stores/Page'
@@ -120,7 +121,7 @@ export function PageSearch({onPageSelected, ...props}: PageSearchProps) {
 
             workspaceCtx.loadActivePage(page.id)
             list.setFilterText('')
-            navigate(`/${page.orgId}/${page.workspaceId}/${page.id}`)
+            navigate({to: RoutePath.EditPage, params: {org: String(page.orgId), workspace: String(page.workspaceId), page: page.id}})
             onPageSelected?.()
         }}
     />

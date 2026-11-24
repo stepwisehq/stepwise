@@ -1,3 +1,4 @@
+import { RoutePath } from '@/routes'
 import { z } from 'zod'
 import { nanoid } from 'nanoid'
 import type { EditorState } from 'prosemirror-state'
@@ -115,7 +116,7 @@ export function createAssistantTools(root: RootStore, orgId: number) {
                 const [page] = root.pages.add(data)
                 workspace.setActivePage(page)
                 app.setScreen('page')
-                await app.router.navigate(`/${orgId}/${page.workspaceId}/${page.id}`)
+                await app.router.navigate({to: RoutePath.EditPage, params: {org: String(orgId), workspace: String(page.workspaceId), page: page.id}})
                 return { opened: true, pageId: page.id, name: page.name }
             },
         },
@@ -132,7 +133,7 @@ export function createAssistantTools(root: RootStore, orgId: number) {
                 workspace.setActiveWorkspace(target.id)
                 workspace.setActivePage(null)
                 app.setScreen('page')
-                await app.router.navigate(`/${orgId}/${target.id}`)
+                await app.router.navigate({to: RoutePath.EditPage, params: {org: String(orgId), workspace: String(target.id), page: undefined}})
                 return { opened: true, workspaceId: target.id, name: target.name }
             },
         },

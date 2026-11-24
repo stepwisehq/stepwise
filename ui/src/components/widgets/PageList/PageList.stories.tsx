@@ -1,8 +1,8 @@
+import { createStoryRouter, StoryRouter } from '@/stories/StoryRouter'
 import type { Meta, StoryObj } from '@storybook/react'
 import { expect, spyOn, userEvent, waitFor, within } from 'storybook/test'
 import { useState } from 'react'
 import { runInAction } from 'mobx'
-import { MemoryRouter, createMemoryRouter } from 'react-router-dom'
 
 import { PageList, DragPreview } from './PageList'
 import { OrgContext, RootContext, WorkspaceContext } from '@/contexts'
@@ -30,7 +30,7 @@ type InitialHierarchy = 'preloaded' | 'empty' | 'deep-link'
 
 function createFixture(initial: InitialHierarchy) {
     const client = new StepWiseClient(location.origin, {fetch: movePage})
-    const root = new RootStore(client, createMemoryRouter([{path: '*', element: null}]))
+    const root = new RootStore(client, createStoryRouter())
     runInAction(() => { root.orgCtx.orgId = 1 })
     root.workspaceCtx.setActiveWorkspace(1)
     root.workspaceCtx.setMode(WorkspaceMode.Write)
@@ -91,7 +91,7 @@ function PageListFixture({initial = 'preloaded'}: {initial?: InitialHierarchy}) 
         remount()
     }
 
-    return <MemoryRouter>
+    return <StoryRouter>
         <RootContext.Provider value={root}>
             <WorkspaceContext.Provider value={root.workspaceCtx}>
                 <OrgContext.Provider value={root.orgCtx}>
@@ -116,7 +116,7 @@ function PageListFixture({initial = 'preloaded'}: {initial?: InitialHierarchy}) 
                 </OrgContext.Provider>
             </WorkspaceContext.Provider>
         </RootContext.Provider>
-    </MemoryRouter>
+    </StoryRouter>
 }
 
 const meta = {

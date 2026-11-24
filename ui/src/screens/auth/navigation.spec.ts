@@ -7,6 +7,7 @@ describe('getAuthReturnPath', () => {
         ['/1/2/runbook?tab=history#step-2', '/1/2/runbook?tab=history#step-2'],
         ['/', '/'],
         [null, '/'],
+        [undefined, '/'],
         ['', '/'],
         ['https://example.com/steal', '/'],
         ['//example.com/steal', '/'],

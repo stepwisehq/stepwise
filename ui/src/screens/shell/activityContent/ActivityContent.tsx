@@ -1,5 +1,6 @@
+import { RoutePath } from '@/routes'
 import { useEffect, useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate } from "@tanstack/react-router"
 import humanizeDuration from "humanize-duration"
 import { observer } from "mobx-react-lite"
 import { IconLink } from "@tabler/icons-react"
@@ -80,7 +81,7 @@ const ActivityRow = observer( ({info}: {info: ActivityInfo}) => {
     return <Row key={step.id}>
         <Cell><SwButton appearance={isActive ? 'fill' : 'outline'} onPress={() => {
             workspaceCtx.loadActiveRunbookExecution(runbookExecutionId)
-            navigate(`/${workspaceCtx.orgCtx.orgId}/1/runbook-execution/${runbookExecutionId}`)
+            navigate({to: RoutePath.Execution, params: {org: String(workspaceCtx.orgCtx.orgId), workspace: "1", execution: runbookExecutionId}})
         }}><SwText>#{runbookExecutionId.split('-')[0]}</SwText><SwIcon icon={IconLink}/></SwButton></Cell>
         <Cell>{runbookName}</Cell>
         <Cell>{step.displayName}</Cell>

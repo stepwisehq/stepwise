@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { RootStore } from '@/stores/Root'
+import { RoutePath } from '@/routes'
 import { createAssistantTools } from './assistantTools'
 
 function setup() {
@@ -25,7 +26,10 @@ describe('assistant navigation', () => {
         expect(await tools.openPage.execute({ pageId: 'page-a' }, context())).toEqual({
             opened: true, pageId: 'page-a', name: 'Recovery',
         })
-        expect(root.app.router.navigate).toHaveBeenCalledWith('/1/10/page-a')
+        expect(root.app.router.navigate).toHaveBeenCalledWith({
+            to: RoutePath.EditPage,
+            params: { org: '1', workspace: '10', page: 'page-a' },
+        })
     })
 
     it('does not navigate when the organization changes during a page lookup', async () => {
