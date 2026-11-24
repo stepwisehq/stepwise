@@ -1,12 +1,6 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Asp.Versioning;
-using Asp.Versioning.ApiExplorer;
-using Microsoft.AspNetCore.OpenApi;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.OpenApi;
-using StepWise.OpenApi;
 
 namespace StepWise.Server.Test;
 
@@ -64,15 +58,6 @@ public class OpenApiIntegrationTests(ServerIntegrationFixture fixture)
         var document = await GetDocument("/swagger/1/swagger.json");
         var operations = GetOperations(document).ToArray();
         var parameters = document["components"]!["parameters"]!.AsObject();
-        var expectedApiVersion = JsonSerializer.SerializeToNode(new Dictionary<string, object>
-        {
-            ["name"] = "apiVersion",
-            ["in"] = "path",
-            ["description"] = "The API version",
-            ["required"] = true,
-            ["schema"] = new { type = "string", @default = "1" },
-            ["x-ms-client-default"] = "1",
-        });
         var expectedOrgId = JsonSerializer.SerializeToNode(new
         {
             name = "x-sw-org-id",
@@ -82,7 +67,8 @@ public class OpenApiIntegrationTests(ServerIntegrationFixture fixture)
             schema = new { type = "integer" },
         });
 
-        Assert.True(JsonNode.DeepEquals(expectedApiVersion, parameters["apiVersion"]));
+        Assert.False(parameters.ContainsKey("apiVersion"));
+        Assert.All(document["paths"]!.AsObject(), path => Assert.StartsWith("/api/v1/", path.Key));
         Assert.True(JsonNode.DeepEquals(expectedOrgId, parameters["orgId"]));
 
         foreach (var operation in operations.Select(item => item.Operation))
@@ -91,7 +77,7 @@ public class OpenApiIntegrationTests(ServerIntegrationFixture fixture)
                 .Select(parameter => parameter!["$ref"]?.GetValue<string>())
                 .Where(reference => reference is not null)
                 .ToHashSet();
-            Assert.Contains("#/components/parameters/apiVersion", references);
+            Assert.DoesNotContain("#/components/parameters/apiVersion", references);
             Assert.Contains("#/components/parameters/orgId", references);
         }
 
@@ -237,35 +223,6 @@ public class OpenApiIntegrationTests(ServerIntegrationFixture fixture)
         Assert.DoesNotContain("Swagger UI", await swaggerUi.Content.ReadAsStringAsync());
     }
 #endif
-
-    [Fact]
-    public async Task VersionMetadata_DeprecatedAndSunsetDescriptionIsPreserved()
-    {
-        var sunsetDate = new DateTimeOffset(2030, 1, 2, 0, 0, 0, TimeSpan.Zero);
-        var description = new ApiVersionDescription(
-            new ApiVersion(2),
-            "2",
-            deprecated: true,
-            new SunsetPolicy(sunsetDate));
-        var transformer = new StepWiseOpenApiTransformer(description);
-        var document = new OpenApiDocument
-        {
-            Info = new OpenApiInfo(),
-            Paths = new OpenApiPaths(),
-        };
-        var context = new OpenApiDocumentTransformerContext
-        {
-            ApplicationServices = new ServiceCollection().BuildServiceProvider(),
-            DescriptionGroups = [],
-            DocumentName = "2",
-        };
-
-        await transformer.TransformAsync(document, context, CancellationToken.None);
-
-        Assert.Equal("2", document.Info.Version);
-        Assert.Contains("This API version has been deprecated.", document.Info.Description);
-        Assert.Contains(sunsetDate.Date.ToShortDateString(), document.Info.Description);
-    }
 
 #if DEBUG
     private async Task<JsonObject> GetDocument(string path)

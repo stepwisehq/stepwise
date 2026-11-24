@@ -1,6 +1,5 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Asp.Versioning;
 using FluentValidation;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
@@ -38,15 +37,12 @@ public static class ApiConfiguration {
         });
         services.ConfigureHttpJsonOptions(options => ConfigureJson(options.SerializerOptions));
 
-        services.AddApiVersioning(options => {
-            options.DefaultApiVersion = new ApiVersion(1);
-            options.AssumeDefaultVersionWhenUnspecified = true;
-        }).AddMvc().AddApiExplorer().AddOpenApi(options => {
-            options.Document.OpenApiVersion = OpenApiSpecVersion.OpenApi3_0;
-            var transformer = new StepWiseOpenApiTransformer(options.Description);
-            options.Document.AddSchemaTransformer(transformer);
-            options.Document.AddOperationTransformer(transformer);
-            options.Document.AddDocumentTransformer(transformer);
+        services.AddOpenApi("1", options => {
+            options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_0;
+            var transformer = new StepWiseOpenApiTransformer();
+            options.AddSchemaTransformer(transformer);
+            options.AddOperationTransformer(transformer);
+            options.AddDocumentTransformer(transformer);
         });
         services.PostConfigureAll<OpenApiOptions>(options =>
             options.AddDocumentTransformer(new StepWiseOpenApiFinalizer()));
@@ -77,12 +73,9 @@ public static class ApiConfiguration {
     public static IApplicationBuilder UseStepWiseOpenApi(this WebApplication app) {
         app.MapGet("/swagger/v1/swagger.json", () => Results.Json(CreateLegacyV1Document()))
             .ExcludeFromDescription();
-        app.MapOpenApi("/swagger/{documentName}/swagger.json").WithDocumentPerVersion();
+        app.MapOpenApi("/swagger/{documentName}/swagger.json");
         app.UseSwaggerUI(options => {
-            foreach (var description in app.DescribeApiVersions()) {
-                var url = $"/swagger/{description.GroupName}/swagger.json";
-                options.SwaggerEndpoint(url, description.GroupName.ToUpperInvariant());
-            }
+            options.SwaggerEndpoint("/swagger/1/swagger.json", "1");
         });
         return app;
     }

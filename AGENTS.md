@@ -53,7 +53,7 @@ Implement the **best** solution, not the most defensive or enterprise-y one. We'
 
 # Agent Guidelines
 
-This is an ASP.NET Core web application using .NET 10, Blazor Server, Fluent UI, Entity Framework Core with PostgreSQL, and Microsoft.Extensions.AI.
+This is an ASP.NET Core web application using .NET 11, Blazor Server, Fluent UI, Entity Framework Core with PostgreSQL, and Microsoft.Extensions.AI.
 
 ## Key commands
 

@@ -11,14 +11,14 @@ using StepWise.Secrets;
 
 namespace StepWise.Server.Controllers;
 
-[Route("api/v{apiVersion:apiVersion}/[controller]")]
+[Route("api/v1/[controller]")]
 [ApiController]
 public class SecretsController(
         IOrgAccessor org,
         IAuthorizationService authorizationService,
         SecretService secrets) : ControllerBase {
 
-    [HttpGet("/api/v{apiVersion:apiVersion}/secrets", Name="SecretListInOrg")]
+    [HttpGet("/api/v1/secrets", Name="SecretListInOrg")]
     public async Task<ActionResult<List<SecretDto>>> ListOrgSecrets(CreateSecretDto dto)
     {
         var orgId = org.Id;
@@ -31,7 +31,7 @@ public class SecretsController(
     }
 
 
-    [HttpPost("/api/v{apiVersion:apiVersion}/secrets", Name="SecretCreateInOrg")]
+    [HttpPost("/api/v1/secrets", Name="SecretCreateInOrg")]
     [ProducesResponseType(typeof(bool), 201)]
     [ProducesDefaultResponseType(typeof(ErrorDto))]
     public async Task<IActionResult> CreateOrgSecret([Required]CreateSecretDto dto)
@@ -66,7 +66,7 @@ public class SecretsController(
         }
     }
 
-    [HttpDelete("/api/v{apiVersion:apiVersion}/secrets/{name:required}", Name="SecretDeleteInOrg")]
+    [HttpDelete("/api/v1/secrets/{name:required}", Name="SecretDeleteInOrg")]
     public async Task<ActionResult<bool>> DeleteOrgSecret([FromRoute]string name)
     {
         var orgId = org.Id;

@@ -9,7 +9,7 @@ using StepWise.Orchestration;
 
 namespace StepWise.Server.Controllers;
 
-[Route("api/v{apiVersion:apiVersion}/[controller]")]
+[Route("api/v1/[controller]")]
 [ApiController]
 public class OrgsController : ControllerBase {
     private readonly StepWiseDbContext _db;

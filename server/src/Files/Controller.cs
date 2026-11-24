@@ -11,7 +11,7 @@ using StepWise.Services.Storage;
 
 namespace StepWise.Server.Controllers;
 
-[Route("api/v{apiVersion:apiVersion}/[controller]")]
+[Route("api/v1/[controller]")]
 [ApiController]
 public class FilesController : ControllerBase {
     private readonly ILogger<OrgsController> _logger;
@@ -64,7 +64,7 @@ public class FilesController : ControllerBase {
     }
 
     [FileUpload]
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/[controller]", Name="FileCreateInOrg")]
+    [HttpPost("/api/v1/orgs/{orgId:int}/[controller]", Name="FileCreateInOrg")]
     public async Task<ActionResult<FileInfoDto>> PostFile(
         [FromRoute]int orgId,
         [FromHeader]FileCreateDto dto)

@@ -1,9 +1,6 @@
 using System.ComponentModel.DataAnnotations;
-using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
-using Asp.Versioning;
-using Asp.Versioning.ApiExplorer;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.OpenApi;
@@ -14,7 +11,7 @@ namespace StepWise.OpenApi;
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, Inherited = true)]
 public class FileUploadAttribute : Attribute;
 
-public class StepWiseOpenApiTransformer(ApiVersionDescription description) :
+public class StepWiseOpenApiTransformer :
     IOpenApiSchemaTransformer,
     IOpenApiOperationTransformer,
     IOpenApiDocumentTransformer
@@ -56,20 +53,6 @@ public class StepWiseOpenApiTransformer(ApiVersionDescription description) :
     {
         operation.Parameters ??= [];
 
-        var versionParameterIndex = operation.Parameters
-            .Select((parameter, index) => (parameter, index))
-            .FirstOrDefault(item => item.parameter is OpenApiParameter { Name: "apiVersion" }).index;
-
-        var versionReference = new OpenApiParameterReference("apiVersion", context.Document);
-        if (versionParameterIndex > 0 || operation.Parameters.FirstOrDefault() is OpenApiParameter { Name: "apiVersion" })
-        {
-            operation.Parameters[versionParameterIndex] = versionReference;
-        }
-        else
-        {
-            operation.Parameters.Add(versionReference);
-        }
-
         if (context.Description.ActionDescriptor.EndpointMetadata.OfType<FileUploadAttribute>().Any())
         {
             ConfigureUpload(operation);
@@ -85,35 +68,18 @@ public class StepWiseOpenApiTransformer(ApiVersionDescription description) :
         OpenApiDocumentTransformerContext context,
         CancellationToken cancellationToken)
     {
-        var version = description.ApiVersion.ToString();
         document.Info.Title = "StepWise API";
-        document.Info.Version = version;
-        document.Info.Description = BuildDescription(description);
-        ConfigureSharedParameters(document, version);
+        document.Info.Version = "1";
+        document.Info.Description = "Agile automation platform.";
+        ConfigureSharedParameters(document);
 
         return Task.CompletedTask;
     }
 
-    internal static void ConfigureSharedParameters(OpenApiDocument document, string version)
+    internal static void ConfigureSharedParameters(OpenApiDocument document)
     {
         document.Components ??= new OpenApiComponents();
         document.Components.Parameters ??= new Dictionary<string, IOpenApiParameter>();
-        document.Components.Parameters["apiVersion"] = new OpenApiParameter
-        {
-            Name = "apiVersion",
-            In = ParameterLocation.Path,
-            Description = "The API version",
-            Required = true,
-            Schema = new OpenApiSchema
-            {
-                Type = JsonSchemaType.String,
-                Default = JsonValue.Create(version),
-            },
-            Extensions = new Dictionary<string, IOpenApiExtension>
-            {
-                ["x-ms-client-default"] = new JsonNodeExtension(JsonValue.Create(version)!),
-            },
-        };
         document.Components.Parameters["orgId"] = new OpenApiParameter
         {
             Name = "x-sw-org-id",
@@ -161,7 +127,9 @@ public class StepWiseOpenApiTransformer(ApiVersionDescription description) :
         var paths = new OpenApiPaths();
         foreach (var path in document.Paths.OrderBy(item => GetTagRank(item.Value, tagRanks)))
         {
-            paths.Add(path.Key, path.Value);
+            var route = string.Join('/', path.Key.Split('/').Select(segment =>
+                segment.StartsWith('{') ? segment : segment.ToLowerInvariant()));
+            paths.Add(route, path.Value);
         }
 
         document.Paths = paths;
@@ -244,7 +212,7 @@ public class StepWiseOpenApiTransformer(ApiVersionDescription description) :
                     continue;
                 }
 
-                foreach (var mediaType in response.Content.Values)
+                foreach (var mediaType in response.Content.Values.OfType<OpenApiMediaType>())
                 {
                     if (mediaType.Schema is not null)
                     {
@@ -269,7 +237,7 @@ public class StepWiseOpenApiTransformer(ApiVersionDescription description) :
             return;
         }
 
-        foreach (var mediaType in requestBody.Content.Values)
+        foreach (var mediaType in requestBody.Content.Values.OfType<OpenApiMediaType>())
         {
             if (mediaType.Schema is not null)
             {
@@ -365,7 +333,7 @@ public class StepWiseOpenApiTransformer(ApiVersionDescription description) :
 
             if (requestBody.Content is not null)
             {
-                foreach (var mediaType in requestBody.Content.Values)
+                foreach (var mediaType in requestBody.Content.Values.OfType<OpenApiMediaType>())
                 {
                     if (mediaType.Schema is not null)
                     {
@@ -387,7 +355,7 @@ public class StepWiseOpenApiTransformer(ApiVersionDescription description) :
                 continue;
             }
 
-            foreach (var mediaType in response.Content.Values)
+            foreach (var mediaType in response.Content.Values.OfType<OpenApiMediaType>())
             {
                 if (mediaType.Schema is not null)
                 {
@@ -442,7 +410,13 @@ public class StepWiseOpenApiTransformer(ApiVersionDescription description) :
                 Properties = new Dictionary<string, IOpenApiSchema>
                 {
                     ["type"] = new OpenApiSchemaReference("InputType", document),
-                    ["value"] = new OpenApiSchema { Type = JsonSchemaType.Null },
+                    ["value"] = new OpenApiSchema
+                    {
+                        Extensions = new Dictionary<string, IOpenApiExtension>
+                        {
+                            ["nullable"] = new JsonNodeExtension(JsonValue.Create(true)!),
+                        },
+                    },
                 },
             };
         }
@@ -485,7 +459,15 @@ public class StepWiseOpenApiTransformer(ApiVersionDescription description) :
                 GetConcreteSchema(candidate) is { Properties: not null } schema &&
                 schema.Properties[propertyName] is OpenApiSchema property)
             {
-                property.Type = (property.Type ?? 0) | JsonSchemaType.Null;
+                if (property.Type is { } type)
+                {
+                    property.Type = type | JsonSchemaType.Null;
+                }
+                else
+                {
+                    property.Extensions ??= new Dictionary<string, IOpenApiExtension>();
+                    property.Extensions["nullable"] = new JsonNodeExtension(JsonValue.Create(true)!);
+                }
             }
         }
 
@@ -496,9 +478,9 @@ public class StepWiseOpenApiTransformer(ApiVersionDescription description) :
     {
         operation.RequestBody = new OpenApiRequestBody
         {
-            Content = new Dictionary<string, OpenApiMediaType>
+            Content = new Dictionary<string, IOpenApiMediaType>
             {
-                ["application/octet-stream"] = new()
+                ["application/octet-stream"] = new OpenApiMediaType()
                 {
                     Schema = new OpenApiSchema
                     {
@@ -536,41 +518,6 @@ public class StepWiseOpenApiTransformer(ApiVersionDescription description) :
             Required = true,
             Schema = new OpenApiSchema { Type = JsonSchemaType.String },
         });
-    }
-
-    private static string BuildDescription(ApiVersionDescription apiVersion)
-    {
-        var text = new StringBuilder("Agile automation platform.");
-
-        if (apiVersion.IsDeprecated)
-        {
-            text.Append(" This API version has been deprecated.");
-        }
-
-        if (apiVersion.SunsetPolicy is not { } policy)
-        {
-            return text.ToString();
-        }
-
-        if (policy.Date is DateTimeOffset date)
-        {
-            text.Append(" The API will be sunset on ")
-                .Append(date.Date.ToShortDateString())
-                .Append('.');
-        }
-
-        foreach (var link in policy.Links.Where(link => link.Type == "text/html"))
-        {
-            text.AppendLine().AppendLine();
-            if (link.Title.HasValue)
-            {
-                text.Append(link.Title.Value).Append(": ");
-            }
-
-            text.Append(link.LinkTarget.OriginalString);
-        }
-
-        return text.ToString();
     }
 }
 

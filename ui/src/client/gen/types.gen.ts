@@ -364,11 +364,6 @@ export type WorkspaceDto = {
 };
 
 /**
- * The API version
- */
-export type ApiVersion = string;
-
-/**
  * The Org ID
  */
 export type OrgId = number;

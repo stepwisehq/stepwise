@@ -33,7 +33,7 @@ public class OrchestrationController (
     IOrgAccessor org) : ControllerBase
 {
 
-    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{workflowId:Guid}", Name = "WorkflowGet")]
+    [HttpGet("/api/v1/orgs/{orgId:int}/workflows/{workflowId:Guid}", Name = "WorkflowGet")]
     public async Task<ActionResult<WorkflowDto>> GetStateMachine(int orgId, Guid workflowId, [FromQuery]int? revision) {
         var authResult = await authorizationService.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authResult.Succeeded) return Forbid();
@@ -55,7 +55,7 @@ public class OrchestrationController (
         return workflow.ToDto();
     }
 
-    [HttpPut("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{workflowId:Guid}", Name = "WorkflowUpdate")]
+    [HttpPut("/api/v1/orgs/{orgId:int}/workflows/{workflowId:Guid}", Name = "WorkflowUpdate")]
     public async Task<ActionResult<WorkflowDto>> PutStateMachine(int orgId, Guid workflowId, [Required]WorkflowCreateDto dto) {
         var authRes = await authorizationService.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authRes.Succeeded) return Forbid();
@@ -75,7 +75,7 @@ public class OrchestrationController (
         return workflow.ToDto();
     }
 
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows", Name = "WorkflowCreate")]
+    [HttpPost("/api/v1/orgs/{orgId:int}/workflows", Name = "WorkflowCreate")]
     public async Task<ActionResult<bool>> CreateWorkflow(int orgId, [Required]WorkflowCreateDto dto) {
         var authRes = await authorizationService.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authRes.Succeeded) return Forbid();
@@ -103,7 +103,7 @@ public class OrchestrationController (
         return true;
     }
 
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{id:Guid}/executions", Name = "ExecutionCreate")]
+    [HttpPost("/api/v1/orgs/{orgId:int}/workflows/{id:Guid}/executions", Name = "ExecutionCreate")]
     public async Task<ActionResult<ExecutionDto>> CreateExecution(int orgId, Guid id) {
         var authResult = await authorizationService.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authResult.Succeeded) return Forbid();
@@ -114,7 +114,7 @@ public class OrchestrationController (
         return run.ToDto();
     }
 
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:Guid}/stop", Name = "ExecutionStop")]
+    [HttpPost("/api/v1/orgs/{orgId:int}/executions/{executionId:Guid}/stop", Name = "ExecutionStop")]
     public async Task<ActionResult<bool>> StopExecution(int orgId, Guid executionId) {
         var authResult = await authorizationService.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authResult.Succeeded) return Forbid();
@@ -124,7 +124,7 @@ public class OrchestrationController (
         return true;
     }
 
-    [HttpGet("/api/v{apiVersion:apiVersion}/executions/{id:guid}", Name = "ExecutionGet")]
+    [HttpGet("/api/v1/executions/{id:guid}", Name = "ExecutionGet")]
     public async Task<ActionResult<ExecutionDto>> GetExecution(Guid id) {
         var authResult = await authorizationService.AuthorizeAsync(User, new OrgKey(org.Id), OrgOperations.Read);
         if (!authResult.Succeeded) return Forbid();
@@ -149,7 +149,7 @@ public class OrchestrationController (
         return dto;
     }
 
-    [HttpGet("/api/v{apiVersion:apiVersion}/executions/user", Name="ExecutionGetForUser")]
+    [HttpGet("/api/v1/executions/user", Name="ExecutionGetForUser")]
     public async Task<ActionResult<List<ExecutionDto>>> GetExecutionsForUser() {
         var orgId = org.Id;
         var authRes = await authorizationService.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
@@ -168,7 +168,7 @@ public class OrchestrationController (
         return executions.Select(e => e.ToDto()).ToList();
     }
 
-    [HttpGet("/api/v{apiVersion:apiVersion}/steps/user", Name="StepActivityGetForUser")]
+    [HttpGet("/api/v1/steps/user", Name="StepActivityGetForUser")]
     public async Task<ActionResult<List<StepActivityDto>>> GetStepActivityForUser() {
         var orgId = org.Id;
         var authRes = await authorizationService.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
@@ -199,7 +199,7 @@ public class OrchestrationController (
         return stepsWithRunbookExecution.Select(a => a.Step.ToStepActivityDto(a.Execution.Id, a.Page.Name)).ToList();
     }
 
-    // [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:guid}/responses", Name = "ExecutionResponseCreate")]
+    // [HttpPost("/api/v1/orgs/{orgId:int}/executions/{executionId:guid}/responses", Name = "ExecutionResponseCreate")]
     // public async Task<ActionResult<bool>> PostResponse(int orgId, Guid executionId, [Required]ResponseCreateDto dto) {
     //     var authResult = await authorizationService.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
     //     if (!authResult.Succeeded) return Forbid();
@@ -222,7 +222,7 @@ public class OrchestrationController (
     //     return true;
     // }
 
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:guid}/responses-bulk", Name = "ExecutionResponseBulkCreate")]
+    [HttpPost("/api/v1/orgs/{orgId:int}/executions/{executionId:guid}/responses-bulk", Name = "ExecutionResponseBulkCreate")]
     public async Task<ActionResult<bool>> PostBulkResponse(int orgId, Guid executionId, [Required]BulkResponseCreateDto dto) {
         var authResult = await authorizationService.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authResult.Succeeded) return Forbid();
@@ -233,7 +233,7 @@ public class OrchestrationController (
         return true;
     }
 
-    [HttpPost("/api/v{apiVersion:apiVersion}/executions/{executionId:guid}/review", Name = "ExecutionReviewCreate")]
+    [HttpPost("/api/v1/executions/{executionId:guid}/review", Name = "ExecutionReviewCreate")]
     public async Task<ActionResult<bool>> PostReview(Guid executionId, [Required]ReviewCreateDto dto) {
         var orgId = org.Id;
         var authResult = await authorizationService.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
@@ -247,7 +247,7 @@ public class OrchestrationController (
         return true;
     }
 
-    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/tasks", Name = "TaskList")]
+    [HttpGet("/api/v1/orgs/{orgId:int}/tasks", Name = "TaskList")]
     public async Task<ActionResult<List<TaskDto>>> ListTasks(int orgId) {
         var authResult = await authorizationService.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authResult.Succeeded) return Forbid();
@@ -260,7 +260,7 @@ public class OrchestrationController (
     }
 
     [FileUpload]
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:Guid}/attachments", Name="ExecutionAttachmentCreate")]
+    [HttpPost("/api/v1/orgs/{orgId:int}/executions/{executionId:Guid}/attachments", Name="ExecutionAttachmentCreate")]
     public async Task<ActionResult<ExecutionAttachmentDto>> CreateAttachment(
         [FromRoute][Required]int orgId,
         [FromRoute][Required]Guid executionId,
@@ -272,7 +272,7 @@ public class OrchestrationController (
     }
 
     [FileUpload]
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:Guid}/steps/{stepId:Guid}/attachments", Name="ExecutionStepAttachmentCreate")]
+    [HttpPost("/api/v1/orgs/{orgId:int}/executions/{executionId:Guid}/steps/{stepId:Guid}/attachments", Name="ExecutionStepAttachmentCreate")]
     public async Task<ActionResult<ExecutionAttachmentDto>> CreateStepAttachment(
         [FromRoute][Required]int orgId,
         [FromRoute][Required]Guid executionId,
@@ -284,7 +284,7 @@ public class OrchestrationController (
         return await _CreateStepAttachment(orgId, dto, executionId, stepId);
     }
 
-    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:Guid}/attachments", Name="ExecutionAttachmentList")]
+    [HttpGet("/api/v1/orgs/{orgId:int}/executions/{executionId:Guid}/attachments", Name="ExecutionAttachmentList")]
     public async Task<ActionResult<List<ExecutionAttachmentDto>>> ListAttachments(
         [FromRoute][Required]int orgId,
         [FromRoute][Required]Guid executionId)
@@ -312,7 +312,7 @@ public class OrchestrationController (
         }).ToList();
     }
 
-    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/executions/{executionId:Guid}/steps/{stepId:Guid}/attachments", Name="ExecutionStepAttachmentList")]
+    [HttpGet("/api/v1/orgs/{orgId:int}/executions/{executionId:Guid}/steps/{stepId:Guid}/attachments", Name="ExecutionStepAttachmentList")]
     public async Task<ActionResult<List<ExecutionAttachmentDto>>> ListStepAttachments(
         [FromRoute][Required]int orgId,
         [FromRoute][Required]Guid executionId,
@@ -341,7 +341,7 @@ public class OrchestrationController (
         }).ToList();
     }
 
-    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/workflows/{workflowId:Guid}/timings", Name="WorkflowHistoryGet")]
+    [HttpGet("/api/v1/orgs/{orgId:int}/workflows/{workflowId:Guid}/timings", Name="WorkflowHistoryGet")]
     public async Task<ActionResult<List<ExecutionReportDto>>> GetWorkflowHistory(int orgId, Guid workflowId) {
         var authRes = await authorizationService.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authRes.Succeeded) return Forbid();

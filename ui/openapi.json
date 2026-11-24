@@ -1,17 +1,6 @@
 {
   "components": {
     "parameters": {
-      "apiVersion": {
-        "description": "The API version",
-        "in": "path",
-        "name": "apiVersion",
-        "required": true,
-        "schema": {
-          "default": "1",
-          "type": "string"
-        },
-        "x-ms-client-default": "1"
-      },
       "orgId": {
         "description": "The Org ID",
         "in": "header",
@@ -1381,13 +1370,10 @@
   },
   "openapi": "3.0.4",
   "paths": {
-    "/api/v{apiVersion}/auth": {
+    "/api/v1/auth": {
       "get": {
         "operationId": "AuthGet",
         "parameters": [
-          {
-            "$ref": "#/components/parameters/apiVersion"
-          },
           {
             "$ref": "#/components/parameters/orgId"
           }
@@ -1419,13 +1405,10 @@
         ]
       }
     },
-    "/api/v{apiVersion}/auth/dev-login": {
+    "/api/v1/auth/dev-login": {
       "post": {
         "operationId": "AuthDevelopmentLogin",
         "parameters": [
-          {
-            "$ref": "#/components/parameters/apiVersion"
-          },
           {
             "$ref": "#/components/parameters/orgId"
           }
@@ -1517,7 +1500,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/auth/external-callback": {
+    "/api/v1/auth/external-callback": {
       "get": {
         "operationId": "AuthRemoteCallback",
         "parameters": [
@@ -1527,9 +1510,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -1545,13 +1525,10 @@
         ]
       }
     },
-    "/api/v{apiVersion}/auth/login": {
+    "/api/v1/auth/login": {
       "post": {
         "operationId": "AuthLogin",
         "parameters": [
-          {
-            "$ref": "#/components/parameters/apiVersion"
-          },
           {
             "$ref": "#/components/parameters/orgId"
           }
@@ -1643,7 +1620,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/auth/login-external": {
+    "/api/v1/auth/login-external": {
       "post": {
         "operationId": "AuthLoginExternal",
         "parameters": [
@@ -1662,9 +1639,6 @@
             }
           },
           {
-            "$ref": "#/components/parameters/apiVersion"
-          },
-          {
             "$ref": "#/components/parameters/orgId"
           }
         ],
@@ -1678,13 +1652,10 @@
         ]
       }
     },
-    "/api/v{apiVersion}/auth/logout": {
+    "/api/v1/auth/logout": {
       "post": {
         "operationId": "AuthLogout",
         "parameters": [
-          {
-            "$ref": "#/components/parameters/apiVersion"
-          },
           {
             "$ref": "#/components/parameters/orgId"
           }
@@ -1716,7 +1687,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/auth/password/forgot": {
+    "/api/v1/auth/password/forgot": {
       "post": {
         "operationId": "AuthPasswordForgot",
         "parameters": [
@@ -1729,9 +1700,6 @@
             }
           },
           {
-            "$ref": "#/components/parameters/apiVersion"
-          },
-          {
             "$ref": "#/components/parameters/orgId"
           }
         ],
@@ -1762,7 +1730,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/auth/password/reset": {
+    "/api/v1/auth/password/reset": {
       "post": {
         "operationId": "AuthPasswordReset",
         "parameters": [
@@ -1791,9 +1759,6 @@
             }
           },
           {
-            "$ref": "#/components/parameters/apiVersion"
-          },
-          {
             "$ref": "#/components/parameters/orgId"
           }
         ],
@@ -1824,13 +1789,10 @@
         ]
       }
     },
-    "/api/v{apiVersion}/auth/registration": {
+    "/api/v1/auth/registration": {
       "post": {
         "operationId": "AuthRegister",
         "parameters": [
-          {
-            "$ref": "#/components/parameters/apiVersion"
-          },
           {
             "$ref": "#/components/parameters/orgId"
           }
@@ -1902,7 +1864,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/auth/registration/confirmation": {
+    "/api/v1/auth/registration/confirmation": {
       "get": {
         "operationId": "AuthEmailConfirm",
         "parameters": [
@@ -1921,9 +1883,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -1976,7 +1935,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/docs/{docId}/material": {
+    "/api/v1/docs/{docId}/material": {
       "get": {
         "operationId": "DocMaterialGet",
         "parameters": [
@@ -1996,9 +1955,6 @@
               "format": "int32",
               "type": "integer"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -2031,13 +1987,10 @@
         ]
       }
     },
-    "/api/v{apiVersion}/executions/user": {
+    "/api/v1/executions/user": {
       "get": {
         "operationId": "ExecutionGetForUser",
         "parameters": [
-          {
-            "$ref": "#/components/parameters/apiVersion"
-          },
           {
             "$ref": "#/components/parameters/orgId"
           }
@@ -2078,7 +2031,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/executions/{executionId}/review": {
+    "/api/v1/executions/{executionId}/review": {
       "post": {
         "operationId": "ExecutionReviewCreate",
         "parameters": [
@@ -2090,9 +2043,6 @@
               "format": "uuid",
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -2145,7 +2095,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/executions/{id}": {
+    "/api/v1/executions/{id}": {
       "get": {
         "operationId": "ExecutionGet",
         "parameters": [
@@ -2157,9 +2107,6 @@
               "format": "uuid",
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -2192,7 +2139,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}": {
+    "/api/v1/orgs/{orgId}": {
       "get": {
         "operationId": "OrgGetById",
         "parameters": [
@@ -2204,9 +2151,6 @@
               "format": "int32",
               "type": "integer"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -2239,7 +2183,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/docs/{docId}/attachments": {
+    "/api/v1/orgs/{orgId}/docs/{docId}/attachments": {
       "post": {
         "operationId": "DocAttachmentCreate",
         "parameters": [
@@ -2260,9 +2204,6 @@
               "format": "uuid",
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "in": "header",
@@ -2329,7 +2270,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/docs/{docId}/publication": {
+    "/api/v1/orgs/{orgId}/docs/{docId}/publication": {
       "post": {
         "operationId": "DocPublish",
         "parameters": [
@@ -2350,9 +2291,6 @@
               "format": "int32",
               "type": "integer"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -2385,7 +2323,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/attachments": {
+    "/api/v1/orgs/{orgId}/executions/{executionId}/attachments": {
       "get": {
         "operationId": "ExecutionAttachmentList",
         "parameters": [
@@ -2406,9 +2344,6 @@
               "format": "uuid",
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -2471,9 +2406,6 @@
             }
           },
           {
-            "$ref": "#/components/parameters/apiVersion"
-          },
-          {
             "in": "header",
             "name": "Content-Type",
             "required": true,
@@ -2538,7 +2470,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/responses-bulk": {
+    "/api/v1/orgs/{orgId}/executions/{executionId}/responses-bulk": {
       "post": {
         "operationId": "ExecutionResponseBulkCreate",
         "parameters": [
@@ -2559,9 +2491,6 @@
               "format": "uuid",
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -2614,7 +2543,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/steps/{stepId}/attachments": {
+    "/api/v1/orgs/{orgId}/executions/{executionId}/steps/{stepId}/attachments": {
       "get": {
         "operationId": "ExecutionStepAttachmentList",
         "parameters": [
@@ -2644,9 +2573,6 @@
               "format": "uuid",
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -2718,9 +2644,6 @@
             }
           },
           {
-            "$ref": "#/components/parameters/apiVersion"
-          },
-          {
             "in": "header",
             "name": "Content-Type",
             "required": true,
@@ -2785,7 +2708,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/executions/{executionId}/stop": {
+    "/api/v1/orgs/{orgId}/executions/{executionId}/stop": {
       "post": {
         "operationId": "ExecutionStop",
         "parameters": [
@@ -2806,9 +2729,6 @@
               "format": "uuid",
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -2841,7 +2761,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/files": {
+    "/api/v1/orgs/{orgId}/files": {
       "post": {
         "operationId": "FileCreateInOrg",
         "parameters": [
@@ -2853,9 +2773,6 @@
               "format": "int32",
               "type": "integer"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "in": "header",
@@ -2922,7 +2839,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/pages": {
+    "/api/v1/orgs/{orgId}/pages": {
       "get": {
         "operationId": "PageListByOrg",
         "parameters": [
@@ -2934,9 +2851,6 @@
               "format": "int32",
               "type": "integer"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -2978,7 +2892,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/pages/search": {
+    "/api/v1/orgs/{orgId}/pages/search": {
       "get": {
         "operationId": "PageSearch",
         "parameters": [
@@ -3000,9 +2914,6 @@
             }
           },
           {
-            "$ref": "#/components/parameters/apiVersion"
-          },
-          {
             "$ref": "#/components/parameters/orgId"
           }
         ],
@@ -3042,7 +2953,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/pages/{pageId}": {
+    "/api/v1/orgs/{orgId}/pages/{pageId}": {
       "delete": {
         "operationId": "PageDelete",
         "parameters": [
@@ -3063,9 +2974,6 @@
               "format": "uuid",
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -3100,9 +3008,6 @@
               "format": "uuid",
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -3156,9 +3061,6 @@
             }
           },
           {
-            "$ref": "#/components/parameters/apiVersion"
-          },
-          {
             "$ref": "#/components/parameters/orgId"
           }
         ],
@@ -3209,7 +3111,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/pages/{pageId}/execute": {
+    "/api/v1/orgs/{orgId}/pages/{pageId}/execute": {
       "post": {
         "operationId": "PageExecute",
         "parameters": [
@@ -3232,9 +3134,6 @@
             }
           },
           {
-            "$ref": "#/components/parameters/apiVersion"
-          },
-          {
             "$ref": "#/components/parameters/orgId"
           }
         ],
@@ -3265,7 +3164,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/pages/{pageId}/executions": {
+    "/api/v1/orgs/{orgId}/pages/{pageId}/executions": {
       "get": {
         "operationId": "RunbookExecutionList",
         "parameters": [
@@ -3288,9 +3187,6 @@
             }
           },
           {
-            "$ref": "#/components/parameters/apiVersion"
-          },
-          {
             "$ref": "#/components/parameters/orgId"
           }
         ],
@@ -3330,7 +3226,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/pages/{pageId}/move": {
+    "/api/v1/orgs/{orgId}/pages/{pageId}/move": {
       "post": {
         "operationId": "PageMove",
         "parameters": [
@@ -3351,9 +3247,6 @@
               "format": "uuid",
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -3406,7 +3299,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/pages/{pageId}/path": {
+    "/api/v1/orgs/{orgId}/pages/{pageId}/path": {
       "get": {
         "operationId": "PagePath",
         "parameters": [
@@ -3429,9 +3322,6 @@
             }
           },
           {
-            "$ref": "#/components/parameters/apiVersion"
-          },
-          {
             "$ref": "#/components/parameters/orgId"
           }
         ],
@@ -3445,7 +3335,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/pages/{pageId}/publish": {
+    "/api/v1/orgs/{orgId}/pages/{pageId}/publish": {
       "post": {
         "operationId": "PagePublish",
         "parameters": [
@@ -3468,9 +3358,6 @@
             }
           },
           {
-            "$ref": "#/components/parameters/apiVersion"
-          },
-          {
             "$ref": "#/components/parameters/orgId"
           }
         ],
@@ -3501,7 +3388,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/runbook-executions/{executionId}": {
+    "/api/v1/orgs/{orgId}/runbook-executions/{executionId}": {
       "get": {
         "operationId": "RunbookExecutionGet",
         "parameters": [
@@ -3524,9 +3411,6 @@
             }
           },
           {
-            "$ref": "#/components/parameters/apiVersion"
-          },
-          {
             "$ref": "#/components/parameters/orgId"
           }
         ],
@@ -3557,7 +3441,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/status": {
+    "/api/v1/orgs/{orgId}/status": {
       "get": {
         "operationId": "OrgGetStatus",
         "parameters": [
@@ -3569,9 +3453,6 @@
               "format": "int32",
               "type": "integer"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -3604,7 +3485,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/tasks": {
+    "/api/v1/orgs/{orgId}/tasks": {
       "get": {
         "operationId": "TaskList",
         "parameters": [
@@ -3616,9 +3497,6 @@
               "format": "int32",
               "type": "integer"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -3660,7 +3538,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/users": {
+    "/api/v1/orgs/{orgId}/users": {
       "post": {
         "operationId": "UserList",
         "parameters": [
@@ -3679,9 +3557,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -3723,7 +3598,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/workflows": {
+    "/api/v1/orgs/{orgId}/workflows": {
       "post": {
         "operationId": "WorkflowCreate",
         "parameters": [
@@ -3735,9 +3610,6 @@
               "format": "int32",
               "type": "integer"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -3790,7 +3662,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/workflows/{id}/executions": {
+    "/api/v1/orgs/{orgId}/workflows/{id}/executions": {
       "post": {
         "operationId": "ExecutionCreate",
         "parameters": [
@@ -3811,9 +3683,6 @@
               "format": "uuid",
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -3846,7 +3715,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/workflows/{workflowId}": {
+    "/api/v1/orgs/{orgId}/workflows/{workflowId}": {
       "get": {
         "operationId": "WorkflowGet",
         "parameters": [
@@ -3875,9 +3744,6 @@
               "format": "int32",
               "type": "integer"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -3931,9 +3797,6 @@
             }
           },
           {
-            "$ref": "#/components/parameters/apiVersion"
-          },
-          {
             "$ref": "#/components/parameters/orgId"
           }
         ],
@@ -3984,7 +3847,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/workflows/{workflowId}/timings": {
+    "/api/v1/orgs/{orgId}/workflows/{workflowId}/timings": {
       "get": {
         "operationId": "WorkflowHistoryGet",
         "parameters": [
@@ -4005,9 +3868,6 @@
               "format": "uuid",
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -4049,7 +3909,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/workspaces": {
+    "/api/v1/orgs/{orgId}/workspaces": {
       "post": {
         "operationId": "WorkspaceCreate",
         "parameters": [
@@ -4061,9 +3921,6 @@
               "format": "int32",
               "type": "integer"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -4118,7 +3975,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{orgId}/{workspaceId}/pages": {
+    "/api/v1/orgs/{orgId}/{workspaceId}/pages": {
       "get": {
         "operationId": "PageListByOrgAndWorkspace",
         "parameters": [
@@ -4139,9 +3996,6 @@
               "format": "int32",
               "type": "integer"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -4204,9 +4058,6 @@
             }
           },
           {
-            "$ref": "#/components/parameters/apiVersion"
-          },
-          {
             "$ref": "#/components/parameters/orgId"
           }
         ],
@@ -4257,7 +4108,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/orgs/{org}/workspaces": {
+    "/api/v1/orgs/{org}/workspaces": {
       "get": {
         "operationId": "WorkspaceList",
         "parameters": [
@@ -4269,9 +4120,6 @@
               "format": "int32",
               "type": "integer"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -4315,13 +4163,10 @@
         ]
       }
     },
-    "/api/v{apiVersion}/secrets": {
+    "/api/v1/secrets": {
       "get": {
         "operationId": "SecretListInOrg",
         "parameters": [
-          {
-            "$ref": "#/components/parameters/apiVersion"
-          },
           {
             "$ref": "#/components/parameters/orgId"
           }
@@ -4383,9 +4228,6 @@
       "post": {
         "operationId": "SecretCreateInOrg",
         "parameters": [
-          {
-            "$ref": "#/components/parameters/apiVersion"
-          },
           {
             "$ref": "#/components/parameters/orgId"
           }
@@ -4457,7 +4299,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/secrets/{name}": {
+    "/api/v1/secrets/{name}": {
       "delete": {
         "operationId": "SecretDeleteInOrg",
         "parameters": [
@@ -4468,9 +4310,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -4503,13 +4342,10 @@
         ]
       }
     },
-    "/api/v{apiVersion}/steps/user": {
+    "/api/v1/steps/user": {
       "get": {
         "operationId": "StepActivityGetForUser",
         "parameters": [
-          {
-            "$ref": "#/components/parameters/apiVersion"
-          },
           {
             "$ref": "#/components/parameters/orgId"
           }
@@ -4550,7 +4386,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/user/orgs": {
+    "/api/v1/user/orgs": {
       "post": {
         "operationId": "UserOrgList",
         "parameters": [
@@ -4568,9 +4404,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -4612,7 +4445,7 @@
         ]
       }
     },
-    "/api/v{apiVersion}/workspaces/{workspaceId}": {
+    "/api/v1/workspaces/{workspaceId}": {
       "get": {
         "operationId": "WorkspaceGet",
         "parameters": [
@@ -4624,9 +4457,6 @@
               "format": "int32",
               "type": "integer"
             }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
           },
           {
             "$ref": "#/components/parameters/orgId"
@@ -4672,9 +4502,6 @@
             }
           },
           {
-            "$ref": "#/components/parameters/apiVersion"
-          },
-          {
             "$ref": "#/components/parameters/orgId"
           }
         ],
@@ -4708,34 +4535,5 @@
         ]
       }
     }
-  },
-  "tags": [
-    {
-      "name": "Auth"
-    },
-    {
-      "name": "Users"
-    },
-    {
-      "name": "Docs"
-    },
-    {
-      "name": "Files"
-    },
-    {
-      "name": "Orchestration"
-    },
-    {
-      "name": "Orgs"
-    },
-    {
-      "name": "Pages"
-    },
-    {
-      "name": "Secrets"
-    },
-    {
-      "name": "Workspaces"
-    }
-  ]
+  }
 }

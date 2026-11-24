@@ -21,7 +21,7 @@ public class PagesController(
     IAuthorizationService auth,
     DocService docs) : ControllerBase {
 
-    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/pages", Name = "PageListByOrg")]
+    [HttpGet("/api/v1/orgs/{orgId:int}/pages", Name = "PageListByOrg")]
     public async Task<ActionResult<IEnumerable<PageDto>>> ListByOrg(int orgId) {
         if (!await IsAuthorized(orgId, PageOperations.List)) return Forbid();
         var results = await db.Pages.Where(page => page.OrgId == orgId)
@@ -29,7 +29,7 @@ public class PagesController(
         return results.Select(PageDto.FromEntity).ToList();
     }
 
-    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/{workspaceId:int}/pages", Name = "PageListByOrgAndWorkspace")]
+    [HttpGet("/api/v1/orgs/{orgId:int}/{workspaceId:int}/pages", Name = "PageListByOrgAndWorkspace")]
     public async Task<ActionResult<IEnumerable<PageDto>>> ListByOrgAndWorkspace(int orgId, int workspaceId) {
         if (!await IsAuthorized(orgId, PageOperations.List)) return Forbid();
         var results = await db.Pages.Where(page => page.OrgId == orgId && page.WorkspaceId == workspaceId)
@@ -37,7 +37,7 @@ public class PagesController(
         return results.Select(PageDto.FromEntity).ToList();
     }
 
-    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/pages/{pageId:Guid}", Name = "PageGet")]
+    [HttpGet("/api/v1/orgs/{orgId:int}/pages/{pageId:Guid}", Name = "PageGet")]
     public async Task<ActionResult<PageDto>> Get(int orgId, Guid pageId, CancellationToken cancellationToken) {
         try {
             var page = await pages.Get(orgId, pageId, cancellationToken);
@@ -47,7 +47,7 @@ public class PagesController(
         }
     }
 
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/{workspaceId:int}/pages", Name = "PageCreate")]
+    [HttpPost("/api/v1/orgs/{orgId:int}/{workspaceId:int}/pages", Name = "PageCreate")]
     [ProducesResponseType(typeof(PageDto), 201)]
     public async Task<ActionResult<PageDto>> Create(int orgId, int workspaceId, [Required] PageCreateDto dto) {
         if (!await IsAuthorized(orgId, PageOperations.Create)) return Forbid();
@@ -82,7 +82,7 @@ public class PagesController(
         return CreatedAtAction(nameof(Get), new { orgId, pageId = page.Id }, PageDto.FromEntity(page));
     }
 
-    [HttpPut("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/pages/{pageId:Guid}", Name = "PageUpdate")]
+    [HttpPut("/api/v1/orgs/{orgId:int}/pages/{pageId:Guid}", Name = "PageUpdate")]
     public async Task<ActionResult<PageDto>> Update(int orgId, Guid pageId, [Required] PageUpdateDto dto, CancellationToken cancellationToken) {
         if (!await IsAuthorized(orgId, PageOperations.List)) return Forbid();
         var page = await FindPage(orgId, pageId);
@@ -94,7 +94,7 @@ public class PagesController(
         return PageDto.FromEntity(page);
     }
 
-    [HttpDelete("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/pages/{pageId:Guid}", Name = "PageDelete")]
+    [HttpDelete("/api/v1/orgs/{orgId:int}/pages/{pageId:Guid}", Name = "PageDelete")]
     public async Task<IActionResult> Delete(int orgId, Guid pageId, CancellationToken cancellationToken) {
         if (!await IsAuthorized(orgId, PageOperations.List)) return Forbid();
         var page = await FindPage(orgId, pageId);
@@ -104,7 +104,7 @@ public class PagesController(
         return Ok();
     }
 
-    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/pages/{pageId:Guid}/path", Name = "PagePath")]
+    [HttpGet("/api/v1/orgs/{orgId:int}/pages/{pageId:Guid}/path", Name = "PagePath")]
     public async Task<ActionResult<object>> GetPath(int orgId, Guid pageId) {
         if (!await IsAuthorized(orgId, PageOperations.List)) return Forbid();
         var page = await FindPage(orgId, pageId);
@@ -113,7 +113,7 @@ public class PagesController(
             ancestor => ancestor.OrgId == orgId && ancestor.WorkspaceId == page.WorkspaceId);
     }
 
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/pages/{pageId:Guid}/move", Name = "PageMove")]
+    [HttpPost("/api/v1/orgs/{orgId:int}/pages/{pageId:Guid}/move", Name = "PageMove")]
     public async Task<ActionResult<PageDto>> Move(int orgId, Guid pageId, [Required] PageMoveDto dto) {
         if (!await IsAuthorized(orgId, PageOperations.List)) return Forbid();
         var page = await FindPage(orgId, pageId);
@@ -151,7 +151,7 @@ public class PagesController(
         return PageDto.FromEntity(page);
     }
 
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/pages/{pageId:Guid}/publish", Name = "PagePublish")]
+    [HttpPost("/api/v1/orgs/{orgId:int}/pages/{pageId:Guid}/publish", Name = "PagePublish")]
     public async Task<ActionResult<PagePublicationDto>> Publish(int orgId, Guid pageId, CancellationToken cancellationToken) {
         if (!await IsAuthorized(orgId, PageOperations.List)) return Forbid();
         var page = await FindPage(orgId, pageId);
@@ -164,7 +164,7 @@ public class PagesController(
         }
     }
 
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/pages/{pageId:Guid}/execute", Name = "PageExecute")]
+    [HttpPost("/api/v1/orgs/{orgId:int}/pages/{pageId:Guid}/execute", Name = "PageExecute")]
     public async Task<ActionResult<RunbookExecutionDto>> Execute(int orgId, Guid pageId, CancellationToken cancellationToken) {
         if (!await IsAuthorized(orgId, PageOperations.List)) return Forbid();
         var page = await FindPage(orgId, pageId);
@@ -178,7 +178,7 @@ public class PagesController(
         }
     }
 
-    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/runbook-executions/{executionId:Guid}", Name = "RunbookExecutionGet")]
+    [HttpGet("/api/v1/orgs/{orgId:int}/runbook-executions/{executionId:Guid}", Name = "RunbookExecutionGet")]
     public async Task<ActionResult<RunbookExecutionDto>> GetRunbookExecution(int orgId, Guid executionId) {
         if (!await IsAuthorized(orgId, PageOperations.List)) return Forbid();
         var execution = await db.RunbookExecutions
@@ -190,7 +190,7 @@ public class PagesController(
         return execution is null ? NotFound() : RunbookExecutionDto.FromEntity(execution);
     }
 
-    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/pages/{pageId:Guid}/executions", Name = "RunbookExecutionList")]
+    [HttpGet("/api/v1/orgs/{orgId:int}/pages/{pageId:Guid}/executions", Name = "RunbookExecutionList")]
     public async Task<ActionResult<List<RunbookExecutionDto>>> ListRunbookExecutions(int orgId, Guid pageId) {
         if (!await IsAuthorized(orgId, PageOperations.List)) return Forbid();
         if (await FindPage(orgId, pageId) is null) return NotFound();
@@ -201,7 +201,7 @@ public class PagesController(
         return executions.Select(RunbookExecutionDto.FromEntity).ToList();
     }
 
-    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/pages/search", Name = "PageSearch")]
+    [HttpGet("/api/v1/orgs/{orgId:int}/pages/search", Name = "PageSearch")]
     public Task<List<PageFtsDto>> Search(int orgId, [Required, FromQuery] string search, CancellationToken cancellationToken) =>
         pages.Search(orgId, search, cancellationToken);
 

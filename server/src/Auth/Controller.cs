@@ -1,4 +1,3 @@
-using Asp.Versioning;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Http.Extensions;
@@ -25,7 +24,7 @@ using StepWise.Auth;
 namespace StepWise.Server.Controllers;
 
 [AllowAnonymous]
-[Route("api/v{apiVersion:apiVersion}/[controller]")]
+[Route("api/v1/[controller]")]
 [ApiController]
 public class AuthController(
     StepWiseDbContext db,
@@ -43,7 +42,7 @@ public class AuthController(
 
     [AllowAnonymous]
     [HttpGet(Name = "AuthGet")]
-    public async Task<ActionResult<AuthInfoDto>> GetAuth([FromServices]ApiVersion apiVersion) {
+    public async Task<ActionResult<AuthInfoDto>> GetAuth() {
         var authInfo = new AuthInfoDto();
 
         authInfo.Methods.Add(new() { Provider = "Password"});

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>aspnet-stepwise-9119BFF7-0D47-4FA0-869B-BBCE94AE9971</UserSecretsId>
@@ -19,13 +19,10 @@
   <ItemGroup>
     <PackageReference Include="Amazon.AspNetCore.DataProtection.SSM" />
     <PackageReference Include="AngleSharp" />
-    <PackageReference Include="Asp.Versioning.Mvc" />
-    <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" />
-    <PackageReference Include="Asp.Versioning.OpenApi" />
     <PackageReference Include="Docker.DotNet" VersionOverride="3.125.15" />
-    <PackageReference Include="EFCore.NamingConventions" VersionOverride="10.0.1" />
+    <PackageReference Include="EFCore.NamingConventions" VersionOverride="11.0.0" />
     <PackageReference Include="FastBertTokenizer" />
-    <PackageReference Include="FlexLabs.EntityFrameworkCore.Upsert" VersionOverride="10.1.0" />
+    <PackageReference Include="FlexLabs.EntityFrameworkCore.Upsert" VersionOverride="11.0.0" />
     <PackageReference Include="FluentValidation" VersionOverride="11.6.0" />
     <PackageReference Include="Fluid.Core" />
     <PackageReference Include="GitVersion.MsBuild" VersionOverride="5.12.0">
@@ -35,22 +32,22 @@
     <PackageReference Include="JsonPath.Net" />
     <PackageReference Include="KubernetesClient" VersionOverride="17.0.14" />
     <PackageReference Include="LexoRank" VersionOverride="1.0.10" />
-    <PackageReference Include="linq2db.EntityFrameworkCore" VersionOverride="10.5.0" />
+    <PackageReference Include="linq2db.EntityFrameworkCore" VersionOverride="11.0.0" />
     <PackageReference Include="MailKit" VersionOverride="4.16.0" />
     <PackageReference Include="Markdig" />
     <PackageReference Include="Microsoft.Agents.AI.Hosting.AGUI.AspNetCore" />
     <PackageReference Include="Microsoft.Extensions.AI.OpenAI" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" VersionOverride="10.0.11" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" VersionOverride="11.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" VersionOverride="10.0.11" />
-    <PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" VersionOverride="10.0.11" />
-    <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" VersionOverride="10.0.11" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" VersionOverride="10.0.11" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.UI" VersionOverride="10.0.11" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" VersionOverride="11.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" VersionOverride="11.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" VersionOverride="11.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" VersionOverride="11.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.UI" VersionOverride="11.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="ModelContextProtocol.AspNetCore" />
     <PackageReference Include="MudBlazor" VersionOverride="6.12.0" />
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" VersionOverride="10.0.3" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" VersionOverride="11.0.0" />
     <PackageReference Include="ObjectDumper.NET" VersionOverride="3.5.6" />
     <PackageReference Include="OpenAI" />
     <PackageReference Include="PolyJson" VersionOverride="1.4.0" />
@@ -83,8 +80,8 @@
 
   <!-- Do not include design-time assemblies in release builds. -->
   <ItemGroup Condition="'$(Configuration)' != 'Release'">
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" VersionOverride="10.0.11" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" VersionOverride="10.0.11">
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" VersionOverride="11.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" VersionOverride="11.0.0">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>

@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace StepWise.Server.Controllers;
 
-[Route("api/v{apiVersion:apiVersion}/[controller]")]
+[Route("api/v1/[controller]")]
 [ApiController]
 public class UsersController : ControllerBase {
     private readonly ILogger<OrgsController> _logger;
@@ -36,7 +36,7 @@ public class UsersController : ControllerBase {
         _linkGen = linkGen;
     }
 
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/users", Name = "UserList")]
+    [HttpPost("/api/v1/orgs/{orgId:int}/users", Name = "UserList")]
     public async Task<ActionResult<List<UserDto>>> ListOrgUsers(int orgId, [FromQuery]string? query) {
         var authResult = await _auth.AuthorizeAsync(User, new OrgKey(orgId), OrgOperations.Read);
         if (!authResult.Succeeded) return Forbid();
@@ -49,7 +49,7 @@ public class UsersController : ControllerBase {
         return dbUsers.Select(u => UserDto.FromEntity(u)).ToList();
     }
 
-    [HttpPost("/api/v{apiVersion:apiVersion}/user/orgs", Name = "UserOrgList")]
+    [HttpPost("/api/v1/user/orgs", Name = "UserOrgList")]
     public async Task<ActionResult<List<OrgDto>>> ListUserOrgs(int orgId, [FromQuery]string? query) {
         var userId = User.GetId();
         var dbUser = await _db.Users.Where(u => u.Id == userId).Include(u => u.Orgs).SingleAsync();

@@ -10,7 +10,7 @@ using StepWise.Dto;
 
 namespace StepWise.Server.Controllers;
 
-[Route("api/v{apiVersion:apiVersion}/[controller]")]
+[Route("api/v1/[controller]")]
 [ApiController]
 public class WorkspacesController : ControllerBase {
     private readonly StepWiseDbContext _context;
@@ -25,7 +25,7 @@ public class WorkspacesController : ControllerBase {
 
     [Tags("Workspaces", "Orgs")]
     [EndpointSummary("List Workspaces by Org")]
-    [HttpGet("/api/v{apiVersion:apiVersion}/orgs/{org:int}/[controller]", Name = "WorkspaceList")]
+    [HttpGet("/api/v1/orgs/{org:int}/[controller]", Name = "WorkspaceList")]
     public async Task<ActionResult<IEnumerable<WorkspaceDto>>> GetWorkspaceByOrg(int org) {
         var authResult = await _authorizationService.AuthorizeAsync(User, new OrgKey(org), WorkspaceOperations.List);
         if (!authResult.Succeeded) return Forbid();
@@ -51,7 +51,7 @@ public class WorkspacesController : ControllerBase {
 
     [Tags("Workspaces", "Orgs")]
     [EndpointSummary("Create Workspace in Org")]
-    [HttpPost("/api/v{apiVersion:apiVersion}/orgs/{orgId:int}/[controller]", Name = "WorkspaceCreate")]
+    [HttpPost("/api/v1/orgs/{orgId:int}/[controller]", Name = "WorkspaceCreate")]
     [ProducesResponseType(typeof(WorkspaceDto), 201)]
     public async Task<ActionResult<WorkspaceDto>> PostWorkspace(int orgId, [Required]WorkspaceCreateDto dto) {
         var authResult = await _authorizationService.AuthorizeAsync(User, new OrgKey(orgId), WorkspaceOperations.Create);
