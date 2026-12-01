@@ -21,7 +21,7 @@ concurrency:
 env:
   DOTNET_VERSION: 11.0.x
   NODE_VERSION: 24.x
-  PUBLISH_DIRECTORY: server/bin/Release/net11.0/linux-x64/publish
+  PUBLISH_DIRECTORY: StepWise.Server/bin/Release/net11.0/linux-x64/publish
 
 jobs:
   frontend:
@@ -38,15 +38,15 @@ jobs:
           npm install -g pnpm@8.15.4
           pnpm install --frozen-lockfile
       - name: Check generated API client
-        run: pnpm --dir ui api:check 2>&1 | tee artifacts/frontend/api-check.log
+        run: pnpm --dir StepWise.UI api:check 2>&1 | tee artifacts/frontend/api-check.log
       - name: Test UI
-        run: pnpm --dir ui test:run 2>&1 | tee artifacts/frontend/tests.log
+        run: pnpm --dir StepWise.UI test:run 2>&1 | tee artifacts/frontend/tests.log
       - name: Build UI
         if: ${{ !cancelled() }}
-        run: pnpm --dir ui build 2>&1 | tee artifacts/frontend/build.log
+        run: pnpm --dir StepWise.UI build 2>&1 | tee artifacts/frontend/build.log
       - name: Build Storybook
         if: ${{ !cancelled() }}
-        run: pnpm --dir ui build-storybook --disable-telemetry 2>&1 | tee artifacts/frontend/storybook.log
+        run: pnpm --dir StepWise.UI build-storybook --disable-telemetry 2>&1 | tee artifacts/frontend/storybook.log
       - name: Playwright lint
         if: ${{ !cancelled() }}
         run: pnpm test:e2e:lint 2>&1 | tee artifacts/frontend/playwright-lint.log
@@ -81,11 +81,11 @@ jobs:
           pnpm install --frozen-lockfile
           dotnet restore StepWise.sln -m:1 2>&1 | tee artifacts/dotnet/restore.log
       - name: Prebuild currently referenced legacy bundle
-        run: pnpm --dir prose build 2>&1 | tee artifacts/dotnet/document-bundle.log
+        run: pnpm --dir StepWise.Prose build 2>&1 | tee artifacts/dotnet/document-bundle.log
       - name: Test .NET
         run: dotnet test StepWise.sln -m:1 --configuration Debug --no-restore --logger trx --results-directory "$GITHUB_WORKSPACE/artifacts/dotnet/results" 2>&1 | tee artifacts/dotnet/tests.log
       - name: Publish Release server
-        run: dotnet publish server/StepWise.Server.csproj -m:1 --configuration Release 2>&1 | tee artifacts/dotnet/publish.log
+        run: dotnet publish StepWise.Server/StepWise.Server.csproj -m:1 --configuration Release 2>&1 | tee artifacts/dotnet/publish.log
       - name: Archive publish output with executable permissions
         run: |
           test -x "$PUBLISH_DIRECTORY/StepWise.Server"

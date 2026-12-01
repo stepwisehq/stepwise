@@ -36,6 +36,6 @@ RUN set -eux; \
 USER stepwise
 WORKDIR /stepwise
 
-COPY server/bin/${STEPWISE_BUILD_CONFIGURATION}/${STEPWISE_BUILD_FRAMEWORK}/linux-x64/publish .
+COPY StepWise.Server/bin/${STEPWISE_BUILD_CONFIGURATION}/${STEPWISE_BUILD_FRAMEWORK}/linux-x64/publish .
 
 CMD ["/stepwise/StepWise.Server"]

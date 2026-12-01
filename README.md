@@ -4,8 +4,17 @@
 
 - [Server feature conventions](specs/server-feature-conventions.md)
 
-- [Workflow engine](server/src/Orchestration/README.md)
+- [Workflow engine](StepWise.Server/src/Orchestration/README.md)
 - [Workflow engine architectural review](specs/workflow-engine-architecture-review.md)
+
+## Project folders
+
+Top-level project folders use `StepWise.<Name>`, matching their .NET project names
+where present. The application projects are `StepWise.Server`, `StepWise.Core`,
+`StepWise.Runner`, `StepWise.Server.Tests`, `StepWise.UI`, and `StepWise.Prose`,
+alongside `StepWise.AppHost`, `StepWise.ServiceDefaults`, and `StepWise.Playwright`.
+JavaScript package names remain independent of folder names. Feature folders and
+framework directories inside projects retain their existing names.
 
 ## Setup
 
@@ -126,7 +135,7 @@ aspire resource ui restart --apphost StepWise.AppHost/StepWise.AppHost.csproj --
 aspire stop --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
 ```
 
-Aspire supplies the UI's HTTPS configuration. Running `pnpm --dir ui dev` directly
+Aspire supplies the UI's HTTPS configuration. Running `pnpm --dir StepWise.UI dev` directly
 uses HTTP; use Aspire for the full HTTPS development environment.
 
 ### Assistant development
@@ -137,7 +146,7 @@ utility bar to search/read pages and navigate the app.
 
 For development across worktrees, share one model instance to avoid allocating GPU
 memory for each checkout. Hosting it requires an NVIDIA GPU; see the
-[GPU setup instructions](server/src/Assistant/README.md#local-development) first.
+[GPU setup instructions](StepWise.Server/src/Assistant/README.md#local-development) first.
 Worktrees connecting to an existing model need no GPU setup of their own.
 
 Start the model from your primary checkout without `--isolated`, enabling local hosting:
@@ -175,26 +184,26 @@ An isolated run with `SW_LocalModel__Enabled=true` starts its own temporary mode
 container on an allocated port and stops it with the AppHost. The shared volume
 caches model files only; sharing an endpoint avoids loading another copy into GPU memory.
 
-See the [Inference guide](server/src/Inference/README.md) for named models, provider
+See the [Inference guide](StepWise.Server/src/Inference/README.md) for named models, provider
 connections, and an OpenRouter `appsettings.Local.json` example. See the
-[assistant guide](server/src/Assistant/README.md) for the MVP's boundaries.
+[assistant guide](StepWise.Server/src/Assistant/README.md) for the MVP's boundaries.
 
 ### TypeScript API generation
 
 The UI uses the pinned Hey API generator, installed by `pnpm install`, with generated DTOs and a per-instance Fetch/XHR client. Capture the real OpenAPI document from the server origin reported by Aspire, then generate and verify locally:
 
 ```bash
-pnpm --dir ui api:capture <server-origin>
-pnpm --dir ui api:generate
-pnpm --dir ui api:check
+pnpm --dir StepWise.UI api:capture <server-origin>
+pnpm --dir StepWise.UI api:generate
+pnpm --dir StepWise.UI api:check
 ```
 
-Only capture needs a running server. Generation and frontend CI compare against the checked-in snapshot. See [UI API client guidance](ui/README.md#api-client) for flat call signatures, Date/error behavior, uploads, and development certificate configuration.
+Only capture needs a running server. Generation and frontend CI compare against the checked-in snapshot. See [UI API client guidance](StepWise.UI/README.md#api-client) for flat call signatures, Date/error behavior, uploads, and development certificate configuration.
 
 ### MCP
 
 Enable the read-only `search_pages` tool and connect Codex using the
-[MCP setup guide](server/src/Mcp/README.md). All MCP callers use one configured
+[MCP setup guide](StepWise.Server/src/Mcp/README.md). All MCP callers use one configured
 existing user and organization without MCP authentication.
 
 MCP Inspector is an optional Aspire resource. After enabling MCP and running
@@ -224,7 +233,7 @@ the full AppHost stack, Vite, or a TLS certificate.
 
 ```bash
 dotnet test StepWise.sln -m:1 --configuration Debug --no-restore
-pnpm --dir ui test:run
+pnpm --dir StepWise.UI test:run
 ```
 
 The TypeScript browser suite attaches to a separately running Aspire stack and exercises
@@ -252,8 +261,8 @@ does not wait for the backend and can be stopped or restarted independently:
 aspire resource storybook stop --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
 ```
 
-For standalone use, run `pnpm --dir ui storybook` (HTTP port 6006), or choose a free
-port with `pnpm --dir ui storybook --port 6007`. Startup disables browser auto-open,
+For standalone use, run `pnpm --dir StepWise.UI storybook` (HTTP port 6006), or choose a free
+port with `pnpm --dir StepWise.UI storybook --port 6007`. Startup disables browser auto-open,
 update checks and telemetry so it works unattended without startup
 network requests.
 

@@ -11,7 +11,7 @@ test("task list exposes the native schema as the existing JSON string contract",
     const task = tasks.find(value => value.name === "HttpReq")
     expect(task).toBeDefined()
     expect(typeof task?.propSchema).toBe("string")
-    const expected: unknown = JSON.parse(await readFile(new URL("../../ui/src/components/SchemaForm/fixtures/http-request.json", import.meta.url), "utf8"))
+    const expected: unknown = JSON.parse(await readFile(new URL("../../StepWise.UI/src/components/SchemaForm/fixtures/http-request.json", import.meta.url), "utf8"))
     const actual: unknown = JSON.parse(task!.propSchema)
     expect(actual).toEqual(expected)
 })

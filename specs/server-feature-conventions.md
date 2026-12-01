@@ -32,7 +32,7 @@ their feature. A feature README can explain responsibilities, dependencies, and
 non-obvious behavior when the code alone is insufficient; it is not required.
 
 MCP tools and their tests live in the owning feature's `Mcp/` directory. Shared
-transport, options, and request-context infrastructure live in `server/src/Mcp/`.
+transport, options, and request-context infrastructure live in `StepWise.Server/src/Mcp/`.
 Program explicitly registers feature tools with the SDK builder.
 
 Repository-wide design specifications live in `/specs`. Phased work, validation,
