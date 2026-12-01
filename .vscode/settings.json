@@ -8,6 +8,6 @@
     "csharp.debug.justMyCode": false,
     "git.worktreeIncludeFiles": [
         "StepWise.AppHost/appsettings.Local.json",
-        "server/appsettings.Local.json"
+        "StepWise.Server/appsettings.Local.json"
     ],
 }

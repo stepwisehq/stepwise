@@ -4,7 +4,7 @@ Build a Release image from the repository root (Node.js, pnpm, .NET 11 and Docke
 
 ```bash
 pnpm install
-dotnet publish server/StepWise.Server.csproj -m:1 --configuration Release
+dotnet publish StepWise.Server/StepWise.Server.csproj -m:1 --configuration Release
 docker build -t stepwise .
 docker compose -f docker-zoo/docker-compose.yml up -d --wait --wait-timeout 900
 ```

@@ -1,4 +1,4 @@
 packages:
 - StepWise.Playwright
-- prose
-- ui
+- StepWise.Prose
+- StepWise.UI

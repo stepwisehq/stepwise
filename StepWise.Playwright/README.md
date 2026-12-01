@@ -139,7 +139,7 @@ targeted cleanup rather than wrapping the generated application client.
 The separate schema-form configuration attaches to Storybook and exercises the real task settings component using the schema fixture checked against .NET export. It does not start the application or Storybook. Start Storybook separately, then run:
 
 ```bash
-pnpm --dir ui storybook --port 6016
+pnpm --dir StepWise.UI storybook --port 6016
 pnpm --dir StepWise.Playwright exec playwright test --config schema-form.config.ts
 ```
 

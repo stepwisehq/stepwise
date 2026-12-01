@@ -39,7 +39,7 @@ importers:
         specifier: 8.71.0
         version: 8.71.0(eslint@10.11.0)(typescript@5.9.3)
 
-  prose:
+  StepWise.Prose:
     dependencies:
       '@msgpack/msgpack':
         specifier: ^2.8.0
@@ -67,7 +67,7 @@ importers:
         specifier: ^4.9.4
         version: 4.9.4
 
-  ui:
+  StepWise.UI:
     dependencies:
       '@ag-ui/client':
         specifier: 0.0.59

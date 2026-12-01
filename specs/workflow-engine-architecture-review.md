@@ -2,11 +2,11 @@
 
 Status: current-state assessment  
 Reviewed: 2026-09-10  
-Primary scope: `server/src/Orchestration`  
+Primary scope: `StepWise.Server/src/Orchestration`
 Supporting scope: orchestration services and controllers, EF Core persistence, the backend runner and job queue, shared contracts, and runbook integration  
 Out of scope: frontend architecture and behavior
 
-System documentation: [Workflow engine](../server/src/Orchestration/README.md)
+System documentation: [Workflow engine](../StepWise.Server/src/Orchestration/README.md)
 
 ## Executive assessment
 
@@ -22,7 +22,7 @@ The implementation is not yet a dependable multi-tenant workflow engine. Several
 
 The right direction is evolutionary rather than a rewrite: keep the definition, run aggregate, tick-to-hold loop, and database-backed jobs. First make their contracts explicit and complete, then add reliability features at the service/job boundary.
 
-This review evaluates the backend documented in [Workflow engine](../server/src/Orchestration/README.md). It is intentionally separate from the descriptive system documentation so that current behavior is not confused with architectural judgment or a proposed target state. Accepted changes should be captured in focused ADRs or implementation specs.
+This review evaluates the backend documented in [Workflow engine](../StepWise.Server/src/Orchestration/README.md). It is intentionally separate from the descriptive system documentation so that current behavior is not confused with architectural judgment or a proposed target state. Accepted changes should be captured in focused ADRs or implementation specs.
 
 ## What is good
 
@@ -56,15 +56,15 @@ Severity reflects what should block relying on the engine for real multi-tenant 
 
 ### Critical: authorization and aggregate lookup are not bound together
 
-Controllers authorize access to an organization and then load workflows or runs by globally supplied IDs without including that organization in the query. The service repeats the same pattern: execution creation selects a workflow by `WorkflowId` alone, while run mutation locks and loads by `executionId` alone. Examples include [workflow reads](../server/src/Orchestration/Controller.cs#L51), [run reads](../server/src/Orchestration/Controller.cs#L160), [execution creation](../server/src/Orchestration/OrchestrationService.cs#L25), and [run reload](../server/src/Orchestration/OrchestrationService.cs#L228).
+Controllers authorize access to an organization and then load workflows or runs by globally supplied IDs without including that organization in the query. The service repeats the same pattern: execution creation selects a workflow by `WorkflowId` alone, while run mutation locks and loads by `executionId` alone. Examples include [workflow reads](../StepWise.Server/src/Orchestration/Controller.cs#L51), [run reads](../StepWise.Server/src/Orchestration/Controller.cs#L160), [execution creation](../StepWise.Server/src/Orchestration/OrchestrationService.cs#L25), and [run reload](../StepWise.Server/src/Orchestration/OrchestrationService.cs#L228).
 
 The apparent invariant is “the authorized org owns the loaded aggregate,” but it is not enforced at the data boundary. A user with access to one organization and knowledge of another resource ID may be able to read or mutate the other organization's workflow/run. Every organization-owned lookup and command should include `OrgId`, or authorize the loaded resource itself. This is the first issue to fix.
 
 ### Critical: executable graph invariants are neither validated nor enforced
 
-The validator only checks that `StartAt` is non-empty and the per-step validator is empty ([validator](../server/src/Orchestration/Validators.cs#L6)). Worse, create/update paths compute a validation result and discard it ([controller](../server/src/Orchestration/Controller.cs#L93), [service](../server/src/Orchestration/OrchestrationService.cs#L92)).
+The validator only checks that `StartAt` is non-empty and the per-step validator is empty ([validator](../StepWise.Server/src/Orchestration/Validators.cs#L6)). Worse, create/update paths compute a validation result and discard it ([controller](../StepWise.Server/src/Orchestration/Controller.cs#L93), [service](../StepWise.Server/src/Orchestration/OrchestrationService.cs#L92)).
 
-The runtime assumes that the start and every `Next` key exist, dereferencing a missing next step ([transition](../server/src/Orchestration/Run/Run.cs#L210)). `Execute` has no transition budget or cycle detection ([loop](../server/src/Orchestration/Run/Run.cs#L112)), so a cycle made only of pass steps can occupy a request indefinitely and continually append `RunData`. The runbook creation path intentionally starts with a null `StartAt`, which is reasonable for a draft but means draft validity and executable validity must be separate concepts.
+The runtime assumes that the start and every `Next` key exist, dereferencing a missing next step ([transition](../StepWise.Server/src/Orchestration/Run/Run.cs#L210)). `Execute` has no transition budget or cycle detection ([loop](../StepWise.Server/src/Orchestration/Run/Run.cs#L112)), so a cycle made only of pass steps can occupy a request indefinitely and continually append `RunData`. The runbook creation path intentionally starts with a null `StartAt`, which is reasonable for a draft but means draft validity and executable validity must be separate concepts.
 
 Before a revision is executable, validation needs to establish at least:
 
@@ -81,7 +81,7 @@ Validation failure must prevent publication/execution and produce a structured c
 
 ### Critical: the advertised human-input path does not collect input
 
-The definition supports Boolean and Text inputs, EF maps four runtime input subclasses, and the API accepts a dictionary of response values. Yet the builder's input switch throws for every input spec ([builder](../server/src/Orchestration/Run/Builder.cs#L36)); `InputStep.Respond` only records submitter and time while ignoring the values ([response](../server/src/Orchestration/Run/Steps/Input.cs#L62)); and the lower-level setter has its value mutation commented out ([step response](../server/src/Orchestration/Run/Step.cs#L75)).
+The definition supports Boolean and Text inputs, EF maps four runtime input subclasses, and the API accepts a dictionary of response values. Yet the builder's input switch throws for every input spec ([builder](../StepWise.Server/src/Orchestration/Run/Builder.cs#L36)); `InputStep.Respond` only records submitter and time while ignoring the values ([response](../StepWise.Server/src/Orchestration/Run/Steps/Input.cs#L62)); and the lower-level setter has its value mutation commented out ([step response](../StepWise.Server/src/Orchestration/Run/Step.cs#L75)).
 
 Only empty input steps and user-based review can currently work. Group reviewers are copied but never accepted by `Review`, and `OrchestrationService` never populates `GroupMap`. The intended “forms plus approval” design is therefore substantially ahead of its implementation.
 
@@ -89,13 +89,13 @@ Choose and complete a small initial contract—probably Text, Boolean, and appro
 
 ### Critical: in-memory and persisted step-type support disagree
 
-The JSON converter, builder, runtime dispatch, and unit tests all support `PassStep`. EF Core's TPH discriminator maps only `InputStep` and `TaskStep` ([entity configuration](../server/src/Orchestration/ModelConfiguration.cs#L34)); the generated migration likewise has no pass subtype. A workflow that uses the engine's simplest step can execute in memory and then fail when its run graph is added to EF.
+The JSON converter, builder, runtime dispatch, and unit tests all support `PassStep`. EF Core's TPH discriminator maps only `InputStep` and `TaskStep` ([entity configuration](../StepWise.Server/src/Orchestration/ModelConfiguration.cs#L34)); the generated migration likewise has no pass subtype. A workflow that uses the engine's simplest step can execute in memory and then fail when its run graph is added to EF.
 
 There should be one explicit supported-step catalog consumed by serialization, validation, materialization, persistence, and API metadata, or at minimum one integration test that persists and reloads every supported step type. This does not require a large plugin abstraction for control-flow steps; it requires one source of truth and an end-to-end compatibility test.
 
 ### High: task delivery is leased but not yet reliable
 
-The job table and `SKIP LOCKED` checkout suggest an at-least-once delivery design. Checkout assigns a reservation and fixed 30-second visibility window ([job checkout](../server/src/Jobs/JobService.cs#L26)). The worker provides no heartbeat, attempt count, timeout, backoff, dead-letter state, or cancellation token to the task ([monitor](../server/src/Runner/MonitorLoop.cs#L36)). A task running longer than 30 seconds can be leased and executed again. The later checkout overwrites the step token, so the first worker's valid completion may then be rejected. External side effects may already have occurred twice.
+The job table and `SKIP LOCKED` checkout suggest an at-least-once delivery design. Checkout assigns a reservation and fixed 30-second visibility window ([job checkout](../StepWise.Server/src/Jobs/JobService.cs#L26)). The worker provides no heartbeat, attempt count, timeout, backoff, dead-letter state, or cancellation token to the task ([monitor](../StepWise.Server/src/Runner/MonitorLoop.cs#L36)). A task running longer than 30 seconds can be leased and executed again. The later checkout overwrites the step token, so the first worker's valid completion may then be rejected. External side effects may already have occurred twice.
 
 The contract needs an explicit delivery guarantee. A pragmatic design is at-least-once delivery with:
 
@@ -106,11 +106,11 @@ The contract needs an explicit delivery guarantee. A pragmatic design is at-leas
 - bounded attempts with retry/backoff and terminal failure;
 - stale-job reconciliation and metrics.
 
-The run transition and job insertion/deletion should commit atomically. Most resume paths already use a shared transaction, but direct `CreateExecution` schedules before attaching and saving the new run ([creation order](../server/src/Orchestration/OrchestrationService.cs#L49)), leaving an avoidable orphan/race window.
+The run transition and job insertion/deletion should commit atomically. Most resume paths already use a shared transaction, but direct `CreateExecution` schedules before attaching and saving the new run ([creation order](../StepWise.Server/src/Orchestration/OrchestrationService.cs#L49)), leaving an avoidable orphan/race window.
 
 ### High: the secret/template execution context is not wired in production
 
-`Run` parses referenced secret names and asks `RunEnvironment.SecretResolver` for them, but every service resume path constructs the default environment, whose resolver always returns an empty dictionary ([environment](../server/src/Orchestration/Run/RunExecutor.cs#L3)). `SecretService` does not implement that contract. The worker also constructs its task render context with an empty secret set. Secret rendering is demonstrated only by a unit test that injects `SimpleSecretResolver` manually.
+`Run` parses referenced secret names and asks `RunEnvironment.SecretResolver` for them, but every service resume path constructs the default environment, whose resolver always returns an empty dictionary ([environment](../StepWise.Server/src/Orchestration/Run/RunExecutor.cs#L3)). `SecretService` does not implement that contract. The worker also constructs its task render context with an empty secret set. Secret rendering is demonstrated only by a unit test that injects `SimpleSecretResolver` manually.
 
 Inject a scoped, organization-aware resolver into the orchestration boundary, define workspace precedence, and ensure secret values are never placed in logs, DTOs, or persisted run data accidentally. Treat missing secret references as validation or execution errors rather than silently rendering empty values.
 
@@ -128,7 +128,7 @@ Define a small command contract around `(run ID, expected current step ID, comma
 
 ### Medium: persistence rehydration is more fragile than it needs to be
 
-EF materializes the aggregate and callers must remember to call `Run.Init`, which rebuilds `StepsByKey`, restores `CurrentStep`, and overwrites each persisted step spec from the workflow revision ([rehydration](../server/src/Orchestration/Run/Run.cs#L104)). At the same time, step rows persist `Spec`, `Type`, `NextStepKey`, and `IsTerminal`, duplicating definition data.
+EF materializes the aggregate and callers must remember to call `Run.Init`, which rebuilds `StepsByKey`, restores `CurrentStep`, and overwrites each persisted step spec from the workflow revision ([rehydration](../StepWise.Server/src/Orchestration/Run/Run.cs#L104)). At the same time, step rows persist `Spec`, `Type`, `NextStepKey`, and `IsTerminal`, duplicating definition data.
 
 Pick a single authority. The simplest current fit is for the immutable workflow revision to own step configuration and runtime rows to own only execution state plus the stable step key/ID. Encapsulate the one required rehydration query in the orchestration service and test a full save/clear-tracker/reload/resume cycle. Keeping behavior on EF entities is fine; duplicating configuration and relying on manual repair is the risk.
 

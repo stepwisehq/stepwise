@@ -80,7 +80,7 @@ if (builder.ExecutionContext.IsRunMode) {
     }
 }
 
-var ui = builder.AddViteApp("ui", "../ui")
+var ui = builder.AddViteApp("ui", "../StepWise.UI")
     .WithPnpm(install: false)
     .WithReference(server)
     .WithHttpsDeveloperCertificate()
@@ -102,7 +102,7 @@ if (builder.ExecutionContext.IsRunMode)
         .WaitFor(server)
         .WithExplicitStart();
 
-    builder.AddJavaScriptApp("storybook", "../ui", "storybook")
+    builder.AddJavaScriptApp("storybook", "../StepWise.UI", "storybook")
         .WithPnpm(install: false)
         .WithReference(server)
         .WithHttpEndpoint(port: 6006, env: "SBCONFIG_PORT")

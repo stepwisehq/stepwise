@@ -401,7 +401,7 @@ test-results/
 Icon
 
 # Keep the UI component visible to tools that build temporary Git indexes.
-!/ui/src/components/Icon/
+!/StepWise.UI/src/components/Icon/
 
 
 # Thumbnails

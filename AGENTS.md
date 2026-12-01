@@ -155,6 +155,9 @@ public sealed class OrderService { }
 
 ## File Organization
 
+- **Top-level projects** - Use `StepWise.<Name>/` folders, matching the .NET project name where present (for example, `StepWise.Server/StepWise.Server.csproj` and `StepWise.Server.Tests/StepWise.Server.Tests.csproj`). JavaScript projects follow the same folder convention; npm package names are independent and retain their ecosystem naming.
+- **Internal folders** - Preserve feature and framework folder names within each project; this convention applies to project roots, not every directory.
+
 - **Feature folders** - Group related code by feature (e.g., `Ordering/`, `Calling/`, `Admin/`)
 - **Tests alongside code** - Use `.test.cs` suffix, excluded from Release builds via `.csproj`
 - **Design documentation** - Keep designs spanning features in `/specs`; put lasting feature-specific guidance in that feature's `README.md` when useful.

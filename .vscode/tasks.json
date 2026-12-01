@@ -7,7 +7,7 @@
             "type": "process",
             "args": [
                 "build",
-                "${workspaceFolder}/server/StepWise.Server.csproj",
+                "${workspaceFolder}/StepWise.Server/StepWise.Server.csproj",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary"
             ],
@@ -21,7 +21,7 @@
                 "watch",
                 "test",
                 "--project",
-                "${workspaceFolder}/test/test.csproj"
+                "${workspaceFolder}/StepWise.Server.Tests/StepWise.Server.Tests.csproj"
             ],
             "problemMatcher": "$msCompile",
             "group": {
@@ -35,7 +35,7 @@
             "type": "process",
             "args": [
                 "publish",
-                "${workspaceFolder}/server/StepWise.csproj",
+                "${workspaceFolder}/StepWise.Server/StepWise.Server.csproj",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary"
             ],
@@ -48,7 +48,7 @@
             "args": [
                 "watch",
                 "run",
-                "${workspaceFolder}/server/StepWise.Server.csproj",
+                "${workspaceFolder}/StepWise.Server/StepWise.Server.csproj",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary"
             ],
