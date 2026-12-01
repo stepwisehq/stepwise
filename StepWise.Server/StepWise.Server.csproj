@@ -65,7 +65,6 @@
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
     <PackageReference Include="System.CommandLine" VersionOverride="2.0.0-beta4.22272.1" />
     <PackageReference Include="StepWise.ProseMirror" VersionOverride="0.1.14" />
-    <ProjectReference Include="../StepWise.Prose/StepWise.Prose.csproj" />
     <ProjectReference Include="../StepWise.Core/StepWise.Core.csproj" />
     <ProjectReference Include="../StepWise.ServiceDefaults/StepWise.ServiceDefaults.csproj" />
   </ItemGroup>

@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 
-using StepWise.Prose;
+using StepWise.Documents;
 using StepWise.Data.Interceptors;
 using StepWise.Prose.Model;
 using StepWise.Prose.Transformation;

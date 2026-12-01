@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Pgvector;
 using StepWise.Data.Models;
 using StepWise.Dto;
-using StepWise.Prose;
+using StepWise.Documents;
 using StepWise.Prose.Model;
 using StepWise.Search;
 using StepWise.Services;
@@ -63,9 +63,9 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
         var documentJson = CreateDocument("API service recovery", nearLimitText);
         var version = await AddDraftAsync(testPage.Page.DocId, documentJson);
 
-        var prose = _factory.Services.GetRequiredService<ProseMirror>();
+        var schemas = _factory.Services.GetRequiredService<DocumentSchemas>();
         var localChunks = new SemanticChunker(_factory.Services.GetRequiredService<NomicEmbeddingProfile>())
-            .Chunk(Node.FromJSON(prose.Schemas["v0"], NodeDto.FromJson(documentJson)));
+            .Chunk(Node.FromJSON(schemas["v0"], NodeDto.FromJson(documentJson)));
 
         var response = await testPage.Client.PostAsync(PublishPath(testPage), null);
         Assert.True(
@@ -75,7 +75,7 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
 
         await using var scope = _factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
-        var schema = scope.ServiceProvider.GetRequiredService<ProseMirror>().Schemas["v0"];
+        var schema = scope.ServiceProvider.GetRequiredService<DocumentSchemas>()["v0"];
         var document = Node.FromJSON(schema, NodeDto.FromJson(documentJson));
         var fts = await db.PageFts.AsNoTracking().SingleAsync(row => row.PageId == testPage.Page.Id);
         var embedding = await db.SemanticEmbeddings
@@ -252,9 +252,9 @@ public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
             .Select(index => new string((char)('a' + index % 26), 1_844))
             .ToArray();
         var documentJson = CreateDocument(paragraphs);
-        var prose = _factory.Services.GetRequiredService<ProseMirror>();
+        var schemas = _factory.Services.GetRequiredService<DocumentSchemas>();
         var chunks = new SemanticChunker(_factory.Services.GetRequiredService<NomicEmbeddingProfile>())
-            .Chunk(Node.FromJSON(prose.Schemas["v0"], NodeDto.FromJson(documentJson)));
+            .Chunk(Node.FromJSON(schemas["v0"], NodeDto.FromJson(documentJson)));
         Assert.Equal(OpenAiEmbeddingClient.MaxBatchSize + 1, chunks.Count);
         await AddDraftAsync(testPage.Page.DocId, documentJson);
 

@@ -1,4 +1,3 @@
 packages:
 - StepWise.Playwright
-- StepWise.Prose
 - StepWise.UI

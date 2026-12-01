@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.Hubs;
-using StepWise.Prose;
+using StepWise.Documents;
 
 namespace StepWise.Server.Tests;
 
