@@ -6,9 +6,10 @@ using Microsoft.EntityFrameworkCore;
 using StepWise.Data.Extensions;
 using StepWise.Data.Models;
 using StepWise.Dto;
-using StepWise.Prose;
+using StepWise.Documents;
 using StepWise.Prose.Model;
-using StepWise.Prose.Collab;
+using Collab = StepWise.Prose.Collab.Collab;
+using Prose = StepWise.Prose;
 using StepWise.Prose.Text.Json;
 using StepWise.Prose.Transformation;
 
@@ -16,7 +17,7 @@ namespace StepWise.Services;
 
 public class DocService(
         StepWiseDbContext db,
-        ProseMirror prose)
+        DocumentSchemas schemas)
 {
     public const string WorkflowStepError = "Documents cannot contain workflow steps.";
 
@@ -65,7 +66,7 @@ public class DocService(
         if (dbDoc.Commits.Count == 0 && markPublished) dbDoc.Snapshot.IsPublished = true;
 
         if (dbDoc.Commits.Count > 0 ) {
-            var schema = prose.Schemas["v0"];
+            var schema = schemas["v0"];
             dbDoc.MakeSnapshot(schema, markPublished);
         }
 
@@ -75,7 +76,7 @@ public class DocService(
     }
 
     public Task<Schema> GetSchemaAsync(string schemaName) {
-        return Task.FromResult(prose.Schemas[schemaName]);
+        return Task.FromResult(schemas[schemaName]);
     }
 
     public async Task<Doc> GetPublishedDoc(Guid docId) {
@@ -133,14 +134,14 @@ public class DocService(
         return doc;
     }
 
-    public async Task<Prose.DocMaterial> GetDocMaterial(Guid docId, int? version = null) {
+    public async Task<DocMaterial> GetDocMaterial(Guid docId, int? version = null) {
         var doc = version is int exactVersion ? await GetDoc(docId, exactVersion) : await GetLatestDoc(docId);
 
-        return new Prose.DocMaterial {
+        return new DocMaterial {
             Schema = "v0",
             Version = doc.Version,
             BaseDoc = doc.Snapshot.DocJson,
-            Commits = doc.Commits.ToList<Prose.ICommit>()
+            Commits = doc.Commits.ToList<ICommit>()
         };
     }
 
@@ -153,7 +154,7 @@ public class DocService(
         return commits;
     }
 
-    public async Task<Prose.ICommit> Commit(CommitDto dto, Guid userId) {
+    public async Task<ICommit> Commit(CommitDto dto, Guid userId) {
         await using var transaction = await db.Database.BeginTransactionAsync();
 
         var watch = Stopwatch.StartNew();
@@ -181,7 +182,7 @@ public class DocService(
 
         Console.WriteLine($"DB load timex {watch.Elapsed.TotalMicroseconds}us");
 
-        var schema = prose.Schemas["v0"];
+        var schema = schemas["v0"];
 
         var mapCommitToCollabCommit = (CommitDto commit) => new Prose.Collab.Commit(
             commit.Version,

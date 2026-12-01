@@ -1,4 +1,12 @@
-# Markdown documents
+# Documents
+
+[DocumentSchemas](DocumentSchemas.cs) loads the application schemas from `lib/schemas` beneath the host content root. Document reconstruction, transformations, and collaboration use the managed `StepWise.ProseMirror` package. Schema access does not initialize JavaScript or a V8 runtime.
+
+[DocMaterial and ICommit](DocumentContracts.cs) are the Documents feature's JSON transport contracts: a named schema, version, base document, and commits with raw ProseMirror steps. They preserve the editor and SignalR payloads while the managed package uses its own typed nodes and steps internally.
+
+The application schema must stay compatible with the [editor extensions](../../../StepWise.UI/src/editor/extensions/Base.ts). The separate [StepWise.Prose project](../../../StepWise.Prose/) remains available as reference and for possible future V8 use; the application does not depend on it.
+
+## Markdown conversion
 
 [MarkdownDocumentParser](MarkdownDocumentParser.cs) imports Markdown into the application ProseMirror schema. It supports CommonMark blocks, pipe tables, strike, and automatic links. Unsupported Markdown and HTML remain literal text; the parser does not import rich HTML as editor nodes.
 

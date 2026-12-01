@@ -80,8 +80,6 @@ jobs:
           npm install -g pnpm@8.15.4
           pnpm install --frozen-lockfile
           dotnet restore StepWise.sln -m:1 2>&1 | tee artifacts/dotnet/restore.log
-      - name: Prebuild currently referenced legacy bundle
-        run: pnpm --dir StepWise.Prose build 2>&1 | tee artifacts/dotnet/document-bundle.log
       - name: Test .NET
         run: dotnet test StepWise.sln -m:1 --configuration Debug --no-restore --logger trx --results-directory "$GITHUB_WORKSPACE/artifacts/dotnet/results" 2>&1 | tee artifacts/dotnet/tests.log
       - name: Publish Release server

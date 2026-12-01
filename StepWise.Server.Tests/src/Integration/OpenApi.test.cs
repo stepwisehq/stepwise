@@ -117,6 +117,34 @@ public class OpenApiIntegrationTests(ServerIntegrationFixture fixture)
         var schemas = document["components"]!["schemas"]!.AsObject();
         var expectedSchemas = new Dictionary<string, JsonNode?>
         {
+            ["ICommit"] = JsonSerializer.SerializeToNode(new
+            {
+                additionalProperties = false,
+                properties = new
+                {
+                    @ref = new { minLength = 1, type = "string" },
+                    steps = new { },
+                    version = new { format = "int32", type = "integer" },
+                },
+                required = new[] { "ref", "steps", "version" },
+                type = "object",
+            }),
+            ["DocMaterialDto"] = JsonSerializer.SerializeToNode(new
+            {
+                additionalProperties = false,
+                properties = new
+                {
+                    baseDoc = new { },
+                    commits = new
+                    {
+                        items = new Dictionary<string, string> { ["$ref"] = "#/components/schemas/ICommit" },
+                        type = "array",
+                    },
+                    version = new { format = "int32", type = "integer" },
+                },
+                required = new[] { "baseDoc", "commits", "version" },
+                type = "object",
+            }),
             ["JsonNode"] = JsonSerializer.SerializeToNode(new
             {
                 type = "object",

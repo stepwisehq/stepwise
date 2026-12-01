@@ -5,12 +5,11 @@ using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 
 using StepWise.Authorization;
-using StepWise.Prose;
+using StepWise.Documents;
 using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.Services;
 using System.ComponentModel.DataAnnotations;
-using StepWise.Prose.Model;
 
 
 namespace StepWise.Hubs;
@@ -32,7 +31,7 @@ public record DocMaterialDto {
         return new DocMaterialDto {
             Version = doc.Version,
             BaseDoc = doc.Snapshot.DocJson,
-            Commits = doc.Commits.ToList<Prose.ICommit>(),
+            Commits = doc.Commits.ToList<ICommit>(),
         };
     }
 }
@@ -46,13 +45,11 @@ public class DocHub : Hub<IDocClient>
     private readonly StepWiseDbContext _dbContext;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IAuthorizationService _authorizationService;
-    private readonly ProseMirror _prose;
     private readonly DocService _docs;
 
     public DocHub(
         ILogger<DocHub> logger,
         StepWiseDbContext context,
-        ProseMirror prose,
         DocService docs,
         UserManager<ApplicationUser> userManager,
         IAuthorizationService authorizationService)
@@ -62,7 +59,6 @@ public class DocHub : Hub<IDocClient>
         _userManager = userManager;
         _docs = docs;
         _authorizationService = authorizationService;
-        _prose = prose;
     }
 
     public override async Task OnConnectedAsync() {

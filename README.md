@@ -11,10 +11,14 @@
 
 Top-level project folders use `StepWise.<Name>`, matching their .NET project names
 where present. The application projects are `StepWise.Server`, `StepWise.Core`,
-`StepWise.Runner`, `StepWise.Server.Tests`, `StepWise.UI`, and `StepWise.Prose`,
+`StepWise.Runner`, `StepWise.Server.Tests`, and `StepWise.UI`,
 alongside `StepWise.AppHost`, `StepWise.ServiceDefaults`, and `StepWise.Playwright`.
 JavaScript package names remain independent of folder names. Feature folders and
 framework directories inside projects retain their existing names.
+
+[StepWise.Prose](StepWise.Prose/README.md) is retained as a reference and a starting
+point for future V8 services. It is excluded from the solution, pnpm workspace,
+server dependencies, and CI; ordinary setup and builds do not need its bundle.
 
 ## Setup
 

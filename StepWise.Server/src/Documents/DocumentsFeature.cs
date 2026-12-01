@@ -4,7 +4,6 @@ using StepWise.Authorization;
 using StepWise.Data.Models;
 using StepWise.Services;
 using StepWise.Hubs;
-using StepWise.Prose;
 
 namespace StepWise.Documents;
 
@@ -14,8 +13,7 @@ public static class DocumentsFeature {
         services.AddSingleton<IAuthorizationHandler, DocListHandler>();
         services.AddSingleton<IAuthorizationHandler, DocCreateHandler>();
         services.AddSingleton<IAuthorizationHandler, DocAuthorizationHandler>();
-        services.Configure<ProseOptions>(options => options.SchemaDir = "./lib/schemas");
-        services.AddSingleton<ProseMirror>();
+        services.AddSingleton<DocumentSchemas>();
         return services;
     }
 
