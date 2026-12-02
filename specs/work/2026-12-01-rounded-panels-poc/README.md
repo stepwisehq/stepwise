@@ -20,7 +20,8 @@ both inherited commits and this session's corrections.
   gutter margin so it remains flush without ancestor selectors.
 - ContextBar retains its original fixed height, TriGroup composition, tab layout,
   title behavior, and spacing. Its caller explicitly selects standalone framing.
-  TriGroup itself is unchanged.
+  A local Tailwind Variants definition owns its standalone and editing styles,
+  following the existing component convention. TriGroup itself is unchanged.
 - The settings panel retains its sizing wrapper and resize logic. Its rounded
   surface is a clipped inner element; the handle extends into the gutter outside
   that surface. The only custom page CSS is the five-line gutter-handle rule.
@@ -54,6 +55,10 @@ issues. Browser verification was performed by the coordinating agent.
   app window. An actual 60px handle drag changes the right panel width by 60px.
   The saved width was restored after the check.
 - Assistant computed styles confirm 3px insets, 6px corners, and clipped content.
+- The Tailwind Variants follow-up passed the build and independent GPT-6.1 Sol
+  review. All four variant combinations retain the intended classes; browser
+  checks confirmed read/edit colors, borders, radius, shadow, and height match
+  the previous styling.
 
 ## Boundaries
 
