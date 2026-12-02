@@ -1,17 +1,19 @@
 # Retrospective
 
-- Rounded corners need surrounding gutters and a contrasting canvas to read as
-  separate panels; radius changes alone are insufficient.
-- Keep responsive spacing in one inherited token so overlays and content align.
-- Use context-first names for component tokens consumed directly by CSS; reserve
-  category-first namespaces for Tailwind utility integration.
-- Removing a panel minimum width exposes toolbar constraints. Native wrapping
-  keeps actions reachable without coordinating viewport calculations.
-- A flexible center still needs a usable minimum when its siblings cannot shrink.
-  Check the actual embedded-browser width; below the combined panel minimums, give
-  the workspace horizontal scroll ownership rather than collapsing the center.
-- Verify resize-handle placement before clipping a panel: this settings panel uses
-  an inside handle, which remains usable with rounded overflow clipping.
+- Review the entire feature diff against its original baseline. Earlier work is not
+  automatically an accepted architectural decision.
+- Ask reviewers to assess scope, ownership, reuse, and project conventions as well
+  as runtime regressions. State what a clean review actually covered.
+- Rounded surfaces do not require replacing TriGroup or redesigning toolbar sizing.
+  Keep unrelated layout behavior unchanged unless a new, demonstrated regression
+  makes an adjustment necessary.
+- Use component-owned Tailwind utilities for ordinary layout and appearance. Custom
+  CSS should have a concrete purpose, such as the targeted gutter-handle geometry;
+  parent stylesheets should not own child toolbar internals.
+- Keep shared visual choices in theme tokens. Let each component own how those
+  tokens affect its surface and spacing.
+- An outside resize handle needs an unclipped sizing wrapper and a separately
+  clipped panel surface. Verify its hit target and actual drag behavior.
 
-Suggested follow-up: gather feedback on the 16px radius and density before extending
-the treatment to other surfaces or revisiting the editor's minimum content width.
+Deferred follow-ups: broader layout componentization, small-screen layout design,
+and the existing saved-width timing issue. These are separate from this style work.

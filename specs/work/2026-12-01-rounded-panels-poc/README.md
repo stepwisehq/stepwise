@@ -4,86 +4,60 @@ Status: Complete
 
 ## Scope
 
-Modernize the React workspace with distinct rounded panels, narrow gutters, quiet
-borders, and light/dark surfaces. VS Code is the user's visual reference. Two GPT
-6.1 Sol agents implemented the shell and assistant styling; the coordinating agent
-integrated and validated the changes.
+Apply the approved desktop styling: a flat left sidebar, framed editor/settings/
+assistant surfaces, 6px panel corners, 3px gutters, and a rounded resize indicator
+in the gutter between the editor and settings panel.
+
+The full change is reviewed against `99176d7`, before the original POC, including
+both inherited commits and this session's corrections.
 
 ## Implementation
 
-- Shared theme tokens define a 6px panel radius, 3px shell gutter, subtle shadow,
-  border, and canvas colors at all widths.
-- Following user feedback, the new CSS tokens use context-first names such as
-  `--sw-panel-corner-radius` and `--sw-shell-panel-gap`. They are ordinary custom
-  properties; existing Tailwind utility namespaces retain their framework naming.
-- The left navigation blends into the shell with no frame, shadow, or left inset.
-  The editor, settings, and assistant retain compact rounded panel frames.
-- The shell owns the viewport; existing panel scrolling and resizing remain local.
-- The context toolbar wraps naturally when its panel narrows, keeping actions visible.
-- Existing controls, menus, and dialogs keep their established styling.
+- Shared theme tokens define panel radius, border, shadow, gutter, and light/dark
+  canvas colors. The light panel surface uses neutral-50 for contrast.
+- Existing components own their Tailwind layout and visual utilities. No new shell
+  stylesheet or layout abstraction is introduced. The left sidebar offsets its own
+  gutter margin so it remains flush without ancestor selectors.
+- ContextBar retains its original fixed height, TriGroup composition, tab layout,
+  title behavior, and spacing. Its caller explicitly selects standalone framing.
+  TriGroup itself is unchanged.
+- The settings panel retains its sizing wrapper and resize logic. Its rounded
+  surface is a clipped inner element; the handle extends into the gutter outside
+  that surface. The only custom page CSS is the five-line gutter-handle rule.
+- The assistant's existing stylesheet owns its inset frame and clipping.
 
-## Validation and review
+## Scope correction and reviews
 
-- Frontend TypeScript and production build passed. Vite reports bundle size and
-  Tailwind source-map warnings.
-- Playwright document and runbook login/create/edit/publish/reload journeys passed.
-- Playwright assistant navigation/mode preservation test passed with its existing
-  mocked assistant responses.
-- Browser checks confirmed rounded panels at 1440px, 1280px, and 1024px, usable
-  settings-panel resizing, and editor scrolling. The narrow toolbar initially
-  clipped Run; local flex wrapping fixed it and all controls fit on recheck.
-- Agent review caught inconsistent narrow assistant gutters; the breakpoint now
-  overrides the shared token at the shell.
-- After the naming/density feedback, the production build passed again and live
-  browser measurements confirmed 6px gutters at 1440px and 4px gutters at 1000px,
-  with all three panel radii remaining 16px.
-- Follow-up at a 651px browser width exposed the center collapsing to about 1px.
-  The center now has a local 24rem minimum, the page list retains a 200px base width,
-  and the workspace scrolls horizontally when its panels cannot fit. Browser checks
-  confirmed a 384px center and working workspace scrolling at 651px, with no workspace
-  overflow at 1024px or 1440px. The production build passed after this correction.
-- The app runs in an isolated Aspire stack with semantic search disabled. The
-  assistant service remains disabled by default; its UI is exercised by the test.
-- Local browser checks required a session certificate exception for the development
-  certificate. No application TLS configuration was changed.
+The initial POC expanded into toolbar wrapping, title truncation, different sidebar
+and editor minimum widths, horizontal workspace scrolling, and extra header
+padding. Earlier reviews focused on runtime regressions and missed these ownership
+and scope problems.
 
-## Preview
+Two GPT-6.1 Sol agents audited the complete source diff against the pre-POC baseline.
+The responsive and toolbar redesigns were removed, along with CSS that merely
+replaced ordinary layout utilities. The original 600px editor minimum, sidebar
+breakpoints, viewport dimensions, shell branches/keys, and scroll behavior remain.
+A final independent source audit found no remaining actionable scope or architecture
+issues. Browser verification was performed by the coordinating agent.
 
-### Sidebar and density follow-up
+## Validation
 
-- User feedback requested a flat left sidebar and tighter gutters and corners to
-  bring the layout closer to VS Code. Removed the left panel frame and surface,
-  reduced the radius from 16px to 6px, and unified gutters at 3px.
-- Live browser measurements confirmed a flush left sidebar with no border or
-  shadow, a 3px editor gap, and 6px editor corners. At the current 1323px viewport,
-  the workspace fits without horizontal overflow and the page tree remains visible.
-- TypeScript and the production build passed; existing bundle-size and Tailwind
+- TypeScript and production build passed. Existing bundle-size and Tailwind
   source-map warnings remain. `git diff --check` passed.
-
-### Settings resize gutter follow-up
-
-- Moved the settings panel's rounded, clipped surface inside its existing sizing
-  wrapper. The resize handle sits outside that surface and fills the shared 3px
-  gutter, including its hover/drag highlight.
-- Rounded the indicator's top and bottom with the existing full-radius token;
-  verified the live 3px handle uses that radius on hover.
-- Kept the existing resize and saved-width behavior. TypeScript and the production
-  build passed, with the existing bundle-size and Tailwind source-map warnings.
-- Browser checks confirmed the handle is hit-testable entirely within the gutter,
-  an 80px drag grows the panel by 80px, and resizing recovers from the 300px minimum.
-  Restored the original 400px width after checking. Existing saved-width timing can
-  lag the last pointer movement; that behavior was outside this positioning change.
-- Independent GPT-6.1 Sol source review found no actionable issues. Implementation
-  remained limited to the wrapper, frame, and handle placement; componentization is deferred.
-
-### Original preview
-
-The disposable development database includes a **Rounded panels POC** workspace
-and a published sample runbook. The app is left running for user review. A full
-isolated Aspire stop/start discards this data.
+- At the 1279px browser viewport, the sidebar starts at x=0, frames have 6px corners,
+  the gutter and hit-testable handle are 3px wide, and the workspace has no added
+  scrolling container.
+- Runbook and document read/write modes retain 48px toolbars with visible actions.
+  Standalone write toolbars have the requested frame; document writing without a
+  sidebar retains the 3px left inset.
+- A long document scrolls to its end inside the editor frame without scrolling the
+  app window. An actual 60px handle drag changes the right panel width by 60px.
+  The saved width was restored after the check.
+- Assistant computed styles confirm 3px insets, 6px corners, and clipped content.
 
 ## Boundaries
 
-This is a desktop visual POC, not a full mobile redesign. The existing editor's
-minimum content width and horizontal scrolling remain unchanged. No backend,
-authentication, or workflow behavior was changed.
+This is a desktop visual change. Existing small-viewport limitations are preserved;
+there is no mobile redesign, new responsive wrapping, or change to resize persistence,
+authentication, backend, workflow behavior, or editor functionality. Broad layout
+componentization remains deferred. The isolated development app remains running.

@@ -21,8 +21,8 @@ export const PageContent = observer(() => {
     const workspaceCtx = useContext(WorkspaceContext)!
 
     if (workspaceCtx.mode == WorkspaceMode.Write) return <>
-        <ContextBar/>
-        <div  className="page-workspace">
+        <ContextBar standalone/>
+        <div  className="flex grow min-h-0 gap-[var(--sw-shell-panel-gap)]">
             <PageLeftContent/>
             <PageCenterPanel>
                 <PageCenterContent/>
@@ -32,7 +32,7 @@ export const PageContent = observer(() => {
     </>
 
     else return (
-        <div  className="page-workspace">
+        <div  className="flex grow min-h-0 gap-[var(--sw-shell-panel-gap)]">
             <PageLeftContent/>
             <PageCenterPanel>
                 <ContextBar/>
@@ -49,7 +49,7 @@ const PageLeftContent = observer(() => {
     if (workspace.mode == WorkspaceMode.Write && !workspace.activePage?.isRunbook) return null
     return (
         <div
-            className="page-side-panel page-side-panel--left w-[200px] xl:w-[250px] 2xl:w-[300px] flex-none"
+            className="lg:w-[200px] xl:w-[250px] 2xl:w-[300px] flex-none -ml-[var(--sw-shell-panel-gap)]"
         >
             <LeftPanel/>
         </div>
@@ -60,7 +60,7 @@ const PageCenterPanel = observer(({children}: PropsWithChildren) => {
     return (
         <div
             id="main-content-center"
-            className="page-center-panel"
+            className="h-full w-full flex flex-col min-h-0 grow overflow-hidden min-w-[600px] basis-0 bg-surface border border-[var(--sw-panel-border-color)] rounded-[var(--sw-panel-corner-radius)] shadow-[var(--sw-panel-shadow)]"
         >
             {children}
         </div>
@@ -79,7 +79,7 @@ const PageCenterContent = observer(() => {
                 <ExecutionStatusBar execution={workspaceCtx.activeWorkflow!} />
             </div>
         </>}
-        <div className="page-center-content">
+        <div className="h-full min-h-0">
             {workspaceCtx.view == PageView.Page && <Editor doc={activeDoc ? docs.getByRef(activeDoc) : null}/>}
             {workflow && workspaceCtx.view == PageView.Workflow && <Designer workflow={workflow} />}
             {workspaceCtx.view == PageView.Insights && <Insights/>}
@@ -99,7 +99,7 @@ const PageRightContent = observer(() => {
             axis="left"
             offset="outside"
         >
-            <div className="page-side-panel page-side-panel--right">
+            <div className="h-full min-h-0 overflow-hidden bg-shell-panel border border-[var(--sw-panel-border-color)] rounded-[var(--sw-panel-corner-radius)] shadow-[var(--sw-panel-shadow)]">
                 <RightPanel/>
             </div>
         </SwPanel>

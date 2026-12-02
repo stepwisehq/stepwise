@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 
 import { observer } from 'mobx-react-lite'
 
@@ -8,17 +8,22 @@ import { MainContent } from './shell/MainContent'
 import { useWorkspaceCtx } from '@/contexts'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
 
-import './Shell.css'
-
 
 const _Shell: React.FunctionComponent = () => {
     const workspaceCtx = useWorkspaceCtx()
 
-    return (
-        <div className="app-shell">
-            {workspaceCtx.mode !== WorkspaceMode.Write && <Header/>}
-            <MainContent/>
-            <UtilityBar/>
+    if (workspaceCtx.mode == WorkspaceMode.Write) return (
+        <div className="h-screen w-screen flex flex-col overflow-hidden bg-[var(--sw-shell-canvas-color)] text-content">
+            <MainContent key="MainContent" />
+            <UtilityBar key="UtilityBar" />
+        </div>
+    )
+
+    else return (
+        <div className="h-screen w-screen flex flex-col overflow-hidden bg-[var(--sw-shell-canvas-color)] text-content">
+            <Header/>
+            <MainContent key="MainContent"/>
+            <UtilityBar key="UtilityBar"/>
         </div>
     )
 }
