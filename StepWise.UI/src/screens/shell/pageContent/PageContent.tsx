@@ -22,7 +22,7 @@ export const PageContent = observer(() => {
 
     if (workspaceCtx.mode == WorkspaceMode.Write) return <>
         <ContextBar/>
-        <div  style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
+        <div  className="page-workspace">
             <PageLeftContent/>
             <PageCenterPanel>
                 <PageCenterContent/>
@@ -32,7 +32,7 @@ export const PageContent = observer(() => {
     </>
 
     else return (
-        <div  style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
+        <div  className="page-workspace">
             <PageLeftContent/>
             <PageCenterPanel>
                 <ContextBar/>
@@ -49,7 +49,7 @@ const PageLeftContent = observer(() => {
     if (workspace.mode == WorkspaceMode.Write && !workspace.activePage?.isRunbook) return null
     return (
         <div
-            className="bg-shell-panel lg:w-[200px] xl:w-[250px] 2xl:w-[300px] flex-none border-r border-control-border"
+            className="page-side-panel page-side-panel--left w-[200px] xl:w-[250px] 2xl:w-[300px] flex-none"
         >
             <LeftPanel/>
         </div>
@@ -60,8 +60,7 @@ const PageCenterPanel = observer(({children}: PropsWithChildren) => {
     return (
         <div
             id="main-content-center"
-            className="h-full"
-            style={{width: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, flexGrow: 1, overflow: 'hidden', minWidth: '600px', flexBasis: 0}}
+            className="page-center-panel"
         >
             {children}
         </div>
@@ -80,7 +79,7 @@ const PageCenterContent = observer(() => {
                 <ExecutionStatusBar execution={workspaceCtx.activeWorkflow!} />
             </div>
         </>}
-        <div className="h-full min-h-0">
+        <div className="page-center-content">
             {workspaceCtx.view == PageView.Page && <Editor doc={activeDoc ? docs.getByRef(activeDoc) : null}/>}
             {workflow && workspaceCtx.view == PageView.Workflow && <Designer workflow={workflow} />}
             {workspaceCtx.view == PageView.Insights && <Insights/>}
@@ -95,13 +94,7 @@ const PageRightContent = observer(() => {
     return (
         <SwPanel
             id="main-panel-right"
-            className="
-                grow-0
-                shrink-1
-                min-w-[300px]
-                border-l
-                border-control-border
-                bg-shell-panel"
+            className="page-side-panel page-side-panel--right grow-0 shrink-1 min-w-[300px]"
             initX={400}
             axis="left"
         >

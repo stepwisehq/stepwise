@@ -9,7 +9,7 @@ export const MainContent = observer(() => {
     const app = useAppStore()
 
     return (
-        <main style={{position: 'relative', display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, minWidth: 0}}>
+        <main className="shell-main">
             {app.screen == "page" && <PageContent/>}
             {app.screen == "activity" && <ActivityContent/>}
             <Assistant/>

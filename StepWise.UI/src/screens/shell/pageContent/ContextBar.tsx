@@ -8,7 +8,6 @@ import { useWorkspaceCtx } from "@/contexts"
 import { WorkspaceCtx, WorkspaceMode } from "@/stores/WorkspaceCtx"
 import { IconBook, IconChartBar, IconEdit, IconListCheck, IconListDetails, IconLogin, IconPlayerPlay } from "@tabler/icons-react"
 import { SwIcon } from "@/components/Icon/Icon"
-import { TriGroup } from "@/components/TriGroup/TriGroup"
 import { DialogTrigger } from "react-aria-components"
 import { PageRenameModal } from "@/components/widgets/PageList/PageItemMenu"
 import { useState } from "react"
@@ -24,20 +23,20 @@ export const ContextBar = observer(() => {
 
     return (
         <div
-            className={`px-4 h-12 border-b border-control-border grow-0 shrink-0 text-content ${workspaceCtx.mode == WorkspaceMode.Write ? 'bg-surface-inverse text-content-inverse invert-tabs invert-buttons' : 'bg-shell-panel'}`}>
-            <TriGroup>
-                <div>
+            className={`page-context-bar px-4 border-b border-control-border grow-0 shrink-0 text-content ${workspaceCtx.mode == WorkspaceMode.Write ? 'bg-surface-inverse text-content-inverse invert-tabs invert-buttons' : 'bg-shell-panel'}`}>
+            <div className="page-context-layout">
+                <div className="page-context-actions">
                     {shouldShowReadControls ? leftReadControls(workspaceCtx) : <></>}
                     {shouldShowWriteControls ? <LeftWriteControls/> : <></>}
                 </div>
-                <div className="flex justify-around items-center gap-20 h-full min-w-fit">
+                <div className="page-context-view">
                     {shouldShowViewTabs ?
                         <SwTabs
                             size="sm"
                             disabledKeys={['output']}
                             onSelectionChange={(e: any) => workspaceCtx.setPageView(e)}
                         >
-                            <SwTabList aria-label="Page View" >
+                            <SwTabList aria-label="Page View" className="flex-wrap justify-center">
                                 <SwTab size="sm" id="Page">
                                     <Icon icon={IconBook}/>
                                     <div>Page</div>
@@ -58,11 +57,11 @@ export const ContextBar = observer(() => {
                             </SwTabList>
                         </SwTabs> : <PageTitle workspace={workspaceCtx}/>}
                 </div>
-                <div className="flex items-center justify-end h-full">
+                <div className="page-context-actions page-context-actions--end">
                     {shouldShowReadControls ? rightReadControls(workspaceCtx) : <></>}
                     {shouldShowWriteControls ? rightWriteControls(workspaceCtx) : <></>}
                 </div>
-            </TriGroup>
+            </div>
           </div>
     )
 })
@@ -76,12 +75,12 @@ const LeftWriteControls = observer(() => {
     let path = (workspace.activePage?.ancestors ?? []).map(r => r.name).join(" / ")
 
     return (
-        <div className="flex gap-2 items-center min-h-0">
+        <div className="flex gap-2 items-center min-h-0 min-w-0">
             <SwButton isQuiet appearance="outline" onPress={() => workspace.setActivePage(workspace.activePage, WorkspaceMode.Read)}>
                 <SwIcon icon={IconLogin}/>
                 <SwText className='mr-3 only:ml-3'>Exit</SwText>
             </SwButton>
-            <div className="ml-8">
+            <div className="ml-2 min-w-0 truncate" title={[path, title].filter(Boolean).join(" / ")}>
             {path && <SwText className="text-sm text-content-inverse font-sm">{path} / </SwText>}
             <SwText className="text-2xl text-content-inverse font-sm">{title}</SwText>
             </div>
@@ -134,7 +133,7 @@ const PageTitle = observer(({workspace}: {workspace: WorkspaceCtx}) => {
     const page = workspace.activePage
     if (!page) return null
     const path = page.ancestors.map(ancestor => ancestor.name).reverse().join(" / ")
-    return <div className="flex items-center gap-1 text-lg">
+    return <div className="min-w-0 truncate text-lg" title={[path, page.name].filter(Boolean).join(" / ")}>
         {path && <SwText className="text-content-muted">{path} /</SwText>}
         <SwText>{page.name}</SwText>
     </div>

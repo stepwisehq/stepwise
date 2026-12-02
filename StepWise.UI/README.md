@@ -88,6 +88,12 @@ Use semantic utilities (`bg-surface`, `text-content`, `border-control-border`) a
 
 Keep layout constraints local. Promote repeated design choices, not every number, into the theme. Use the existing compact `text-xs` through `text-6xl` scale, `rounded-control`/`rounded-overlay`, and named shadows (`center`, `overlay`, `popover`, `assistant-panel`). Motion tokens preserve the existing fast, normal, control, and overlay timings. Font sizes intentionally inherit line-height; changing that is a design change.
 
+Name new component tokens consumed directly by CSS from context to property, such as
+`--sw-panel-corner-radius`, `--sw-panel-border-color`, and `--sw-shell-panel-gap`.
+Declare these ordinary custom properties in `:root`, with mode overrides in `.dark`
+when needed. Keep units in values. Tailwind theme namespaces such as `--radius-*`
+and `--color-*` retain their required category-first names for generated utilities.
+
 Use `accent`, `positive`, and `danger` for foreground emphasis. Filled controls use paired roles such as `bg-accent-fill text-accent-fill-on`; a foreground accent that becomes lighter in dark mode is not a suitable background for white text. Keep intentional logo, authentication, workflow-category, and page-tree differences in their named roles.
 
 Keep forced-colors rules in the owning component. Inline theme utilities resolve through `--sw-color-*`, so overriding only `--color-*` does not override a generated utility. Prefer browser system color adjustment for ordinary controls; use explicit system colors for custom indicators and focus outlines. Third-party chart/editor themes and embedded brand artwork retain their own color systems.
