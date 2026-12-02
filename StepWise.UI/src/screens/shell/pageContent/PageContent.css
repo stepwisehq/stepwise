@@ -11,10 +11,14 @@
 .page-center-panel,
 .page-side-panel {
     min-height: 0;
+    overflow: hidden;
+}
+
+.page-center-panel,
+.page-side-panel--right {
     border: 1px solid var(--sw-panel-border-color);
     border-radius: var(--sw-panel-corner-radius);
     box-shadow: var(--sw-panel-shadow);
-    overflow: hidden;
 }
 
 .page-center-panel {
@@ -25,8 +29,15 @@
     background: var(--color-surface);
 }
 
-.page-side-panel {
+.page-side-panel--right {
+    height: 100%;
     background: var(--color-shell-panel);
+}
+
+.page-right-panel > .sw-panel-resize-handle {
+    left: calc(-1 * var(--sw-shell-panel-gap));
+    width: var(--sw-shell-panel-gap);
+    border-radius: var(--radius-full);
 }
 
 .page-side-panel--left {

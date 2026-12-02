@@ -94,11 +94,14 @@ const PageRightContent = observer(() => {
     return (
         <SwPanel
             id="main-panel-right"
-            className="page-side-panel page-side-panel--right grow-0 shrink-1 min-w-[300px]"
+            className="page-right-panel grow-0 shrink-1 min-w-[300px]"
             initX={400}
             axis="left"
+            offset="outside"
         >
-            <RightPanel/>
+            <div className="page-side-panel page-side-panel--right">
+                <RightPanel/>
+            </div>
         </SwPanel>
     )
 })

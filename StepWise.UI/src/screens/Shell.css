@@ -23,8 +23,6 @@
     padding: var(--sw-shell-panel-gap);
 }
 
-@media (max-width: 1023px) {
-    .app-shell {
-        --sw-shell-panel-gap: 4px;
-    }
+.shell-main:has(.page-side-panel--left) {
+    padding-left: 0;
 }

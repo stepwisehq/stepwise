@@ -139,10 +139,10 @@
 }
 
 :root {
-  --sw-panel-corner-radius: 16px;
+  --sw-panel-corner-radius: 6px;
   --sw-panel-shadow: 0 1px 3px rgb(0 0 0 / 0.04);
   --sw-panel-border-color: color-mix(in oklab, var(--sw-color-control-border) 65%, transparent);
-  --sw-shell-panel-gap: 6px;
+  --sw-shell-panel-gap: 3px;
   --sw-color-logo-foreground: var(--color-black);
   --sw-color-logo-inverse: var(--color-white);
   --sw-color-reviewer-subtle: var(--color-cyan-100);

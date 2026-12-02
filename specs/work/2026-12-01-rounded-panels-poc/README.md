@@ -11,12 +11,13 @@ integrated and validated the changes.
 
 ## Implementation
 
-- Shared theme tokens define a 16px panel radius, 6px shell gutter, subtle shadow,
-  border, and canvas colors. Narrower layouts use a 4px gutter.
+- Shared theme tokens define a 6px panel radius, 3px shell gutter, subtle shadow,
+  border, and canvas colors at all widths.
 - Following user feedback, the new CSS tokens use context-first names such as
   `--sw-panel-corner-radius` and `--sw-shell-panel-gap`. They are ordinary custom
   properties; existing Tailwind utility namespaces retain their framework naming.
-- Knowledge navigation, editor, settings, and assistant use rounded panel frames.
+- The left navigation blends into the shell with no frame, shadow, or left inset.
+  The editor, settings, and assistant retain compact rounded panel frames.
 - The shell owns the viewport; existing panel scrolling and resizing remain local.
 - The context toolbar wraps naturally when its panel narrows, keeping actions visible.
 - Existing controls, menus, and dialogs keep their established styling.
@@ -47,6 +48,35 @@ integrated and validated the changes.
   certificate. No application TLS configuration was changed.
 
 ## Preview
+
+### Sidebar and density follow-up
+
+- User feedback requested a flat left sidebar and tighter gutters and corners to
+  bring the layout closer to VS Code. Removed the left panel frame and surface,
+  reduced the radius from 16px to 6px, and unified gutters at 3px.
+- Live browser measurements confirmed a flush left sidebar with no border or
+  shadow, a 3px editor gap, and 6px editor corners. At the current 1323px viewport,
+  the workspace fits without horizontal overflow and the page tree remains visible.
+- TypeScript and the production build passed; existing bundle-size and Tailwind
+  source-map warnings remain. `git diff --check` passed.
+
+### Settings resize gutter follow-up
+
+- Moved the settings panel's rounded, clipped surface inside its existing sizing
+  wrapper. The resize handle sits outside that surface and fills the shared 3px
+  gutter, including its hover/drag highlight.
+- Rounded the indicator's top and bottom with the existing full-radius token;
+  verified the live 3px handle uses that radius on hover.
+- Kept the existing resize and saved-width behavior. TypeScript and the production
+  build passed, with the existing bundle-size and Tailwind source-map warnings.
+- Browser checks confirmed the handle is hit-testable entirely within the gutter,
+  an 80px drag grows the panel by 80px, and resizing recovers from the 300px minimum.
+  Restored the original 400px width after checking. Existing saved-width timing can
+  lag the last pointer movement; that behavior was outside this positioning change.
+- Independent GPT-6.1 Sol source review found no actionable issues. Implementation
+  remained limited to the wrapper, frame, and handle placement; componentization is deferred.
+
+### Original preview
 
 The disposable development database includes a **Rounded panels POC** workspace
 and a published sample runbook. The app is left running for user review. A full
