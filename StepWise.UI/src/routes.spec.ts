@@ -1,6 +1,8 @@
 import { createMemoryHistory } from '@tanstack/react-router'
 import { describe, expect, it, vi } from 'vitest'
-import { createAppRouter, isHistoryNavigation, RoutePath } from './routes'
+import { createAppRouter } from './routes'
+import { RoutePath } from './routePaths'
+import { isHistoryNavigation } from './historyNavigation'
 
 vi.mock('./screens/Wrapper', () => ({ Wrapper: () => null }))
 vi.mock('./screens/Login', () => ({ LoginScreen: () => null }))

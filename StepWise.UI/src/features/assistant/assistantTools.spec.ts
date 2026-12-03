@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { RootStore } from '@/stores/Root'
-import { RoutePath } from '@/routes'
+import { RoutePath } from '@/routePaths'
 import { createAssistantTools } from './assistantTools'
 
 function setup() {

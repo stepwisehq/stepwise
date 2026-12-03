@@ -1,4 +1,4 @@
-import { RoutePath } from '@/routes'
+import { RoutePath } from '@/routePaths'
 import { LoginWidget } from "@/widgets/Login"
 import { useNavigate, useSearch } from "@tanstack/react-router"
 import { Logo } from "@/components/Logo"

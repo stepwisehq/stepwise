@@ -1,4 +1,4 @@
-import { RoutePath } from '@/routes'
+import { RoutePath } from '@/routePaths'
 import { useNavigate, useSearch } from "@tanstack/react-router"
 import { RegistrationForm } from "./RegistrationForm"
 import { Logo } from "@/components/Logo"

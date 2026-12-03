@@ -1,4 +1,4 @@
-import { RoutePath } from '@/routes'
+import { RoutePath } from '@/routePaths'
 import { useAuthStore } from "@/hooks/useStores"
 import { useNavigate, useSearch } from "@tanstack/react-router"
 import { ForgotPasswordForm } from "./ForgotPasswordForm"

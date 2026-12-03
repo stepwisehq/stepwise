@@ -1,4 +1,4 @@
-import { RoutePath } from '@/routes'
+import { RoutePath } from '@/routePaths'
 import { useEffect, useState } from "react"
 import { useNavigate } from "@tanstack/react-router"
 import humanizeDuration from "humanize-duration"

@@ -1,4 +1,4 @@
-import { RoutePath } from '@/routes'
+import { RoutePath } from '@/routePaths'
 import { SwButton } from "@/components/Button"
 import { Icon } from "@/components/Icon"
 import { SwMenu, SwMenuItem, SwMenuTrigger } from "@/components/Menu/Menu"

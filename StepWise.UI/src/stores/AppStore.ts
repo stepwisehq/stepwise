@@ -3,7 +3,7 @@ import { action, observable } from "mobx"
 import { createUseStore } from "./util"
 
 import type { AppRouter } from '@/routes'
-import { RoutePath } from '@/routes'
+import { RoutePath } from '@/routePaths'
 import { OrgCtx } from "./OrgCtx"
 import type { WorkspaceCtx } from "./WorkspaceCtx"
 

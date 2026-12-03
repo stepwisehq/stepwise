@@ -1,4 +1,4 @@
-import { RoutePath } from '@/routes'
+import { RoutePath } from '@/routePaths'
 import { useContext, useState } from 'react'
 import DOMPurify from 'dompurify'
 import parse from 'html-react-parser'

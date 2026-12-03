@@ -11,7 +11,8 @@ import { Wrapper } from './screens/Wrapper'
 
 
 import { RouterProvider } from '@tanstack/react-router'
-import { createAppRouter, RoutePath } from './routes'
+import { createAppRouter } from './routes'
+import { RoutePath } from './routePaths'
 import { IconForms, IconKey, IconSun } from '@tabler/icons-react'
 import { ThemePicker } from './components/widgets/quickits/ThemePicker'
 import { autorun } from 'mobx'

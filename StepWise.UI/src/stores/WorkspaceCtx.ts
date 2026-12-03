@@ -1,4 +1,4 @@
-import { RoutePath } from '@/routes'
+import { RoutePath } from '@/routePaths'
 import { action, computed, observable, reaction, runInAction } from "mobx"
 import { Page, RunbookExecution, PageStore } from "./Page"
 import { WorkflowStore } from "./Workflow"
