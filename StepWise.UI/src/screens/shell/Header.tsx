@@ -29,7 +29,7 @@ export const Header = observer(() => {
     const app = useAppStore()
 
     return (
-                <div className="h-12 bg-shell-panel flex-shrink-0 px-3 border-b border-control-border text-content">
+                <div className="h-12 flex-shrink-0 px-3 text-content">
                         <div className="flex justify-between items-center h-full">
                             <div className='flex items-center text-2xl font-extrabold space-x-2 block flex-none'>
                                 <LogoIcon/>

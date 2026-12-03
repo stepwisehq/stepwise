@@ -13,14 +13,14 @@ const _Shell: React.FunctionComponent = () => {
     const workspaceCtx = useWorkspaceCtx()
 
     if (workspaceCtx.mode == WorkspaceMode.Write) return (
-        <div style={{height: '100vh', width: '100vw', display: 'flex', flexDirection: 'column', overflow: 'hidden'}}>
+        <div className="h-screen w-screen flex flex-col overflow-hidden bg-[var(--sw-shell-canvas-color)] text-content">
             <MainContent key="MainContent" />
             <UtilityBar key="UtilityBar" />
         </div>
     )
 
     else return (
-        <div style={{height: '100vh', width: '100vw', display: 'flex', flexDirection: 'column', overflow: 'hidden'}}>
+        <div className="h-screen w-screen flex flex-col overflow-hidden bg-[var(--sw-shell-canvas-color)] text-content">
             <Header/>
             <MainContent key="MainContent"/>
             <UtilityBar key="UtilityBar"/>

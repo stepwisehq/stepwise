@@ -107,7 +107,7 @@ const ResizeHandle = forwardRef(({moveProps, axis, offset, isMoving = false}: Re
     <div ref={ref} {...moveProps} className={clsx(
         PlacementStyles[axis][offset],
         isMoving ? "bg-focus cursor-col-resize" : "bg-transparent",
-        "absolute hover:bg-focus hover:cursor-col-resize",
+        "sw-panel-resize-handle absolute hover:bg-focus hover:cursor-col-resize",
         "transition transition-colors hover:delay-100"
     )}/>
 ))

@@ -139,6 +139,10 @@
 }
 
 :root {
+  --sw-panel-corner-radius: 6px;
+  --sw-panel-shadow: 0 1px 3px rgb(0 0 0 / 0.04);
+  --sw-panel-border-color: color-mix(in oklab, var(--sw-color-control-border) 65%, transparent);
+  --sw-shell-panel-gap: 3px;
   --sw-color-logo-foreground: var(--color-black);
   --sw-color-logo-inverse: var(--color-white);
   --sw-color-reviewer-subtle: var(--color-cyan-100);
@@ -233,7 +237,8 @@
   --sw-color-auth-tip: var(--color-indigo-100);
   --sw-color-auth-tip-content: var(--color-indigo-900);
   --sw-color-page-drag-preview: var(--color-purple-500);
-  --sw-color-shell-panel: var(--color-neutral-100);
+  --sw-shell-canvas-color: var(--color-gray-100);
+  --sw-color-shell-panel: var(--color-neutral-50);
   --sw-color-shell-panel-header: var(--color-neutral-50);
   --sw-color-editor-step: var(--color-slate-200);
   --sw-color-editor-label: var(--color-neutral-50);
@@ -297,6 +302,7 @@
   --sw-color-auth-gradient-end: var(--color-pink-900);
   --sw-color-auth-heading: var(--color-indigo-500);
   --sw-color-auth-tip: rgb(238 242 255 / 0.3);
+  --sw-shell-canvas-color: var(--color-zinc-950);
   --sw-color-shell-panel: var(--color-zinc-900);
   --sw-color-shell-panel-header: var(--color-zinc-800);
   --sw-color-editor-step: var(--color-zinc-800);

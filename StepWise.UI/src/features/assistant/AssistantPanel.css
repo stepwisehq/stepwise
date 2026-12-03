@@ -1,14 +1,16 @@
 .assistant-panel {
     position: absolute;
-    inset: 0 0 0 auto;
-    width: min(26rem, 100%);
+    inset: var(--sw-shell-panel-gap) var(--sw-shell-panel-gap) var(--sw-shell-panel-gap) auto;
+    width: min(26rem, calc(100% - 2 * var(--sw-shell-panel-gap)));
     display: flex;
     flex-direction: column;
     min-height: 0;
     z-index: 30;
     background: var(--color-surface);
     color: var(--color-content);
-    border-left: 1px solid var(--color-control-border);
+    border: 1px solid var(--sw-panel-border-color);
+    border-radius: var(--sw-panel-corner-radius);
+    overflow: hidden;
     box-shadow: var(--shadow-assistant-panel);
     font-size: var(--text-assistant-body);
 }

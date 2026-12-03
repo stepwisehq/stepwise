@@ -1,0 +1,5 @@
+.page-right-panel > .sw-panel-resize-handle {
+    left: calc(-1 * var(--sw-shell-panel-gap));
+    width: var(--sw-shell-panel-gap);
+    border-radius: var(--radius-full);
+}

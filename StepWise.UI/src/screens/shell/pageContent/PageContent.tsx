@@ -21,8 +21,8 @@ export const PageContent = observer(() => {
     const workspaceCtx = useContext(WorkspaceContext)!
 
     if (workspaceCtx.mode == WorkspaceMode.Write) return <>
-        <ContextBar/>
-        <div  style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
+        <ContextBar standalone/>
+        <div  className="flex grow min-h-0 gap-[var(--sw-shell-panel-gap)]">
             <PageLeftContent/>
             <PageCenterPanel>
                 <PageCenterContent/>
@@ -32,7 +32,7 @@ export const PageContent = observer(() => {
     </>
 
     else return (
-        <div  style={{display: 'flex', flexDirection: 'row', flexGrow: 1, minHeight: 0}}>
+        <div  className="flex grow min-h-0 gap-[var(--sw-shell-panel-gap)]">
             <PageLeftContent/>
             <PageCenterPanel>
                 <ContextBar/>
@@ -49,7 +49,7 @@ const PageLeftContent = observer(() => {
     if (workspace.mode == WorkspaceMode.Write && !workspace.activePage?.isRunbook) return null
     return (
         <div
-            className="bg-shell-panel lg:w-[200px] xl:w-[250px] 2xl:w-[300px] flex-none border-r border-control-border"
+            className="lg:w-[200px] xl:w-[250px] 2xl:w-[300px] flex-none -ml-[var(--sw-shell-panel-gap)]"
         >
             <LeftPanel/>
         </div>
@@ -60,8 +60,7 @@ const PageCenterPanel = observer(({children}: PropsWithChildren) => {
     return (
         <div
             id="main-content-center"
-            className="h-full"
-            style={{width: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, flexGrow: 1, overflow: 'hidden', minWidth: '600px', flexBasis: 0}}
+            className="h-full w-full flex flex-col min-h-0 grow overflow-hidden min-w-[600px] basis-0 bg-surface border border-[var(--sw-panel-border-color)] rounded-[var(--sw-panel-corner-radius)] shadow-[var(--sw-panel-shadow)]"
         >
             {children}
         </div>
@@ -95,17 +94,14 @@ const PageRightContent = observer(() => {
     return (
         <SwPanel
             id="main-panel-right"
-            className="
-                grow-0
-                shrink-1
-                min-w-[300px]
-                border-l
-                border-control-border
-                bg-shell-panel"
+            className="page-right-panel grow-0 shrink-1 min-w-[300px]"
             initX={400}
             axis="left"
+            offset="outside"
         >
-            <RightPanel/>
+            <div className="h-full min-h-0 overflow-hidden bg-shell-panel border border-[var(--sw-panel-border-color)] rounded-[var(--sw-panel-corner-radius)] shadow-[var(--sw-panel-shadow)]">
+                <RightPanel/>
+            </div>
         </SwPanel>
     )
 })

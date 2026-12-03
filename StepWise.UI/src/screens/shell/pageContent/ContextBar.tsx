@@ -1,4 +1,5 @@
 import { observer } from "mobx-react-lite"
+import { tv } from "tailwind-variants"
 
 import { SwButton } from "@/components/Button"
 import { SwTab, SwTabList, SwTabs } from "@/components/Tabs/Tabs"
@@ -14,7 +15,21 @@ import { PageRenameModal } from "@/components/widgets/PageList/PageItemMenu"
 import { useState } from "react"
 
 
-export const ContextBar = observer(() => {
+const contextBarStyles = tv({
+    base: "px-4 h-12 border-[color:var(--sw-panel-border-color)] grow-0 shrink-0",
+    variants: {
+        standalone: {
+            true: "border rounded-[var(--sw-panel-corner-radius)] shadow-[var(--sw-panel-shadow)]",
+            false: "border-b",
+        },
+        editing: {
+            true: "bg-surface-inverse text-content-inverse invert-tabs invert-buttons",
+            false: "bg-shell-panel text-content",
+        },
+    },
+})
+
+export const ContextBar = observer(({standalone = false}: {standalone?: boolean}) => {
     const workspaceCtx = useWorkspaceCtx()
 
     const shouldShowViewTabs = !!workspaceCtx.activePage?.isRunbook
@@ -24,7 +39,7 @@ export const ContextBar = observer(() => {
 
     return (
         <div
-            className={`px-4 h-12 border-b border-control-border grow-0 shrink-0 text-content ${workspaceCtx.mode == WorkspaceMode.Write ? 'bg-surface-inverse text-content-inverse invert-tabs invert-buttons' : 'bg-shell-panel'}`}>
+            className={contextBarStyles({standalone, editing: workspaceCtx.mode == WorkspaceMode.Write})}>
             <TriGroup>
                 <div>
                     {shouldShowReadControls ? leftReadControls(workspaceCtx) : <></>}
