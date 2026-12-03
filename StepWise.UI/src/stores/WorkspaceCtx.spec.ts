@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { runInAction } from 'mobx'
-import { RoutePath } from '@/routes'
+import { RoutePath } from '@/routePaths'
 import { PageDto, RunbookExecutionDto, StepWiseClient } from '@/client'
 import { AuthStore } from './AuthStore'
 import { DocStore } from './DocStore'

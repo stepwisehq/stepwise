@@ -1,4 +1,4 @@
-import { RoutePath } from '@/routes'
+import { RoutePath } from '@/routePaths'
 import { DateTime, Duration } from 'luxon'
 
 import { SplitGroup } from "@/components/SplitGroup/SplitGroup"

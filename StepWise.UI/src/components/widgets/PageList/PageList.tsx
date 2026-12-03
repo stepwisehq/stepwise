@@ -1,4 +1,4 @@
-import { RoutePath } from '@/routes'
+import { RoutePath } from '@/routePaths'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { observer } from 'mobx-react-lite'
 import { useNavigate } from '@tanstack/react-router'

@@ -1,4 +1,4 @@
-import { RoutePath } from '@/routes'
+import { RoutePath } from '@/routePaths'
 import { z } from 'zod'
 import { nanoid } from 'nanoid'
 import type { EditorState } from 'prosemirror-state'

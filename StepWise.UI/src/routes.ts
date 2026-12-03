@@ -6,17 +6,8 @@ import { ConfirmEmailScreen } from './screens/auth/ConfirmEmail'
 import { ForgotPasswordScreen } from './screens/auth/ForgotPassword'
 import { ResetPasswordScreen } from './screens/auth/ResetPassword'
 
-export const RoutePath = {
-    EditPage: '/$org/$workspace/{-$page}',
-    Execution: '/$org/$workspace/runbook-execution/$execution',
-    AuthLogin: '/auth/login',
-    AuthRegistration: '/auth/register',
-    AuthConfirmEmail: '/auth/confirm-email',
-    AuthResetPassword: '/auth/reset-password',
-    AuthForgotPassword: '/auth/forgot-password',
-    WorkspaceActivity: '/$org/$workspace/activity',
-} as const
-export type RoutePath = typeof RoutePath[keyof typeof RoutePath]
+import { RoutePath } from './routePaths'
+import { trackHistoryNavigations } from './historyNavigation'
 
 type AuthSearch = { code?: string; userId?: string; email?: string; returnUrl?: string; continueTo?: string; checkemail?: string }
 
@@ -61,15 +52,9 @@ const executionRoute = createRoute({ getParentRoute: () => rootRoute, path: Rout
 const activityRoute = createRoute({ getParentRoute: () => rootRoute, path: RoutePath.WorkspaceActivity, component: Wrapper })
 export const routeTree = rootRoute.addChildren([loginRoute, registrationRoute, confirmEmailRoute, forgotPasswordRoute, resetPasswordRoute, indexRoute, pageRoute, executionRoute, activityRoute])
 
-const historyNavigations = new WeakMap<RouterHistory, boolean>()
-export function isHistoryNavigation(history: RouterHistory) {
-    return historyNavigations.get(history) ?? true
-}
 export function createAppRouter(history?: RouterHistory) {
     const router = createRouter({ routeTree, history, defaultPendingMinMs: 0, defaultHashScrollIntoView: false, parseSearch, stringifySearch })
-    router.history.subscribe(({action}) => {
-        historyNavigations.set(router.history, action.type !== 'PUSH' && action.type !== 'REPLACE')
-    })
+    trackHistoryNavigations(router.history)
     return router
 }
 export type AppRouter = ReturnType<typeof createAppRouter>

@@ -1,4 +1,4 @@
-import { RoutePath } from '@/routes'
+import { RoutePath } from '@/routePaths'
 import { useAuthStore } from "@/hooks/useStores"
 import { LoginWidget } from "@/widgets/Login"
 import { useEffect } from "react"

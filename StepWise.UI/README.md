@@ -21,6 +21,8 @@ Use the repository Aspire AppHost when the UI needs the server, authentication, 
 
 The typed, code-based route tree lives in [routes.ts](src/routes.ts). Use TanStack Router navigation objects with `to`, `params`, and `search` for known destinations. Stores receive the router’s typed `navigate` method; Storybook uses an isolated memory history. Route components read their committed match and validated search through TanStack hooks. Restoring an execution updates store state; opening one through a user action also navigates.
 
+Import shared route paths from [routePaths.ts](src/routePaths.ts) and history classification from [historyNavigation.ts](src/historyNavigation.ts). Keep runtime imports of router construction out of stores and screens: its screen imports would create cycles that can replace store classes during hot reload while the mounted registry still uses their original identities. Type-only router imports are safe because they are erased during compilation.
+
 ## API client
 
 [StepWiseClient](src/client/StepWiseClient.ts) inherits flat named methods from the Hey API SDK and owns its Fetch transport. Each instance reads `xSwOrgId` at dispatch, sends cookies, returns `{data, request, response}`, and throws a normalized `ClientError` on failure. Stores extract `.data`. Schema-declared response dates become `Date` objects; document/input/response JSON stays opaque.

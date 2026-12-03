@@ -2,7 +2,8 @@ import { useContext, useEffect, useLayoutEffect } from "react"
 import { Shell } from "./Shell"
 import { useLocation, useNavigate, useRouter, useRouterState, useMatch, useParams } from "@tanstack/react-router"
 import { OrgContext, WorkspaceContext } from "@/contexts"
-import { RoutePath, isHistoryNavigation } from "@/routes"
+import { RoutePath } from '@/routePaths'
+import { isHistoryNavigation } from '@/historyNavigation'
 import { useAppStore } from "@/stores/AppStore"
 import { observer } from "mobx-react-lite"
 import { runInAction } from "mobx"
