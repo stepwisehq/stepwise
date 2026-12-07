@@ -8,6 +8,21 @@ The application schema must stay compatible with the [editor extensions](../../.
 
 ## Markdown conversion
 
+Markdown import and export meet at the same schema-valid document model. Code blocks retain their source and language; syntax highlighting and Mermaid previews are editor-only views, not saved document content.
+
+```mermaid
+flowchart TD
+    Markdown[Markdown source] --> Parser[MarkdownDocumentParser]
+    Parser --> Document[Schema-valid ProseMirror document]
+    Document --> Editor[React and Tiptap editor]
+    Editor -->|Document edits| Document
+    Editor -->|Mermaid code block| Preview[Local diagram preview]
+    Document --> Serializer[MarkdownDocumentSerializer]
+    Serializer --> Output[Markdown output]
+    Serializer -->|Rich content fallback| Html[AngleSharpDocumentHtmlWriter]
+    Html --> Output
+```
+
 [MarkdownDocumentParser](MarkdownDocumentParser.cs) imports Markdown into the application ProseMirror schema. It supports CommonMark blocks, pipe tables, strike, and automatic links. Unsupported Markdown and HTML remain literal text; the parser does not import rich HTML as editor nodes.
 
 [MarkdownDocumentSerializer](MarkdownDocumentSerializer.cs) is its standalone companion:
