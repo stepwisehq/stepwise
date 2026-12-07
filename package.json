@@ -4,6 +4,7 @@
 		"node": "^22.19.0 || ^24.0.0 || >=26.0.0"
 	},
 	"scripts": {
+		"setup": "pnpm install --frozen-lockfile",
 		"mcp:inspect": "mcp-inspector --web --transport http",
 		"test:e2e:lint": "pnpm --dir StepWise.Playwright lint",
 		"test:e2e": "pnpm --dir StepWise.Playwright test",

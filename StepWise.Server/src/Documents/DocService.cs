@@ -60,19 +60,40 @@ public class DocService(
         Guid docId,
         bool markPublished = false,
         CancellationToken cancellationToken = default) {
-        await using var transaction = await db.Database.UseExistingOrNewTransaction();
-        var dbDoc = await GetLatestDoc(docId);
+        var operation = markPublished ? "document.publish" : "document.snapshot";
+        var started = Stopwatch.GetTimestamp();
+        using var activity = DocumentTelemetry.ActivitySource.StartActivity(operation);
+        var outcome = DocumentSnapshotOutcome.Error;
 
-        if (dbDoc.Commits.Count == 0 && markPublished) dbDoc.Snapshot.IsPublished = true;
+        try {
+            Doc dbDoc;
 
-        if (dbDoc.Commits.Count > 0 ) {
-            var schema = schemas["v0"];
-            dbDoc.MakeSnapshot(schema, markPublished);
+            await using (var transaction = await db.Database.UseExistingOrNewTransaction()) {
+                using var loadActivity = DocumentTelemetry.ActivitySource.StartActivity($"{operation}.load");
+                dbDoc = await GetLatestDoc(docId);
+                loadActivity?.Stop();
+
+                activity?.SetTag("document.snapshot.created", false);
+                if (dbDoc.Commits.Count == 0 && markPublished) dbDoc.Snapshot.IsPublished = true;
+
+                if (dbDoc.Commits.Count > 0) {
+                    using var snapshotActivity = DocumentTelemetry.ActivitySource.StartActivity($"{operation}.construct");
+                    var schema = schemas["v0"];
+                    dbDoc.MakeSnapshot(schema, markPublished);
+                    activity?.SetTag("document.snapshot.created", true);
+                }
+
+                using var persistActivity = DocumentTelemetry.ActivitySource.StartActivity($"{operation}.persist");
+                await db.SaveChangesAsync(cancellationToken);
+                await (transaction?.CommitAsync(cancellationToken) ?? Task.CompletedTask);
+            }
+
+            outcome = DocumentSnapshotOutcome.Success;
+            return dbDoc;
         }
-
-        await db.SaveChangesAsync(cancellationToken);
-        await (transaction?.CommitAsync(cancellationToken) ?? Task.CompletedTask);
-        return dbDoc;
+        finally {
+            DocumentTelemetry.RecordSnapshot(markPublished, outcome, Stopwatch.GetElapsedTime(started), activity);
+        }
     }
 
     public Task<Schema> GetSchemaAsync(string schemaName) {
@@ -246,6 +267,7 @@ public class DocService(
 
         using var persistActivity = DocumentTelemetry.ActivitySource.StartActivity("document.commit.persist");
         if (shouldSnapshot) {
+            using var snapshotActivity = DocumentTelemetry.ActivitySource.StartActivity("document.commit.snapshot.construct");
             var snapshot = new DocSnapshot {
                 Version = newDoc.Version,
                 DocId = dbDoc.Id,

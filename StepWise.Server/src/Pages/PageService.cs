@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Security.Claims;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authorization;
@@ -43,50 +44,79 @@ public class PageService(
     }
 
     public async Task<PagePublication> Publish(Page page, Guid actorId, CancellationToken cancellationToken = default) {
-        await using var transaction = await db.Database.UseExistingOrNewTransaction();
-        var lockedPage = await db.Pages
-            .TagWith(UpdateTags.ForUpdate)
-            .SingleAsync(candidate => candidate.Id == page.Id && candidate.OrgId == page.OrgId, cancellationToken);
-        await db.Entry(lockedPage).Reference(candidate => candidate.Doc).LoadAsync(cancellationToken);
-        if (lockedPage.WorkflowId is not null)
-            await db.Entry(lockedPage).Reference(candidate => candidate.Workflow).LoadAsync(cancellationToken);
+        var started = Stopwatch.GetTimestamp();
+        using var activity = PageTelemetry.ActivitySource.StartActivity("page.publish");
+        var outcome = PagePublishOutcome.Error;
 
-        ValidateAssociations(lockedPage);
-        var doc = await docs.CaptureSnapshot(lockedPage.DocId, cancellationToken: cancellationToken);
-        var document = doc.MakeDoc(await docs.GetSchemaAsync("v0"));
-        ValidatePageContent(lockedPage, document);
+        try {
+            PagePublication publication;
 
-        WorkflowRevision? workflowRevision = null;
-        if (lockedPage.WorkflowId is Guid workflowId) {
-            workflowRevision = await orchestration.CreateWorkflowRevision(
-                lockedPage.OrgId,
-                workflowId,
-                actorId,
-                CompileWorkflow(document),
-                cancellationToken: cancellationToken);
+            await using (var transaction = await db.Database.UseExistingOrNewTransaction()) {
+                using var loadActivity = PageTelemetry.ActivitySource.StartActivity("page.publish.load");
+                var lockedPage = await db.Pages
+                    .TagWith(UpdateTags.ForUpdate)
+                    .SingleAsync(candidate => candidate.Id == page.Id && candidate.OrgId == page.OrgId, cancellationToken);
+                await db.Entry(lockedPage).Reference(candidate => candidate.Doc).LoadAsync(cancellationToken);
+                if (lockedPage.WorkflowId is not null)
+                    await db.Entry(lockedPage).Reference(candidate => candidate.Workflow).LoadAsync(cancellationToken);
+
+                ValidateAssociations(lockedPage);
+                loadActivity?.Stop();
+
+                var doc = await docs.CaptureSnapshot(lockedPage.DocId, cancellationToken: cancellationToken);
+
+                using var validateActivity = PageTelemetry.ActivitySource.StartActivity("page.publish.validate");
+                var document = doc.MakeDoc(await docs.GetSchemaAsync("v0"));
+                ValidatePageContent(lockedPage, document);
+                validateActivity?.Stop();
+
+                WorkflowRevision? workflowRevision = null;
+                if (lockedPage.WorkflowId is Guid workflowId) {
+                    using var workflowActivity = PageTelemetry.ActivitySource.StartActivity("page.publish.workflow");
+                    workflowRevision = await orchestration.CreateWorkflowRevision(
+                        lockedPage.OrgId,
+                        workflowId,
+                        actorId,
+                        CompileWorkflow(document),
+                        cancellationToken: cancellationToken);
+                }
+
+                publication = new PagePublication {
+                    OrgId = lockedPage.OrgId,
+                    Page = lockedPage,
+                    PageId = lockedPage.Id,
+                    DocId = doc.Snapshot.DocId,
+                    DocVersion = doc.Snapshot.Version,
+                    DocSnapshot = doc.Snapshot,
+                    WorkflowId = workflowRevision?.WorkflowId,
+                    WorkflowRevision = workflowRevision?.Revision,
+                    Workflow = workflowRevision,
+                    PublishedById = actorId,
+                };
+
+                using var persistActivity = PageTelemetry.ActivitySource.StartActivity("page.publish.persist");
+                db.PagePublications.Add(publication);
+                await db.SaveChangesAsync(cancellationToken);
+
+                lockedPage.CurrentPublicationId = publication.Id;
+                lockedPage.CurrentPublication = publication;
+                await db.SaveChangesAsync(cancellationToken);
+                persistActivity?.Stop();
+
+                using var indexActivity = PageTelemetry.ActivitySource.StartActivity("page.publish.index");
+                await IndexPage(lockedPage, document, doc.Snapshot, cancellationToken);
+                indexActivity?.Stop();
+
+                using var commitActivity = PageTelemetry.ActivitySource.StartActivity("page.publish.commit");
+                await (transaction?.CommitAsync(cancellationToken) ?? Task.CompletedTask);
+            }
+
+            outcome = PagePublishOutcome.Success;
+            return publication;
         }
-
-        var publication = new PagePublication {
-            OrgId = lockedPage.OrgId,
-            Page = lockedPage,
-            PageId = lockedPage.Id,
-            DocId = doc.Snapshot.DocId,
-            DocVersion = doc.Snapshot.Version,
-            DocSnapshot = doc.Snapshot,
-            WorkflowId = workflowRevision?.WorkflowId,
-            WorkflowRevision = workflowRevision?.Revision,
-            Workflow = workflowRevision,
-            PublishedById = actorId,
-        };
-
-        db.PagePublications.Add(publication);
-        await db.SaveChangesAsync(cancellationToken);
-        lockedPage.CurrentPublicationId = publication.Id;
-        lockedPage.CurrentPublication = publication;
-        await db.SaveChangesAsync(cancellationToken);
-        await IndexPage(lockedPage, document, doc.Snapshot, cancellationToken);
-        await (transaction?.CommitAsync(cancellationToken) ?? Task.CompletedTask);
-        return publication;
+        finally {
+            PageTelemetry.RecordPublish(outcome, Stopwatch.GetElapsedTime(started), activity);
+        }
     }
 
     public async Task<RunbookExecution> Execute(Page page, CancellationToken cancellationToken = default) {
