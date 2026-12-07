@@ -17,6 +17,10 @@ pnpm --dir StepWise.UI build-storybook --disable-telemetry
 
 Use the repository Aspire AppHost when the UI needs the server, authentication, or other distributed resources.
 
+## Editor schema
+
+The editor and schema generation share [documentExtensions](src/editor/extensions/documentExtensions.ts), including the conditional runbook nodes. After changing extensions, run `pnpm --dir StepWise.UI schema:generate` to regenerate the complete [server schema](../StepWise.Server/lib/schemas/v0.json). The UI test suite checks schema parity in [documentExtensions.spec.ts](src/editor/extensions/documentExtensions.spec.ts).
+
 ## Routing
 
 The typed, code-based route tree lives in [routes.ts](src/routes.ts). Use TanStack Router navigation objects with `to`, `params`, and `search` for known destinations. Stores receive the router’s typed `navigate` method; Storybook uses an isolated memory history. Route components read their committed match and validated search through TanStack hooks. Restoring an execution updates store state; opening one through a user action also navigates.

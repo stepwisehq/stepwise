@@ -171,6 +171,12 @@ public sealed class OrderService { }
 - Don't mock EF Core - use the real DbContext with an in-memory or test database
 - Focus tests on complex logic; simple CRUD doesn't need exhaustive testing
 
+## Reviews
+
+- Review test necessity as well as missing coverage. Flag redundant tests and tests that only verify behavior owned by a dependency, such as a library's generic serialization roundtrip. Explain what can be removed or consolidated.
+- Keep tests that protect StepWise's behavior, configuration, or integration boundaries. For each added test, identify a concrete StepWise regression it would catch; a real save/reload through our application can be valuable even when the underlying serializer is library-owned.
+- Separate investigation checks from permanent regression tests. Upgrade probes and temporary diagnostic harnesses do not automatically belong in the suite. Prefer focused coverage of distinct behavior over repeated examples or elaborate machinery without a demonstrated product risk.
+
 ## Comments
 
 - Explain **why**, not **what**

@@ -68,7 +68,11 @@ internal class AngleSharpDocumentHtmlWriter(Func<string, string?>? resolveImageU
             }
 
             var element = Element(document, MarkTag(mark), BuildInlines(group, document, depth + 1));
-            if (mark.Type.Name == "link") element.SetAttribute("href", mark.Attrs["href"]?.GetValue<string>() ?? "");
+            if (mark.Type.Name == "link")
+            {
+                element.SetAttribute("href", mark.Attrs["href"]?.GetValue<string>() ?? "");
+                if (mark.Attrs["title"]?.GetValue<string>() is { } title) element.SetAttribute("title", title);
+            }
             fragment.AppendChild(element);
         }
         return fragment;
@@ -81,8 +85,8 @@ internal class AngleSharpDocumentHtmlWriter(Func<string, string?>? resolveImageU
     {
         var tag = node.Type.Name == "heading" ? $"h{Number(node, "level", 1)}" : "p";
         var element = Element(document, tag, BuildInlines(node.Content.Content, document));
-        if (Alignment(node) is "center" or "right" or "justify")
-            element.SetAttribute("style", $"text-align: {Alignment(node)};");
+        if (Attribute(node, "textAlign") is "left" or "center" or "right" or "justify")
+            element.SetAttribute("style", $"text-align: {Attribute(node, "textAlign")};");
         return element;
     }
 
@@ -90,6 +94,7 @@ internal class AngleSharpDocumentHtmlWriter(Func<string, string?>? resolveImageU
     {
         var element = Element(document, "ol", BuildChildren(node, document));
         element.SetAttribute("start", Number(node, "start", 1).ToString(CultureInfo.InvariantCulture));
+        if (Attribute(node, "type") is { } type) element.SetAttribute("type", type);
         return element;
     }
 
@@ -113,7 +118,10 @@ internal class AngleSharpDocumentHtmlWriter(Func<string, string?>? resolveImageU
         if (widths.Length > 0)
             element.SetAttribute("data-colwidth", string.Join(',', widths.Select(width => width.ToString(CultureInfo.InvariantCulture))));
         var width = widths.Sum();
-        if (width > 0) element.SetAttribute("style", $"width: {width.ToString(CultureInfo.InvariantCulture)}px;");
+        var style = width > 0 ? $"width: {width.ToString(CultureInfo.InvariantCulture)}px;" : "";
+        if (Attribute(node, "align") is "left" or "center" or "right" or "justify")
+            style += $" text-align: {Attribute(node, "align")};";
+        if (style.Length > 0) element.SetAttribute("style", style.TrimStart());
         return element;
     }
 

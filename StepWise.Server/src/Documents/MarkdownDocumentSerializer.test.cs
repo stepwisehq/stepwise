@@ -19,6 +19,53 @@ public class MarkdownDocumentSerializerTests(ITestOutputHelper output)
     private readonly MarkdownDocumentSerializer serializer = new();
 
     [Fact]
+    public void Serialize_NonDecimalOrderedList_UsesHtmlWithNumberingType()
+    {
+        const string type = "A";
+        var list = N("orderedList", [N("listItem", [P(T("Item"))])], new() { ["start"] = 3, ["type"] = type });
+        Assert.Equal($"<ol start=\"3\" type=\"{type}\"><li><p>Item</p></li></ol>\n", serializer.Serialize(Doc(list)));
+    }
+
+    [Theory]
+    [InlineData(null, "center", true)]
+    [InlineData("left", "center", true)]
+    [InlineData("justify", "center", false)]
+    public void Serialize_CellAlignment_ParagraphOverridesInheritedCellAlignment(string? paragraphAlign, string cellAlign, bool pipeTable)
+    {
+        Node CellWithAlignment(string type) => N(type,
+            [N("paragraph", [T("Text")], new() { ["textAlign"] = paragraphAlign })], new() { ["align"] = cellAlign });
+        var table = N("table", [N("tableRow", [CellWithAlignment("tableHeader")]), N("tableRow", [CellWithAlignment("tableCell")])]);
+        var markdown = serializer.Serialize(Doc(table));
+        if (!pipeTable)
+        {
+            Assert.StartsWith("<table>", markdown);
+            Assert.Contains("text-align: justify;", markdown);
+            return;
+        }
+        var restored = parser.Parse(markdown);
+        Assert.Equal(paragraphAlign ?? cellAlign, restored.Child(0).Child(0).Child(0).Attrs["align"]?.GetValue<string>());
+        Assert.DoesNotContain("<table>", markdown);
+    }
+
+    [Fact]
+    public void Serialize_UnspecifiedTableAlignment_RemainsUnspecifiedOnReimport()
+    {
+        var table = N("table", [N("tableRow", [N("tableHeader", [P(T("Header"))])]), N("tableRow", [N("tableCell", [P(T("Body"))])])]);
+        SerializeAndReparse(Doc(table));
+    }
+
+    [Fact]
+    public void Serialize_InconsistentEffectiveCellAlignment_UsesHtmlAndPreservesInheritance()
+    {
+        var table = N("table", [
+            N("tableRow", [N("tableHeader", [P(T("Header"))], new() { ["align"] = "center" })]),
+            N("tableRow", [N("tableCell", [N("paragraph", [T("Body")], new() { ["textAlign"] = "left" })], new() { ["align"] = "center" })])]);
+        var markdown = serializer.Serialize(Doc(table));
+        Assert.Contains("<th style=\"text-align: center;\"><p>Header</p></th>", markdown);
+        Assert.Contains("style=\"text-align: center;\"><p style=\"text-align: left;\">Body</p>", markdown);
+    }
+
+    [Fact]
     public void Serialize_ParagraphsHeadingsAndBreaks_ProducesCanonicalMarkdown()
     {
         var document = parser.Parse("# Title\n\nPlain **bold** and *italic*.\n\nfirst\\\nsecond");
@@ -216,11 +263,11 @@ public class MarkdownDocumentSerializerTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void Serialize_DestinationsAndImageTitles_PreservesPunctuationAndRelativeUrls()
+    public void Serialize_DestinationsAndTitles_PreservesPunctuationAndRelativeUrls()
     {
         const string destination = "../a b(c)\\d\"<&|.png";
         const string title = "a \"quoted\" \\ title & < >";
-        var linked = Schema.Text("label", [Schema.Mark("link", new() { ["href"] = destination })]);
+        var linked = Schema.Text("label", [Schema.Mark("link", new() { ["href"] = destination, ["title"] = title })]);
         var image = N("swImage", attrs: new() { ["src"] = destination, ["alt"] = "a *plain* [alt] & <tag>", ["title"] = title });
         SerializeAndReparse(Doc(P(linked, T(" "), image)));
     }
@@ -468,5 +515,5 @@ public class MarkdownDocumentSerializerTests(ITestOutputHelper output)
     private static Node Doc(params Node[] children) => N("doc", [.. children]);
     private static Node P(params Node[] children) => N("paragraph", [.. children]);
     private static Node T(string text, params string[] marks) => Schema.Text(text, marks.Select(name => Schema.Mark(name)).ToList());
-    private static Node Cell(string type, string alignment, params Node[] children) => N(type, [N("paragraph", [.. children], new() { ["textAlign"] = alignment })]);
+    private static Node Cell(string type, string alignment, params Node[] children) => N(type, [P(children)], new() { ["align"] = alignment });
 }

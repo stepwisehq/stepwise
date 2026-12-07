@@ -22,10 +22,11 @@ The serializer builds one Markdig syntax tree and renders it once through `Norma
 
 ## Output rules
 
-- Paragraphs, ATX headings, quotes, nested lists, ordered starts, hard breaks, bold, italic, strike, code spans, fenced code, links, and ordinary images use Markdown.
+- Paragraphs, ATX headings, quotes, nested lists, decimal ordered starts, hard breaks, bold, italic, strike, code spans, fenced code, links with optional titles, and ordinary images use Markdown. Alphabetic and Roman ordered-list types use HTML to retain their numbering.
 - Trailing hard breaks use `<br>` because a Markdown backslash break needs following content. Break-only paragraphs use a complete HTML paragraph to preserve their structure.
 - Rectangular tables with a complete header row, body cells, one paragraph per cell, no spans or explicit widths, no hard breaks, and consistent left/center/right column alignment use pipe tables. Rich inline HTML marks may appear in these cells.
-- Other tables use HTML, retaining actual `th`/`td` cells, spans, child blocks, and cell widths. `data-colwidth` retains individual column sizes; the cell's CSS width is their total in pixels.
+- Table column alignment comes from an explicit paragraph alignment first, then the cell alignment. Unspecified alignment remains unspecified; Markdown import stores column alignment on cells.
+- Other tables use HTML, retaining actual `th`/`td` cells, spans, child blocks, and cell widths and alignment. Explicit paragraph alignment, including left, overrides inherited cell alignment. `data-colwidth` retains individual column sizes; the cell's CSS width is their total in pixels.
 - Underline, superscript, subscript, highlight, non-default paragraph/heading alignment, resized images, and ambiguous emphasis boundaries use HTML. Entire HTML blocks also render their descendants as HTML.
 - Alerts use a blockquote with a visible type label. Embeds use an iframe followed by a source link.
 - Text and attributes are encoded. Only deliberately supported HTML elements and attributes are emitted; arbitrary editor attributes and application-only link attributes are omitted.
@@ -47,4 +48,4 @@ HTML-rich output does **not** round-trip as rich nodes through this parser. This
 
 AngleSharp handles HTML escaping. Inline fallbacks use a small `HtmlMarkupFormatter` specialization that additionally encodes Markdown punctuation in text as character entities: Markdown still parses between inline HTML tags. Complete HTML blocks use native formatting, and attribute formatting stays native in both contexts. A final LF-to-entity conversion keeps embedded text and attribute newlines from breaking Markdown HTML blocks. Tests compare complete parsed DOM shapes and rendered HTML values, allowing equivalent entity spellings and attribute serialization. Regression cases compare rendered Markdown directly with independently specified expected HTML. Exact Markdown checks retain syntax and newline conventions. The original string-based HTML writer has been removed.
 
-The serializer API, importer behavior, and rich-HTML round-trip limitations are unchanged.
+The serializer API and rich-HTML round-trip limitations are unchanged.

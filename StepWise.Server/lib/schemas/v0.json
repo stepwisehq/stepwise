@@ -5,7 +5,7 @@
             "group": "block top",
             "attrs": {
                 "textAlign": {
-                    "default": "left"
+                    "default": null
                 }
             },
             "parseDOM": [
@@ -61,6 +61,7 @@
             "group": "inline",
             "inline": true,
             "selectable": false,
+            "linebreakReplacement": true,
             "parseDOM": [
                 {
                     "tag": "br"
@@ -73,7 +74,7 @@
             "defining": true,
             "attrs": {
                 "textAlign": {
-                    "default": "left"
+                    "default": null
                 },
                 "level": {
                     "default": 1
@@ -133,6 +134,9 @@
             "attrs": {
                 "start": {
                     "default": 1
+                },
+                "type": {
+                    "default": null
                 }
             },
             "parseDOM": [
@@ -252,9 +256,15 @@
                 },
                 "colwidth": {
                     "default": null
+                },
+                "align": {
+                    "default": null
                 }
             },
             "parseDOM": [
+                {
+                    "tag": "th"
+                },
                 {
                     "tag": "th"
                 }
@@ -273,9 +283,15 @@
                 },
                 "colwidth": {
                     "default": null
+                },
+                "align": {
+                    "default": null
                 }
             },
             "parseDOM": [
+                {
+                    "tag": "td"
+                },
                 {
                     "tag": "td"
                 }
@@ -331,11 +347,14 @@
                 },
                 "class": {
                     "default": null
+                },
+                "title": {
+                    "default": null
                 }
             },
             "parseDOM": [
                 {
-                    "tag": "a[href]:not([href *= \"javascript:\" i])"
+                    "tag": "a[href]"
                 }
             ]
         },
@@ -346,6 +365,9 @@
                 },
                 {
                     "tag": "b"
+                },
+                {
+                    "style": "font-weight=400"
                 },
                 {
                     "style": "font-weight"
@@ -368,6 +390,9 @@
                 },
                 {
                     "tag": "i"
+                },
+                {
+                    "style": "font-style=normal"
                 },
                 {
                     "style": "font-style=italic"

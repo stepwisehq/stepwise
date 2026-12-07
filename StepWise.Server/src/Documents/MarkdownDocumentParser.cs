@@ -90,13 +90,10 @@ public class MarkdownDocumentParser(Schema schema)
                 {
                     TableColumnAlign.Center => "center",
                     TableColumnAlign.Right => "right",
-                    _ => "left"
+                    TableColumnAlign.Left => "left",
+                    _ => null
                 };
-                content = content.Select(node => node.Type.Name == "paragraph"
-                    ? schema.Node("paragraph", new() { ["textAlign"] = alignment }, node.Content)
-                    : node).ToList();
-
-                cells.Add(schema.Node(type, content: content));
+                cells.Add(schema.Node(type, new() { ["align"] = alignment }, content));
             }
             rows.Add(schema.Node("tableRow", content: cells));
         }
@@ -159,7 +156,7 @@ public class MarkdownDocumentParser(Schema schema)
                     else
                     {
                         content.AddRange(ConvertInlines(link, markdown,
-                            schema.Mark("link", new() { ["href"] = url }).AddToSet(marks)));
+                            schema.Mark("link", new() { ["href"] = url, ["title"] = link.Title }).AddToSet(marks)));
                     }
                     break;
                 case AutolinkInline link:
