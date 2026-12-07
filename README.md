@@ -133,8 +133,11 @@ In the Development environment, the connection can also be stored with `dotnet u
 
 The connection supports an optional `;ApiKey=...`. Only the supported Nomic model
 and finite 768-dimensional embeddings are accepted. See the
-[Docker Zoo full application example](docker-zoo/README.md) for runnable Release image
-and Compose instructions, model cache/readiness, and PostgreSQL data migration notes.
+[Docker Zoo examples](docker-zoo/README.md) for runnable Compose exhibits: keyword-only,
+local semantic search, local GPU inference, and OpenRouter chat. Each includes Grafana
+LGTM for logs, traces, and metrics, plus model cache/readiness and data migration guidance.
+Each named example is a self-contained folder you can copy and customize with a prebuilt
+StepWise image; no shared Compose base or overlays are required.
 
 Resource restarts retain the running database. Stop only the AppHost selected by its
 project path when finished:
