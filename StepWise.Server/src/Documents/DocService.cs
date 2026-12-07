@@ -154,73 +154,97 @@ public class DocService(
         return commits;
     }
 
-    public async Task<ICommit> Commit(CommitDto dto, Guid userId) {
+    public async Task<DocumentCommitResult> Commit(CommitDto dto, Guid userId) {
+        // Metrics need a clock even when tracing is disabled or this activity is not sampled.
+        var started = Stopwatch.GetTimestamp();
+        using var activity = DocumentTelemetry.ActivitySource.StartActivity("document.commit");
+        var outcome = DocumentCommitOutcome.Error;
+        try {
+            var result = await CommitCore(dto, userId);
+            outcome = result switch {
+                SavedDocumentCommit => DocumentCommitOutcome.Saved,
+                DuplicateDocumentCommit => DocumentCommitOutcome.Duplicate,
+                RejectedDocumentCommit => DocumentCommitOutcome.Rejected,
+            };
+            return result;
+        }
+        finally {
+            // Record while the commit activity is current so metric exemplars can reference it.
+            DocumentTelemetry.RecordCommit(outcome, Stopwatch.GetElapsedTime(started), activity);
+        }
+    }
+
+    private async Task<DocumentCommitResult> CommitCore(CommitDto dto, Guid userId) {
         await using var transaction = await db.Database.BeginTransactionAsync();
 
-        var watch = Stopwatch.StartNew();
+        Doc dbDoc;
+        List<DocCommit> mapCommits;
+        using (DocumentTelemetry.ActivitySource.StartActivity("document.commit.load")) {
+            // This may be a re-submission so we just return the existing commit
+            var maybeCommit = await db.DocCommits
+                .AsNoTracking()
+                .Where(c => c.Ref == dto.Ref)
+                .SingleOrDefaultAsync();
+            if (maybeCommit is not null) {
+                return new DuplicateDocumentCommit(maybeCommit);
+            }
 
-        // This may be a re-submission so we just return the existing commit
-        var maybeCommit = await db.DocCommits
-            .AsNoTracking()
-            .Where(c => c.Ref == dto.Ref)
-            .SingleOrDefaultAsync();
-        if (maybeCommit is not null) return maybeCommit;
+            dbDoc = await GetLatestDoc(dto.DocId);
 
-        Console.WriteLine($"Existing commit check {watch.Elapsed.TotalMicroseconds}us");
+            // Commits since the commit base version we need to map through
+            mapCommits = await (
+                from c in db.DocCommits
+                where c.DocId == dto.DocId && c.Version > dto.Version
+                orderby c.Version ascending
+                select c
+            ).AsNoTrackingWithIdentityResolution().ToListAsync();
+        }
 
-        var dbDoc = await GetLatestDoc(dto.DocId);
+        Prose.Collab.DocMaterial newDoc;
+        Prose.Collab.Commit mappedCommit;
+        var shouldSnapshot = dbDoc.Commits.Count > OUTSTANDING_COMMIT_THRESHOLD;
+        using (DocumentTelemetry.ActivitySource.StartActivity("document.commit.apply")) {
+            var schema = schemas["v0"];
 
-        Console.WriteLine($"Fetched doc material {watch.Elapsed.TotalMicroseconds}us");
-
-        // Commits since the commit base version we need to map through
-        var mapCommits = await (
-            from c in db.DocCommits
-            where c.DocId == dto.DocId && c.Version > dto.Version
-            orderby c.Version ascending
-            select c
-        ).AsNoTrackingWithIdentityResolution().ToListAsync();
-
-        Console.WriteLine($"DB load timex {watch.Elapsed.TotalMicroseconds}us");
-
-        var schema = schemas["v0"];
-
-        var mapCommitToCollabCommit = (CommitDto commit) => new Prose.Collab.Commit(
-            commit.Version,
-            commit.Ref,
-            commit.Steps.EnumerateArray()
-                .Select(s => StepDto.FromJson(s))
-                .Select(s => Step.FromJSON(schema, s!))
-                .ToList()
-        );
-
-        var mapDocCommitToCollabCommit = (List<DocCommit> commits) => commits.Select(c => {
-            return new Prose.Collab.Commit (
-                c.Version,
-                c.Ref,
-                c.Steps.EnumerateArray()
+            var mapCommitToCollabCommit = (CommitDto commit) => new Prose.Collab.Commit(
+                commit.Version,
+                commit.Ref,
+                commit.Steps.EnumerateArray()
                     .Select(s => StepDto.FromJson(s))
                     .Select(s => Step.FromJSON(schema, s!))
                     .ToList()
             );
-        }).ToList();
 
-        var docMaterial = new Prose.Collab.DocMaterial {
-            Version = dbDoc.Commits.LastOrDefault()?.Version ?? dbDoc.Snapshot.Version,
-            BaseDoc = Node.FromJSON(schema, NodeDto.FromJson(dbDoc.Snapshot.DocJson)),
-            Commits = mapDocCommitToCollabCommit(dbDoc.Commits).ToList<Prose.Collab.ICommit>()
-        };
+            var mapDocCommitToCollabCommit = (List<DocCommit> commits) => commits.Select(c => {
+                return new Prose.Collab.Commit (
+                    c.Version,
+                    c.Ref,
+                    c.Steps.EnumerateArray()
+                        .Select(s => StepDto.FromJson(s))
+                        .Select(s => Step.FromJSON(schema, s!))
+                        .ToList()
+                );
+            }).ToList();
 
-        var shouldSnapshot = dbDoc.Commits.Count > OUTSTANDING_COMMIT_THRESHOLD;
+            var docMaterial = new Prose.Collab.DocMaterial {
+                Version = dbDoc.Commits.LastOrDefault()?.Version ?? dbDoc.Snapshot.Version,
+                BaseDoc = Node.FromJSON(schema, NodeDto.FromJson(dbDoc.Snapshot.DocJson)),
+                Commits = mapDocCommitToCollabCommit(dbDoc.Commits).ToList<Prose.Collab.ICommit>()
+            };
 
-        var (newDoc, mappedCommit) = Collab.ApplyCommit(
-            docMaterial,
-            mapDocCommitToCollabCommit(mapCommits),
-            mapCommitToCollabCommit(dto)
-        );
+            (newDoc, mappedCommit) = Collab.ApplyCommit(
+                docMaterial,
+                mapDocCommitToCollabCommit(mapCommits),
+                mapCommitToCollabCommit(dto)
+            );
 
-        if (await db.Pages.AnyAsync(page => page.DocId == dto.DocId && page.WorkflowId == null))
-            ValidateDocumentContent(newDoc.BaseDoc);
+            if (await db.Pages.AnyAsync(page => page.DocId == dto.DocId && page.WorkflowId == null)
+                && ValidateDocumentContent(newDoc.BaseDoc) is { } rejection) {
+                return rejection;
+            }
+        }
 
+        using var persistActivity = DocumentTelemetry.ActivitySource.StartActivity("document.commit.persist");
         if (shouldSnapshot) {
             var snapshot = new DocSnapshot {
                 Version = newDoc.Version,
@@ -230,8 +254,6 @@ public class DocService(
             };
             db.Add(snapshot);
         }
-
-        Console.WriteLine($"Map commit timexs {watch.Elapsed.TotalMicroseconds}us");
 
         var commit = new DocCommit {
             DocId = dto.DocId,
@@ -243,22 +265,17 @@ public class DocService(
         dbDoc.Commits.Add(commit);
 
         await db.SaveChangesAsync();
-        Console.WriteLine($"DB save timexs {watch.Elapsed.TotalMicroseconds}us");
         await transaction.CommitAsync();
-        Console.WriteLine($"DB commit timexs {watch.Elapsed.TotalMicroseconds}us");
 
-        watch.Stop();
-        Console.WriteLine($"Elapsed timexs {watch.Elapsed.TotalMicroseconds}us");
-
-        return commit;
+        return new SavedDocumentCommit(commit);
     }
 
-    private static void ValidateDocumentContent(Node document) {
+    private static RejectedDocumentCommit? ValidateDocumentContent(Node document) {
         var invalid = false;
         document.Descendants((node, _, _, _) => {
             invalid |= node.Type.Name is "swStep" or "workflowStep";
             return !invalid;
         });
-        if (invalid) throw new InvalidOperationException(WorkflowStepError);
+        return invalid ? new(WorkflowStepError) : null;
     }
 }

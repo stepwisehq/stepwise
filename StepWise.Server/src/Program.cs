@@ -23,8 +23,9 @@ using StepWise.Workspaces;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
-builder.AddServiceDefaults();
 builder.Configuration.AddEnvironmentVariables(prefix: "SW_").AddCommandLine(args);
+builder.AddServiceDefaults(includeOpenTelemetryLogging: false);
+builder.AddStepWiseTelemetry();
 builder.Services.Configure<StepWiseOptions>(builder.Configuration);
 
 builder.Services.AddStepWiseApi();

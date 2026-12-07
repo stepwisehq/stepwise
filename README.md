@@ -142,6 +142,44 @@ aspire stop --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
 Aspire supplies the UI's HTTPS configuration. Running `pnpm --dir StepWise.UI dev` directly
 uses HTTP; use Aspire for the full HTTPS development environment.
 
+### Server telemetry
+
+The server sends structured logs through Serilog's OpenTelemetry sink and keeps
+console output. Aspire supplies the OTLP endpoint, protocol, authentication headers,
+and service identity automatically. The dashboard's `server` resource shows logs,
+ASP.NET Core, outgoing HTTP, and PostgreSQL command traces, and ASP.NET Core, HTTP client, and runtime
+metrics. Logs written during a traced operation carry its trace and span IDs.
+Health-check requests are excluded from tracing.
+
+Server log levels use `Serilog:MinimumLevel` and its `Override` section in the
+server app settings. For example, set
+`SW_Serilog__MinimumLevel__Override__Microsoft.AspNetCore=Information` to enable
+framework request logs. Existing local `Logging:LogLevel` overrides must be moved
+to the corresponding Serilog settings.
+
+Outside Aspire, console logging and instrumentation remain available. Set
+`OTEL_EXPORTER_OTLP_ENDPOINT` to enable export to your collector; configure
+`OTEL_EXPORTER_OTLP_PROTOCOL` (`grpc` or `http/protobuf`),
+`OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_SERVICE_NAME`, and `OTEL_RESOURCE_ATTRIBUTES`
+as needed. Use the common OTLP variables for all three signals; the Serilog sink
+does not read signal-specific `OTEL_EXPORTER_OTLP_LOGS_*` variables. Keep collector
+credentials in environment variables or local secrets.
+
+Document edit batches emit `stepwise.document.commit.duration` (seconds) from the
+`StepWise.Documents` meter. In Aspire, select **server → Metrics → StepWise.Documents**
+and choose that histogram to inspect latency percentiles. Filter `document.commit.outcome=saved`
+for successful save latency; `duplicate`, `rejected`, and `error` separate retries
+and unsuccessful attempts. The measurement includes transaction acquisition,
+database lock waits, edit application, and persistence. It excludes browser/network
+time, hub authorization, and broadcasting the result. A `document.commit` trace
+span covers the same operation for investigating individual slow saves. Its child
+spans, `document.commit.load`, `document.commit.apply`, and `document.commit.persist`,
+show where time is spent. Duplicate submissions stop after loading; rejected edits
+stop after application and validation. Transaction acquisition and disposal remain
+included in the parent span and histogram.
+Npgsql database-command spans appear beneath the phase that executes them, including
+commands issued through EF Core.
+
 ### Assistant development
 
 The assistant is optional and disabled by default. It uses Microsoft Agent Framework,

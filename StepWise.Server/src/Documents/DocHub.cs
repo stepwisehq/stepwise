@@ -102,12 +102,11 @@ public class DocHub : Hub<IDocClient>
 
         var userId = Guid.Parse(_userManager.GetUserId(Context.User!)!);
 
-        ICommit mappedCommit;
-        try {
-            mappedCommit = await _docs.Commit(dto, userId);
-        } catch (InvalidOperationException exception) when (exception.Message == DocService.WorkflowStepError) {
-            throw new HubException(exception.Message);
-        }
+        var mappedCommit = await _docs.Commit(dto, userId) switch {
+            SavedDocumentCommit saved => saved.Commit,
+            DuplicateDocumentCommit duplicate => duplicate.Commit,
+            RejectedDocumentCommit rejected => throw new HubException(rejected.Reason),
+        };
 
         await Clients.Group($"write:{doc.Id}").Commit([mappedCommit]);
     }
