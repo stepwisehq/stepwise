@@ -1,76 +1,147 @@
-# Full application example
+# Docker Zoo
 
-Build a Release image from the repository root (Node.js, pnpm, .NET 11 and Docker required):
+Runnable local-development exhibits, inspired by [Rundeck's Docker Zoo](https://github.com/rundeck/docker-zoo).
+Choose one folder, copy its `.env.dist` to `.env`, then use plain `docker compose up`.
+These are local examples with a sample database password, not production deployments.
+
+| Exhibit | Search | Assistant | Inference prerequisites |
+| --- | --- | --- | --- |
+| [no-inference](./no-inference/README.md) | PostgreSQL keyword search | Off | None |
+| [local-semantic](./local-semantic/README.md) | Local CPU TEI embeddings | Off | Model download; CPU TEI |
+| [local-inference](./local-inference/README.md) | Local CPU TEI embeddings | Local Qwen/vLLM | NVIDIA GPU with CDI support |
+| [openrouter](./openrouter/README.md) | Local CPU TEI embeddings | OpenRouter, on with key | API key only when enabling chat |
+
+All four include PostgreSQL 18 with pgvector and pinned `grafana/otel-lgtm:0.42.0`.
+Each named exhibit is intentionally self-contained: its readable `docker-compose.yml`
+includes the full stack, alongside `.env.dist`, `.gitignore`, and a local README.
+Copy one folder anywhere and customize it independently. Common service definitions
+are deliberately duplicated so examples have no parent-file dependencies, generator,
+or build tooling. Use Docker Compose v2 (2.20.0 or newer for the legacy alias).
+
+All examples default to the published [StepWise image](https://hub.docker.com/r/stepwisehq/stepwise)
+`stepwisehq/stepwise:latest`; Compose pulls it when starting, with no build or image
+selection required. The published application image currently targets Linux/amd64.
+Use an amd64 host (or working amd64 emulation); selecting an arm64 TEI image alone
+does not make the whole stack native to arm64. See each exhibit for inference prerequisites.
+
+## Run an example
+
+For example, from the repository root:
+
+```bash
+cd docker-zoo/no-inference
+cp .env.dist .env
+docker compose up -d --wait --wait-timeout 900
+```
+
+To refresh the published image later, run `docker compose pull stepwise`, then rerun
+`docker compose up -d --wait --wait-timeout 900` (use 1800 for local inference).
+Skip the pull when using a local-only image.
+
+## Optional local build
+
+From the repository root, with Node.js, pnpm, .NET 11, and Docker installed:
 
 ```bash
 pnpm install
 dotnet publish StepWise.Server/StepWise.Server.csproj -m:1 --configuration Release
 docker build -t stepwise .
-docker compose -f docker-zoo/docker-compose.yml up -d --wait --wait-timeout 900
 ```
 
-Open http://localhost:5000. `STEPWISE_IMAGE` and `STEPWISE_PORT` can override the
-image and published port. This example applies migrations on startup and creates a
-fresh `stepwise` database. Configure accounts, mail and other application settings
-for your deployment; public registration is disabled by default. The sample database
-password is for local use.
+The repository Dockerfile packages the existing Linux x64 publish output; this build
+requires an amd64 Docker host (or working amd64 emulation). In your chosen exhibit's
+`.env`, replace `STEPWISE_IMAGE=stepwisehq/stepwise:latest` with `STEPWISE_IMAGE=stepwise`
+to use this local build, then run `docker compose up -d --wait --wait-timeout 900`
+(use 1800 for local inference). You can also select another compatible image with
+`STEPWISE_IMAGE`.
 
-## Semantic search
+## Application access
 
-The example explicitly enables semantic search in its Release server with
-`SW_Search__SemanticEnabled=true`. Base app settings disable semantic search;
-`appsettings.Development.json` enables it in the Development environment. These
-settings apply to both Debug and Release builds. `Search:SemanticEnabled`
-(or `SW_Search__SemanticEnabled`) overrides the default; restart to change modes.
+Open StepWise at http://localhost:5000 and Grafana at http://localhost:3001
+(default login `admin` / `admin`). `.env` can override `STEPWISE_IMAGE`,
+`STEPWISE_PORT`, and `GRAFANA_PORT`. Both published ports bind only to loopback;
+PostgreSQL, OTLP, and model endpoints stay private to the Compose network.
+Configure accounts and mail for your deployment; public registration is disabled by default.
+Startup applies database migrations automatically.
 
-The existing embedding connection is:
+## Verify telemetry
 
-```text
-ConnectionStrings__feature-embeddings=Endpoint=http://tei:80/v1;Model=nomic-ai/nomic-embed-text-v1.5
+Run `docker compose ps`, then open StepWise and perform application work to generate
+telemetry. In Grafana **Explore**, select Loki for application logs, Tempo for traces,
+and Prometheus for metrics. Try these queries:
+
+- Loki: `{service_name="stepwise"}` — application log records.
+- Tempo (TraceQL): `{resource.service.name="stepwise"}` — request and database traces.
+- Prometheus: `dotnet_process_memory_working_set_bytes{service_name="stepwise"}` — server memory usage.
+
+Allow roughly a minute for metric export. Make an ordinary application request;
+health checks are excluded from request tracing. Compose waits for LGTM's upstream
+readiness marker before starting StepWise.
+
+The server sends its existing OpenTelemetry logs, traces, and metrics directly to
+`http://lgtm:4317` using OTLP/gRPC. There is no Docker log scraping, dashboard
+provisioning, privileged agent, or host OTLP port. LGTM stores Grafana, Prometheus,
+Loki, and Tempo data under `/data` in the persistent `stepwise-lgtm` volume; paths
+match the [pinned upstream configuration](https://github.com/grafana/docker-otel-lgtm/tree/v0.42.0/docker).
+LGTM is intended for development, demos, and testing, as described by
+[upstream](https://github.com/grafana/docker-otel-lgtm#readme).
+
+## Search and model caches
+
+Semantic exhibits use the existing supported Nomic contract: OpenAI-compatible
+`/v1`, model `nomic-ai/nomic-embed-text-v1.5`, finite 768-dimensional vectors, pinned
+revision `e9b6763023c676ca8431644204f50c2b100d9aab`. TEI CPU 1.9.4, batch limits, and
+readiness match Aspire. First startup downloads models from Hugging Face; allow
+several minutes. `stepwise-tei-models` caches embeddings, and local inference also
+caches Qwen in `stepwise-assistant-models`. The app waits for model health checks.
+For arm64 TEI, set `TEI_TAG=cpu-arm64-1.9.4` in `.env`; the default is `cpu-1.9.4`.
+This changes only the embeddings container, not the application image architecture.
+
+Keyword-only operation needs no inference endpoint or model container. PostgreSQL
+still uses pgvector because application mappings and migrations are unconditional.
+Publishing while semantic search is off removes old vectors for that document;
+metadata-only edits preserve vectors. Re-enabling semantic search reuses unchanged
+vectors; republish documents changed while disabled to regenerate vectors. There is
+no automatic backfill.
+
+Assistant is off in exhibits without chat. OpenRouter's `.env.dist` derives assistant
+enablement from `OPENROUTER_API_KEY`: missing or blank keeps it off; supplying a key
+enables chat. Override `ASSISTANT_ENABLED=false` to keep it off with a key.
+No application or Aspire configuration changes are required.
+
+## Stop, switch, and preserve data
+
+Within an exhibit, `docker compose down` stops it and **keeps** its data and model
+caches. Each folder gets its own Compose project and volumes. Stop the current
+exhibit before starting another on the default ports, or give the other exhibit
+unique ports in `.env`. Running examples separately does not share their databases.
+
+The former `docker compose -f docker-zoo/docker-compose.yml up` command remains a
+local-semantic compatibility alias. Unlike the named exhibits, this alias is **not
+portable**: it includes `./local-semantic/docker-compose.yml` and requires that
+repository layout. It preserves its `docker-zoo` project name
+and existing `docker-zoo_stepwise-postgres18` volume. To move that database to the
+new folder entrypoint, first stop the old project **without `-v`**, then run from
+`local-semantic` with the old project name:
+
+```bash
+docker compose -f docker-zoo/docker-compose.yml down
+cd docker-zoo/local-semantic
+docker compose -p docker-zoo up -d --wait --wait-timeout 900
 ```
 
-The endpoint must expose the OpenAI-compatible `/v1` API for the supported Nomic
-model, returning finite 768-dimensional vectors. Add `;ApiKey=...` if your external
-service needs authentication. Other models/providers/dimensions are unsupported.
+Keep using `-p docker-zoo` for subsequent commands against that migrated stack
+(or set `COMPOSE_PROJECT_NAME=docker-zoo` in its `.env`). Never run both entrypoints
+concurrently against the same project/volume. The repository-root
+[docker-compose.yml](../docker-compose.yml) remains separate and unchanged.
 
-The default TEI image version, model revision and batch limits match Aspire. First use
-downloads and loads the model into the persistent `stepwise-tei-models` volume;
-allow several minutes and network access to Hugging Face. TEI's `/health` readiness
-check uses `curl`, which both the amd64 and arm64 CPU images include. Compose waits for
-both PostgreSQL and TEI before starting the server.
+PostgreSQL 18 mounts `/var/lib/postgresql` and uses `stepwise-postgres18`.
+Older PostgreSQL 14 `stepwise-postgres` data is intentionally not reused: back it up
+and use a supported migration such as logical dump/restore. Keep the old volume
+until migration is verified; never attach PostgreSQL 14 data to PostgreSQL 18.
 
-TEI tags its CPU build per architecture: `cpu-<version>` for amd64 and
-`cpu-arm64-<version>` for arm64 hosts (Apple Silicon, ARM Linux, Windows on ARM). Both
-produce the same vectors. Compose defaults to the amd64 tag; on arm64, or to upgrade, set
-`TEI_TAG` to the tag you want, keeping it on the same version as `Tei:Version` in
-`StepWise.AppHost/appsettings.json`. Aspire selects the matching architecture automatically.
-
-For keyword-only operation, edit [docker-compose.yml](./docker-compose.yml):
-
-1. Set `SW_Search__SemanticEnabled` to `"false"`.
-2. Remove `stepwise.depends_on.tei` and the embedding connection environment entry.
-3. Remove the `tei` service (the unused cache volume declaration may also be removed).
-
-Then run `docker compose -f docker-zoo/docker-compose.yml up -d --wait --remove-orphans`
-again to remove the previous TEI container from this project.
-Keyword mode needs no inference endpoint, tokenizer, HTTP client or model container.
-Publishing still indexes titles and published content for full-text search. Publishing
-while disabled removes that document's old vectors atomically. Metadata-only edits
-preserve vectors and update ownership. Re-enabling reuses unchanged vectors; documents
-published while disabled get new vectors on their next publication. There is no backfill.
-
-## Database and data safety
-
-Both modes require PostgreSQL with pgvector because mappings and migrations stay
-unconditional. This example uses `pgvector/pgvector:0.8.1-pg18-trixie`, mounted at
-PostgreSQL 18's `/var/lib/postgresql` parent data path.
-
-The new `stepwise-postgres18` volume intentionally does not reuse the old example's
-PostgreSQL 14 `stepwise-postgres` volume. Existing data needs a backup and supported
-PostgreSQL migration (for example logical dump/restore into the new database).
-Keep the old volume until the migration is verified. Do not attach PostgreSQL 14's
-data directory to the PostgreSQL 18 image or delete old volumes to resolve startup.
-
-Use a separate Compose project name (`-p stepwise-validation`) for disposable tests;
-volume names are project-scoped. `docker compose down` keeps data. Only add `-v` for
-validation-owned disposable data you intend to remove.
+**Destructive reset:** `docker compose down -v` deletes that project's database,
+telemetry, and model caches. Use only for disposable data you intend to remove.
+For isolated validation, choose a distinct project name such as
+`docker compose -p stepwise-validation up -d --wait --wait-timeout 900` and use the
+same `-p` for cleanup.

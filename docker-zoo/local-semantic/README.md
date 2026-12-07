@@ -1,0 +1,67 @@
+# Local CPU semantic search
+
+Allow network access to Hugging Face for the first Nomic download and enough RAM for CPU TEI. The assistant stays off.
+
+## Run this example
+
+This folder is self-contained: copy the entire folder (including `.env.dist` and
+`.gitignore`) anywhere, then customize its `docker-compose.yml` directly. No parent
+Compose files, overlays, or repository checkout are required. Install Docker Engine
+and Docker Compose v2. These examples use a sample database password for local
+experimentation, not production.
+
+Compose pulls the published [StepWise image](https://hub.docker.com/r/stepwisehq/stepwise)
+`stepwisehq/stepwise:latest` by default; no source checkout, build, or image selection
+is needed. The published application image currently targets Linux/amd64, so use an
+amd64 host (or working amd64 emulation). To use a different image, set `STEPWISE_IMAGE`
+in `.env`. For a source build tagged `stepwise`, explicitly set `STEPWISE_IMAGE=stepwise`;
+the optional [build instructions](../README.md#optional-local-build) show how.
+
+From this folder:
+
+```bash
+cp .env.dist .env
+docker compose up -d --wait --wait-timeout 900
+```
+
+Open StepWise at http://localhost:5000 and Grafana at http://localhost:3001
+(`admin` / `admin`). Override ports and image in `.env` before startup.
+To refresh the published image later, run `docker compose pull stepwise`, then rerun
+`docker compose up -d --wait --wait-timeout 900`. Skip the pull when using a local-only image.
+Both published ports bind to loopback only; database, OTLP, and model endpoints
+stay inside the Compose network. Startup applies database migrations automatically.
+Configure accounts and mail for your deployment; public registration is disabled by default.
+
+Models download from Hugging Face on first startup; allow several minutes and
+enough RAM for CPU TEI. The pinned Nomic model produces 768-dimensional embeddings;
+`stepwise-tei-models` preserves the download across restarts. On arm64 use
+`TEI_TAG=cpu-arm64-1.9.4` (default `cpu-1.9.4` is amd64). This changes only TEI;
+it does not make the published amd64 StepWise image native to arm64.
+
+## Verify
+
+Publish a document, then try a related-meaning search. `docker compose ps` should show healthy PostgreSQL and TEI; there is no chat-model container.
+
+In Grafana **Explore**, select each data source and try:
+
+- Loki: `{service_name="stepwise"}` for application logs.
+- Tempo (TraceQL): `{resource.service.name="stepwise"}` for request/database traces.
+- Prometheus: `dotnet_process_memory_working_set_bytes{service_name="stepwise"}` for memory usage.
+
+Make an ordinary application request to generate telemetry; health checks are not
+traced. Allow roughly a minute for metric export. StepWise sends logs, traces, and
+metrics to LGTM over private OTLP/gRPC. LGTM is a development/demo telemetry stack,
+with persistent data in the `stepwise-lgtm` volume.
+
+## Stop and reset
+
+`docker compose down` keeps this project's database, telemetry, and any model-cache
+volumes. **Destructive:** `docker compose down -v` removes them. The folder name
+normally determines the Compose project name, so moving/renaming it starts separate
+data unless you keep the same `-p` project name. Stop another example first or use
+unique ports in `.env`; examples do not share databases by default.
+
+PostgreSQL 18 uses `stepwise-postgres18` mounted at `/var/lib/postgresql`. Never
+attach PostgreSQL 14 data to it; use logical dump/restore for an older database.
+If migrating the repository's legacy entrypoint, follow the optional
+[data migration guide](../README.md#stop-switch-and-preserve-data).
