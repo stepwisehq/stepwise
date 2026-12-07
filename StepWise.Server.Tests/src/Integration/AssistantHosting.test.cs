@@ -3,6 +3,7 @@ extern alias AppHost;
 using Aspire.Hosting;
 using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Testing;
+using Aspire.Hosting.Dotnet;
 using AppHostProgram = AppHost::Program;
 
 namespace StepWise.Server.Tests;
@@ -33,7 +34,7 @@ public class AssistantHostingTests : IDisposable
             ]);
 
         Assert.DoesNotContain(builder.Resources, resource => resource.Name == "assistant-model");
-        var server = Assert.Single(builder.Resources.OfType<ProjectResource>());
+        var server = Assert.Single(builder.Resources.OfType<DotnetProjectResource>());
         await using var app = await builder.BuildAsync();
         var configuration = await ExecutionConfigurationBuilder.Create(server)
             .WithEnvironmentVariablesConfig()
@@ -87,7 +88,7 @@ public class AssistantHostingTests : IDisposable
         await using var builder = await CreateBuilder(
             ["Assistant:Enabled=false", "LocalModel:Enabled=false", "Search:SemanticEnabled=false"]);
         Assert.DoesNotContain(builder.Resources, resource => resource.Name == "assistant-model");
-        var server = Assert.Single(builder.Resources.OfType<ProjectResource>());
+        var server = Assert.Single(builder.Resources.OfType<DotnetProjectResource>());
         await using var app = await builder.BuildAsync();
         var configuration = await ExecutionConfigurationBuilder.Create(server)
             .WithEnvironmentVariablesConfig()

@@ -39,7 +39,7 @@ var smtp = builder.AddContainer("smtp", "rnwood/smtp4dev")
     .WithEndpoint(targetPort: 25, name: "smtp");
 var smtpEndpoint = smtp.GetEndpoint("smtp");
 
-var server = builder.AddProject<Projects.StepWise_Server>("server")
+var server = builder.AddDotnetProject("server", "../StepWise.Server/StepWise.Server.csproj")
     .WithReference(db, connectionName: "DefaultConnection")
     .WaitFor(db)
     .WithEnvironment("SW_Search__SemanticEnabled", semanticEnabled.ToString())
