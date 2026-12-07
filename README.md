@@ -36,8 +36,14 @@ installing NodeJS
 
 From `./`:
 * Run `aspire certs trust` once per development machine.
-* Run `pnpm install`
+* Run `pnpm run setup` to install workspace JavaScript dependencies from the lockfile.
 * Run `dotnet restore StepWise.sln -m:1`.
+
+VS Code runs the **Install dependencies** task when it creates an isolated worktree.
+The task calls `pnpm run setup` from the new worktree's root and is also available
+in the Agents window's Run menu. For other editors or worktrees created from the
+command line, run the same command manually. Let setup finish before starting Aspire.
+The task must be present in the checkout used to create new sessions.
 
 Aspire and ASP.NET Core use the .NET HTTPS development certificate from your user
 certificate store. Aspire supplies Vite's HTTPS configuration and exports its certificate

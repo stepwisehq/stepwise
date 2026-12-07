@@ -50,6 +50,7 @@ Implement the **best** solution, not the most defensive or enterprise-y one. We'
     - Centralize repeated calls or operations into one place.
     - Use descriptive variable names that communicate intent rather than technical detail.
     - Keep the flow of the function short, consistent, and easy to scan.
+    - Use blank lines to separate logical sections within a method, such as setup, distinct processing phases, and completion. Keep tightly related statements together; avoid both an uninterrupted wall of code and a blank line after every statement.
 
 # Agent Guidelines
 
@@ -60,6 +61,13 @@ This is an ASP.NET Core web application using .NET 11, Blazor Server, Fluent UI,
 ### In sandbox
 
 Use `-m:1` with `dotnet` commands; ie `dotnet restore -m:1`. Socket creation is blocked and multi-node MSBuild will fail.
+
+### Local app startup
+
+- Follow [the setup and startup instructions](README.md#setup-steps). VS Code's [Install dependencies task](.vscode/tasks.json) runs `pnpm run setup` when it creates a worktree; let it finish before starting Aspire. For worktrees created elsewhere or missing dependencies, run `pnpm run setup` from the repository root; the AppHost uses `WithPnpm(install: false)`.
+- For a linked worktree, use `aspire start --isolated --apphost StepWise.AppHost/StepWise.AppHost.csproj --format Json --non-interactive` and open the returned dashboard URL immediately when requested.
+- Wait for the resources needed for the task, then confirm their current state once; a successful wait can precede a process exiting. Inspect logs or command help only when a failure or uncertainty calls for it, rather than running a broad diagnostic sequence for routine startup.
+- `aspire ps` lists running AppHosts and does not accept `--apphost`; use `aspire describe <resource> --apphost StepWise.AppHost/StepWise.AppHost.csproj --format Json --non-interactive` for this application's resource state and endpoints.
 
 ## Tech Stack Conventions
 
