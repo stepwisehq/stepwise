@@ -79,11 +79,11 @@ jobs:
           mkdir -p artifacts/dotnet
           npm install -g pnpm@8.15.4
           pnpm install --frozen-lockfile
-          dotnet restore StepWise.sln -m:1 2>&1 | tee artifacts/dotnet/restore.log
+          dotnet restore StepWise.sln 2>&1 | tee artifacts/dotnet/restore.log
       - name: Test .NET
-        run: dotnet test StepWise.sln -m:1 --configuration Debug --no-restore --logger trx --results-directory "$GITHUB_WORKSPACE/artifacts/dotnet/results" 2>&1 | tee artifacts/dotnet/tests.log
+        run: dotnet test StepWise.sln --configuration Debug --no-restore --filter "Category!=RealInference" --logger trx --results-directory "$GITHUB_WORKSPACE/artifacts/dotnet/results" 2>&1 | tee artifacts/dotnet/tests.log
       - name: Publish Release server
-        run: dotnet publish StepWise.Server/StepWise.Server.csproj -m:1 --configuration Release 2>&1 | tee artifacts/dotnet/publish.log
+        run: dotnet publish StepWise.Server/StepWise.Server.csproj --configuration Release 2>&1 | tee artifacts/dotnet/publish.log
       - name: Archive publish output with executable permissions
         run: |
           test -x "$PUBLISH_DIRECTORY/StepWise.Server"

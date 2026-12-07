@@ -16,6 +16,7 @@ using System.ClientModel;
 namespace StepWise.Server.Tests;
 
 [Collection(SemanticIntegrationCollection.Name)]
+[Trait("Category", "RealInference")]
 public class SemanticIndexingTests(SemanticIntegrationFixture fixture)
 {
     private readonly SemanticWebApplicationFactory _factory = fixture.Factory;

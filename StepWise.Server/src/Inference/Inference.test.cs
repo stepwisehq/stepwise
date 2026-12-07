@@ -54,6 +54,8 @@ public class InferenceTests {
     [Fact]
     public async Task GetChatClient_ConfiguredModels_UsesConnectionAndDefaultsWithRequestOverrides() {
         var providerBuilder = WebApplication.CreateBuilder();
+        providerBuilder.Configuration.Sources.Clear();
+        providerBuilder.Configuration.AddInMemoryCollection();
         providerBuilder.WebHost.UseUrls("http://127.0.0.1:0");
         await using var endpoint = providerBuilder.Build();
         List<(string Authorization, JsonObject Body)> requests = [];
