@@ -3,7 +3,8 @@ import { Blockquote, BlockquoteOptions } from '@tiptap/extension-blockquote'
 import { Bold, BoldOptions } from '@tiptap/extension-bold'
 import { BulletList, BulletListOptions } from '@tiptap/extension-bullet-list'
 import { Code, CodeOptions } from '@tiptap/extension-code'
-import { CodeBlock, CodeBlockOptions } from '@tiptap/extension-code-block'
+import { CodeBlockOptions } from '@tiptap/extension-code-block'
+import { StepWiseCodeBlock } from '../nodes/code-block/Extension'
 import { Document } from '@tiptap/extension-document'
 import { Dropcursor, DropcursorOptions } from '@tiptap/extension-dropcursor'
 import { Gapcursor } from '@tiptap/extension-gapcursor'
@@ -71,10 +72,7 @@ export const Base = Extension.create<BaseOptions>({
         }
 
         if (this.options.codeBlock !== false) {
-            extensions.push(CodeBlock.extend({
-                content: 'text*',
-                group: 'top block'
-            }).configure(this.options?.codeBlock))
+            extensions.push(StepWiseCodeBlock.configure(this.options?.codeBlock))
         }
 
         if (this.options.document !== false) {

@@ -81,6 +81,7 @@
     "jsonpath-plus": "^10.4.0",
     "lodash-es": "^4.18.1",
     "luxon": "^3.4.2",
+    "mermaid": "12.4.1",
     "mobx": "6.11.0-pre",
     "mobx-react-lite": "4.0.5",
     "mobx-utils": "6.0.8",
@@ -89,6 +90,7 @@
     "prosemirror-changeset": "2.4.6",
     "prosemirror-dropcursor": "1.8.4",
     "prosemirror-example-setup": "1.2.1",
+    "prosemirror-highlight": "0.16.0",
     "prosemirror-history": "1.5.3",
     "prosemirror-menu": "1.2.1",
     "prosemirror-model": "1.25.13",
@@ -103,6 +105,7 @@
     "react-aria-components": "1.21.1",
     "react-dom": "^18.2.0",
     "react-stately": "3.50.0",
+    "shiki": "4.6.0",
     "tslib": "^2.2.0",
     "uuid": "^11.1.1",
     "zod": "4.6.5"

@@ -10,6 +10,7 @@ vi.mock('../nodes/embed/Component', () => ({ Component: () => null }))
 vi.mock('../nodes/alert/Component', () => ({ Component: () => null }))
 vi.mock('../nodes/step/Component', () => ({ Component: () => null }))
 vi.mock('../nodes/step-block/Component', () => ({ Component: () => null }))
+vi.mock('../nodes/code-block/Component', () => ({ Component: () => null }))
 
 const schemaFile = new URL('../../../../StepWise.Server/lib/schemas/v0.json', import.meta.url)
 const schema = getSchema(documentExtensions({runbook: true}))
