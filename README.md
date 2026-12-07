@@ -136,8 +136,9 @@ and finite 768-dimensional embeddings are accepted. See the
 [Docker Zoo examples](docker-zoo/README.md) for runnable Compose exhibits: keyword-only,
 local semantic search, local GPU inference, and OpenRouter chat. Each includes Grafana
 LGTM for logs, traces, and metrics, plus model cache/readiness and data migration guidance.
-Each named example is a self-contained folder you can copy and customize with a prebuilt
-StepWise image; no shared Compose base or overlays are required.
+Each named example is a self-contained folder you can copy and customize. Compose pulls
+`stepwisehq/stepwise:latest` by default; no local build, shared Compose base, or overlays
+are required. The published application image currently targets Linux/amd64.
 
 Resource restarts retain the running database. Stop only the AppHost selected by its
 project path when finished:

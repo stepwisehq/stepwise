@@ -1,6 +1,6 @@
 # Local CPU semantic search
 
-Allow network access to Hugging Face for the first Nomic download and enough RAM for CPU TEI. On arm64 set `TEI_TAG=cpu-arm64-1.9.4` in `.env`. The assistant stays off.
+Allow network access to Hugging Face for the first Nomic download and enough RAM for CPU TEI. The assistant stays off.
 
 ## Run this example
 
@@ -10,24 +10,24 @@ Compose files, overlays, or repository checkout are required. Install Docker Eng
 and Docker Compose v2. These examples use a sample database password for local
 experimentation, not production.
 
-You need an existing compatible StepWise application image, available locally or
-pullable from your registry. After copying `.env.dist` to `.env`, set `STEPWISE_IMAGE`
-to that image's name/tag before starting. The default `stepwise` assumes you have
-built or loaded it locally; it is not a published image supplied by this example.
-Use an image compatible with your host architecture (or working emulation). In the
-source repository, the optional [build instructions](../README.md#build-once)
-produce an amd64 image.
+Compose pulls the published [StepWise image](https://hub.docker.com/r/stepwisehq/stepwise)
+`stepwisehq/stepwise:latest` by default; no source checkout, build, or image selection
+is needed. The published application image currently targets Linux/amd64, so use an
+amd64 host (or working amd64 emulation). To use a different image, set `STEPWISE_IMAGE`
+in `.env`. For a source build tagged `stepwise`, explicitly set `STEPWISE_IMAGE=stepwise`;
+the optional [build instructions](../README.md#optional-local-build) show how.
 
 From this folder:
 
 ```bash
 cp .env.dist .env
-# Edit .env: set STEPWISE_IMAGE to your prebuilt image and any other overrides.
 docker compose up -d --wait --wait-timeout 900
 ```
 
 Open StepWise at http://localhost:5000 and Grafana at http://localhost:3001
 (`admin` / `admin`). Override ports and image in `.env` before startup.
+To refresh the published image later, run `docker compose pull stepwise`, then rerun
+`docker compose up -d --wait --wait-timeout 900`. Skip the pull when using a local-only image.
 Both published ports bind to loopback only; database, OTLP, and model endpoints
 stay inside the Compose network. Startup applies database migrations automatically.
 Configure accounts and mail for your deployment; public registration is disabled by default.
@@ -35,7 +35,8 @@ Configure accounts and mail for your deployment; public registration is disabled
 Models download from Hugging Face on first startup; allow several minutes and
 enough RAM for CPU TEI. The pinned Nomic model produces 768-dimensional embeddings;
 `stepwise-tei-models` preserves the download across restarts. On arm64 use
-`TEI_TAG=cpu-arm64-1.9.4` (default `cpu-1.9.4` is amd64).
+`TEI_TAG=cpu-arm64-1.9.4` (default `cpu-1.9.4` is amd64). This changes only TEI;
+it does not make the published amd64 StepWise image native to arm64.
 
 ## Verify
 

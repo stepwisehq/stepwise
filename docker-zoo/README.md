@@ -7,7 +7,7 @@ These are local examples with a sample database password, not production deploym
 | Exhibit | Search | Assistant | Inference prerequisites |
 | --- | --- | --- | --- |
 | [no-inference](./no-inference/README.md) | PostgreSQL keyword search | Off | None |
-| [local-semantic](./local-semantic/README.md) | Local CPU TEI embeddings | Off | Model download; amd64 or arm64 CPU |
+| [local-semantic](./local-semantic/README.md) | Local CPU TEI embeddings | Off | Model download; CPU TEI |
 | [local-inference](./local-inference/README.md) | Local CPU TEI embeddings | Local Qwen/vLLM | NVIDIA GPU with CDI support |
 | [openrouter](./openrouter/README.md) | Local CPU TEI embeddings | OpenRouter, on with key | API key only when enabling chat |
 
@@ -18,12 +18,27 @@ Copy one folder anywhere and customize it independently. Common service definiti
 are deliberately duplicated so examples have no parent-file dependencies, generator,
 or build tooling. Use Docker Compose v2 (2.20.0 or newer for the legacy alias).
 
-A detached copy needs a compatible prebuilt StepWise image: set `STEPWISE_IMAGE` in
-its `.env` to an image you have built, loaded, or can pull. The default `stepwise`
-is a local image name, not a provided registry image. Building from this source
-repository is an optional route described below.
+All examples default to the published [StepWise image](https://hub.docker.com/r/stepwisehq/stepwise)
+`stepwisehq/stepwise:latest`; Compose pulls it when starting, with no build or image
+selection required. The published application image currently targets Linux/amd64.
+Use an amd64 host (or working amd64 emulation); selecting an arm64 TEI image alone
+does not make the whole stack native to arm64. See each exhibit for inference prerequisites.
 
-## Build once
+## Run an example
+
+For example, from the repository root:
+
+```bash
+cd docker-zoo/no-inference
+cp .env.dist .env
+docker compose up -d --wait --wait-timeout 900
+```
+
+To refresh the published image later, run `docker compose pull stepwise`, then rerun
+`docker compose up -d --wait --wait-timeout 900` (use 1800 for local inference).
+Skip the pull when using a local-only image.
+
+## Optional local build
 
 From the repository root, with Node.js, pnpm, .NET 11, and Docker installed:
 
@@ -34,17 +49,13 @@ docker build -t stepwise .
 ```
 
 The repository Dockerfile packages the existing Linux x64 publish output; this build
-requires an amd64 Docker host (or working amd64 emulation). TEI separately supports
-arm64 with `TEI_TAG=cpu-arm64-1.9.4`. `STEPWISE_IMAGE` may select a prebuilt compatible
-application image instead. See each exhibit for its additional prerequisites.
+requires an amd64 Docker host (or working amd64 emulation). In your chosen exhibit's
+`.env`, replace `STEPWISE_IMAGE=stepwisehq/stepwise:latest` with `STEPWISE_IMAGE=stepwise`
+to use this local build, then run `docker compose up -d --wait --wait-timeout 900`
+(use 1800 for local inference). You can also select another compatible image with
+`STEPWISE_IMAGE`.
 
-After building, for example:
-
-```bash
-cd docker-zoo/no-inference
-cp .env.dist .env
-docker compose up -d --wait --wait-timeout 900
-```
+## Application access
 
 Open StepWise at http://localhost:5000 and Grafana at http://localhost:3001
 (default login `admin` / `admin`). `.env` can override `STEPWISE_IMAGE`,
@@ -83,7 +94,8 @@ revision `e9b6763023c676ca8431644204f50c2b100d9aab`. TEI CPU 1.9.4, batch limits
 readiness match Aspire. First startup downloads models from Hugging Face; allow
 several minutes. `stepwise-tei-models` caches embeddings, and local inference also
 caches Qwen in `stepwise-assistant-models`. The app waits for model health checks.
-On arm64 set `TEI_TAG=cpu-arm64-1.9.4` in `.env`; the default is `cpu-1.9.4`.
+For arm64 TEI, set `TEI_TAG=cpu-arm64-1.9.4` in `.env`; the default is `cpu-1.9.4`.
+This changes only the embeddings container, not the application image architecture.
 
 Keyword-only operation needs no inference endpoint or model container. PostgreSQL
 still uses pgvector because application mappings and migrations are unconditional.

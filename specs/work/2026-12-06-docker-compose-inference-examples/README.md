@@ -99,6 +99,25 @@ remains a clearly documented compatibility alias to the local-semantic exhibit.
   unchanged. The prior runtime evidence and limitations above still apply.
 - Final `git diff --check` passed. Temporary checks are not permanent test tooling.
 
+## Published-image default follow-up
+
+At the user's request, all four Compose fallbacks and environment templates now use
+`stepwisehq/stepwise:latest`. The guides start with the published image; source builds
+are optional and require an explicit `STEPWISE_IMAGE=stepwise` override.
+
+- The publishing workflow updates `latest` on main pushes. Docker Hub's `main` tag
+  exists but was last updated in September 2023, so it is not used.
+- Verified Docker Hub's current `latest` metadata and pulled digest
+  `sha256:aff655bd219dc8c82853cdcd1a24989f5536c4ad212ca1db7f284a3d4fce5c42`.
+  The published application image currently targets Linux/amd64.
+- Rendered all four exhibits without an environment file, with their templates,
+  with shell image overrides, and with temporary `.env` image overrides.
+- Started the no-inference exhibit with the actual published default, isolated
+  project/data and ports; PostgreSQL and LGTM became healthy and the app returned
+  HTTP 200. Validation containers and volumes were removed after the check.
+- Two fresh independent GPT-6.1 Sol correctness and quality reviews found no
+  actionable issues. No C# changes or permanent tests were needed.
+
 ## Sources
 
 - [Rundeck Docker Zoo](https://github.com/rundeck/docker-zoo)
