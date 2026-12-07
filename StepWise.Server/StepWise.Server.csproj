@@ -59,9 +59,8 @@
     <PackageReference Include="Quartz.Serialization.Json" VersionOverride="3.6.2" />
     <PackageReference Include="Riok.Mapperly" />
     <PackageReference Include="Scriban" VersionOverride="7.2.2" />
-    <PackageReference Include="Serilog" VersionOverride="2.12.0" />
-    <PackageReference Include="Serilog.AspNetCore" VersionOverride="6.1.0" />
-    <PackageReference Include="Serilog.Sinks.Console" VersionOverride="4.1.0" />
+    <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="Serilog.Sinks.OpenTelemetry" />
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
     <PackageReference Include="System.CommandLine" VersionOverride="2.0.0-beta4.22272.1" />
     <PackageReference Include="StepWise.ProseMirror" VersionOverride="0.1.14" />

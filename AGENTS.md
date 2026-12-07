@@ -173,9 +173,12 @@ public sealed class OrderService { }
 
 ## Reviews
 
-- Review test necessity as well as missing coverage. Flag redundant tests and tests that only verify behavior owned by a dependency, such as a library's generic serialization roundtrip. Explain what can be removed or consolidated.
-- Keep tests that protect StepWise's behavior, configuration, or integration boundaries. For each added test, identify a concrete StepWise regression it would catch; a real save/reload through our application can be valuable even when the underlying serializer is library-owned.
-- Separate investigation checks from permanent regression tests. Upgrade probes and temporary diagnostic harnesses do not automatically belong in the suite. Prefer focused coverage of distinct behavior over repeated examples or elaborate machinery without a demonstrated product risk.
+- Review test necessity as well as missing coverage. A test earns its place by catching a plausible regression with meaningful product or operational consequences, at a maintenance cost proportionate to that risk. Naming something it could catch is not sufficient; consider whether existing coverage or a simple build, startup, or smoke check already gives adequate confidence.
+- Prefer permanent tests for failures that could silently compromise application results or important guarantees. Straightforward supporting plumbing usually needs verification during implementation, not ongoing regression coverage, unless there is a concrete reason to expect consequential regressions.
+- Evaluate a test's incremental coverage. A few valuable assertions do not justify surrounding low-value machinery; preserve only behavior that existing tests do not adequately protect.
+- Prefer tests of application outcomes and rules over assertions that mirror implementation choices. A test that mostly restates registrations, configuration values, or instrumentation structure should normally be omitted unless it protects a specific, consequential failure that would otherwise be easy to miss. Configuration and integration boundaries are not automatically worth testing just because StepWise owns them.
+- Test StepWise's use of dependencies where our behavior is at risk, rather than rechecking the dependencies themselves. A real application save/reload can protect data integrity; a generic serializer roundtrip usually adds little. Favor tests that allow harmless implementation changes without assertion rewrites.
+- Separate investigation checks from permanent regression tests. Temporary probes can establish that a change works without remaining in the suite. Remove or consolidate redundant and low-value tests; do not add tests merely because code was added or changed.
 
 ## Comments
 
