@@ -89,7 +89,8 @@ public class MarkdownDocumentSerializer
                 QuoteBlock quote = new(null) { QuoteChar = '>' };
                 AddBlocks(quote, node, html);
                 return quote;
-            case "bulletList" or "orderedList":
+            case "bulletList":
+            case "orderedList" when Attribute(node, "type") is null or "1":
                 ListBlock list = new(null!)
                 {
                     IsOrdered = node.Type.Name == "orderedList",
@@ -117,11 +118,12 @@ public class MarkdownDocumentSerializer
         // A null parser keeps the normalizer from escaping already-escaped cell text a second time.
         Table table = new(null);
         foreach (var cell in node.Child(0).Content.Content)
-            table.ColumnDefinitions.Add(new() { Alignment = Alignment(cell.Child(0)) switch
+            table.ColumnDefinitions.Add(new() { Alignment = CellAlignment(cell) switch
             {
                 "center" => TableColumnAlign.Center,
                 "right" => TableColumnAlign.Right,
-                _ => TableColumnAlign.Left
+                "left" => TableColumnAlign.Left,
+                _ => null
             } });
 
         for (var rowIndex = 0; rowIndex < node.ChildCount; rowIndex++)
@@ -157,8 +159,8 @@ public class MarkdownDocumentSerializer
 
                 var paragraph = cell.Child(0);
                 if (paragraph.Content.Content.Any(child => child.Type.Name == "hardBreak" || child.TextContent.IndexOfAny(['\r', '\n']) >= 0) ||
-                    Alignment(paragraph) is not ("left" or "center" or "right") ||
-                    Alignment(paragraph) != Alignment(table.Child(0).Child(column).Child(0))) return false;
+                    CellAlignment(cell) is not (null or "left" or "center" or "right") ||
+                    CellAlignment(cell) != CellAlignment(table.Child(0).Child(column))) return false;
             }
         }
         return true;
@@ -205,7 +207,7 @@ public class MarkdownDocumentSerializer
             return CreateHtmlInline(html.WriteInlines(group, depth), inTable);
 
         ContainerInline wrapper = mark.Type.Name == "link"
-            ? new LinkInline { Url = mark.Attrs["href"]?.GetValue<string>() ?? "" }
+            ? new LinkInline { Url = mark.Attrs["href"]?.GetValue<string>() ?? "", Title = mark.Attrs["title"]?.GetValue<string>() }
             : new EmphasisInline { DelimiterChar = mark.Type.Name == "strike" ? '~' : '*', DelimiterCount = mark.Type.Name == "italic" ? 1 : 2 };
         ConvertInlines(group, html, depth + 1, inTable, before, after).TransferChildrenTo(wrapper);
         return wrapper;
@@ -333,6 +335,8 @@ public class MarkdownDocumentSerializer
         ? values.Select(value => value?.Deserialize<double>() ?? 0).ToArray() : [];
 
     internal static double Number(Node node, string name, double fallback) => node.Attrs.GetValueOrDefault(name)?.Deserialize<double>() ?? fallback;
+    private static string? CellAlignment(Node cell) => Attribute(cell.Child(0), "textAlign") ?? Attribute(cell, "align");
+
     internal static string Alignment(Node node) => Attribute(node, "textAlign") ?? "left";
     internal static NotSupportedException Unsupported(string kind, string name) => new($"Cannot serialize unsupported {kind} '{name}' to Markdown.");
 

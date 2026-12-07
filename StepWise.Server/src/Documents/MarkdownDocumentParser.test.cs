@@ -28,8 +28,8 @@ public class MarkdownDocumentParserTests(ITestOutputHelper output)
     public void Parse_ParagraphsAndHeadings_PreservesLevelsAndBreaks()
     {
         AssertDocument("# Title\n\nSubtitle\n--------\n\nsoft\nline  \nhard\\\nbreak",
-            new { type = "heading", attrs = new { textAlign = "left", level = 1 }, content = new[] { Text("Title") } },
-            new { type = "heading", attrs = new { textAlign = "left", level = 2 }, content = new[] { Text("Subtitle") } },
+            new { type = "heading", attrs = new { textAlign = (string?)null, level = 1 }, content = new[] { Text("Title") } },
+            new { type = "heading", attrs = new { textAlign = (string?)null, level = 2 }, content = new[] { Text("Subtitle") } },
             Paragraph(Text("soft line"), new { type = "hardBreak" }, Text("hard"), new { type = "hardBreak" }, Text("break")));
     }
 
@@ -52,8 +52,8 @@ public class MarkdownDocumentParserTests(ITestOutputHelper output)
     {
         AssertDocument("[**local**](../guide.md \"ignored\") [ref][guide] <https://example.com>\n\n[guide]: /docs \"ignored\"",
             Paragraph(
-                LinkedText("local", "../guide.md", "bold"), Text(" "),
-                LinkedText("ref", "/docs"), Text(" "),
+                LinkedText("local", "../guide.md", "bold", title: "ignored"), Text(" "),
+                LinkedText("ref", "/docs", title: "ignored"), Text(" "),
                 LinkedText("https://example.com", "https://example.com")));
     }
 
@@ -98,7 +98,7 @@ public class MarkdownDocumentParserTests(ITestOutputHelper output)
             new
             {
                 type = "orderedList",
-                attrs = new { start = 3 },
+                attrs = new { start = 3, type = (string?)null },
                 content = new object[]
                 {
                     new
@@ -232,25 +232,25 @@ public class MarkdownDocumentParserTests(ITestOutputHelper output)
     }
 
     private static object Paragraph(params object[] content) => content.Length == 0
-        ? new { type = "paragraph", attrs = new { textAlign = "left" } }
-        : new { type = "paragraph", attrs = new { textAlign = "left" }, content };
+        ? new { type = "paragraph", attrs = new { textAlign = (string?)null } }
+        : new { type = "paragraph", attrs = new { textAlign = (string?)null }, content };
 
     private static object Text(string text, params string[] marks) => marks.Length == 0
         ? new { type = "text", text }
         : new { type = "text", text, marks = marks.Select(type => new { type }).ToArray() };
 
-    private static object LinkedText(string text, string href, params string[] marks) => new
+    private static object LinkedText(string text, string href, string? mark = null, string? title = null) => new
     {
         type = "text",
         text,
-        marks = new object[] { new { type = "link", attrs = new { href, target = "_blank", rel = "noopener noreferrer nofollow", @class = (string?)null } } }
-            .Concat(marks.Select(type => (object)new { type })).ToArray()
+        marks = new object[] { new { type = "link", attrs = new { href, target = "_blank", rel = "noopener noreferrer nofollow", @class = (string?)null, title } } }
+            .Concat(mark is null ? [] : new object[] { new { type = mark } }).ToArray()
     };
 
     private static object Cell(string type, string alignment, params object[] content) => new
     {
         type,
-        attrs = new { colspan = 1, rowspan = 1, colwidth = (int[]?)null },
-        content = new[] { new { type = "paragraph", attrs = new { textAlign = alignment }, content } }
+        attrs = new { colspan = 1, rowspan = 1, colwidth = (int[]?)null, align = alignment },
+        content = new[] { new { type = "paragraph", attrs = new { textAlign = (string?)null }, content } }
     };
 }

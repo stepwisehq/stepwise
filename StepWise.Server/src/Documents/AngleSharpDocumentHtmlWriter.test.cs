@@ -22,6 +22,18 @@ public class AngleSharpDocumentHtmlWriterTests(ITestOutputHelper output)
     private static readonly Schema Schema = new(JsonSerializer.Deserialize<SchemaSpec>(SchemaJson, ProseJson.JsonOptions)!);
 
     [Theory]
+    [InlineData(null)]
+    [InlineData("A \"quoted\" & <title>")]
+    public void Write_LinkTitle_PreservesOptionalEscapedMetadata(string? title)
+    {
+        var text = Schema.Text("Link", [Schema.Mark("link", new() { ["href"] = "../target", ["title"] = title })]);
+        using var document = new HtmlParser().ParseDocument(new AngleSharpDocumentHtmlWriter(null).Write(N("paragraph", [text])));
+        var link = Assert.Single(document.QuerySelectorAll("a"));
+        Assert.Equal(title, link.GetAttribute("title"));
+        Assert.Equal("../target", link.GetAttribute("href"));
+    }
+
+    [Theory]
     [InlineData("paragraph")]
     [InlineData("heading")]
     [InlineData("lists")]

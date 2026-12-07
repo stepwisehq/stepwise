@@ -43,7 +43,7 @@ export const Component =  observer((props: NodeViewProps) => {
 
     const selectNode = () => {
         const pos = props.getPos()
-        editor?.tipTap.chain().setNodeSelection(pos).run()
+        if (pos !== undefined) editor?.tipTap.chain().setNodeSelection(pos).run()
     }
 
     return (
