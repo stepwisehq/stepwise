@@ -271,6 +271,12 @@ StepWise.AppHost/StepWise.AppHost.csproj --non-interactive`.
 
 ### Tests
 
+Tests that require a real inference model use the xUnit trait
+`[Trait("Category", "RealInference")]` on their test class. CI excludes this category;
+local unfiltered runs still include it. Lightweight inference tests using stub
+responses and PostgreSQL integration tests remain in CI. Add the same trait to
+future tests that require a real model.
+
 Ordinary integration tests explicitly disable semantics and supply no embedding
 connection. Integration tests start randomized, disposable PostgreSQL resources
 through Aspire;
@@ -280,7 +286,14 @@ container image and model. Tests do not require services on fixed localhost port
 the full AppHost stack, Vite, or a TLS certificate.
 
 ```bash
-dotnet test StepWise.sln -m:1 --configuration Debug --no-restore
+# Routine CI checks (no real model)
+dotnet test StepWise.sln --configuration Debug --filter "Category!=RealInference"
+
+# Real-model integration tests on your workstation
+dotnet test StepWise.Server.Tests/StepWise.Server.Tests.csproj --configuration Debug --filter "Category=RealInference"
+
+# All .NET tests, including real-model integration tests
+dotnet test StepWise.sln --configuration Debug
 pnpm --dir StepWise.UI test:run
 ```
 
