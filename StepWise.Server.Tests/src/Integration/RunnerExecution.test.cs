@@ -213,7 +213,7 @@ public class RunnerExecutionTests(ServerIntegrationFixture fixture) {
         await using var factory = new ReportingFaultFactory(fixture.ConnectionString, fault, new());
         var services = factory.Services;
         var options = services.GetRequiredService<IOptions<RunnerOptions>>().Value;
-        options.LeaseDuration = TimeSpan.FromMilliseconds(500);
+        options.LeaseDuration = TimeSpan.FromSeconds(30);
         options.RenewalInterval = TimeSpan.FromMilliseconds(100);
         services.GetRequiredService<TaskRegistry>().Register<CleanupTask>("cleanup");
         var processing = services.GetRequiredService<RunnerService>().ProcessNextAsync(CancellationToken.None);
@@ -221,10 +221,30 @@ public class RunnerExecutionTests(ServerIntegrationFixture fixture) {
             await CleanupTask.Started.Task.WaitAsync(TimeSpan.FromSeconds(10));
             Assert.True(fault.Fired);
             Assert.Equal(AttemptStatus.Active, (await Read(runId)).Step.AttemptStatus);
-            await Task.Delay(TimeSpan.FromSeconds(1));
-            await using (var scope = services.CreateAsyncScope())
+            // Keep startup independent of CI speed, then leave time for an incorrectly active renewal to extend the lease.
+            await using (var scope = services.CreateAsyncScope()) {
+                var taskId = (await Read(runId)).Step.Id.ToString();
+                var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
+                var now = await db.Database.SqlQuery<DateTime>($"SELECT clock_timestamp() AS \"Value\"").SingleAsync();
+                var expiresAt = now.AddSeconds(2);
+                var updated = await db.Jobs
+                    .Where(job => job.Key == taskId)
+                    .ExecuteUpdateAsync(update => update.SetProperty(job => job.VisibleAt, expiresAt));
+                Assert.Equal(1, updated);
+            }
+
+            // A renewal already in flight can still restore one full lease after abandonment.
+            var deadline = DateTime.UtcNow + options.LeaseDuration + TimeSpan.FromSeconds(10);
+            AttemptStatus status;
+            do {
+                await using var scope = services.CreateAsyncScope();
                 await scope.ServiceProvider.GetRequiredService<TaskAttemptService>().ReconcileAsync();
-            Assert.Equal(AttemptStatus.Lost, (await Read(runId)).Step.AttemptStatus);
+                status = (await Read(runId)).Step.AttemptStatus;
+                if (status == AttemptStatus.Lost) break;
+                await Task.Delay(TimeSpan.FromMilliseconds(50));
+            } while (DateTime.UtcNow < deadline);
+            Assert.True(status == AttemptStatus.Lost,
+                $"Expected the unreported attempt to expire while cleanup remained blocked, but it was {status}.");
             Assert.False(processing.IsCompleted);
         } finally {
             CleanupTask.Release.TrySetResult();
