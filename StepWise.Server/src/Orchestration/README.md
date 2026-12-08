@@ -60,7 +60,7 @@ flowchart LR
     Step -->|continue| Run
     Step -->|human wait| State[(PostgreSQL runtime state)]
     Step -->|task wait| Job[(Job row)]
-    Job --> Worker[MonitorLoop]
+    Job --> Worker[RunnerService]
     Worker --> Plugin[ITask plugin]
     Plugin -->|result| Service
     Service --> Run
@@ -75,8 +75,9 @@ The major backend responsibilities are divided as follows:
 - [`Step`](Run/Step.cs) and its subclasses own type-specific waiting and completion rules.
 - [`OrchestrationService`](OrchestrationService.cs) is the persistence and command boundary. It loads and locks aggregates, invokes them, and translates run reports into job changes.
 - [`OrchestrationModelConfiguration`](ModelConfiguration.cs) maps workflow revisions, runs, runtime steps, inputs, and run data to EF Core.
-- [`JobService`](../Jobs/JobService.cs) persists task work and checks it out with PostgreSQL row locking.
-- [`MonitorLoop`](../Runner/MonitorLoop.cs) polls for task workloads, activates task plugins, and submits task results.
+- [`JobService`](../Jobs/JobService.cs) persists task scheduling intents.
+- [`TaskAttemptService`](TaskAttemptService.cs) owns durable claim, preparation, renewal, completion, and loss reconciliation.
+- [`RunnerService`](../Runner/RunnerService.cs) coordinates capacity, execution, reporting, and renewal through fresh operation scopes.
 - [`OrchestrationController`](Controller.cs) exposes workflow, run, response, review, attachment, and reporting endpoints.
 - [`PageService`](../Pages/PageService.cs) starts a workflow run from the exact document and workflow revisions in a page publication.
 
@@ -130,7 +131,7 @@ The lifecycle is **signal → advance → persist → await another signal**, en
 
 For an existing run, the service loads its durable state and pinned definition, applies the signal, invokes the interpreter, and saves the resulting state and job changes. One invocation can traverse multiple immediately satisfiable steps before reaching a wait or terminal outcome. The [transaction details](#transactions-and-concurrency) describe the current persistence boundaries.
 
-Signals currently enter through specific service methods: `Respond`, `Review`, and `TaskSucceed` (which accepts both successful and failed task results). They update the addressed step's fields before calling `Run.Execute`; there is no generic signal envelope or persisted signal log.
+Signals currently enter through specific service methods: `Respond`, `Review`, and `TaskAttemptService.CompleteAsync` (which accepts both successful and failed task results). They update the addressed step's fields before calling `Run.Execute`; there is no generic signal envelope or persisted signal log.
 
 Paused describes execution, not a separate run status: a waiting run remains `Running`, with no interpreter invocation kept alive for it. Task workers operate independently while the workflow awaits a result.
 
@@ -163,7 +164,7 @@ The command vocabulary is:
 
 ### Human commands and stop
 
-Bulk response and review endpoints reload the run under `FOR UPDATE`, mutate the addressed step, resume execution, translate its report into job operations, and save in one transaction. Stop reloads the run under the same lock, marks running steps and the run failed, deletes task jobs, and saves. These command paths do not currently reject already-terminal runs or enforce that the addressed human step is the current step.
+Bulk response and review endpoints reload the run under `FOR UPDATE`, mutate the addressed step, resume execution, translate its report into job operations, and save in one transaction. Stop reloads the run under the same lock, marks running steps and the run failed, deletes task jobs, and saves. These command paths reject already-terminal runs, but do not enforce that the addressed human step is the current step.
 
 ## Step behavior
 
@@ -181,16 +182,13 @@ The definition and persistence models contain typed input concepts, but the buil
 
 A Task step holds until `HandleTaskResult` sets its output and completion flag. When the run first enters the step, `RunReport.ScheduledTasks` includes it. `OrchestrationService` converts that intent into a `Job` keyed by runtime step ID.
 
-`MonitorLoop` polls once per second. `JobService.Checkout` selects visible rows using `FOR UPDATE SKIP LOCKED`, assigns a new reservation token, and moves visibility 30 seconds into the future. The monitor then:
+The in-process Runner uses a fixed set of workers; each claims one task and waits for execution and cleanup before claiming another. `TaskAttemptService` first receives a queue delivery through Jobs in a short transaction, then tries to lock the run without blocking other runs. Activation conditionally renews that receipt and retains the activating receipt as the immutable task token and records active attempt state in one transaction. Only never-claimed current tasks in running workflows may execute. Redelivery of a previously active attempt records loss rather than replaying execution. Preparation renders the pinned definition's input outside the locking transaction. Runner launches the local host with an opaque assignment ticket. Core's shared executor fetches preparation through its host-supplied services adapter, which establishes the run author's identity. The private receipt is mapped to the ticket as the execution-facing attempt ID; it is not exposed to the driver or plugin.
 
-1. joins the job to its runtime step, input data, and run;
-2. creates a claims principal for the run author;
-3. resolves the named plugin through `TaskRegistry`;
-4. renders task parameters;
-5. executes `ITask.Execute`;
-6. submits the result with the run ID and reservation token.
+The shared executor submits the result through its host-supplied services adapter to Runner, independently of the compute driver. Result delivery retries do not rerun the plugin. Completion validates the full attempt identity and unexpired ownership, then records the outcome, advances or fails the workflow, and removes its job in one transaction. Matching committed results remain acknowledgeable after job deletion. A failed result bypasses success-output rendering; a deterministic workflow transition error preserves the executor outcome while failing the run with a distinct engine error.
 
-Completion reloads and locks the run, finds the task step with that token, applies success or failure data, resumes execution, deletes the job row, and persists the new state. Exceptions before completion leave the job in place; it becomes visible again when the 30-second lease expires. There is no explicit retry policy, attempt limit, attempt history, or lease renewal.
+Runner renews active leases while preparation, execution, or delivery continues. Expired attempts are reconciled into a named lost outcome and fail the run without automatic replay: external side effects may already have happened. Stop fences subsequent reports; cancellation is cooperative. Compute capacity remains occupied until execution and its DI scope actually finish, even after the durable outcome is committed or the task ignores cancellation. The default concurrency is one per process; this is not a deployment-wide limit.
+
+There is no automatic execution retry, append-only attempt history, plugin heartbeat/watchdog, or force termination for InProc work. TaskStep retains only the current attempt's identity, status, output, and error evidence. Future explicit retry policy must not reset expired work implicitly.
 
 For a nonterminal Task step, output rendering determines the data passed to the next step. For a terminal Task step, the current implementation stores the raw task output as terminal run data and bypasses the rendered output.
 
@@ -212,7 +210,7 @@ Normal resumption and persisted inter-step data are implemented. Arbitrary rewin
 
 In particular, a failed task result marks the task complete, records its error, fails the run, and removes its job. Supplying a later successful result does not clear the task's earlier error. Recovery needs an explicit reset and rescheduling operation; calling `Execute` again does not provide that operation. `RunReport` also accumulates task intents for the lifetime of a loaded `Run`, so repeated calls on the same object do not produce independent reports. The production resume path loads the aggregate and reconstructs its cursor for each command.
 
-The stored model is a mutable run snapshot plus inter-step data; it does not preserve every historical signal or attempt. Reconstructing a past boundary requires sufficient history. Retrying an external task also needs to account for effects it may already have produced. The queue's lease-based redelivery, described under [Task steps](#task-steps), is a delivery mechanism rather than a complete debugging or failed-step recovery operation.
+The stored model is a mutable run snapshot plus inter-step data; it does not preserve every historical signal or attempt. Reconstructing a past boundary requires sufficient history. Retrying an external task also needs to account for effects it may already have produced. The host can retry result delivery for the same attempt, as described under [Task steps](#task-steps), but expired execution is not automatically replayed. Explicit execution retry and failed-step recovery remain future work.
 
 ## Data transformation and templates
 
@@ -258,9 +256,13 @@ Reentrancy means resumption across separate invocations. Commands against the sa
 
 Run-changing service methods open a transaction when the caller has not already supplied one. They acquire a PostgreSQL row lock on the run ID before loading the full aggregate. This serializes concurrent response, review, task-result, and stop commands for the same run.
 
-Job checkout uses `FOR UPDATE SKIP LOCKED`, allowing concurrent workers to claim different visible rows. A reservation token is copied onto the task step and must be presented when its result is applied. Visibility acts as a 30-second lease; expired, undeleted jobs become eligible for checkout again.
+After the initial short receive transaction, task lifecycle mutations lock the run before calling Jobs, recheck eligibility and receipt ownership, and use the database clock for leases. Jobs remains the only lease authority; task attempt state owns the no-replay policy. Queue keys are not globally unique, and the original receipt value also identifies the execution attempt. A later queue delivery never overwrites that durable token. The runtime task ID is already specific to one workflow execution, so the job key does not need another persisted queue ID. Renewal reads only the narrow run/task state needed for validation, not the workflow aggregate. Completion, stop, and expiry serialize against the same run state. Every lifecycle operation uses a fresh short-lived persistence scope, independent of the plugin execution scope.
 
-Most resume operations save run state and job changes within the same transaction. Direct execution creation schedules emitted jobs before attaching and saving the new run, unless an outer operation such as runbook execution has already opened a transaction.
+Resume operations and direct execution creation save run state and queued jobs in the same transaction. Terminal runs cannot be resumed or stopped into a different outcome.
+
+Reconciliation enumerates Orchestration’s active attempts and asks Jobs whether each original receipt is still current. Preparation uses the same service check; neither operation reads queue tables directly. Receipt-fenced acknowledgement remains part of the result transaction, not a separate preflight read.
+
+The application has no live deployment to upgrade. The EF migration establishes the schema only; no legacy queue repair or mixed-version rollout machinery is included.
 
 ## Backend API surface
 
@@ -276,7 +278,7 @@ The orchestration controller exposes backend operations for:
 
 The API generally authorizes organization operations before delegating. Several queries and service loads currently use only a workflow/run ID after that authorization rather than including `OrgId` in the resource query.
 
-A code-first gRPC workflow service and a separate runner project exist, but the gRPC task-success and task-failure methods are stubs. Actual task execution currently occurs in the server process through `MonitorLoop`.
+A code-first gRPC workflow service and a separate runner project exist, but the gRPC task-success and task-failure methods are stubs. Actual task execution occurs in the server process through Runner and the InProc driver.
 
 ## Current behavioral constraints
 
@@ -287,11 +289,11 @@ The backend should presently be understood with these constraints:
 - Fail and Group specifications are declarations without executable support;
 - input value capture and group review are incomplete;
 - executable graph validity is not enforced;
-- task delivery uses a fixed visibility lease with implicit redelivery, but no heartbeat, explicit retry policy, attempt history, or idempotency record;
+- execution loss fails the run without replay; plugin heartbeat enforcement, explicit retry policy, and attempt history are not implemented;
 - secret resolution is not connected to stored secrets;
 - output and variable template context is declared or detected but not populated;
 - lifecycle commands do not carry command IDs or enforce idempotency;
-- mutating commands do not require a running run, and human commands do not require the addressed step to be current;
+- human commands require a running run but do not require the addressed step to be current;
 - operational history is a current-state snapshot plus run data, not a transition event log.
 
 These constraints and their consequences are assessed separately in the [workflow engine architectural review](../../../specs/workflow-engine-architecture-review.md).

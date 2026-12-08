@@ -31,12 +31,10 @@ public class SelectForUpdateCommandInterceptor : DbCommandInterceptor { // https
 
     private static void ManipulateCommand(IDbCommand command)
     {
-        if (command.CommandText.StartsWith("-- ForUpdate", StringComparison.Ordinal)) {
-            command.CommandText += " FOR UPDATE";
-        }
-
-        if (command.CommandText.StartsWith("-- ForUpdateSkipLocked")) {
+        if (command.CommandText.StartsWith("-- ForUpdateSkipLocked", StringComparison.Ordinal)) {
             command.CommandText += " FOR UPDATE SKIP LOCKED";
+        } else if (command.CommandText.StartsWith("-- ForUpdate", StringComparison.Ordinal)) {
+            command.CommandText += " FOR UPDATE";
         }
     }
 }

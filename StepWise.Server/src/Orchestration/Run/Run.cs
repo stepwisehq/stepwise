@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using StepWise.Data.Models;
 using StepWise.Data.Models.Interceptors;
+using StepWise.Execution;
 
 namespace StepWise.Orchestration;
 
@@ -115,6 +116,7 @@ public class Run : IHasInit {
     }
 
     public async Task<bool> Tick(RunEnvironment env) {
+        if (Status != RunStatus.Running) return false;
         if (CurrentStep is null) return _processCommand(Command.Continue(Workflow.Definition.StartAt, null));
 
         if (!Workflow.Definition.Steps.TryGetValue(CurrentStep!.Key, out var spec))
@@ -157,7 +159,19 @@ public class Run : IHasInit {
         };
     }
 
+    public string? ErrorCode { get; private set; }
+    public string? ErrorCause { get; private set; }
+
+    public void FailEngine(string cause) => MarkFailed("StepWise.WorkflowEngineFailure", cause);
+
+    public void MarkFailed(string error, string cause) {
+        ErrorCode = error;
+        ErrorCause = cause;
+        _Error();
+    }
+
     public bool Stop() {
+        if (Status != RunStatus.Running) return false;
         Steps.ForEach(s => s.Stop());
         return _Error();
     }
@@ -229,6 +243,7 @@ public class Run : IHasInit {
     private static bool _Hold() => false;
 
     private bool _Succeed(Succeed succeed) {
+        if (CurrentStep is TaskStep task) _report.CompletedTasks.Add(task);
         var outputData = new RunData {
             Run = this,
             Data = succeed.output,
@@ -250,6 +265,7 @@ public class Run : IHasInit {
     }
 
     private bool _Fail() {
+        if (CurrentStep is TaskStep task) _report.CompletedTasks.Add(task);
         Status = RunStatus.Failed;
         FinishedAt = DateTime.UtcNow;
         Duration = FinishedAt - StartedAt;
