@@ -48,13 +48,14 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
             UserMap = users.ToDictionary(u => u.UserName!, u => u.Id)
         });
 
+        await using var tx = await db.Database.UseExistingOrNewTransaction();
+        db.Add(execution);
         var env = new RunEnvironment();
         var report = await execution.Execute(env);
-        await _Schedule(orgId, report);
-
-        db.Add(execution);
+        await ApplyReportAsync(orgId, report, jobs, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
 
+        await (tx?.CommitAsync(cancellationToken) ?? Task.CompletedTask);
         return execution;
     }
 
@@ -131,13 +132,13 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         await using var tx = await db.Database.UseExistingOrNewTransaction();
 
         var execution = await _LoadForUpdate(executionId, orgId);
-        if (execution is null) return false;
+        if (execution is null || execution.Status != RunStatus.Running) return false;
 
         execution.Respond(response);
 
         var env = new RunEnvironment();
         var report = await execution.Execute(env);
-        await _Schedule(orgId, report);
+        await ApplyReportAsync(orgId, report, jobs);
         await db.SaveChangesAsync();
 
         await (tx?.CommitAsync() ?? Task.CompletedTask);
@@ -148,48 +149,32 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         await using var tx = await db.Database.UseExistingOrNewTransaction();
 
         var execution = await _LoadForUpdate(executionId, orgId);
-        if (execution is null) return false;
+        if (execution is null || execution.Status != RunStatus.Running) return false;
 
         execution.Review(review);
 
         var env = new RunEnvironment();
         var report = await execution.Execute(env);
-        await _Schedule(orgId, report);
+        await ApplyReportAsync(orgId, report, jobs);
         await db.SaveChangesAsync();
 
         await (tx?.CommitAsync() ?? Task.CompletedTask);
         return true;
-    }
-
-    public async Task TaskSucceed(Guid executionId, Guid token, ITaskResult result) {
-        await using var tx = await db.Database.UseExistingOrNewTransaction();
-
-        var execution = await _LoadForUpdate(executionId);
-
-        var task = execution.Steps.First(s => s is TaskStep && (s as TaskStep)!.Token == token) ?? throw new Exception("Unable to locate task!");
-        execution.HandleTaskResult(task.Key, result);
-
-        var env = new RunEnvironment();
-        var report = await execution.Execute(env);
-        await _Schedule(task.OrgId, report);
-
-        await db.SaveChangesAsync();
-        await jobs.Delete(task.Id.ToString());
-
-        await (tx?.CommitAsync() ?? Task.CompletedTask);
     }
 
     public async Task<bool> Stop(int orgId, Guid executionId) {
         await using var tx = await db.Database.UseExistingOrNewTransaction();
 
         var execution = await _LoadForUpdate(executionId, orgId);
-        if (execution is null) return false;
+        if (execution is null || execution.Status != RunStatus.Running) return false;
 
+        foreach (var task in execution.Steps.OfType<TaskStep>().Where(task => task.AttemptStatus == AttemptStatus.Active))
+            task.AttemptStatus = AttemptStatus.Cancelled;
         execution.Stop();
 
         var taskIds = execution.Steps.Where(s => s is TaskStep).Select(s => s.Id).ToList();
         foreach (var id in taskIds) {
-            await jobs.Delete(id.ToString());
+            await jobs.Delete(orgId, "task", id.ToString());
         }
 
         await db.SaveChangesAsync();
@@ -197,48 +182,13 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
         return true;
     }
 
-    public async Task<List<TaskWorkload>> GetTasks(int limit = 1) {
-        await using var tx = await db.Database.UseExistingOrNewTransaction();
-
-        var checkedOutJobs = await jobs.Checkout(limit);
-
-        var stepGuids = checkedOutJobs.Select(j => Guid.Parse(j.Key)).ToList();
-
-        List<Guid> stepKeys = checkedOutJobs.Select(j => Guid.Parse(j.Key)).ToList();
-        var s = await db.RunSteps
-            .Where(s => stepKeys.Contains(s.Id))
-            .Join(db.RunData, e => e.Id, d => d.InputStepId, (s, d) => new {Input = d, Step = s})
-            .Join(db.Runs, e => e.Step.RunId, e => e.Id, (s, Execution) => new { s.Input, s.Step, Execution})
-            .ToListAsync();
-
-        List<TaskWorkload> workloads = [];
-
-        foreach (var job in checkedOutJobs) {
-            var taskInfo = s.First(s => s.Step.Id == Guid.Parse(job.Key));
-            if (taskInfo is null) continue;
-            if (taskInfo.Step is not TaskStep task) continue;
-            task.Token = job.Reservation;
-            workloads.Add(new() {
-                Execution = taskInfo.Execution,
-                TaskStep = task,
-                Input = taskInfo.Input?.Data,
-                Token = job.Reservation
-            });
-        }
-
-        await db.SaveChangesAsync();
-        await (tx?.CommitAsync() ?? Task.CompletedTask);
-
-        return workloads;
-    }
-
-    private async Task _Schedule(int orgId, RunReport report) {
+    internal static async Task ApplyReportAsync(int orgId, RunReport report, JobService jobs, CancellationToken cancellationToken = default) {
         foreach (var completed in report.CompletedTasks) {
-            await jobs.Delete(completed.Id.ToString());
+            await jobs.Delete(orgId, "task", completed.Id.ToString(), cancellationToken);
         }
 
         foreach (var newTask in report.ScheduledTasks) {
-            await jobs.Schedule(orgId, "task", newTask.Id.ToString());
+            await jobs.Schedule(orgId, "task", newTask.Id.ToString(), cancellationToken);
         }
     }
 
@@ -270,11 +220,4 @@ public class OrchestrationService(IUserAccessor user, StepWiseDbContext db, JobS
 
         return execution;
     }
-}
-
-public record TaskWorkload {
-    public JsonNode? Input { get; init; }
-    public required Guid Token { get; init; }
-    public required Run Execution { get; init; }
-    public required TaskStep TaskStep { get; init; }
 }

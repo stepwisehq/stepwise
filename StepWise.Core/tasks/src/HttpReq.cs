@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using System.Text.Json.Schema;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
+using StepWise.Execution;
 
 
 
@@ -90,14 +91,12 @@ public class HttpReqOutput {
 
 public class HttpReq : ITask {
     private readonly ILogger<HttpReq> _logger;
-    // private readonly HttpClient _client;
 
     public HttpReq(ILogger<HttpReq> logger) {
         _logger = logger;
-        // _client = client;
     }
 
-    public async Task<ITaskResult> Execute(TaskContext ctx) {
+    public async Task<ITaskResult> Execute(TaskContext ctx, CancellationToken cancellationToken = default) {
         _logger.LogInformation("HttpReq [{TaskId}] starting", ctx.TaskId);
         var props = JsonSerializer.Deserialize<HttpReqParams>(ctx.Props, JsonOptions.Default);
 
@@ -108,22 +107,22 @@ public class HttpReq : ITask {
             };
         }
 
-        var client = new HttpClient {
+        using var client = new HttpClient {
             Timeout = TimeSpan.FromSeconds(5),
             MaxResponseContentBufferSize = 500 * 1024,
         };
 
         try {
-            var req = new HttpRequestMessage {
+            using var req = new HttpRequestMessage {
                 RequestUri = new Uri(props.Url),
                 Method = props.Method.ToHttpMethod(),
             };
 
             foreach (var (title, values) in props.Headers) {
-                values.ForEach(v => req.Headers.Add(title, values));
+                req.Headers.Add(title, values);
             }
 
-             using var resp = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead);
+             using var resp = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
             _logger.LogInformation("HttpReq finished {Url} {Status}", props.Url, resp.StatusCode);
 
             var respLength = resp.Content.Headers.ContentLength;
@@ -138,9 +137,9 @@ public class HttpReq : ITask {
             string? error = !success ? "Http.StatusCode" : null;
             string? cause = !success ? $"Response status code was {resp.StatusCode}" : null;
 
-            var body = props.CaptureBody ? await resp.Content.ReadAsStringAsync() : null;
+            var body = props.CaptureBody ? await resp.Content.ReadAsStringAsync(cancellationToken) : null;
             var data = props.CaptureData ? resp.Content.Headers.ContentType?.MediaType switch {
-                "application/json" => JsonNode.Parse(await resp.Content.ReadAsStringAsync()),
+                "application/json" => JsonNode.Parse(await resp.Content.ReadAsStringAsync(cancellationToken)),
                 _ => null
             } : null;
 
@@ -162,6 +161,8 @@ public class HttpReq : ITask {
                 Error = "Http.RequestError",
                 Cause = e.Message
             };
+        } catch(OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
+            throw;
         } catch(Exception e) {
             return new TaskResult {
                 Error = "StepWise.TaskError",
@@ -169,10 +170,5 @@ public class HttpReq : ITask {
             };
         }
 
-        // var req = new HttpRequestMessage {
-        //     Method = new HttpMethod(props.Method.ToString()),
-        //     RequestUri = new Uri(props.Url),
-        // };
-        // await client.SendAsync(req);
     }
 }

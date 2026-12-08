@@ -1,7 +1,8 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 
 using System.Text.Json.Nodes;
+using StepWise.Execution;
 
 
 namespace StepWise.Orchestration.Tasks;
@@ -12,19 +13,13 @@ public interface ITaskPlugin {
 }
 
 public interface ITask {
-    public Task<ITaskResult> Execute(TaskContext ctx);
+    public Task<ITaskResult> Execute(TaskContext ctx, CancellationToken cancellationToken = default);
 }
 
 public record TaskContext {
     public required Guid TaskId { get; init; }
+    public required Guid AttemptId { get; init; }
     public JsonNode? Props { get; init; }
-}
-
-public record TaskResult : ITaskResult {
-    public bool Success { get; init; }
-    public string? Error { get; init; }
-    public string? Cause { get; init; }
-    public JsonNode? Data { get; init; }
 }
 
 public interface IPluginHost {

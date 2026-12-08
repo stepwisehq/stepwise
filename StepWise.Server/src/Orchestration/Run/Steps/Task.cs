@@ -1,10 +1,12 @@
 using System.Text.Json.Nodes;
+using StepWise.Execution;
 
 
 namespace StepWise.Orchestration;
 
 public class TaskStep : Step {
     public string Task { get; init; }
+    public AttemptStatus AttemptStatus { get; set; }
     public Guid? Token { get; set; }
     public JsonNode? TaskOutput { get; private set; }
     public bool IsComplete { get; private set; }
@@ -17,7 +19,7 @@ public class TaskStep : Step {
     public override bool IsSatisfyingRequirements() => IsComplete;
 
     public void HandleResult(ITaskResult result) {
-        TaskOutput = result.Data;
+        TaskOutput = result.Data?.DeepClone();
         IsComplete = true;
 
         if (!result.Success) {
@@ -29,13 +31,12 @@ public class TaskStep : Step {
     public Command Tick(JsonNode? input, TemplateContextSet ctx) {
         _Tick();
         if (IsSatisfyingRequirements()) {
-            var result = Spec.RenderOutput(input, TaskOutput, ctx);
-
             if (Error is not null) {
                 End(StepStatus.Failed);
                 return Command.Fail();
             }
 
+            var result = Spec.RenderOutput(input, TaskOutput, ctx);
             End(StepStatus.Succeeded);
             Command command = Spec.IsTerminal ? Command.Succeed(TaskOutput) : Command.Continue(NextStepKey, result);
             return command;
@@ -49,3 +50,4 @@ public class TaskStep : Step {
         IsComplete = true;
     }
 }
+public enum AttemptStatus { None, Active, Succeeded, Failed, Cancelled, Lost }

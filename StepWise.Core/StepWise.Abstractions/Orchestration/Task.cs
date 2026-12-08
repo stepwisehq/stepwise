@@ -1,5 +1,7 @@
 using System.Text.Json.Nodes;
 
+namespace StepWise.Execution;
+
 public interface ITaskResult {
     public bool Success { get; init; }
     public string? Error { get; init; }
