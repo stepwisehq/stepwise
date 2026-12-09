@@ -1,3 +1,5 @@
+import { action, makeObservable, observable } from "mobx"
+import type { PresenceParticipant } from "@/widgets/Editor/plugins/Presence"
 import { EditorState } from "prosemirror-state"
 import { IDoc } from "./DocStore"
 import { EditorView } from "prosemirror-view"
@@ -10,6 +12,8 @@ export class StepWiseEditor {
     readonly tipTap: Editor
     readonly proseCache: CacheState
 
+    participants: PresenceParticipant[] = []
+
     state: EditorState
     view: EditorView
 
@@ -19,6 +23,7 @@ export class StepWiseEditor {
     }
 
     constructor(doc: IDoc, tipTap: SWTipTapEditor) {
+        makeObservable(this, {participants: observable.ref, setParticipants: action})
         this.doc = doc
         this.tipTap = tipTap
         this.state = this.tipTap.state
@@ -43,6 +48,10 @@ export class StepWiseEditor {
 
         console.log(pos, rect)
         this.tipTap.chain().focus().setTextSelection(pos!.pos).run()
+    }
+
+    setParticipants = (participants: PresenceParticipant[]) => {
+        this.participants = participants
     }
 
     destroy() {

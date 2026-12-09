@@ -8,6 +8,7 @@ import { SwButton } from "@/components"
 import { Link } from "./controls/Link"
 import { TableMenu } from "./controls/Table"
 import { useWorkspaceCtx } from "@/contexts"
+import { PresenceAvatars } from "./PresenceAvatars"
 
 
 export const FormatBar = observer(() => {
@@ -17,8 +18,8 @@ export const FormatBar = observer(() => {
     const isCursorInStep = editor?.proseCache.obj.containingNodeTypes.has(editor.state.schema.nodes['swStep'])
 
     return (
-        <div className={clsx("w-full flex p-1 gap-x-6 items-center", !editor?.isEditable && "hidden")}>
-            <div className={clsx("w-full flex gap-x-3 sw-scroller--slim")}>
+        <div className={clsx("w-full min-w-0 flex p-1 gap-x-3 items-center", !editor?.isEditable && "hidden")}>
+            <div className="min-w-0 flex-1 flex gap-x-3 overflow-x-auto sw-scroller--slim [&>div]:shrink-0">
                 <div className="flex gap-x-0.5">
                     <Bold/>
                     <Italic/>
@@ -52,6 +53,7 @@ export const FormatBar = observer(() => {
                 </div>
             </div>
             {workspace.activePage?.isRunbook && <SwButton
+                className="shrink-0 whitespace-nowrap"
                 aria-label={isCursorInStep ? 'Unwrap Step' : 'Create Step from selection'}
                 variant={isCursorInStep ? 'secondary' : 'primary'}
                 size="sm"
@@ -59,6 +61,7 @@ export const FormatBar = observer(() => {
             >
                 {isCursorInStep ? 'Unwrap Step' : 'Create Step'}
             </SwButton>}
+            <PresenceAvatars/>
         </div>
 
     )

@@ -1,13 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Commit, collab } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
+import { presence, presenceKey } from '../widgets/Editor/plugins/Presence'
 import { EditorState } from 'prosemirror-state'
 import { schema } from 'prosemirror-schema-basic'
 
 const signalR = vi.hoisted(() => {
     const connection = {
+        state: 'Connected',
         invoke: vi.fn(),
         on: vi.fn(),
         onclose: vi.fn(),
+        onreconnecting: vi.fn(),
+        onreconnected: vi.fn(),
         send: vi.fn(),
         start: vi.fn(),
         stop: vi.fn(),
@@ -19,6 +23,7 @@ const signalR = vi.hoisted(() => {
 })
 
 vi.mock('@microsoft/signalr', () => ({
+    HubConnectionState: {Connected: 'Connected'},
     HttpTransportType: {WebSockets: 1},
     HubConnectionBuilder: class {
         withUrl(...args: unknown[]) {
@@ -42,9 +47,10 @@ import { DocMode, HubClient } from './HubClient'
 describe('HubClient', () => {
     beforeEach(() => {
         vi.clearAllMocks()
+        signalR.connection.state = 'Connected'
         signalR.connection.start.mockResolvedValue(undefined)
         signalR.connection.stop.mockResolvedValue(undefined)
-        signalR.connection.invoke.mockResolvedValue(undefined)
+        signalR.connection.invoke.mockResolvedValue([])
     })
 
     // Known initialization race; re-enable with the separately scoped editor fix.
@@ -101,7 +107,7 @@ describe('HubClient', () => {
         const onError = vi.fn()
         signalR.connection.start.mockRejectedValueOnce(rejection)
 
-        createClient(onError)
+        await createClient(onError).start()
 
         await vi.waitFor(() => expect(onError).toHaveBeenCalledWith(rejection))
     })
@@ -109,7 +115,7 @@ describe('HubClient', () => {
     it('reports an unexpected terminal close after connection startup', async () => {
         const onError = vi.fn()
 
-        createClient(onError)
+        await createClient(onError).start()
         await Promise.resolve()
         const handleClose = signalR.connection.onclose.mock.calls[0][0]
         handleClose()
@@ -125,6 +131,74 @@ describe('HubClient', () => {
             {transport: 1, skipNegotiation: true},
         )
         expect(signalR.withAutomaticReconnect).toHaveBeenCalledOnce()
+    })
+
+    it('accepts initial presence before the transport is connected, rejects stale or foreign rosters, and clears on reconnect', async () => {
+        const {client, event, participants, getState} = createPresenceClient()
+        signalR.connection.state = 'Connecting'
+        event('Init')({version: 0, baseDoc: getState().doc.toJSON(), commits: []})
+        event('PresenceReady')('self')
+        const self = {sessionId: 'self', userId: 'me', name: 'Me'}
+        const peer = {sessionId: 'peer', userId: 'other', name: 'Other'}
+        event('PresenceRoster')({revision: 2, participants: [self, peer]})
+        event('PresenceSelection')({sessionId: 'peer', selection: {version: 0, anchor: 1, head: 1}})
+        expect(presenceKey.getState(getState())?.peers.get('peer')?.selection?.head).toBe(1)
+        expect(participants).toHaveBeenLastCalledWith([peer])
+        event('PresenceRoster')({revision: 1, participants: [self]})
+        event('PresenceRoster')({revision: 3, participants: [peer]})
+        expect(participants).toHaveBeenLastCalledWith([peer])
+        client.sendSelection({version: 0, anchor: 1, head: 1})
+        expect(signalR.connection.invoke).not.toHaveBeenCalled()
+        signalR.connection.state = 'Connected'
+        await client.start()
+        expect(signalR.connection.invoke).toHaveBeenCalledWith('Sync', 'document-a', 1)
+        expect(signalR.connection.invoke).not.toHaveBeenCalledWith('JoinPresence')
+        signalR.connection.onreconnecting.mock.calls[0][0]()
+        expect(presenceKey.getState(getState())?.peers.size).toBe(0)
+        expect(participants).toHaveBeenLastCalledWith([])
+        await client.close()
+    })
+
+    it('sends latest-only selections, clears immediately, and ignores old-session completions', async () => {
+        const {client, event} = createPresenceClient()
+        const enroll = (sessionId: string) => {
+            event('PresenceReady')(sessionId)
+            event('PresenceRoster')({revision: 1, participants: [{sessionId, userId: 'me', name: 'Me'}]})
+        }
+        enroll('self')
+        const completions: (() => void)[] = []
+        signalR.connection.invoke.mockImplementation(() => new Promise<void>(resolve => { completions.push(resolve) }))
+        const selection = (head: number) => ({version: 0, anchor: head, head})
+        client.sendSelection(selection(1))
+        client.sendSelection(selection(2))
+        event('PresenceRoster')({revision: 2, participants: [
+            {sessionId: 'self', userId: 'me', name: 'Me'},
+            {sessionId: 'peer', userId: 'other', name: 'Other'},
+        ]})
+        client.sendSelection(selection(3))
+        expect(signalR.connection.invoke).toHaveBeenCalledTimes(1)
+        completions[0]()
+        await vi.waitFor(() => expect(signalR.connection.invoke).toHaveBeenLastCalledWith('SendSelection', selection(3)))
+        client.sendSelection(selection(4))
+        client.sendSelection(null)
+        expect(signalR.connection.invoke).toHaveBeenLastCalledWith('SendSelection', null)
+        completions[1]()
+        await Promise.resolve()
+        await Promise.resolve()
+        expect(signalR.connection.invoke).toHaveBeenCalledTimes(3)
+        client.sendSelection(selection(5))
+        client.sendSelection(selection(6))
+        signalR.connection.onreconnecting.mock.calls[0][0]()
+        enroll('new-self')
+        client.sendSelection(selection(7))
+        client.sendSelection(selection(8))
+        completions[3]()
+        await Promise.resolve()
+        await Promise.resolve()
+        expect(signalR.connection.invoke).toHaveBeenCalledTimes(5)
+        completions[4]()
+        await vi.waitFor(() => expect(signalR.connection.invoke).toHaveBeenLastCalledWith('SendSelection', selection(8)))
+        await client.close()
     })
 
     it('stops the connection when closed', async () => {
@@ -160,10 +234,19 @@ function createClient(onError: (error: Error) => void, mode = DocMode.Read) {
     return new HubClient(
         {id: 'document-a', orgId: 1, version: 7},
         {
-            getState: vi.fn(),
+            getState: () => EditorState.create({schema, plugins: [collab({version: 7})]}),
             dispatch: vi.fn(),
         },
         mode,
         onError,
     )
+}
+
+function createPresenceClient() {
+    let state = EditorState.create({schema, plugins: [collab({version: 0}), presence({onSelection: vi.fn()})]})
+    const participants = vi.fn()
+    const client = new HubClient({id: 'document-a', orgId: 1, version: 0},
+        {getState: () => state, dispatch: tr => { state = state.apply(tr) }}, DocMode.Write, vi.fn(), participants)
+    return {client, participants, getState: () => state,
+        event: (name: string) => signalR.connection.on.mock.calls.find(call => call[0] === name)![1]}
 }
