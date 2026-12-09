@@ -4,12 +4,15 @@ using StepWise.Authorization;
 using StepWise.Data.Models;
 using StepWise.Services;
 using StepWise.Hubs;
+using StepWise.Signaling;
 
 namespace StepWise.Documents;
 
 public static class DocumentsFeature {
     public static IServiceCollection AddStepWiseDocuments(this IServiceCollection services) {
         services.AddScoped<DocService>();
+        services.AddSignal<DocumentCommitted>("documents.committed.v1");
+        services.AddHostedService<DocumentSignalRelay>();
         services.AddSingleton<IAuthorizationHandler, DocListHandler>();
         services.AddSingleton<IAuthorizationHandler, DocCreateHandler>();
         services.AddSingleton<IAuthorizationHandler, DocAuthorizationHandler>();

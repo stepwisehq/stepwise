@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging.Abstractions;
-using OrderAI.OrderWeb.Signaling;
+using StepWise.Signaling;
 using Xunit;
 
-namespace OrderAI.OrderWeb.Tests;
+namespace StepWise.Tests;
 
 public class SignalBusTests
 {

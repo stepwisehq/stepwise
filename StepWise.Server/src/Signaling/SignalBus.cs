@@ -1,11 +1,11 @@
-using OrderAI.OrderWeb.Util;
+using System.Reflection;
 
-namespace OrderAI.OrderWeb.Signaling;
+namespace StepWise.Signaling;
 
 public partial class SignalBus(ILogger<SignalBus> logger)
 {
     public Guid ClientId { get; } = Guid.CreateVersion7();
-    public string Revision { get; } = BuildInfo.ShortSha is { Length: > 0 } sha ? sha : "local";
+    public string Revision { get; } = typeof(SignalBus).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "local";
 
     readonly Lock _lock = new();
     readonly Dictionary<Type, List<Func<Signal, Task>>> _handlers = [];

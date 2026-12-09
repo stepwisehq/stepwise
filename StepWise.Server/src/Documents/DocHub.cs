@@ -6,6 +6,7 @@ using System.Text.Json;
 
 using StepWise.Authorization;
 using StepWise.Documents;
+using StepWise.Signaling;
 using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.Services;
@@ -46,11 +47,13 @@ public class DocHub : Hub<IDocClient>
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IAuthorizationService _authorizationService;
     private readonly DocService _docs;
+    private readonly SignalBus _signals;
 
     public DocHub(
         ILogger<DocHub> logger,
         StepWiseDbContext context,
         DocService docs,
+        SignalBus signals,
         UserManager<ApplicationUser> userManager,
         IAuthorizationService authorizationService)
     {
@@ -58,6 +61,7 @@ public class DocHub : Hub<IDocClient>
         _dbContext = context;
         _userManager = userManager;
         _docs = docs;
+        _signals = signals;
         _authorizationService = authorizationService;
     }
 
@@ -108,6 +112,7 @@ public class DocHub : Hub<IDocClient>
             RejectedDocumentCommit rejected => throw new HubException(rejected.Reason),
         };
 
+        _signals.Publish(new DocumentCommitted(doc.Id, mappedCommit.Version));
         await Clients.Group($"write:{doc.Id}").Commit([mappedCommit]);
     }
 

@@ -1,8 +1,4 @@
-using System.Text.Json.Serialization;
-
-
-namespace OrderAI.OrderWeb.Signaling;
-
+namespace StepWise.Signaling;
 
 public abstract record Signal
 {
@@ -10,8 +6,3 @@ public abstract record Signal
     public Guid ClientId { get; init; }
     public string Revision { get; init; } = "";
 }
-
-public record OrderUpdated(Guid OrderId) : Signal;
-public record CallUpdated(Guid CallId) : Signal;
-public record CallReceived(Guid CallId) : Signal;
-public record DrainHeartbeat(int ActiveConnections) : Signal;
