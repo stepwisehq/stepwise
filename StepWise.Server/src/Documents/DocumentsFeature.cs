@@ -11,6 +11,7 @@ namespace StepWise.Documents;
 public static class DocumentsFeature {
     public static IServiceCollection AddStepWiseDocuments(this IServiceCollection services) {
         services.AddScoped<DocService>();
+        services.AddSingleton<DocumentPresence>();
         services.AddSignal<DocumentCommitted>("documents.committed.v1");
         services.AddHostedService<DocumentSignalRelay>();
         services.AddSingleton<IAuthorizationHandler, DocListHandler>();

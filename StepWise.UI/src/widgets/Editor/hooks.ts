@@ -15,6 +15,7 @@ import { WorkspaceEditor } from './StepWiseEditor'
 import { WorkspaceContext } from '@/contexts'
 import { WorkspaceMode } from '@/stores/WorkspaceCtx'
 import { useRootStore } from '@/hooks/useStores'
+import { presence } from './plugins/Presence'
 import { selectionStylePlugin } from '@/editor/plugins/selectionStyle'
 
 
@@ -77,7 +78,7 @@ export const useStepWiseEditor = (
                 getState() { return instance.state as EditorState},
                 dispatch(tr) { instance.view.dispatch(tr) }},
             [WorkspaceMode.Read, WorkspaceMode.Execute].includes(workspaceCtx.mode) ? DocMode.Read : DocMode.Write,
-            onCollaborationError)
+            onCollaborationError, swEditor.setParticipants)
             : null
 
         instance.on('update', ()=> hubclient?.update())
@@ -88,9 +89,13 @@ export const useStepWiseEditor = (
     useEffect(() => {
         if (!editor) return
 
+        if (hubClient?.mode === DocMode.Write) {
+            editor.tipTap.registerPlugin(presence({onSelection: hubClient.sendSelection}))
+        }
+        void hubClient?.start()
         return () => {
+            void hubClient?.close()
             editor.destroy()
-            hubClient?.close()
         }
     }, [editor, hubClient])
 

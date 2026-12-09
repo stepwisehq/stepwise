@@ -1,0 +1,31 @@
+.presence-avatars {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    padding: 0 0.25rem;
+    flex-shrink: 0;
+}
+
+.presence-avatar {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 2px solid;
+    border-radius: 50%;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--color-content);
+    background: var(--color-surface);
+    box-shadow: 0 0 0 2px var(--color-surface);
+}
+
+.presence-avatar + .presence-avatar {
+    margin-left: -0.25rem;
+}
+
+.presence-avatar--overflow {
+    border-color: var(--color-surface-muted);
+}

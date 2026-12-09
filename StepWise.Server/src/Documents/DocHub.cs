@@ -18,6 +18,9 @@ namespace StepWise.Hubs;
 public interface IDocClient {
     Task Commit(List<ICommit> commits);
     Task Init(DocMaterial doc);
+    Task PresenceReady(string sessionId);
+    Task PresenceRoster(PresenceRoster roster);
+    Task PresenceSelection(PresenceUpdate update);
 }
 
 public record DocMaterialDto {
@@ -48,6 +51,8 @@ public class DocHub : Hub<IDocClient>
     private readonly IAuthorizationService _authorizationService;
     private readonly DocService _docs;
     private readonly SignalBus _signals;
+    private readonly DocumentPresence _presence;
+    private const string PresenceDocumentKey = "PresenceDocument";
 
     public DocHub(
         ILogger<DocHub> logger,
@@ -55,8 +60,10 @@ public class DocHub : Hub<IDocClient>
         DocService docs,
         SignalBus signals,
         UserManager<ApplicationUser> userManager,
-        IAuthorizationService authorizationService)
+        IAuthorizationService authorizationService,
+        DocumentPresence presence)
     {
+        _presence = presence;
         _logger = logger;
         _dbContext = context;
         _userManager = userManager;
@@ -90,10 +97,49 @@ public class DocHub : Hub<IDocClient>
             var material = await _docs.GetDocMaterial(doc.Id, mode == "read" ? version : null);
             await AddToDocumentGroup(doc.Id, mode);
             await Clients.Caller.Init(material);
+            if (mode == "write") {
+                Context.Items[PresenceDocumentKey] = doc.Id;
+                await Clients.Caller.PresenceReady(Context.ConnectionId);
+                await Groups.AddToGroupAsync(Context.ConnectionId, PresenceGroup(doc.Id));
+                Context.ConnectionAborted.ThrowIfCancellationRequested();
+                var roster = _presence.Join(doc.Id, new(Context.ConnectionId, _userManager.GetUserId(Context.User!)!, Context.User!.Identity?.Name ?? "Participant"));
+                try {
+                    await Clients.Caller.PresenceRoster(roster);
+                    await Clients.OthersInGroup(PresenceGroup(doc.Id)).PresenceRoster(roster);
+                } catch {
+                    // SignalR does not call OnDisconnectedAsync when OnConnectedAsync fails.
+                    if (_presence.Leave(doc.Id, Context.ConnectionId) is { } remaining) {
+                        await Clients.OthersInGroup(PresenceGroup(doc.Id)).PresenceRoster(remaining);
+                    }
+                    throw;
+                }
+            }
         } catch (HubException) {
             Context.Abort();
         }
     }
+
+    public async Task SendSelection(PresenceSelection? selection) {
+        var docId = PresenceDocumentId();
+        if (!_presence.Contains(docId, Context.ConnectionId)) throw ResourceUnavailable();
+        if (selection is { Version: < 0 } or { Anchor: < 0 } or { Head: < 0 }) throw ResourceUnavailable();
+        await AuthorizeDocument(docId, DocOperations.Read);
+        await Clients.OthersInGroup(PresenceGroup(docId)).PresenceSelection(new(Context.ConnectionId, selection));
+    }
+
+    public override async Task OnDisconnectedAsync(Exception? exception) {
+        if (Context.Items.TryGetValue(PresenceDocumentKey, out var value) && value is Guid docId &&
+            _presence.Leave(docId, Context.ConnectionId) is { } roster) {
+            await Clients.Group(PresenceGroup(docId)).PresenceRoster(roster);
+        }
+        await base.OnDisconnectedAsync(exception);
+    }
+
+    private Guid PresenceDocumentId() =>
+        Context.Items.TryGetValue(PresenceDocumentKey, out var value) && value is Guid docId
+            ? docId : throw ResourceUnavailable();
+
+    private static string PresenceGroup(Guid docId) => $"presence:{docId}";
 
     public async Task Subscribe(Guid docId) {
         var doc = await AuthorizeDocument(docId, DocOperations.Read);

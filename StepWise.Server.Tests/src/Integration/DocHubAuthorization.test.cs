@@ -308,6 +308,85 @@ public class DocHubAuthorizationTests(ServerIntegrationFixture fixture)
             "admin"));
     }
 
+    [Fact]
+    public async Task Presence_WriteSessions_RelayServerIdentityAndRemoveDisconnectedSession()
+    {
+        var documents = await CreateDocumentsAsync();
+        await using var first = await ConnectToDocumentAsync(
+            _authorization.OrganizationAUser, documents.OrganizationADocumentId, "write");
+        Assert.NotNull(await first.ReceiveInvocationAsync("Init", TimeSpan.FromSeconds(2)));
+        var firstId = (await first.ReceiveInvocationAsync("PresenceReady", TimeSpan.FromSeconds(2)))!.Value.GetProperty("arguments")[0].GetString();
+        var initial = (await first.ReceiveInvocationAsync("PresenceRoster", TimeSpan.FromSeconds(2)))!.Value
+            .GetProperty("arguments")[0];
+        Assert.Single(initial.GetProperty("participants").EnumerateArray());
+
+        var second = await ConnectToDocumentAsync(
+            _authorization.OrganizationAUser, documents.OrganizationADocumentId, "write");
+        try
+        {
+            Assert.NotNull(await second.ReceiveInvocationAsync("Init", TimeSpan.FromSeconds(2)));
+            var secondId = (await second.ReceiveInvocationAsync("PresenceReady", TimeSpan.FromSeconds(2)))!.Value.GetProperty("arguments")[0].GetString();
+            Assert.NotEqual(firstId, secondId);
+            var joined = (await first.ReceiveInvocationAsync("PresenceRoster", TimeSpan.FromSeconds(2)))!.Value
+                .GetProperty("arguments")[0];
+            Assert.Equal(2, joined.GetProperty("participants").GetArrayLength());
+            Assert.All(joined.GetProperty("participants").EnumerateArray(), participant =>
+                Assert.Equal(_authorization.OrganizationAUser.Id.ToString(), participant.GetProperty("userId").GetString()));
+            Assert.True(joined.GetProperty("revision").GetInt64() > initial.GetProperty("revision").GetInt64());
+
+            AssertResourceUnavailable(await second.InvokeAsync("SendSelection", new PresenceSelection(-1, 1, 1)));
+            AssertCompletionSucceeded(await second.InvokeAsync("SendSelection", new PresenceSelection(0, 1, 2)));
+            var selection = (await first.ReceiveInvocationAsync("PresenceSelection", TimeSpan.FromSeconds(2)))!.Value
+                .GetProperty("arguments")[0];
+            Assert.Equal(secondId, selection.GetProperty("sessionId").GetString());
+            Assert.Equal(2, selection.GetProperty("selection").GetProperty("head").GetInt32());
+            AssertCompletionSucceeded(await second.InvokeAsync("SendSelection", new object?[] { null }));
+            var cleared = (await first.ReceiveInvocationAsync("PresenceSelection", TimeSpan.FromSeconds(2)))!.Value;
+            Assert.Equal(JsonValueKind.Null, cleared.GetProperty("arguments")[0].GetProperty("selection").ValueKind);
+        }
+        finally
+        {
+            await second.DisposeAsync();
+        }
+
+        var departed = (await first.ReceiveInvocationAsync("PresenceRoster", TimeSpan.FromSeconds(2)))!.Value
+            .GetProperty("arguments")[0];
+        Assert.Equal(firstId, Assert.Single(departed.GetProperty("participants").EnumerateArray()).GetProperty("sessionId").GetString());
+    }
+
+    [Fact]
+    public async Task Presence_ReadAndUnboundConnectionsCannotEnroll_AndDocumentsStayIsolated()
+    {
+        var documents = await CreateDocumentsAsync();
+        await using var reader = await ConnectToDocumentAsync(
+            _authorization.OrganizationAUser, documents.OrganizationADocumentId, "read");
+        Assert.NotNull(await reader.ReceiveInvocationAsync("Init", TimeSpan.FromSeconds(2)));
+        AssertCompletionSucceeded(await reader.InvokeAsync("Init", documents.OrganizationADocumentId, 0, "write"));
+        AssertCompletionSucceeded(await reader.InvokeAsync("Subscribe", documents.OrganizationADocumentId));
+        AssertResourceUnavailable(await reader.InvokeAsync("SendSelection", new PresenceSelection(0, 1, 1)));
+
+        await using var unbound = await SignalRTestConnection.ConnectAsync(
+            _factory, _authorization.OrganizationAUser, "/hub/doc");
+        AssertCompletionSucceeded(await unbound.InvokeAsync("Init", documents.OrganizationADocumentId, 0, "write"));
+        AssertResourceUnavailable(await unbound.InvokeAsync("SendSelection", new PresenceSelection(0, 1, 1)));
+
+        await using var writer = await ConnectToDocumentAsync(
+            _authorization.OrganizationAUser, documents.OrganizationADocumentId, "write");
+        await using var otherDocument = await ConnectToDocumentAsync(
+            _authorization.OrganizationBUser, documents.OrganizationBDocumentId, "write");
+        Assert.NotNull(await writer.ReceiveInvocationAsync("Init", TimeSpan.FromSeconds(2)));
+        Assert.NotNull(await otherDocument.ReceiveInvocationAsync("Init", TimeSpan.FromSeconds(2)));
+        Assert.NotNull(await writer.ReceiveInvocationAsync("PresenceReady", TimeSpan.FromSeconds(2)));
+        Assert.NotNull(await otherDocument.ReceiveInvocationAsync("PresenceReady", TimeSpan.FromSeconds(2)));
+        var roster = (await otherDocument.ReceiveInvocationAsync("PresenceRoster", TimeSpan.FromSeconds(2)))!.Value
+            .GetProperty("arguments")[0];
+        Assert.Equal(_authorization.OrganizationBUser.Id.ToString(),
+            Assert.Single(roster.GetProperty("participants").EnumerateArray()).GetProperty("userId").GetString());
+        AssertCompletionSucceeded(await writer.InvokeAsync("SendSelection", new PresenceSelection(0, 1, 1)));
+        Assert.Null(await otherDocument.ReceiveInvocationAsync("PresenceSelection", TimeSpan.FromMilliseconds(150)));
+        Assert.Null(await reader.ReceiveInvocationAsync("PresenceRoster", TimeSpan.FromMilliseconds(150)));
+    }
+
     private Task<SignalRTestConnection> ConnectToDocumentAsync(
         AuthorizationTestUser user,
         Guid documentId,
