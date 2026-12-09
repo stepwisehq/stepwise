@@ -19,6 +19,7 @@ using StepWise.Search;
 using StepWise.Secrets;
 using StepWise.Services.Mail;
 using StepWise.Startup;
+using StepWise.Signaling;
 using StepWise.Workspaces;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -30,6 +31,7 @@ builder.Services.Configure<StepWiseOptions>(builder.Configuration);
 
 builder.Services.AddStepWiseApi();
 builder.Services.AddStepWiseDatabase(builder.Configuration, builder.Environment);
+builder.Services.AddStepWiseSignaling();
 builder.Services.AddStepWiseSearch(builder.Configuration);
 builder.Services.AddStepWiseDataProtection(builder.Configuration);
 builder.Services.AddStepWiseMail(builder.Configuration);

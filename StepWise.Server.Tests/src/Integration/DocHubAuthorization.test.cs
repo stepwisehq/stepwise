@@ -6,6 +6,9 @@ using StepWise.Data.Models;
 using StepWise.Dto;
 using StepWise.Hubs;
 using StepWise.Documents;
+using StepWise.Signaling;
+using StepWise.Services;
+using StepWise.Data;
 
 namespace StepWise.Server.Tests;
 
@@ -14,6 +17,65 @@ public class DocHubAuthorizationTests(ServerIntegrationFixture fixture)
 {
     private readonly CustomWebApplicationFactory<Program> _factory = fixture.Factory;
     private readonly AuthorizationTestContext _authorization = fixture.Authorization;
+
+    [Fact]
+    public async Task RemoteCommit_PostgresSignal_ReachesAuthorizedLocalWriter()
+    {
+        var documents = await CreateDocumentsAsync();
+        await using var connection = await ConnectToDocumentAsync(
+            _authorization.OrganizationAUser, documents.OrganizationADocumentId, mode: "write");
+        Assert.NotNull(await connection.ReceiveInvocationAsync("Init", TimeSpan.FromSeconds(2)));
+
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var docs = scope.ServiceProvider.GetRequiredService<DocService>();
+        var outcome = await docs.Commit(new CommitDto {
+            DocId = documents.OrganizationADocumentId,
+            Version = 0,
+            Ref = $"remote-{Guid.NewGuid():N}",
+            Steps = JsonSerializer.SerializeToElement(Array.Empty<object>()),
+        }, _authorization.OrganizationAUser.Id);
+        var result = outcome switch {
+            SavedDocumentCommit saved => saved,
+            _ => throw new InvalidOperationException("Expected a saved commit."),
+        };
+
+        var services = new ServiceCollection();
+        services.AddLogging(logging => logging.AddConsole());
+        services.AddStepWiseDatabase(
+            _factory.Services.GetRequiredService<IConfiguration>(),
+            _factory.Services.GetRequiredService<IHostEnvironment>());
+        services.AddStepWiseSignaling();
+        services.AddSignal<DocumentCommitted>("documents.committed.v1");
+        await using var remote = services.BuildServiceProvider();
+        var transport = remote.GetServices<IHostedService>().Single();
+        // The shared test factory disables all hosted services.
+        using var listener = ActivatorUtilities.CreateInstance<PgNotifyService>(_factory.Services);
+        using var relay = ActivatorUtilities.CreateInstance<DocumentSignalRelay>(_factory.Services);
+        await relay.StartAsync(CancellationToken.None);
+        await listener.StartAsync(CancellationToken.None);
+        await transport.StartAsync(CancellationToken.None);
+        try
+        {
+            var bus = remote.GetRequiredService<SignalBus>();
+            var broadcast = connection.ReceiveInvocationAsync("Commit", TimeSpan.FromSeconds(10));
+            // LISTEN is best-effort and may still be connecting when the host starts.
+            while (!broadcast.IsCompleted)
+            {
+                bus.Publish(new DocumentCommitted(documents.OrganizationADocumentId, result.Commit.Version));
+                await Task.WhenAny(broadcast, Task.Delay(100));
+            }
+            var received = await broadcast;
+            Assert.NotNull(received);
+            Assert.Equal(result.Commit.Ref, received.Value.GetProperty("arguments")[0][0].GetProperty("ref").GetString());
+        }
+        finally
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            await transport.StopAsync(timeout.Token);
+            await listener.StopAsync(timeout.Token);
+            await relay.StopAsync(timeout.Token);
+        }
+    }
 
     [Fact]
     public async Task ConnectionInitialization_WithMatchingClaim_SendsDocumentMaterial()
