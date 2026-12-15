@@ -10,7 +10,7 @@ public record DevelopmentUserPersona(Guid Id, string DisplayName, string UserNam
 
 public static class DevelopmentAuthentication
 {
-    public const string OrganizationKey = "development";
+    public const string OrganizationKey = "default";
 
     public static DevelopmentUserPersona[] Users { get; } =
     [
@@ -66,24 +66,13 @@ public static class DevelopmentUserInitialization
 
 public class DevelopmentUserProvisioner(
     StepWiseDbContext db,
-    OrganizationService organizations,
     UserManager<ApplicationUser> users)
 {
     public async Task ProvisionAsync()
     {
         await using var transaction = await db.Database.BeginTransactionAsync();
 
-        var organization = await db.Orgs.SingleOrDefaultAsync(org => org.Key == DevelopmentAuthentication.OrganizationKey)
-            ?? await organizations.CreateOrg(new()
-            {
-                Key = DevelopmentAuthentication.OrganizationKey,
-                Name = "Development",
-            });
-
-        if (!await db.Workspaces.AnyAsync(workspace => workspace.OrgId == organization.Id && workspace.IsDefault))
-        {
-            await organizations.CreateDefaultWorkspace(organization);
-        }
+        var organization = await db.Orgs.SingleAsync(org => org.Key == DevelopmentAuthentication.OrganizationKey);
 
         foreach (var persona in DevelopmentAuthentication.Users)
         {

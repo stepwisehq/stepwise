@@ -6,6 +6,8 @@ export type ClientOptions = {
 
 export type AuthInfoDto = {
     developmentUsers: Array<DevelopmentUserDto>;
+    isRegistrationAllowed: boolean;
+    isSetupRequired: boolean;
     methods: Array<AuthMethodDto>;
 };
 
@@ -21,6 +23,12 @@ export type AuthMethodDto = {
 };
 
 export type AuthRegisterDto = {
+    email: string;
+    password: string;
+};
+
+export type AuthSetupDto = {
+    confirmPassword: string;
     email: string;
     password: string;
 };
@@ -581,6 +589,35 @@ export type AuthEmailConfirmResponses = {
 };
 
 export type AuthEmailConfirmResponse = AuthEmailConfirmResponses[keyof AuthEmailConfirmResponses];
+
+export type AuthSetupData = {
+    body: AuthSetupDto;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/setup';
+};
+
+export type AuthSetupErrors = {
+    /**
+     * Conflict
+     */
+    409: ErrorDto;
+    /**
+     * Unprocessable Entity
+     */
+    422: ErrorDto;
+};
+
+export type AuthSetupError = AuthSetupErrors[keyof AuthSetupErrors];
+
+export type AuthSetupResponses = {
+    /**
+     * Success
+     */
+    200: UserDto;
+};
+
+export type AuthSetupResponse = AuthSetupResponses[keyof AuthSetupResponses];
 
 export type DocMaterialGetData = {
     body?: never;

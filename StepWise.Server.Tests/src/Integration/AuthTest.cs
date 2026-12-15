@@ -1,12 +1,13 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
 using StepWise.Dto;
+using StepWise.Auth;
 
 
 namespace StepWise.Server.Tests;
 
 [Collection(ServerIntegrationCollection.Name)]
-public class AuthControllerIntegrationTests
+public class AuthControllerIntegrationTests : IAsyncLifetime
 {
     private const string RegistrationPath = "/api/v1/auth/registration";
     private readonly CustomWebApplicationFactory<Program> _factory;
@@ -15,6 +16,19 @@ public class AuthControllerIntegrationTests
     {
         _factory = fixture.Factory;
     }
+
+    public async Task InitializeAsync()
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var setup = scope.ServiceProvider.GetRequiredService<AuthSetupService>();
+        if (await setup.IsRequiredAsync())
+        {
+            var (_, result) = await setup.CreateAsync(new() { Email = "registration-admin@example.com", Password = "password", ConfirmPassword = "password" });
+            Assert.True(result?.Succeeded);
+        }
+    }
+
+    public Task DisposeAsync() => Task.CompletedTask;
 
     [Fact]
     public async Task PostRegister_WithValidDto_ReturnsTrue()

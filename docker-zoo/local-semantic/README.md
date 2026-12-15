@@ -30,7 +30,15 @@ To refresh the published image later, run `docker compose pull stepwise`, then r
 `docker compose up -d --wait --wait-timeout 900`. Skip the pull when using a local-only image.
 Both published ports bind to loopback only; database, OTLP, and model endpoints
 stay inside the Compose network. Startup applies database migrations automatically.
-Configure accounts and mail for your deployment; public registration is disabled by default.
+On a fresh database, StepWise asks you to create the initial administrator with an email
+address and password, then signs you in. No SMTP configuration is required. The first
+visitor claims the installation, so complete setup before exposing it beyond localhost.
+Public registration remains disabled by default. Restarting with the same database
+retains the account and shows the normal login screen.
+
+The setup account can sign in without verifying its email. Email password recovery
+requires a verified address as well as configured mail; configuring SMTP alone does
+not enable recovery for this initial account.
 
 Models download from Hugging Face on first startup; allow several minutes and
 enough RAM for CPU TEI. The pinned Nomic model produces 768-dimensional embeddings;

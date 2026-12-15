@@ -4,10 +4,12 @@ import { RegistrationForm } from "./RegistrationForm"
 import { Logo } from "@/components/Logo"
 import { Link } from "@/components/Link"
 import { getAuthReturnPath } from "./navigation"
+import { AuthDiscoveryStatus, useAuthDiscovery } from "./useAuthDiscovery"
 
 export const RegistrationScreen = () => {
     const params = useSearch({from: RoutePath.AuthRegistration})
     const navigate = useNavigate()
+    const { auth, isLoading, hasError, refresh } = useAuthDiscovery()
 
     const continueTo = () => {
         navigate({href: getAuthReturnPath(params.continueTo)})
@@ -21,9 +23,14 @@ export const RegistrationScreen = () => {
                         <Logo/>
                         <div className="mt-4 text-2xl font-medium text-auth-heading leading-6">Effortlessly create Process Automation for your team.</div>
                         <div className="text-content text-sm leading-5 mt-4">Fine-tune automation through a blend of manual and automated tasks until the perfect equilibrium is achieved.</div>
-                        <div className="mt-6 text-content-muted"><span className="text-auth-highlight-content bg-auth-highlight py-1 px-2 font-bold">Create an account</span> or <Link to="/auth/login" className="underline">Log In</Link> with an existing one to continue.</div>
+                        <div className="mt-6 text-content-muted">{auth?.isRegistrationAllowed ? <>Create an account or </> : null}<Link to="/auth/login" className="underline">Log In</Link> to continue.</div>
                         <div className="mt-4 max-w-sm">
-                            <RegistrationForm onLogin={continueTo}/>
+                            {isLoading || hasError ? <AuthDiscoveryStatus isLoading={isLoading} refresh={refresh} />
+                                : auth?.isRegistrationAllowed ? <RegistrationForm onLogin={continueTo}/>
+                                : <div>
+                                    <p className="mb-4 text-content">{auth?.isSetupRequired ? "Create the initial administrator account to get started." : "Public registration is not available."}</p>
+                                    <Link to="/auth/login" className="underline">{auth?.isSetupRequired ? "Set up StepWise" : "Go to login"}</Link>
+                                </div>}
                         </div>
                     </div>
 

@@ -1,5 +1,5 @@
 import { action, computed, observable } from "mobx"
-import { StepWiseClient, UserDto } from "@/client"
+import { AuthSetupDto, StepWiseClient, UserDto } from "@/client"
 import { EvtHandler, EvtOptions } from "@/util/events"
 
 
@@ -31,6 +31,11 @@ export class AuthStore {
 
     async login(userName: string, password: string) {
         const user = (await this.sw.authLogin({ authLoginDto: {userName, password} })).data
+        return this.completeLogin(user)
+    }
+
+    async setup(authSetupDto: AuthSetupDto) {
+        const user = (await this.sw.authSetup({ authSetupDto })).data
         return this.completeLogin(user)
     }
 

@@ -61,7 +61,15 @@ Open StepWise at http://localhost:5000 and Grafana at http://localhost:3001
 (default login `admin` / `admin`). `.env` can override `STEPWISE_IMAGE`,
 `STEPWISE_PORT`, and `GRAFANA_PORT`. Both published ports bind only to loopback;
 PostgreSQL, OTLP, and model endpoints stay private to the Compose network.
-Configure accounts and mail for your deployment; public registration is disabled by default.
+On a fresh database, StepWise asks you to create the initial administrator with an email
+address and password, then signs you in. No SMTP configuration is required. The first
+visitor claims the installation, so complete setup before exposing it beyond localhost.
+Public registration remains disabled by default. Restarting with the same database
+retains the account and shows the normal login screen.
+
+The setup account can sign in without verifying its email. Email password recovery
+requires a verified address as well as configured mail; configuring SMTP alone does
+not enable recovery for this initial account.
 Startup applies database migrations automatically.
 
 ## Verify telemetry

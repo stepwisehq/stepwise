@@ -25,6 +25,8 @@ public static class AuthFeature {
     public static IServiceCollection AddStepWiseAuth(this IServiceCollection services, IConfiguration configuration) {
         services.Configure<AuthOptions>(configuration.GetSection("Auth"));
         services.AddScoped<AuthService>();
+        services.AddScoped<AuthSetupService>();
+        services.AddScoped<IValidator<AuthSetupDto>, AuthSetupDtoValidator>();
         services.AddScoped<DevelopmentUserProvisioner>();
         services.AddScoped<IUserAccessor>(x => x.GetRequiredService<UserAccessor>());
         services.AddScoped<UserAccessor>();
@@ -61,6 +63,7 @@ public static class AuthFeature {
             .AddEntityFrameworkStores<StepWiseDbContext>()
             .AddDefaultTokenProviders()
             .AddSignInManager();
+        services.AddScoped<IUserConfirmation<ApplicationUser>, ApprovedUserConfirmation>();
         services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, SwUserClaimsPrincipalFactory>();
     }
 

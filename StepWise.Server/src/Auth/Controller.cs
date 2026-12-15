@@ -29,6 +29,7 @@ namespace StepWise.Server.Controllers;
 public class AuthController(
     StepWiseDbContext db,
     AuthService auth,
+    AuthSetupService setup,
     SignInManager<ApplicationUser> signInManager,
     UserManager<ApplicationUser> userManager,
     IUserStore<ApplicationUser> userStore,
@@ -43,7 +44,11 @@ public class AuthController(
     [AllowAnonymous]
     [HttpGet(Name = "AuthGet")]
     public async Task<ActionResult<AuthInfoDto>> GetAuth() {
-        var authInfo = new AuthInfoDto();
+        var isSetupRequired = await setup.IsRequiredAsync();
+        var authInfo = new AuthInfoDto {
+            IsSetupRequired = !DevelopmentAuthentication.IsAvailable(environment) && isSetupRequired,
+            IsRegistrationAllowed = _options.AllowRegistration && !isSetupRequired,
+        };
 
         authInfo.Methods.Add(new() { Provider = "Password"});
         if (_options.Google is not null)
@@ -72,6 +77,47 @@ public class AuthController(
 
         return Ok(authInfo);
     }
+
+    [HttpPost("setup", Name = "AuthSetup")]
+    [ProducesResponseType(typeof(UserDto), 200)]
+    [ProducesResponseType(typeof(ErrorDto), 409)]
+    [ProducesResponseType(typeof(ErrorDto), 422)]
+    public async Task<ActionResult<UserDto>> PostSetup(
+        [BindRequired] AuthSetupDto? dto,
+        [FromServices] IValidator<AuthSetupDto> validator) {
+        if (!ModelState.IsValid) return ValidationProblem(ModelState);
+        if (dto is null) return BadRequest();
+
+        if (!DevelopmentAuthentication.IsSameOrigin(Request)) return StatusCode(StatusCodes.Status403Forbidden);
+        if (DevelopmentAuthentication.IsAvailable(environment)) return SetupUnavailable();
+
+        var validation = validator.Validate(dto);
+        if (!validation.IsValid) return UnprocessableEntity(new ErrorDto {
+            Message = "Validation failed",
+            Code = "SetupFailed",
+            Errors = ValidationErrorDto.FromFluentResult(validation),
+        });
+
+        var (user, result) = await setup.CreateAsync(dto);
+        if (result is null) return SetupUnavailable();
+        if (!result.Succeeded) return UnprocessableEntity(new ErrorDto {
+            Message = "Administrator creation failed",
+            Code = "SetupFailed",
+            Errors = result.Errors.Select(error => new ValidationErrorDto {
+                Property = error.Code.Contains("Password") ? "password" : "email",
+                Code = error.Code,
+                Message = error.Description,
+            }).ToList(),
+        });
+
+        await signInManager.SignInAsync(user!, isPersistent: false);
+        return Ok(UserDto.FromEntity(user!));
+    }
+
+    private ConflictObjectResult SetupUnavailable() => Conflict(new ErrorDto {
+        Message = "Setup is no longer available. Sign in to continue.",
+        Code = "SetupUnavailable",
+    });
 
     [AllowAnonymous]
     [HttpPost("dev-login", Name = "AuthDevelopmentLogin")]
@@ -143,10 +189,9 @@ public class AuthController(
         var result = await signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);
         if (result.Succeeded)
         {
-            var email = info.Principal.FindFirst("email")?.Value;
             var picture = info.Principal.FindFirst("picture")?.Value;
             var profile = info.Principal.FindFirst("profile")?.Value;
-            var dbUser = await userManager.FindByEmailAsync(email!);
+            var dbUser = await userManager.FindByLoginAsync(info.LoginProvider, info.ProviderKey);
             dbUser!.AvatarUrl = picture ?? profile;
             await userManager.UpdateAsync(dbUser);
             logger.LogInformation("{Name} logged in with {LoginProvider} provider.", info.Principal?.Identity?.Name, info.LoginProvider);
@@ -161,13 +206,13 @@ public class AuthController(
             var email = info.Principal.FindFirst("email")?.Value;
             var picture = info.Principal.FindFirst("picture")?.Value;
             var profile = info.Principal.FindFirst("profile")?.Value;
-            var dbUser = await userManager.FindByEmailAsync(email!);
-            if (dbUser is not null) {
+            var dbUser = string.IsNullOrEmpty(email) ? null : await userManager.FindByEmailAsync(email);
+            if (dbUser is { EmailConfirmed: true }) {
                 dbUser.AvatarUrl = picture ?? profile;
                 await userManager.AddLoginAsync(dbUser, info);
                 return Redirect(Request.GetEncodedUrl());
             }
-            return Redirect("/auth/register");
+            return Redirect(_options.AllowRegistration && !await setup.IsRequiredAsync() ? "/auth/register" : "/auth/login");
         }
     }
 
@@ -178,7 +223,7 @@ public class AuthController(
         [BindRequired]AuthRegisterDto dto,
         [FromServices]IValidator<AuthRegisterDto> validator)
     {
-        if (!_options.AllowRegistration) return UnprocessableEntity(new ErrorDto {
+        if (!_options.AllowRegistration || await setup.IsRequiredAsync()) return UnprocessableEntity(new ErrorDto {
             Message = "Registration is disabled",
             Code = "RegistrationDisabled"
         });
