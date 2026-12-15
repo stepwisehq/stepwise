@@ -9,6 +9,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Http;
 using MimeKit;
 using StepWise.Configuration.Options;
+using StepWise.Auth;
 using StepWise.Search;
 using StepWise.Services.Mail;
 using AppHostProgram = AppHost::Program;
@@ -91,6 +92,13 @@ public class SemanticIntegrationFixture : IAsyncLifetime
             _database = await AspirePostgres.StartAsync();
             _tei = await SemanticAspireTei.StartAsync();
             _factory = new(_database.ConnectionString, _tei.ConnectionString);
+            await using var scope = _factory.Services.CreateAsyncScope();
+            var setup = scope.ServiceProvider.GetRequiredService<AuthSetupService>();
+            var (_, result) = await setup.CreateAsync(new()
+            {
+                Email = "semantic-admin@example.com", Password = "password", ConfirmPassword = "password",
+            });
+            Assert.True(result?.Succeeded);
         }
         catch
         {

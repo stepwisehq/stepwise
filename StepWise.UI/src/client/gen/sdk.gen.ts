@@ -3,7 +3,7 @@
 import { buildClientParams, type Client, type ClientMeta, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
 import { executionAttachmentCreateResponseTransformer, executionAttachmentListResponseTransformer, executionCreateResponseTransformer, executionGetForUserResponseTransformer, executionGetResponseTransformer, executionStepAttachmentCreateResponseTransformer, executionStepAttachmentListResponseTransformer, pageCreateResponseTransformer, pageExecuteResponseTransformer, pageGetResponseTransformer, pageListByOrgAndWorkspaceResponseTransformer, pageListByOrgResponseTransformer, pageMoveResponseTransformer, pagePublishResponseTransformer, pageUpdateResponseTransformer, runbookExecutionGetResponseTransformer, runbookExecutionListResponseTransformer, stepActivityGetForUserResponseTransformer, workflowHistoryGetResponseTransformer } from './transformers.gen';
-import type { AuthDevelopmentLoginErrors, AuthDevelopmentLoginResponses, AuthEmailConfirmErrors, AuthEmailConfirmResponses, AuthGetResponses, AuthLoginDto, AuthLoginErrors, AuthLoginExternalResponses, AuthLoginResponses, AuthLogoutResponses, AuthPasswordForgotResponses, AuthPasswordResetResponses, AuthRegisterDto, AuthRegisterErrors, AuthRegisterResponses, AuthRemoteCallbackResponses, BulkResponseCreateDto, CreateSecretDto, DevelopmentLoginDto, DocAttachmentCreateResponses, DocMaterialGetResponses, DocPublishResponses, ExecutionAttachmentCreateResponses, ExecutionAttachmentListResponses, ExecutionCreateResponses, ExecutionGetForUserResponses, ExecutionGetResponses, ExecutionResponseBulkCreateResponses, ExecutionReviewCreateResponses, ExecutionStepAttachmentCreateResponses, ExecutionStepAttachmentListResponses, ExecutionStopResponses, FileCreateInOrgResponses, OrgGetByIdResponses, OrgGetStatusResponses, PageCreateDto, PageCreateResponses, PageDeleteResponses, PageExecuteResponses, PageGetResponses, PageListByOrgAndWorkspaceResponses, PageListByOrgResponses, PageMoveDto, PageMoveResponses, PagePathResponses, PagePublishResponses, PageSearchResponses, PageUpdateDto, PageUpdateResponses, ReviewCreateDto, RunbookExecutionGetResponses, RunbookExecutionListResponses, SecretCreateInOrgErrors, SecretCreateInOrgResponses, SecretDeleteInOrgResponses, SecretListInOrgResponses, StepActivityGetForUserResponses, TaskListResponses, UserListResponses, UserOrgListResponses, WorkflowCreateDto, WorkflowCreateResponses, WorkflowGetResponses, WorkflowHistoryGetResponses, WorkflowUpdateResponses, WorkspaceCreateDto, WorkspaceCreateResponses, WorkspaceGetResponses, WorkspaceListResponses, WorkspaceUpdateResponses } from './types.gen';
+import type { AuthDevelopmentLoginErrors, AuthDevelopmentLoginResponses, AuthEmailConfirmErrors, AuthEmailConfirmResponses, AuthGetResponses, AuthLoginDto, AuthLoginErrors, AuthLoginExternalResponses, AuthLoginResponses, AuthLogoutResponses, AuthPasswordForgotResponses, AuthPasswordResetResponses, AuthRegisterDto, AuthRegisterErrors, AuthRegisterResponses, AuthRemoteCallbackResponses, AuthSetupDto, AuthSetupErrors, AuthSetupResponses, BulkResponseCreateDto, CreateSecretDto, DevelopmentLoginDto, DocAttachmentCreateResponses, DocMaterialGetResponses, DocPublishResponses, ExecutionAttachmentCreateResponses, ExecutionAttachmentListResponses, ExecutionCreateResponses, ExecutionGetForUserResponses, ExecutionGetResponses, ExecutionResponseBulkCreateResponses, ExecutionReviewCreateResponses, ExecutionStepAttachmentCreateResponses, ExecutionStepAttachmentListResponses, ExecutionStopResponses, FileCreateInOrgResponses, OrgGetByIdResponses, OrgGetStatusResponses, PageCreateDto, PageCreateResponses, PageDeleteResponses, PageExecuteResponses, PageGetResponses, PageListByOrgAndWorkspaceResponses, PageListByOrgResponses, PageMoveDto, PageMoveResponses, PagePathResponses, PagePublishResponses, PageSearchResponses, PageUpdateDto, PageUpdateResponses, ReviewCreateDto, RunbookExecutionGetResponses, RunbookExecutionListResponses, SecretCreateInOrgErrors, SecretCreateInOrgResponses, SecretDeleteInOrgResponses, SecretListInOrgResponses, StepActivityGetForUserResponses, TaskListResponses, UserListResponses, UserOrgListResponses, WorkflowCreateDto, WorkflowCreateResponses, WorkflowGetResponses, WorkflowHistoryGetResponses, WorkflowUpdateResponses, WorkspaceCreateDto, WorkspaceCreateResponses, WorkspaceGetResponses, WorkspaceListResponses, WorkspaceUpdateResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -174,6 +174,22 @@ export class StepWise extends HeyApiClient {
             url: '/api/v1/auth/registration/confirmation',
             ...options,
             ...params
+        });
+    }
+    
+    public authSetup<ThrowOnError extends boolean = true>(parameters: {
+        authSetupDto: AuthSetupDto;
+    }, options?: Options<never, ThrowOnError>): RequestResult<AuthSetupResponses, AuthSetupErrors, ThrowOnError> {
+        const params = buildClientParams([parameters], [{ args: [{ key: 'authSetupDto', map: 'body' }] }]);
+        return (options?.client ?? this.client).post<AuthSetupResponses, AuthSetupErrors, ThrowOnError>({
+            url: '/api/v1/auth/setup',
+            ...options,
+            ...params,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options?.headers,
+                ...params.headers
+            }
         });
     }
     

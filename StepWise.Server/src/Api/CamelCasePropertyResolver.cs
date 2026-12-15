@@ -7,12 +7,12 @@ namespace StepWise.FluentValidation;
 public static class CamelCasePropertyNameResolver
     {
 
-    public static string ResolvePropertyName(Type type, MemberInfo memberInfo, LambdaExpression expression)
+    public static string? ResolvePropertyName(Type type, MemberInfo? memberInfo, LambdaExpression? expression)
     {
         return ToCamelCase(DefaultPropertyNameResolver(type, memberInfo, expression));
     }
 
-    private static string DefaultPropertyNameResolver(Type type, MemberInfo memberInfo, LambdaExpression expression)
+    private static string? DefaultPropertyNameResolver(Type type, MemberInfo? memberInfo, LambdaExpression? expression)
     {
         if (expression != null)
         {
@@ -20,10 +20,10 @@ public static class CamelCasePropertyNameResolver
             if (chain.Count > 0) return chain.ToString();
         }
 
-        return memberInfo.Name;
+        return memberInfo?.Name;
     }
 
-    private static string ToCamelCase(string s)
+    private static string? ToCamelCase(string? s)
     {
         if (string.IsNullOrEmpty(s) || !char.IsUpper(s[0]))
         {

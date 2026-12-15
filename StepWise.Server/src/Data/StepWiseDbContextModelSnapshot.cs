@@ -21,7 +21,7 @@ partial class StepWiseDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261207061851_DurableTaskAttempts";
+    public override string LastMigrationId => "20261213002910_SetupAccountApproval";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -318,6 +318,10 @@ partial class StepWiseDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer")
                     .HasColumnName("access_failed_count");
 
+                b.Property<bool>("IsAccountApproved")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_account_approved");
+
                 b.Property<string>("AvatarUrl")
                     .HasColumnType("text")
                     .HasColumnName("avatar_url");
@@ -407,6 +411,9 @@ partial class StepWiseDbContextModelSnapshot : ModelSnapshot
 
                         t.Property("AccessFailedCount")
                             .HasColumnName("access_failed_count");
+
+                        t.Property("IsAccountApproved")
+                            .HasColumnName("is_account_approved");
 
                         t.Property("AvatarUrl")
                             .HasColumnName("avatar_url");
@@ -2353,13 +2360,13 @@ partial class StepWiseDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("interval")
                     .HasColumnName("duration");
 
-                b.Property<string>("ErrorCode")
-                    .HasColumnType("text")
-                    .HasColumnName("error_code");
-
                 b.Property<string>("ErrorCause")
                     .HasColumnType("text")
                     .HasColumnName("error_cause");
+
+                b.Property<string>("ErrorCode")
+                    .HasColumnType("text")
+                    .HasColumnName("error_code");
 
                 b.Property<DateTime?>("FinishedAt")
                     .HasColumnType("timestamp with time zone")
@@ -2415,11 +2422,11 @@ partial class StepWiseDbContextModelSnapshot : ModelSnapshot
                         t.Property("Duration")
                             .HasColumnName("duration");
 
-                        t.Property("ErrorCode")
-                            .HasColumnName("error_code");
-
                         t.Property("ErrorCause")
                             .HasColumnName("error_cause");
+
+                        t.Property("ErrorCode")
+                            .HasColumnName("error_code");
 
                         t.Property("FinishedAt")
                             .HasColumnName("finished_at");

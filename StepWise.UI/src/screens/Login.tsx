@@ -8,11 +8,12 @@ import { GoogleLogo } from "@/components/icons/GoogleLogo"
 import { SwIcon } from "@/components/Icon/Icon"
 import { SwButton } from "@/components"
 import { SwText } from "@/components/Text/Text"
-import { useEffect, useState } from "react"
-import { AuthInfoDto } from "@/client"
+import { useState } from "react"
 import { useRootStore } from "@/hooks/useStores"
 import { SwRadio, SwRadioGroup } from "@/components/RadioGroup/RadioGroup"
 import { getAuthReturnPath } from "./auth/navigation"
+import { AuthDiscoveryStatus, useAuthDiscovery } from "./auth/useAuthDiscovery"
+import { SetupForm } from "./auth/SetupForm"
 
 
 export const LoginScreen = () => {
@@ -21,19 +22,10 @@ export const LoginScreen = () => {
     const root = useRootStore()
     const checkemail = params.checkemail
 
-    const [auth, setAuth] = useState<Nullable<AuthInfoDto>>(null)
+    const { auth, isLoading, hasError, refresh } = useAuthDiscovery()
     const [selectedDevelopmentUserId, setSelectedDevelopmentUserId] = useState<string>()
     const [developmentLoginPending, setDevelopmentLoginPending] = useState(false)
     const [developmentLoginError, setDevelopmentLoginError] = useState<string>()
-
-    const getAuthMethods = async () => {
-        const authInfo = (await root.sw.authGet()).data
-        setAuth(authInfo)
-    }
-
-    useEffect(() => {
-        getAuthMethods()
-    }, [])
 
     const continueTo = () => {
         navigate({href: getAuthReturnPath(params.returnUrl)})
@@ -61,9 +53,9 @@ export const LoginScreen = () => {
 
     return (
 
-        <div className="flex items-center px-3 w-screen h-screen justify-around radial-top-right  bg-gradient-to-r from-login-gradient-start via-login-gradient-middle to-login-gradient-end">
-        <div className="max-w-6xl mx-auto grid grid-cols-12 gap-12 bg-surface rounded-xl p-12 shadow-xl">
-            <div className="col-span-6 p-8 flex items-center">
+        <div className="flex items-center px-3 min-h-screen py-6 justify-around radial-top-right  bg-gradient-to-r from-login-gradient-start via-login-gradient-middle to-login-gradient-end">
+        <div className="max-w-6xl mx-auto grid grid-cols-12 gap-6 md:gap-12 bg-surface rounded-xl p-4 md:p-12 shadow-xl">
+            <div className="col-span-12 md:col-span-6 p-4 md:p-8 flex items-center">
                 <div>
                     {checkemail ? (
                         <div className="bg-positive-subtle p-2 rounded-control px-2 text-positive text-center font-bold mb-6">
@@ -72,8 +64,12 @@ export const LoginScreen = () => {
 
                     ) : <></>}
                     <Logo />
-                    <h1 className="my-6 text-[2rem] font-medium text-auth-heading leading-6">Login</h1>
-                    <div className="mt-6 mb-6 text-content-muted"><span className="text-auth-highlight-content bg-auth-highlight py-1 px-2 font-bold">Log In</span> to your account or <Link to="/auth/register" className="underline">Register</Link> for a new one.</div>
+                    <h1 className="my-6 text-[2rem] font-medium text-auth-heading leading-tight">{auth?.isSetupRequired ? "Welcome to StepWise" : "Login"}</h1>
+                    {isLoading || hasError ? <AuthDiscoveryStatus isLoading={isLoading} refresh={refresh} /> : auth?.isSetupRequired ? <>
+                        <p className="text-content-muted">Create your administrator account to get started.</p>
+                        <SetupForm onLogin={continueTo} onUnavailable={refresh} />
+                    </> : <>
+                    <div className="mt-6 mb-6 text-content-muted"><span className="text-auth-highlight-content bg-auth-highlight py-1 px-2 font-bold">Log In</span> to your account.{auth?.isRegistrationAllowed && <> Or <Link to="/auth/register" className="underline">Register</Link> for a new one.</>}</div>
                     {developmentUsers.length > 0 &&
                         <div className="mb-6 w-80 rounded-lg border border-control-border bg-accent-subtle p-4">
                             <SwRadioGroup
@@ -110,10 +106,11 @@ export const LoginScreen = () => {
                     <div className="mt-4 w-72">
                         <LoginWidget onLogin={continueTo}/>
                     </div>
+                    </>}
                 </div>
 
             </div>
-            <div className="col-span-6 flex items-center">
+            <div className="hidden md:flex col-span-6 items-center">
                 <div className="p-6 bg-auth-aside rounded-lg">
                     <img src="/images/svg/login.svg" className="w-9/12 mx-auto"></img>
 

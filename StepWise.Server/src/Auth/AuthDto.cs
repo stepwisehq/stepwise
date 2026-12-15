@@ -8,6 +8,8 @@ using FluentResult = FluentValidation.Results.ValidationResult;
 namespace StepWise.Dto;
 
 public record AuthInfoDto {
+    [Required]public bool IsSetupRequired { get; set; }
+    [Required]public bool IsRegistrationAllowed { get; set; }
     [Required]public List<AuthMethodDto> Methods { get; set; } = [];
     [Required]public List<DevelopmentUserDto> DevelopmentUsers { get; set; } = [];
 }
@@ -67,10 +69,22 @@ public record AuthRegisterDto {
     Password { get; init; }
 }
 
+public record AuthSetupDto : AuthRegisterDto {
+    [Required]public required string ConfirmPassword { get; init; }
+}
+
+public class AuthSetupDtoValidator : AbstractValidator<AuthSetupDto> {
+    public AuthSetupDtoValidator() {
+        Include(new AuthRegisterDtoValidator());
+        RuleFor(x => x.ConfirmPassword).Equal(x => x.Password).WithMessage("Passwords do not match.");
+    }
+}
+
 public class AuthRegisterDtoValidator : AbstractValidator<AuthRegisterDto> {
     public AuthRegisterDtoValidator() {
         RuleFor(x => x.Email)
-            .Must(email => email.All(char.IsAscii))
+            .NotEmpty()
+            .Must(email => email is not null && email.All(char.IsAscii))
             .WithMessage("Email must contain all ASCII characters.")
             .EmailAddress()
             .WithMessage("Email is not valid.");

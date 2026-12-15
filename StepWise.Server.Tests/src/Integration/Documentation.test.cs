@@ -25,22 +25,15 @@ public class DocumentationTests : IAsyncLifetime
             .WithWebHostBuilder(builder => builder.UseSetting("Data:AutoMigrate", autoMigrate.ToString()));
 
     [Fact]
-    public async Task CreateOrg_FreshInstallation_ImportsOnlyForFirstOrganizationInCallerTransaction()
+    public async Task Startup_FreshInstallation_ImportsOnlyForDefaultOrganization()
     {
         using var factory = CreateFactory();
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
         var orgs = scope.ServiceProvider.GetRequiredService<OrganizationService>();
-        Assert.False(await db.Orgs.AnyAsync());
-        Assert.False(await db.Users.AnyAsync());
-
-        await using (var transaction = await db.Database.BeginTransactionAsync())
-        {
-            var first = await orgs.CreateOrg(new() { Name = "First", Key = "first" });
-            Assert.Same(transaction, db.Database.CurrentTransaction);
-            await AssertImportedAsync(scope.ServiceProvider, first.Id);
-            await transaction.CommitAsync();
-        }
+        var first = await db.Orgs.SingleAsync();
+        Assert.Equivalent(new { Name = "Default", Key = "default", EmailDomain = (string?)null }, first);
+        await AssertImportedAsync(scope.ServiceProvider, first.Id);
 
         var second = await orgs.CreateOrg(new() { Name = "Second", Key = "second" });
         Assert.False(await db.Workspaces.AnyAsync(workspace => workspace.OrgId == second.Id && workspace.Key == "documentation"));
@@ -65,15 +58,11 @@ public class DocumentationTests : IAsyncLifetime
         {
             await using var scope = factory.Services.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
-            var first = new Organization { Name = "Existing first", Key = "existing-first" };
-            var second = new Organization { Name = "Existing second", Key = "existing-second" };
-            db.Orgs.AddRange(first, second);
-            await db.SaveChangesAsync();
-            var orgs = scope.ServiceProvider.GetRequiredService<OrganizationService>();
-            await orgs.CreateDefaultWorkspace(first);
-            await orgs.CreateDefaultWorkspace(second);
-            firstId = Math.Min(first.Id, second.Id);
-            secondId = Math.Max(first.Id, second.Id);
+            var first = await db.Orgs.SingleAsync();
+            var second = await scope.ServiceProvider.GetRequiredService<OrganizationService>()
+                .CreateOrg(new() { Name = "Second", Key = "second" });
+            firstId = first.Id;
+            secondId = second.Id;
         }
 
         using var restarted = CreateFactory(autoMigrate: false);
@@ -148,8 +137,6 @@ public class DocumentationTests : IAsyncLifetime
             await using var scope = factory.Services.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
             var docs = scope.ServiceProvider.GetRequiredService<DocService>();
-            await scope.ServiceProvider.GetRequiredService<OrganizationService>()
-                .CreateOrg(new() { Name = "First", Key = "first" });
             var workspace = await DocumentationWorkspaceAsync(db);
             workspaceId = workspace.Id;
             workspace.Name = "Documentation";
@@ -197,29 +184,6 @@ public class DocumentationTests : IAsyncLifetime
         Assert.Equivalent(publicationCounts, existingPages.ToDictionary(page => page.Id, page => page.Publications.Count), strict: true);
         var editedDoc = await restartedDocs.GetLatestDoc(documentId);
         Assert.Equal(editText, editedDoc.MakeDoc(await restartedDocs.GetSchemaAsync("v0")).TextContent);
-    }
-
-    [Fact]
-    public async Task Startup_EmptyDocumentationWithCustomName_TreatsWorkspaceAsCompletionMarker()
-    {
-        int workspaceId;
-        using (var factory = CreateFactory())
-        {
-            await using var scope = factory.Services.CreateAsyncScope();
-            var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
-            var organization = new Organization { Name = "Existing", Key = "existing" };
-            var workspace = new Workspace { Org = organization, Key = "documentation", Name = "Our handbook", PageContainer = new() };
-            db.Workspaces.Add(workspace);
-            await db.SaveChangesAsync();
-            workspaceId = workspace.Id;
-        }
-
-        using var restarted = CreateFactory();
-        await using var restartedScope = restarted.Services.CreateAsyncScope();
-        var restartedDb = restartedScope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
-        Assert.Equivalent(new { Id = workspaceId, Name = "Our handbook" }, await DocumentationWorkspaceAsync(restartedDb));
-        Assert.False(await restartedDb.Pages.AnyAsync());
-        Assert.False(await restartedDb.Users.AnyAsync());
     }
 
     private static Task<Workspace> DocumentationWorkspaceAsync(StepWiseDbContext db) =>

@@ -30,6 +30,7 @@ Implement the **best** solution, not the most defensive or enterprise-y one. We'
 - Use pnpm for package management
 
 ## Coding Conventions
+- Name StepWise-owned booleans as predicates, using prefixes that express their meaning: `Is` for state, `Has` for presence, `Can` for capability, and `Should` for intended behavior. Preserve framework-owned names and established configuration conventions; apply this when adding or changing code rather than through unrelated naming sweeps.
 - Do not add code comments that explain "what" the code does; focus on "why" if interesting or non-obvious
 - Do not add code comments that are obvious or redundant rephrasings of the code itself
 - Eliminate Duplication
@@ -68,6 +69,7 @@ Use `-m:1` with `dotnet` commands; ie `dotnet restore -m:1`. Socket creation is 
 - For a linked worktree, use `aspire start --isolated --apphost StepWise.AppHost/StepWise.AppHost.csproj --format Json --non-interactive` and open the returned dashboard URL immediately when requested.
 - Wait for the resources needed for the task, then confirm their current state once; a successful wait can precede a process exiting. Inspect logs or command help only when a failure or uncertainty calls for it, rather than running a broad diagnostic sequence for routine startup.
 - `aspire ps` lists running AppHosts and does not accept `--apphost`; use `aspire describe <resource> --apphost StepWise.AppHost/StepWise.AppHost.csproj --format Json --non-interactive` for this application's resource state and endpoints.
+- Run hosted integration tests and interactive Aspire smoke checks sequentially in a worktree. The test fixtures register AppHosts with the same project path, so overlapping runs can make `aspire wait` or `aspire describe` select a test host and report that `server` is missing. Let the tests finish before discovering application resources; this is not an application startup failure.
 
 ## Tech Stack Conventions
 

@@ -63,7 +63,17 @@ SSH or WSL from another machine, the browser's machine must also trust the servi
 machine's development certificate. Trust only the public certificate there; keep its
 private key on the development machine.
 
-The server applies migrations and provisions development users when it starts.
+The server applies migrations and provisions a default organization, workspace, and
+documentation before accepting requests. Development runs also provision the existing
+development personas in that organization.
+
+For a fresh non-development installation, open StepWise and create the initial
+administrator using an email address and password. Setup signs you in immediately
+and requires no SMTP configuration. The first visitor claims the installation;
+complete setup before exposing it publicly. Public registration is disabled by default.
+The initial account is approved for sign-in without marking its email verified.
+Email password recovery still requires a verified address and configured mail.
+See the [Docker Zoo examples](docker-zoo/README.md) for runnable demos.
 
 ### Run the distributed app
 
@@ -287,7 +297,9 @@ through Aspire;
 semantic integration tests also start the pinned TEI CPU container and reuse the
 `stepwise-test-tei-models` Docker volume. The first semantic test run downloads the
 container image and model. Tests do not require services on fixed localhost ports,
-the full AppHost stack, Vite, or a TLS certificate.
+the full AppHost stack, Vite, or a TLS certificate. Run these hosted tests separately
+from interactive Aspire smoke checks in the same worktree: their temporary AppHosts
+share the project discovery path and can otherwise confuse CLI resource selection.
 
 ```bash
 # Routine CI checks (no real model)

@@ -49,8 +49,9 @@ public static partial class DatabaseConfiguration {
                 // Newly created PostgreSQL enums and extensions must be visible on this connection.
                 await connection.ReloadTypesAsync();
             }
-            await DatabaseInitializer.FirstRun(db);
         }
+
+        await DatabaseInitializer.FirstRun(db, scope.ServiceProvider.GetRequiredService<StepWise.Services.OrganizationService>());
 
         WarmingDatabase(logger);
         await db.Database.OpenConnectionAsync();
