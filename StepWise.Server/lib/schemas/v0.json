@@ -55,7 +55,15 @@
             ]
         },
         "doc": {
-            "content": "top+"
+            "content": "top+",
+            "attrs": {
+                "sourcePath": {
+                    "default": null
+                },
+                "sourceHash": {
+                    "default": null
+                }
+            }
         },
         "hardBreak": {
             "group": "inline",
