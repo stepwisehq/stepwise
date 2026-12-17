@@ -24,6 +24,10 @@ public static class PagesFeature {
         return endpoints;
     }
 
+    // The named endpoint isn't available to LinkGenerator during database initialization.
+    internal static string PageViewPath(Uri? uiBaseUrl, int orgId, int workspaceId, Guid pageId) =>
+        $"{uiBaseUrl?.AbsolutePath.TrimEnd('/')}/{orgId}/{workspaceId}/{pageId}";
+
     public static ModelBuilder ConfigurePages(this ModelBuilder builder) {
         builder.Entity<PageFts>()
             .HasGeneratedTsVectorColumn(

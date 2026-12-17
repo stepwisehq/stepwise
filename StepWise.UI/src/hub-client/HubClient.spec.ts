@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { Commit, collab } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
+import { Commit, collab, collabKey } from '@stepwisehq/prosemirror-collab-commit/collab-commit'
 import { presence, presenceKey } from '../widgets/Editor/plugins/Presence'
 import { EditorState } from 'prosemirror-state'
 import { schema } from 'prosemirror-schema-basic'
+import { Schema } from 'prosemirror-model'
 
 const signalR = vi.hoisted(() => {
     const connection = {
@@ -76,6 +77,42 @@ describe('HubClient', () => {
             initialize({version: 0, baseDoc: baseDoc.toJSON(), commits: []})
 
             expect(state.doc.textContent).toBe('Typed before initialization')
+        } finally {
+            await client.close()
+        }
+    })
+
+    it.each([
+        {sourcePath: 'guide.md', sourceHash: 'imported-hash'},
+        undefined,
+    ])('initializes authoritative root attributes %j before applying commits without pending edits', async attrs => {
+        const importedSchema = new Schema({
+            nodes: schema.spec.nodes.update('doc', {
+                ...schema.spec.nodes.get('doc'),
+                attrs: {sourcePath: {default: null}, sourceHash: {default: null}},
+            }),
+            marks: schema.spec.marks,
+        })
+        const baseDoc = importedSchema.node('doc', attrs, [importedSchema.node('paragraph', null, importedSchema.text('Imported'))])
+        const committed = EditorState.create({doc: baseDoc}).tr.insertText(' content', 9)
+        if (!attrs) committed.setDocAttribute('sourceHash', 'committed-hash')
+        let state = EditorState.create({
+            doc: importedSchema.node('doc', {sourcePath: 'stale.md', sourceHash: 'stale-hash'}, [importedSchema.node('paragraph')]),
+            plugins: [collab()],
+        })
+        const client = new HubClient({id: 'document-a', orgId: 1, version: 1}, {
+            getState: () => state,
+            dispatch: transaction => { state = state.apply(transaction) },
+        })
+
+        try {
+            client.handleInit({version: 1, baseDoc: { ...baseDoc.toJSON(), attrs }, commits: [{
+                docId: 'document-a', version: 0, ref: 'import', steps: committed.steps.map(step => step.toJSON()),
+            }]})
+
+            expect(state.doc.toJSON()).toEqual(committed.doc.toJSON())
+            expect(collabKey.getState(state)?.getCommit()).toBeNull()
+            expect(state.apply(state.tr.insertText('!', 1)).doc.attrs).toEqual(committed.doc.attrs)
         } finally {
             await client.close()
         }

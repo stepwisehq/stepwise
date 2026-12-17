@@ -224,7 +224,7 @@ public class MarkdownDocumentParserTests(ITestOutputHelper output)
         var document = parser.Parse(markdown);
         document.Check();
 
-        var expected = JsonSerializer.SerializeToNode(new { type = "doc", content });
+        var expected = JsonSerializer.SerializeToNode(new { type = "doc", attrs = new { sourcePath = (string?)null, sourceHash = (string?)null }, content });
         var actual = JsonSerializer.SerializeToNode(document.ToJSON(), ProseJson.JsonOptions);
         output.WriteLine("Expected:\n{0}\nActual:\n{1}", expected!.ToJsonString(new() { WriteIndented = true }),
             actual!.ToJsonString(new() { WriteIndented = true }));

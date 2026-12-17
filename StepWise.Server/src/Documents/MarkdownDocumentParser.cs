@@ -12,7 +12,7 @@ using StepWise.Prose.Model;
 
 namespace StepWise.Documents;
 
-public class MarkdownDocumentParser(Schema schema)
+public class MarkdownDocumentParser(Schema schema, Func<string, string>? resolveLink = null)
 {
     private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
         .UsePipeTables()
@@ -21,7 +21,7 @@ public class MarkdownDocumentParser(Schema schema)
         .UsePreciseSourceLocation()
         .Build();
 
-    public Node Parse(string markdown) => schema.Node("doc", content:
+    public Node Parse(string markdown, Attrs? attrs = null) => schema.Node("doc", attrs, content:
         ConvertBlocks(Markdown.Parse(markdown, Pipeline), "doc", markdown));
 
     private List<Node> ConvertBlocks(ContainerBlock container, string parentType, string markdown)
@@ -155,6 +155,7 @@ public class MarkdownDocumentParser(Schema schema)
                     }
                     else
                     {
+                        if (resolveLink is not null && url is not null) url = resolveLink(url);
                         content.AddRange(ConvertInlines(link, markdown,
                             schema.Mark("link", new() { ["href"] = url, ["title"] = link.Title }).AddToSet(marks)));
                     }

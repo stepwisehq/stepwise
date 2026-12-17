@@ -78,6 +78,10 @@ export const Base = Extension.create<BaseOptions>({
         if (this.options.document !== false) {
             extensions.push(Document.extend({
                 content: 'top+',
+                addAttributes: () => ({
+                    sourcePath: {default: null, rendered: false},
+                    sourceHash: {default: null, rendered: false},
+                }),
             }).configure(this.options?.document))
         }
 

@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using StepWise.Configuration.Options;
 using StepWise.Data.Extensions;
 using StepWise.Data.Models;
-using StepWise.Documents;
-using StepWise.Prose.Model;
 using StepWise.Services;
 
 namespace StepWise.Pages;
@@ -21,6 +21,7 @@ public partial class DocumentationProvisioner(
     StepWiseDbContext db,
     DocService docs,
     PageService pages,
+    IOptions<StepWiseOptions> options,
     UserManager<ApplicationUser> users,
     ILogger<DocumentationProvisioner> logger)
 {
@@ -29,52 +30,84 @@ public partial class DocumentationProvisioner(
         var organization = await db.Orgs.OrderBy(org => org.Id).FirstOrDefaultAsync();
         if (organization is null) return;
 
-        var existingWorkspace = await db.Workspaces.SingleOrDefaultAsync(workspace =>
-            workspace.OrgId == organization.Id && workspace.Key == "documentation");
-        if (existingWorkspace is not null)
+        var workspaces = await db.Workspaces.Where(workspace => workspace.OrgId == organization.Id).ToListAsync();
+        var names = workspaces.Select(workspace => workspace.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var legacy = workspaces.SingleOrDefault(workspace =>
+            workspace.Key.Equals("documentation", StringComparison.OrdinalIgnoreCase) && workspace.Name == "Documentation");
+        if (legacy is not null && names.Add("StepWise Documentation"))
+            legacy.Name = "StepWise Documentation";
+
+        List<(Workspace Workspace, Dictionary<string, string> Files)> imports = [];
+        foreach (var (key, title, directory) in new[]
         {
-            if (existingWorkspace.Name == "Documentation")
+            ("documentation", "StepWise Documentation", "docs"),
+            ("handbook", "StepWise Handbook", "handbook"),
+        })
+        {
+            if (workspaces.Any(workspace => workspace.Key.Equals(key, StringComparison.OrdinalIgnoreCase))) continue;
+
+            var name = title;
+            for (var suffix = 2; !names.Add(name); suffix++)
+                name = $"{title} ({suffix})";
+
+            var workspace = new Workspace
             {
-                existingWorkspace.Name = "StepWise Documentation";
-                await db.SaveChangesAsync();
-            }
+                OrgId = organization.Id,
+                Key = key,
+                Name = name,
+                IsDefault = false,
+                PageContainer = new(),
+            };
+            imports.Add((workspace, await ReadDocumentsAsync(directory)));
+        }
+
+        if (imports.Count == 0)
+        {
+            if (legacy is not null) await db.SaveChangesAsync();
             return;
         }
 
-        var documents = await ReadDocumentsAsync();
         await using var transaction = await db.Database.UseExistingOrNewTransaction();
         var author = await EnsureAuthorAsync();
-        var workspace = new Workspace
-        {
-            OrgId = organization.Id,
-            Key = "documentation",
-            Name = "StepWise Documentation",
-            IsDefault = false,
-            PageContainer = new(),
-        };
+        foreach (var (workspace, files) in imports)
+            await ImportAsync(workspace, files, author.Id);
+
+        await (transaction?.CommitAsync() ?? Task.CompletedTask);
+        foreach (var (workspace, files) in imports)
+            DocumentationImported(logger, workspace.Id, files.Count);
+    }
+
+    private async Task ImportAsync(Workspace workspace, Dictionary<string, string> files, Guid authorId)
+    {
         db.Workspaces.Add(workspace);
         await db.SaveChangesAsync();
 
-        foreach (var (name, content) in documents)
+        var documents = MarkdownImport.Plan(await docs.GetSchemaAsync("v0"), files, pageId =>
+            PagesFeature.PageViewPath(options.Value.UiBaseUrl, workspace.OrgId, workspace.Id, pageId));
+        Dictionary<Guid, Guid> childContainers = [];
+        foreach (var document in documents)
         {
+            var containerId = document.ParentId is Guid parentId
+                ? childContainers[parentId]
+                : workspace.PageContainerId;
             var page = new Page
             {
-                OrgId = organization.Id,
+                Id = document.Id,
+                ParentId = document.ParentId,
+                OrgId = workspace.OrgId,
                 Workspace = workspace,
-                AuthorId = author.Id,
-                Name = name,
-                Doc = await docs.CreateDoc(organization.Id, author.Id, workspace.Id, content),
+                AuthorId = authorId,
+                Name = document.Name,
+                Doc = await docs.CreateDoc(workspace.OrgId, authorId, workspace.Id, document.Content),
                 ItemContainer = new(),
-                RankContainerId = workspace.PageContainerId,
-                Rank = await db.NextRankAsync(db.Pages, workspace.PageContainerId),
+                RankContainerId = containerId,
+                Rank = await db.NextRankAsync(db.Pages, containerId),
             };
             db.Pages.Add(page);
             await db.SaveChangesAsync();
-            await pages.Publish(page, author.Id);
+            await pages.Publish(page, authorId);
+            childContainers.Add(page.Id, page.ItemContainerId);
         }
-
-        await (transaction?.CommitAsync() ?? Task.CompletedTask);
-        DocumentationImported(logger, workspace.Id, documents.Count);
     }
 
     private async Task<ApplicationUser> EnsureAuthorAsync()
@@ -93,31 +126,20 @@ public partial class DocumentationProvisioner(
         return author;
     }
 
-    private async Task<List<(string Name, Node Content)>> ReadDocumentsAsync()
+    private static async Task<Dictionary<string, string>> ReadDocumentsAsync(string collection)
     {
-        var directory = Path.Combine(AppContext.BaseDirectory, "resources", "docs");
+        var directory = Path.Combine(AppContext.BaseDirectory, "resources", collection);
         if (!Directory.Exists(directory))
-            throw new InvalidOperationException("Packaged documentation is missing.");
+            throw new InvalidOperationException($"Packaged {collection} is missing.");
 
-        var paths = Directory.GetFiles(directory, "README.md", SearchOption.AllDirectories)
-            .OrderBy(path => Path.GetRelativePath(directory, path) != "README.md")
-            .ThenBy(path => Path.GetRelativePath(directory, path), StringComparer.Ordinal)
-            .ToList();
-        if (paths.Count == 0)
-            throw new InvalidOperationException("Packaged documentation contains no READMEs.");
+        var paths = Directory.GetFiles(directory, "*.md", SearchOption.AllDirectories);
+        if (paths.Length == 0)
+            throw new InvalidOperationException($"Packaged {collection} contains no Markdown files.");
 
-        var parser = new MarkdownDocumentParser(await docs.GetSchemaAsync("v0"));
-        List<(string Name, Node Content)> documents = [];
+        Dictionary<string, string> files = [];
         foreach (var path in paths)
-        {
-            var content = parser.Parse(await File.ReadAllTextAsync(path));
-            var heading = content.Content.Content.FirstOrDefault(node => node.Type.Name == "heading")?.TextContent;
-            var fallback = Path.GetRelativePath(directory, path) == "README.md"
-                ? "StepWise"
-                : Path.GetFileName(Path.GetDirectoryName(path))!;
-            documents.Add((string.IsNullOrWhiteSpace(heading) ? fallback : heading, content));
-        }
-        return documents;
+            files.Add(Path.GetRelativePath(directory, path).Replace('\\', '/'), await File.ReadAllTextAsync(path));
+        return files;
     }
 
     [LoggerMessage(Level = LogLevel.Information,

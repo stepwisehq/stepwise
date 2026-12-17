@@ -1,3 +1,4 @@
+import type { Attrs } from "prosemirror-model"
 import { EditorState, Transaction } from "prosemirror-state"
 import * as SignalR from "@microsoft/signalr"
 
@@ -15,7 +16,7 @@ export interface IStateProvider {
 
 export interface IDocMaterial {
     version: number
-    baseDoc: NodeJSON
+    baseDoc: NodeJSON & { attrs?: Attrs }
     commits: DocCommit[]
 }
 
@@ -131,6 +132,12 @@ export class HubClient {
         if (this.disposed) return
         this.resetPresence()
         const tr = initCollabState(this.editor, doc.version, doc.baseDoc)
+        // The collaboration initializer replaces content but keeps the previous root attributes.
+        const {attrs} = tr.doc.type.create(doc.baseDoc.attrs)
+        for (const [name, value] of Object.entries(attrs)) {
+            if (tr.doc.attrs[name] !== value) tr.setDocAttribute(name, value)
+        }
+
         const preparedCommits = this.prepareCommits(doc.commits)
         preparedCommits.forEach(c => c.steps.forEach(s => tr.maybeStep(s)))
         this.stateProvider.dispatch(tr)

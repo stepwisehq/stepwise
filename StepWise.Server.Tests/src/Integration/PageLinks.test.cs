@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using StepWise.Dto;
 using StepWise.Services;
+using StepWise.Pages;
 
 namespace StepWise.Server.Tests;
 
@@ -29,7 +30,10 @@ public class PageLinksTests(ServerIntegrationFixture fixture) {
         };
         try {
             var pages = scope.ServiceProvider.GetRequiredService<PageService>();
-            Assert.Equal(new Uri($"{expectedBase}/7/8/{page.PageId}"), pages.GetUrl(page.OrgId, page.WorkspaceId, page.PageId));
+            var url = pages.GetUrl(page.OrgId, page.WorkspaceId, page.PageId);
+            Assert.Equal(new Uri($"{expectedBase}/7/8/{page.PageId}"), url);
+            var importPath = PagesFeature.PageViewPath(uiBaseUrl is null ? null : new Uri(uiBaseUrl), page.OrgId, page.WorkspaceId, page.PageId);
+            Assert.Equal(uiBaseUrl is null ? url.AbsolutePath["/application".Length..] : url.AbsolutePath, importPath);
         }
         finally {
             http.HttpContext = previousContext;
