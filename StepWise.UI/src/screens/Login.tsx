@@ -11,7 +11,7 @@ import { SwText } from "@/components/Text/Text"
 import { useState } from "react"
 import { useRootStore } from "@/hooks/useStores"
 import { SwRadio, SwRadioGroup } from "@/components/RadioGroup/RadioGroup"
-import { getAuthReturnPath } from "./auth/navigation"
+import { getAuthReturnPath, isSpaReturnPath } from "./auth/navigation"
 import { AuthDiscoveryStatus, useAuthDiscovery } from "./auth/useAuthDiscovery"
 import { SetupForm } from "./auth/SetupForm"
 
@@ -27,11 +27,14 @@ export const LoginScreen = () => {
     const [developmentLoginPending, setDevelopmentLoginPending] = useState(false)
     const [developmentLoginError, setDevelopmentLoginError] = useState<string>()
 
+    const returnUrl = getAuthReturnPath(params.returnUrl)
     const continueTo = () => {
-        navigate({href: getAuthReturnPath(params.returnUrl)})
+        navigate({ href: returnUrl, reloadDocument: !isSpaReturnPath(returnUrl) })
     }
 
-    const googleAuth = auth?.methods.find(m => m.provider == 'Google')
+    const googleEntry = auth?.methods.find(m => m.provider == 'Google')?.entry
+    const googleAuth = googleEntry && new URL(googleEntry)
+    if (googleAuth) googleAuth.searchParams.set('returnUrl', returnUrl)
     const developmentUsers = auth?.developmentUsers ?? []
     const selectedDevelopmentUser = developmentUsers.find(user => user.id == selectedDevelopmentUserId) ?? developmentUsers[0]
 
@@ -99,7 +102,7 @@ export const LoginScreen = () => {
                             {developmentLoginError && <div className="mt-3 text-sm text-danger" role="alert">{developmentLoginError}</div>}
                         </div>
                     }
-                    {googleAuth && <form action={googleAuth.entry!} method="POST">
+                    {googleAuth && <form action={googleAuth.href} method="POST">
                         <SwButton type="submit"><SwIcon icon={GoogleLogo}/><SwText>Continue with Google</SwText></SwButton>
                     </form>}
                     {(developmentUsers.length > 0 || googleAuth) && <div className="my-4 text-sm text-content-subtle">or sign in with password</div>}

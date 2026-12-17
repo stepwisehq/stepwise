@@ -1,6 +1,5 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.Google;
-using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
@@ -35,7 +34,6 @@ public class AuthController(
     IUserStore<ApplicationUser> userStore,
     ILogger<AuthController> logger,
     IMailService mail,
-    HttpContextLinkGenerator linkGen,
     IWebHostEnvironment environment,
     IOptions<AuthOptions> options) : ControllerBase
 {
@@ -172,48 +170,45 @@ public class AuthController(
         return Ok(true);
     }
 
+    private string LocalReturnUrl(string? returnUrl) => Url.IsLocalUrl(returnUrl) ? returnUrl : "/";
+
     [AllowAnonymous]
     [HttpPost("login-external", Name = "AuthLoginExternal")]
     public ActionResult PostLoginExternal([FromQuery]string? provider, [FromQuery]string? returnUrl = null) {
-        // Request a redirect to the external login provider.
-        var redirectUrl = linkGen.GetUriByAction(action: nameof(GetExternalCallback), values: new {returnUrl});
+        var redirectUrl = Url.Action(nameof(GetExternalCallback), new { returnUrl = LocalReturnUrl(returnUrl) });
         var properties = signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
         return new ChallengeResult(GoogleDefaults.AuthenticationScheme, properties);
     }
 
     [HttpGet("external-callback", Name = "AuthRemoteCallback")]
     public async Task<ActionResult> GetExternalCallback(string? returnUrl = null) {
-        returnUrl = returnUrl ?? Url.Content("~/");
+        returnUrl = LocalReturnUrl(returnUrl);
+        var loginUrl = QueryHelpers.AddQueryString("/auth/login", "returnUrl", returnUrl);
         var info = await signInManager.GetExternalLoginInfoAsync();
-        if (info is null) return RedirectToPage("/auth/login");
-        var result = await signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);
-        if (result.Succeeded)
-        {
-            var picture = info.Principal.FindFirst("picture")?.Value;
-            var profile = info.Principal.FindFirst("profile")?.Value;
-            var dbUser = await userManager.FindByLoginAsync(info.LoginProvider, info.ProviderKey);
-            dbUser!.AvatarUrl = picture ?? profile;
-            await userManager.UpdateAsync(dbUser);
-            logger.LogInformation("{Name} logged in with {LoginProvider} provider.", info.Principal?.Identity?.Name, info.LoginProvider);
-            return LocalRedirect(returnUrl);
-        }
-        if (result.IsLockedOut)
-        {
-            return RedirectToPage("./Lockout");
-        }
-        else
-        {
+        if (info is null) return LocalRedirect(loginUrl);
+
+        var avatarUrl = info.Principal.FindFirst("picture")?.Value ?? info.Principal.FindFirst("profile")?.Value;
+        var user = await userManager.FindByLoginAsync(info.LoginProvider, info.ProviderKey);
+        if (user is null) {
             var email = info.Principal.FindFirst("email")?.Value;
-            var picture = info.Principal.FindFirst("picture")?.Value;
-            var profile = info.Principal.FindFirst("profile")?.Value;
-            var dbUser = string.IsNullOrEmpty(email) ? null : await userManager.FindByEmailAsync(email);
-            if (dbUser is { EmailConfirmed: true }) {
-                dbUser.AvatarUrl = picture ?? profile;
-                await userManager.AddLoginAsync(dbUser, info);
-                return Redirect(Request.GetEncodedUrl());
-            }
-            return Redirect(_options.AllowRegistration && !await setup.IsRequiredAsync() ? "/auth/register" : "/auth/login");
+            user = string.IsNullOrEmpty(email) ? null : await userManager.FindByEmailAsync(email);
+            if (user is not { EmailConfirmed: true })
+                return LocalRedirect(_options.AllowRegistration && !await setup.IsRequiredAsync() ? "/auth/register" : loginUrl);
+
+            user.AvatarUrl = avatarUrl;
+            var link = await userManager.AddLoginAsync(user, info);
+            if (!link.Succeeded) return LocalRedirect(loginUrl);
         }
+
+        var result = await signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);
+        if (!result.Succeeded) return LocalRedirect(loginUrl);
+
+        if (user.AvatarUrl != avatarUrl) {
+            user.AvatarUrl = avatarUrl;
+            await userManager.UpdateAsync(user);
+        }
+        logger.LogInformation("{Name} logged in with {LoginProvider} provider.", info.Principal.Identity?.Name, info.LoginProvider);
+        return LocalRedirect(returnUrl);
     }
 
     [HttpPost("registration", Name = "AuthRegister")]
