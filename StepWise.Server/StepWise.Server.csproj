@@ -73,7 +73,7 @@
     <Content Remove="resources/**/*" />
     <Content Include="resources/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder);$(DefaultWebContentItemExcludes)" />
     <Content Include="../README.md;../*/README.md;../StepWise.Server/src/**/README.md" Link="resources/docs/$([MSBuild]::MakeRelative('$(MSBuildProjectDirectory)/..', '%(FullPath)'))" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Exclude="../docs/README.md;../**/node_modules/**;$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
-    <Content Include="../docs/**/*.md" Link="resources/handbook/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../docs/**/*.md;../docs/**/*.gif" Link="resources/handbook/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Update="lib/schemas/v0.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

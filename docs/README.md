@@ -4,6 +4,10 @@ StepWise keeps your team's instructions and the work they describe together. Use
 
 [Get started with a team handover](getting-started/README.md). You'll write a document, publish it, and find it again through search.
 
+## Explore Knowledge
+
+[Knowledge](knowledge/README.md) explains documents and runbooks, creating pages, and organizing your workspace.
+
 ## Find your way around
 
 - **Workspace** in the header chooses which pages appear under **Knowledge**. Use **Default** for your own example.

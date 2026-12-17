@@ -93,6 +93,37 @@ public class MarkdownImportTests
         Assert.Equal(expected, MarkdownImport.ResolvePath(source, url));
 
     [Fact]
+    public void Plan_ImportedImages_UsesNativeFileIdsAndPreservesOtherDestinations()
+    {
+        var fileId = Guid.CreateVersion7();
+        var page = Assert.Single(MarkdownImport.Plan(Schema, new()
+        {
+            ["knowledge/pages.md"] = """
+                ![Move ![pages](media/icon.gif)](./media/move%20pages.gif "Caption")
+                ![Again](media/move%20pages.gif)
+                ![External](https://example.com/guide.gif)
+                ![Missing](media/missing.gif)
+                ![Outside](../../media/move%20pages.gif)
+                """
+        }, PagePath, path => path switch
+        {
+            "knowledge/media/move pages.gif" => fileId,
+            "knowledge/media/icon.gif" => Guid.CreateVersion7(),
+            _ => null
+        }));
+
+        Assert.Equal("knowledge/media/move pages.gif", Assert.Single(page.ImagePaths));
+        var images = page.Content.Child(0).Content.Content.Where(node => node.Type.Name == "swImage").ToList();
+        Assert.Equal(new string?[] { fileId.ToString(), fileId.ToString(), null, null, null },
+            images.Select(image => image.Attrs["id"]?.GetValue<string>()));
+        Assert.Equal(new string?[] { null, null, "https://example.com/guide.gif", "media/missing.gif", "../../media/move%20pages.gif" },
+            images.Select(image => image.Attrs["src"]?.GetValue<string>()));
+        Assert.Equal("Move pages", images[0].Attrs["alt"]!.GetValue<string>());
+        Assert.Equal("Caption", images[0].Attrs["title"]!.GetValue<string>());
+        page.Content.Check();
+    }
+
+    [Fact]
     public void Plan_PackagedHandbook_HasValidDocumentsAndNoUnresolvedLocalMarkdownLinks()
     {
         var directory = Path.Combine(AppContext.BaseDirectory, "resources", "handbook");

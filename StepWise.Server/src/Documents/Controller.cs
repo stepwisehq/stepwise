@@ -108,13 +108,7 @@ public class DocsController : ControllerBase {
         }, Request.BodyReader);
         if (file is null) return BadRequest();
 
-        doc.Attachments.Add(new() {
-            OrgId = doc.OrgId,
-            AuthorId = Guid.Parse(userId),
-            FileId = file.Id,
-            DocId = doc.Id,
-            File = file,
-        });
+        doc.Attach(file, Guid.Parse(userId));
         await _db.SaveChangesAsync();
         await tx.CommitAsync();
 

@@ -12,7 +12,7 @@ using StepWise.Prose.Model;
 
 namespace StepWise.Documents;
 
-public class MarkdownDocumentParser(Schema schema, Func<string, string>? resolveLink = null)
+public class MarkdownDocumentParser(Schema schema, Func<string, string>? resolveLink = null, Func<string, Guid?>? resolveImage = null)
 {
     private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
         .UsePipeTables()
@@ -146,9 +146,12 @@ public class MarkdownDocumentParser(Schema schema, Func<string, string>? resolve
                                 "swImage" => node.Attrs["alt"]!.GetValue<string>(),
                                 _ => node.TextContent
                             }));
+                        var isAltText = link.Parent?.FindParentOfType<LinkInline>().Any(parent => parent.IsImage) == true;
+                        var fileId = url is null || isAltText ? null : resolveImage?.Invoke(url);
                         content.Add(schema.Node("swImage", new()
                         {
-                            ["src"] = url,
+                            ["id"] = fileId?.ToString(),
+                            ["src"] = fileId is null ? url : null,
                             ["alt"] = alt,
                             ["title"] = link.Title
                         }, marks: marks));

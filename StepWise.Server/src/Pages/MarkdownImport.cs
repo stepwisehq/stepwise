@@ -7,9 +7,10 @@ namespace StepWise.Pages;
 
 internal static class MarkdownImport
 {
-    internal record Page(Guid Id, Guid? ParentId, string Name, Node Content, string Path);
+    internal record Page(Guid Id, Guid? ParentId, string Name, Node Content, string Path, HashSet<string> ImagePaths);
 
-    internal static List<Page> Plan(Schema schema, Dictionary<string, string> files, Func<Guid, string> pagePath)
+    internal static List<Page> Plan(Schema schema, Dictionary<string, string> files, Func<Guid, string> pagePath,
+        Func<string, Guid?>? imageId = null)
     {
         var ids = files.Keys.ToDictionary(path => path, _ => Guid.CreateVersion7(), StringComparer.Ordinal);
         var children = files.Keys.OrderBy(path => path != "README.md")
@@ -26,13 +27,22 @@ internal static class MarkdownImport
 
                 var markdown = files[path];
                 var sourceHash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(markdown)));
-                var parser = new MarkdownDocumentParser(schema, url => ResolveLink(path, url, ids, pagePath));
+                HashSet<string> imagePaths = [];
+                Guid? ResolveImage(string url)
+                {
+                    var imagePath = ResolvePath(path, url);
+                    if (imagePath is null || imageId?.Invoke(imagePath) is not Guid id) return null;
+                    imagePaths.Add(imagePath);
+                    return id;
+                }
+
+                var parser = new MarkdownDocumentParser(schema, url => ResolveLink(path, url, ids, pagePath), ResolveImage);
                 var content = parser.Parse(markdown, new()
                 {
                     ["sourcePath"] = path,
                     ["sourceHash"] = sourceHash
                 });
-                pages.Add(new(ids[path], parent is null ? null : ids[parent], Title(path, content), content, path));
+                pages.Add(new(ids[path], parent is null ? null : ids[parent], Title(path, content), content, path, imagePaths));
                 AddChildren(path, depth + 1);
             }
         }
@@ -78,7 +88,6 @@ internal static class MarkdownImport
         if (url.Length == 0 || url[0] is '/' or '#' || Uri.TryCreate(url, UriKind.Absolute, out _)) return null;
         var suffix = url.IndexOfAny(['?', '#']);
         var destination = Uri.UnescapeDataString(suffix < 0 ? url : url[..suffix]);
-        if (!destination.EndsWith(".md", StringComparison.OrdinalIgnoreCase)) return null;
 
         List<string> segments = [];
         foreach (var segment in $"{DirectoryOf(source)}/{destination}".Split('/'))

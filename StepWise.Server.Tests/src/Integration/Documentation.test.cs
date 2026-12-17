@@ -130,6 +130,7 @@ public class DocumentationTests : IAsyncLifetime
             }
             if (collection.Key == "handbook")
             {
+                await AssertHandbookImagesAsync(db, pages, schema);
                 var roots = pages.Where(page => page.ParentId is null).OrderBy(page => page.Rank, StringComparer.Ordinal).ToList();
                 Assert.Contains(pages, page => page.ParentId == roots[1].Id);
                 Assert.DoesNotContain(pages, page => page.ParentId == roots[0].Id);
@@ -137,6 +138,27 @@ public class DocumentationTests : IAsyncLifetime
                     index.SearchVector!.Matches(EF.Functions.PlainToTsQuery("english", "handover"))));
             }
         }
+    }
+
+    private static async Task AssertHandbookImagesAsync(StepWiseDbContext db, List<Page> pages, Schema schema)
+    {
+        var guide = pages.Single(page => page.CurrentPublication!.DocSnapshot.DocJson
+            .GetProperty("attrs").GetProperty("sourcePath").GetString() == "knowledge/organize-pages.md");
+        var attached = await db.DocAttachments.Where(attachment => attachment.DocId == guide.DocId)
+            .Select(attachment => attachment.File).ToDictionaryAsync(file => file.Id);
+        var published = Node.FromJSON(schema, NodeDto.FromJson(guide.CurrentPublication!.DocSnapshot.DocJson));
+        HashSet<Guid> images = [];
+        published.Descendants((node, _, _, _) =>
+        {
+            if (node.Type.Name == "swImage" && node.Attrs["id"]?.GetValue<string>() is { } id)
+                images.Add(Guid.Parse(id));
+            return true;
+        });
+
+        Assert.Equal(images.Order(), attached.Keys.Order());
+        Assert.Equal(new[] { "knowledge/media/drag-group.gif", "knowledge/media/nest-group.gif" },
+            attached.Values.Select(file => file.Name).Order());
+        Assert.All(attached.Values, file => Assert.Equivalent(new { guide.OrgId, MediaType = "image/gif" }, file));
     }
 
     [Fact]
@@ -281,6 +303,9 @@ public class DocumentationTests : IAsyncLifetime
                 """);
             var pageCount = await db.Pages.CountAsync();
             var docCount = await db.Docs.CountAsync();
+            var fileCount = await db.Files.CountAsync();
+            var blobCount = await db.LargeObjects.CountAsync();
+            var attachmentCount = await db.DocAttachments.CountAsync();
             try
             {
                 var failure = await Assert.ThrowsAsync<Npgsql.PostgresException>(() =>
@@ -295,6 +320,9 @@ public class DocumentationTests : IAsyncLifetime
             Assert.False(await db.Workspaces.AnyAsync(workspace => workspace.Key == "documentation" || workspace.Key == "handbook"));
             Assert.Equal(pageCount, await db.Pages.CountAsync());
             Assert.Equal(docCount, await db.Docs.CountAsync());
+            Assert.Equal(fileCount, await db.Files.CountAsync());
+            Assert.Equal(blobCount, await db.LargeObjects.CountAsync());
+            Assert.Equal(attachmentCount, await db.DocAttachments.CountAsync());
         }
         await using var retryScope = factory.Services.CreateAsyncScope();
         await retryScope.ServiceProvider.GetRequiredService<DocumentationProvisioner>().ProvisionAsync();
