@@ -1,3 +1,4 @@
+using System.IO.Pipelines;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -5,6 +6,7 @@ using StepWise.Configuration.Options;
 using StepWise.Data.Extensions;
 using StepWise.Data.Models;
 using StepWise.Services;
+using StepWise.Services.Storage;
 
 namespace StepWise.Pages;
 
@@ -21,6 +23,7 @@ public partial class DocumentationProvisioner(
     StepWiseDbContext db,
     DocService docs,
     PageService pages,
+    FileSystem fileSystem,
     IOptions<StepWiseOptions> options,
     UserManager<ApplicationUser> users,
     ILogger<DocumentationProvisioner> logger)
@@ -82,14 +85,20 @@ public partial class DocumentationProvisioner(
         db.Workspaces.Add(workspace);
         await db.SaveChangesAsync();
 
-        var documents = MarkdownImport.Plan(await docs.GetSchemaAsync("v0"), files, pageId =>
-            PagesFeature.PageViewPath(options.Value.UiBaseUrl, workspace.OrgId, workspace.Id, pageId));
+        var imageFiles = workspace.Key == "handbook" ? await ImportImagesAsync(workspace) : [];
+        var documents = MarkdownImport.Plan(await docs.GetSchemaAsync("v0"), files,
+            pageId => PagesFeature.PageViewPath(options.Value.UiBaseUrl, workspace.OrgId, workspace.Id, pageId),
+            path => imageFiles.GetValueOrDefault(path)?.Id);
         Dictionary<Guid, Guid> childContainers = [];
         foreach (var document in documents)
         {
             var containerId = document.ParentId is Guid parentId
                 ? childContainers[parentId]
                 : workspace.PageContainerId;
+            var doc = await docs.CreateDoc(workspace.OrgId, authorId, workspace.Id, document.Content);
+            foreach (var path in document.ImagePaths)
+                doc.Attach(imageFiles[path], authorId);
+
             var page = new Page
             {
                 Id = document.Id,
@@ -98,7 +107,7 @@ public partial class DocumentationProvisioner(
                 Workspace = workspace,
                 AuthorId = authorId,
                 Name = document.Name,
-                Doc = await docs.CreateDoc(workspace.OrgId, authorId, workspace.Id, document.Content),
+                Doc = doc,
                 ItemContainer = new(),
                 RankContainerId = containerId,
                 Rank = await db.NextRankAsync(db.Pages, containerId),
@@ -108,6 +117,35 @@ public partial class DocumentationProvisioner(
             await pages.Publish(page, authorId);
             childContainers.Add(page.Id, page.ItemContainerId);
         }
+    }
+
+    private async Task<Dictionary<string, Blob>> ImportImagesAsync(Workspace workspace)
+    {
+        var directory = Path.Combine(AppContext.BaseDirectory, "resources", "handbook");
+        Dictionary<string, Blob> images = [];
+        foreach (var path in Directory.GetFiles(directory, "*.gif", SearchOption.AllDirectories))
+        {
+            var relativePath = Path.GetRelativePath(directory, path).Replace('\\', '/');
+            await using var stream = File.OpenRead(path);
+            var reader = PipeReader.Create(stream, new(leaveOpen: true));
+            try
+            {
+                var file = await fileSystem.SaveAsync(new()
+                {
+                    OrgId = workspace.OrgId,
+                    ContainerName = $"handbook-{workspace.Id}",
+                    Name = relativePath,
+                    MediaType = "image/gif",
+                    Size = stream.Length
+                }, reader);
+                images.Add(relativePath, file);
+            }
+            finally
+            {
+                await reader.CompleteAsync();
+            }
+        }
+        return images;
     }
 
     private async Task<ApplicationUser> EnsureAuthorAsync()

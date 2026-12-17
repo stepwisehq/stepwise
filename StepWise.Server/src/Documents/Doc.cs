@@ -26,7 +26,7 @@ public class Doc {
     public List<DocCommit>
     Commits { get; init; } = new();
     public List<DocAttachment>
-    Attachments { get; } = new List<DocAttachment>();
+    Attachments { get; } = [];
     public List<DocSnapshot>
     Snapshots { get; } = new();
 
@@ -42,6 +42,14 @@ public class Doc {
     [NotMapped]
     public DocSnapshot
     Snapshot => Snapshots.Last();
+
+    public void Attach(Blob file, Guid authorId) => Attachments.Add(new() {
+        OrgId = OrgId,
+        AuthorId = authorId,
+        FileId = file.Id,
+        DocId = Id,
+        File = file,
+    });
 
     public Node MakeDoc(Schema schema) {
         var doc = Node.FromJSON(schema, NodeDto.FromJson(Snapshot.DocJson));
