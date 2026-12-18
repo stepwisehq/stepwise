@@ -172,18 +172,20 @@ public class AuthController(
         return Ok(true);
     }
 
+    private string LocalReturnUrl(string? returnUrl) => Url.IsLocalUrl(returnUrl) ? returnUrl : Url.Content("~/");
+
     [AllowAnonymous]
     [HttpPost("login-external", Name = "AuthLoginExternal")]
     public ActionResult PostLoginExternal([FromQuery]string? provider, [FromQuery]string? returnUrl = null) {
         // Request a redirect to the external login provider.
-        var redirectUrl = linkGen.GetUriByAction(action: nameof(GetExternalCallback), values: new {returnUrl});
+        var redirectUrl = linkGen.GetUriByAction(action: nameof(GetExternalCallback), values: new { returnUrl = LocalReturnUrl(returnUrl) });
         var properties = signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
         return new ChallengeResult(GoogleDefaults.AuthenticationScheme, properties);
     }
 
     [HttpGet("external-callback", Name = "AuthRemoteCallback")]
     public async Task<ActionResult> GetExternalCallback(string? returnUrl = null) {
-        returnUrl = returnUrl ?? Url.Content("~/");
+        returnUrl = LocalReturnUrl(returnUrl);
         var info = await signInManager.GetExternalLoginInfoAsync();
         if (info is null) return RedirectToPage("/auth/login");
         var result = await signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);

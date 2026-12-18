@@ -7,6 +7,16 @@ using StepWise.Dto;
 namespace StepWise.Services;
 
 public class OrganizationService(StepWiseDbContext db, DocumentationProvisioner documentation) {
+    public async Task<int?> GetSoleMembershipOrgIdAsync(Guid userId, CancellationToken cancellationToken = default) {
+        var organizationIds = await db.UserOrgMemberships
+            .Where(membership => membership.UserId == userId)
+            .Select(membership => membership.OrgId)
+            .Take(2)
+            .ToListAsync(cancellationToken);
+
+        return organizationIds.Count == 1 ? organizationIds[0] : null;
+    }
+
     public async Task<Organization> CreateOrg(OrgCreateDto dto) {
         await using var transaction = await db.Database.UseExistingOrNewTransaction();
         var org = new Organization {
