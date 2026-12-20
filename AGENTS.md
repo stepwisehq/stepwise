@@ -26,8 +26,6 @@ Implement the **best** solution, not the most defensive or enterprise-y one. We'
 
 8. **Let Systems Do Their Jobs** - Prefer working with the layout engine, framework lifecycle, data model, dependency injection container, and component library instead of manually coordinating behavior they already provide. Hard-coded coordination across a hierarchy is usually a design smell; look for the framework-native ownership boundary first.
 
-9. **Keep Changes Reviewable** - Optimize for the clarity of both the resulting code and the change itself. Consider the cognitive load on a human reviewer trying to understand what changed, why, and whether existing behavior was preserved. Welcome refactoring that provides clear, meaningful benefits, but weigh those benefits against the additional review complexity and risk of unintended behavioral changes. Avoid rewriting existing code simply because you would have written it differently.
-
 ## Libraries and Frameworks
 - Use pnpm for package management
 
