@@ -16,6 +16,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;
 using StepWise.Secrets;
 using StepWise.Search;
 using StepWise.Auth;
+using StepWise.ConnectedApps;
 using StepWise.Organizations;
 using StepWise.Documents;
 using StepWise.Pages;
@@ -151,6 +152,7 @@ public class StepWiseDbContext :
         base.OnModelCreating(builder);
 
         builder.ConfigureAuth();
+        builder.ConfigureConnectedApps();
         builder.ConfigureOrganizations();
 
         builder.ConfigureDocuments();

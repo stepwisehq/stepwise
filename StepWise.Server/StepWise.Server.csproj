@@ -50,6 +50,8 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" VersionOverride="11.0.0" />
     <PackageReference Include="ObjectDumper.NET" VersionOverride="3.5.6" />
     <PackageReference Include="OpenAI" />
+    <PackageReference Include="OpenIddict.EntityFrameworkCore" />
+    <PackageReference Include="OpenIddict.Server.AspNetCore" />
     <PackageReference Include="PolyJson" VersionOverride="1.4.0" />
     <PackageReference Include="Pgvector.EntityFrameworkCore" />
     <PackageReference Include="protobuf-net.Grpc" VersionOverride="1.1.1" />
