@@ -49,7 +49,7 @@ public static class ConnectedAppsFeature {
         services.AddSingleton(registration);
         services.AddScoped<ConnectionGrants>();
         services.AddScoped<ConnectionEndpoints>();
-        services.AddAntiforgery();
+        services.AddRazorComponents();
         services.AddOpenIddict()
             .AddCore(core => core.UseEntityFrameworkCore()
                 .UseDbContext<StepWiseDbContext>()

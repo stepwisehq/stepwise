@@ -99,6 +99,8 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
         await Login(deviceTwo, user.Email!);
         await Task.WhenAll(Connect(deviceOne), Connect(deviceTwo));
         var grant = Assert.Single(await Grants(factory, user.Id));
+        Assert.Equal(2, grant.Tokens.Count(token => token.Type == TokenTypeIdentifiers.AccessToken));
+
         var outstanding = NewRequest();
         var outstandingCode = await Approve(deviceTwo, outstanding);
 
@@ -243,7 +245,8 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<StepWiseDbContext>().Set<ConnectionGrant>()
-            .AsNoTracking().Where(grant => grant.Subject == userId.ToString() && grant.Type == AuthorizationTypes.Permanent).ToListAsync();
+            .AsNoTracking().Include(grant => grant.Tokens)
+            .Where(grant => grant.Subject == userId.ToString() && grant.Type == AuthorizationTypes.Permanent).ToListAsync();
     }
 
     private static AuthorizationRequest NewRequest()
