@@ -8,6 +8,8 @@ using StepWise.Data.Models;
 namespace StepWise.Mcp;
 
 public static class McpFeature {
+    public const string ResourcePath = "/mcp";
+
     public static IServiceCollection AddStepWiseMcp(this IServiceCollection services, IConfiguration configuration) {
         services.AddOptions<McpOptions>()
             .Bind(configuration.GetSection("Mcp"))
@@ -47,9 +49,9 @@ public static class McpFeature {
 
     public static IEndpointRouteBuilder MapStepWiseMcp(this IEndpointRouteBuilder app) {
         if (app.ServiceProvider.GetRequiredService<IOptions<McpOptions>>().Value.Enabled)
-            app.MapMcp("/mcp").WithMetadata(new McpEndpoint()).AllowAnonymous();
+            app.MapMcp(ResourcePath).WithMetadata(new McpEndpoint()).AllowAnonymous();
         else
-            app.Map("/mcp", () => Results.NotFound()).AllowAnonymous();
+            app.Map(ResourcePath, () => Results.NotFound()).AllowAnonymous();
         return app;
     }
 

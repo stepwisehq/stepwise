@@ -45,6 +45,8 @@ export function createServerProxy() {
       ws: true,
     },
     '/api': {...serverProxy},
+    '/connect/': {...serverProxy},
+    '/.well-known/': {...serverProxy},
     '/f/': {...serverProxy},
     '/hub': {
       ...serverProxy,
