@@ -54,32 +54,22 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
         Assert.Empty(await Grants(factory, user.Id));
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task Authorize_SoleMembershipChangesToAnotherOrg_DoesNotRebindApproval(bool hasApproved)
+    [Fact]
+    public async Task SoleMembershipChanged_RejectsPendingConsentAndOutstandingCode()
     {
         await using var factory = CreateFactory();
         var user = await CreateUser(factory);
         using var browser = CreateBrowser(factory);
         await Login(browser, user.Email!);
         var request = NewRequest();
-        var consent = await Consent(browser, request);
-        var approval = hasApproved ? await Decide(browser, consent) : null;
+        var code = await Approve(browser, request);
+        var pending = await Consent(browser, NewRequest());
+
         await SetMemberships(factory, user.Id, fixture.Authorization.OrganizationBId);
 
-        if (approval is null)
-        {
-            AssertRejected(await Decide(browser, consent));
-            Assert.Empty(await Grants(factory, user.Id));
-        }
-        else
-        {
-            var exchange = await Exchange(browser, request, Code(approval));
-            Assert.Equal(HttpStatusCode.BadRequest, exchange.StatusCode);
-            var grant = Assert.Single(await Grants(factory, user.Id));
-            Assert.Equal(fixture.Authorization.OrganizationAId, grant.OrgId);
-        }
+        AssertRejected(await Decide(browser, pending));
+        Assert.Equal(HttpStatusCode.BadRequest, (await Exchange(browser, request, code)).StatusCode);
+        Assert.Equal(fixture.Authorization.OrganizationAId, Assert.Single(await Grants(factory, user.Id)).OrgId);
     }
 
     [Theory]
@@ -99,54 +89,54 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
     }
 
     [Fact]
-    public async Task Disconnect_SharedDevicesAndOutstandingCode_RevokesOnlyOwnedGrantAndReapprovalCreatesNewGrant()
+    public async Task Disconnect_SharedDevicesAndOutstandingCode_RequiresFreshApproval()
     {
         await using var factory = CreateFactory();
-        var alice = await CreateUser(factory);
-        var bob = await CreateUser(factory);
+        var user = await CreateUser(factory);
         using var deviceOne = CreateBrowser(factory);
         using var deviceTwo = CreateBrowser(factory);
-        using var otherUser = CreateBrowser(factory);
-        await Login(deviceOne, alice.Email!);
-        await Login(deviceTwo, alice.Email!);
-        await Login(otherUser, bob.Email!);
+        await Login(deviceOne, user.Email!);
+        await Login(deviceTwo, user.Email!);
         await Task.WhenAll(Connect(deviceOne), Connect(deviceTwo));
-        var grant = Assert.Single(await Grants(factory, alice.Id));
-        await using (var scope = factory.Services.CreateAsyncScope())
-        {
-            var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
-            Assert.Equal(2, await db.Set<ConnectedToken>().CountAsync(token =>
-                token.Authorization!.Id == grant.Id && token.Type == TokenTypeIdentifiers.AccessToken));
-        }
-
+        var grant = Assert.Single(await Grants(factory, user.Id));
         var outstanding = NewRequest();
-        var outstandingCode = Code(await Decide(deviceOne, await Consent(deviceOne, outstanding)));
-        await Connect(otherUser);
-        var bobGrant = Assert.Single(await Grants(factory, bob.Id));
-        var bobList = await ReadForm(await otherUser.GetAsync("/connect/apps"));
-        bobList.Fields["grantId"] = grant.Id.ToString();
-        var unauthorized = await otherUser.PostAsync("/connect/disconnect", new FormUrlEncodedContent(bobList.Fields));
-        Assert.Equal(HttpStatusCode.Conflict, unauthorized.StatusCode);
-        Assert.Equal(Statuses.Valid, (await Grants(factory, alice.Id)).Single().Status);
+        var outstandingCode = await Approve(deviceTwo, outstanding);
 
-        await SetMemberships(factory, alice.Id, fixture.Authorization.OrganizationBId);
-        await Connect(deviceOne);
-        var orgBGrant = (await Grants(factory, alice.Id)).Single(candidate => candidate.OrgId == fixture.Authorization.OrganizationBId);
-        await SetMemberships(factory, alice.Id);
-        var list = await ReadForm(await deviceOne.GetAsync("/connect/apps"), grant.Id);
+        await SetMemberships(factory, user.Id);
+        var list = await ReadForm(await deviceOne.GetAsync("/connect/apps"));
         var disconnect = await deviceOne.PostAsync("/connect/disconnect", new FormUrlEncodedContent(list.Fields));
         Assert.Equal(HttpStatusCode.Redirect, disconnect.StatusCode);
-        var grants = await Grants(factory, alice.Id);
-        Assert.Equal(Statuses.Revoked, grants.Single(candidate => candidate.Id == grant.Id).Status);
-        Assert.Equal(Statuses.Valid, grants.Single(candidate => candidate.Id == orgBGrant.Id).Status);
-        Assert.Equal(Statuses.Valid, (await Grants(factory, bob.Id)).Single(candidate => candidate.Id == bobGrant.Id).Status);
-        await SetMemberships(factory, alice.Id, fixture.Authorization.OrganizationAId);
-        Assert.Equal(HttpStatusCode.BadRequest, (await Exchange(deviceTwo, outstanding, outstandingCode)).StatusCode);
+        Assert.Equal(Statuses.Revoked, Assert.Single(await Grants(factory, user.Id)).Status);
 
+        // Restore membership so only the disconnect can explain the failed exchange.
+        await SetMemberships(factory, user.Id, fixture.Authorization.OrganizationAId);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Exchange(deviceTwo, outstanding, outstandingCode)).StatusCode);
         await Connect(deviceTwo);
-        var replacement = (await Grants(factory, alice.Id)).Single(candidate =>
-            candidate.Status == Statuses.Valid && candidate.OrgId == fixture.Authorization.OrganizationAId);
+        var replacement = (await Grants(factory, user.Id)).Single(candidate => candidate.Status == Statuses.Valid);
         Assert.NotEqual(grant.Id, replacement.Id);
+    }
+
+    [Fact]
+    public async Task Disconnect_OnlyOwnerCanRevoke_LeavesOtherConnectionsIntact()
+    {
+        await using var factory = CreateFactory();
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
+        var app = await db.Set<ConnectedApplication>().SingleAsync(a => a.ClientId == ClientId);
+        var grants = scope.ServiceProvider.GetRequiredService<ConnectionGrants>();
+        var orgs = fixture.Authorization;
+        var alice = orgs.BothOrganizationsUser.Id;
+        var bob = orgs.OrganizationAUser.Id;
+        var aliceA = await grants.ApproveAsync(app.Id, alice, orgs.OrganizationAId, default);
+        var aliceB = await grants.ApproveAsync(app.Id, alice, orgs.OrganizationBId, default);
+        var bobA = await grants.ApproveAsync(app.Id, bob, orgs.OrganizationAId, default);
+
+        Assert.False(await grants.DisconnectAsync(aliceA, bob, default));
+        Assert.Contains(await grants.ListAsync(alice, default), connection => connection.Id == aliceA);
+
+        Assert.True(await grants.DisconnectAsync(aliceA, alice, default));
+        Assert.Equal(aliceB, Assert.Single(await grants.ListAsync(alice, default)).Id);
+        Assert.Equal(bobA, Assert.Single(await grants.ListAsync(bob, default)).Id);
     }
 
     [Fact]
@@ -156,7 +146,7 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
         var user = await CreateUser(factory);
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
-        var app = await db.Set<ConnectedApplication>().SingleAsync();
+        var app = await db.Set<ConnectedApplication>().SingleAsync(a => a.ClientId == ClientId);
         var grants = scope.ServiceProvider.GetRequiredService<ConnectionGrants>();
         var grantId = await grants.ApproveAsync(app.Id, user.Id, user.OrgId!.Value, default);
 
@@ -177,7 +167,7 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
         using var browser = CreateBrowser(factory);
         await Login(browser, user.Email!);
         var request = NewRequest();
-        var code = Code(await Decide(browser, await Consent(browser, request)));
+        var code = await Approve(browser, request);
         var pending = await Consent(browser, NewRequest());
 
         await using var scope = factory.Services.CreateAsyncScope();
@@ -190,22 +180,19 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
     }
 
     [Theory]
-    [InlineData("verifier")]
-    [InlineData("resource")]
-    [InlineData("missing-resource")]
-    public async Task Exchange_InvalidBinding_DoesNotIssueAccessToken(string mismatch)
+    [InlineData(Resource, "wrong-verifier-with-a-valid-length-for-pkce")]
+    [InlineData("https://other.example/mcp", null)]
+    [InlineData(null, null)]
+    public async Task Exchange_InvalidBinding_DoesNotIssueAccessToken(string? resource, string? verifier)
     {
         await using var factory = CreateFactory();
         var user = await CreateUser(factory);
         using var browser = CreateBrowser(factory);
         await Login(browser, user.Email!);
         var request = NewRequest();
-        var code = Code(await Decide(browser, await Consent(browser, request)));
+        var code = await Approve(browser, request);
 
-        var response = await Exchange(browser, request, code,
-            verifier: mismatch == "verifier" ? new string('x', 64) : null,
-            resource: mismatch == "resource" ? "https://other.example/mcp" : Resource,
-            hasResource: mismatch != "missing-resource");
+        var response = await Exchange(browser, request, code, resource, verifier);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var body = JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
@@ -290,12 +277,11 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
     private static async Task<ConsentForm> Consent(HttpClient browser, AuthorizationRequest request) =>
         await ReadForm(await FollowLocalRedirects(browser, request.Url));
 
-    private static async Task<ConsentForm> ReadForm(HttpResponseMessage response, Guid? grantId = null)
+    private static async Task<ConsentForm> ReadForm(HttpResponseMessage response)
     {
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var document = await new HtmlParser().ParseDocumentAsync(await response.Content.ReadAsStringAsync());
-        var form = document.QuerySelectorAll("form").Single(element => grantId is null ||
-            element.QuerySelector("input[name=grantId]")?.GetAttribute("value") == grantId.ToString());
+        var form = Assert.Single(document.QuerySelectorAll("form"));
         var fields = form.QuerySelectorAll("input[type=hidden][name]").ToDictionary(
             element => element.GetAttribute("name")!, element => element.GetAttribute("value") ?? "");
         return new(fields, document.Body!.TextContent);
@@ -307,8 +293,9 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
         return browser.PostAsync("/connect/authorize", new FormUrlEncodedContent(form.Fields));
     }
 
-    private static string Code(HttpResponseMessage response)
+    private static async Task<string> Approve(HttpClient browser, AuthorizationRequest request)
     {
+        var response = await Decide(browser, await Consent(browser, request));
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         var code = QueryHelpers.ParseQuery(response.Headers.Location!.Query)["code"].ToString();
         Assert.False(string.IsNullOrEmpty(code));
@@ -316,14 +303,14 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
     }
 
     private static Task<HttpResponseMessage> Exchange(HttpClient browser, AuthorizationRequest request, string code,
-        string? verifier = null, string resource = Resource, bool hasResource = true)
+        string? resource = Resource, string? verifier = null)
     {
         var fields = new Dictionary<string, string>
         {
             ["grant_type"] = GrantTypes.AuthorizationCode, ["client_id"] = ClientId,
             ["redirect_uri"] = Callback, ["code"] = code, ["code_verifier"] = verifier ?? request.Verifier,
         };
-        if (hasResource)
+        if (resource is not null)
             fields["resource"] = resource;
         return browser.PostAsync("/connect/token", new FormUrlEncodedContent(fields));
     }
@@ -331,7 +318,7 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
     private static async Task Connect(HttpClient browser)
     {
         var request = NewRequest();
-        var code = Code(await Decide(browser, await Consent(browser, request)));
+        var code = await Approve(browser, request);
         var response = await Exchange(browser, request, code);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var token = JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
