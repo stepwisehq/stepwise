@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Text;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -27,6 +28,19 @@ public class AuthService(
 {
     private readonly AuthOptions opts = opts.Value;
     private IUserEmailStore<ApplicationUser> _emailStore => GetEmailStore();
+
+    public async Task<ApplicationUser?> GetBrowserUserAsync(HttpContext context) {
+        // The application scheme can forward to a different handler.
+        var result = await context.AuthenticateAsync(IdentityConstants.ApplicationScheme);
+        return result.Ticket?.AuthenticationScheme == IdentityConstants.ApplicationScheme
+            ? await signIn.ValidateSecurityStampAsync(result.Principal)
+            : null;
+    }
+
+    public async Task<bool> CanSignInAsync(Guid userId) {
+        var user = await userM.FindByIdAsync(userId.ToString());
+        return user is not null && await signIn.CanSignInAsync(user) && !await userM.IsLockedOutAsync(user);
+    }
 
     public async Task<ClaimsPrincipal> GetClaimsPrincipalFor(Guid userId) {
         var user = await userM.FindByIdAsync(userId.ToString()) ?? throw new Exception("User not found!");

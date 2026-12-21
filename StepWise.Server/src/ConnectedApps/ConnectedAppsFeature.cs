@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using OpenIddict.Abstractions;
 using OpenIddict.Core;
 using OpenIddict.EntityFrameworkCore.Models;
-using OpenIddict.Server;
 using StepWise.Data.Models;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 using static OpenIddict.Server.OpenIddictServerEvents;
@@ -72,9 +71,6 @@ public static class ConnectedAppsFeature {
                     handler.UseInlineHandler(context => ValidateTarget(context, registration)));
                 server.AddEventHandler<ValidateTokenRequestContext>(handler =>
                     handler.UseInlineHandler(context => ValidateTarget(context, registration)));
-                server.AddEventHandler<ProcessSignInContext>(handler => handler
-                    .SetOrder(OpenIddictServerHandlers.PrepareAuthorizationCodePrincipal.Descriptor.Order + 1)
-                    .UseInlineHandler(ConnectionEndpoints.CapExpiration));
 
                 if (issuer.IsLoopback && (environment.IsDevelopment() || environment.IsEnvironment("Test")))
                     server.AddDevelopmentSigningCertificate().AddDevelopmentEncryptionCertificate();

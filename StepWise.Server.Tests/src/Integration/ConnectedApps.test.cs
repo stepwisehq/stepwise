@@ -170,7 +170,7 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
     }
 
     [Fact]
-    public async Task Exchange_PolicyChanges_RejectsOldApprovalAndRequiresUnavailableSso()
+    public async Task AccountLocked_RejectsPendingConsentAndOutstandingCode()
     {
         await using var factory = CreateFactory();
         var user = await CreateUser(factory);
@@ -178,15 +178,15 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
         await Login(browser, user.Email!);
         var request = NewRequest();
         var code = Code(await Decide(browser, await Consent(browser, request)));
+        var pending = await Consent(browser, NewRequest());
 
-        var policy = factory.Services.GetRequiredService<IConfiguration>().GetSection("Auth:OrganizationPolicy");
-        policy["OrgId"] = user.OrgId.ToString();
-        policy["Revision"] = "second";
-        policy["RequiresSso"] = "false";
-        AssertRejected(await Exchange(browser, request, code));
+        await using var scope = factory.Services.CreateAsyncScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var current = await users.FindByIdAsync(user.Id.ToString());
+        Assert.True((await users.SetLockoutEndDateAsync(current!, DateTimeOffset.UtcNow.AddHours(1))).Succeeded);
 
-        policy["RequiresSso"] = "true";
-        AssertRejected(await FollowLocalRedirects(browser, NewRequest().Url));
+        AssertRejected(await Decide(browser, pending));
+        Assert.Equal(HttpStatusCode.BadRequest, (await Exchange(browser, request, code)).StatusCode);
     }
 
     [Theory]

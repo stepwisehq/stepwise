@@ -29,10 +29,7 @@ signed-in user with exactly one membership. Access lasts up to 15 minutes,
 without refresh. Signing out does not disconnect. Visit `/connect/apps` to
 disconnect all devices for a connection, even after losing membership.
 
-By default ordinary StepWise sign-in suffices. For an organization requiring
-SSO, set `Auth:OrganizationPolicy` with its integer `OrgId`, a unique string
-`Revision`, and `RequiresSso=true`: **delegation is denied** until organization
-SSO exists. This does not enforce SSO on ordinary web or API access. An optional
-`AccessUntil` is an absolute UTC deadline for that policy. Change the revision
-for every policy change, including rollback; never reuse a previous revision
-or remove the policy to revert to the default.
+Password and Google login both use the same StepWise Identity session.
+Approval and code exchange check current account eligibility and membership.
+Only enable connected apps where ordinary StepWise sign-in is sufficient.
+Requiring organization-specific SSO is not supported.

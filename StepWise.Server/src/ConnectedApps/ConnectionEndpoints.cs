@@ -10,12 +10,9 @@ using Microsoft.AspNetCore.WebUtilities;
 using OpenIddict.Abstractions;
 using OpenIddict.Core;
 using OpenIddict.Server.AspNetCore;
-using StepWise.Auth;
-using StepWise.Configuration.Options;
 using StepWise.Security;
 using StepWise.Services;
 using static OpenIddict.Abstractions.OpenIddictConstants;
-using static OpenIddict.Server.OpenIddictServerEvents;
 using Properties = OpenIddict.Server.AspNetCore.OpenIddictServerAspNetCoreConstants.Properties;
 
 namespace StepWise.ConnectedApps;
@@ -23,15 +20,13 @@ namespace StepWise.ConnectedApps;
 public class ConnectionEndpoints(
     ConnectedAppsRegistration registration,
     ConnectionGrants grants,
-    DelegationPolicy policy,
+    AuthService auth,
     OrganizationService organizations,
     OpenIddictApplicationManager<ConnectedApplication> applications,
     OpenIddictTokenManager<ConnectedToken> tokens,
     IAntiforgery antiforgery,
     IDataProtectionProvider protection) {
     private const string Scheme = OpenIddictServerAspNetCoreDefaults.AuthenticationScheme;
-    private const string Revision = "policy_revision";
-    private const string Deadline = "approval_deadline";
 
     public async Task<IResult> AuthorizeAsync(HttpContext context) {
         var request = context.GetOpenIddictServerRequest()!;
@@ -40,18 +35,18 @@ public class ConnectionEndpoints(
 
         var ct = context.RequestAborted;
         var isPost = HttpMethods.IsPost(context.Request.Method);
-        var user = await policy.GetBrowserUserAsync(context);
+        var user = await auth.GetBrowserUserAsync(context);
         if (user is null)
             return isPost ? Restart() : Login(QueryHelpers.AddQueryString("/connect/authorize", new Dictionary<string, string?> {
                 [Parameters.ClientId] = request.ClientId, [Parameters.RequestUri] = request.RequestUri
             }));
 
         if (await organizations.GetSoleMembershipOrgIdAsync(user.Id, ct) is not int orgId ||
-            await policy.GetEligiblePolicyAsync(user.Id, orgId) is not { } current)
+            !await auth.CanSignInAsync(user.Id))
             return await DenyAsync(context);
 
         var protector = protection.CreateProtector("StepWise.ConnectedApps.Consent").ToTimeLimitedDataProtector();
-        var binding = JsonSerializer.Serialize(new { request.RequestUri, user.Id, current });
+        var binding = JsonSerializer.Serialize(new { request.RequestUri, user.Id, orgId });
         if (!isPost)
             return new RazorComponentResult<Consent>(new {
                 Csrf = antiforgery.GetAndStoreTokens(context),
@@ -77,20 +72,18 @@ public class ConnectionEndpoints(
         if (form["decision"] != "approve")
             return Restart();
 
-        return await ApproveAsync(user.Id, current, ct);
+        return await ApproveAsync(user.Id, orgId, ct);
     }
 
-    private async Task<IResult> ApproveAsync(Guid userId, OrganizationSignInPolicy current, CancellationToken ct) {
+    private async Task<IResult> ApproveAsync(Guid userId, int orgId, CancellationToken ct) {
         var app = await applications.FindByClientIdAsync(registration.Client.Id, ct);
-        var grantId = await grants.ApproveAsync(app!.Id, userId, current.OrgId, ct);
+        var grantId = await grants.ApproveAsync(app!.Id, userId, orgId, ct);
         var identity = new ClaimsIdentity(Scheme);
         identity.SetClaim(Claims.Subject, userId.ToString())
-            .SetClaim(SWClaimTypes.Org, current.OrgId.ToString())
-            .SetClaim(Revision, current.Revision)
-            .SetClaim(Deadline, current.AccessUntil?.ToUnixTimeSeconds())
+            .SetClaim(SWClaimTypes.Org, orgId.ToString())
             .SetAuthorizationId(grantId.ToString())
             .SetResources(registration.Resource.AbsoluteUri)
-            .SetDestinations(claim => claim.Type is Claims.Subject or SWClaimTypes.Org or Revision ? [Destinations.AccessToken] : []);
+            .SetDestinations(claim => claim.Type is Claims.Subject or SWClaimTypes.Org ? [Destinations.AccessToken] : []);
         return Results.SignIn(new ClaimsPrincipal(identity), authenticationScheme: Scheme);
     }
 
@@ -114,29 +107,14 @@ public class ConnectionEndpoints(
             code.GetResources() is not [var resource] || resource != registration.Resource.AbsoluteUri ||
             !await grants.IsValidAsync(grantId, userId, orgId, registration.Client.Id, ct) ||
             !await organizations.HasMembershipAsync(userId, orgId, ct) ||
-            await policy.GetEligiblePolicyAsync(userId, orgId) is not { } current ||
-            current.Revision != code.GetClaim(Revision))
+            !await auth.CanSignInAsync(userId))
             return Error(Errors.InvalidGrant);
 
         return Results.SignIn(code, authenticationScheme: Scheme);
     }
 
-    // OpenIddict sets relative lifetimes when preparing each token, after endpoint sign-in.
-    internal static ValueTask CapExpiration(ProcessSignInContext context) {
-        if (context.Principal?.GetClaim(Deadline) is not { } value)
-            return default;
-
-        var deadline = DateTimeOffset.FromUnixTimeSeconds(long.Parse(value));
-        var token = context.AccessTokenPrincipal ?? context.AuthorizationCodePrincipal;
-        if (deadline <= context.Options.TimeProvider.GetUtcNow())
-            context.Reject(Errors.InvalidGrant);
-        else if (token?.GetExpirationDate() > deadline)
-            token.SetExpirationDate(deadline);
-        return default;
-    }
-
     public async Task<IResult> ListAsync(HttpContext context) {
-        var user = await policy.GetBrowserUserAsync(context);
+        var user = await auth.GetBrowserUserAsync(context);
         if (user is null)
             return Login("/connect/apps");
 
@@ -147,7 +125,7 @@ public class ConnectionEndpoints(
     }
 
     public async Task<IResult> DisconnectAsync(HttpContext context) {
-        if (await policy.GetBrowserUserAsync(context) is not { } user ||
+        if (await auth.GetBrowserUserAsync(context) is not { } user ||
             !await antiforgery.IsRequestValidAsync(context))
             return Results.BadRequest();
 
