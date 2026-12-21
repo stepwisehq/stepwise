@@ -52,17 +52,9 @@ builder.Services.AddStepWiseOrchestration();
 builder.Services.AddStepWiseMcp(builder.Configuration);
 builder.Services.AddStepWiseInference(builder.Configuration);
 builder.Services.AddStepWiseAssistant(builder.Configuration);
-
-var isMcpEnabled = builder.Configuration.GetValue<bool>("Mcp:Enabled");
-if (builder.Configuration.GetValue<bool>("ConnectedApps:Enabled")) {
-    if (isMcpEnabled)
-        throw new InvalidOperationException("Connected Apps cannot run with fixed-account MCP enabled.");
-
-    builder.Services.AddStepWiseConnectedApps(builder.Configuration.GetSection("ConnectedApps"), builder.Environment,
-        McpFeature.ResourcePath, new("stepwise-codex", "Codex", new("http://127.0.0.1/callback")));
-}
-
-if (isMcpEnabled)
+builder.Services.AddStepWiseConnectedApps(builder.Configuration, builder.Environment,
+    McpFeature.ResourcePath, new("stepwise-codex", "Codex", new("http://127.0.0.1/callback")));
+if (builder.Configuration.GetValue<bool>("Mcp:Enabled"))
     builder.Services.AddMcpServer().WithTools<PageSearchTool>().WithTools<PageReadTool>();
 
 var app = builder.Build();

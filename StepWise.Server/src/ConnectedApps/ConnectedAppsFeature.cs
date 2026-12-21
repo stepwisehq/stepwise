@@ -33,9 +33,15 @@ public static class ConnectedAppsFeature {
         return builder;
     }
 
-    public static void AddStepWiseConnectedApps(this IServiceCollection services, IConfigurationSection configuration,
+    public static IServiceCollection AddStepWiseConnectedApps(this IServiceCollection services, IConfiguration configuration,
         IHostEnvironment environment, string resourcePath, NativeClient client) {
-        if (!Uri.TryCreate(configuration["Issuer"], UriKind.Absolute, out var issuer) ||
+        var section = configuration.GetSection("ConnectedApps");
+        if (!section.GetValue<bool>("Enabled")) return services;
+
+        if (configuration.GetValue<bool>("Mcp:Enabled"))
+            throw new InvalidOperationException("Connected Apps cannot run with fixed-account MCP enabled.");
+
+        if (!Uri.TryCreate(section["Issuer"], UriKind.Absolute, out var issuer) ||
             issuer is not { Scheme: "https", PathAndQuery: "/", Fragment: "", UserInfo: "" })
             throw new InvalidOperationException("ConnectedApps:Issuer must be a root HTTPS URL.");
 
@@ -75,8 +81,9 @@ public static class ConnectedAppsFeature {
                 if (issuer.IsLoopback && (environment.IsDevelopment() || environment.IsEnvironment("Test")))
                     server.AddDevelopmentSigningCertificate().AddDevelopmentEncryptionCertificate();
                 else
-                    AddCertificates(server, configuration);
+                    AddCertificates(server, section);
             });
+        return services;
     }
 
     private static void AddCertificates(OpenIddictServerBuilder server, IConfigurationSection configuration) {
