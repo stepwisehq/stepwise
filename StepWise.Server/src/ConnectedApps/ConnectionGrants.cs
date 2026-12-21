@@ -28,6 +28,7 @@ public partial class ConnectionGrants(
             var connection = new ConnectionGrant { OrgId = orgId };
             await manager.PopulateAsync(connection, new OpenIddictAuthorizationDescriptor {
                 ApplicationId = applicationId.ToString(),
+                CreationDate = DateTimeOffset.UtcNow,
                 Subject = userId.ToString(),
                 Status = Statuses.Valid,
                 Type = AuthorizationTypes.Permanent
