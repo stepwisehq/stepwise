@@ -130,10 +130,16 @@ public static class ConnectedAppsFeature {
             },
             Requirements = { Requirements.Features.ProofKeyForCodeExchange }
         };
+
+        // Serialize replica startup even on first boot, when there is no client row to lock.
+        var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        await db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(hashtext('stepwise:connected-apps'))");
         if (await applications.FindByClientIdAsync(client.Id) is { } existing)
             await applications.UpdateAsync(existing, descriptor);
         else
             await applications.CreateAsync(descriptor);
+        await transaction.CommitAsync();
     }
 
     public static void UseConnectedApps(this WebApplication app) {
