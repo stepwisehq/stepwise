@@ -3,6 +3,7 @@ using OpenIddict.Abstractions;
 using OpenIddict.Core;
 using OpenIddict.EntityFrameworkCore.Models;
 using StepWise.Data.Models;
+using StepWise.Mcp;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 using static OpenIddict.Server.OpenIddictServerEvents;
 
@@ -16,10 +17,7 @@ public class ConnectionGrant : OpenIddictEntityFrameworkCoreAuthorization<Guid, 
     public int? OrgId { get; set; }
 }
 
-public record NativeClient(string Id, string Name, Uri Callback) {
-    public static NativeClient Codex { get; } = new("stepwise-codex", "Codex", new("http://127.0.0.1/callback"));
-}
-
+public record NativeClient(string Id, string Name, Uri Callback);
 public record ConnectedAppsRegistration(Uri Issuer, Uri Resource, NativeClient Client);
 
 public static class ConnectedAppsFeature {
@@ -37,7 +35,7 @@ public static class ConnectedAppsFeature {
     }
 
     public static ConnectedAppsRegistration? AddStepWiseConnectedApps(this IServiceCollection services, IConfiguration configuration,
-        IHostEnvironment environment, string resourcePath, NativeClient client) {
+        IHostEnvironment environment) {
         var section = configuration.GetSection("ConnectedApps");
         if (!section.GetValue<bool>("Enabled")) return null;
 
@@ -45,7 +43,8 @@ public static class ConnectedAppsFeature {
             issuer is not { Scheme: "https", PathAndQuery: "/", Fragment: "", UserInfo: "" })
             throw new InvalidOperationException("ConnectedApps:Issuer must be a root HTTPS URL.");
 
-        var registration = new ConnectedAppsRegistration(issuer, new(issuer, resourcePath), client);
+        var client = new NativeClient("stepwise-codex", "Codex", new("http://127.0.0.1/callback"));
+        var registration = new ConnectedAppsRegistration(issuer, new(issuer, McpFeature.ResourcePath), client);
         services.AddSingleton(registration);
         services.AddScoped<ConnectionGrants>();
         services.AddScoped<ConnectionEndpoints>();

@@ -51,8 +51,7 @@ builder.Services.AddStepWiseAuth(builder.Configuration);
 builder.Services.AddStepWiseOrchestration();
 builder.Services.AddStepWiseInference(builder.Configuration);
 builder.Services.AddStepWiseAssistant(builder.Configuration);
-var connectedApps = builder.Services.AddStepWiseConnectedApps(builder.Configuration, builder.Environment,
-    McpFeature.ResourcePath, NativeClient.Codex);
+var connectedApps = builder.Services.AddStepWiseConnectedApps(builder.Configuration, builder.Environment);
 builder.Services.AddStepWiseMcp(builder.Configuration, connectedApps)
     ?.WithTools<PageSearchTool>().WithTools<PageReadTool>();
 
