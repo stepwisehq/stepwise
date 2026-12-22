@@ -1,0 +1,36 @@
+@namespace StepWise.ConnectedApps
+@using Microsoft.AspNetCore.Antiforgery
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Connect @Client.Name to StepWise</title>
+</head>
+<body>
+    <main>
+        <h1>Connect @Client.Name to StepWise?</h1>
+        <p>Signed in as <strong>@Account</strong> in <strong>@OrgName</strong>.</p>
+        <p>@Client.Name can search and read published pages available to you at <code>@Resource</code>
+            for up to 15 minutes. It cannot renew access automatically.</p>
+        <form method="post" action="/connect/authorize">
+            <input type="hidden" name="@Csrf.FormFieldName" value="@Csrf.RequestToken" />
+            <input type="hidden" name="client_id" value="@Client.Id" />
+            <input type="hidden" name="request_uri" value="@RequestUri" />
+            <input type="hidden" name="interaction" value="@Interaction" />
+            <button name="decision" value="approve">Approve</button>
+            <button name="decision" value="deny">Deny</button>
+        </form>
+    </main>
+</body>
+</html>
+
+@code {
+    [Parameter] public required AntiforgeryTokenSet Csrf { get; set; }
+    [Parameter] public required NativeClient Client { get; set; }
+    [Parameter] public required Uri Resource { get; set; }
+    [Parameter] public required string Account { get; set; }
+    [Parameter] public required string OrgName { get; set; }
+    [Parameter] public required string RequestUri { get; set; }
+    [Parameter] public required string Interaction { get; set; }
+}

@@ -21,7 +21,7 @@ partial class StepWiseDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261213002910_SetupAccountApproval";
+    public override string LastMigrationId => "20261221015020_ConnectedApps";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -307,6 +307,433 @@ partial class StepWiseDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
+        modelBuilder.Entity("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreScope<System.Guid>", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("ConcurrencyToken")
+                    .IsConcurrencyToken()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("concurrency_token");
+
+                b.Property<string>("Description")
+                    .HasColumnType("text")
+                    .HasColumnName("description");
+
+                b.Property<string>("Descriptions")
+                    .HasColumnType("text")
+                    .HasColumnName("descriptions");
+
+                b.Property<string>("DisplayName")
+                    .HasColumnType("text")
+                    .HasColumnName("display_name");
+
+                b.Property<string>("DisplayNames")
+                    .HasColumnType("text")
+                    .HasColumnName("display_names");
+
+                b.Property<string>("Name")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("name");
+
+                b.Property<string>("Properties")
+                    .HasColumnType("text")
+                    .HasColumnName("properties");
+
+                b.Property<string>("Resources")
+                    .HasColumnType("text")
+                    .HasColumnName("resources");
+
+                b.HasKey("Id")
+                    .HasName("pk_open_iddict_scopes");
+
+                b.HasIndex("Name")
+                    .IsUnique()
+                    .HasDatabaseName("ix_open_iddict_scopes_name");
+
+                b.ToTable("open_iddict_scopes", t =>
+                    {
+                        t.Property("Id")
+                            .HasColumnName("id");
+
+                        t.Property("ConcurrencyToken")
+                            .HasColumnName("concurrency_token");
+
+                        t.Property("Description")
+                            .HasColumnName("description");
+
+                        t.Property("Descriptions")
+                            .HasColumnName("descriptions");
+
+                        t.Property("DisplayName")
+                            .HasColumnName("display_name");
+
+                        t.Property("DisplayNames")
+                            .HasColumnName("display_names");
+
+                        t.Property("Name")
+                            .HasColumnName("name");
+
+                        t.Property("Properties")
+                            .HasColumnName("properties");
+
+                        t.Property("Resources")
+                            .HasColumnName("resources");
+                    });
+            });
+
+        modelBuilder.Entity("StepWise.ConnectedApps.ConnectedApplication", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("ApplicationType")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("application_type");
+
+                b.Property<string>("ClientId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("client_id");
+
+                b.Property<string>("ClientSecret")
+                    .HasColumnType("text")
+                    .HasColumnName("client_secret");
+
+                b.Property<string>("ClientType")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("client_type");
+
+                b.Property<string>("ConcurrencyToken")
+                    .IsConcurrencyToken()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("concurrency_token");
+
+                b.Property<string>("ConsentType")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("consent_type");
+
+                b.Property<string>("DisplayName")
+                    .HasColumnType("text")
+                    .HasColumnName("display_name");
+
+                b.Property<string>("DisplayNames")
+                    .HasColumnType("text")
+                    .HasColumnName("display_names");
+
+                b.Property<string>("JsonWebKeySet")
+                    .HasColumnType("text")
+                    .HasColumnName("json_web_key_set");
+
+                b.Property<string>("Permissions")
+                    .HasColumnType("text")
+                    .HasColumnName("permissions");
+
+                b.Property<string>("PostLogoutRedirectUris")
+                    .HasColumnType("text")
+                    .HasColumnName("post_logout_redirect_uris");
+
+                b.Property<string>("Properties")
+                    .HasColumnType("text")
+                    .HasColumnName("properties");
+
+                b.Property<string>("RedirectUris")
+                    .HasColumnType("text")
+                    .HasColumnName("redirect_uris");
+
+                b.Property<string>("Requirements")
+                    .HasColumnType("text")
+                    .HasColumnName("requirements");
+
+                b.Property<string>("Settings")
+                    .HasColumnType("text")
+                    .HasColumnName("settings");
+
+                b.HasKey("Id")
+                    .HasName("pk_open_iddict_applications");
+
+                b.HasIndex("ClientId")
+                    .IsUnique()
+                    .HasDatabaseName("ix_open_iddict_applications_client_id");
+
+                b.ToTable("open_iddict_applications", t =>
+                    {
+                        t.Property("Id")
+                            .HasColumnName("id");
+
+                        t.Property("ApplicationType")
+                            .HasColumnName("application_type");
+
+                        t.Property("ClientId")
+                            .HasColumnName("client_id");
+
+                        t.Property("ClientSecret")
+                            .HasColumnName("client_secret");
+
+                        t.Property("ClientType")
+                            .HasColumnName("client_type");
+
+                        t.Property("ConcurrencyToken")
+                            .HasColumnName("concurrency_token");
+
+                        t.Property("ConsentType")
+                            .HasColumnName("consent_type");
+
+                        t.Property("DisplayName")
+                            .HasColumnName("display_name");
+
+                        t.Property("DisplayNames")
+                            .HasColumnName("display_names");
+
+                        t.Property("JsonWebKeySet")
+                            .HasColumnName("json_web_key_set");
+
+                        t.Property("Permissions")
+                            .HasColumnName("permissions");
+
+                        t.Property("PostLogoutRedirectUris")
+                            .HasColumnName("post_logout_redirect_uris");
+
+                        t.Property("Properties")
+                            .HasColumnName("properties");
+
+                        t.Property("RedirectUris")
+                            .HasColumnName("redirect_uris");
+
+                        t.Property("Requirements")
+                            .HasColumnName("requirements");
+
+                        t.Property("Settings")
+                            .HasColumnName("settings");
+                    });
+            });
+
+        modelBuilder.Entity("StepWise.ConnectedApps.ConnectedToken", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid?>("ApplicationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("application_id");
+
+                b.Property<Guid?>("AuthorizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("authorization_id");
+
+                b.Property<string>("ConcurrencyToken")
+                    .IsConcurrencyToken()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("concurrency_token");
+
+                b.Property<DateTime?>("CreationDate")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("creation_date");
+
+                b.Property<DateTime?>("ExpirationDate")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("expiration_date");
+
+                b.Property<string>("Payload")
+                    .HasColumnType("text")
+                    .HasColumnName("payload");
+
+                b.Property<string>("Properties")
+                    .HasColumnType("text")
+                    .HasColumnName("properties");
+
+                b.Property<DateTime?>("RedemptionDate")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("redemption_date");
+
+                b.Property<string>("ReferenceId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("reference_id");
+
+                b.Property<string>("Status")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("status");
+
+                b.Property<string>("Subject")
+                    .HasMaxLength(400)
+                    .HasColumnType("character varying(400)")
+                    .HasColumnName("subject");
+
+                b.Property<string>("Type")
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)")
+                    .HasColumnName("type");
+
+                b.HasKey("Id")
+                    .HasName("pk_open_iddict_tokens");
+
+                b.HasIndex("AuthorizationId")
+                    .HasDatabaseName("ix_open_iddict_tokens_authorization_id");
+
+                b.HasIndex("ReferenceId")
+                    .IsUnique()
+                    .HasDatabaseName("ix_open_iddict_tokens_reference_id");
+
+                b.HasIndex("ApplicationId", "Status", "Subject", "Type")
+                    .HasDatabaseName("ix_open_iddict_tokens_application_id_status_subject_type");
+
+                b.ToTable("open_iddict_tokens", t =>
+                    {
+                        t.Property("Id")
+                            .HasColumnName("id");
+
+                        t.Property("ApplicationId")
+                            .HasColumnName("application_id");
+
+                        t.Property("AuthorizationId")
+                            .HasColumnName("authorization_id");
+
+                        t.Property("ConcurrencyToken")
+                            .HasColumnName("concurrency_token");
+
+                        t.Property("CreationDate")
+                            .HasColumnName("creation_date");
+
+                        t.Property("ExpirationDate")
+                            .HasColumnName("expiration_date");
+
+                        t.Property("Payload")
+                            .HasColumnName("payload");
+
+                        t.Property("Properties")
+                            .HasColumnName("properties");
+
+                        t.Property("RedemptionDate")
+                            .HasColumnName("redemption_date");
+
+                        t.Property("ReferenceId")
+                            .HasColumnName("reference_id");
+
+                        t.Property("Status")
+                            .HasColumnName("status");
+
+                        t.Property("Subject")
+                            .HasColumnName("subject");
+
+                        t.Property("Type")
+                            .HasColumnName("type");
+                    });
+            });
+
+        modelBuilder.Entity("StepWise.ConnectedApps.ConnectionGrant", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid?>("ApplicationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("application_id");
+
+                b.Property<string>("ConcurrencyToken")
+                    .IsConcurrencyToken()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("concurrency_token");
+
+                b.Property<DateTime?>("CreationDate")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("creation_date");
+
+                b.Property<int?>("OrgId")
+                    .HasColumnType("integer")
+                    .HasColumnName("org_id");
+
+                b.Property<string>("Properties")
+                    .HasColumnType("text")
+                    .HasColumnName("properties");
+
+                b.Property<string>("Scopes")
+                    .HasColumnType("text")
+                    .HasColumnName("scopes");
+
+                b.Property<string>("Status")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("status");
+
+                b.Property<string>("Subject")
+                    .HasMaxLength(400)
+                    .HasColumnType("character varying(400)")
+                    .HasColumnName("subject");
+
+                b.Property<string>("Type")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("type");
+
+                b.HasKey("Id")
+                    .HasName("pk_open_iddict_authorizations");
+
+                b.HasIndex("OrgId")
+                    .HasDatabaseName("ix_open_iddict_authorizations_org_id");
+
+                b.HasIndex("ApplicationId", "Subject", "OrgId")
+                    .IsUnique()
+                    .HasDatabaseName("ux_active_connection")
+                    .HasFilter("type = 'permanent' AND status = 'valid'");
+
+                b.HasIndex("ApplicationId", "Status", "Subject", "Type")
+                    .HasDatabaseName("ix_open_iddict_authorizations_application_id_status_subject_ty");
+
+                b.ToTable("open_iddict_authorizations", t =>
+                    {
+                        t.HasCheckConstraint("ck_permanent_connection", "type <> 'permanent' OR (org_id IS NOT NULL AND application_id IS NOT NULL AND subject IS NOT NULL)");
+
+                        t.Property("Id")
+                            .HasColumnName("id");
+
+                        t.Property("ApplicationId")
+                            .HasColumnName("application_id");
+
+                        t.Property("ConcurrencyToken")
+                            .HasColumnName("concurrency_token");
+
+                        t.Property("CreationDate")
+                            .HasColumnName("creation_date");
+
+                        t.Property("OrgId")
+                            .HasColumnName("org_id");
+
+                        t.Property("Properties")
+                            .HasColumnName("properties");
+
+                        t.Property("Scopes")
+                            .HasColumnName("scopes");
+
+                        t.Property("Status")
+                            .HasColumnName("status");
+
+                        t.Property("Subject")
+                            .HasColumnName("subject");
+
+                        t.Property("Type")
+                            .HasColumnName("type");
+                    });
+            });
+
         modelBuilder.Entity("StepWise.Data.Models.ApplicationUser", b =>
             {
                 b.Property<Guid>("Id")
@@ -317,10 +744,6 @@ partial class StepWiseDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("AccessFailedCount")
                     .HasColumnType("integer")
                     .HasColumnName("access_failed_count");
-
-                b.Property<bool>("IsAccountApproved")
-                    .HasColumnType("boolean")
-                    .HasColumnName("is_account_approved");
 
                 b.Property<string>("AvatarUrl")
                     .HasColumnType("text")
@@ -339,6 +762,10 @@ partial class StepWiseDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("EmailConfirmed")
                     .HasColumnType("boolean")
                     .HasColumnName("email_confirmed");
+
+                b.Property<bool>("IsAccountApproved")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_account_approved");
 
                 b.Property<bool>("IsSysAdmin")
                     .HasColumnType("boolean")
@@ -412,9 +839,6 @@ partial class StepWiseDbContextModelSnapshot : ModelSnapshot
                         t.Property("AccessFailedCount")
                             .HasColumnName("access_failed_count");
 
-                        t.Property("IsAccountApproved")
-                            .HasColumnName("is_account_approved");
-
                         t.Property("AvatarUrl")
                             .HasColumnName("avatar_url");
 
@@ -426,6 +850,9 @@ partial class StepWiseDbContextModelSnapshot : ModelSnapshot
 
                         t.Property("EmailConfirmed")
                             .HasColumnName("email_confirmed");
+
+                        t.Property("IsAccountApproved")
+                            .HasColumnName("is_account_approved");
 
                         t.Property("IsSysAdmin")
                             .HasColumnName("is_sys_admin");
@@ -3419,6 +3846,39 @@ partial class StepWiseDbContextModelSnapshot : ModelSnapshot
                     .HasConstraintName("fk_user_tokens_users_user_id");
             });
 
+        modelBuilder.Entity("StepWise.ConnectedApps.ConnectedToken", b =>
+            {
+                b.HasOne("StepWise.ConnectedApps.ConnectedApplication", "Application")
+                    .WithMany("Tokens")
+                    .HasForeignKey("ApplicationId")
+                    .HasConstraintName("fk_open_iddict_tokens_open_iddict_applications_application_id");
+
+                b.HasOne("StepWise.ConnectedApps.ConnectionGrant", "Authorization")
+                    .WithMany("Tokens")
+                    .HasForeignKey("AuthorizationId")
+                    .HasConstraintName("fk_open_iddict_tokens_open_iddict_authorizations_authorization");
+
+                b.Navigation("Application");
+
+                b.Navigation("Authorization");
+            });
+
+        modelBuilder.Entity("StepWise.ConnectedApps.ConnectionGrant", b =>
+            {
+                b.HasOne("StepWise.ConnectedApps.ConnectedApplication", "Application")
+                    .WithMany("Authorizations")
+                    .HasForeignKey("ApplicationId")
+                    .HasConstraintName("fk_open_iddict_authorizations_open_iddict_applications_applica");
+
+                b.HasOne("StepWise.Data.Models.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrgId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_open_iddict_authorizations_orgs_org_id");
+
+                b.Navigation("Application");
+            });
+
         modelBuilder.Entity("StepWise.Data.Models.ApplicationUser", b =>
             {
                 b.HasOne("StepWise.Data.Models.Organization", "Org")
@@ -3948,6 +4408,18 @@ partial class StepWiseDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Reviewer");
 
                 b.Navigation("Submitter");
+            });
+
+        modelBuilder.Entity("StepWise.ConnectedApps.ConnectedApplication", b =>
+            {
+                b.Navigation("Authorizations");
+
+                b.Navigation("Tokens");
+            });
+
+        modelBuilder.Entity("StepWise.ConnectedApps.ConnectionGrant", b =>
+            {
+                b.Navigation("Tokens");
             });
 
         modelBuilder.Entity("StepWise.Data.Models.ApplicationUser", b =>

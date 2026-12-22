@@ -17,6 +17,12 @@ public class OrganizationService(StepWiseDbContext db, DocumentationProvisioner 
         return organizationIds.Count == 1 ? organizationIds[0] : null;
     }
 
+    public Task<bool> HasMembershipAsync(Guid userId, int orgId, CancellationToken ct) =>
+        db.UserOrgMemberships.AnyAsync(m => m.UserId == userId && m.OrgId == orgId, ct);
+
+    public Task<string> GetNameAsync(int orgId, CancellationToken ct) =>
+        db.Orgs.Where(org => org.Id == orgId).Select(org => org.Name).SingleAsync(ct);
+
     public async Task<Organization> CreateOrg(OrgCreateDto dto) {
         await using var transaction = await db.Database.UseExistingOrNewTransaction();
         var org = new Organization {

@@ -1,4 +1,5 @@
 using StepWise.Auth;
+using StepWise.ConnectedApps;
 using StepWise.Data;
 using StepWise.Pages;
 using StepWise.Plugins;
@@ -11,6 +12,7 @@ public static class ApplicationInitialization
     {
         await app.InitializePluginsAsync();
         await app.InitializeDatabaseAsync();
+        await app.InitializeConnectedAppsAsync();
         await app.InitializeDevelopmentUsersAsync();
         await app.InitializeDocumentationAsync();
     }

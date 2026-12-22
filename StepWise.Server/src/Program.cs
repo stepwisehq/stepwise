@@ -3,6 +3,7 @@ using StepWise.Api;
 using StepWise.Assistant;
 using StepWise.Auth;
 using StepWise.Configuration.Options;
+using StepWise.ConnectedApps;
 using StepWise.Data;
 using StepWise.Documents;
 using StepWise.Extensibility;
@@ -51,6 +52,8 @@ builder.Services.AddStepWiseOrchestration();
 builder.Services.AddStepWiseMcp(builder.Configuration);
 builder.Services.AddStepWiseInference(builder.Configuration);
 builder.Services.AddStepWiseAssistant(builder.Configuration);
+builder.Services.AddStepWiseConnectedApps(builder.Configuration, builder.Environment,
+    McpFeature.ResourcePath, new("stepwise-codex", "Codex", new("http://127.0.0.1/callback")));
 if (builder.Configuration.GetValue<bool>("Mcp:Enabled"))
     builder.Services.AddMcpServer().WithTools<PageSearchTool>().WithTools<PageReadTool>();
 
@@ -69,6 +72,7 @@ if (enableDevelopmentEndpoints) {
     app.UseDeveloperExceptionPage();
 }
 app.UseForwardedHeaders();
+app.UseConnectedApps();
 if (enableDevelopmentEndpoints) {
     app.UseMigrationsEndPoint();
     app.UseStepWiseOpenApi();
@@ -84,6 +88,7 @@ app.UseAuthorization();
 app.UseMcpContext();
 
 app.MapControllers();
+app.MapConnectedApps();
 app.MapDocuments();
 app.MapPages();
 app.MapStepWiseMcp();

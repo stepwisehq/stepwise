@@ -1,0 +1,31 @@
+@namespace StepWise.ConnectedApps
+@using Microsoft.AspNetCore.Antiforgery
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Connected apps · StepWise</title>
+</head>
+<body>
+    <main>
+        <h1>Connected apps</h1>
+        @if (Apps.Count == 0) {
+            <p>No connected apps.</p>
+        }
+        @foreach (var app in Apps) {
+            <form method="post" action="/connect/disconnect">
+                <input type="hidden" name="@Csrf.FormFieldName" value="@Csrf.RequestToken" />
+                <input type="hidden" name="grantId" value="@app.Id" />
+                <strong>@app.AppName</strong> · @app.OrgName
+                <button>Disconnect all devices</button>
+            </form>
+        }
+    </main>
+</body>
+</html>
+
+@code {
+    [Parameter] public required AntiforgeryTokenSet Csrf { get; set; }
+    [Parameter] public required List<ConnectedAppConnection> Apps { get; set; }
+}
