@@ -15,22 +15,30 @@ the SDK or transport.
 
 ## Server setup
 
-MCP is disabled by default. Configure these startup settings in application
-configuration or with the `SW_` environment prefix:
+MCP is off by default (`/mcp` returns 404). Follow the [Connected Apps
+setup](../ConnectedApps/README.md) for certificates, proxy trust and logging,
+then configure the server and restart it:
 
 ```text
+SW_ConnectedApps__Enabled=true
+SW_ConnectedApps__Issuer=https://stepwise.example/
 SW_Mcp__Enabled=true
-SW_Mcp__UserId=<existing user GUID>
-SW_Mcp__OrganizationId=<existing organization integer ID>
 ```
 
-Choose an existing user with access to the selected organization. The normal
-claims factory loads current permissions on every HTTP request. Incoming cookies,
-identity headers, and `x-sw-org-id` cannot select a different MCP user or organization.
+Use one public HTTPS origin for the UI, authorization server and resource.
+Forward `/mcp`, including the Authorization header, and `/.well-known/`.
+A POST without credentials returns 401 with a Bearer challenge pointing to
+`/.well-known/oauth-protected-resource/mcp`. If supplied, Origin must match
+the configured issuer origin. Do not log authorization headers or login URLs.
 
-All callers use this configured account **without MCP authentication**. Enablement
-is independent of the environment and Debug/Release configuration. Disabled `/mcp`
-requests return 404. Restart the server after changing settings.
+Every MCP request requires an access token for this resource and a valid
+connection. The current user must still be eligible and belong to the bound
+organization (otherwise 403). Permissions are loaded afresh, restricted to
+that organization. Neither cookies nor `x-sw-org-id` can switch it. Removing
+membership blocks use but does not disconnect the app; restoring membership
+can restore access until expiry. To roll back, disable MCP, not authentication.
+Starting MCP without Connected Apps is an error. Remove any old fixed-account
+settings; they no longer select an identity.
 
 Browser links default to the request's scheme, host, and base path. If the UI is
 hosted separately, set the optional application-wide `UiBaseUrl`, for example
@@ -48,57 +56,37 @@ using the existing [HTTP link generator](../Api/HttpLinkGenerator.cs), which
 resolves the origin internally. Callers supply the organization, workspace, and page IDs. Each tool
 serializes the generated URI without changing it.
 
-Missing/invalid MCP identity settings prevent startup when enabled; an invalid
-application-wide `UiBaseUrl` prevents startup if supplied. A missing user or
-organization produces a server configuration error on requests. An existing user
-without current organization access receives a tool permission error; there is
-no administrator or first-account fallback.
-
 ## Codex setup
 
-Follow the [official Codex MCP documentation](https://developers.openai.com/codex/mcp).
-Add this to the Codex host's MCP configuration:
+For Codex CLI 0.162.1, use the seeded public client in the CLI's
+[configuration](https://developers.openai.com/codex/mcp):
 
 ```toml
 [mcp_servers.stepwise]
-url = "https://your-stepwise-api.example/mcp"
+url = "https://stepwise.example/mcp"
+
+[mcp_servers.stepwise.oauth]
+client_id = "stepwise-codex"
+callback_url = "http://127.0.0.1/callback"
 ```
 
-No authentication headers or MCP login are needed. The URL must be reachable from
-the actual Codex host, with a certificate that host trusts. For a remote development
-machine, use an existing forwarded endpoint if localhost points at a different host.
+Run `codex mcp login stepwise`, sign in and approve. The browser and CLI
+must trust the HTTPS origin, and the browser must reach the CLI's temporary
+loopback port. The CLI supplies the resource automatically; do not add
+`oauth_resource`, scopes or a secret. Approval requires exactly one current
+membership. The organization is shown, not selected.
 
-For Aspire development, start the worktree with `aspire start --isolated
---apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive`, wait for
-`server` and `ui`, and use `aspire describe --format Json --apphost
-StepWise.AppHost/StepWise.AppHost.csproj --non-interactive` to discover allocated
-API and UI URLs. Select IDs from the running application/database. Configure MCP
-for the server, then restart that resource. See the repository startup guide for
-search enablement and resource lifecycle commands.
+Repeat login after 15 minutes. To revoke access for all devices on that
+connection, use **Disconnect all devices** at `/connect/apps`. Signing out
+of the browser or clearing local CLI credentials does not revoke the grant.
+The optional Aspire Inspector is not a registered OAuth client.
 
-## MCP Inspector
-
-The AppHost includes an explicitly started `mcp-inspector` resource in run mode.
-Install workspace dependencies with `pnpm install`, enable MCP as described above,
-then start Inspector from the Aspire dashboard or with:
-
-```bash
-aspire resource mcp-inspector start --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
-aspire wait mcp-inspector --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
-```
-
-Open the resource's `http` endpoint, connect to the preconfigured server, and open
-**Tools** to inspect or invoke `search_pages` and `get_page`. The root `mcp:inspect` script runs
-the pinned Inspector package; Aspire supplies the server endpoint and Node's
-development certificate trust. Inspector's HTTP, sandbox, and app-origin listeners
-use separate Aspire-allocated, proxyless ports so its origin checks use the same
-port the browser visits. Its API-token protection remains enabled; secrets stay
-in memory for this development session, and browser auto-opening is disabled.
-
-Inspector does not enable MCP or choose a user for the server. Stop it independently
-using `aspire resource mcp-inspector stop --apphost
-StepWise.AppHost/StepWise.AppHost.csproj --non-interactive`. It is not added when
-publishing the AppHost.
+For [isolated Aspire development](../../../README.md#run-the-distributed-app),
+wait for the server and UI, then use the allocated HTTPS **UI** origin
+(including port) for both the issuer and the CLI URL. Vite proxies MCP and
+OAuth. Set the server's startup settings in its ignored `appsettings.Local.json`
+(without the `SW_` prefix), restart the server resource and use a development
+persona. Update the origin when Aspire allocates new ports.
 
 ## Tool contract
 
@@ -161,5 +149,5 @@ fetched or resolved by the tool, and content is not silently truncated.
 To verify a client connection, discover tools by name, search for known ordinary
 pages and runbooks, pass a returned `id` to `get_page`, and inspect its content and
 publication revision. Open the returned `url` in a browser signed into StepWise.
-MCP's fixed account does not sign the browser in. Title-only search matches may
+MCP authentication does not sign the browser in. Title-only search matches may
 include unpublished pages; `get_page` clearly reports that they are unpublished.

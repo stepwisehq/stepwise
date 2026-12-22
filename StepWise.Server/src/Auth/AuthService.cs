@@ -37,9 +37,14 @@ public class AuthService(
             : null;
     }
 
-    public async Task<bool> CanSignInAsync(Guid userId) {
+    public async Task<bool> CanSignInAsync(Guid userId) => await GetEligibleUserAsync(userId) is not null;
+
+    public async Task<ClaimsPrincipal?> GetEligiblePrincipalAsync(Guid userId) =>
+        await GetEligibleUserAsync(userId) is { } user ? await signIn.CreateUserPrincipalAsync(user) : null;
+
+    private async Task<ApplicationUser?> GetEligibleUserAsync(Guid userId) {
         var user = await userM.FindByIdAsync(userId.ToString());
-        return user is not null && await signIn.CanSignInAsync(user) && !await userM.IsLockedOutAsync(user);
+        return user is not null && await signIn.CanSignInAsync(user) && !await userM.IsLockedOutAsync(user) ? user : null;
     }
 
     public async Task<ClaimsPrincipal> GetClaimsPrincipalFor(Guid userId) {

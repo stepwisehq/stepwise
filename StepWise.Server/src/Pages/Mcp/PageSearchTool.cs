@@ -23,7 +23,7 @@ public partial class PageSearchTool(PageService pages, IOrgAccessor organization
             results = await pages.Search(organization.Id, query.Trim(), cancellationToken);
         }
         catch (UnauthorizedAccessException) {
-            throw new McpException("The configured StepWise user does not have permission to search this organization.");
+            throw new McpException("You do not have permission to search this organization.");
         }
 
         return new(results.Select(page => ToResult(page, pages.GetUrl(page.OrgId, page.WorkspaceId, page.PageId))).ToList());

@@ -264,24 +264,11 @@ Only capture needs a running server. Generation and frontend CI compare against 
 
 ### MCP
 
-Enable the read-only `search_pages` tool and connect Codex using the
-[MCP setup guide](StepWise.Server/src/Mcp/README.md). All MCP callers use one configured
-existing user and organization without MCP authentication.
-
-MCP Inspector is an optional Aspire resource. After enabling MCP and running
-`pnpm install` at the repository root, start it from the dashboard or CLI:
-
-```bash
-aspire resource mcp-inspector start --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
-aspire wait mcp-inspector --apphost StepWise.AppHost/StepWise.AppHost.csproj --non-interactive
-```
-
-Open its `http` endpoint in the dashboard, connect to the preconfigured StepWise
-server, and select **Tools**. Aspire supplies the MCP URL, certificate trust, and
-allocated ports. Inspector requires Node.js 22.19+ on the Node 22 line and uses
-the version pinned in the root package. It starts only when requested and can be
-stopped independently with `aspire resource mcp-inspector stop --apphost
-StepWise.AppHost/StepWise.AppHost.csproj --non-interactive`.
+[MCP setup and Codex login](StepWise.Server/src/Mcp/README.md) covers the
+read-only `search_pages` and `get_page` tools. MCP is off by default and
+requires [Connected Apps](StepWise.Server/src/ConnectedApps/README.md).
+Each caller signs in and approves access for one organization. Access expires
+after 15 minutes and cannot be renewed automatically.
 
 ### Tests
 

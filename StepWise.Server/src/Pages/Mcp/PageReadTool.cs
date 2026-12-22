@@ -20,7 +20,7 @@ public class PageReadTool(PageService pages, DocService docs, IOrgAccessor organ
         try {
             page = await pages.Get(organization.Id, pageId, cancellationToken);
         } catch (UnauthorizedAccessException) {
-            throw new McpException("The configured StepWise user does not have permission to read this page.");
+            throw new McpException("You do not have permission to read this page.");
         }
 
         if (page is null) throw new McpException("Page not found.");

@@ -49,13 +49,11 @@ builder.Services.AddStepWisePages();
 builder.Services.AddStepWiseSecrets();
 builder.Services.AddStepWiseAuth(builder.Configuration);
 builder.Services.AddStepWiseOrchestration();
-builder.Services.AddStepWiseMcp(builder.Configuration);
 builder.Services.AddStepWiseInference(builder.Configuration);
 builder.Services.AddStepWiseAssistant(builder.Configuration);
-builder.Services.AddStepWiseConnectedApps(builder.Configuration, builder.Environment,
-    McpFeature.ResourcePath, new("stepwise-codex", "Codex", new("http://127.0.0.1/callback")));
-if (builder.Configuration.GetValue<bool>("Mcp:Enabled"))
-    builder.Services.AddMcpServer().WithTools<PageSearchTool>().WithTools<PageReadTool>();
+var connectedApps = builder.Services.AddStepWiseConnectedApps(builder.Configuration, builder.Environment);
+builder.Services.AddStepWiseMcp(builder.Configuration, connectedApps)
+    ?.WithTools<PageSearchTool>().WithTools<PageReadTool>();
 
 var app = builder.Build();
 
@@ -81,8 +79,8 @@ if (enableDevelopmentEndpoints) {
 await app.InitializeApplicationAsync();
 
 app.UseRouting();
-app.UseOrganizationContext();
-app.UseCors("Any");
+app.UseMcpOrigin();
+app.UseStepWiseApiDefaults();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseMcpContext();

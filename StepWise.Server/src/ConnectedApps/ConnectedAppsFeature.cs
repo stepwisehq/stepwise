@@ -3,6 +3,7 @@ using OpenIddict.Abstractions;
 using OpenIddict.Core;
 using OpenIddict.EntityFrameworkCore.Models;
 using StepWise.Data.Models;
+using StepWise.Mcp;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 using static OpenIddict.Server.OpenIddictServerEvents;
 
@@ -33,19 +34,17 @@ public static class ConnectedAppsFeature {
         return builder;
     }
 
-    public static IServiceCollection AddStepWiseConnectedApps(this IServiceCollection services, IConfiguration configuration,
-        IHostEnvironment environment, string resourcePath, NativeClient client) {
+    public static ConnectedAppsRegistration? AddStepWiseConnectedApps(this IServiceCollection services, IConfiguration configuration,
+        IHostEnvironment environment) {
         var section = configuration.GetSection("ConnectedApps");
-        if (!section.GetValue<bool>("Enabled")) return services;
-
-        if (configuration.GetValue<bool>("Mcp:Enabled"))
-            throw new InvalidOperationException("Connected Apps cannot run with fixed-account MCP enabled.");
+        if (!section.GetValue<bool>("Enabled")) return null;
 
         if (!Uri.TryCreate(section["Issuer"], UriKind.Absolute, out var issuer) ||
             issuer is not { Scheme: "https", PathAndQuery: "/", Fragment: "", UserInfo: "" })
             throw new InvalidOperationException("ConnectedApps:Issuer must be a root HTTPS URL.");
 
-        var registration = new ConnectedAppsRegistration(issuer, new(issuer, resourcePath), client);
+        var client = new NativeClient("stepwise-codex", "Codex", new("http://127.0.0.1/callback"));
+        var registration = new ConnectedAppsRegistration(issuer, new(issuer, McpFeature.ResourcePath), client);
         services.AddSingleton(registration);
         services.AddScoped<ConnectionGrants>();
         services.AddScoped<ConnectionEndpoints>();
@@ -83,7 +82,7 @@ public static class ConnectedAppsFeature {
                 else
                     AddCertificates(server, section);
             });
-        return services;
+        return registration;
     }
 
     private static void AddCertificates(OpenIddictServerBuilder server, IConfigurationSection configuration) {
