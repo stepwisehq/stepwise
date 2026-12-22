@@ -52,10 +52,9 @@ builder.Services.AddStepWiseOrchestration();
 builder.Services.AddStepWiseInference(builder.Configuration);
 builder.Services.AddStepWiseAssistant(builder.Configuration);
 var connectedApps = builder.Services.AddStepWiseConnectedApps(builder.Configuration, builder.Environment,
-    McpFeature.ResourcePath, new("stepwise-codex", "Codex", new("http://127.0.0.1/callback")));
-var isMcpEnabled = builder.Configuration.GetValue<bool>("Mcp:Enabled");
-if (isMcpEnabled)
-    builder.Services.AddStepWiseMcp(connectedApps).WithTools<PageSearchTool>().WithTools<PageReadTool>();
+    McpFeature.ResourcePath, NativeClient.Codex);
+builder.Services.AddStepWiseMcp(builder.Configuration, connectedApps)
+    ?.WithTools<PageSearchTool>().WithTools<PageReadTool>();
 
 var app = builder.Build();
 
@@ -81,11 +80,8 @@ if (enableDevelopmentEndpoints) {
 await app.InitializeApplicationAsync();
 
 app.UseRouting();
-app.UseMcpOrigin(isMcpEnabled ? connectedApps : null);
-app.UseWhen(context => !context.IsMcpRequest(), branch => {
-    branch.UseOrganizationContext();
-    branch.UseCors("Any");
-});
+app.UseMcpOrigin();
+app.UseStepWiseApiDefaults();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseMcpContext();
@@ -94,8 +90,7 @@ app.MapControllers();
 app.MapConnectedApps();
 app.MapDocuments();
 app.MapPages();
-if (isMcpEnabled)
-    app.MapStepWiseMcp();
+app.MapStepWiseMcp();
 app.MapAssistant();
 app.MapDefaultEndpoints();
 app.MapFallbackToFile("index.html");

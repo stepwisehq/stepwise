@@ -11,9 +11,12 @@ using ProtoBuf.Grpc.Server;
 using StepWise.Configuration.Options;
 using StepWise.FluentValidation;
 using StepWise.OpenApi;
+using StepWise.Organizations;
 using StepWise.Server;
 
 namespace StepWise.Api;
+
+public record SkipApiDefaults;
 
 public static class ApiConfiguration {
     public static IServiceCollection AddStepWiseApi(this IServiceCollection services) {
@@ -68,6 +71,13 @@ public static class ApiConfiguration {
         });
 
         return services;
+    }
+
+    public static void UseStepWiseApiDefaults(this IApplicationBuilder app) {
+        app.UseWhen(context => context.GetEndpoint()?.Metadata.GetMetadata<SkipApiDefaults>() is null, branch => {
+            branch.UseOrganizationContext();
+            branch.UseCors("Any");
+        });
     }
 
     public static IApplicationBuilder UseStepWiseOpenApi(this WebApplication app) {

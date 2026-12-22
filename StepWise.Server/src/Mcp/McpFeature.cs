@@ -3,6 +3,7 @@ using ModelContextProtocol.AspNetCore;
 using ModelContextProtocol.AspNetCore.Authentication;
 using OpenIddict.Abstractions;
 using OpenIddict.Validation.AspNetCore;
+using StepWise.Api;
 using StepWise.ConnectedApps;
 using StepWise.Security;
 using StepWise.Server;
@@ -16,10 +17,13 @@ public static class McpFeature {
     private const string MetadataPath = "/.well-known/oauth-protected-resource" + ResourcePath;
     private const string Scheme = McpAuthenticationDefaults.AuthenticationScheme;
 
-    public static IMcpServerBuilder AddStepWiseMcp(this IServiceCollection services, ConnectedAppsRegistration? registration) {
+    public static IMcpServerBuilder? AddStepWiseMcp(this IServiceCollection services, IConfiguration configuration,
+        ConnectedAppsRegistration? registration) {
+        if (!configuration.GetValue<bool>("Mcp:Enabled")) return null;
         if (registration is null)
             throw new InvalidOperationException("Mcp:Enabled requires ConnectedApps:Enabled.");
 
+        services.AddSingleton(new McpEndpoint(registration.Issuer));
         services.AddOpenIddict().AddValidation(validation => {
             validation.UseLocalServer();
             validation.AddAudiences(registration.Resource.AbsoluteUri)
@@ -45,13 +49,14 @@ public static class McpFeature {
             .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless);
     }
 
-    public static void UseMcpOrigin(this WebApplication app, ConnectedAppsRegistration? registration) {
-        var origin = registration?.Issuer.GetLeftPart(UriPartial.Authority);
+    public static void UseMcpOrigin(this WebApplication app) {
+        var issuer = app.Services.GetService<McpEndpoint>()?.Issuer;
+        var origin = issuer?.GetLeftPart(UriPartial.Authority);
         app.Use(async (context, next) => {
             var request = context.Request;
             if (request.Path.StartsWithSegments(ResourcePath) || request.Path == MetadataPath) {
-                if (registration is null || !request.IsHttps ||
-                    !string.Equals(request.Host.Value, registration.Issuer.Authority, StringComparison.OrdinalIgnoreCase)) {
+                if (issuer is null || !request.IsHttps ||
+                    !string.Equals(request.Host.Value, issuer.Authority, StringComparison.OrdinalIgnoreCase)) {
                     context.Response.StatusCode = StatusCodes.Status404NotFound;
                     return;
                 }
@@ -65,15 +70,17 @@ public static class McpFeature {
         });
     }
 
-    public static bool IsMcpRequest(this HttpContext context) =>
-        context.GetEndpoint()?.Metadata.GetMetadata<McpEndpoint>() is not null;
-
     public static void UseMcpContext(this IApplicationBuilder app) {
-        app.UseWhen(context => context.IsMcpRequest(), branch => branch.UseMiddleware<McpContext>());
+        app.UseWhen(context => context.GetEndpoint()?.Metadata.GetMetadata<McpEndpoint>() is not null,
+            branch => branch.UseMiddleware<McpContext>());
     }
 
     public static void MapStepWiseMcp(this IEndpointRouteBuilder app) {
-        var group = app.MapGroup(ResourcePath).WithMetadata(new McpEndpoint()).RequireAuthorization(Scheme);
+        if (app.ServiceProvider.GetService<McpEndpoint>() is not { } endpoint) return;
+
+        var group = app.MapGroup(ResourcePath)
+            .WithMetadata(endpoint, new SkipApiDefaults())
+            .RequireAuthorization(Scheme);
         group.MapMcp();
 
         // Stateless transport maps only POST. Codex also probes GET for the challenge.
@@ -86,7 +93,7 @@ public static class McpFeature {
         }).ExcludeFromDescription();
     }
 
-    private record McpEndpoint;
+    private record McpEndpoint(Uri Issuer);
 
     private class McpContext(RequestDelegate next) {
         public async Task InvokeAsync(HttpContext context, ConnectedAppsRegistration registration, ConnectionGrants grants,

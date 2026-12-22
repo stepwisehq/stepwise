@@ -16,7 +16,10 @@ public class ConnectionGrant : OpenIddictEntityFrameworkCoreAuthorization<Guid, 
     public int? OrgId { get; set; }
 }
 
-public record NativeClient(string Id, string Name, Uri Callback);
+public record NativeClient(string Id, string Name, Uri Callback) {
+    public static NativeClient Codex { get; } = new("stepwise-codex", "Codex", new("http://127.0.0.1/callback"));
+}
+
 public record ConnectedAppsRegistration(Uri Issuer, Uri Resource, NativeClient Client);
 
 public static class ConnectedAppsFeature {
