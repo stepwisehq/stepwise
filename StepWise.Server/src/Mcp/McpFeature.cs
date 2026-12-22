@@ -1,65 +1,117 @@
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
+using Microsoft.AspNetCore.Authentication;
 using ModelContextProtocol.AspNetCore;
+using ModelContextProtocol.AspNetCore.Authentication;
+using OpenIddict.Abstractions;
+using OpenIddict.Validation.AspNetCore;
+using StepWise.ConnectedApps;
+using StepWise.Security;
 using StepWise.Server;
 using StepWise.Services;
-using StepWise.Data.Models;
+using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace StepWise.Mcp;
 
 public static class McpFeature {
     public const string ResourcePath = "/mcp";
+    private const string MetadataPath = "/.well-known/oauth-protected-resource" + ResourcePath;
+    private const string Scheme = McpAuthenticationDefaults.AuthenticationScheme;
 
-    public static IServiceCollection AddStepWiseMcp(this IServiceCollection services, IConfiguration configuration) {
-        services.AddOptions<McpOptions>()
-            .Bind(configuration.GetSection("Mcp"))
-            .Validate(options => !options.Enabled || options.UserId != Guid.Empty, "Mcp:UserId must identify an existing user.")
-            .Validate(options => !options.Enabled || options.OrganizationId > 0, "Mcp:OrganizationId must identify an existing organization.")
-            .ValidateOnStart();
+    public static IMcpServerBuilder AddStepWiseMcp(this IServiceCollection services, ConnectedAppsRegistration? registration) {
+        if (registration is null)
+            throw new InvalidOperationException("Mcp:Enabled requires ConnectedApps:Enabled.");
 
-        if (configuration.GetValue<bool>("Mcp:Enabled")) {
-            services.AddMcpServer()
-                .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless);
-        }
-        return services;
+        services.AddOpenIddict().AddValidation(validation => {
+            validation.UseLocalServer();
+            validation.AddAudiences(registration.Resource.AbsoluteUri)
+                .EnableAuthorizationEntryValidation()
+                .EnableTokenEntryValidation();
+            validation.UseAspNetCore()
+                .DisableAccessTokenExtractionFromBodyForm()
+                .DisableAccessTokenExtractionFromQueryString();
+        });
+        services.AddAuthentication().AddMcp(options => {
+            options.ForwardAuthenticate = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
+            options.ResourceMetadataUri = new(registration.Issuer, MetadataPath);
+            options.ResourceMetadata = new() {
+                Resource = registration.Resource.AbsoluteUri,
+                AuthorizationServers = [registration.Issuer.AbsoluteUri],
+                BearerMethodsSupported = ["header"]
+            };
+        });
+        services.AddAuthorizationBuilder().AddPolicy(Scheme, policy =>
+            policy.AddAuthenticationSchemes(Scheme).RequireAuthenticatedUser());
+
+        return services.AddMcpServer()
+            .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless);
     }
 
-    public static IApplicationBuilder UseMcpContext(this IApplicationBuilder app) {
+    public static void UseMcpOrigin(this WebApplication app, ConnectedAppsRegistration? registration) {
+        var origin = registration?.Issuer.GetLeftPart(UriPartial.Authority);
         app.Use(async (context, next) => {
-            if (context.GetEndpoint()?.Metadata.GetMetadata<McpEndpoint>() is null) {
-                await next(context);
-                return;
+            var request = context.Request;
+            if (request.Path.StartsWithSegments(ResourcePath) || request.Path == MetadataPath) {
+                if (registration is null || !request.IsHttps ||
+                    !string.Equals(request.Host.Value, registration.Issuer.Authority, StringComparison.OrdinalIgnoreCase)) {
+                    context.Response.StatusCode = StatusCodes.Status404NotFound;
+                    return;
+                }
+                if (request.Headers.TryGetValue("Origin", out var value) &&
+                    !string.Equals(value, origin, StringComparison.OrdinalIgnoreCase)) {
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    return;
+                }
             }
-
-            var services = context.RequestServices;
-            var options = services.GetRequiredService<IOptions<McpOptions>>().Value;
-            var db = services.GetRequiredService<StepWiseDbContext>();
-            if (!await db.Users.AnyAsync(user => user.Id == options.UserId, context.RequestAborted))
-                throw new InvalidOperationException("Mcp:UserId does not identify an existing user.");
-            if (!await db.Orgs.AnyAsync(org => org.Id == options.OrganizationId, context.RequestAborted))
-                throw new InvalidOperationException("Mcp:OrganizationId does not identify an existing organization.");
-
-            context.User = await services.GetRequiredService<AuthService>().GetClaimsPrincipalFor(options.UserId);
-            services.GetRequiredService<UserAccessor>().SetUser(context.User);
-            services.GetRequiredService<OrgAccessor>().Id = options.OrganizationId;
             await next(context);
         });
-        return app;
     }
 
-    public static IEndpointRouteBuilder MapStepWiseMcp(this IEndpointRouteBuilder app) {
-        if (app.ServiceProvider.GetRequiredService<IOptions<McpOptions>>().Value.Enabled)
-            app.MapMcp(ResourcePath).WithMetadata(new McpEndpoint()).AllowAnonymous();
-        else
-            app.Map(ResourcePath, () => Results.NotFound()).AllowAnonymous();
-        return app;
+    public static bool IsMcpRequest(this HttpContext context) =>
+        context.GetEndpoint()?.Metadata.GetMetadata<McpEndpoint>() is not null;
+
+    public static void UseMcpContext(this IApplicationBuilder app) {
+        app.UseWhen(context => context.IsMcpRequest(), branch => branch.UseMiddleware<McpContext>());
+    }
+
+    public static void MapStepWiseMcp(this IEndpointRouteBuilder app) {
+        var group = app.MapGroup(ResourcePath).WithMetadata(new McpEndpoint()).RequireAuthorization(Scheme);
+        group.MapMcp();
+
+        // Stateless transport maps only POST. Codex also probes GET for the challenge.
+        group.Map("", (HttpResponse response) => {
+            response.Headers.Allow = HttpMethods.Post;
+            return Results.StatusCode(StatusCodes.Status405MethodNotAllowed);
+        }).ExcludeFromDescription();
     }
 
     private record McpEndpoint;
-}
 
-public class McpOptions {
-    public bool Enabled { get; set; }
-    public Guid UserId { get; set; }
-    public int OrganizationId { get; set; }
+    private class McpContext(RequestDelegate next) {
+        public async Task InvokeAsync(HttpContext context, ConnectedAppsRegistration registration, ConnectionGrants grants,
+            AuthService auth, OrganizationService organizations, UserAccessor user, OrgAccessor org) {
+            var token = context.User;
+            var ct = context.RequestAborted;
+            if (token.GetClaims(Claims.Issuer) is not [var issuer] || issuer != registration.Issuer.AbsoluteUri ||
+                token.GetAudiences() is not [var audience] || audience != registration.Resource.AbsoluteUri ||
+                token.GetPresenters() is not [var presenter] || presenter != registration.Client.Id ||
+                token.GetTokenId() is null || !Guid.TryParse(token.GetAuthorizationId(), out var grantId) ||
+                token.GetClaims(Claims.Subject) is not [var subject] || !Guid.TryParse(subject, out var userId) ||
+                token.GetClaims(SWClaimTypes.Org) is not [var organization] || !int.TryParse(organization, out var orgId) ||
+                !await grants.IsValidAsync(grantId, userId, orgId, presenter, ct)) {
+                await context.ChallengeAsync(Scheme);
+                return;
+            }
+
+            if (!await organizations.HasMembershipAsync(userId, orgId, ct) ||
+                await auth.GetEligiblePrincipalAsync(userId) is not { } principal) {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return;
+            }
+
+            principal.SetClaim(SWClaimTypes.Org, organization);
+            context.User = principal;
+            user.SetUser(principal);
+            org.Id = orgId;
+            await next(context);
+        }
+    }
 }

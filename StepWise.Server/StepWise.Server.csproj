@@ -52,6 +52,8 @@
     <PackageReference Include="OpenAI" />
     <PackageReference Include="OpenIddict.EntityFrameworkCore" />
     <PackageReference Include="OpenIddict.Server.AspNetCore" />
+    <PackageReference Include="OpenIddict.Validation.AspNetCore" />
+    <PackageReference Include="OpenIddict.Validation.ServerIntegration" />
     <PackageReference Include="PolyJson" VersionOverride="1.4.0" />
     <PackageReference Include="Pgvector.EntityFrameworkCore" />
     <PackageReference Include="protobuf-net.Grpc" VersionOverride="1.1.1" />

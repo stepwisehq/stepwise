@@ -64,8 +64,8 @@ selected through the existing `x-sw-org-id` header before calling the model.
 
 The agent directly wraps [the existing page tools](../Pages/Mcp/) as AI functions.
 Their request-scoped services retain the current user's authorization and organization;
-MCP's independently configured fixed account is not involved, and MCP need not be
-enabled. Backend tool calls run sequentially because they share an EF Core context.
+neither MCP nor Connected Apps needs to be enabled. Backend tool calls run
+sequentially because they share an EF Core context.
 
 The endpoint uses AG-UI's `ToChatRequestContext` and `AsAGUIEventStreamAsync`
 with Agent Framework's streaming API. `MapAGUIServer` captures an agent at route

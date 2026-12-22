@@ -1,12 +1,12 @@
 # Connected apps
 
-This is a controlled OAuth issuance and disconnect pilot. **Keep MCP disabled.**
-The server refuses to start with both features enabled. No StepWise resource
-accepts these access tokens yet. Do not use this to expose fixed-account MCP.
+Connected Apps can run alone for controlled OAuth testing. To accept access
+tokens, also enable [MCP](../Mcp/README.md). The ordinary APIs do not accept
+these credentials. Both features default to off.
 
 With the shared database migrated, set `ConnectedApps:Enabled=true` and
 `ConnectedApps:Issuer=https://stepwise.example/` (the public HTTPS root, not
-`UiBaseUrl`). Serve the SPA and forward `/api`, `/connect` and `/.well-known`
+`UiBaseUrl`). Serve the SPA and forward `/api`, `/connect`, `/mcp` and `/.well-known`
 on that origin. Preserve Host and HTTPS or have a trusted proxy overwrite
 forwarded headers; do not trust client-supplied forwarding headers. Redact
 query strings, redirect locations and request/response bodies in proxy and
@@ -30,6 +30,7 @@ without refresh. Signing out does not disconnect. Visit `/connect/apps` to
 disconnect all devices for a connection, even after losing membership.
 
 Password and Google login both use the same StepWise Identity session.
-Approval and code exchange check current account eligibility and membership.
+Approval, code exchange and each MCP request check current account eligibility
+and membership.
 Only enable connected apps where ordinary StepWise sign-in is sufficient.
 Requiring organization-specific SSO is not supported.

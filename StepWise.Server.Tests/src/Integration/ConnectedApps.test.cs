@@ -207,32 +207,35 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
         builder.UseSetting("ConnectedApps:Issuer", "https://localhost/");
     });
 
-    private static HttpClient CreateBrowser(WebApplicationFactory<Program> factory) => factory.CreateClient(new()
+    internal static HttpClient CreateBrowser(WebApplicationFactory<Program> factory) => factory.CreateClient(new()
     {
         BaseAddress = new("https://localhost"), AllowAutoRedirect = false,
     });
 
-    private async Task<ApplicationUser> CreateUser(WebApplicationFactory<Program> factory)
+    private Task<ApplicationUser> CreateUser(WebApplicationFactory<Program> factory) =>
+        CreateUser(factory, fixture.Authorization.OrganizationAId);
+
+    internal static async Task<ApplicationUser> CreateUser(WebApplicationFactory<Program> factory, int orgId)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var email = $"connected-{Guid.NewGuid():N}@example.com";
         var user = new ApplicationUser {
-            UserName = email, Email = email, EmailConfirmed = true, OrgId = fixture.Authorization.OrganizationAId,
-            OrgMemberships = [new() { OrgId = fixture.Authorization.OrganizationAId, IsPrimary = true }]
+            UserName = email, Email = email, EmailConfirmed = true, OrgId = orgId,
+            OrgMemberships = [new() { OrgId = orgId, IsPrimary = true }]
         };
         Assert.True((await users.CreateAsync(user, Password)).Succeeded);
         return user;
     }
 
-    private static async Task Login(HttpClient browser, string email)
+    internal static async Task Login(HttpClient browser, string email)
     {
         var response = await browser.PostAsJsonAsync("/api/v1/auth/login", new { userName = email, password = Password });
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains(response.Headers.GetValues("Set-Cookie"), cookie => cookie.StartsWith("AUTH="));
     }
 
-    private static async Task SetMemberships(WebApplicationFactory<Program> factory, Guid userId, params int[] orgIds)
+    internal static async Task SetMemberships(WebApplicationFactory<Program> factory, Guid userId, params int[] orgIds)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<StepWiseDbContext>();
@@ -241,7 +244,7 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
         await db.SaveChangesAsync();
     }
 
-    private static async Task<List<ConnectionGrant>> Grants(WebApplicationFactory<Program> factory, Guid userId)
+    internal static async Task<List<ConnectionGrant>> Grants(WebApplicationFactory<Program> factory, Guid userId)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<StepWiseDbContext>().Set<ConnectionGrant>()
@@ -318,7 +321,7 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
         return browser.PostAsync("/connect/token", new FormUrlEncodedContent(fields));
     }
 
-    private static async Task Connect(HttpClient browser)
+    internal static async Task<string> Connect(HttpClient browser)
     {
         var request = NewRequest();
         var code = await Approve(browser, request);
@@ -328,6 +331,7 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
         Assert.False(string.IsNullOrEmpty(token["access_token"]?.GetValue<string>()));
         Assert.Null(token["refresh_token"]);
         Assert.InRange(token["expires_in"]!.GetValue<int>(), 1, 900);
+        return token["access_token"]!.GetValue<string>();
     }
 
     private static void AssertRejected(HttpResponseMessage response)
