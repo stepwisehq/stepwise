@@ -77,7 +77,10 @@ public static class McpFeature {
         group.MapMcp();
 
         // Stateless transport maps only POST. Codex also probes GET for the challenge.
-        group.Map("", (HttpResponse response) => {
+        group.Map("", (HttpRequest request, HttpResponse response) => {
+            if (HttpMethods.IsPost(request.Method))
+                return Results.StatusCode(StatusCodes.Status415UnsupportedMediaType);
+
             response.Headers.Allow = HttpMethods.Post;
             return Results.StatusCode(StatusCodes.Status405MethodNotAllowed);
         }).ExcludeFromDescription();

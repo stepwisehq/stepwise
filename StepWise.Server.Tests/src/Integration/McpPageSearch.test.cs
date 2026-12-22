@@ -269,7 +269,14 @@ public class McpPageSearchTests(ServerIntegrationFixture fixture) {
     }
 
     private static async Task AssertChallenge(HttpClient http, string path = "/mcp", HttpMethod? method = null) {
-        var response = await http.SendAsync(new(method ?? HttpMethod.Post, path));
+        using var request = new HttpRequestMessage(method ?? HttpMethod.Post, path);
+        if (request.Method == HttpMethod.Post) {
+            request.Content = JsonContent.Create(new {
+                jsonrpc = "2.0", id = 1, method = "initialize",
+                @params = new { protocolVersion = "2025-06-18", capabilities = new { }, clientInfo = new { name = "test", version = "1" } }
+            });
+        }
+        using var response = await http.SendAsync(request);
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Contains(response.Headers.WwwAuthenticate, challenge => challenge.Scheme == "Bearer" &&
             challenge.Parameter!.Contains("resource_metadata=\"https://localhost/.well-known/oauth-protected-resource/mcp\""));
