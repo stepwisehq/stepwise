@@ -18,9 +18,12 @@ public class ConnectionGrant : OpenIddictEntityFrameworkCoreAuthorization<Guid, 
 }
 
 public record NativeClient(string Id, string Name, Uri Callback);
-public record ConnectedAppsRegistration(Uri Issuer, Uri Resource, NativeClient Client);
+public record ConnectedAppsRegistration(Uri Issuer, Uri Resource, NativeClient Client,
+    TimeSpan AccessTokenLifetime, TimeSpan RefreshTokenLifetime);
 
 public static class ConnectedAppsFeature {
+    internal static readonly TimeSpan MaximumRefreshTokenLifetime = TimeSpan.FromDays(30);
+
     public static ModelBuilder ConfigureConnectedApps(this ModelBuilder builder) {
         builder.UseOpenIddict<ConnectedApplication, ConnectionGrant, OpenIddictEntityFrameworkCoreScope<Guid>, ConnectedToken, Guid>();
 
@@ -44,10 +47,13 @@ public static class ConnectedAppsFeature {
             throw new InvalidOperationException("ConnectedApps:Issuer must be a root HTTPS URL.");
 
         var client = new NativeClient("stepwise-codex", "Codex", new("http://127.0.0.1/callback"));
-        var registration = new ConnectedAppsRegistration(issuer, new(issuer, McpFeature.ResourcePath), client);
+        var registration = new ConnectedAppsRegistration(issuer, new(issuer, McpFeature.ResourcePath), client,
+            GetTokenLifetime(nameof(ConnectedAppsRegistration.AccessTokenLifetime), TimeSpan.FromMinutes(15)),
+            GetTokenLifetime(nameof(ConnectedAppsRegistration.RefreshTokenLifetime), MaximumRefreshTokenLifetime));
         services.AddSingleton(registration);
         services.AddScoped<ConnectionGrants>();
         services.AddScoped<ConnectionEndpoints>();
+        services.AddHostedService<ConnectionCleanup>();
         services.AddRazorComponents();
         services.AddOpenIddict()
             .AddCore(core => core.UseEntityFrameworkCore()
@@ -62,15 +68,26 @@ public static class ConnectedAppsFeature {
                     .SetTokenEndpointUris(new Uri(issuer, "/connect/token"))
                     .RegisterResources(registration.Resource)
                     .AllowAuthorizationCodeFlow()
+                    .AllowRefreshTokenFlow()
+                    .SetRefreshTokenLifetime(registration.RefreshTokenLifetime)
+                    .SetRefreshTokenReuseLeeway(null)
                     .RequireProofKeyForCodeExchange()
                     .EnableAuthorizationRequestCaching()
-                    .SetAccessTokenLifetime(TimeSpan.FromMinutes(15))
+                    .SetAccessTokenLifetime(registration.AccessTokenLifetime)
                     .Configure(options => {
                         options.RequestTokenLifetime = TimeSpan.FromMinutes(10);
                         options.CodeChallengeMethods.Remove(CodeChallengeMethods.Plain);
                         options.Scopes.Remove(Scopes.OpenId);
                     });
                 server.UseAspNetCore().EnableAuthorizationEndpointPassthrough().EnableTokenEndpointPassthrough();
+
+                // Codex requests advertised scopes automatically; keep offline access an explicit opt-in.
+                server.AddEventHandler<HandleConfigurationRequestContext>(handler => handler
+                    .SetOrder(OpenIddict.Server.OpenIddictServerHandlers.Discovery.AttachScopes.Descriptor.Order + 1)
+                    .UseInlineHandler(context => {
+                        context.Scopes.Remove(Scopes.OfflineAccess);
+                        return default;
+                    }));
 
                 server.AddEventHandler<ValidateAuthorizationRequestContext>(handler =>
                     handler.UseInlineHandler(context => ValidateTarget(context, registration)));
@@ -83,6 +100,17 @@ public static class ConnectedAppsFeature {
                     AddCertificates(server, section);
             });
         return registration;
+
+        TimeSpan GetTokenLifetime(string name, TimeSpan defaultLifetime) {
+            if (!environment.IsDevelopment()) return defaultLifetime;
+
+            var lifetime = section.GetValue<TimeSpan?>(name) ?? defaultLifetime;
+            if (lifetime < TimeSpan.FromSeconds(1) || lifetime > defaultLifetime ||
+                lifetime.Ticks % TimeSpan.TicksPerSecond != 0)
+                throw new InvalidOperationException($"ConnectedApps:{name} must be a whole number of seconds between 1 second and {defaultLifetime}.");
+
+            return lifetime;
+        }
     }
 
     private static void AddCertificates(OpenIddictServerBuilder server, IConfigurationSection configuration) {
@@ -101,12 +129,13 @@ public static class ConnectedAppsFeature {
         var request = context.Transaction.Request!;
         if (request.ClientId != registration.Client.Id)
             context.Reject(Errors.UnauthorizedClient);
-        else if (string.IsNullOrEmpty(request.RedirectUri))
+        else if ((context is ValidateAuthorizationRequestContext || request.IsAuthorizationCodeGrantType()) &&
+            string.IsNullOrEmpty(request.RedirectUri))
             context.Reject(Errors.InvalidRequest);
         else if (request.Resources is not [var resource] || resource != registration.Resource.AbsoluteUri ||
             request.HasParameter(Parameters.Audience))
             context.Reject(Errors.InvalidTarget);
-        else if (!string.IsNullOrEmpty(request.Scope))
+        else if (request.Scope is not (null or "" or Scopes.OfflineAccess))
             context.Reject(Errors.InvalidScope);
         return default;
     }
@@ -127,7 +156,7 @@ public static class ConnectedAppsFeature {
             RedirectUris = { client.Callback },
             Permissions = {
                 Permissions.Endpoints.Authorization, Permissions.Endpoints.Token,
-                Permissions.GrantTypes.AuthorizationCode, Permissions.ResponseTypes.Code,
+                Permissions.GrantTypes.AuthorizationCode, Permissions.GrantTypes.RefreshToken, Permissions.ResponseTypes.Code,
                 Permissions.Prefixes.Resource + registration.Resource.AbsoluteUri
             },
             Requirements = { Requirements.Features.ProofKeyForCodeExchange }

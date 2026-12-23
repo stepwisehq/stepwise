@@ -73,13 +73,35 @@ callback_url = "http://127.0.0.1/callback"
 Run `codex mcp login stepwise`, sign in and approve. The browser and CLI
 must trust the HTTPS origin, and the browser must reach the CLI's temporary
 loopback port. The CLI supplies the resource automatically; do not add
-`oauth_resource`, scopes or a secret. Approval requires exactly one current
+`oauth_resource` or a secret. Approval requires exactly one current
 membership. The organization is shown, not selected.
 
-Repeat login after 15 minutes. To revoke access for all devices on that
-connection, use **Disconnect all devices** at `/connect/apps`. Signing out
-of the browser or clearing local CLI credentials does not revoke the grant.
-The optional Aspire Inspector is not a registered OAuth client.
+With scopes omitted, approval is access-only: repeat interactive login when the
+15-minute access token expires. For automatic renewal, add this line directly
+below `url`, under `[mcp_servers.stepwise]`, not its `oauth` subsection:
+
+```toml
+scopes = ["offline_access"]
+```
+
+Run `codex mcp login stepwise` again and explicitly approve ongoing renewal.
+Changing configuration alone does not upgrade existing credentials. The issuer
+intentionally omits optional `offline_access` from discovery so Codex CLI 0.162.1
+does not automatically request it for access-only configurations.
+
+A successful refresh rotates the token and gives that device another 30 days to
+renew. Tool calls, CLI restarts and another device's activity do not extend its
+window. After 30 days without successful renewal, log in and approve again.
+Clients must serialize renewal and persist the replacement token. Strict replay
+detection means retrying an already-used refresh token, including after a lost
+response, revokes the shared connection and sibling devices; fresh interactive
+login is then required. See [Connected Apps](../ConnectedApps/README.md) for
+rotation, cleanup and key retention.
+
+To revoke access and renewal for all devices on that connection, use **Disconnect
+all devices** at `/connect/apps`. Signing out of the browser or clearing local
+CLI credentials does not revoke the grant. The optional Aspire Inspector is not
+a registered OAuth client.
 
 For [isolated Aspire development](../../../README.md#run-the-distributed-app),
 wait for the server and UI, then use the allocated HTTPS **UI** origin
@@ -87,6 +109,10 @@ wait for the server and UI, then use the allocated HTTPS **UI** origin
 OAuth. Set the server's startup settings in its ignored `appsettings.Local.json`
 (without the `SW_` prefix), restart the server resource and use a development
 persona. Update the origin when Aspire allocates new ports.
+For faster local expiry and renewal checks, use the optional
+[Development lifetime overrides](../ConnectedApps/README.md#short-development-lifetimes)
+(`00:02:00` access / `00:10:00` refresh), restart the server and log in again.
+Production defaults stay unchanged; the consent form shows effective lifetimes.
 
 ## Tool contract
 

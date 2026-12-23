@@ -1,21 +1,29 @@
 @namespace StepWise.ConnectedApps
 @using Microsoft.AspNetCore.Antiforgery
+@inject ConnectedAppsRegistration Registration
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Connect @Client.Name to StepWise</title>
+    <title>Connect @Registration.Client.Name to StepWise</title>
 </head>
 <body>
     <main>
-        <h1>Connect @Client.Name to StepWise?</h1>
+        <h1>Connect @Registration.Client.Name to StepWise?</h1>
         <p>Signed in as <strong>@Account</strong> in <strong>@OrgName</strong>.</p>
-        <p>@Client.Name can search and read published pages available to you at <code>@Resource</code>
-            for up to 15 minutes. It cannot renew access automatically.</p>
+        <p>@Registration.Client.Name can search and read published pages available to you at <code>@Registration.Resource</code>
+            for up to @FormatDuration(Registration.AccessTokenLifetime) at a time.</p>
+        @if (CanRenew) {
+            <p>@Registration.Client.Name can renew access when needed, even after you sign out. Each renewal gives it
+                another @FormatDuration(Registration.RefreshTokenLifetime) to renew. If that window expires, you’ll need to approve again.</p>
+            <p>To stop access and renewal on all devices, disconnect @Registration.Client.Name in <a href="/connect/apps">Connected apps</a>.</p>
+        } else {
+            <p>@Registration.Client.Name cannot renew access automatically.</p>
+        }
         <form method="post" action="/connect/authorize">
             <input type="hidden" name="@Csrf.FormFieldName" value="@Csrf.RequestToken" />
-            <input type="hidden" name="client_id" value="@Client.Id" />
+            <input type="hidden" name="client_id" value="@Registration.Client.Id" />
             <input type="hidden" name="request_uri" value="@RequestUri" />
             <input type="hidden" name="interaction" value="@Interaction" />
             <button name="decision" value="approve">Approve</button>
@@ -27,10 +35,18 @@
 
 @code {
     [Parameter] public required AntiforgeryTokenSet Csrf { get; set; }
-    [Parameter] public required NativeClient Client { get; set; }
-    [Parameter] public required Uri Resource { get; set; }
     [Parameter] public required string Account { get; set; }
     [Parameter] public required string OrgName { get; set; }
     [Parameter] public required string RequestUri { get; set; }
+    [Parameter] public bool CanRenew { get; set; }
     [Parameter] public required string Interaction { get; set; }
+
+    private static string FormatDuration(TimeSpan duration) {
+        var (value, unit) = duration.TotalDays % 1 == 0
+            ? (duration.TotalDays, "day")
+            : duration.TotalMinutes % 1 == 0
+                ? (duration.TotalMinutes, "minute")
+                : (duration.TotalSeconds, "second");
+        return $"{value} {unit}{(value == 1 ? "" : "s")}";
+    }
 }
