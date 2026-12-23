@@ -6,8 +6,11 @@ using AngleSharp.Html.Parser;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using OpenIddict.Core;
+using OpenIddict.Server;
+using OpenIddict.Validation;
 using StepWise.ConnectedApps;
 using StepWise.Data.Models;
 using static OpenIddict.Abstractions.OpenIddictConstants;
@@ -97,7 +100,8 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
         using var deviceTwo = CreateBrowser(factory);
         await Login(deviceOne, user.Email!);
         await Login(deviceTwo, user.Email!);
-        await Task.WhenAll(Connect(deviceOne), Connect(deviceTwo));
+        using var client = CreateTokenClient(factory);
+        var devices = await Task.WhenAll(ConnectOffline(deviceOne, client), ConnectOffline(deviceTwo, client));
         var grant = Assert.Single(await Grants(factory, user.Id));
         Assert.Equal(2, grant.Tokens.Count(token => token.Type == TokenTypeIdentifiers.AccessToken));
 
@@ -113,7 +117,9 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
         // Restore membership so only the disconnect can explain the failed exchange.
         await SetMemberships(factory, user.Id, fixture.Authorization.OrganizationAId);
         Assert.Equal(HttpStatusCode.BadRequest, (await Exchange(deviceTwo, outstanding, outstandingCode)).StatusCode);
+        await AssertTokenRejected(await Refresh(client, devices[0].RefreshToken));
         await Connect(deviceTwo);
+        await AssertTokenRejected(await Refresh(client, devices[1].RefreshToken));
         var replacement = (await Grants(factory, user.Id)).Single(candidate => candidate.Status == Statuses.Valid);
         Assert.NotEqual(grant.Id, replacement.Id);
     }
@@ -201,10 +207,224 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
         Assert.Null(body["access_token"]);
     }
 
-    private WebApplicationFactory<Program> CreateFactory() => fixture.Factory.WithWebHostBuilder(builder =>
+    [Fact]
+    public async Task Discovery_DoesNotOptClientsIntoOfflineAccess_ExplicitApprovalStillIssuesRefreshToken()
+    {
+        await using var factory = CreateFactory();
+        var user = await CreateUser(factory);
+        using var browser = CreateBrowser(factory);
+        using var client = CreateTokenClient(factory);
+        var discovery = await client.GetFromJsonAsync<JsonObject>("/.well-known/oauth-authorization-server");
+        Assert.NotNull(discovery);
+        Assert.DoesNotContain(discovery["scopes_supported"]?.AsArray() ?? [],
+            scope => scope?.GetValue<string>() == Scopes.OfflineAccess);
+        await Login(browser, user.Email!);
+        var request = NewRequest(Scopes.OfflineAccess);
+        var consent = await Consent(browser, request);
+        Assert.Contains("another 30 days to renew", consent.Text);
+        Assert.Contains("stop access and renewal on all devices", consent.Text);
+        var code = await Approve(browser, consent);
+        var tokens = await ReadTokens(await Exchange(client, request, code));
+        await ReadTokens(await Refresh(client, tokens.RefreshToken));
+        await Connect(browser);
+        Assert.Single(await Grants(factory, user.Id));
+    }
+
+    [Theory]
+    [InlineData("resource", "https://other.example/mcp")]
+    [InlineData("resource", null)]
+    [InlineData("scope", "offline_access openid")]
+    [InlineData("client_id", "other-client")]
+    public async Task Refresh_InvalidBindingOrScopeExpansion_DoesNotIssueTokens(string field, string? value)
+    {
+        await using var factory = CreateFactory();
+        var user = await CreateUser(factory);
+        using var browser = CreateBrowser(factory);
+        using var client = CreateTokenClient(factory);
+        await Login(browser, user.Email!);
+        var tokens = await ConnectOffline(browser, client);
+
+        await AssertTokenRejected(await Refresh(client, tokens.RefreshToken, field, value),
+            field == "client_id" ? HttpStatusCode.Unauthorized : HttpStatusCode.BadRequest);
+        await ReadTokens(await Refresh(client, tokens.RefreshToken));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Refresh_CurrentMembershipAndAccountEligibility_AreRequired(bool isLocked)
+    {
+        await using var factory = CreateFactory();
+        var user = await CreateUser(factory);
+        using var browser = CreateBrowser(factory);
+        using var client = CreateTokenClient(factory);
+        await Login(browser, user.Email!);
+        var tokens = await ConnectOffline(browser, client);
+        await SetMemberships(factory, user.Id, fixture.Authorization.OrganizationAId, fixture.Authorization.OrganizationBId);
+        tokens = await ReadTokens(await Refresh(client, tokens.RefreshToken));
+        if (isLocked)
+        {
+            await using var scope = factory.Services.CreateAsyncScope();
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            Assert.True((await users.SetLockoutEndDateAsync((await users.FindByIdAsync(user.Id.ToString()))!,
+                DateTimeOffset.UtcNow.AddHours(1))).Succeeded);
+        }
+        else
+        {
+            await SetMemberships(factory, user.Id, fixture.Authorization.OrganizationBId);
+        }
+
+        await AssertTokenRejected(await Refresh(client, tokens.RefreshToken));
+        Assert.Equal(Statuses.Valid, Assert.Single(await Grants(factory, user.Id)).Status);
+    }
+
+    [Fact]
+    public async Task Refresh_PerDeviceSlidingWindow_ExpiresIdleDevicesWithoutAbsoluteCap()
+    {
+        var clock = new ConnectionClock();
+        await using var factory = CreateFactory(clock);
+        var user = await CreateUser(factory);
+        using var browser = CreateBrowser(factory);
+        using var client = CreateTokenClient(factory);
+        await Login(browser, user.Email!);
+        var deviceA = await ConnectOffline(browser, client);
+        var deviceB = await ConnectOffline(browser, client);
+        var originalGrant = Assert.Single(await Grants(factory, user.Id));
+        var originalRefreshTokenIds = originalGrant.Tokens
+            .Where(token => token.Type == TokenTypeIdentifiers.RefreshToken).Select(token => token.Id).ToHashSet();
+        Assert.Equal(2, originalRefreshTokenIds.Count);
+
+        clock.AdvanceDays(29);
+        deviceA = await ReadTokens(await Refresh(client, deviceA.RefreshToken));
+        clock.AdvanceDays(2);
+        deviceA = await ReadTokens(await Refresh(client, deviceA.RefreshToken));
+        await AssertTokenRejected(await Refresh(client, deviceB.RefreshToken));
+        await using (var scope = factory.Services.CreateAsyncScope())
+            await ConnectionCleanup.PruneAsync(scope.ServiceProvider, clock.GetUtcNow(), default);
+        var retainedGrant = Assert.Single(await Grants(factory, user.Id));
+        Assert.Equal(originalGrant.Id, retainedGrant.Id);
+        Assert.Equal(Statuses.Valid, retainedGrant.Status);
+        Assert.DoesNotContain(retainedGrant.Tokens, token => originalRefreshTokenIds.Contains(token.Id));
+        deviceA = await ReadTokens(await Refresh(client, deviceA.RefreshToken));
+        clock.AdvanceDays(31);
+        await AssertTokenRejected(await Refresh(client, deviceA.RefreshToken));
+        await Login(browser, user.Email!);
+        await ConnectOffline(browser, client);
+        await AssertTokenRejected(await Refresh(client, deviceA.RefreshToken));
+    }
+
+    [Fact]
+    public async Task Refresh_ReplayAfterCleanup_RevokesSiblingDevicesButNotOtherGrants()
+    {
+        var clock = new ConnectionClock();
+        await using var factory = CreateFactory(clock, isMcpEnabled: true);
+        var user = await CreateUser(factory);
+        var otherUser = await CreateUser(factory);
+        using var browser = CreateBrowser(factory);
+        using var otherBrowser = CreateBrowser(factory);
+        using var client = CreateTokenClient(factory);
+        await Login(browser, user.Email!);
+        await Login(otherBrowser, otherUser.Email!);
+        var redeemed = await ConnectOffline(browser, client);
+        var sibling = await ConnectOffline(browser, client);
+        clock.AdvanceDays(29);
+        var replacement = await ReadTokens(await Refresh(client, redeemed.RefreshToken));
+        await using (var scope = factory.Services.CreateAsyncScope())
+            await ConnectionCleanup.PruneAsync(scope.ServiceProvider, clock.GetUtcNow(), default);
+        var concurrent = await Task.WhenAll(Refresh(client, sibling.RefreshToken), Refresh(client, replacement.RefreshToken));
+        sibling = await ReadTokens(concurrent[0]);
+        replacement = await ReadTokens(concurrent[1]);
+        var other = await ConnectOffline(otherBrowser, client);
+        await AssertMcpAdmission(client, sibling.AccessToken, HttpStatusCode.MethodNotAllowed);
+        await AssertTokenRejected(await Refresh(client, redeemed.RefreshToken));
+        Assert.Equal(Statuses.Revoked, Assert.Single(await Grants(factory, user.Id)).Status);
+        await AssertMcpAdmission(client, sibling.AccessToken, HttpStatusCode.Unauthorized);
+        await AssertTokenRejected(await Refresh(client, sibling.RefreshToken));
+        await AssertTokenRejected(await Refresh(client, replacement.RefreshToken));
+        await AssertMcpAdmission(client, other.AccessToken, HttpStatusCode.MethodNotAllowed);
+        await ReadTokens(await Refresh(client, other.RefreshToken));
+    }
+
+    private static HttpClient CreateTokenClient(WebApplicationFactory<Program> factory) => factory.CreateClient(new()
+    {
+        BaseAddress = new("https://localhost"), AllowAutoRedirect = false, HandleCookies = false,
+    });
+
+    private static async Task<TokenPair> ConnectOffline(HttpClient browser, HttpClient client)
+    {
+        var request = NewRequest(Scopes.OfflineAccess);
+        return await ReadTokens(await Exchange(client, request, await Approve(browser, request)));
+    }
+
+    private static async Task<TokenPair> ReadTokens(HttpResponseMessage response)
+    {
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
+        var accessToken = body["access_token"]?.GetValue<string>();
+        Assert.False(string.IsNullOrEmpty(accessToken));
+        var refreshToken = body["refresh_token"]?.GetValue<string>();
+        Assert.False(string.IsNullOrEmpty(refreshToken));
+        return new(accessToken, refreshToken);
+    }
+
+    private static Task<HttpResponseMessage> Refresh(HttpClient client, string refreshToken,
+        string? field = null, string? value = null)
+    {
+        var fields = new Dictionary<string, string>
+        {
+            ["grant_type"] = GrantTypes.RefreshToken, ["client_id"] = ClientId,
+            ["refresh_token"] = refreshToken, ["resource"] = Resource,
+        };
+        if (field is not null)
+        {
+            if (value is null) fields.Remove(field);
+            else fields[field] = value;
+        }
+        return client.PostAsync("/connect/token", new FormUrlEncodedContent(fields));
+    }
+
+    private static async Task AssertTokenRejected(HttpResponseMessage response, HttpStatusCode status = HttpStatusCode.BadRequest)
+    {
+        Assert.Equal(status, response.StatusCode);
+        var body = JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
+        Assert.True(body["access_token"] is null);
+        Assert.True(body["refresh_token"] is null);
+    }
+
+    private static async Task AssertMcpAdmission(HttpClient client, string accessToken, HttpStatusCode status)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/mcp");
+        request.Headers.Authorization = new("Bearer", accessToken);
+        using var response = await client.SendAsync(request);
+        Assert.Equal(status, response.StatusCode);
+    }
+
+    private record TokenPair(string AccessToken, string RefreshToken)
+    {
+        public override string ToString() => nameof(TokenPair);
+    }
+
+    private class ConnectionClock : TimeProvider
+    {
+        private DateTimeOffset now = DateTimeOffset.UtcNow;
+        public override DateTimeOffset GetUtcNow() => now;
+        public void AdvanceDays(int days) => now = now.AddDays(days);
+    }
+
+    private WebApplicationFactory<Program> CreateFactory(TimeProvider? clock = null, bool isMcpEnabled = false) => fixture.Factory.WithWebHostBuilder(builder =>
     {
         builder.UseSetting("ConnectedApps:Enabled", "true");
         builder.UseSetting("ConnectedApps:Issuer", "https://localhost/");
+        builder.UseSetting("Mcp:Enabled", isMcpEnabled.ToString());
+        if (clock is not null)
+        {
+            builder.ConfigureTestServices(services =>
+            {
+                services.PostConfigure<OpenIddictServerOptions>(options => options.TimeProvider = clock);
+                services.PostConfigure<OpenIddictCoreOptions>(options => options.TimeProvider = clock);
+                services.PostConfigure<OpenIddictValidationOptions>(options => options.TimeProvider = clock);
+            });
+        }
     });
 
     internal static HttpClient CreateBrowser(WebApplicationFactory<Program> factory) => factory.CreateClient(new()
@@ -252,14 +472,14 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
             .Where(grant => grant.Subject == userId.ToString() && grant.Type == AuthorizationTypes.Permanent).ToListAsync();
     }
 
-    private static AuthorizationRequest NewRequest()
+    private static AuthorizationRequest NewRequest(string? scope = null)
     {
         var verifier = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(48));
         var state = Guid.NewGuid().ToString("N");
         return new(QueryHelpers.AddQueryString("/connect/authorize", new Dictionary<string, string?>
         {
             ["client_id"] = ClientId, ["redirect_uri"] = Callback, ["response_type"] = "code",
-            ["resource"] = Resource, ["state"] = state,
+            ["resource"] = Resource, ["state"] = state, ["scope"] = scope,
             ["code_challenge"] = WebEncoders.Base64UrlEncode(SHA256.HashData(Encoding.ASCII.GetBytes(verifier))),
             ["code_challenge_method"] = "S256",
         }), verifier, state);
@@ -299,9 +519,12 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
         return browser.PostAsync("/connect/authorize", new FormUrlEncodedContent(form.Fields));
     }
 
-    private static async Task<string> Approve(HttpClient browser, AuthorizationRequest request)
+    private static async Task<string> Approve(HttpClient browser, AuthorizationRequest request) =>
+        await Approve(browser, await Consent(browser, request));
+
+    private static async Task<string> Approve(HttpClient browser, ConsentForm consent)
     {
-        var response = await Decide(browser, await Consent(browser, request));
+        var response = await Decide(browser, consent);
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         var code = QueryHelpers.ParseQuery(response.Headers.Location!.Query)["code"].ToString();
         Assert.False(string.IsNullOrEmpty(code));

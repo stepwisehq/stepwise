@@ -50,8 +50,9 @@ public class ConnectionEndpoints(
         if (!isPost)
             return new RazorComponentResult<Consent>(new {
                 Csrf = antiforgery.GetAndStoreTokens(context),
-                Client = registration.Client, registration.Resource, Account = user.Email ?? user.UserName,
+                Account = user.Email ?? user.UserName,
                 OrgName = await organizations.GetNameAsync(orgId, ct), request.RequestUri,
+                CanRenew = request.HasScope(Scopes.OfflineAccess),
                 Interaction = protector.Protect(binding, TimeSpan.FromMinutes(5))
             });
 
@@ -72,16 +73,17 @@ public class ConnectionEndpoints(
         if (form["decision"] != "approve")
             return Restart();
 
-        return await ApproveAsync(user.Id, orgId, ct);
+        return await ApproveAsync(user.Id, orgId, request, ct);
     }
 
-    private async Task<IResult> ApproveAsync(Guid userId, int orgId, CancellationToken ct) {
+    private async Task<IResult> ApproveAsync(Guid userId, int orgId, OpenIddictRequest request, CancellationToken ct) {
         var app = await applications.FindByClientIdAsync(registration.Client.Id, ct);
         var grantId = await grants.ApproveAsync(app!.Id, userId, orgId, ct);
         var identity = new ClaimsIdentity(Scheme);
         identity.SetClaim(Claims.Subject, userId.ToString())
             .SetClaim(SWClaimTypes.Org, orgId.ToString())
             .SetAuthorizationId(grantId.ToString())
+            .SetScopes(request.GetScopes())
             .SetResources(registration.Resource.AbsoluteUri)
             .SetDestinations(claim => claim.Type is Claims.Subject or SWClaimTypes.Org ? [Destinations.AccessToken] : []);
         return Results.SignIn(new ClaimsPrincipal(identity), authenticationScheme: Scheme);
@@ -100,17 +102,17 @@ public class ConnectionEndpoints(
 
     public async Task<IResult> ExchangeAsync(HttpContext context) {
         var ct = context.RequestAborted;
-        var code = (await context.AuthenticateAsync(Scheme)).Principal;
-        if (code is null || !Guid.TryParse(code.GetClaim(Claims.Subject), out var userId) ||
-            !Guid.TryParse(code.GetAuthorizationId(), out var grantId) ||
-            !int.TryParse(code.GetClaim(SWClaimTypes.Org), out var orgId) ||
-            code.GetResources() is not [var resource] || resource != registration.Resource.AbsoluteUri ||
+        var principal = (await context.AuthenticateAsync(Scheme)).Principal;
+        if (principal is null || !Guid.TryParse(principal.GetClaim(Claims.Subject), out var userId) ||
+            !Guid.TryParse(principal.GetAuthorizationId(), out var grantId) ||
+            !int.TryParse(principal.GetClaim(SWClaimTypes.Org), out var orgId) ||
+            principal.GetResources() is not [var resource] || resource != registration.Resource.AbsoluteUri ||
             !await grants.IsValidAsync(grantId, userId, orgId, registration.Client.Id, ct) ||
             !await organizations.HasMembershipAsync(userId, orgId, ct) ||
             !await auth.CanSignInAsync(userId))
             return Error(Errors.InvalidGrant);
 
-        return Results.SignIn(code, authenticationScheme: Scheme);
+        return Results.SignIn(principal, authenticationScheme: Scheme);
     }
 
     public async Task<IResult> ListAsync(HttpContext context) {
