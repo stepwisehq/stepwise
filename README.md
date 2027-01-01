@@ -1,5 +1,13 @@
 # StepWise
 
+## Try a demo
+
+For most demos, start with the [OpenRouter Docker Zoo exhibit](docker-zoo/openrouter/README.md):
+it uses the published image with no local build or GPU. Semantic search runs locally
+without an API key; the embedding model downloads on first run. Add an OpenRouter
+key to enable Assistant chat.
+For a demo without model downloads, use [no-inference](docker-zoo/no-inference/README.md).
+
 ## Architecture
 
 - [Server feature conventions](specs/server-feature-conventions.md)

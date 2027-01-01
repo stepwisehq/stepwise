@@ -20,7 +20,8 @@ the optional [build instructions](../README.md#optional-local-build) show how.
 From this folder:
 
 ```bash
-cp .env.dist .env
+test -f .env || cp .env.dist .env
+# Optional: edit .env and set OPENROUTER_API_KEY before starting.
 docker compose up -d --wait --wait-timeout 900
 ```
 
@@ -71,7 +72,10 @@ to keep chat off even with credentials. Exported environment variables override
 `.env`, so clear any old `ASSISTANT_ENABLED` override when using the derived default.
 
 Select a tool-capable provider model with `OPENROUTER_MODEL` (default
-`qwen/qwen3.5-4b`); model availability and billing are controlled by OpenRouter.
+`deepseek/deepseek-v4.1-flash-1214`, DeepSeek V4.1 Flash 1214); model availability
+and billing are controlled by [OpenRouter](https://openrouter.ai/models). Existing
+copies of `.env` retain their model override: update `OPENROUTER_MODEL` or clear
+it to use the Compose default.
 Credentials stay server-side. A nonblank key is not proof of valid credentials:
 invalid or expired keys remain visible as provider failures, not silent disablement.
 
