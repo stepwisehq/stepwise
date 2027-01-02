@@ -1,0 +1,135 @@
+@reference "../../main.css";
+
+.settings-overlay {
+    @apply fixed inset-0 z-50 flex items-center justify-center bg-surface-inverse/80 p-5;
+}
+
+.settings-modal {
+    @apply h-full w-full overflow-hidden rounded-2xl bg-surface-overlay text-content;
+    box-shadow: var(--shadow-overlay);
+}
+
+.settings-dialog {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    outline: none;
+}
+
+.settings-header {
+    @apply flex shrink-0 items-center justify-between gap-4 border-b border-control-border px-6 py-4;
+}
+
+.settings-header h2 {
+    @apply text-xl font-semibold;
+}
+
+.settings-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+}
+
+.settings-nav {
+    @apply flex flex-col gap-1 border-r border-control-border bg-surface-muted p-3;
+}
+
+.settings-nav [role="tab"] {
+    @apply flex cursor-pointer items-center gap-2 rounded-overlay px-3 py-2 text-base font-medium hover:bg-surface;
+}
+
+.settings-nav [data-selected] {
+    @apply bg-accent-subtle text-accent;
+}
+
+.settings-panel {
+    overflow-y: auto;
+    min-height: 0;
+    padding: clamp(20px, 4vw, 48px);
+}
+
+.settings-section {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    max-width: 900px;
+    margin-inline: auto;
+}
+
+.settings-section h2 {
+    @apply text-5xl font-semibold tracking-tight;
+}
+
+.settings-section h3 {
+    @apply font-semibold;
+}
+
+.settings-description {
+    @apply mt-1 text-sm text-content-muted;
+}
+
+.settings-account {
+    @apply flex items-center gap-4 rounded-xl border border-control-border p-5;
+    overflow-wrap: anywhere;
+}
+
+.settings-appearance {
+    @apply border-t border-control-border pt-6;
+}
+
+.settings-state {
+    @apply flex flex-col items-start gap-3 rounded-xl border border-control-border bg-surface-muted p-6;
+}
+
+.settings-connections {
+    @apply m-0 list-none divide-y divide-control-border rounded-xl border border-control-border p-0;
+}
+
+.settings-connection {
+    @apply flex flex-wrap items-center justify-between gap-4 p-5;
+}
+
+.settings-connection-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    flex: 1 1 180px;
+}
+
+.settings-confirm-overlay {
+    z-index: 60;
+}
+
+.settings-confirm-modal {
+    @apply max-h-full w-full max-w-lg overflow-y-auto rounded-2xl bg-surface-overlay p-6 text-content;
+    box-shadow: var(--shadow-overlay);
+}
+
+.settings-confirm {
+    outline: none;
+    overflow-wrap: anywhere;
+}
+
+.settings-confirm h2 {
+    @apply mb-4 text-xl font-semibold;
+}
+
+.settings-actions {
+    @apply mt-6 flex flex-wrap justify-end gap-3;
+}
+
+@media (max-width: 640px) {
+    .settings-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .settings-nav {
+        @apply flex-row flex-wrap border-r-0 border-b;
+    }
+
+    .settings-header {
+        @apply px-5;
+    }
+}

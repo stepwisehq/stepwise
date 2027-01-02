@@ -3,7 +3,7 @@
 import { buildClientParams, type Client, type ClientMeta, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
 import { executionAttachmentCreateResponseTransformer, executionAttachmentListResponseTransformer, executionCreateResponseTransformer, executionGetForUserResponseTransformer, executionGetResponseTransformer, executionStepAttachmentCreateResponseTransformer, executionStepAttachmentListResponseTransformer, pageCreateResponseTransformer, pageExecuteResponseTransformer, pageGetResponseTransformer, pageListByOrgAndWorkspaceResponseTransformer, pageListByOrgResponseTransformer, pageMoveResponseTransformer, pagePublishResponseTransformer, pageUpdateResponseTransformer, runbookExecutionGetResponseTransformer, runbookExecutionListResponseTransformer, stepActivityGetForUserResponseTransformer, workflowHistoryGetResponseTransformer } from './transformers.gen';
-import type { AuthDevelopmentLoginErrors, AuthDevelopmentLoginResponses, AuthEmailConfirmErrors, AuthEmailConfirmResponses, AuthGetResponses, AuthLoginDto, AuthLoginErrors, AuthLoginExternalResponses, AuthLoginResponses, AuthLogoutResponses, AuthPasswordForgotResponses, AuthPasswordResetResponses, AuthRegisterDto, AuthRegisterErrors, AuthRegisterResponses, AuthRemoteCallbackResponses, AuthSetupDto, AuthSetupErrors, AuthSetupResponses, BulkResponseCreateDto, CreateSecretDto, DevelopmentLoginDto, DocAttachmentCreateResponses, DocMaterialGetResponses, DocPublishResponses, ExecutionAttachmentCreateResponses, ExecutionAttachmentListResponses, ExecutionCreateResponses, ExecutionGetForUserResponses, ExecutionGetResponses, ExecutionResponseBulkCreateResponses, ExecutionReviewCreateResponses, ExecutionStepAttachmentCreateResponses, ExecutionStepAttachmentListResponses, ExecutionStopResponses, FileCreateInOrgResponses, OrgGetByIdResponses, OrgGetStatusResponses, PageCreateDto, PageCreateResponses, PageDeleteResponses, PageExecuteResponses, PageGetResponses, PageListByOrgAndWorkspaceResponses, PageListByOrgResponses, PageMoveDto, PageMoveResponses, PagePathResponses, PagePublishResponses, PageSearchResponses, PageUpdateDto, PageUpdateResponses, ReviewCreateDto, RunbookExecutionGetResponses, RunbookExecutionListResponses, SecretCreateInOrgErrors, SecretCreateInOrgResponses, SecretDeleteInOrgResponses, SecretListInOrgResponses, StepActivityGetForUserResponses, TaskListResponses, UserListResponses, UserOrgListResponses, WorkflowCreateDto, WorkflowCreateResponses, WorkflowGetResponses, WorkflowHistoryGetResponses, WorkflowUpdateResponses, WorkspaceCreateDto, WorkspaceCreateResponses, WorkspaceGetResponses, WorkspaceListResponses, WorkspaceUpdateResponses } from './types.gen';
+import type { AuthDevelopmentLoginErrors, AuthDevelopmentLoginResponses, AuthEmailConfirmErrors, AuthEmailConfirmResponses, AuthGetResponses, AuthLoginDto, AuthLoginErrors, AuthLoginExternalResponses, AuthLoginResponses, AuthLogoutResponses, AuthPasswordForgotResponses, AuthPasswordResetResponses, AuthRegisterDto, AuthRegisterErrors, AuthRegisterResponses, AuthRemoteCallbackResponses, AuthSetupDto, AuthSetupErrors, AuthSetupResponses, BulkResponseCreateDto, ConnectedAppConsentErrors, ConnectedAppConsentResponses, ConnectedAppDisconnectErrors, ConnectedAppDisconnectResponses, ConnectedAppListErrors, ConnectedAppListResponses, CreateSecretDto, DevelopmentLoginDto, DocAttachmentCreateResponses, DocMaterialGetResponses, DocPublishResponses, ExecutionAttachmentCreateResponses, ExecutionAttachmentListResponses, ExecutionCreateResponses, ExecutionGetForUserResponses, ExecutionGetResponses, ExecutionResponseBulkCreateResponses, ExecutionReviewCreateResponses, ExecutionStepAttachmentCreateResponses, ExecutionStepAttachmentListResponses, ExecutionStopResponses, FileCreateInOrgResponses, OrgGetByIdResponses, OrgGetStatusResponses, PageCreateDto, PageCreateResponses, PageDeleteResponses, PageExecuteResponses, PageGetResponses, PageListByOrgAndWorkspaceResponses, PageListByOrgResponses, PageMoveDto, PageMoveResponses, PagePathResponses, PagePublishResponses, PageSearchResponses, PageUpdateDto, PageUpdateResponses, ReviewCreateDto, RunbookExecutionGetResponses, RunbookExecutionListResponses, SecretCreateInOrgErrors, SecretCreateInOrgResponses, SecretDeleteInOrgResponses, SecretListInOrgResponses, StepActivityGetForUserResponses, TaskListResponses, UserListResponses, UserOrgListResponses, WorkflowCreateDto, WorkflowCreateResponses, WorkflowGetResponses, WorkflowHistoryGetResponses, WorkflowUpdateResponses, WorkspaceCreateDto, WorkspaceCreateResponses, WorkspaceGetResponses, WorkspaceListResponses, WorkspaceUpdateResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -190,6 +190,34 @@ export class StepWise extends HeyApiClient {
                 ...options?.headers,
                 ...params.headers
             }
+        });
+    }
+    
+    public connectedAppList<ThrowOnError extends boolean = true>(options?: Options<never, ThrowOnError>): RequestResult<ConnectedAppListResponses, ConnectedAppListErrors, ThrowOnError> {
+        return (options?.client ?? this.client).get<ConnectedAppListResponses, ConnectedAppListErrors, ThrowOnError>({ url: '/api/v1/connected-apps', ...options });
+    }
+    
+    public connectedAppConsent<ThrowOnError extends boolean = true>(parameters: {
+        client_id: string;
+        request_uri: string;
+    }, options?: Options<never, ThrowOnError>): RequestResult<ConnectedAppConsentResponses, ConnectedAppConsentErrors, ThrowOnError> {
+        const params = buildClientParams([parameters], [{ args: [{ in: 'query', key: 'client_id' }, { in: 'query', key: 'request_uri' }] }]);
+        return (options?.client ?? this.client).get<ConnectedAppConsentResponses, ConnectedAppConsentErrors, ThrowOnError>({
+            url: '/api/v1/connected-apps/consent',
+            ...options,
+            ...params
+        });
+    }
+    
+    public connectedAppDisconnect<ThrowOnError extends boolean = true>(parameters: {
+        RequestVerificationToken: string;
+        grantId: string;
+    }, options?: Options<never, ThrowOnError>): RequestResult<ConnectedAppDisconnectResponses, ConnectedAppDisconnectErrors, ThrowOnError> {
+        const params = buildClientParams([parameters], [{ args: [{ in: 'headers', key: 'RequestVerificationToken' }, { in: 'path', key: 'grantId' }] }]);
+        return (options?.client ?? this.client).delete<ConnectedAppDisconnectResponses, ConnectedAppDisconnectErrors, ThrowOnError>({
+            url: '/api/v1/connected-apps/{grantId}',
+            ...options,
+            ...params
         });
     }
     

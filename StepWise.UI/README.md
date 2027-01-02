@@ -1,6 +1,6 @@
 # StepWise UI
 
-The StepWise UI is a React 18 application built with Vite, React Aria Components, MobX, TanStack Router, Tailwind CSS 4, and Tailwind Variants.
+The StepWise UI is a React 18 application built with Vite, React Aria Components, MobX, TanStack Router, TanStack Query, Tailwind CSS 4, and Tailwind Variants.
 
 ## Development
 
@@ -42,6 +42,8 @@ await sw.docAttachmentCreate({
   'x-sw-filename': file.name,
 }, sw.uploadOptions({signal, onUploadProgress}))
 ```
+
+[Connected apps](src/screens/settings/ConnectedApps.tsx) and [consent](src/screens/auth/Consent.tsx) use TanStack Query with this same generated client. Both reads include antiforgery data, so inactive queries are discarded and the cache is cleared on login and logout. Consent is a snapshot of a specific authorization request: do not refresh it on window focus or submit a decision through the Fetch client.
 
 All four binary operations use the shared XHR adapter beneath generated response/error processing. Uploads send raw bytes; the browser supplies Content-Length. Callbacks and signals belong to each request.
 

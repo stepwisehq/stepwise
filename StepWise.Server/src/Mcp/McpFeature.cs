@@ -79,7 +79,7 @@ public static class McpFeature {
         if (app.ServiceProvider.GetService<McpEndpoint>() is not { } endpoint) return;
 
         var group = app.MapGroup(ResourcePath)
-            .WithMetadata(endpoint, new SkipApiDefaults())
+            .WithMetadata(endpoint, new SkipApiDefaultsAttribute())
             .RequireAuthorization(Scheme);
         group.MapMcp();
 

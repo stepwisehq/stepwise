@@ -1,4 +1,4 @@
-import { action, autorun, computed, makeAutoObservable, observable } from "mobx"
+import { action, autorun, computed, observable } from "mobx"
 import { createUseStore } from "./util"
 
 
@@ -16,7 +16,7 @@ export enum UserPreference {
 const USER_PREFERENCES_KEY = 'sw/theme/preferred-color-scheme'
 
 export class ThemeStore {
-    @observable private accessor userPreference!: UserPreference
+    @observable accessor userPreference!: UserPreference
     @observable private accessor systemPreference!: Theme
 
     themeMediaQuery: MediaQueryList
@@ -57,7 +57,7 @@ export class ThemeStore {
 
     private loadConfig() {
         const preference = localStorage.getItem(USER_PREFERENCES_KEY) as keyof typeof UserPreference
-        this.userPreference = preference ? UserPreference[preference] : UserPreference.system
+        this.userPreference = UserPreference[preference] ?? UserPreference.system
     }
 
     private saveConfig() {

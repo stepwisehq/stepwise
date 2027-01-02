@@ -2,7 +2,6 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
-using AngleSharp.Html.Parser;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.WebUtilities;
@@ -20,6 +19,7 @@ namespace StepWise.Server.Tests;
 [Collection(ServerIntegrationCollection.Name)]
 public class ConnectedAppsTests(ServerIntegrationFixture fixture)
 {
+    private const string AppsPath = "/api/v1/connected-apps";
     private const string ClientId = "stepwise-codex";
     private const string Resource = "https://localhost/mcp";
     private const string Callback = "http://127.0.0.1:49152/callback";
@@ -39,10 +39,12 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
         Assert.StartsWith("/connect/authorize", continuation);
         await Login(browser, user.Email!);
 
-        var consent = await ReadForm(await FollowLocalRedirects(browser, continuation));
-        Assert.Contains("Codex", consent.Text, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains(user.Email!, consent.Text);
-        Assert.Contains(Resource, consent.Text);
+        var consent = await ReadConsent(browser, await FollowLocalRedirects(browser, continuation));
+        Assert.Equal("Codex", consent.Data["appName"]!.GetValue<string>());
+        Assert.Equal(user.Email, consent.Data["account"]!.GetValue<string>());
+        Assert.Equal(Resource, consent.Data["resource"]!.GetValue<string>());
+        Assert.Equal(900, consent.Data["accessTokenLifetimeSeconds"]!.GetValue<double>());
+        Assert.Null(consent.Data["refreshTokenLifetimeSeconds"]);
         var denied = await Decide(browser, consent, "deny");
         var deniedQuery = QueryHelpers.ParseQuery(denied.Headers.Location!.Query);
         Assert.Equal("access_denied", deniedQuery["error"]);
@@ -92,6 +94,118 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
     }
 
     [Fact]
+    public async Task ConnectedApps_DisabledOrOffIssuer_RejectsAccountAndProtocolRequests()
+    {
+        using var disabled = CreateBrowser(fixture.Factory);
+        await using var factory = CreateFactory();
+        using var browser = CreateBrowser(factory);
+        await Login(browser, (await CreateUser(factory)).Email!);
+        browser.DefaultRequestHeaders.Host = "other.example";
+
+        foreach (var path in new[] { AppsPath, "/connect/authorize", "/.well-known/oauth-authorization-server" })
+        {
+            Assert.Equal(HttpStatusCode.NotFound, (await disabled.GetAsync(path)).StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, (await browser.GetAsync(path)).StatusCode);
+        }
+    }
+
+    [Fact]
+    public async Task BrowserContracts_RequireSessionAndAntiforgery_KeepConnectionsAfterInvalidWrite()
+    {
+        await using var factory = CreateFactory();
+        using var browser = CreateBrowser(factory);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync(AppsPath)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Disconnect(browser, Guid.NewGuid(), "invalid")).StatusCode);
+        var entry = await browser.GetAsync("/connect/apps");
+        Assert.StartsWith("/auth/login", entry.Headers.Location!.OriginalString);
+
+        var user = await CreateUser(factory);
+        await Login(browser, user.Email!);
+        Assert.Equal("/settings/connected-apps", (await browser.GetAsync("/connect/apps")).Headers.Location!.OriginalString);
+        await Connect(browser);
+        var grant = Assert.Single(await Grants(factory, user.Id));
+        Assert.Equal(HttpStatusCode.BadRequest, (await Disconnect(browser, grant.Id, "invalid")).StatusCode);
+        Assert.Equal(Statuses.Valid, Assert.Single(await Grants(factory, user.Id)).Status);
+        var data = (await browser.GetFromJsonAsync<JsonObject>(AppsPath))!;
+        Assert.Null(data["cookieToken"]);
+        var token = data["requestToken"]!.GetValue<string>();
+        Assert.Equal(HttpStatusCode.Conflict, (await Disconnect(browser, Guid.NewGuid(), token)).StatusCode);
+
+        var consent = await Consent(browser, NewRequest());
+        consent.Fields.Remove(consent.Data["formFieldName"]!.GetValue<string>());
+        AssertRejected(await Decide(browser, consent));
+    }
+
+    [Fact]
+    public async Task ConsentApi_OnlyReadsCachedRequests_LeavesApprovalToBrowserNavigation()
+    {
+        await using var factory = CreateFactory();
+        using var browser = CreateBrowser(factory);
+        var user = await CreateUser(factory);
+        await Login(browser, user.Email!);
+
+        var request = NewRequest();
+        Assert.Equal(HttpStatusCode.BadRequest, (await ConsentData(browser, request.Url)).StatusCode);
+        var consent = await Consent(browser, request);
+        consent.Fields["decision"] = "approve";
+        var response = await browser.PostAsync(AppsPath + "/consent", new FormUrlEncodedContent(consent.Fields));
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Empty(await Grants(factory, user.Id));
+        await Approve(browser, consent);
+    }
+
+    [Fact]
+    public async Task Consent_AccountChanged_RejectsPendingApproval()
+    {
+        await using var factory = CreateFactory();
+        var firstUser = await CreateUser(factory);
+        var secondUser = await CreateUser(factory);
+        using var browser = CreateBrowser(factory);
+        await Login(browser, firstUser.Email!);
+        var consent = await Consent(browser, NewRequest());
+        await Login(browser, secondUser.Email!);
+
+        AssertRejected(await Decide(browser, consent));
+        Assert.Empty(await Grants(factory, firstUser.Id));
+        Assert.Empty(await Grants(factory, secondUser.Id));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ConsentJson_ChangedBrowserContext_PreservesRequestForNavigation(bool hasLostMembership)
+    {
+        await using var factory = CreateFactory();
+        var user = await CreateUser(factory);
+        using var browser = CreateBrowser(factory);
+        await Login(browser, user.Email!);
+        var request = NewRequest();
+        var continuation = ConsentContinuation(browser, await FollowLocalRedirects(browser, request.Url));
+
+        using var anonymous = CreateBrowser(factory);
+        if (hasLostMembership)
+            await SetMemberships(factory, user.Id);
+        var currentBrowser = hasLostMembership ? browser : anonymous;
+        var json = await ConsentData(currentBrowser, continuation);
+        Assert.Equal(HttpStatusCode.Conflict, json.StatusCode);
+        Assert.Null(json.Headers.Location);
+        var navigation = await currentBrowser.GetAsync(continuation);
+        if (hasLostMembership)
+        {
+            var denied = QueryHelpers.ParseQuery(navigation.Headers.Location!.Query);
+            Assert.Equal("access_denied", denied["error"]);
+            Assert.Equal(request.State, denied["state"]);
+            AssertRejected(await browser.GetAsync(continuation));
+        }
+        else
+        {
+            Assert.StartsWith("/auth/login", navigation.Headers.Location!.OriginalString);
+            await Decide(browser, await ReadConsent(browser, await browser.GetAsync(continuation)), "deny");
+        }
+        Assert.Empty(await Grants(factory, user.Id));
+    }
+
+    [Fact]
     public async Task Disconnect_SharedDevicesAndOutstandingCode_RequiresFreshApproval()
     {
         await using var factory = CreateFactory();
@@ -109,9 +223,12 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
         var outstandingCode = await Approve(deviceTwo, outstanding);
 
         await SetMemberships(factory, user.Id);
-        var list = await ReadForm(await deviceOne.GetAsync("/connect/apps"));
-        var disconnect = await deviceOne.PostAsync("/connect/disconnect", new FormUrlEncodedContent(list.Fields));
-        Assert.Equal(HttpStatusCode.Redirect, disconnect.StatusCode);
+        deviceOne.DefaultRequestHeaders.Add("x-sw-org-id", fixture.Authorization.OrganizationBId.ToString());
+        var list = await deviceOne.GetFromJsonAsync<JsonObject>(AppsPath);
+        var connection = Assert.Single(list!["apps"]!.AsArray())!;
+        Assert.Equal(grant.Id, connection["id"]!.GetValue<Guid>());
+        var disconnect = await Disconnect(deviceOne, grant.Id, list["requestToken"]!.GetValue<string>());
+        Assert.Equal(HttpStatusCode.NoContent, disconnect.StatusCode);
         Assert.Equal(Statuses.Revoked, Assert.Single(await Grants(factory, user.Id)).Status);
 
         // Restore membership so only the disconnect can explain the failed exchange.
@@ -216,13 +333,13 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
         using var client = CreateTokenClient(factory);
         var discovery = await client.GetFromJsonAsync<JsonObject>("/.well-known/oauth-authorization-server");
         Assert.NotNull(discovery);
+        Assert.Equal("https://localhost/connect/authorize", discovery["authorization_endpoint"]!.GetValue<string>());
         Assert.DoesNotContain(discovery["scopes_supported"]?.AsArray() ?? [],
             scope => scope?.GetValue<string>() == Scopes.OfflineAccess);
         await Login(browser, user.Email!);
         var request = NewRequest(Scopes.OfflineAccess);
         var consent = await Consent(browser, request);
-        Assert.Contains("another 30 days to renew", consent.Text);
-        Assert.Contains("stop access and renewal on all devices", consent.Text);
+        Assert.Equal(TimeSpan.FromDays(30).TotalSeconds, consent.Data["refreshTokenLifetimeSeconds"]!.GetValue<double>());
         var code = await Approve(browser, consent);
         var tokens = await ReadTokens(await Exchange(client, request, code));
         await ReadTokens(await Refresh(client, tokens.RefreshToken));
@@ -493,7 +610,7 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
             if (response.Headers.Location is not { } location)
                 return response;
             var target = new Uri(browser.BaseAddress!, location);
-            if (target.Host != "localhost" || target.AbsolutePath == "/auth/login")
+            if (target.Host != "localhost" || target.AbsolutePath is "/auth/login" or "/auth/consent")
                 return response;
             url = target.PathAndQuery;
         }
@@ -501,16 +618,39 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
     }
 
     private static async Task<ConsentForm> Consent(HttpClient browser, AuthorizationRequest request) =>
-        await ReadForm(await FollowLocalRedirects(browser, request.Url));
+        await ReadConsent(browser, await FollowLocalRedirects(browser, request.Url));
 
-    private static async Task<ConsentForm> ReadForm(HttpResponseMessage response)
+    private static string ConsentContinuation(HttpClient browser, HttpResponseMessage response)
     {
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var document = await new HtmlParser().ParseDocumentAsync(await response.Content.ReadAsStringAsync());
-        var form = Assert.Single(document.QuerySelectorAll("form"));
-        var fields = form.QuerySelectorAll("input[type=hidden][name]").ToDictionary(
-            element => element.GetAttribute("name")!, element => element.GetAttribute("value") ?? "");
-        return new(fields, document.Body!.TextContent);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        var target = new Uri(browser.BaseAddress!, response.Headers.Location!);
+        Assert.Equal("/auth/consent", target.AbsolutePath);
+        Assert.Equal(["client_id", "request_uri"], QueryHelpers.ParseQuery(target.Query).Keys.Order());
+        return "/connect/authorize" + target.Query;
+    }
+
+    private static async Task<ConsentForm> ReadConsent(HttpClient browser, HttpResponseMessage response)
+    {
+        var dataResponse = await ConsentData(browser, ConsentContinuation(browser, response));
+        Assert.Equal(HttpStatusCode.OK, dataResponse.StatusCode);
+        var data = (await dataResponse.Content.ReadFromJsonAsync<JsonObject>())!;
+        Assert.Null(data["cookieToken"]);
+        return new(new() {
+            [data["formFieldName"]!.GetValue<string>()] = data["requestToken"]!.GetValue<string>(),
+            ["client_id"] = data["clientId"]!.GetValue<string>(),
+            ["request_uri"] = data["requestUri"]!.GetValue<string>(),
+            ["interaction"] = data["interaction"]!.GetValue<string>()
+        }, data);
+    }
+
+    private static Task<HttpResponseMessage> ConsentData(HttpClient browser, string continuation) =>
+        browser.GetAsync(AppsPath + "/consent" + new Uri(browser.BaseAddress!, continuation).Query);
+
+    private static Task<HttpResponseMessage> Disconnect(HttpClient browser, Guid grantId, string token)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Delete, $"{AppsPath}/{grantId}");
+        request.Headers.Add("RequestVerificationToken", token);
+        return browser.SendAsync(request);
     }
 
     private static Task<HttpResponseMessage> Decide(HttpClient browser, ConsentForm form, string decision = "approve")
@@ -569,5 +709,5 @@ public class ConnectedAppsTests(ServerIntegrationFixture fixture)
     }
 
     private record AuthorizationRequest(string Url, string Verifier, string State);
-    private record ConsentForm(Dictionary<string, string> Fields, string Text);
+    private record ConsentForm(Dictionary<string, string> Fields, JsonObject Data);
 }

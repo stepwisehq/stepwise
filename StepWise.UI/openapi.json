@@ -164,6 +164,112 @@
         ],
         "type": "object"
       },
+      "ConnectedAppConsentDto": {
+        "additionalProperties": false,
+        "properties": {
+          "accessTokenLifetimeSeconds": {
+            "format": "double",
+            "type": "number"
+          },
+          "account": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "appName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "clientId": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "formFieldName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "interaction": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "orgName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "refreshTokenLifetimeSeconds": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "requestToken": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "requestUri": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "resource": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "accessTokenLifetimeSeconds",
+          "account",
+          "appName",
+          "clientId",
+          "formFieldName",
+          "interaction",
+          "orgName",
+          "requestToken",
+          "requestUri",
+          "resource"
+        ],
+        "type": "object"
+      },
+      "ConnectedAppDto": {
+        "additionalProperties": false,
+        "properties": {
+          "appName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "orgName": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "appName",
+          "id",
+          "orgName"
+        ],
+        "type": "object"
+      },
+      "ConnectedAppsDto": {
+        "additionalProperties": false,
+        "properties": {
+          "apps": {
+            "items": {
+              "$ref": "#/components/schemas/ConnectedAppDto"
+            },
+            "type": "array"
+          },
+          "requestToken": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "apps",
+          "requestToken"
+        ],
+        "type": "object"
+      },
       "CreateSecretDto": {
         "additionalProperties": false,
         "properties": {
@@ -2058,6 +2164,141 @@
         },
         "tags": [
           "Auth"
+        ]
+      }
+    },
+    "/api/v1/connected-apps": {
+      "get": {
+        "operationId": "ConnectedAppList",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/orgId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectedAppsDto"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "tags": [
+          "ConnectedApps"
+        ]
+      }
+    },
+    "/api/v1/connected-apps/consent": {
+      "get": {
+        "operationId": "ConnectedAppConsent",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "request_uri",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/orgId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectedAppConsentDto"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        },
+        "tags": [
+          "ConnectedApps"
+        ]
+      }
+    },
+    "/api/v1/connected-apps/{grantId}": {
+      "delete": {
+        "operationId": "ConnectedAppDisconnect",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grantId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "RequestVerificationToken",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/orgId"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "tags": [
+          "ConnectedApps"
         ]
       }
     },

@@ -16,10 +16,22 @@ using StepWise.Server;
 
 namespace StepWise.Api;
 
-public record SkipApiDefaults;
+public class SkipApiDefaultsAttribute : Attribute;
 
 public static class ApiConfiguration {
+    public static void ProtectBrowserInteraction(this IHeaderDictionary headers) {
+        headers.ContentSecurityPolicy = "frame-ancestors 'none'; base-uri 'none'";
+        headers["Referrer-Policy"] = "no-referrer";
+        headers.CacheControl = "no-store";
+    }
+
     public static IServiceCollection AddStepWiseApi(this IServiceCollection services) {
+        // Any workspace document can host the account settings dialog.
+        services.Configure<StaticFileOptions>(options => options.OnPrepareResponse = file => {
+            if (file.File.Name == "index.html")
+                file.Context.Response.Headers.ProtectBrowserInteraction();
+        });
+
         services.AddOptions<StepWiseOptions>()
             .Validate(options => options.UiBaseUrl is null ||
                 options.UiBaseUrl.IsAbsoluteUri && options.UiBaseUrl.Scheme is "http" or "https" &&
@@ -74,7 +86,7 @@ public static class ApiConfiguration {
     }
 
     public static void UseStepWiseApiDefaults(this IApplicationBuilder app) {
-        app.UseWhen(context => context.GetEndpoint()?.Metadata.GetMetadata<SkipApiDefaults>() is null, branch => {
+        app.UseWhen(context => context.GetEndpoint()?.Metadata.GetMetadata<SkipApiDefaultsAttribute>() is null, branch => {
             branch.UseOrganizationContext();
             branch.UseCors("Any");
         });

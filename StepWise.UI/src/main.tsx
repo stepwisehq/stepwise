@@ -5,22 +5,20 @@ import '@/components/styles/global.css'
 
 import { RootStore } from './stores/Root'
 import { RootContext, WorkspaceContext, OrgContext } from './contexts'
-import { OrgCtx } from './stores/OrgCtx'
 
-import { Wrapper } from './screens/Wrapper'
-
-
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider } from '@tanstack/react-router'
 import { createAppRouter } from './routes'
 import { RoutePath } from './routePaths'
 import { IconForms, IconKey, IconSun } from '@tabler/icons-react'
-import { ThemePicker } from './components/widgets/quickits/ThemePicker'
+import { ThemeQuickit } from './components/widgets/quickits/ThemePicker'
 import { autorun } from 'mobx'
 import { StepWiseClient } from './client'
 import { ActivityQuickit } from './components/widgets/quickits/ActivityQuickit'
 import { SecretsQuickit } from './components/widgets/quickits/SecretsQuickit'
 
 const router = createAppRouter()
+const queryClient = new QueryClient()
 
 const client = new StepWiseClient(location.origin)
 const rootStore = new RootStore(client, router)
@@ -28,7 +26,9 @@ autorun(() => {
     client.xSwOrgId = rootStore.orgCtx.orgId ?? 0
 })
 
+rootStore.auth.onDidLogin(() => queryClient.clear())
 rootStore.auth.onDidLogout(({detail: evt}) => {
+    queryClient.clear()
     router.navigate({
         to: RoutePath.AuthLogin,
         search: {returnUrl: evt.returnUrl ?? "/"}
@@ -43,7 +43,7 @@ rootStore.utilityBar.addItems([
         label: 'Foo',
         group: 'left',
         icon: IconSun,
-        widget: <ThemePicker/>
+        widget: <ThemeQuickit/>
     },
     {
         type: 'widget',
@@ -73,7 +73,9 @@ root.render(
     <RootContext.Provider value={rootStore}>
     <OrgContext.Provider value={rootStore.orgCtx}>
     <WorkspaceContext.Provider value={rootStore.workspaceCtx}>
-      <RouterProvider router={router}/>
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router}/>
+      </QueryClientProvider>
     </WorkspaceContext.Provider>
     </OrgContext.Provider>
     </RootContext.Provider>

@@ -3,11 +3,10 @@ using Npgsql;
 using OpenIddict.Abstractions;
 using OpenIddict.Core;
 using StepWise.Data.Models;
+using StepWise.Dto;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace StepWise.ConnectedApps;
-
-public record ConnectedAppConnection(Guid Id, string AppName, string OrgName);
 
 public partial class ConnectionGrants(
     StepWiseDbContext db,
@@ -54,14 +53,17 @@ public partial class ConnectionGrants(
             grant.Application != null && grant.Application.ClientId == clientId, ct);
     }
 
-    public async Task<List<ConnectedAppConnection>> ListAsync(Guid userId, CancellationToken ct) {
+    public async Task<List<ConnectedAppDto>> ListAsync(Guid userId, CancellationToken ct) {
         return await (from grant in db.Set<ConnectionGrant>().AsNoTracking()
                       join org in db.Orgs on grant.OrgId equals (int?)org.Id
                       where grant.Subject == userId.ToString() && grant.Type == AuthorizationTypes.Permanent &&
                           grant.Status == Statuses.Valid && grant.Application != null
                       orderby grant.Application!.DisplayName, org.Name
-                      select new ConnectedAppConnection(grant.Id,
-                          grant.Application!.DisplayName ?? grant.Application.ClientId ?? "Connected app", org.Name))
+                      select new ConnectedAppDto {
+                          Id = grant.Id,
+                          AppName = grant.Application!.DisplayName ?? grant.Application.ClientId ?? "Connected app",
+                          OrgName = org.Name,
+                      })
             .ToListAsync(ct);
     }
 
