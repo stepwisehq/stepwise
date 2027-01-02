@@ -1,15 +1,18 @@
 # Docker Zoo
 
 Runnable local-development exhibits, inspired by [Rundeck's Docker Zoo](https://github.com/rundeck/docker-zoo).
-Choose one folder, copy its `.env.dist` to `.env`, then use plain `docker compose up`.
+For most demos, choose [OpenRouter](./openrouter/README.md): no local build or GPU
+is needed. Semantic search runs locally without an API key; the embedding model
+downloads on first run. Add an OpenRouter key to enable Assistant chat. Choose
+[no-inference](./no-inference/README.md) if you want no model downloads.
 These are local examples with a sample database password, not production deployments.
 
 | Exhibit | Search | Assistant | Inference prerequisites |
 | --- | --- | --- | --- |
+| [openrouter](./openrouter/README.md) | Local CPU TEI embeddings | OpenRouter, on with key | Model download; CPU TEI; optional chat API key |
 | [no-inference](./no-inference/README.md) | PostgreSQL keyword search | Off | None |
 | [local-semantic](./local-semantic/README.md) | Local CPU TEI embeddings | Off | Model download; CPU TEI |
 | [local-inference](./local-inference/README.md) | Local CPU TEI embeddings | Local Qwen/vLLM | NVIDIA GPU with CDI support |
-| [openrouter](./openrouter/README.md) | Local CPU TEI embeddings | OpenRouter, on with key | API key only when enabling chat |
 
 All four include PostgreSQL 18 with pgvector and pinned `grafana/otel-lgtm:0.42.0`.
 Each named exhibit is intentionally self-contained: its readable `docker-compose.yml`
@@ -29,8 +32,9 @@ does not make the whole stack native to arm64. See each exhibit for inference pr
 For example, from the repository root:
 
 ```bash
-cd docker-zoo/no-inference
-cp .env.dist .env
+cd docker-zoo/openrouter
+test -f .env || cp .env.dist .env
+# Optional: edit .env and set OPENROUTER_API_KEY before starting.
 docker compose up -d --wait --wait-timeout 900
 ```
 

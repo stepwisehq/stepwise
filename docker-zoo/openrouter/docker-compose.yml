@@ -18,14 +18,14 @@ services:
       SW_Search__SemanticEnabled: "true"
       ConnectionStrings__feature-embeddings: Endpoint=http://tei:80/v1;Model=nomic-ai/nomic-embed-text-v1.5
       SW_Assistant__Enabled: ${ASSISTANT_ENABLED:-false}
-      SW_Assistant__DefaultModel: qwen-openrouter
+      SW_Assistant__DefaultModel: openrouter-chat
       SW_Inference__Connections__openrouter__ApiKind: OpenAIChatCompletions
       SW_Inference__Connections__openrouter__Endpoint: https://openrouter.ai/api/v1
       # Disabled inference still validates keys; never emit a blank value.
       SW_Inference__Connections__openrouter__ApiKey: ${OPENROUTER_API_KEY:-local}
-      SW_Inference__Models__qwen-openrouter__Connection: openrouter
-      SW_Inference__Models__qwen-openrouter__ModelId: ${OPENROUTER_MODEL:-qwen/qwen3.5-4b}
-      SW_Inference__Models__qwen-openrouter__DisplayName: Qwen on OpenRouter
+      SW_Inference__Models__openrouter-chat__Connection: openrouter
+      SW_Inference__Models__openrouter-chat__ModelId: ${OPENROUTER_MODEL:-deepseek/deepseek-v4.1-flash-1214}
+      SW_Inference__Models__openrouter-chat__DisplayName: OpenRouter chat
       OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4317
       OTEL_EXPORTER_OTLP_PROTOCOL: grpc
       OTEL_SERVICE_NAME: stepwise
