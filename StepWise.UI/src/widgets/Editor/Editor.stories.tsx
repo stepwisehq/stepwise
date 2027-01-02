@@ -75,6 +75,56 @@ export const Default: Story = {
     ],
 }
 
+export const Typography: Story = {
+    args: {
+        ...Default.args,
+        doc: {
+            ...storyDocument,
+            content: `
+                <h1>H1 · Team handbook</h1>
+                <p>A good handover helps the next person pick up where you left off. Start with what changed, then explain why it matters. If someone needs to make a decision, put the question near the top.</p>
+                <p>Leave a short example of what success looks like. For a release, that might be the version number a customer should see when they open the app.</p>
+                <p><span>Owner: Release team<br>Next review: Monday at 10:00</span></p>
+                <h2>H2 · Inline formatting</h2>
+                <p><strong>Bold</strong>, <em>italic</em>, <strong><em>bold italic</em></strong>, <u>underline</u>, <s>strikethrough</s>, <mark>highlight</mark>, <a href="https://example.com">link</a> and <code>inline code</code>.</p>
+                <p>Subscript: H<sub>2</sub>O. Superscript: 10 m<sup>2</sup>.</p>
+                <h3>H3 · Before you begin</h3>
+                <ul>
+                    <li><p>Read the current brief and confirm the intended outcome.</p></li>
+                    <li>
+                        <p>Gather the supporting material.</p>
+                        <ul><li><p>Include a recent example and the relevant document links.</p></li></ul>
+                    </li>
+                    <li><p>Make the next action clear to the reviewer.</p></li>
+                </ul>
+                <h4>H4 · Review checklist</h4>
+                <ol>
+                    <li><p>Check the facts against the source material.</p></li>
+                    <li><p>Read the draft from a new teammate's perspective.</p></li>
+                    <li><p>Publish the update and share the summary.</p></li>
+                </ol>
+                <h5>H5 · A useful reminder</h5>
+                <blockquote>
+                    <p>Write for the person who has the least context, not the person who already knows the answer.</p>
+                    <p>A short example often explains more than another rule.</p>
+                </blockquote>
+                <h6>H6 · Supporting details</h6>
+                <p>Keep examples short enough to read alongside the guidance.</p>
+                <pre><code class="language-typescript">const checklist = ['Check facts', 'Review draft', 'Publish update']
+const nextAction = checklist[0]</code></pre>
+                <table>
+                    <thead><tr><th><p>Stage</p></th><th><p>Owner</p></th><th><p>Outcome</p></th></tr></thead>
+                    <tbody>
+                        <tr><td><p>Draft</p></td><td><p>Author</p></td><td><p>Clear context and next steps</p></td></tr>
+                        <tr><td><p>Review</p></td><td><p>Teammate</p></td><td><p>Accurate, readable guidance</p></td></tr>
+                    </tbody>
+                </table>
+                <sw-alert type="note"><p>Press Enter for a new paragraph or Shift+Enter for a line break.</p></sw-alert>
+            `,
+        },
+    },
+}
+
 export const CodeHighlighting: Story = {
     args: {
         ...Default.args,
