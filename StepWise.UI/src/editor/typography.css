@@ -1,0 +1,43 @@
+@utility prose-doc {
+  --tw-prose-bullets: var(--color-prose-marker);
+  --tw-prose-counters: var(--color-prose-marker);
+  --tw-prose-code-bg: var(--color-prose-code);
+  --tw-prose-links: var(--color-prose-link);
+  --tw-prose-invert-links: var(--color-prose-link);
+  --tw-prose-invert-bullets: var(--color-prose-marker);
+  --tw-prose-invert-counters: var(--color-prose-marker);
+  line-height: 1.25;
+
+  :where(h1, h2, h3, h4):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    margin-top: 1em;
+  }
+  :where(h1):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    margin-bottom: 0.4em;
+    font-size: 2em;
+    font-weight: 700;
+  }
+  :where(h2):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    margin-bottom: 0.7em;
+  }
+  :where(p, ul, li):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+  :where(p + p):not(:where(li *, [class~="not-prose"], [class~="not-prose"] *)) {
+    margin-top: 0.5em;
+  }
+  :where(:not(pre) > code):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    padding: 0.2em 0.4em;
+    border-radius: var(--radius-overlay);
+    color: inherit;
+    font-weight: inherit;
+    background: var(--tw-prose-code-bg);
+    font-size: 85%;
+  }
+  :where(code)::before,
+  :where(code)::after {
+    content: "";
+  }
+  > :first-child { margin-top: 0; }
+  > :last-child { margin-bottom: 0; }
+}
