@@ -1,24 +1,21 @@
 import { observer } from "mobx-react-lite"
 import { SwSelect, SwSelectItem } from "@/components/Select/Select"
-import { useThemeCtx } from "@/stores/Theme"
+import { UserPreference, useThemeCtx } from "@/stores/Theme"
 
+export const ThemeQuickit = () => (
+    <div className="p-2">
+        <ThemePicker />
+    </div>
+)
 
 export const ThemePicker = observer(() => {
     const theme = useThemeCtx()
 
-    const onChange = (key: React.Key | null) => {
-        if (!key) return
-        console.log('Changing theme to', key)
-        theme.setUserPreference(key as any)
-    }
-
-    return (
-        <div className="p-2">
-            <SwSelect label="Theme" selectedKey={theme.theme} onSelectionChange={onChange}>
-                <SwSelectItem id="system"><span className="p-1">System</span></SwSelectItem>
-                <SwSelectItem id="light"><span className="p-1">Light</span></SwSelectItem>
-                <SwSelectItem id="dark"><span className="p-1">Dark</span></SwSelectItem>
-            </SwSelect>
-        </div>
-    )
+    return <SwSelect label="Theme" selectedKey={theme.userPreference} onSelectionChange={key => {
+        if (key) theme.setUserPreference(key as UserPreference)
+    }}>
+        <SwSelectItem id="system">System</SwSelectItem>
+        <SwSelectItem id="light">Light</SwSelectItem>
+        <SwSelectItem id="dark">Dark</SwSelectItem>
+    </SwSelect>
 })

@@ -46,6 +46,31 @@ export type BulkResponseCreateDto = {
     } | null;
 };
 
+export type ConnectedAppConsentDto = {
+    accessTokenLifetimeSeconds: number;
+    account: string;
+    appName: string;
+    clientId: string;
+    formFieldName: string;
+    interaction: string;
+    orgName: string;
+    refreshTokenLifetimeSeconds?: number | null;
+    requestToken: string;
+    requestUri: string;
+    resource: string;
+};
+
+export type ConnectedAppDto = {
+    appName: string;
+    id: string;
+    orgName: string;
+};
+
+export type ConnectedAppsDto = {
+    apps: Array<ConnectedAppDto>;
+    requestToken: string;
+};
+
 export type CreateSecretDto = {
     name: string;
     value: string;
@@ -618,6 +643,109 @@ export type AuthSetupResponses = {
 };
 
 export type AuthSetupResponse = AuthSetupResponses[keyof AuthSetupResponses];
+
+export type ConnectedAppListData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/connected-apps';
+};
+
+export type ConnectedAppListErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type ConnectedAppListResponses = {
+    /**
+     * Success
+     */
+    200: ConnectedAppsDto;
+};
+
+export type ConnectedAppListResponse = ConnectedAppListResponses[keyof ConnectedAppListResponses];
+
+export type ConnectedAppConsentData = {
+    body?: never;
+    path?: never;
+    query: {
+        client_id: string;
+        request_uri: string;
+    };
+    url: '/api/v1/connected-apps/consent';
+};
+
+export type ConnectedAppConsentErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+};
+
+export type ConnectedAppConsentResponses = {
+    /**
+     * Success
+     */
+    200: ConnectedAppConsentDto;
+};
+
+export type ConnectedAppConsentResponse = ConnectedAppConsentResponses[keyof ConnectedAppConsentResponses];
+
+export type ConnectedAppDisconnectData = {
+    body?: never;
+    headers: {
+        RequestVerificationToken: string;
+    };
+    path: {
+        grantId: string;
+    };
+    query?: never;
+    url: '/api/v1/connected-apps/{grantId}';
+};
+
+export type ConnectedAppDisconnectErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: string;
+};
+
+export type ConnectedAppDisconnectError = ConnectedAppDisconnectErrors[keyof ConnectedAppDisconnectErrors];
+
+export type ConnectedAppDisconnectResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type ConnectedAppDisconnectResponse = ConnectedAppDisconnectResponses[keyof ConnectedAppDisconnectResponses];
 
 export type DocMaterialGetData = {
     body?: never;

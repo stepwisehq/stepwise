@@ -91,6 +91,10 @@ Use `-m:1` with `dotnet` commands; ie `dotnet restore -m:1`. Socket creation is 
 - If a layout needs a fixed cap, keep it close to the component that owns the UX constraint and avoid making parent/child components coordinate magic numbers.
 - Before adding custom plumbing, ask whether the framework already has a convention, component, configuration point, or lifecycle hook for the job.
 
+### UI Data Loading
+- Avoid request waterfalls. Start independent requests in parallel as soon as their inputs are available. For example, load organization details and memberships at sign-in alongside workspace resolution, not after the workspace shell mounts.
+- When one request depends on the result of another, consider combining those reads in a backend for frontend (BFF) to reduce browser round trips.
+
 ### Entity Framework Core
 - Use `DbContextPool` for better performance
 - Configure the model in `OnModelCreating` using the fluent API by calling extension methods in the feature area

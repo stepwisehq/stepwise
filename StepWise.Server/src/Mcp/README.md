@@ -99,7 +99,8 @@ login is then required. See [Connected Apps](../ConnectedApps/README.md) for
 rotation, cleanup and key retention.
 
 To revoke access and renewal for all devices on that connection, use **Disconnect
-all devices** at `/connect/apps`. Signing out of the browser or clearing local
+all devices** in **Settings → Connected apps** or visit `/connect/apps` directly.
+Signing out of the browser or clearing local
 CLI credentials does not revoke the grant. The optional Aspire Inspector is not
 a registered OAuth client.
 

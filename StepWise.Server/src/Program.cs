@@ -86,7 +86,6 @@ app.UseAuthorization();
 app.UseMcpContext();
 
 app.MapControllers();
-app.MapConnectedApps();
 app.MapDocuments();
 app.MapPages();
 app.MapStepWiseMcp();

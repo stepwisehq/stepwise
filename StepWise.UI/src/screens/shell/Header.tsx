@@ -8,7 +8,7 @@ import { SwText } from "@/components/Text/Text"
 import { OrgContext, WorkspaceContext } from "@/contexts"
 import { useAuthStore, useRootStore } from "@/hooks/useStores"
 import { LoginWidget } from "@/widgets/Login"
-import { IconLogin, IconLogout } from "@tabler/icons-react"
+import { IconLogin, IconLogout, IconSettings } from "@tabler/icons-react"
 import { observer } from "mobx-react-lite"
 import { Key, useContext, useEffect, useState } from "react"
 import { Dialog, Heading, Separator } from "react-aria-components"
@@ -20,6 +20,7 @@ import { useOrgCtx } from "@/stores/OrgStore"
 import { SwSelectItem, SwSelect } from "@/components/Select/Select"
 import { useNavigate } from "@tanstack/react-router"
 import type { WorkspaceDto } from "@/client"
+import { Settings } from '@/screens/settings/Settings'
 import { UserAvatar } from "@/components/widgets/user/UserAvatar"
 
 
@@ -63,18 +64,22 @@ Header.displayName = 'Header'
 
 const UserMenu = observer(() => {
     const auth = useAuthStore()
-    const [isLoginOpen, setIsLoginOpen] = useState(false)
+    const [dialog, setDialog] = useState<'login' | 'settings' | null>(null)
 
     const handleSelect = (id: Key) => {
-        if (id == 'login') setIsLoginOpen(true)
-        if (id == 'logout') auth.logout()
+        if (id === 'login' || id === 'settings') setDialog(id)
+        if (id === 'logout') auth.logout()
     }
 
-    return (<SwMenuTrigger>
+    const menu = <SwMenuTrigger>
         <SwButton aria-label="Account menu" variant="icon"><UserAvatar user={auth.user ?? undefined} /></SwButton>
         <SwPopover>
             <div className="p-2">
                 <SwMenu onAction={handleSelect}>
+                    {auth.user && <SwMenuItem id="settings">
+                        <Icon icon={IconSettings}/>
+                        <SwText slot="label">Settings</SwText>
+                    </SwMenuItem>}
                     <SwMenuItem id="login" >
                         <Icon icon={IconLogin}/>
                         <SwText slot="label">Login</SwText>
@@ -86,8 +91,13 @@ const UserMenu = observer(() => {
                 </SwMenu>
             </div>
         </SwPopover>
-        {isLoginOpen && <LoginModal isOpen={isLoginOpen} close={() => setIsLoginOpen(false)}/>}
-    </SwMenuTrigger>)
+    </SwMenuTrigger>
+
+    return <>
+        {menu}
+        {dialog === 'login' && <LoginModal isOpen close={() => setDialog(null)} />}
+        {dialog === 'settings' && <Settings onClose={() => setDialog(null)} />}
+    </>
 })
 
 const OrgMenu = observer(() => {

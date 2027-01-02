@@ -6,6 +6,8 @@ import { isHistoryNavigation } from './historyNavigation'
 
 vi.mock('./screens/Wrapper', () => ({ Wrapper: () => null }))
 vi.mock('./screens/Login', () => ({ LoginScreen: () => null }))
+vi.mock('./screens/auth/Consent', () => ({ ConsentScreen: () => null }))
+vi.mock('./screens/settings/Settings', () => ({ ConnectedAppsScreen: () => null }))
 vi.mock('./screens/auth/Registration', () => ({ RegistrationScreen: () => null }))
 vi.mock('./screens/auth/ConfirmEmail', () => ({ ConfirmEmailScreen: () => null }))
 vi.mock('./screens/auth/ForgotPassword', () => ({ ForgotPasswordScreen: () => null }))
@@ -22,6 +24,8 @@ async function openPath(path: string) {
 
 describe('application routes', () => {
     it.each([
+        ['/auth/consent', RoutePath.AuthConsent, {}],
+        ['/settings/connected-apps', RoutePath.ConnectedApps, {}],
         ['/1/10', RoutePath.EditPage, { org: '1', workspace: '10' }],
         ['/1/10/page-a', RoutePath.EditPage, { org: '1', workspace: '10', page: 'page-a' }],
         ['/1/10/activity', RoutePath.WorkspaceActivity, { org: '1', workspace: '10' }],

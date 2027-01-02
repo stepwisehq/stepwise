@@ -92,6 +92,9 @@ importers:
       '@tabler/icons-react':
         specifier: 2.32.0
         version: 2.32.0(react@18.2.0)
+      '@tanstack/react-query':
+        specifier: 5.108.9
+        version: 5.108.9(@types/react@18.0.26)(react@18.2.0)
       '@tanstack/react-router':
         specifier: 1.170.46
         version: 1.170.46(react-dom@18.2.0)(react@18.2.0)
@@ -4704,6 +4707,24 @@ packages:
   /@tanstack/history@1.162.5:
     resolution: {integrity: sha512-w1+YvwmTkwt5n8yUqEH3IWZ9DsmorCZW/EQ3KYHnqEgIkOZpH54NvW6/Epq3Dzb8H0ifIeYX8PExvrNLIH5FIA==}
     engines: {node: '>=20.19'}
+    dev: false
+
+  /@tanstack/query-core@5.108.9:
+    resolution: {integrity: sha512-ymbA7PTXmWQPAxCnw6FyOzsQuUQih6RbA0SE3hUIVitjIbgR0uni2RBg/hmCs5TiPJlQTidtDfwK6DRUrb7zRw==}
+    dev: false
+
+  /@tanstack/react-query@5.108.9(@types/react@18.0.26)(react@18.2.0):
+    resolution: {integrity: sha512-YXyY8FDAJhBCoHvvHjbNCHsjIOgUMNMMmzrV+SMGzkMrLtxFOgPP7C0bvtEOQhYFmNqWVQa07xf93IbaX8aiww==}
+    peerDependencies:
+      '@types/react': ^18 || ^19
+      react: ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+    dependencies:
+      '@tanstack/query-core': 5.108.9
+      '@types/react': 18.0.26
+      react: 18.2.0
     dev: false
 
   /@tanstack/react-router@1.170.46(react-dom@18.2.0)(react@18.2.0):

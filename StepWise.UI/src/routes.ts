@@ -1,6 +1,8 @@
 import { createRootRoute, createRoute, createRouter, Outlet, type RouterHistory } from '@tanstack/react-router'
 import { Wrapper } from './screens/Wrapper'
 import { LoginScreen } from './screens/Login'
+import { ConsentScreen } from './screens/auth/Consent'
+import { ConnectedAppsScreen } from './screens/settings/Settings'
 import { RegistrationScreen } from './screens/auth/Registration'
 import { ConfirmEmailScreen } from './screens/auth/ConfirmEmail'
 import { ForgotPasswordScreen } from './screens/auth/ForgotPassword'
@@ -41,6 +43,16 @@ function stringifySearch(search: Record<string, unknown>) {
 }
 
 const rootRoute = createRootRoute({ component: Outlet })
+const consentRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: RoutePath.AuthConsent,
+    validateSearch: (search: Record<string, unknown>) => ({
+        client_id: typeof search.client_id === 'string' ? search.client_id : '',
+        request_uri: typeof search.request_uri === 'string' ? search.request_uri : '',
+    }),
+    component: ConsentScreen,
+})
+const connectedAppsRoute = createRoute({ getParentRoute: () => rootRoute, path: RoutePath.ConnectedApps, component: ConnectedAppsScreen })
 const loginRoute = createRoute({ getParentRoute: () => rootRoute, path: RoutePath.AuthLogin, validateSearch: authSearch, component: LoginScreen })
 const registrationRoute = createRoute({ getParentRoute: () => rootRoute, path: RoutePath.AuthRegistration, validateSearch: authSearch, component: RegistrationScreen })
 const confirmEmailRoute = createRoute({ getParentRoute: () => rootRoute, path: RoutePath.AuthConfirmEmail, validateSearch: authSearch, component: ConfirmEmailScreen })
@@ -50,7 +62,10 @@ const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', com
 const pageRoute = createRoute({ getParentRoute: () => rootRoute, path: RoutePath.EditPage, component: Wrapper })
 const executionRoute = createRoute({ getParentRoute: () => rootRoute, path: RoutePath.Execution, component: Wrapper })
 const activityRoute = createRoute({ getParentRoute: () => rootRoute, path: RoutePath.WorkspaceActivity, component: Wrapper })
-export const routeTree = rootRoute.addChildren([loginRoute, registrationRoute, confirmEmailRoute, forgotPasswordRoute, resetPasswordRoute, indexRoute, pageRoute, executionRoute, activityRoute])
+export const routeTree = rootRoute.addChildren([
+    loginRoute, registrationRoute, confirmEmailRoute, forgotPasswordRoute, resetPasswordRoute,
+    consentRoute, connectedAppsRoute, indexRoute, pageRoute, executionRoute, activityRoute,
+])
 
 export function createAppRouter(history?: RouterHistory) {
     const router = createRouter({ routeTree, history, defaultPendingMinMs: 0, defaultHashScrollIntoView: false, parseSearch, stringifySearch })

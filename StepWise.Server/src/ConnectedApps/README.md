@@ -12,6 +12,23 @@ forwarded headers; do not trust client-supplied forwarding headers. Redact
 query strings, redirect locations and request/response bodies in proxy and
 application logs. Keep OpenIddict and ASP.NET request logging at Warning or higher.
 
+The browser loads React at `/auth/consent` and `/settings/connected-apps`. If a
+separate web server serves the SPA, route those paths to the same index document
+as the workspace. Send `Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'`,
+`Referrer-Policy: no-referrer` and `Cache-Control: no-store` on SPA documents,
+including workspace pages that host Settings. Keep all `/connect/` requests on
+the server. The approval form submits directly to `/connect/authorize` so the
+browser follows the OAuth callback.
+
+The generated browser client reads the list and consent details from
+`/api/v1/connected-apps` and `/api/v1/connected-apps/consent`. The latter
+only reads a cached request validated by OpenIddict. To disconnect, send the
+list's `requestToken` in the `RequestVerificationToken` header on
+`DELETE /api/v1/connected-apps/{grantId}`. These endpoints require the issuer
+origin and a browser session, ignore the ambient organization, and return
+404 when the feature is disabled. Their OpenAPI contract remains available
+for client generation regardless of the feature flag.
+
 For a local Development run, set the issuer to the actual HTTPS UI origin;
 Vite proxies the server routes. Loopback Development and Test use local
 development certificates. Otherwise supply `ConnectedApps:SigningThumbprints`
@@ -47,9 +64,10 @@ refresh and save the replacement token: a lost response followed by retrying the
 old token can disconnect every device. Recover with a fresh interactive login;
 login does not revive expired or revoked credentials.
 
-Signing out does not disconnect. Visit `/connect/apps` to disconnect all devices
-for a connection, even after losing membership. Disconnect blocks both existing
-access and renewal on subsequent requests; it does not interrupt in-flight calls.
+Signing out does not disconnect. Use **Account menu → Settings → Connected apps**
+or visit `/connect/apps` to disconnect all devices for an app and organization.
+Disconnect blocks both existing access and renewal on subsequent requests; it
+does not interrupt in-flight calls.
 
 Password and Google login both use the same StepWise Identity session.
 Approval, code exchange, refresh and each MCP request check current account eligibility

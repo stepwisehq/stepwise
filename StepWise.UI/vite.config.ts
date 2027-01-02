@@ -24,6 +24,11 @@ export default defineConfig(({mode}) => ({
   },
   server: mode === 'test' ? undefined : {
     port: 5001,
+    headers: {
+      'Content-Security-Policy': "frame-ancestors 'none'; base-uri 'none'",
+      'Referrer-Policy': 'no-referrer',
+      'Cache-Control': 'no-store',
+    },
     proxy: createServerProxy(),
   }
 }))
